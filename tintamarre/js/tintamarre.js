@@ -1699,6 +1699,13 @@ var PROG = {
   5: { "D1.2": "créer des compositions musicales (mesures binaires 2/4, 4/4 et ternaire 3/4) en utilisant une notation traditionnelle et en tenant compte des éléments clés et des principes esthétiques pour accompagner un texte écrit.", "D1.3": "interpréter des compositions musicales en utilisant une variété d'instruments ou sa voix et en suivant les techniques d'interprétation.", "D1.4": "interpréter une variété de chansons folkloriques et populaires de différentes époques et cultures, à l'unisson et en canon à plusieurs voix, en démontrant une assurance et un contrôle des techniques vocales.", "D3.1": "identifier différents symboles et figures du langage musical traditionnel à la lecture d'une partition." },
   6: { "D1.2": "créer, pour un public ciblé, des compositions musicales (mesures binaires 2/4, 4/4 et ternaire 3/4) sur divers thèmes en utilisant une notation traditionnelle et en tenant compte des fondements à l'étude.", "D1.3": "interpréter des compositions musicales avec des effets spéciaux en utilisant une variété d'instruments ou sa propre voix et en suivant les techniques d'interprétation.", "D2.2": "analyser, à l'aide des fondements à l'étude, les effets spéciaux de plusieurs trames sonores.", "D2.3": "exprimer de différentes façons son appréciation d'œuvres musicales – les siennes, celles de ses pairs et celles de musiciennes et musiciens célèbres –, tout en soulignant les points forts et les aspects à améliorer.", "D3.1": "identifier l'ensemble des symboles du langage musical traditionnel à la lecture d'une partition en do majeur." }
 };
+/* attentes du domaine D : rubrique, puis texte officiel. D1 change en 6e année, D3 change à partir de la 4e. */
+var RUBRIQUES = { D1: "Production et expression", D2: "Analyse et appréciation", D3: "Connaissance et compréhension" };
+function attente(an, a) {
+  if (a == "D1") { return "produire, en chantant et en jouant, des " + (an == 6 ? "compositions" : "œuvres") + " musicales en appliquant les fondements à l'étude et en suivant le processus de création artistique."; }
+  if (a == "D2") { return "communiquer son analyse et son appréciation de diverses œuvres musicales en utilisant les termes justes et le processus d'analyse critique."; }
+  return (an < 4 ? "reconnaître" : "expliquer") + " la dimension sociale et culturelle de la musique ainsi que les fondements à l'étude dans diverses œuvres musicales d'hier et d'aujourd'hui, provenant d'ici et d'ailleurs.";
+}
 /* id, année, titre, durée, codes, réglage, matériel, amorce, modelage, étapes de l'élève, critères, objectivation, soutien, défi */
 var LECONS = [
   ["1a", 1, "Aigu ou grave, court ou long", 30, ["D3.1"], { s: "petits", niv: 1, act: "sons" }, "Aucun", "Fermez les yeux une minute. Quels sons entend-on dans l'école? Lesquels sont courts? Lesquels durent?", "Fais entendre un son aigu, puis un son grave. Dis à voix haute ce que tu écoutes" + NB + ": «" + NB + "Je le compare à un oiseau ou à un ours.»",
@@ -1777,12 +1784,18 @@ function majLecons() {
   function bloc(t, c) { var s = creer("section"); s.appendChild(creer("h3", "", t)); if (typeof c == "string") { s.appendChild(creer("p", "", c)); } else { s.appendChild(c); } f.appendChild(s); return s; }
   function liste(tag, a) { var u = creer(tag); a.forEach(function (t) { u.appendChild(creer("li", "", t)); }); return u; }
   (function () {
-    var t = creer("div", "ficheTete"), a = creer("div", "ficheActions"), lien = location.href.split("#")[0] + "#lecon=" + l[0], d = creer("dl");
+    var t = creer("div", "ficheTete"), a = creer("div", "ficheActions"), lien = location.href.split("#")[0] + "#lecon=" + l[0], d = creer("div", "prog"), vue = "", dl;
     t.appendChild(creer("h2", "", l[2])); t.appendChild(creer("p", "", nomAn(l[1]) + ", " + l[3] + " minutes. Matériel" + NB + ": " + l[6].charAt(0).toLowerCase() + l[6].substr(1) + ".")); f.appendChild(t);
     a.appendChild(bouton("Ouvrir la leçon", "principal", function () { lancerLecon(l[0]); }));
     a.appendChild(bouton("Copier le lien pour les élèves", "", function () { function rate() { window.prompt("Copie ce lien" + NB + ":", lien); } if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(lien).then(function () { dire("Lien copié. Il ouvre directement la leçon et ses étapes."); }).catch(rate); } else { rate(); } }));
     a.appendChild(bouton("Imprimer la fiche", "", function () { window.print(); })); f.appendChild(a);
-    l[4].forEach(function (c) { d.appendChild(creer("dt", "", c)); d.appendChild(creer("dd", "", PROG[l[1]][c])); }); bloc("Contenus d'apprentissage", d);
+    d.appendChild(creer("p", "", "À la fin de la " + nomAn(l[1]) + ", l'élève doit pouvoir" + NB + ":"));
+    l[4].forEach(function (c) {
+      var a = c.split(".")[0], dd;
+      if (a != vue) { vue = a; dl = creer("dl"); d.appendChild(dl); dl.appendChild(creer("dt", "att", "Attente " + a)); dd = creer("dd", "att", attente(l[1], a)); dd.insertBefore(creer("b", "", RUBRIQUES[a]), dd.firstChild); dl.appendChild(dd); }
+      dl.appendChild(creer("dt", "", "Contenu " + c)); dl.appendChild(creer("dd", "", PROG[l[1]][c]));
+    });
+    bloc("Attentes et contenus d'apprentissage", d);
     bloc("Amorce", l[7]); bloc("Je modélise", l[8]); bloc("Les élèves pratiquent", liste("ol", l[9])); bloc("Critères de réussite", liste("ul", l[10])); bloc("Objectivation", l[11]); bloc("Soutien", l[12]); bloc("Défi", l[13]);
     f.appendChild(creer("p", "ref", "Le curriculum de l'Ontario de la 1re à la 8e année, Éducation artistique (2009), domaine D, Musique."));
   })();
