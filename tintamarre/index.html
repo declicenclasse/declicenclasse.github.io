@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tintamarre, la salle de musique de la classe</title>
+<meta name="description" content="Tubes musicaux, karaoké, rythme, vrais instruments, jeu à la caméra et leçons reliées au curriculum de l'Ontario, de la 1re à la 6e année.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='7' height='26' rx='3' fill='%23e5252a'/%3E%3Crect x='12.5' y='3' width='7' height='20' rx='3' fill='%23fbd914'/%3E%3Crect x='22' y='3' width='7' height='14' rx='3' fill='%2300845a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="accueil">
+  <div id="tuyaux" aria-label="Les salles"></div>
+  <header id="titre">
+    <h1>Tintamarre</h1>
+    <p>La salle de musique de la classe. Frappe un tube pour entrer.</p>
+  </header>
+  <p id="credit">Outil conçu par M. Rodrigue Oligny, EAO. <button id="bSources" type="button">Sources</button></p>
+</main>
+
+<div id="piece" hidden>
+  <header id="barre">
+    <div id="tubeTitre"><button id="bAccueil" type="button" aria-label="Retour à l'accueil"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg><span>Accueil</span></button><h1 id="nomSalle"></h1></div>
+    <button id="bSon" type="button" aria-pressed="true">Son ouvert</button>
+    <button id="bPlein" type="button">Plein écran</button>
+  </header>
+  <div id="tache" hidden><b id="tacheNo"></b><p id="tacheTxt" role="status"></p><button id="tacheAvant" type="button">Précédente</button><button id="tacheSuite" type="button" class="principal">Suivante</button><button id="tacheFermer" type="button">Fermer</button></div>
+
+  <section class="salle" id="tubes">
+    <div class="cote">
+      <div class="onglets" id="tActs"><button type="button" data-a="piece">Pièces</button><button type="button" data-a="libre">Jeu libre</button><button type="button" data-a="echo">À toi, à moi</button></div>
+      <div class="liste" id="tListe" data-pour="piece"></div>
+      <div data-pour="piece" class="grp"><h2>Qui joue quoi</h2><div id="tEquipe"></div><p class="note">Touche les tubes de ton équipe&nbsp;: l'application jouera les autres.</p></div>
+      <div data-pour="libre" class="grp"><button type="button" id="tBas" aria-pressed="false">Mettre les capuchons</button><p class="note">Un capuchon sur un tube fait descendre sa note d'une octave.</p><button type="button" id="tRec">Enregistrer</button><button type="button" id="tRejouer" disabled>Réécouter</button></div>
+      <div data-pour="echo" class="grp"><label for="tNiv">Nombre de tubes</label><select id="tNiv"><option value="3">3 tubes</option><option value="5">5 tubes</option><option value="8">8 tubes</option></select><button type="button" id="tCache" aria-pressed="false">À l'oreille seulement</button><p class="note">À l'oreille, les tubes ne s'allument pas pendant le modèle.</p></div>
+    </div>
+    <div class="scene">
+      <p class="consigne" id="tConsigne" role="status">Choisis une pièce, puis écoute-la.</p>
+      <canvas id="tScene" aria-label="Les tubes. Au clavier, touches 1 à 8."></canvas>
+      <div class="commandes" data-pour="piece"><h2 id="tTitre" class="lu"></h2><button type="button" class="principal" id="tJouer">Jouer la pièce</button><span class="duo"><button type="button" id="tEcoute">Écouter le modèle</button><button type="button" id="tNous">À nous de jouer</button></span><span class="duo" id="tVue"><button type="button" data-v="tombe">Notes qui tombent</button><button type="button" data-v="papier">Partition colorée</button></span><span class="duo" id="tPartie"><button type="button" data-v="melodie">Mélodie</button><button type="button" data-v="accords">Accords</button><button type="button" data-v="deux">Les deux</button></span><button type="button" id="tMetro">Pulsation</button><button type="button" id="tAccomp">Piano</button><select id="tPhrase" aria-label="Partie à jouer"></select><label class="curseur">Vitesse<input type="range" id="tVit" min="40" max="140" step="5" value="100"><small id="tVitTxt"></small></label></div>
+      <div class="commandes" data-pour="echo"><button type="button" class="principal" id="tEcho">Commencer</button><button type="button" id="tReecoute">Réécouter</button></div>
+    </div>
+  </section>
+
+  <section class="salle" id="karaoke" hidden>
+    <div class="cote"><div class="liste" id="kListe"></div><div class="grp"><button type="button" id="kMicro" aria-pressed="false">Guide de voix avec le micro</button><p class="note">À ton poste, avec des écouteurs. Ta voix n'est ni enregistrée ni envoyée.</p></div></div>
+    <div class="scene">
+      <p class="consigne" id="kConsigne" role="status">Choisis une chanson, puis touche «&nbsp;Chanter&nbsp;».</p>
+      <canvas id="kScene" aria-label="Notes et paroles"></canvas>
+      <div class="commandes"><h2 id="kTitre" class="lu"></h2><button type="button" class="principal" id="kJouer">Chanter</button><button type="button" id="kMelodie">Mélodie</button><button type="button" id="kAccomp">Accompagnement</button><button type="button" id="kNoms">Nom des notes</button><select id="kPhrase" aria-label="Partie à chanter"></select><span id="kCanonZ"><select id="kCanon" aria-label="Nombre de groupes"><option value="1">À l'unisson</option><option value="2">Canon à 2 groupes</option><option value="3">Canon à 3 groupes</option><option value="4">Canon à 4 groupes</option></select></span><select id="kTon" aria-label="Hauteur de la chanson"><option value="-3">Plus grave</option><option value="0">Hauteur écrite</option><option value="2">Un peu plus aigu</option><option value="5">Plus aigu</option></select><label class="curseur">Vitesse<input type="range" id="kVit" min="50" max="130" step="5" value="100"><small id="kVitTxt"></small></label></div>
+    </div>
+  </section>
+
+  <section class="salle" id="camera" hidden>
+    <div class="cote">
+      <div class="pile" id="cActs"></div>
+      <div class="grp"><h2>Qui joue</h2><span class="duo" id="cQui"><button type="button" data-m="un">Un élève</button><button type="button" data-m="tous">Plusieurs</button></span><p class="note">Un élève&nbsp;: on suit ses mains et ses pieds. Plusieurs&nbsp;: on détecte tout mouvement.</p></div>
+      <div class="grp" id="cSonZ"><label for="cSon">Son</label><select id="cSon"><option value="tube">Tubes</option><option value="xylo">Xylophone</option><option value="harpe">Harpe</option><option value="piano">Piano</option><option value="flute">Flûte</option><option value="violon">Violon</option></select></div>
+      <div class="grp" id="cChansonZ" hidden><label for="cChanson">Chanson</label><select id="cChanson"></select></div>
+      <div class="grp"><button type="button" id="cOst" hidden>Suivre un ostinato</button><button type="button" id="cImage" aria-pressed="true">Montrer l'image</button><button type="button" id="cOuvrir">Ouvrir la caméra</button></div>
+    </div>
+    <div class="scene">
+      <p class="consigne" id="cConsigne" role="status">Lève les mains et touche les tubes suspendus.</p>
+      <div id="cBoite"><canvas id="cScene" aria-label="La scène musicale"></canvas><div id="cAccueil"><p>Place l'appareil à environ deux mètres, face à un espace dégagé. L'image reste dans l'appareil&nbsp;: rien n'est enregistré ni envoyé.</p><button type="button" class="principal" id="cOuvrir2">Ouvrir la caméra</button></div></div>
+      <p id="cEtat" role="status">La caméra est fermée.</p>
+      <video id="cVideo" playsinline muted></video>
+    </div>
+  </section>
+
+  <section class="salle" id="rythme" hidden>
+    <div class="cote">
+      <div class="onglets" id="yActs"><button type="button" data-a="lire">Lire</button><button type="button" data-a="dictee">Dictée</button><button type="button" data-a="boite">Boîte</button></div>
+      <div class="pile" id="yNiv" data-pour="lire dictee"></div><p class="note" id="yQuoi" data-pour="lire dictee"></p>
+      <div class="grp" data-pour="boite"><h2>Modèles</h2><div class="pile" id="yModeles"><button type="button" data-m="marche">Marche</button><button type="button" data-m="valse">Valse</button><button type="button" data-m="rock">Rock</button></div><button type="button" id="yDoubles" aria-pressed="false">Cases plus fines</button><button type="button" id="yViderB">Vider la boîte</button></div>
+      <div class="grp"><h2>Mesure</h2><span class="duo" id="yTemps"><button type="button" data-t="2">2/4</button><button type="button" data-t="3">3/4</button><button type="button" data-t="4">4/4</button></span><button type="button" id="ySyl" data-pour="lire dictee">Montrer les syllabes</button></div>
+    </div>
+    <div class="scene">
+      <p class="consigne" id="yConsigne" role="status">Lis le rythme avec les syllabes, puis frappe-le.</p>
+      <canvas id="yScene" data-pour="lire" aria-label="Rythme à lire et à frapper"></canvas>
+      <div id="yDictee" data-pour="dictee"></div>
+      <div id="yCadre" data-pour="boite"><div id="yGrille"></div></div>
+      <div class="commandes"><span data-pour="lire" class="rang"><button type="button" id="yEcouter">Écouter</button><button type="button" class="principal" id="yFrapper">À nous de frapper</button><button type="button" id="yNouveau">Nouveau rythme</button></span><span data-pour="dictee" class="rang"><button type="button" class="principal" id="yDict">Écouter la dictée</button><button type="button" id="yAutre">Autre dictée</button></span><span data-pour="boite" class="rang"><button type="button" class="principal" id="yBoite">Faire jouer la boucle</button></span><label class="curseur">Tempo<input type="range" id="yTempo" min="48" max="144" step="4" value="76"><small id="yTempoTxt"></small></label></div>
+    </div>
+  </section>
+
+  <section class="salle" id="composer" hidden>
+    <div class="cote">
+      <div class="grp"><h2>Mesure</h2><span class="duo" id="chiffrages"><button type="button" data-c="2">2/4</button><button type="button" data-c="3">3/4</button><button type="button" data-c="4">4/4</button></span></div>
+      <div class="grp"><h2>Notes et silences</h2><div id="listeValeurs"></div><b id="nomValeur"></b></div>
+      <div class="grp"><h2>Altération de la prochaine note</h2><span class="duo" id="alterations"></span></div>
+      <div class="grp"><h2>Nuance</h2><span class="duo" id="nuances"></span></div>
+      <div class="grp"><h2>Instrument</h2><div id="instrRythme"></div></div>
+    </div>
+    <div class="scene">
+      <div id="rHaut"><label for="rTexte">Paroles</label><input id="rTexte" type="text" maxlength="110"><button type="button" id="bComptine">Piger une comptine</button><button type="button" id="bCouleurs" aria-pressed="false">Couleurs des tubes</button></div>
+      <div id="rMilieu"><canvas id="portee" width="1440" height="680" aria-label="Portée de huit mesures"></canvas></div>
+      <p class="consigne" id="rAide" role="status">Touche la portée à la hauteur voulue&nbsp;: la note s'ajoute à la suite des autres.</p>
+      <div class="commandes"><button type="button" class="principal" id="bJouerR">Écouter ma partition</button><button type="button" id="bRetirer">Retirer la dernière note</button><button type="button" id="bViderR">Tout enlever</button><button type="button" id="bVersTubes">Jouer aux tubes</button><button type="button" id="bVersKara">Chanter au karaoké</button><label class="curseur">Tempo<input type="range" id="cTempoR" min="60" max="160" step="4" value="100"><small><b id="vTempoR">100</b> <i id="motTempoR">modéré</i></small></label></div>
+    </div>
+  </section>
+
+  <section class="salle" id="instruments" hidden>
+    <div class="cote">
+      <div class="onglets" id="iActs"><button type="button" data-a="explorer">Explorer</button><button type="button" data-a="deviner">Deviner</button></div>
+      <div class="pile" id="iFam" data-pour="explorer"></div>
+      <div class="pile" id="iNiv" data-pour="deviner"><button type="button" data-n="familles">Les quatre familles</button><button type="button" data-n="percussions">Percussions, 1re année</button><button type="button" data-n="cordes">Cordes, 2e année</button><button type="button" data-n="vents">Bois et cuivres, 4e année</button><button type="button" data-n="tous">Tout l'orchestre</button></div>
+    </div>
+    <div class="scene">
+      <div id="iExp" data-pour="explorer"><div id="iGrille"></div><div id="iFiche"></div></div>
+      <div id="iQuiz" data-pour="deviner"><p id="iMsg" role="status"></p><button type="button" class="principal gros" id="iEcouter">Écouter l'instrument mystère</button><div id="iChoix"></div><button type="button" id="iSuite" class="gros" hidden>Un autre instrument</button></div>
+    </div>
+  </section>
+
+  <section class="salle" id="petits" hidden>
+    <div class="cote"><div class="onglets" id="niveaux"><button type="button" data-n="1">1re</button><button type="button" data-n="2">2e</button><button type="button" data-n="3">3e</button></div><p id="petitsQuoi"></p><p class="note" id="petitsRef"></p></div>
+    <div class="scene"><div class="onglets" id="pHaut"></div><p class="consigne" id="pAide" role="status"></p><div id="pCorps"></div></div>
+  </section>
+
+  <section class="salle" id="lecons" hidden>
+    <div class="cote"><div class="onglets six" id="lAns"></div><div class="liste" id="lListe"></div></div>
+    <div class="scene"><article id="lFiche"></article></div>
+  </section>
+</div>
+<div id="avis" role="status"></div>
+<dialog id="sources"><h2>Sources</h2><p>Sons d'instruments&nbsp;: tonejs-instruments de Nicholaus Brosowsky (CC BY 3.0, sons raccourcis et nivelés) et GeneralUser GS de S. Christian Collins. Dessins d'instruments&nbsp;: game-icons.net, par Caro Asercion, Delapouite, Lorc et Zajkonur (CC BY 3.0). Suivi du corps&nbsp;: MediaPipe Pose, de Google (Apache 2.0). Polices&nbsp;: Gabarito et Atkinson Hyperlegible Next (OFL). Chansons du domaine public, ou écrites pour l'outil. <a href="LICENCES.txt" target="_blank" rel="noopener">Texte des licences</a></p><p>Curriculum&nbsp;: ministère de l'Éducation de l'Ontario, Éducation artistique, 1re à 8e année (2009).</p><form method="dialog"><button class="principal">Fermer</button></form></dialog>
+<script src="js/tintamarre.js"></script>
+</body>
+</html>
