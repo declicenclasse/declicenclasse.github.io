@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<title>Cent carreaux</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@700;800&family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+/* Mise en page : la scène (plancher de 100 carreaux, cartes de lecture, droite numérique) à gauche, la bande de la phrase dessous, le panneau à droite.
+   Univers : un plancher de carreaux. Une colonne de 10 carreaux = 1 dixième; un carreau = 1 centième.
+   Daltonisme : colonnes pleines en bleu foncé, carreaux seuls en bleu clair (écart de clarté), toujours doublé par la valeur de position écrite. */
+:root {
+  color-scheme: light;
+  --fond: #eaeff3;
+  --surface: #fbfcfd;
+  --case: #ffffff;
+  --encre: #17242f;
+  --encre-douce: #3a4a58;
+  --dominante: #1d4e6e;
+  --dominante-fonce: #12354d;
+  --dominante-pale: #d5e4ee;
+  --plein: #0072b2;
+  --seul: #56b4e9;
+  --orange-plein: #9a5300;
+  --orange-seul: #e69f00;
+  --accent: #b5400f;
+  --accent-fonce: #873009;
+  --ligne: #bcc9d4;
+  --f-titre: "Grandstander", "Nunito", "Trebuchet MS", sans-serif;
+  --f-texte: "Nunito", "Segoe UI", system-ui, sans-serif;
+  --doux: cubic-bezier(0.22, 1, 0.36, 1);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--encre);
+  font-family: var(--f-texte);
+  font-size: 20px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent;
+}
+::selection { background: var(--dominante-pale); color: var(--encre); }
+:focus-visible { outline: 4px solid var(--accent); outline-offset: 2px; }
+button, input { font: inherit; color: inherit; }
+
+.app {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-block: 12px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.app.grand-ecran { position: fixed; inset: 0; z-index: 50; background: var(--fond); }
+.entete { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.marque { display: flex; align-items: center; gap: 12px; margin-right: auto; }
+.marque svg { width: 42px; height: 42px; flex: none; }
+.marque h1 { margin: 0; font-family: var(--f-titre); font-weight: 800; font-size: 40px; line-height: 1; color: var(--dominante-fonce); }
+.onglets { display: flex; gap: 6px; background: var(--surface); border: 2px solid var(--ligne); border-radius: 16px; padding: 5px; flex-wrap: wrap; }
+.onglet { min-height: 56px; padding: 0 20px; border: 0; border-radius: 12px; background: transparent; font-weight: 800; font-size: 21px; color: var(--encre-douce); cursor: pointer; }
+.onglet[aria-selected=true] { background: var(--dominante); color: #ffffff; }
+.onglet:active { transform: translateY(1px); }
+
+.corps { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 410px; gap: 16px; }
+.scene { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+.cadre { position: relative; flex: 1; min-height: 360px; border-radius: 24px; border: 2px solid var(--ligne); overflow: hidden; background: var(--surface); }
+.vue { position: absolute; inset: 0; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.haut { flex: 1; min-height: 0; display: flex; gap: 18px; align-items: center; justify-content: center; }
+.grille { display: block; touch-action: none; user-select: none; -webkit-user-select: none; flex: none; }
+.grille rect[data-i] { cursor: pointer; transition: fill 160ms ease-out; }
+.entiers { display: flex; flex-direction: column; flex-wrap: wrap; gap: 8px; align-content: flex-start; max-height: 100%; }
+.entiers figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; font-weight: 800; font-size: 15px; color: var(--encre-douce); }
+.droite { width: 100%; height: 118px; flex: none; display: block; }
+.marqueur { transition: transform 650ms var(--doux); }
+
+.cartes { flex: 1; min-width: 0; max-width: 460px; display: flex; flex-direction: column; gap: 10px; align-self: stretch; justify-content: center; }
+.carte {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 16px;
+  border: 2px solid var(--ligne);
+  border-radius: 16px;
+  background: var(--case);
+  cursor: pointer;
+  text-align: left;
+  min-height: 84px;
+}
+.carte:active { transform: translateY(1px); }
+.carte .titre { font-size: 16px; font-weight: 900; color: var(--encre-douce); }
+.carte .valeur { font-family: var(--f-titre); font-weight: 800; font-size: 40px; line-height: 1.1; color: var(--encre); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.carte .valeur.mots { font-family: var(--f-texte); font-size: 26px; font-weight: 800; }
+.carte .petit { font-family: var(--f-texte); font-size: 22px; font-weight: 800; color: var(--encre-douce); }
+.inconnu { display: inline-flex; align-items: center; justify-content: center; min-width: 58px; height: 52px; border: 3px dashed var(--dominante); border-radius: 12px; color: var(--dominante); font-family: var(--f-titre); font-size: 34px; }
+.tableau-pos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 2px solid var(--dominante); border-radius: 10px; overflow: hidden; width: 100%; }
+.tableau-pos div { text-align: center; padding: 2px 4px; }
+.tableau-pos .t { font-family: var(--f-texte); font-size: 15px; font-weight: 900; background: var(--dominante-pale); color: var(--dominante-fonce); border-left: 2px solid var(--dominante); }
+.tableau-pos .t:first-child, .tableau-pos .c:nth-child(4) { border-left: 0; }
+.tableau-pos .c { font-family: var(--f-titre); font-size: 36px; font-weight: 800; border-left: 2px solid var(--dominante); position: relative; }
+.tableau-pos .c.u::after { content: ","; position: absolute; right: -6px; bottom: 2px; font-size: 40px; color: var(--accent); }
+.tableau-pos .c.di { color: var(--plein); }
+.tableau-pos .c.ce { color: #0b5f8f; text-decoration: underline; text-decoration-color: var(--seul); text-decoration-thickness: 5px; text-underline-offset: 4px; }
+.frac { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.02; vertical-align: middle; font-size: 0.78em; }
+.frac span:first-child { border-bottom: 3px solid currentColor; padding: 0 5px; }
+
+.duo { flex: 1; min-height: 0; display: flex; gap: 28px; align-items: center; justify-content: center; }
+.duo figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.duo figcaption { display: flex; align-items: center; gap: 12px; font-family: var(--f-titre); font-weight: 800; font-size: 40px; }
+.duo .lettre { width: 50px; height: 50px; border-radius: 12px; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 30px; }
+
+.bande { flex: none; min-height: 128px; background: var(--surface); border: 2px solid var(--ligne); border-radius: 18px; padding: 12px 24px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.equation { font-family: var(--f-titre); font-weight: 800; font-size: 44px; line-height: 1.15; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.equation .signe { color: var(--accent); font-size: 52px; }
+.equation .mot { font-family: var(--f-texte); font-size: 28px; font-weight: 800; color: var(--encre-douce); }
+.phrase { margin: 0; font-size: 25px; font-weight: 700; color: var(--encre-douce); text-wrap: pretty; }
+.phrase strong { color: var(--encre); }
+
+.panneau { min-height: 0; overflow-y: auto; background: var(--surface); border: 2px solid var(--ligne); border-radius: 24px; padding: 16px 18px; display: flex; flex-direction: column; gap: 18px; scrollbar-width: thin; scrollbar-color: var(--ligne) transparent; }
+.bloc { display: flex; flex-direction: column; gap: 10px; }
+.bloc h2 { margin: 0; font-family: var(--f-titre); font-weight: 800; font-size: 26px; line-height: 1.1; color: var(--dominante-fonce); }
+.aide { margin: 0; font-size: 19px; font-weight: 600; color: var(--encre-douce); text-wrap: pretty; }
+.etiquette-seg { font-size: 17px; font-weight: 800; color: var(--encre-douce); margin-bottom: -4px; }
+.rangee { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn { min-height: 56px; min-width: 56px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 2px solid var(--ligne); border-radius: 14px; background: var(--case); font-weight: 800; font-size: 20px; color: var(--encre); cursor: pointer; line-height: 1.1; }
+.btn svg { width: 26px; height: 26px; flex: none; }
+.btn:active { transform: translateY(1px); background: var(--dominante-pale); }
+.btn[aria-pressed=true] { background: var(--dominante); border-color: var(--dominante); color: #ffffff; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn.plein { flex: 1; }
+.btn-action { min-height: 64px; border-color: var(--accent); background: var(--accent); color: #ffffff; font-size: 22px; }
+.btn-action:active { background: var(--accent-fonce); }
+.segment { display: flex; border: 2px solid var(--ligne); border-radius: 14px; overflow: hidden; background: var(--case); }
+.segment button { flex: 1; min-height: 54px; border: 0; border-left: 2px solid var(--ligne); background: transparent; font-weight: 800; font-size: 18px; padding: 4px 6px; cursor: pointer; line-height: 1.1; }
+.segment button:first-child { border-left: 0; }
+.segment button[aria-pressed=true] { background: var(--dominante); color: #ffffff; }
+.pastille { display: inline-block; width: 18px; height: 18px; border-radius: 4px; vertical-align: -3px; margin-right: 6px; border: 2px solid rgba(0,0,0,0.4); }
+.reglage { display: grid; grid-template-columns: 54px 1fr; gap: 6px 10px; align-items: center; border: 2px solid var(--ligne); border-radius: 16px; padding: 10px; background: var(--case); }
+.reglage .lettre { grid-row: span 2; width: 54px; height: 54px; border-radius: 12px; color: #ffffff; font-family: var(--f-titre); font-weight: 800; font-size: 30px; display: flex; align-items: center; justify-content: center; }
+.reglage output { font-family: var(--f-titre); font-weight: 800; font-size: 34px; color: var(--dominante-fonce); text-align: center; }
+.reglage .rangee .btn { flex: 1; min-width: 0; padding: 0 6px; font-size: 18px; }
+.pas { display: grid; grid-template-columns: auto 56px 1fr 56px; align-items: center; gap: 8px; }
+.pas > span { font-weight: 800; min-width: 100px; }
+.pas output { text-align: center; font-family: var(--f-titre); font-weight: 800; font-size: 34px; color: var(--dominante-fonce); }
+.grille-frac { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.grille-frac button { min-height: 56px; border: 2px solid var(--ligne); border-radius: 12px; background: var(--case); cursor: pointer; font-weight: 900; font-size: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; padding: 4px 2px; }
+.grille-frac button[aria-pressed=true] { border-color: var(--dominante-fonce); box-shadow: inset 0 0 0 3px var(--dominante-fonce); }
+.grille-frac small { font-size: 13px; font-weight: 800; color: var(--encre-douce); margin-top: 3px; }
+details.programme { border-top: 2px solid var(--ligne); padding-top: 10px; font-size: 17px; color: var(--encre-douce); }
+details.programme summary { min-height: 54px; display: flex; align-items: center; font-weight: 900; color: var(--dominante-fonce); cursor: pointer; list-style: none; }
+details.programme summary::before { content: "+"; width: 28px; font-size: 26px; }
+details.programme[open] summary::before { content: "−"; }
+details.programme p { margin: 6px 0; }
+.credit { margin: 0; font-size: 16px; font-weight: 700; color: var(--encre-douce); }
+.toast { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 80; max-width: min(720px, calc(100% - 32px)); padding: 14px 22px; border-radius: 16px; background: var(--dominante-fonce); color: #ffffff; font-weight: 800; font-size: 22px; box-shadow: 0 8px 24px rgba(18, 53, 77, 0.25); }
+@media (max-width: 1150px) {
+  .app { height: auto; min-height: 100vh; }
+  .corps { grid-template-columns: minmax(0, 1fr); }
+  .cadre { min-height: 70vh; }
+  .panneau { overflow: visible; }
+  .marque h1 { font-size: 32px; }
+}
+@media (max-width: 700px) {
+  .haut { flex-direction: column; }
+  .cartes { max-width: none; width: 100%; }
+  .equation { font-size: 34px; }
+  .phrase { font-size: 20px; }
+  .cadre { min-height: 120vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marqueur, .grille rect[data-i] { transition: none; }
+}
+svg [hidden]{display:none}
+/* Portables et Chromebooks : tout tient dans l'écran */
+@media (min-width:1151px) and (max-height:900px){
+  .cartes{gap:7px}
+  .cartes .carte{display:grid;grid-template-columns:118px minmax(0,1fr);align-items:center;gap:0 12px;padding:5px 14px;min-height:0;flex:none}
+  .carte .valeur{font-size:32px}.carte .valeur.mots{font-size:21px}
+  .tableau-pos .c{font-size:25px;line-height:1.15}.tableau-pos .t{font-size:13px}.tableau-pos .c.u::after{font-size:28px}
+  .bande{min-height:0;padding:8px 20px}.equation{font-size:32px}.equation .signe{font-size:36px}.phrase{font-size:21px;line-height:1.3}
+}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <header class="entete">
+    <div class="marque">
+      <svg viewBox="0 0 42 42" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="39" height="39" rx="4" fill="#ffffff" stroke="#12354d" stroke-width="3"/>
+        <rect x="4" y="4" width="7" height="34" fill="#0072b2"/><rect x="12" y="4" width="7" height="34" fill="#0072b2"/>
+        <rect x="20" y="4" width="7" height="14" fill="#56b4e9"/>
+        <path d="M11.5 3 V39 M19.5 3 V39 M27.5 3 V39" stroke="#12354d" stroke-width="1.5"/>
+      </svg>
+      <h1>Cent carreaux</h1>
+    </div>
+    <nav class="onglets" role="tablist" aria-label="Activités">
+      <button class="onglet" role="tab" data-onglet="representer" aria-selected="true">Représenter</button>
+      <button class="onglet" role="tab" data-onglet="comparer" aria-selected="false">Comparer</button>
+      <button class="onglet" role="tab" data-onglet="fractions" aria-selected="false">Fractions et décimaux</button>
+    </nav>
+    <button class="btn" id="btnSon" type="button" aria-pressed="true" aria-label="Sons">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5 h3.5 L12 5.5 v13 L7.5 14.5 H4 Z"/><path id="ondesSon" d="M15.5 9 C17 10.5 17 13.5 15.5 15 M18.3 6.5 C21.2 9.5 21.2 14.5 18.3 17.5"/><path id="barreSon" d="M16 9.5 L21 14.5 M21 9.5 L16 14.5" hidden/></svg>
+      <span id="txtSon">Son</span>
+    </button>
+    <button class="btn" id="btnPleinEcran" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9 V4 h5 M15 4 h5 v5 M20 15 v5 h-5 M9 20 H4 v-5"/></svg>
+      <span id="txtPleinEcran">Plein écran</span>
+    </button>
+  </header>
+
+  <div class="corps">
+    <main class="scene">
+      <div class="cadre" id="cadre">
+        <!-- Représenter -->
+        <div class="vue" id="vueR">
+          <div class="haut">
+            <div class="entiers" id="entiersR"></div>
+            <svg class="grille" id="grilleR" viewBox="0 0 500 500" role="img" aria-label="Grille de cent carreaux"></svg>
+            <div class="cartes">
+              <button class="carte" type="button" data-carte="dec"><span class="titre">Nombre décimal</span><span class="valeur" id="vDec"></span></button>
+              <button class="carte" type="button" data-carte="frac"><span class="titre">Fraction</span><span class="valeur" id="vFrac"></span></button>
+              <button class="carte" type="button" data-carte="pos"><span class="titre">Valeur de position</span><span class="valeur" id="vPos" style="width:100%"></span></button>
+              <button class="carte" type="button" data-carte="mots"><span class="titre">En mots</span><span class="valeur mots" id="vMots"></span></button>
+            </div>
+          </div>
+          <svg class="droite" id="droiteR" viewBox="0 0 1000 118"></svg>
+        </div>
+        <!-- Comparer -->
+        <div class="vue" id="vueK" hidden>
+          <div class="duo">
+            <figure><figcaption><span class="lettre" style="background:#0072b2">A</span><span id="kA">0,4</span></figcaption><svg class="grille" id="grilleA" viewBox="0 0 500 500"></svg></figure>
+            <figure><figcaption><span class="lettre" style="background:#9a5300">B</span><span id="kB">0,35</span></figcaption><svg class="grille" id="grilleB" viewBox="0 0 500 500"></svg></figure>
+          </div>
+          <svg class="droite" id="droiteK" viewBox="0 0 1000 118"></svg>
+        </div>
+        <!-- Fractions et décimaux -->
+        <div class="vue" id="vueF" hidden>
+          <div class="haut">
+            <svg class="grille" id="grilleF" viewBox="0 0 500 500"></svg>
+            <div class="cartes">
+              <div class="carte"><span class="titre">Fraction</span><span class="valeur" id="fFrac"></span></div>
+              <div class="carte"><span class="titre">En centièmes</span><span class="valeur" id="fCent"></span></div>
+              <div class="carte"><span class="titre">Nombre décimal</span><span class="valeur" id="fDec"></span></div>
+              <div class="carte"><span class="titre">Une part contient</span><span class="valeur" id="fPart"></span></div>
+            </div>
+          </div>
+          <svg class="droite" id="droiteF" viewBox="0 0 1000 118"></svg>
+        </div>
+      </div>
+      <section class="bande" aria-live="polite">
+        <div class="equation" id="equation"></div>
+        <p class="phrase" id="phrase"></p>
+      </section>
+    </main>
+
+    <aside class="panneau">
+      <!-- Représenter -->
+      <section class="bloc" data-onglets="representer">
+        <h2>Colorier des carreaux</h2>
+        <p class="aide">Glisse le doigt sur la grille pour colorier ou effacer. Une colonne pleine vaut un dixième.</p>
+        <div class="etiquette-seg">Pinceau</div>
+        <div class="segment" data-groupe="pinceau">
+          <button type="button" data-valeur="case" aria-pressed="true">Un carreau</button>
+          <button type="button" data-valeur="colonne" aria-pressed="false">Une colonne</button>
+        </div>
+        <div class="rangee">
+          <button class="btn plein" type="button" data-ajout="-1">− 1 centième</button>
+          <button class="btn plein" type="button" data-ajout="1">+ 1 centième</button>
+        </div>
+        <div class="rangee">
+          <button class="btn plein" type="button" data-ajout="-10">− 1 dixième</button>
+          <button class="btn plein" type="button" data-ajout="10">+ 1 dixième</button>
+        </div>
+        <div class="pas"><span>Entiers</span><button class="btn" type="button" id="btnEntMoins" aria-label="Un entier de moins">−</button><output id="sortieEnt">0</output><button class="btn" type="button" id="btnEntPlus" aria-label="Un entier de plus">+</button></div>
+        <div class="rangee">
+          <button class="btn plein" id="btnRanger" type="button">Ranger en colonnes</button>
+          <button class="btn plein" id="btnEffacerR" type="button">Effacer</button>
+        </div>
+      </section>
+      <section class="bloc" data-onglets="representer">
+        <h2>Défis</h2>
+        <div class="rangee">
+          <button class="btn plein" id="btnDefiLire" type="button">Lire le nombre</button>
+          <button class="btn plein" id="btnDefiColorier" type="button">Colorier un nombre</button>
+        </div>
+        <button class="btn btn-action" id="btnVerifier" type="button" hidden>Vérifier ma grille</button>
+        <div class="etiquette-seg">Cartes de lecture</div>
+        <div class="rangee">
+          <button class="btn plein" id="btnToutMontrer" type="button">Tout montrer</button>
+          <button class="btn plein" id="btnToutCacher" type="button">Tout cacher</button>
+        </div>
+        <p class="aide">Touche une carte pour la cacher ou la montrer.</p>
+      </section>
+
+      <!-- Comparer -->
+      <section class="bloc" data-onglets="comparer" hidden>
+        <h2>Quel nombre est le plus grand&nbsp;?</h2>
+        <button class="btn" id="btnDefiK" type="button">Nouveau défi</button>
+        <div class="reglage">
+          <div class="lettre" style="background:#0072b2">A</div>
+          <output id="sortieA">0,4</output>
+          <div class="rangee"><button class="btn" type="button" data-k="a" data-d="-10">−0,1</button><button class="btn" type="button" data-k="a" data-d="-1">−0,01</button><button class="btn" type="button" data-k="a" data-d="1">+0,01</button><button class="btn" type="button" data-k="a" data-d="10">+0,1</button></div>
+        </div>
+        <div class="reglage">
+          <div class="lettre" style="background:#9a5300">B</div>
+          <output id="sortieB">0,35</output>
+          <div class="rangee"><button class="btn" type="button" data-k="b" data-d="-10">−0,1</button><button class="btn" type="button" data-k="b" data-d="-1">−0,01</button><button class="btn" type="button" data-k="b" data-d="1">+0,01</button><button class="btn" type="button" data-k="b" data-d="10">+0,1</button></div>
+        </div>
+        <div class="etiquette-seg">Ta prédiction</div>
+        <div class="segment" data-groupe="prediction">
+          <button type="button" data-valeur="&gt;">A &gt; B</button>
+          <button type="button" data-valeur="=">A = B</button>
+          <button type="button" data-valeur="&lt;">A &lt; B</button>
+        </div>
+        <button class="btn btn-action" id="btnComparer" type="button">Colorier et comparer</button>
+      </section>
+
+      <!-- Fractions -->
+      <section class="bloc" data-onglets="fractions" hidden>
+        <h2>Des fractions aux décimaux</h2>
+        <p class="aide">La grille se partage en parts égales. Combien de carreaux dans chaque part&nbsp;?</p>
+        <div class="etiquette-seg">Partager la grille en</div>
+        <div class="grille-frac" id="choixD"></div>
+        <div class="pas"><span>Parts coloriées</span><button class="btn" type="button" id="btnNMoins" aria-label="Une part de moins">−</button><output id="sortieN">3</output><button class="btn" type="button" id="btnNPlus" aria-label="Une part de plus">+</button></div>
+        <button class="btn btn-action" id="btnRejouer" type="button">Colorier part par part</button>
+      </section>
+
+      <details class="programme">
+        <summary>Liens avec le programme-cadre (5e)</summary>
+        <p><strong>Attente B1, Sens du nombre</strong>&nbsp;: démontrer une compréhension des nombres et établir des liens avec la façon dont ils sont utilisés dans la vie quotidienne.</p>
+        <p><strong>B1.5</strong>&nbsp;: lire, représenter, comparer et ordonner des nombres décimaux jusqu’aux centièmes, dans divers contextes (Représenter, Comparer).</p>
+        <p><strong>B1.7</strong>&nbsp;: décrire les relations et établir des équivalences entre des fractions, des nombres décimaux jusqu’aux centièmes et des pourcentages (Fractions et décimaux).</p>
+      </details>
+      <p class="credit">Outil conçu par M. Rodrigue Oligny, EAO</p>
+    </aside>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+var SOURCE_PAGE = document.documentElement.outerHTML;
+(function () {
+  var NB = String.fromCharCode(160);
+  var REDUIT = false;
+  try { REDUIT = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  function $(id) { return document.getElementById(id); }
+  function guill(t) { return t.split("« ").join("«" + NB).split(" »").join(NB + "»"); }
+
+  /* ---------------- État ---------------- */
+  var etat = { onglet: "representer", son: true, pinceau: "case", prediction: "" };
+  try { if (window.localStorage.getItem("cent-son") === "non") { etat.son = false; } } catch (e) {}
+  var R = { cases: [], entiers: 0, cartes: { dec: true, frac: true, pos: true, mots: true }, defi: null };
+  for (var i0 = 0; i0 < 100; i0++) { R.cases.push(i0 < 37); }
+  var K = { a: 40, b: 35, revele: false };
+  var F = { d: 4, n: 3, anim: 99 };
+  if (window.ETAT_INITIAL) {
+    var ei = window.ETAT_INITIAL;
+    if (ei.etat) { for (var k1 in ei.etat) { if (etat.hasOwnProperty(k1)) { etat[k1] = ei.etat[k1]; } } }
+    if (ei.R) { R.cases = ei.R.cases; R.entiers = ei.R.entiers; R.cartes = ei.R.cartes; }
+    if (ei.K) { K.a = ei.K.a; K.b = ei.K.b; K.revele = ei.K.revele; }
+    if (ei.F) { F.d = ei.F.d; F.n = ei.F.n; }
+  }
+
+  var PAL_BLEU = { plein: "#0072b2", seul: "#56b4e9" };
+  var PAL_ORANGE = { plein: "#9a5300", seul: "#e69f00" };
+
+  /* ---------------- Nombres ---------------- */
+  var U = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize", "dix-sept", "dix-huit", "dix-neuf"];
+  var DIZ = ["", "dix", "vingt", "trente", "quarante", "cinquante", "soixante"];
+  function enMots(n) {
+    if (n < 20) { return U[n]; }
+    if (n < 70) { var d = Math.floor(n / 10), u = n % 10; return u === 0 ? DIZ[d] : (u === 1 ? DIZ[d] + " et un" : DIZ[d] + "-" + U[u]); }
+    if (n < 80) { return n === 71 ? "soixante et onze" : "soixante-" + U[n - 60]; }
+    if (n < 100) { return n === 80 ? "quatre-vingts" : "quatre-vingt-" + U[n - 80]; }
+    return "cent";
+  }
+  function decimal(e, c, deuxChiffres) {
+    if (c === 100) { e += 1; c = 0; }
+    if (c === 0 && !deuxChiffres) { return String(e); }
+    if (c % 10 === 0 && !deuxChiffres) { return e + "," + (c / 10); }
+    return e + "," + (c < 10 ? "0" : "") + c;
+  }
+  function phraseMots(e, c) {
+    var partie;
+    if (c === 0) { partie = ""; }
+    else if (c % 10 === 0) { partie = enMots(c / 10) + " dixième" + (c >= 20 ? "s" : ""); }
+    else { partie = enMots(c) + " centième" + (c >= 2 ? "s" : ""); }
+    if (e === 0) { return partie || "zéro"; }
+    var ent = (e === 1 ? "une" : enMots(e)) + " unité" + (e >= 2 ? "s" : "");
+    return partie ? ent + " et " + partie : ent;
+  }
+  function fracH(n, d) { return "<span class='frac'><span>" + n + "</span><span>" + d + "</span></span>"; }
+  function pgcd(a, b) { while (b) { var t = b; b = a % b; a = t; } return a || 1; }
+
+  /* ---------------- Sons doux ---------------- */
+  var sonCtx = null, sonMaitre = null, sonsProgrammes = [], dernierTic = 0;
+  function audio() {
+    if (!etat.son) { return null; }
+    try {
+      if (!sonCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) { return null; }
+        sonCtx = new AC();
+        var f = sonCtx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 2600;
+        sonMaitre = sonCtx.createGain(); sonMaitre.gain.value = 0.85;
+        sonMaitre.connect(f); f.connect(sonCtx.destination);
+      }
+      if (sonCtx.state === "suspended") { sonCtx.resume(); }
+      return sonCtx;
+    } catch (e) { return null; }
+  }
+  function note(freq, debut, duree, vol, type, vers) {
+    var a = audio();
+    if (!a) { return; }
+    try {
+      var t = a.currentTime + Math.max(0, debut || 0) + 0.01;
+      var o = a.createOscillator(), g = a.createGain();
+      o.type = type || "sine";
+      o.frequency.setValueAtTime(freq, t);
+      if (vers) { o.frequency.exponentialRampToValueAtTime(vers, t + duree * 0.8); }
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+      o.connect(g); g.connect(sonMaitre);
+      o.start(t); o.stop(t + duree + 0.05);
+      sonsProgrammes.push({ o: o, t: t });
+      if (sonsProgrammes.length > 300) { sonsProgrammes.splice(0, 150); }
+    } catch (e) {}
+  }
+  function arreterSons() {
+    if (!sonCtx) { return; }
+    var m = sonCtx.currentTime, g = [];
+    for (var i = 0; i < sonsProgrammes.length; i++) { var s = sonsProgrammes[i]; if (s.t > m + 0.02) { try { s.o.stop(0); } catch (e) {} } else if (s.t > m - 2) { g.push(s); } }
+    sonsProgrammes = g;
+  }
+  var GAMME = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98, 1760.0];
+  function cloche(debut, freq, vol) { var v = vol || 0.055; note(freq, debut, 0.95, v, "sine"); note(freq * 2, debut, 0.45, v * 0.28, "sine"); }
+  function sonTic(freq) { var m = performance.now(); if (m - dernierTic < 45) { return; } dernierTic = m; note(freq, 0, 0.09, 0.03, "sine", freq * 0.8); }
+  function sonSucces(d) { cloche(d, 659.25, 0.055); cloche(d + 0.12, 987.77, 0.055); }
+  function sonEchec(d) { note(233.08, d, 0.32, 0.065, "triangle", 185); }
+  function sonFinale(d) { var f = [523.25, 659.25, 783.99, 1046.5]; for (var i = 0; i < f.length; i++) { cloche(d + i * 0.13, f[i], 0.05); } }
+  function sonPop() { note(700, 0, 0.11, 0.05, "sine", 1150); }
+
+  var minToast = null;
+  function annoncer(t) { var el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(minToast); minToast = setTimeout(function () { el.hidden = true; }, 3800); }
+
+  /* ================================================================
+     GRILLE (SVG 500 x 500) : index = colonne * 10 + rangée
+     ================================================================ */
+  function colonnePleine(cases, col) { for (var r = 0; r < 10; r++) { if (!cases[col * 10 + r]) { return false; } } return true; }
+  function compte(cases) { var n = 0; for (var i = 0; i < 100; i++) { if (cases[i]) { n++; } } return n; }
+  function casesOrdonnees(n) { var c = []; for (var i = 0; i < 100; i++) { c.push(i < n); } return c; }
+
+  function grilleSVG(cases, pal, parts) {
+    var s = "<rect x='0' y='0' width='500' height='500' fill='#ffffff'/>";
+    var pleines = [];
+    for (var c0 = 0; c0 < 10; c0++) { pleines.push(colonnePleine(cases, c0)); }
+    for (var col = 0; col < 10; col++) {
+      for (var r = 0; r < 10; r++) {
+        var i = col * 10 + r;
+        var fill = cases[i] ? (pleines[col] || parts ? pal.plein : pal.seul) : "#ffffff";
+        s += "<rect data-i='" + i + "' x='" + (col * 50 + 1) + "' y='" + (r * 50 + 1) + "' width='48' height='48' fill='" + fill + "'/>";
+      }
+    }
+    var lignes = "";
+    for (var k = 1; k < 10; k++) { lignes += "M0 " + (k * 50) + " H500 "; }
+    s += "<path d='" + lignes + "' stroke='#b4c3d1' stroke-width='1.5' fill='none' pointer-events='none'/>";
+    var cols = "";
+    for (var k2 = 1; k2 < 10; k2++) { cols += "M" + (k2 * 50) + " 0 V500 "; }
+    s += "<path d='" + cols + "' stroke='#4f6478' stroke-width='3' fill='none' pointer-events='none'/>";
+    if (parts) {
+      var bords = "";
+      for (var c2 = 0; c2 < 10; c2++) {
+        for (var r2 = 0; r2 < 10; r2++) {
+          var p = partDe(r2, c2, parts.d);
+          if (c2 < 9 && partDe(r2, c2 + 1, parts.d) !== p) { bords += "M" + ((c2 + 1) * 50) + " " + (r2 * 50) + " V" + ((r2 + 1) * 50) + " "; }
+          if (r2 < 9 && partDe(r2 + 1, c2, parts.d) !== p) { bords += "M" + (c2 * 50) + " " + ((r2 + 1) * 50) + " H" + ((c2 + 1) * 50) + " "; }
+        }
+      }
+      s += "<path d='" + bords + "' stroke='#12354d' stroke-width='9' stroke-linecap='square' fill='none' pointer-events='none'/>";
+    }
+    s += "<rect x='2' y='2' width='496' height='496' fill='none' stroke='#12354d' stroke-width='5' pointer-events='none'/>";
+    return s;
+  }
+
+  function partDe(r, c, d) {
+    if (d === 2) { return c < 5 ? 0 : 1; }
+    if (d === 4) { return (r < 5 ? 0 : 2) + (c < 5 ? 0 : 1); }
+    if (d === 5) { return Math.floor(c / 2); }
+    if (d === 10) { return c; }
+    if (d === 20) { return c * 2 + (r < 5 ? 0 : 1); }
+    if (d === 25) { return Math.floor(r / 2) * 5 + Math.floor(c / 2); }
+    if (d === 50) { return c * 5 + Math.floor(r / 2); }
+    return 0;
+  }
+  function ordreParts(d) {
+    /* ordre de coloriage des parts : de gauche à droite, puis de haut en bas */
+    var ordre = [];
+    for (var p = 0; p < d; p++) { ordre.push(p); }
+    if (d === 4) { ordre = [0, 2, 1, 3]; }
+    if (d === 25) {
+      ordre = [];
+      for (var c = 0; c < 5; c++) { for (var r = 0; r < 5; r++) { ordre.push(r * 5 + c); } }
+    }
+    return ordre;
+  }
+
+  /* ---------------- Droite numérique ---------------- */
+  function baseDroite(debut, etiquettesDixiemes) {
+    var x0 = 50, x1 = 950, y = 62, s = "";
+    s += "<line x1='" + (x0 - 14) + "' y1='" + y + "' x2='" + (x1 + 14) + "' y2='" + y + "' stroke='#12354d' stroke-width='4' stroke-linecap='round'/>";
+    for (var k = 0; k <= 100; k++) {
+      var x = x0 + (x1 - x0) * k / 100;
+      if (k % 10 === 0) {
+        s += "<line x1='" + x + "' y1='" + (y - 15) + "' x2='" + x + "' y2='" + (y + 15) + "' stroke='#12354d' stroke-width='3.5' stroke-linecap='round'/>";
+        if (k === 0 || k === 100) {
+          var val = String(debut + k / 100);
+          s += "<rect x='" + (x - 26) + "' y='" + (y + 20) + "' width='52' height='34' rx='8' fill='#1d4e6e'/>";
+          s += "<text x='" + x + "' y='" + (y + 45) + "' text-anchor='middle' font-size='24' font-weight='900' fill='#ffffff' font-family='Grandstander, Nunito, sans-serif'>" + val + "</text>";
+        } else if (etiquettesDixiemes) {
+          s += "<text x='" + x + "' y='" + (y + 42) + "' text-anchor='middle' font-size='21' font-weight='800' fill='#3a4a58' font-family='Nunito, sans-serif'>" + debut + "," + (k / 10) + "</text>";
+        }
+      } else {
+        s += "<line x1='" + x + "' y1='" + (y - 6) + "' x2='" + x + "' y2='" + (y + 6) + "' stroke='#7f93a8' stroke-width='1.5'/>";
+      }
+    }
+    return s;
+  }
+  function marqueurSVG(id, couleur, enBas) {
+    if (enBas) {
+      return "<g class='marqueur' id='" + id + "'><path d='M0 74 L-11 94 L11 94 Z' fill='" + couleur + "'/><text id='" + id + "t' x='0' y='114' text-anchor='middle' font-size='22' font-weight='900' fill='" + couleur + "' font-family='Nunito, sans-serif'></text></g>";
+    }
+    return "<g class='marqueur' id='" + id + "'><path d='M0 50 L-11 30 L11 30 Z' fill='" + couleur + "'/><text id='" + id + "t' x='0' y='24' text-anchor='middle' font-size='24' font-weight='900' fill='" + couleur + "' font-family='Grandstander, Nunito, sans-serif'></text></g>";
+  }
+  function placerMarqueur(id, fraction, texte) {
+    var g = $(id);
+    if (!g) { return; }
+    var x = 50 + 900 * Math.max(0, Math.min(1, fraction));
+    g.style.transform = "translateX(" + x + "px)";
+    $(id + "t").textContent = texte;
+  }
+  function initDroites() {
+    $("droiteR").innerHTML = "<g id='baseR'></g>" + marqueurSVG("mR", "#0072b2", false);
+    $("droiteK").innerHTML = "<g id='baseK'>" + baseDroite(0, false) + "</g>" + marqueurSVG("mA", "#0072b2", false) + marqueurSVG("mB", "#9a5300", true);
+    $("droiteF").innerHTML = "<g id='baseF'>" + baseDroite(0, true) + "</g>" + marqueurSVG("mF", "#0072b2", false);
+  }
+
+  /* ---------------- Dimensions ---------------- */
+  function dimensionner() {
+    var r = $("cadre").getBoundingClientRect();
+    if (r.width < 20) { return; }
+    var hDisp = r.height - 32 - 118 - 10;
+    var etroit = r.width < 700;
+    var cote = etroit ? Math.min(r.width - 32, 520) : Math.min(hDisp, (r.width - 32) * 0.56);
+    cote = Math.max(200, Math.floor(cote));
+    $("grilleR").style.width = cote + "px"; $("grilleR").style.height = cote + "px";
+    $("grilleF").style.width = cote + "px"; $("grilleF").style.height = cote + "px";
+    var coteDuo = etroit ? Math.min(r.width - 32, 420) : Math.floor(Math.min(hDisp - 64, (r.width - 32 - 28) / 2));
+    coteDuo = Math.max(160, coteDuo);
+    $("grilleA").style.width = coteDuo + "px"; $("grilleA").style.height = coteDuo + "px";
+    $("grilleB").style.width = coteDuo + "px"; $("grilleB").style.height = coteDuo + "px";
+    var mini = Math.max(40, Math.min(70, cote / 7));
+    var figs = $("entiersR").querySelectorAll("svg");
+    for (var i = 0; i < figs.length; i++) { figs[i].style.width = mini + "px"; figs[i].style.height = mini + "px"; }
+  }
+
+  /* ================================================================
+     RENDUS
+     ================================================================ */
+  function renduR() {
+    var n = compte(R.cases), e = R.entiers;
+    $("grilleR").innerHTML = grilleSVG(R.cases, PAL_BLEU, null);
+    var mini = "";
+    var pleine = grilleSVG(casesOrdonnees(100), PAL_BLEU, null);
+    for (var k = 0; k < e; k++) { mini += "<figure><svg viewBox='0 0 500 500' aria-hidden='true'>" + pleine + "</svg>1 entier</figure>"; }
+    $("entiersR").innerHTML = mini;
+    $("entiersR").hidden = e === 0;
+    var masque = "<span class='inconnu'>?</span>";
+    var montrer = !(R.defi && R.defi.type === "colorier");
+    var dec = decimal(e, n, false);
+    $("vDec").innerHTML = R.cartes.dec && montrer ? dec + (n % 10 === 0 && n > 0 && n < 100 ? "<span class='petit'>= " + decimal(e, n, true) + "</span>" : "") : masque;
+    var fr = e > 0 ? (e * 100 + n) + "/100" : null;
+    var fracTxt = n === 0 && e === 0 ? "0" : fracH(e * 100 + n, 100);
+    if (n % 10 === 0 && n > 0 && n < 100) { fracTxt += "<span class='petit'>=</span>" + fracH(e * 10 + n / 10, 10); }
+    if (e > 0 && n > 0 && n < 100) { fracTxt += "<span class='petit'>ou " + e + "</span>" + fracH(n, 100); }
+    $("vFrac").innerHTML = R.cartes.frac && montrer ? fracTxt : masque;
+    var nn = n === 100 ? 0 : n, ee = n === 100 ? e + 1 : e;
+    var pos = "<div class='tableau-pos'><div class='t'>Unités</div><div class='t'>Dixièmes</div><div class='t'>Centièmes</div>" +
+      "<div class='c u'>" + ee + "</div><div class='c di'>" + Math.floor(nn / 10) + "</div><div class='c ce'>" + (nn % 10) + "</div></div>";
+    $("vPos").innerHTML = R.cartes.pos && montrer ? pos : masque;
+    $("vMots").innerHTML = R.cartes.mots && montrer ? phraseMots(ee, nn) : masque;
+    $("baseR").innerHTML = baseDroite(e, true);
+    placerMarqueur("mR", n / 100, montrer && R.cartes.dec ? decimal(e, n, false) : "?");
+    $("sortieEnt").textContent = e;
+  }
+
+  function renduK() {
+    var vis = K.revele;
+    $("grilleA").innerHTML = grilleSVG(vis ? casesOrdonnees(K.a) : casesOrdonnees(0), PAL_BLEU, null);
+    $("grilleB").innerHTML = grilleSVG(vis ? casesOrdonnees(K.b) : casesOrdonnees(0), PAL_ORANGE, null);
+    $("kA").textContent = decimal(0, K.a, false);
+    $("kB").textContent = decimal(0, K.b, false);
+    $("sortieA").textContent = decimal(0, K.a, false);
+    $("sortieB").textContent = decimal(0, K.b, false);
+    placerMarqueur("mA", vis ? K.a / 100 : 0, vis ? "A" : "");
+    placerMarqueur("mB", vis ? K.b / 100 : 0, vis ? "B" : "");
+    $("mA").style.opacity = vis ? "1" : "0";
+    $("mB").style.opacity = vis ? "1" : "0";
+  }
+
+  function casesFraction(d, nParts) {
+    var ordre = ordreParts(d).slice(0, nParts), c = [];
+    for (var i = 0; i < 100; i++) {
+      var col = Math.floor(i / 10), r = i % 10;
+      c.push(ordre.indexOf(partDe(r, col, d)) >= 0);
+    }
+    return c;
+  }
+  function renduF() {
+    var visibles = Math.min(F.n, F.anim);
+    $("grilleF").innerHTML = grilleSVG(casesFraction(F.d, visibles), PAL_BLEU, { d: F.d });
+    var parPart = 100 / F.d, cent = F.n * parPart;
+    $("fFrac").innerHTML = fracH(F.n, F.d);
+    $("fCent").innerHTML = fracH(cent, 100);
+    $("fDec").innerHTML = decimal(0, cent, false) + (cent % 10 === 0 && cent > 0 && cent < 100 ? "<span class='petit'>= " + decimal(0, cent, true) + "</span>" : "");
+    $("fPart").innerHTML = parPart + "<span class='petit'>carreau" + (parPart > 1 ? "x" : "") + "</span>";
+    placerMarqueur("mF", visibles * parPart / 100, decimal(0, visibles * parPart, false));
+    $("sortieN").textContent = F.n;
+  }
+
+  /* ---------------- Bande ---------------- */
+  function majTextes() {
+    var eq = "", ph = "";
+    if (etat.onglet === "representer") {
+      var n = compte(R.cases), e = R.entiers, di = Math.floor(n / 10), ce = n % 10;
+      if (R.defi && R.defi.type === "colorier") {
+        eq = "<span class='mot'>Colorie</span><span>" + decimal(0, R.defi.cible, false) + "</span>";
+        ph = "Colorie ce nombre dans la grille, de la façon que tu veux, puis appuie sur «" + NB + "Vérifier ma grille" + NB + "».";
+      } else if (!R.cartes.dec) {
+        eq = "<span class='mot'>Quel nombre est représenté" + NB + "?</span>";
+        ph = "Compte les colonnes pleines (les dixièmes), puis les carreaux seuls (les centièmes). Touche une carte pour vérifier.";
+      } else {
+        eq = "<span>" + decimal(e, n, false) + "</span>";
+        if (n > 0 && n < 100 && e === 0) { eq += "<span>=</span>" + fracH(n, 100); }
+        if (n === 0 && e === 0) { ph = "La grille est vide. Colorie des carreaux pour bâtir un nombre décimal."; }
+        else if (n === 100) { ph = "Les 100 carreaux sont coloriés&nbsp;: 100 centièmes = 10 dixièmes = <strong>1 entier</strong>."; }
+        else if (n === 0) { ph = "Aucun carreau dans la grille&nbsp;: il y a seulement " + e + " entier" + (e > 1 ? "s" : "") + "."; }
+        else {
+          ph = (e > 0 ? e + " entier" + (e > 1 ? "s" : "") + " et " : "") + "<strong>" + n + " carreau" + (n > 1 ? "x" : "") + " sur 100</strong>, c’est " + n + " centième" + (n > 1 ? "s" : "") + ". ";
+          var pleinesR = 0;
+          for (var pc = 0; pc < 10; pc++) { if (colonnePleine(R.cases, pc)) { pleinesR++; } }
+          if (pleinesR * 10 + (n - pleinesR * 10) === n && pleinesR !== di) { ph += "Si on range les carreaux en colonnes&nbsp;: " + di + " dixième" + (di > 1 ? "s" : "") + " et " + ce + " centième" + (ce > 1 ? "s" : "") + ". Essaie «" + NB + "Ranger en colonnes" + NB + "»."; }
+          else if (ce === 0) { ph += di + " colonne" + (di > 1 ? "s" : "") + " pleine" + (di > 1 ? "s" : "") + "&nbsp;: " + di + " dixième" + (di > 1 ? "s" : "") + ", la même chose que " + n + " centièmes. " + decimal(e, n, false) + " = " + decimal(e, n, true) + "."; }
+          else if (di === 0) { ph += "Pas encore de colonne pleine&nbsp;: 0 dixième et " + ce + " centième" + (ce > 1 ? "s" : "") + "."; }
+          else { ph += "En regroupant&nbsp;: " + di + " dixième" + (di > 1 ? "s" : "") + " (colonnes pleines) et " + ce + " centième" + (ce > 1 ? "s" : "") + " (carreaux seuls)."; }
+        }
+      }
+    } else if (etat.onglet === "comparer") {
+      var A = decimal(0, K.a, false), B = decimal(0, K.b, false);
+      var signe = K.a === K.b ? "=" : (K.a > K.b ? ">" : "<");
+      eq = "<span>" + A + "</span>" + (K.revele ? "<span class='signe'>" + signe + "</span>" : "<span class='inconnu'>?</span>") + "<span>" + B + "</span>";
+      if (!K.revele) { ph = "Lequel est le plus grand&nbsp;? Fais ta prédiction, puis colorie les deux grilles."; }
+      else {
+        ph = strategieK();
+        if (etat.prediction) {
+          var bon = etat.prediction === signe;
+          ph = (bon ? "<strong>Bonne prédiction!</strong> " : "<strong>Pas cette fois.</strong> ") + ph;
+        }
+      }
+    } else {
+      var parPart = 100 / F.d, cent = F.n * parPart;
+      eq = fracH(F.n, F.d) + "<span>=</span>" + fracH(cent, 100) + "<span>=</span><span>" + decimal(0, cent, false) + "</span>";
+      ph = "La grille est partagée en " + F.d + " parts égales de <strong>" + parPart + " carreau" + (parPart > 1 ? "x" : "") + "</strong>. ";
+      ph += F.n + " part" + (F.n > 1 ? "s" : "") + " coloriée" + (F.n > 1 ? "s" : "") + "&nbsp;: " + F.n + NB + "×" + NB + parPart + " = " + cent + " centièmes, donc " + decimal(0, cent, false) + ".";
+    }
+    $("equation").innerHTML = eq;
+    $("phrase").innerHTML = ph;
+  }
+
+  function strategieK() {
+    var a = K.a, b = K.b, A = decimal(0, a, false), B = decimal(0, b, false);
+    var da = Math.floor(a / 10), db = Math.floor(b / 10);
+    var piege = "";
+    if (A.length !== B.length) {
+      var court = A.length < B.length ? A : B, valCourt = A.length < B.length ? a : b;
+      piege = " Attention&nbsp;: " + court + " = " + decimal(0, valCourt, true) + ". Le nombre qui a le plus de chiffres n’est pas toujours le plus grand.";
+    }
+    if (a === b) { return "Les deux grilles ont le même nombre de carreaux coloriés&nbsp;: " + A + " = " + B + "." + piege; }
+    var grand = a > b ? A : B, petit = a > b ? B : A;
+    if (da !== db) {
+      return "Compare d’abord les dixièmes (les colonnes pleines)&nbsp;: " + Math.max(da, db) + " dixième" + (Math.max(da, db) > 1 ? "s" : "") + " contre " + Math.min(da, db) + ". Donc " + grand + " est plus grand que " + petit + "." + piege;
+    }
+    return "Même nombre de dixièmes (" + da + ")&nbsp;: on compare les centièmes, " + Math.max(a % 10, b % 10) + " contre " + Math.min(a % 10, b % 10) + ". Donc " + grand + " est plus grand que " + petit + "." + piege;
+  }
+
+  /* ---------------- Panneau ---------------- */
+  var DENOMS = [{ d: 2, nom: "demis" }, { d: 4, nom: "quarts" }, { d: 5, nom: "cinquièmes" }, { d: 10, nom: "dixièmes" }, { d: 20, nom: "vingtièmes" }, { d: 25, nom: "25es" }, { d: 50, nom: "50es" }];
+  function construireChoixD() {
+    var h = "";
+    for (var i = 0; i < DENOMS.length; i++) { h += "<button type='button' data-den='" + DENOMS[i].d + "' aria-pressed='false'>" + DENOMS[i].d + " parts<small>" + DENOMS[i].nom + "</small></button>"; }
+    $("choixD").innerHTML = h;
+  }
+  function majPanneau() {
+    var tabs = document.querySelectorAll(".onglet");
+    for (var i = 0; i < tabs.length; i++) { tabs[i].setAttribute("aria-selected", tabs[i].getAttribute("data-onglet") === etat.onglet ? "true" : "false"); }
+    var blocs = document.querySelectorAll("[data-onglets]");
+    for (var j = 0; j < blocs.length; j++) { blocs[j].hidden = blocs[j].getAttribute("data-onglets").split(" ").indexOf(etat.onglet) < 0; }
+    $("vueR").hidden = etat.onglet !== "representer";
+    $("vueK").hidden = etat.onglet !== "comparer";
+    $("vueF").hidden = etat.onglet !== "fractions";
+    var segs = document.querySelectorAll(".segment[data-groupe]");
+    for (var s = 0; s < segs.length; s++) {
+      var g = segs[s].getAttribute("data-groupe"), bs = segs[s].querySelectorAll("button");
+      for (var b = 0; b < bs.length; b++) { bs[b].setAttribute("aria-pressed", String(etat[g]) === bs[b].getAttribute("data-valeur") ? "true" : "false"); }
+    }
+    var dd = $("choixD").querySelectorAll("button");
+    for (var q = 0; q < dd.length; q++) { dd[q].setAttribute("aria-pressed", parseInt(dd[q].getAttribute("data-den"), 10) === F.d ? "true" : "false"); }
+    $("btnVerifier").hidden = !(R.defi && R.defi.type === "colorier");
+    $("btnComparer").textContent = K.revele ? "Recommencer la comparaison" : "Colorier et comparer";
+    var cartes = document.querySelectorAll("[data-carte]");
+    for (var c = 0; c < cartes.length; c++) { cartes[c].setAttribute("aria-pressed", R.cartes[cartes[c].getAttribute("data-carte")] ? "false" : "true"); }
+  }
+
+  function tout() {
+    majPanneau();
+    dimensionner();
+    if (etat.onglet === "representer") { renduR(); }
+    else if (etat.onglet === "comparer") { renduK(); }
+    else { renduF(); }
+    majTextes();
+  }
+
+  /* ================================================================
+     INTERACTIONS
+     ================================================================ */
+  /* Peinture dans la grille */
+  var peinture = { actif: false, valeur: true, derniere: -1 };
+  function indexSous(ev) {
+    var el = document.elementFromPoint(ev.clientX, ev.clientY);
+    if (!el || !el.getAttribute) { return -1; }
+    var v = el.getAttribute("data-i");
+    return v === null ? -1 : parseInt(v, 10);
+  }
+  function appliquer(i) {
+    if (i < 0 || i === peinture.derniere) { return; }
+    peinture.derniere = i;
+    var change = false;
+    if (etat.pinceau === "colonne") {
+      var col = Math.floor(i / 10);
+      for (var r = 0; r < 10; r++) { if (R.cases[col * 10 + r] !== peinture.valeur) { R.cases[col * 10 + r] = peinture.valeur; change = true; } }
+    } else if (R.cases[i] !== peinture.valeur) { R.cases[i] = peinture.valeur; change = true; }
+    if (change) {
+      var n = compte(R.cases);
+      sonTic(peinture.valeur ? GAMME[Math.floor(n / 10) % GAMME.length] : 392);
+      renduR(); majTextes();
+    }
+  }
+  var grR = $("grilleR");
+  grR.addEventListener("pointerdown", function (ev) {
+    var i = indexSous(ev);
+    if (i < 0) { return; }
+    peinture.actif = true;
+    peinture.derniere = -1;
+    if (etat.pinceau === "colonne") { peinture.valeur = !colonnePleine(R.cases, Math.floor(i / 10)); }
+    else { peinture.valeur = !R.cases[i]; }
+    try { grR.setPointerCapture(ev.pointerId); } catch (e) {}
+    appliquer(i);
+    ev.preventDefault();
+  });
+  grR.addEventListener("pointermove", function (ev) { if (peinture.actif) { appliquer(indexSous(ev)); } });
+  document.addEventListener("pointerup", function () {
+    if (peinture.actif) {
+      peinture.actif = false;
+      var n = compte(R.cases);
+      if (n > 0 && n % 10 === 0) { cloche(0, 1046.5, 0.04); }
+    }
+  });
+
+  /* Ajout et retrait ordonnés */
+  var ajouts = document.querySelectorAll("[data-ajout]");
+  for (var ai = 0; ai < ajouts.length; ai++) {
+    ajouts[ai].addEventListener("click", function () {
+      var delta = parseInt(this.getAttribute("data-ajout"), 10);
+      var n = compte(R.cases);
+      var cible = n + delta;
+      if (cible > 100) {
+        if (R.entiers < 9) { annoncer("La grille est pleine. Ajoute un entier si tu veux dépasser 1."); }
+        sonTic(330);
+        return;
+      }
+      if (cible < 0) { return; }
+      if (delta > 0) {
+        var aAjouter = delta;
+        for (var i = 0; i < 100 && aAjouter > 0; i++) { if (!R.cases[i]) { R.cases[i] = true; aAjouter--; } }
+      } else {
+        var aRetirer = -delta;
+        for (var j = 99; j >= 0 && aRetirer > 0; j--) { if (R.cases[j]) { R.cases[j] = false; aRetirer--; } }
+      }
+      R.defi = R.defi && R.defi.type === "colorier" ? R.defi : null;
+      tout();
+      if (delta > 0) { note(GAMME[Math.floor(cible / 10) % GAMME.length], 0, 0.2, 0.045, "sine"); if (cible % 10 === 0) { cloche(0.12, 1046.5, 0.04); } }
+      else { note(392, 0, 0.18, 0.045, "sine", 330); }
+    });
+  }
+  $("btnEntPlus").addEventListener("click", function () { if (R.entiers < 9) { R.entiers++; tout(); cloche(0, 783.99, 0.05); } });
+  $("btnEntMoins").addEventListener("click", function () { if (R.entiers > 0) { R.entiers--; tout(); note(392, 0, 0.18, 0.045, "sine", 330); } });
+  $("btnRanger").addEventListener("click", function () {
+    var n = compte(R.cases);
+    var cible = casesOrdonnees(n);
+    if (REDUIT) { R.cases = cible; tout(); return; }
+    var etapes = 0;
+    var t = setInterval(function () {
+      var avant = R.cases.slice();
+      var change = false;
+      for (var i = 0; i < 100; i++) { if (R.cases[i] !== cible[i]) { change = true; } }
+      if (!change || etapes > 60) { clearInterval(t); R.cases = cible; tout(); cloche(0, 1046.5, 0.04); return; }
+      var trou = -1, extra = -1;
+      for (var a = 0; a < 100; a++) { if (cible[a] && !R.cases[a]) { trou = a; break; } }
+      for (var b = 99; b >= 0; b--) { if (!cible[b] && R.cases[b]) { extra = b; break; } }
+      if (trou >= 0 && extra >= 0) { R.cases[trou] = true; R.cases[extra] = false; }
+      etapes++;
+      renduR();
+      sonTic(GAMME[(etapes) % GAMME.length]);
+    }, 45);
+  });
+  $("btnEffacerR").addEventListener("click", function () { R.cases = casesOrdonnees(0); R.defi = null; tout(); note(392, 0, 0.25, 0.05, "sine", 262); });
+
+  /* Défis */
+  function hasard(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  $("btnDefiLire").addEventListener("click", function () {
+    var c = Math.random() < 0.25 ? hasard(1, 9) * 10 : hasard(1, 99);
+    R.entiers = 0;
+    R.cases = casesOrdonnees(c);
+    R.cartes = { dec: false, frac: false, pos: false, mots: false };
+    R.defi = { type: "lire", cible: c };
+    tout();
+    sonPop();
+  });
+  $("btnDefiColorier").addEventListener("click", function () {
+    var c = Math.random() < 0.25 ? hasard(1, 9) * 10 : hasard(3, 97);
+    R.entiers = 0;
+    R.cases = casesOrdonnees(0);
+    R.defi = { type: "colorier", cible: c };
+    tout();
+    sonPop();
+  });
+  $("btnVerifier").addEventListener("click", function () {
+    if (!R.defi) { return; }
+    var n = compte(R.cases), c = R.defi.cible;
+    if (n === c) {
+      R.defi = null;
+      R.cartes = { dec: true, frac: true, pos: true, mots: true };
+      tout();
+      $("phrase").innerHTML = "<strong>Bravo!</strong> " + $("phrase").innerHTML;
+      sonFinale(0);
+    } else {
+      var ecart = Math.abs(c - n);
+      var msg = (n === 0 ? "Tu n’as rien colorié. " : "Tu as colorié " + decimal(0, n, false) + ". ") + (n < c ? "Il manque " : "Il y a ") + ecart + " centième" + (ecart > 1 ? "s" : "") + (n < c ? "." : " de trop.");
+      $("phrase").innerHTML = msg;
+      sonEchec(0);
+    }
+  });
+  $("btnToutMontrer").addEventListener("click", function () { R.cartes = { dec: true, frac: true, pos: true, mots: true }; if (R.defi && R.defi.type === "lire") { R.defi = null; } tout(); sonPop(); });
+  $("btnToutCacher").addEventListener("click", function () { R.cartes = { dec: false, frac: false, pos: false, mots: false }; tout(); sonPop(); });
+  var cartes = document.querySelectorAll("[data-carte]");
+  for (var ci = 0; ci < cartes.length; ci++) {
+    cartes[ci].addEventListener("click", function () {
+      if (R.defi && R.defi.type === "colorier") { annoncer("Les cartes reviendront après la vérification."); return; }
+      var k = this.getAttribute("data-carte");
+      R.cartes[k] = !R.cartes[k];
+      tout();
+      if (R.cartes[k]) { cloche(0, 880, 0.04); } else { sonPop(); }
+    });
+  }
+
+  /* Comparer */
+  var kBtns = document.querySelectorAll("[data-k]");
+  for (var ki = 0; ki < kBtns.length; ki++) {
+    kBtns[ki].addEventListener("click", function () {
+      var cle = this.getAttribute("data-k"), d = parseInt(this.getAttribute("data-d"), 10);
+      K[cle] = Math.max(0, Math.min(100, K[cle] + d));
+      K.revele = false;
+      tout();
+      note(660 + d * 8, 0, 0.08, 0.03, "sine");
+    });
+  }
+  $("btnDefiK").addEventListener("click", function () {
+    var type = hasard(1, 4), a, b;
+    if (type === 1) { var t = hasard(2, 9); a = t * 10; b = (t - 1) * 10 + hasard(1, 9); }
+    else if (type === 2) { var u = hasard(1, 9); a = u; b = u * 10; }
+    else if (type === 3) { var dz = hasard(0, 9) * 10; a = dz + hasard(0, 9); b = dz + hasard(0, 9); if (a === b) { b = (b + 3) % 100; } }
+    else { a = hasard(1, 99); b = hasard(1, 99); }
+    if (Math.random() < 0.5) { K.a = a; K.b = b; } else { K.a = b; K.b = a; }
+    K.revele = false; etat.prediction = "";
+    tout();
+    sonPop();
+  });
+  $("btnComparer").addEventListener("click", function () {
+    if (K.revele) { K.revele = false; tout(); sonPop(); return; }
+    K.revele = true;
+    tout();
+    var signe = K.a === K.b ? "=" : (K.a > K.b ? ">" : "<");
+    note(587.33, 0, 0.3, 0.04, "sine"); note(783.99, 0.15, 0.35, 0.035, "sine");
+    if (etat.prediction) { if (etat.prediction === signe) { sonSucces(0.7); } else { sonEchec(0.7); } }
+    else { cloche(0.7, 880, 0.045); }
+  });
+
+  /* Fractions */
+  $("choixD").addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-den]");
+    if (!b) { return; }
+    F.d = parseInt(b.getAttribute("data-den"), 10);
+    F.n = Math.min(F.n, F.d);
+    if (F.n < 1) { F.n = 1; }
+    jouerParts();
+  });
+  $("btnNPlus").addEventListener("click", function () { if (F.n < F.d) { F.n++; F.anim = 99; tout(); note(GAMME[(F.n - 1) % GAMME.length], 0, 0.2, 0.045, "sine"); } });
+  $("btnNMoins").addEventListener("click", function () { if (F.n > 1) { F.n--; F.anim = 99; tout(); note(392, 0, 0.18, 0.045, "sine", 330); } });
+  var minuterieParts = null;
+  function jouerParts() {
+    clearInterval(minuterieParts);
+    arreterSons();
+    if (REDUIT) { F.anim = 99; tout(); sonSucces(0); return; }
+    F.anim = 0;
+    tout();
+    var pas = Math.max(120, Math.min(420, 2400 / F.n));
+    minuterieParts = setInterval(function () {
+      F.anim++;
+      renduF();
+      sonTic(GAMME[(F.anim - 1) % GAMME.length]);
+      if (F.anim >= F.n) { clearInterval(minuterieParts); F.anim = 99; sonSucces(0.2); }
+    }, pas);
+  }
+  $("btnRejouer").addEventListener("click", jouerParts);
+
+  /* Segments et onglets */
+  var segsAll = document.querySelectorAll(".segment[data-groupe]");
+  for (var si = 0; si < segsAll.length; si++) {
+    segsAll[si].addEventListener("click", function (ev) {
+      var b = ev.target.closest("button");
+      if (!b) { return; }
+      var g = this.getAttribute("data-groupe"), v = b.getAttribute("data-valeur");
+      if (g === "prediction") { etat.prediction = etat.prediction === v ? "" : v; K.revele = false; tout(); note(740, 0, 0.1, 0.035, "sine", 880); return; }
+      etat[g] = v;
+      tout();
+    });
+  }
+  var ongs = document.querySelectorAll(".onglet");
+  for (var oi = 0; oi < ongs.length; oi++) {
+    ongs[oi].addEventListener("click", function () {
+      var o = this.getAttribute("data-onglet");
+      if (o === etat.onglet) { return; }
+      etat.onglet = o;
+      arreterSons();
+      if (o === "fractions") { jouerParts(); } else { tout(); }
+      note(523.25, 0, 0.12, 0.035, "sine", 600);
+    });
+  }
+
+  /* Son */
+  function majBoutonSon() {
+    $("btnSon").setAttribute("aria-pressed", etat.son ? "true" : "false");
+    $("txtSon").textContent = etat.son ? "Son" : "Muet";
+    $("ondesSon").toggleAttribute("hidden", !etat.son);
+    $("barreSon").toggleAttribute("hidden", etat.son);
+  }
+  $("btnSon").addEventListener("click", function () {
+    etat.son = !etat.son;
+    if (!etat.son) { arreterSons(); }
+    try { window.localStorage.setItem("cent-son", etat.son ? "oui" : "non"); } catch (e) {}
+    majBoutonSon();
+    if (etat.son) { sonPop(); }
+  });
+
+  /* ---------- Plein écran (compatible Google Sites) ---------- */
+  function estPlein() { return !!(document.fullscreenElement || document.webkitFullscreenElement) || $("app").classList.contains("grand-ecran"); }
+  function majPlein() { $("txtPleinEcran").textContent = estPlein() ? "Quitter" : "Plein écran"; }
+  function exporterEtat() { return { etat: etat, R: { cases: R.cases, entiers: R.entiers, cartes: R.cartes }, K: { a: K.a, b: K.b, revele: K.revele }, F: { d: F.d, n: F.n } }; }
+  function ouvrirOnglet() {
+    try {
+      var balise = "scr" + "ipt";
+      var injection = "<" + balise + ">window.ETAT_INITIAL=" + JSON.stringify(exporterEtat()) + ";<" + "/" + balise + ">";
+      var html = SOURCE_PAGE;
+      var i = html.indexOf("<head>");
+      if (i >= 0) { html = html.slice(0, i + 6) + injection + html.slice(i + 6); } else { html = injection + html; }
+      html = "<!doctype html>" + html;
+      var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      var w = window.open(URL.createObjectURL(blob), "_blank");
+      return !!w;
+    } catch (e) { return false; }
+  }
+  function grandEcran(actif) { $("app").classList.toggle("grand-ecran", actif); majPlein(); setTimeout(tout, 60); }
+  function secours() {
+    var dansCadre = true;
+    try { dansCadre = window.self !== window.top; } catch (e) { dansCadre = true; }
+    if (dansCadre && ouvrirOnglet()) { return; }
+    grandEcran(true);
+  }
+  $("btnPleinEcran").addEventListener("click", function () {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      if (document.exitFullscreen) { document.exitFullscreen(); } else if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); }
+      return;
+    }
+    if ($("app").classList.contains("grand-ecran")) { grandEcran(false); return; }
+    var el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!req) { secours(); return; }
+    try { var p = req.call(el); if (p && p.then) { p.then(function () {}, function () { secours(); }); } } catch (e) { secours(); }
+  });
+  document.addEventListener("fullscreenchange", majPlein);
+  document.addEventListener("webkitfullscreenchange", majPlein);
+
+  /* ---------- Démarrage ---------- */
+  construireChoixD();
+  initDroites();
+  majBoutonSon();
+  var tailleAvant = "";
+  function auRedim() {
+    var r = $("cadre").getBoundingClientRect();
+    var cle = Math.round(r.width) + "x" + Math.round(r.height);
+    if (cle === tailleAvant) { return; }
+    tailleAvant = cle;
+    dimensionner();
+  }
+  if (window.ResizeObserver) { new ResizeObserver(auRedim).observe($("cadre")); } else { window.addEventListener("resize", auRedim); }
+  tout();
+  if (window.ETAT_INITIAL) { annoncer(guill("Touche « Plein écran » encore une fois pour remplir tout l’écran.")); }
+})();
+</script>
+</body>
+</html>

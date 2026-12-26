@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Que ferais-tu? - Le dilemme de Léa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EEF3F7;
+    --paper:#FFFFFF;
+    --ink:#2B2B33;
+    --ink-soft:#5A5A66;
+    --sam:#2E8B8B;
+    --sam-bg:#E3F3F1;
+    --amelie:#D9486B;
+    --amelie-bg:#FBE7EC;
+    --prof:#6B5B95;
+    --prof-bg:#EBE7F4;
+    --lea:#D99A1F;
+    --lea-bg:#FBF0DA;
+    --accent:#3F7DBF;
+    --accent-dark:#2C5F97;
+    --shadow:rgba(43,43,51,0.14);
+    --line:#DCE4EC;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;
+    padding:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Nunito',sans-serif;
+    overflow:hidden;
+    height:100%;
+    width:100%;
+  }
+  .stage{
+    position:relative;
+    width:100%;
+    height:100vh;
+    min-height:560px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:24px 4vw 90px 4vw;
+  }
+  .slide{
+    display:none;
+    width:100%;
+    max-width:980px;
+    max-height:100%;
+    overflow-y:auto;
+    padding:8px 6px 24px 6px;
+  }
+  .slide.active{
+    display:block;
+    animation:fadeIn .45s ease;
+  }
+  @keyframes fadeIn{
+    from{opacity:0; transform:translateY(10px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  h1,h2,h3{
+    font-family:'Baloo 2',cursive;
+    margin:0 0 14px 0;
+    line-height:1.15;
+  }
+  p{ line-height:1.55; font-size:1.15rem; }
+  .eyebrow{
+    font-family:'Baloo 2',cursive;
+    font-weight:600;
+    color:var(--accent-dark);
+    font-size:1.05rem;
+    letter-spacing:0.3px;
+    margin-bottom:6px;
+  }
+
+  /* ---------- TITLE SLIDE ---------- */
+  .title-slide{ text-align:center; }
+  .series-badge{
+    display:inline-block;
+    background:var(--accent);
+    color:#fff;
+    font-family:'Baloo 2',cursive;
+    font-weight:700;
+    font-size:1.15rem;
+    padding:10px 26px;
+    border-radius:40px;
+    margin-bottom:22px;
+    box-shadow:0 6px 14px var(--shadow);
+  }
+  .title-slide h1{
+    font-size:clamp(2rem,5vw,3.2rem);
+    color:var(--ink);
+  }
+  .title-slide .subtitle{
+    font-size:1.35rem;
+    color:var(--ink-soft);
+    margin-bottom:34px;
+  }
+  .episode-tag{
+    font-family:'Baloo 2',cursive;
+    color:var(--lea);
+    font-weight:700;
+    margin-bottom:6px;
+  }
+  .start-btn{
+    background:var(--accent);
+    color:#fff;
+    border:none;
+    font-family:'Baloo 2',cursive;
+    font-size:1.35rem;
+    font-weight:600;
+    padding:18px 44px;
+    border-radius:20px;
+    cursor:pointer;
+    min-height:64px;
+    box-shadow:0 8px 0 var(--accent-dark);
+    transition:transform .1s ease;
+  }
+  .start-btn:active{ transform:translateY(6px); box-shadow:0 2px 0 var(--accent-dark); }
+
+  /* ---------- STORY / MISE EN SITUATION ---------- */
+  .story-card{
+    background:var(--paper);
+    border-radius:24px;
+    padding:32px 36px;
+    box-shadow:0 10px 26px var(--shadow);
+    border-left:10px solid var(--lea);
+  }
+  .story-scene{
+    display:flex;
+    gap:24px;
+    align-items:flex-start;
+    flex-wrap:wrap;
+  }
+  .scene-icon{ flex:0 0 auto; }
+  .scene-text{ flex:1 1 300px; }
+  .glossaire{
+    font-size:0.95rem;
+    color:var(--ink-soft);
+    background:var(--bg);
+    border-radius:12px;
+    padding:12px 16px;
+    margin-top:16px;
+  }
+  .glossaire b{ color:var(--accent-dark); }
+
+  /* ---------- CHARACTER SLIDES ---------- */
+  .char-card{
+    background:var(--paper);
+    border-radius:24px;
+    padding:30px 34px;
+    box-shadow:0 10px 26px var(--shadow);
+    display:flex;
+    gap:26px;
+    align-items:flex-start;
+    flex-wrap:wrap;
+  }
+  .char-card .avatar-wrap{ flex:0 0 auto; text-align:center; }
+  .char-card .char-content{ flex:1 1 320px; }
+  .char-name{ font-size:1.7rem; margin-bottom:2px; }
+  .char-role{ font-size:1.05rem; color:var(--ink-soft); margin-bottom:16px; font-weight:700;}
+  .speech-bubble{
+    position:relative;
+    border-radius:18px;
+    padding:16px 20px;
+    font-family:'Baloo 2',cursive;
+    font-size:1.25rem;
+    margin-bottom:18px;
+  }
+  .speech-bubble:after{
+    content:"";
+    position:absolute;
+    left:34px;
+    top:-10px;
+    border-width:0 12px 12px 12px;
+    border-style:solid;
+  }
+  .sam-card{ border-top:8px solid var(--sam); }
+  .sam-bubble{ background:var(--sam-bg); color:#1E5C5C; }
+  .sam-bubble:after{ border-color:transparent transparent var(--sam-bg) transparent; }
+  .amelie-card{ border-top:8px solid var(--amelie); }
+  .amelie-bubble{ background:var(--amelie-bg); color:#8C2942; }
+  .amelie-bubble:after{ border-color:transparent transparent var(--amelie-bg) transparent; }
+  .prof-card{ border-top:8px solid var(--prof); }
+  .prof-bubble{ background:var(--prof-bg); color:#463A6B; }
+  .prof-bubble:after{ border-color:transparent transparent var(--prof-bg) transparent; }
+
+  /* ---------- DECISION SLIDE ---------- */
+  .decision-intro{
+    text-align:center;
+    max-width:760px;
+    margin:0 auto 20px auto;
+  }
+  .options-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    gap:16px;
+    margin-bottom:10px;
+  }
+  .option-btn{
+    background:var(--paper);
+    border:3px solid var(--line);
+    border-radius:18px;
+    padding:18px 18px;
+    text-align:left;
+    cursor:pointer;
+    font-family:'Nunito',sans-serif;
+    min-height:64px;
+    box-shadow:0 6px 14px var(--shadow);
+    transition:border-color .15s ease, transform .1s ease;
+  }
+  .option-btn:hover{ transform:translateY(-2px); }
+  .option-btn.selected{ border-color:var(--accent); background:#EAF2FB; }
+  .option-letter{
+    display:inline-block;
+    background:var(--accent);
+    color:#fff;
+    font-family:'Baloo 2',cursive;
+    font-weight:700;
+    width:32px;
+    height:32px;
+    line-height:32px;
+    text-align:center;
+    border-radius:50%;
+    margin-right:10px;
+  }
+  .option-title{ font-family:'Baloo 2',cursive; font-size:1.15rem; font-weight:600; }
+  .explanation-panel{
+    display:none;
+    background:var(--lea-bg);
+    border-radius:16px;
+    padding:20px 24px;
+    margin-top:6px;
+    border-left:8px solid var(--lea);
+  }
+  .explanation-panel.show{ display:block; animation:fadeIn .35s ease; }
+  .explanation-panel h3{ color:#8A6410; font-size:1.15rem; margin-bottom:8px; }
+
+  /* ---------- DISCUSSION SLIDE ---------- */
+  .discussion-card{
+    background:var(--paper);
+    border-radius:24px;
+    padding:30px 34px;
+    box-shadow:0 10px 26px var(--shadow);
+  }
+  .discussion-questions{ list-style:none; padding:0; margin:0 0 20px 0; }
+  .discussion-questions li{
+    background:var(--bg);
+    border-radius:14px;
+    padding:14px 18px;
+    margin-bottom:10px;
+    font-size:1.1rem;
+  }
+  .values-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:22px;
+  }
+  .value-pill{
+    background:var(--accent);
+    color:#fff;
+    font-family:'Baloo 2',cursive;
+    font-weight:600;
+    padding:9px 18px;
+    border-radius:30px;
+    font-size:1rem;
+  }
+  .quote-block{
+    background:var(--prof-bg);
+    border-radius:14px;
+    padding:14px 20px;
+    margin-bottom:10px;
+    font-style:italic;
+    color:#463A6B;
+  }
+  .quote-source{
+    display:block;
+    font-style:normal;
+    font-weight:700;
+    margin-top:6px;
+    font-size:0.95rem;
+    color:var(--ink-soft);
+  }
+
+  /* ---------- END SLIDE ---------- */
+  .end-slide{ text-align:center; }
+  .end-slide h1{ color:var(--accent-dark); }
+
+  /* ---------- NAVIGATION ---------- */
+  .nav-bar{
+    position:fixed;
+    bottom:0; left:0; right:0;
+    height:78px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:22px;
+    background:var(--paper);
+    box-shadow:0 -6px 18px var(--shadow);
+  }
+  .nav-btn{
+    width:58px; height:58px;
+    border-radius:50%;
+    border:none;
+    background:var(--accent);
+    color:#fff;
+    font-size:1.6rem;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 5px 0 var(--accent-dark);
+  }
+  .nav-btn:active{ transform:translateY(3px); box-shadow:0 2px 0 var(--accent-dark); }
+  .nav-btn:disabled{ background:#B9C6D4; box-shadow:0 5px 0 #9AAAB9; cursor:default; }
+  .dots{ display:flex; gap:9px; }
+  .dot{
+    width:14px; height:14px;
+    border-radius:50%;
+    background:var(--line);
+    cursor:pointer;
+    border:none;
+    padding:0;
+  }
+  .dot.active{ background:var(--accent); transform:scale(1.25); }
+
+  @media (max-width:640px){
+    .char-card{ flex-direction:column; }
+    p{ font-size:1.05rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <!-- SLIDE 0 : TITRE -->
+  <section class="slide active" data-slide="0">
+    <div class="title-slide">
+      <div class="series-badge">QUE FERAIS-TU? &mdash; série de dilemmes</div>
+      <div class="episode-tag">Épisode 1</div>
+      <h1>Le dilemme de Léa</h1>
+      <div class="subtitle">Dire la vérité... ou protéger un ami?</div>
+      <svg width="180" height="140" viewBox="0 0 180 140" style="margin-bottom:26px;">
+        <ellipse cx="90" cy="128" rx="70" ry="8" fill="#00000012"/>
+        <rect x="30" y="30" width="120" height="80" rx="14" fill="#FFFFFF" stroke="#DCE4EC" stroke-width="3"/>
+        <circle cx="60" cy="70" r="16" fill="#D99A1F"/>
+        <circle cx="120" cy="70" r="16" fill="#2E8B8B"/>
+        <circle cx="55" cy="66" r="2.4" fill="#2B2B33"/>
+        <circle cx="65" cy="66" r="2.4" fill="#2B2B33"/>
+        <path d="M55 76 Q60 80 65 76" stroke="#2B2B33" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <circle cx="115" cy="66" r="2.4" fill="#2B2B33"/>
+        <circle cx="125" cy="66" r="2.4" fill="#2B2B33"/>
+        <path d="M113 78 Q120 74 127 78" stroke="#2B2B33" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </svg>
+      <br>
+      <button class="start-btn" onclick="goTo(1)">Commencer l'histoire</button>
+    </div>
+  </section>
+
+  <!-- SLIDE 1 : MISE EN SITUATION -->
+  <section class="slide" data-slide="1">
+    <div class="eyebrow">La mise en situation</div>
+    <div class="story-card">
+      <div class="story-scene">
+        <div class="scene-icon">
+          <svg width="90" height="90" viewBox="0 0 90 90">
+            <rect x="6" y="14" width="78" height="58" rx="10" fill="#EAF2FB" stroke="#3F7DBF" stroke-width="3"/>
+            <rect x="18" y="26" width="54" height="8" rx="3" fill="#3F7DBF"/>
+            <rect x="18" y="40" width="54" height="8" rx="3" fill="#B9CFE8"/>
+            <rect x="18" y="54" width="30" height="8" rx="3" fill="#B9CFE8"/>
+          </svg>
+        </div>
+        <div class="scene-text">
+          <h2>L'examen de mathématiques</h2>
+          <p>Pendant un examen important, Léa regarde discrètement autour d'elle. Elle voit son ami Sam ouvrir son cahier sous son pupitre pour vérifier une formule. Personne d'autre ne l'a vu.</p>
+          <p>Après l'examen, Léa apprend que Amélie, une autre élève, a eu une note plus basse que Sam &mdash; même si Amélie a étudié très fort toute la semaine.</p>
+          <p><b>Léa se sent mal à l'aise.</b> Elle ne sait pas quoi faire: parler à l'enseignante, parler à Sam en privé, ou ne rien dire du tout.</p>
+        </div>
+      </div>
+      <div class="glossaire"><b>Mot nouveau :</b> tricher = copier les réponses ou regarder des notes qui ne sont pas permises pendant un examen.</div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2 : SAM -->
+  <section class="slide" data-slide="2">
+    <div class="eyebrow">Point de vue d'un personnage</div>
+    <div class="char-card sam-card">
+      <div class="avatar-wrap">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" fill="var(--sam-bg)"/>
+          <circle cx="60" cy="55" r="30" fill="#2E8B8B"/>
+          <circle cx="49" cy="52" r="3.4" fill="#123939"/>
+          <circle cx="71" cy="52" r="3.4" fill="#123939"/>
+          <path d="M48 66 Q60 60 72 66" stroke="#123939" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="char-content">
+        <h2 class="char-name">Sam</h2>
+        <div class="char-role">L'ami qui a triché</div>
+        <div class="speech-bubble sam-bubble">"Si je rapporte une mauvaise note à la maison, mes parents vont être très déçus. J'ai eu peur, alors j'ai regardé ma formule. Je regrette déjà."</div>
+        <p>Sam étudie fort d'habitude, mais cette semaine, il était stressé. Chez lui, ses parents parlent souvent de l'importance d'avoir de bonnes notes. Sam a peur de les décevoir. Il sait que ce qu'il a fait n'est pas correct, mais sur le moment, la peur a été plus forte que sa réflexion.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3 : AMÉLIE -->
+  <section class="slide" data-slide="3">
+    <div class="eyebrow">Point de vue d'un personnage</div>
+    <div class="char-card amelie-card">
+      <div class="avatar-wrap">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" fill="var(--amelie-bg)"/>
+          <circle cx="60" cy="55" r="30" fill="#D9486B"/>
+          <circle cx="49" cy="52" r="3.4" fill="#4A1220"/>
+          <circle cx="71" cy="52" r="3.4" fill="#4A1220"/>
+          <path d="M48 68 Q60 62 72 68" stroke="#4A1220" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="char-content">
+        <h2 class="char-name">Amélie</h2>
+        <div class="char-role">L'élève qui a étudié fort</div>
+        <div class="speech-bubble amelie-bubble">"J'ai révisé tous les soirs cette semaine. Si j'apprenais que quelqu'un a triché et a eu une meilleure note que moi, je me sentirais trahie. Ce ne serait pas juste."</div>
+        <p>Amélie ne sait pas encore ce qui s'est passé. Elle a mis beaucoup d'efforts dans son étude. Pour elle, le travail et l'honnêteté devraient être récompensés de façon juste. Si la vérité sortait, elle voudrait que la situation soit réglée équitablement &mdash; sans forcément que Sam soit puni très durement.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4 : ENSEIGNANTE -->
+  <section class="slide" data-slide="4">
+    <div class="eyebrow">Point de vue d'un personnage</div>
+    <div class="char-card prof-card">
+      <div class="avatar-wrap">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" fill="var(--prof-bg)"/>
+          <circle cx="60" cy="55" r="30" fill="#6B5B95"/>
+          <circle cx="49" cy="52" r="3.4" fill="#2C2440"/>
+          <circle cx="71" cy="52" r="3.4" fill="#2C2440"/>
+          <path d="M48 67 Q60 63 72 67" stroke="#2C2440" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <rect x="40" y="24" width="40" height="8" rx="4" fill="#463A6B"/>
+        </svg>
+      </div>
+      <div class="char-content">
+        <h2 class="char-name">Mme Dubois</h2>
+        <div class="char-role">L'enseignante</div>
+        <div class="speech-bubble prof-bubble">"Je veux que chaque élève réussisse honnêtement, et je veux aussi que la classe reste un endroit où l'on se fait confiance. Quand quelqu'un se trompe, je préfère l'aider à se corriger plutôt que seulement le punir."</div>
+        <p>Mme Dubois se soucie de la réussite de tous ses élèves, y compris Sam. Elle sait que Sam vit de la pression à la maison. Elle veut que la classe soit juste pour tout le monde, mais elle croit aussi que les erreurs peuvent devenir des occasions d'apprendre, surtout si l'élève a le courage de les reconnaître lui-même.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5 : DÉCISION -->
+  <section class="slide" data-slide="5">
+    <div class="eyebrow">À ton tour</div>
+    <div class="decision-intro">
+      <h2>Si tu étais Léa, que ferais-tu?</h2>
+      <p>Il n'y a pas une seule bonne réponse. Clique sur chaque choix pour voir pourquoi il pourrait être une solution possible.</p>
+    </div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="revealChoice('a')"><span class="option-letter">A</span><span class="option-title">Dire la vérité à l'enseignante tout de suite</span></button>
+      <button class="option-btn" data-opt="b" onclick="revealChoice('b')"><span class="option-letter">B</span><span class="option-title">Parler d'abord à Sam, en privé</span></button>
+      <button class="option-btn" data-opt="c" onclick="revealChoice('c')"><span class="option-letter">C</span><span class="option-title">Ne rien dire, pour protéger l'amitié</span></button>
+      <button class="option-btn" data-opt="d" onclick="revealChoice('d')"><span class="option-letter">D</span><span class="option-title">Encourager Sam à avouer lui-même</span></button>
+    </div>
+
+    <div class="explanation-panel" id="panel-a">
+      <h3>Dire la vérité tout de suite</h3>
+      <p>Ce choix montre du courage et respecte l'honnêteté envers toute la classe, surtout envers Amélie. Le risque: Sam pourrait se sentir trahi, et l'amitié pourrait devenir difficile pendant un temps.</p>
+    </div>
+    <div class="explanation-panel" id="panel-b">
+      <h3>Parler d'abord à Sam, en privé</h3>
+      <p>Ce choix donne une chance à Sam de réfléchir et de corriger la situation lui-même, avant que Léa implique un adulte. Le risque: Sam pourrait refuser d'agir, et le temps qui passe pourrait rendre la situation plus compliquée.</p>
+    </div>
+    <div class="explanation-panel" id="panel-c">
+      <h3>Ne rien dire</h3>
+      <p>Ce choix protège l'amitié à court terme et évite un moment difficile. Le risque: Amélie reste traitée de façon injuste, et Léa pourrait se sentir mal à l'aise de garder ce secret.</p>
+    </div>
+    <div class="explanation-panel" id="panel-d">
+      <h3>Encourager Sam à avouer lui-même</h3>
+      <p>Ce choix laisse Sam prendre ses responsabilités, avec le soutien de Léa plutôt qu'une dénonciation directe. Cela demande du courage aux deux amis, et un peu de temps peut être nécessaire.</p>
+    </div>
+  </section>
+
+  <!-- SLIDE 6 : DISCUSSION DE CLASSE -->
+  <section class="slide" data-slide="6">
+    <div class="eyebrow">Discussion de classe</div>
+    <div class="discussion-card">
+      <h2>Parlons-en ensemble</h2>
+      <ul class="discussion-questions">
+        <li>Est-ce que "dire la vérité" veut toujours dire "rapporter quelqu'un"? Quelle est la différence?</li>
+        <li>Qu'est-ce qui est le plus important ici: la loyauté envers un ami ou la justice envers toute la classe?</li>
+        <li>Comment penses-tu que Sam se sentirait si Léa lui parlait en privé, avec gentillesse?</li>
+        <li>Est-ce que la décision de Léa pourrait changer si Sam était un ami très proche, ou un élève qu'elle connaît moins?</li>
+      </ul>
+      <h2>Valeurs en lien avec cette histoire</h2>
+      <div class="values-row">
+        <span class="value-pill">Honnêteté</span>
+        <span class="value-pill">Justice</span>
+        <span class="value-pill">Courage</span>
+        <span class="value-pill">Amitié</span>
+        <span class="value-pill">Respect</span>
+      </div>
+      <h2>Pour réfléchir encore plus loin</h2>
+      <div class="quote-block">"Que votre parole soit oui, oui, non, non."<span class="quote-source">&mdash; Évangile selon Matthieu</span></div>
+      <div class="quote-block">"Le courage n'est pas l'absence de peur, mais la victoire sur elle."<span class="quote-source">&mdash; Nelson Mandela</span></div>
+      <div class="quote-block">"La raison du plus fort est toujours la meilleure."<span class="quote-source">&mdash; Jean de La Fontaine, Le Loup et l'Agneau</span></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7 : FIN -->
+  <section class="slide" data-slide="7">
+    <div class="end-slide">
+      <svg width="140" height="110" viewBox="0 0 140 110" style="margin-bottom:10px;">
+        <circle cx="70" cy="50" r="46" fill="#EAF2FB"/>
+        <path d="M50 52 L64 66 L92 36" stroke="#3F7DBF" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h1>Bravo pour cette réflexion!</h1>
+      <p style="max-width:600px; margin:0 auto 10px auto;">Prends maintenant ta feuille d'activité pour dessiner et expliquer ta propre solution.</p>
+      <p style="max-width:600px; margin:0 auto; color:var(--ink-soft);">Épisode 1 de la série "Que ferais-tu?" &mdash; d'autres dilemmes s'en viennent!</p>
+    </div>
+  </section>
+
+</div>
+
+<div class="nav-bar">
+  <button class="nav-btn" id="prevBtn" onclick="prevSlide()">&#8592;</button>
+  <div class="dots" id="dots"></div>
+  <button class="nav-btn" id="nextBtn" onclick="nextSlide()">&#8594;</button>
+</div>
+
+<script>
+var totalSlides = 8;
+var current = 0;
+
+function buildDots(){
+  var dotsEl = document.getElementById("dots");
+  var i;
+  for(i=0;i<totalSlides;i++){
+    var d = document.createElement("button");
+    d.className = "dot";
+    d.setAttribute("data-index", i);
+    d.onclick = (function(idx){
+      return function(){ goTo(idx); };
+    })(i);
+    dotsEl.appendChild(d);
+  }
+}
+
+function goTo(n){
+  if(n < 0){ n = 0; }
+  if(n > totalSlides - 1){ n = totalSlides - 1; }
+  var slides = document.querySelectorAll(".slide");
+  var i;
+  for(i=0;i<slides.length;i++){
+    slides[i].classList.remove("active");
+  }
+  var target = document.querySelector('.slide[data-slide="' + n + '"]');
+  target.classList.add("active");
+  target.scrollTop = 0;
+  current = n;
+  updateNav();
+}
+
+function nextSlide(){ goTo(current + 1); }
+function prevSlide(){ goTo(current - 1); }
+
+function updateNav(){
+  var dots = document.querySelectorAll(".dot");
+  var i;
+  for(i=0;i<dots.length;i++){
+    if(i === current){ dots[i].classList.add("active"); }
+    else{ dots[i].classList.remove("active"); }
+  }
+  document.getElementById("prevBtn").disabled = (current === 0);
+  document.getElementById("nextBtn").disabled = (current === totalSlides - 1);
+}
+
+function revealChoice(opt){
+  var btn = document.querySelector('.option-btn[data-opt="' + opt + '"]');
+  var panel = document.getElementById("panel-" + opt);
+  if(panel.classList.contains("show")){
+    panel.classList.remove("show");
+    btn.classList.remove("selected");
+  } else {
+    panel.classList.add("show");
+    btn.classList.add("selected");
+  }
+}
+
+buildDots();
+updateNav();
+</script>
+
+</body>
+</html>

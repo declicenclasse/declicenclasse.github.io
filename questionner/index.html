@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>L'art de questionner — Formation professionnelle</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,600&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:    #12151E;
+  --ink2:   #3D4259;
+  --muted:  #7A8099;
+  --bg:     #F5F4EF;
+  --white:  #FEFEFE;
+  --line:   #E2E0D8;
+
+  --teal:   #1A7A6E; --teal-lt: #E0F2EF;
+  --amber:  #B85C1A; --amber-lt:#FEF0E6;
+  --slate:  #2D4A7A; --slate-lt:#E8EEF8;
+  --rose:   #8B2E4A; --rose-lt: #F8E8EE;
+  --sage:   #3D6B4A; --sage-lt: #E8F3EB;
+  --plum:   #5C3472; --plum-lt: #F0EAF6;
+
+  --sh: 0 2px 16px rgba(18,21,30,.07);
+  --sh2: 0 8px 40px rgba(18,21,30,.12);
+}
+
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; }
+
+body {
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  min-height:100vh;
+}
+
+/* ══ HERO ══ */
+.hero {
+  background:var(--ink);
+  color:white;
+  padding:0;
+  position:relative;
+  overflow:hidden;
+  min-height:340px;
+  display:flex;
+  align-items:flex-end;
+}
+.hero-bg {
+  position:absolute; inset:0;
+  background:
+    radial-gradient(ellipse 60% 80% at 80% 30%, rgba(26,122,110,.35) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 60% at 10% 80%, rgba(45,74,122,.3) 0%, transparent 65%),
+    var(--ink);
+}
+.hero-pattern {
+  position:absolute; inset:0; opacity:.04;
+  background-image: repeating-linear-gradient(
+    45deg,
+    white 0, white 1px,
+    transparent 0, transparent 50%
+  );
+  background-size: 24px 24px;
+}
+.hero-inner {
+  position:relative; z-index:1;
+  max-width:900px; margin:0 auto;
+  padding:56px 32px 48px;
+  width:100%;
+}
+.hero-eyebrow {
+  font-family:'DM Mono',monospace;
+  font-size:.72rem; font-weight:500;
+  letter-spacing:.18em; text-transform:uppercase;
+  color:rgba(255,255,255,.5);
+  margin-bottom:18px;
+  display:flex; align-items:center; gap:10px;
+}
+.hero-eyebrow::before {
+  content:''; width:28px; height:1.5px;
+  background:rgba(255,255,255,.3);
+}
+.hero h1 {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2rem,5vw,3.2rem);
+  font-weight:900;
+  line-height:1.1;
+  color:white;
+  margin-bottom:16px;
+}
+.hero h1 em {
+  font-style:italic;
+  color:#7ECDC4;
+}
+.hero-sub {
+  font-size:1.05rem; font-weight:300;
+  color:rgba(255,255,255,.65);
+  line-height:1.65;
+  max-width:580px;
+  margin-bottom:32px;
+}
+.hero-meta {
+  display:flex; gap:24px; flex-wrap:wrap;
+}
+.hero-pill {
+  display:flex; align-items:center; gap:7px;
+  font-size:.78rem; font-weight:500;
+  color:rgba(255,255,255,.55);
+}
+.hero-pill span { color:rgba(255,255,255,.85); font-weight:600; }
+
+/* ══ NAV ══ */
+.nav-bar {
+  background:var(--white);
+  border-bottom:2px solid var(--line);
+  position:sticky; top:0; z-index:50;
+  box-shadow:var(--sh);
+}
+.nav-inner {
+  max-width:900px; margin:0 auto;
+  display:flex; overflow-x:auto;
+  scrollbar-width:none;
+}
+.nav-inner::-webkit-scrollbar { display:none; }
+.nav-tab {
+  flex-shrink:0;
+  padding:16px 22px;
+  font-size:.8rem; font-weight:600;
+  color:var(--muted);
+  cursor:pointer;
+  border-bottom:2.5px solid transparent;
+  transition:all .2s;
+  white-space:nowrap;
+  background:none; border-top:none; border-left:none; border-right:none;
+  font-family:'DM Sans',sans-serif;
+}
+.nav-tab:hover { color:var(--ink); }
+.nav-tab.active { color:var(--teal); border-bottom-color:var(--teal); }
+
+/* ══ MAIN ══ */
+.main { max-width:900px; margin:0 auto; padding:40px 24px 80px; }
+
+/* ══ SECTION ══ */
+.section { display:none; animation:fadeIn .3s ease; }
+.section.active { display:block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+
+/* ══ SECTION HEADER ══ */
+.sec-head {
+  display:flex; align-items:flex-start; gap:18px;
+  margin-bottom:36px; padding-bottom:28px;
+  border-bottom:1.5px solid var(--line);
+}
+.sec-num {
+  font-family:'Playfair Display',serif;
+  font-size:3.5rem; font-weight:900;
+  line-height:1; flex-shrink:0;
+  color:var(--line);
+  margin-top:-4px;
+}
+.sec-title { font-family:'Playfair Display',serif; font-size:1.6rem; font-weight:700; line-height:1.25; margin-bottom:8px; }
+.sec-desc { font-size:.9rem; color:var(--ink2); line-height:1.65; }
+
+/* ══ INTRO CARD ══ */
+.intro-card {
+  background:var(--ink);
+  color:white;
+  border-radius:18px;
+  padding:28px 32px;
+  margin-bottom:32px;
+  position:relative; overflow:hidden;
+}
+.intro-card::before {
+  content:''; position:absolute;
+  top:-40px; right:-40px;
+  width:200px; height:200px;
+  border-radius:50%;
+  background:rgba(126,205,196,.08);
+}
+.intro-card blockquote {
+  font-family:'Playfair Display',serif;
+  font-size:1.15rem; font-style:italic;
+  line-height:1.65; color:rgba(255,255,255,.9);
+  margin-bottom:14px;
+}
+.intro-card cite {
+  font-size:.75rem; color:rgba(255,255,255,.45);
+  font-style:normal; font-family:'DM Mono',monospace;
+}
+
+/* ══ CONSEIL GRID ══ */
+.conseils-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+@media(max-width:640px){ .conseils-grid { grid-template-columns:1fr; } }
+
+.conseil-card {
+  background:var(--white);
+  border:1.5px solid var(--line);
+  border-radius:16px;
+  padding:22px 22px 20px;
+  cursor:pointer;
+  transition:all .2s;
+  position:relative;
+  overflow:hidden;
+}
+.conseil-card::before {
+  content:'';
+  position:absolute; top:0; left:0;
+  width:4px; height:100%;
+  background:var(--color);
+  opacity:.7;
+}
+.conseil-card:hover {
+  border-color:var(--color);
+  box-shadow:var(--sh);
+  transform:translateY(-2px);
+}
+.conseil-card.open { border-color:var(--color); background:var(--white); }
+.conseil-num {
+  font-family:'DM Mono',monospace;
+  font-size:.68rem; font-weight:500;
+  color:var(--color); letter-spacing:.1em;
+  text-transform:uppercase;
+  margin-bottom:6px;
+}
+.conseil-title {
+  font-family:'Playfair Display',serif;
+  font-size:1rem; font-weight:700;
+  line-height:1.3; margin-bottom:10px;
+}
+.conseil-teaser {
+  font-size:.82rem; color:var(--muted);
+  line-height:1.55;
+}
+.conseil-body {
+  display:none;
+  margin-top:14px; padding-top:14px;
+  border-top:1.5px solid var(--line);
+  font-size:.85rem; color:var(--ink2);
+  line-height:1.65;
+}
+.conseil-card.open .conseil-body { display:block; }
+.conseil-toggle {
+  position:absolute; top:18px; right:18px;
+  width:26px; height:26px; border-radius:50%;
+  background:var(--color); color:white;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1rem; font-weight:700;
+  transition:transform .2s;
+  flex-shrink:0;
+}
+.conseil-card.open .conseil-toggle { transform:rotate(45deg); }
+
+/* ══ EXAMPLE BOX ══ */
+.ex-box {
+  background:var(--bg);
+  border-radius:10px;
+  padding:14px 16px;
+  margin:10px 0 0;
+  font-size:.82rem;
+}
+.ex-label {
+  font-family:'DM Mono',monospace;
+  font-size:.65rem; font-weight:500;
+  text-transform:uppercase; letter-spacing:.1em;
+  margin-bottom:6px;
+}
+.ex-open { color:var(--sage); }
+.ex-closed { color:var(--rose); }
+.ex-row {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:8px; margin-top:6px;
+}
+@media(max-width:500px){ .ex-row { grid-template-columns:1fr; } }
+.ex-item {
+  padding:10px 12px;
+  border-radius:8px;
+  font-size:.8rem; line-height:1.5;
+}
+.ex-item.closed { background:var(--rose-lt); color:var(--rose); border:1px solid #f0c0cc; }
+.ex-item.open   { background:var(--sage-lt); color:var(--sage); border:1px solid #b0d4ba; }
+.ex-item::before { font-weight:700; display:block; font-size:.68rem; margin-bottom:3px; }
+.ex-item.closed::before { content:'✗ Fermée'; }
+.ex-item.open::before   { content:'✓ Ouverte'; }
+
+/* ══ PHASES ══ */
+.phases-wrap { display:flex; flex-direction:column; gap:20px; }
+.phase-card {
+  background:var(--white);
+  border:1.5px solid var(--line);
+  border-radius:18px;
+  overflow:hidden;
+}
+.phase-header {
+  display:flex; align-items:center; gap:16px;
+  padding:22px 26px;
+  cursor:pointer;
+  transition:background .15s;
+  user-select:none;
+}
+.phase-header:hover { background:var(--bg); }
+.phase-badge {
+  width:48px; height:48px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Playfair Display',serif;
+  font-size:1.1rem; font-weight:900;
+  color:white; flex-shrink:0;
+  background:var(--col);
+}
+.phase-tag {
+  font-family:'DM Mono',monospace;
+  font-size:.68rem; font-weight:500;
+  text-transform:uppercase; letter-spacing:.1em;
+  color:var(--col);
+  margin-bottom:4px;
+}
+.phase-name {
+  font-family:'Playfair Display',serif;
+  font-size:1.1rem; font-weight:700;
+}
+.phase-chevron {
+  margin-left:auto; font-size:1.1rem; color:var(--muted);
+  transition:transform .25s;
+}
+.phase-card.open .phase-chevron { transform:rotate(180deg); }
+.phase-body {
+  display:none;
+  padding:0 26px 24px;
+  border-top:1.5px solid var(--line);
+}
+.phase-card.open .phase-body { display:block; }
+.phase-intro {
+  font-size:.88rem; color:var(--ink2);
+  line-height:1.65; padding-top:18px; margin-bottom:20px;
+}
+.but-section { margin-bottom:18px; }
+.but-label {
+  font-family:'DM Mono',monospace;
+  font-size:.68rem; font-weight:500;
+  text-transform:uppercase; letter-spacing:.1em;
+  color:var(--muted); margin-bottom:8px;
+}
+.q-list { display:flex; flex-direction:column; gap:6px; }
+.q-item {
+  display:flex; align-items:flex-start; gap:9px;
+  background:var(--bg); border-radius:9px;
+  padding:10px 12px; font-size:.83rem;
+  line-height:1.55; color:var(--ink2);
+}
+.q-item::before {
+  content:'?';
+  width:20px; height:20px;
+  background:var(--col);
+  color:white;
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:.68rem; font-weight:700;
+  flex-shrink:0; margin-top:1px;
+}
+
+/* ══ INTENTIONS GRID ══ */
+.intent-tabs {
+  display:flex; gap:6px; flex-wrap:wrap;
+  margin-bottom:24px;
+}
+.intent-tab {
+  padding:8px 16px; border-radius:99px;
+  border:1.5px solid var(--line);
+  background:var(--white);
+  font-size:.78rem; font-weight:600;
+  color:var(--muted); cursor:pointer;
+  transition:all .15s;
+  font-family:'DM Sans',sans-serif;
+}
+.intent-tab:hover { border-color:var(--ink2); color:var(--ink2); }
+.intent-tab.active { background:var(--ink); color:white; border-color:var(--ink); }
+
+.intent-panel { display:none; }
+.intent-panel.active { display:block; animation:fadeIn .25s ease; }
+
+.intent-card {
+  background:var(--white);
+  border:1.5px solid var(--line);
+  border-radius:16px; overflow:hidden;
+  margin-bottom:16px;
+}
+.intent-head {
+  padding:18px 22px;
+  background:var(--col-lt);
+  display:flex; align-items:center; gap:12px;
+}
+.intent-ico { font-size:1.4rem; }
+.intent-ttl {
+  font-family:'Playfair Display',serif;
+  font-size:.95rem; font-weight:700;
+  color:var(--col);
+}
+.intent-body { padding:18px 22px; }
+.cols { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+@media(max-width:560px){ .cols { grid-template-columns:1fr; } }
+.col-head {
+  font-family:'DM Mono',monospace;
+  font-size:.65rem; font-weight:500;
+  text-transform:uppercase; letter-spacing:.1em;
+  color:var(--muted); margin-bottom:10px;
+}
+.intent-q {
+  display:flex; gap:8px; margin-bottom:7px;
+  font-size:.82rem; line-height:1.5; color:var(--ink2);
+}
+.intent-q::before {
+  content:'→'; color:var(--col);
+  font-weight:700; flex-shrink:0;
+}
+.intent-piste {
+  display:flex; gap:8px; margin-bottom:7px;
+  font-size:.82rem; line-height:1.5; color:var(--ink2);
+}
+.intent-piste::before {
+  content:'…'; color:var(--col);
+  font-weight:700; flex-shrink:0; font-style:italic;
+}
+
+/* ══ SYNTHÈSE ══ */
+.synth-grid {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:16px; margin-bottom:28px;
+}
+@media(max-width:560px){ .synth-grid { grid-template-columns:1fr; } }
+.synth-card {
+  background:var(--white);
+  border:1.5px solid var(--line);
+  border-radius:14px; padding:20px;
+}
+.synth-ico { font-size:1.6rem; margin-bottom:10px; }
+.synth-title {
+  font-family:'Playfair Display',serif;
+  font-size:.95rem; font-weight:700;
+  margin-bottom:8px;
+}
+.synth-text { font-size:.82rem; color:var(--ink2); line-height:1.6; }
+
+.formula-box {
+  background:var(--ink);
+  border-radius:18px; padding:28px 32px;
+  color:white; margin-bottom:28px;
+}
+.formula-title {
+  font-family:'Playfair Display',serif;
+  font-size:1.1rem; font-weight:700;
+  margin-bottom:18px; color:#7ECDC4;
+}
+.formula-steps {
+  display:grid; grid-template-columns: repeat(3, 1fr);
+  gap:12px;
+}
+@media(max-width:560px){ .formula-steps { grid-template-columns:1fr; } }
+.formula-step {
+  background:rgba(255,255,255,.07);
+  border-radius:12px; padding:16px;
+  border:1px solid rgba(255,255,255,.1);
+}
+.step-num {
+  font-family:'Playfair Display',serif;
+  font-size:2rem; font-weight:900;
+  color:rgba(255,255,255,.15); margin-bottom:4px;
+}
+.step-label {
+  font-size:.82rem; font-weight:600;
+  color:rgba(255,255,255,.85); margin-bottom:6px;
+}
+.step-desc { font-size:.75rem; color:rgba(255,255,255,.45); line-height:1.5; }
+
+.verbes-box {
+  background:var(--white);
+  border:1.5px solid var(--line);
+  border-radius:16px; padding:22px 24px;
+}
+.verbes-title {
+  font-family:'Playfair Display',serif;
+  font-size:.95rem; font-weight:700;
+  margin-bottom:14px;
+}
+.verbes-grid {
+  display:flex; flex-wrap:wrap; gap:7px;
+}
+.verbe-chip {
+  padding:5px 12px; border-radius:99px;
+  font-size:.75rem; font-weight:600;
+  background:var(--col-lt); color:var(--col);
+  border:1px solid var(--col);
+  opacity:.75;
+}
+
+/* ══ PRATIQUE ══ */
+.pratique-intro {
+  background:var(--teal-lt);
+  border:1.5px solid var(--teal);
+  border-radius:14px; padding:18px 22px;
+  font-size:.88rem; color:var(--teal);
+  line-height:1.65; margin-bottom:28px;
+}
+.converter {
+  background:var(--white);
+  border:1.5px solid var(--line);
+  border-radius:18px; padding:26px;
+  margin-bottom:24px;
+}
+.converter-title {
+  font-family:'Playfair Display',serif;
+  font-size:1rem; font-weight:700;
+  margin-bottom:6px;
+}
+.converter-desc { font-size:.82rem; color:var(--muted); margin-bottom:18px; }
+.converter-input {
+  width:100%; padding:12px 16px;
+  border:1.5px solid var(--line);
+  border-radius:10px; resize:vertical;
+  min-height:80px;
+  font-family:'DM Sans',sans-serif;
+  font-size:.9rem; color:var(--ink);
+  background:var(--bg);
+  outline:none; transition:border-color .2s;
+}
+.converter-input:focus { border-color:var(--teal); background:white; }
+.converter-btn {
+  margin-top:12px;
+  padding:10px 22px; border-radius:10px;
+  background:var(--teal); color:white;
+  border:none; cursor:pointer;
+  font-family:'DM Sans',sans-serif;
+  font-size:.85rem; font-weight:600;
+  transition:all .18s;
+}
+.converter-btn:hover { background:#155f56; transform:translateY(-1px); }
+.convert-result {
+  display:none;
+  margin-top:16px; padding:14px 16px;
+  background:var(--sage-lt);
+  border:1.5px solid var(--sage);
+  border-radius:10px;
+  font-size:.85rem; color:var(--sage);
+  line-height:1.65;
+}
+.convert-result.show { display:block; animation:fadeIn .3s ease; }
+
+.checklist-card {
+  background:var(--white);
+  border:1.5px solid var(--line);
+  border-radius:18px; padding:26px;
+}
+.checklist-title {
+  font-family:'Playfair Display',serif;
+  font-size:1rem; font-weight:700; margin-bottom:16px;
+}
+.check-item {
+  display:flex; align-items:flex-start; gap:12px;
+  padding:10px 0; border-bottom:1px solid var(--line);
+  cursor:pointer; transition:opacity .15s;
+  user-select:none;
+}
+.check-item:last-child { border-bottom:none; }
+.check-box {
+  width:20px; height:20px; border-radius:5px;
+  border:2px solid var(--line); flex-shrink:0; margin-top:1px;
+  display:flex; align-items:center; justify-content:center;
+  transition:all .15s; background:white;
+}
+.check-item.checked .check-box {
+  background:var(--teal); border-color:var(--teal); color:white;
+}
+.check-item.checked .check-box::after { content:'✓'; font-size:.75rem; font-weight:700; }
+.check-text { font-size:.83rem; line-height:1.55; color:var(--ink2); }
+.check-item.checked .check-text { color:var(--muted); text-decoration:line-through; }
+.checklist-progress {
+  margin-top:16px; padding-top:14px; border-top:1.5px solid var(--line);
+  display:flex; align-items:center; gap:12px;
+}
+.check-bar-wrap { flex:1; background:var(--line); border-radius:99px; height:6px; overflow:hidden; }
+.check-bar { height:100%; background:var(--teal); border-radius:99px; transition:width .4s ease; width:0%; }
+.check-pct { font-size:.75rem; font-weight:700; color:var(--teal); width:34px; text-align:right; }
+
+/* ══ SHARED ══ */
+.divider { height:1.5px; background:var(--line); margin:28px 0; }
+.label-tag {
+  display:inline-flex; align-items:center; gap:5px;
+  padding:3px 10px; border-radius:99px;
+  font-size:.65rem; font-weight:700;
+  text-transform:uppercase; letter-spacing:.1em;
+  margin-bottom:6px;
+}
+.source-line {
+  font-size:.72rem; color:var(--muted);
+  font-family:'DM Mono',monospace;
+  margin-top:28px; padding-top:14px;
+  border-top:1px dashed var(--line);
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-pattern"></div>
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Formation professionnelle · Mathématiques Ontario</div>
+    <h1>L'art de questionner<br><em>de façon efficace</em></h1>
+    <p class="hero-sub">Susciter la réflexion des élèves et approfondir la compréhension conceptuelle des mathématiques — un guide synthèse pour les enseignantes et enseignants.</p>
+    <div class="hero-meta">
+      <div class="hero-pill">📋 <span>8 conseils</span> pour questionner</div>
+      <div class="hero-pill">🔄 <span>3 phases</span> de la leçon</div>
+      <div class="hero-pill">🛠 <span>Outils</span> pratiques interactifs</div>
+      <div class="hero-pill">📄 Source : <span>Secrétariat, 2011</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav-bar">
+  <div class="nav-inner">
+    <button class="nav-tab active" onclick="showTab('conseils',this)">① Les 8 conseils</button>
+    <button class="nav-tab" onclick="showTab('phases',this)">② Les 3 phases</button>
+    <button class="nav-tab" onclick="showTab('intentions',this)">③ Questions par intention</button>
+    <button class="nav-tab" onclick="showTab('synthese',this)">④ Synthèse</button>
+    <button class="nav-tab" onclick="showTab('pratique',this)">⑤ Mise en pratique</button>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ══════════ SECTION 1 : LES 8 CONSEILS ══════════ -->
+<div class="section active" id="sec-conseils">
+  <div class="sec-head">
+    <div class="sec-num">01</div>
+    <div>
+      <div class="sec-title">Huit conseils pour questionner efficacement</div>
+      <div class="sec-desc">Ces stratégies, tirées du document du Secrétariat (2011), permettent d'affiner l'art du questionnement en classe de mathématiques. Cliquez sur chaque conseil pour en apprendre davantage.</div>
+    </div>
+  </div>
+
+  <div class="intro-card">
+    <blockquote>« Ne dites jamais quelque chose qu'un enfant peut dire! Toutes les fois où je suis tenté de dire quelque chose aux élèves, j'essaie plutôt de poser une question. »</blockquote>
+    <cite>— Reinhart, 2000, traduction libre</cite>
+  </div>
+
+  <div class="conseils-grid">
+
+    <div class="conseil-card" style="--color:var(--teal)" onclick="toggleConseil(this)">
+      <div class="conseil-toggle">+</div>
+      <div class="conseil-num">Conseil 01</div>
+      <div class="conseil-title">Anticiper le raisonnement des élèves</div>
+      <div class="conseil-teaser">Résoudre soi-même le problème avant la leçon pour prévoir les approches des élèves.</div>
+      <div class="conseil-body">
+        <p>Avant d'enseigner, résolvez le problème de <strong>plusieurs façons différentes</strong>. Cette préparation vous permettra :</p>
+        <ul style="margin:10px 0 0 16px;line-height:1.8;font-size:.83rem;color:var(--ink2)">
+          <li>d'anticiper les stratégies que les élèves utiliseront;</li>
+          <li>de prévoir les difficultés potentielles;</li>
+          <li>de planifier des questions ciblées pour chaque approche.</li>
+        </ul>
+        <div class="ex-box" style="margin-top:12px;background:var(--teal-lt)">
+          <div class="ex-label" style="color:var(--teal)">🔑 Question clé à se poser</div>
+          <p style="font-size:.82rem;color:var(--teal)">Quelles sont les 3 façons dont mes élèves pourraient aborder ce problème ? Qu'est-ce qui pourrait les bloquer ?</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="conseil-card" style="--color:var(--slate)" onclick="toggleConseil(this)">
+      <div class="conseil-toggle">+</div>
+      <div class="conseil-num">Conseil 02</div>
+      <div class="conseil-title">Relier aux résultats d'apprentissage</div>
+      <div class="conseil-teaser">Ancrer chaque question dans les attentes du programme-cadre Ontario.</div>
+      <div class="conseil-body">
+        <p>Les questions efficaces découlent directement des <strong>attentes du curriculum</strong>. Cette connexion aide les élèves à se concentrer sur les grandes idées mathématiques.</p>
+        <div class="ex-box" style="margin-top:12px;background:var(--slate-lt)">
+          <div class="ex-label" style="color:var(--slate)">📋 Exemple concret</div>
+          <p style="font-size:.82rem;color:var(--slate);margin-bottom:6px"><strong>Grande idée :</strong> un même objet peut être décrit par différents attributs.</p>
+          <p style="font-size:.82rem;color:var(--slate);margin-bottom:6px"><strong>Problème :</strong> Un rectangle a une aire de 36 cm². Dessine tous les rectangles possibles.</p>
+          <p style="font-size:.82rem;color:var(--slate)"><strong>Question :</strong> Quels liens peux-tu établir entre la longueur des côtés et l'aire totale ?</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="conseil-card" style="--color:var(--sage)" onclick="toggleConseil(this)">
+      <div class="conseil-toggle">+</div>
+      <div class="conseil-num">Conseil 03</div>
+      <div class="conseil-title">Poser des questions ouvertes</div>
+      <div class="conseil-teaser">Des questions qui permettent plusieurs stratégies et réponses valides.</div>
+      <div class="conseil-body">
+        <p>Les questions ouvertes permettent à chaque élève de répondre <strong>selon son stade de développement</strong>, favorisant ainsi la différenciation intrinsèque.</p>
+        <div class="ex-box">
+          <div class="ex-row">
+            <div class="ex-item closed">4 + 6, égale ?</div>
+            <div class="ex-item open">Y a-t-il une autre façon d'obtenir 10 ?</div>
+            <div class="ex-item closed">Combien y a-t-il de côtés dans un quadrilatère ?</div>
+            <div class="ex-item open">Que remarques-tu au sujet de ces figures ?</div>
+          </div>
+        </div>
+        <div class="ex-box" style="margin-top:8px;background:var(--sage-lt)">
+          <div class="ex-label" style="color:var(--sage)">💬 Débuts de questions invitant à la réflexion</div>
+          <p style="font-size:.8rem;color:var(--sage);line-height:1.7">
+            <em>Tandis que tu réfléchis à… · Pendant que tu examines… · De quelle manière… · Étant donné ce que tu connais au sujet de… · Lorsque tu penses à…</em>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="conseil-card" style="--color:var(--amber)" onclick="toggleConseil(this)">
+      <div class="conseil-toggle">+</div>
+      <div class="conseil-num">Conseil 04</div>
+      <div class="conseil-title">Poser des questions auxquelles il faut répondre</div>
+      <div class="conseil-teaser">Éviter les questions rhétoriques qui donnent la réponse avant même qu'on la pose.</div>
+      <div class="conseil-body">
+        <p>Les questions rhétoriques <strong>court-circuitent la réflexion</strong> des élèves. Elles ne leur permettent pas de s'engager dans leur propre raisonnement.</p>
+        <div class="ex-box">
+          <div class="ex-row">
+            <div class="ex-item closed" style="background:var(--amber-lt);color:var(--amber);border-color:#f0c090">
+              <span style="font-weight:700;display:block;font-size:.68rem;margin-bottom:3px">✗ Rhétorique</span>
+              Un carré n'a-t-il pas quatre côtés ?
+            </div>
+            <div class="ex-item open">
+              <span style="font-weight:700;display:block;font-size:.68rem;margin-bottom:3px">✓ Engage la réflexion</span>
+              Qu'est-ce qui distingue un carré des autres quadrilatères ?
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="conseil-card" style="--color:var(--plum)" onclick="toggleConseil(this)">
+      <div class="conseil-toggle">+</div>
+      <div class="conseil-num">Conseil 05</div>
+      <div class="conseil-title">Utiliser des verbes d'action (Bloom)</div>
+      <div class="conseil-teaser">Des verbes qui activent des processus cognitifs élevés : créer, analyser, justifier…</div>
+      <div class="conseil-body">
+        <p>Les verbes d'action incitent les élèves à <strong>communiquer leur raisonnement</strong> et à approfondir leur compréhension. Ils sont directement liés aux niveaux supérieurs de la taxonomie de Bloom.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
+          <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">observer</span>
+          <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">évaluer</span>
+          <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">décider</span>
+          <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">conclure</span>
+          <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">comparer</span>
+          <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">relier</span>
+          <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">prédire</span>
+          <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">justifier</span>
+          <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">expliquer</span>
+          <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">distinguer</span>
+          <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">analyser</span>
+          <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">créer</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="conseil-card" style="--color:var(--rose)" onclick="toggleConseil(this)">
+      <div class="conseil-toggle">+</div>
+      <div class="conseil-num">Conseil 06</div>
+      <div class="conseil-title">Élargir la conversation à la classe</div>
+      <div class="conseil-teaser">Des questions qui dépassent le duo enseignant-élève pour créer un vrai discours mathématique.</div>
+      <div class="conseil-body">
+        <p>Le questionnement doit <strong>ouvrir les grandes idées à la discussion collective</strong>. Les conversations mathématiques doivent se produire entre élèves, pas seulement entre l'enseignant et un élève à la fois.</p>
+        <div class="ex-box" style="margin-top:12px;background:var(--rose-lt)">
+          <div class="ex-label" style="color:var(--rose)">💬 Formulations utiles</div>
+          <p style="font-size:.82rem;color:var(--rose);line-height:1.7">
+            • Qui peut expliquer la stratégie de _____ avec ses propres mots ?<br>
+            • Est-ce que quelqu'un a abordé le problème différemment ?<br>
+            • En quoi la solution de _____ ressemble-t-elle à la tienne ?
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="conseil-card" style="--color:var(--teal)" onclick="toggleConseil(this)">
+      <div class="conseil-toggle">+</div>
+      <div class="conseil-num">Conseil 07</div>
+      <div class="conseil-title">Garder les questions neutres</div>
+      <div class="conseil-teaser">Éviter les qualificatifs comme « facile » ou « difficile » qui influencent les élèves.</div>
+      <div class="conseil-body">
+        <p>Des expressions du visage, des gestes et un ton de voix peuvent aussi <strong>envoyer des signaux non voulus</strong> qui empêchent les élèves de réfléchir en profondeur.</p>
+        <div class="ex-box" style="margin-top:12px;background:var(--teal-lt)">
+          <div class="ex-label" style="color:var(--teal)">⚠️ À éviter</div>
+          <p style="font-size:.82rem;color:var(--teal)">
+            « C'est une question facile… » → décourage les élèves qui ne savent pas.<br>
+            « Voilà une question très difficile ! » → intimide avant même la réflexion.<br>
+            Sourire approbateur trop tôt → confirme avant que l'élève raisonne.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="conseil-card" style="--color:var(--slate)" onclick="toggleConseil(this)">
+      <div class="conseil-toggle">+</div>
+      <div class="conseil-num">Conseil 08</div>
+      <div class="conseil-title">Allouer un temps de réflexion suffisant</div>
+      <div class="conseil-teaser">Attendre au moins 3 secondes après une question — la qualité des réponses augmente considérablement.</div>
+      <div class="conseil-body">
+        <p>Lorsque les enseignants laissent un <strong>temps de réflexion de 3 secondes ou plus</strong>, ils remarquent que :</p>
+        <ul style="margin:10px 0 0 16px;line-height:1.8;font-size:.83rem;color:var(--ink2)">
+          <li>les élèves moins confiants répondent plus souvent;</li>
+          <li>la qualité et la quantité des réponses augmentent;</li>
+          <li>les élèves formulent leurs pensées avec plus de précision.</li>
+        </ul>
+        <div class="ex-box" style="margin-top:12px;background:var(--slate-lt)">
+          <div class="ex-label" style="color:var(--slate)">🛠 Stratégies</div>
+          <p style="font-size:.82rem;color:var(--slate)">
+            <strong>Pense / Parle / Partage</strong> — temps individuel, puis en paires, puis en grand groupe.<br>
+            <strong>Prendre des tours</strong> — chaque élève s'exprime avant la discussion collective.
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="source-line">Source : Secrétariat de la littératie et de la numératie (2011). L'art de questionner de façon efficace. Édition spéciale du Secrétariat n° 21.</div>
+</div>
+
+<!-- ══════════ SECTION 2 : LES 3 PHASES ══════════ -->
+<div class="section" id="sec-phases">
+  <div class="sec-head">
+    <div class="sec-num">02</div>
+    <div>
+      <div class="sec-title">Le questionnement dans les 3 phases de la leçon</div>
+      <div class="sec-desc">Le but du questionnement varie selon la partie de la leçon. Cliquez sur chaque phase pour explorer les questions associées.</div>
+    </div>
+  </div>
+
+  <div class="phases-wrap">
+
+    <!-- AVANT -->
+    <div class="phase-card" style="--col:var(--amber)">
+      <div class="phase-header" onclick="togglePhase(this.parentElement)">
+        <div class="phase-badge" style="background:var(--amber)">A</div>
+        <div>
+          <div class="phase-tag">Phase 1 · Mise en train</div>
+          <div class="phase-name">Avant — Activer les connaissances</div>
+        </div>
+        <div class="phase-chevron">▾</div>
+      </div>
+      <div class="phase-body">
+        <div class="phase-intro">
+          La mise en train prépare les élèves <strong>cognitivement au problème de la leçon</strong>. L'enseignant cherche à activer les connaissances antérieures, à déterminer l'état de préparation des élèves et à évoquer des stratégies connues.
+        </div>
+        <div class="but-section">
+          <div class="but-label" style="--col:var(--amber)">But : Comprendre la tâche et son contexte</div>
+          <div class="q-list" style="--col:var(--amber)">
+            <div class="q-item">Quelle information vas-tu utiliser pour résoudre ce problème ?</div>
+          </div>
+        </div>
+        <div class="but-section">
+          <div class="but-label" style="--col:var(--amber)">But : Établir des liens avec l'apprentissage antérieur</div>
+          <div class="q-list" style="--col:var(--amber)">
+            <div class="q-item">Quel autre problème similaire à celui-ci as-tu déjà résolu ?</div>
+            <div class="q-item">Notons tout ce que tu sais au sujet de ______.</div>
+            <div class="q-item">Qu'est-ce que ces deux ______ ont en commun ? Qu'est-ce qui est unique à chacun ?</div>
+          </div>
+        </div>
+        <div class="ex-box" style="background:var(--amber-lt);margin-top:6px">
+          <div class="ex-label" style="color:var(--amber)">💡 À retenir</div>
+          <p style="font-size:.82rem;color:var(--amber);line-height:1.6">Une observation attentive à ce stade permet de calibrer le questionnement pour le reste de la leçon. C'est le bon moment pour que les élèves se posent des questions entre eux.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PENDANT -->
+    <div class="phase-card" style="--col:var(--teal)">
+      <div class="phase-header" onclick="togglePhase(this.parentElement)">
+        <div class="phase-badge" style="background:var(--teal)">P</div>
+        <div>
+          <div class="phase-tag">Phase 2 · Exploration</div>
+          <div class="phase-name">Pendant — Soutenir le raisonnement</div>
+        </div>
+        <div class="phase-chevron">▾</div>
+      </div>
+      <div class="phase-body">
+        <div class="phase-intro">
+          Les élèves travaillent à la résolution du problème. Les questions servent à <strong>clarifier le raisonnement, stimuler la communication et guider sans donner la réponse</strong>. Cette phase offre de multiples possibilités d'évaluation au fil de l'enseignement.
+        </div>
+        <div class="but-section">
+          <div class="but-label">But : Clarifier le raisonnement et la compréhension</div>
+          <div class="q-list" style="--col:var(--teal)">
+            <div class="q-item">Comment le sais-tu ?</div>
+            <div class="q-item">Qu'est-ce que cette partie représente dans ta solution ?</div>
+            <div class="q-item">Comment sais-tu que ta réponse est raisonnable ?</div>
+          </div>
+        </div>
+        <div class="but-section">
+          <div class="but-label">But : Accent sur la communication</div>
+          <div class="q-list" style="--col:var(--teal)">
+            <div class="q-item">Que pourrais-tu ajouter à ta solution pour la rendre plus claire pour le lecteur ?</div>
+            <div class="q-item">Comment peux-tu représenter ton raisonnement ?</div>
+          </div>
+        </div>
+        <div class="but-section">
+          <div class="but-label">But : Faire une hypothèse</div>
+          <div class="q-list" style="--col:var(--teal)">
+            <div class="q-item">Que se passerait-il si… ?</div>
+            <div class="q-item">Est-ce que cela fonctionne à tout coup ? Peux-tu penser à des exemples où cela ne fonctionnerait pas ?</div>
+          </div>
+        </div>
+        <div class="ex-box" style="background:var(--teal-lt);margin-top:6px">
+          <div class="ex-label" style="color:var(--teal)">⚠️ Important</div>
+          <p style="font-size:.82rem;color:var(--teal);line-height:1.6">Il peut arriver que le questionnement ne soit <strong>pas approprié</strong> — les élèves ont parfois besoin de temps pour persévérer dans leur raisonnement sans interruption. Commencer par écouter activement avant d'intervenir.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- APRÈS -->
+    <div class="phase-card" style="--col:var(--slate)">
+      <div class="phase-header" onclick="togglePhase(this.parentElement)">
+        <div class="phase-badge" style="background:var(--slate)">O</div>
+        <div>
+          <div class="phase-tag">Phase 3 · Objectivation</div>
+          <div class="phase-name">Après — Consolider et généraliser</div>
+        </div>
+        <div class="phase-chevron">▾</div>
+      </div>
+      <div class="phase-body">
+        <div class="phase-intro">
+          L'enseignant coordonne le <strong>partage des solutions</strong> (bansho, échange mathématique, galerie des stratégies). Les questions guident les élèves pour établir des liens explicites entre solutions, concepts et stratégies, et formuler des généralisations.
+        </div>
+        <div class="but-section">
+          <div class="but-label">But : Clarifier les stratégies et la compréhension</div>
+          <div class="q-list" style="--col:var(--slate)">
+            <div class="q-item">Comment peux-tu arriver à la même réponse, mais d'une façon différente ?</div>
+            <div class="q-item">Comment pourrais-tu expliquer ce que _____ vient de nous dire avec tes propres mots ?</div>
+            <div class="q-item">Persuade-nous !</div>
+          </div>
+        </div>
+        <div class="but-section">
+          <div class="but-label">But : Raisonner mathématiquement</div>
+          <div class="q-list" style="--col:var(--slate)">
+            <div class="q-item">As-tu trouvé toutes les possibilités ? Comment le sais-tu ?</div>
+          </div>
+        </div>
+        <div class="but-section">
+          <div class="but-label">But : Comparer les solutions</div>
+          <div class="q-list" style="--col:var(--slate)">
+            <div class="q-item">En quoi cette solution est-elle similaire ou différente des autres ?</div>
+          </div>
+        </div>
+        <div class="but-section">
+          <div class="but-label">But : Synthétiser l'apprentissage</div>
+          <div class="q-list" style="--col:var(--slate)">
+            <div class="q-item">Qu'as-tu découvert au sujet de _____ tout en résolvant ce problème ?</div>
+            <div class="q-item">Qu'as-tu appris aujourd'hui ?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Quand donner de l'info -->
+  <div class="divider"></div>
+  <div style="background:var(--white);border:1.5px solid var(--line);border-radius:16px;padding:24px;margin-bottom:8px">
+    <div style="font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;margin-bottom:14px">🤔 Quand peut-on donner de l'information directement ?</div>
+    <p style="font-size:.85rem;color:var(--ink2);line-height:1.65;margin-bottom:14px">Selon Hiebert (2003), il y a 3 situations où l'enseignant peut transmettre de l'information sans compromettre le raisonnement :</p>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;gap:12px;background:var(--bg);border-radius:10px;padding:12px 14px">
+        <div style="font-family:'DM Mono',monospace;font-size:.75rem;font-weight:700;color:var(--teal);flex-shrink:0;padding-top:2px">①</div>
+        <div style="font-size:.83rem;color:var(--ink2);line-height:1.55"><strong>Notations conventionnelles</strong> — quand les élèves ont besoin du vocabulaire pour communiquer leur raisonnement (ex. : « Tu décris un triangle scalène »).</div>
+      </div>
+      <div style="display:flex;gap:12px;background:var(--bg);border-radius:10px;padding:12px 14px">
+        <div style="font-family:'DM Mono',monospace;font-size:.75rem;font-weight:700;color:var(--teal);flex-shrink:0;padding-top:2px">②</div>
+        <div style="font-size:.83rem;color:var(--ink2);line-height:1.55"><strong>Méthodes alternatives</strong> — lors de l'objectivation, présenter une stratégie non suggérée par les élèves, comme une <em>autre possibilité</em>, non la stratégie préférée.</div>
+      </div>
+      <div style="display:flex;gap:12px;background:var(--bg);border-radius:10px;padding:12px 14px">
+        <div style="font-family:'DM Mono',monospace;font-size:.75rem;font-weight:700;color:var(--teal);flex-shrink:0;padding-top:2px">③</div>
+        <div style="font-size:.83rem;color:var(--ink2);line-height:1.55"><strong>Concepts enchâssés</strong> — annoter les solutions des élèves pour rendre visibles les idées mathématiques implicites.</div>
+      </div>
+    </div>
+  </div>
+  <div class="source-line">Source : Hiebert, James (2003). Signposts for teaching mathematics through problem-solving.</div>
+</div>
+
+<!-- ══════════ SECTION 3 : INTENTIONS ══════════ -->
+<div class="section" id="sec-intentions">
+  <div class="sec-head">
+    <div class="sec-num">03</div>
+    <div>
+      <div class="sec-title">Questions et pistes selon l'intention pédagogique</div>
+      <div class="sec-desc">Ces banques de questions sont organisées par intention. Choisissez une catégorie pour explorer les questions et les pistes de réflexion pour les élèves.</div>
+    </div>
+  </div>
+
+  <div class="intent-tabs">
+    <button class="intent-tab active" onclick="showIntent('repres',this)">🖊 Représenter</button>
+    <button class="intent-tab" onclick="showIntent('objectiver',this)">🔍 Objectiver</button>
+    <button class="intent-tab" onclick="showIntent('liens',this)">🔗 Établir des liens</button>
+    <button class="intent-tab" onclick="showIntent('sentiments',this)">❤️ Attitudes</button>
+    <button class="intent-tab" onclick="showIntent('rapporter',this)">📣 Rapporter</button>
+    <button class="intent-tab" onclick="showIntent('predire',this)">🔮 Prédire / Inventer</button>
+  </div>
+
+  <!-- Représenter -->
+  <div class="intent-panel active" id="ip-repres">
+    <div class="intent-card" style="--col:var(--teal);--col-lt:var(--teal-lt)">
+      <div class="intent-head">
+        <div class="intent-ico">🖊</div>
+        <div>
+          <div class="intent-ttl">Amener les élèves à créer et partager leurs représentations mathématiques</div>
+        </div>
+      </div>
+      <div class="intent-body">
+        <p style="font-size:.8rem;color:var(--muted);margin-bottom:14px;font-style:italic">Ces questions aident les élèves à <strong>partager, montrer, décrire, démontrer et représenter</strong>.</p>
+        <div class="cols">
+          <div>
+            <div class="col-head">Questions de l'enseignant</div>
+            <div class="intent-q">Comment as-tu représenté ta réflexion (dessin, modèle, expression numérique) ?</div>
+            <div class="intent-q">Quelle est la meilleure façon de représenter ce que tu sais ?</div>
+            <div class="intent-q">Quelle stratégie as-tu utilisée ?</div>
+            <div class="intent-q">Comment vas-tu faire pour t'en souvenir la prochaine fois ?</div>
+            <div class="intent-q">Comment as-tu fait pour le montrer ?</div>
+          </div>
+          <div>
+            <div class="col-head">Pistes de réflexion pour les élèves</div>
+            <div class="intent-piste">J'ai décidé d'utiliser un(e)…</div>
+            <div class="intent-piste">___ est la meilleure façon de représenter la situation parce que…</div>
+            <div class="intent-piste">Je pourrais rendre cela plus clair en utilisant…</div>
+            <div class="intent-piste">Je peux m'en souvenir en…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Objectiver -->
+  <div class="intent-panel" id="ip-objectiver">
+    <div class="intent-card" style="--col:var(--slate);--col-lt:var(--slate-lt)">
+      <div class="intent-head">
+        <div class="intent-ico">🔍</div>
+        <div><div class="intent-ttl">Amener les élèves à objectiver</div></div>
+      </div>
+      <div class="intent-body">
+        <p style="font-size:.8rem;color:var(--muted);margin-bottom:14px;font-style:italic">Ces questions aident les élèves à <strong>analyser, comparer, opposer, tester, sonder, classer</strong>.</p>
+        <div class="cols">
+          <div>
+            <div class="col-head">Questions de l'enseignant</div>
+            <div class="intent-q">Sur quelles opérations mathématiques portait ta recherche ?</div>
+            <div class="intent-q">Quelles questions t'es-tu posées pendant le travail ?</div>
+            <div class="intent-q">Pourquoi as-tu pris cette décision ou choisi cette stratégie ?</div>
+            <div class="intent-q">Quelles modifications as-tu faites pour résoudre le problème ?</div>
+            <div class="intent-q">Comment le sais-tu ?</div>
+          </div>
+          <div>
+            <div class="col-head">Pistes de réflexion pour les élèves</div>
+            <div class="intent-piste">Je me suis demandé…</div>
+            <div class="intent-piste">Je me sentais vraiment…</div>
+            <div class="intent-piste">Quand j'ai décidé de ___, je pensais…</div>
+            <div class="intent-piste">J'ai trouvé difficile de ___ parce que…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Liens -->
+  <div class="intent-panel" id="ip-liens">
+    <div class="intent-card" style="--col:var(--sage);--col-lt:var(--sage-lt)">
+      <div class="intent-head">
+        <div class="intent-ico">🔗</div>
+        <div><div class="intent-ttl">Amener les élèves à établir des liens</div></div>
+      </div>
+      <div class="intent-body">
+        <p style="font-size:.8rem;color:var(--muted);margin-bottom:14px;font-style:italic">Ces questions aident les élèves à <strong>établir des liens, relier des idées, imaginer, identifier, comparer</strong>.</p>
+        <div class="cols">
+          <div>
+            <div class="col-head">Questions de l'enseignant</div>
+            <div class="intent-q">À quoi cela te fait-il penser ?</div>
+            <div class="intent-q">Peux-tu relier cela à d'autres idées mathématiques ?</div>
+            <div class="intent-q">Quand as-tu utilisé cette opération à la maison ? à l'école ? ailleurs ?</div>
+            <div class="intent-q">En quoi cela ressemble-t-il à quelque chose que tu as déjà fait ?</div>
+          </div>
+          <div>
+            <div class="col-head">Pistes de réflexion pour les élèves</div>
+            <div class="intent-piste">Cette nouvelle idée mathématique ressemble à…</div>
+            <div class="intent-piste">J'ai pensé à…</div>
+            <div class="intent-piste">J'ai déjà fait quelque chose comme cela avant quand…</div>
+            <div class="intent-piste">Je me rappelle quand nous…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sentiments -->
+  <div class="intent-panel" id="ip-sentiments">
+    <div class="intent-card" style="--col:var(--rose);--col-lt:var(--rose-lt)">
+      <div class="intent-head">
+        <div class="intent-ico">❤️</div>
+        <div><div class="intent-ttl">Partager sentiments, attitude et opinions envers les maths</div></div>
+      </div>
+      <div class="intent-body">
+        <p style="font-size:.8rem;color:var(--muted);margin-bottom:14px;font-style:italic">Ces questions aident les élèves à <strong>partager, réfléchir, décrire, comparer et raconter</strong>.</p>
+        <div class="cols">
+          <div>
+            <div class="col-head">Questions de l'enseignant</div>
+            <div class="intent-q">Qu'est-ce que tu aimerais savoir sur… ?</div>
+            <div class="intent-q">Qu'est-ce que tu penses des mathématiques ?</div>
+            <div class="intent-q">À quoi te font penser les mathématiques ?</div>
+            <div class="intent-q">Comment décrirais-tu les mathématiques ?</div>
+          </div>
+          <div>
+            <div class="col-head">Pistes de réflexion pour les élèves</div>
+            <div class="intent-piste">Si les mathématiques étaient un animal, ce serait…</div>
+            <div class="intent-piste">Ce que j'aime le plus dans les maths, c'est…</div>
+            <div class="intent-piste">J'ai besoin d'aide pour ___ parce que…</div>
+            <div class="intent-piste">Aujourd'hui, je me suis senti(e)…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rapporter -->
+  <div class="intent-panel" id="ip-rapporter">
+    <div class="intent-card" style="--col:var(--amber);--col-lt:var(--amber-lt)">
+      <div class="intent-head">
+        <div class="intent-ico">📣</div>
+        <div><div class="intent-ttl">Amener les élèves à rapporter leurs expériences</div></div>
+      </div>
+      <div class="intent-body">
+        <p style="font-size:.8rem;color:var(--muted);margin-bottom:14px;font-style:italic">Ces questions aident les élèves à <strong>raconter, décrire, expliquer, illustrer et résumer</strong>.</p>
+        <div class="cols">
+          <div>
+            <div class="col-head">Questions de l'enseignant</div>
+            <div class="intent-q">Comment as-tu résolu le problème ?</div>
+            <div class="intent-q">Quelle stratégie as-tu utilisée ?</div>
+            <div class="intent-q">Ta stratégie a-t-elle fonctionné ?</div>
+            <div class="intent-q">Qu'as-tu appris aujourd'hui ?</div>
+            <div class="intent-q">Que signifie pour toi le/la ___ ?</div>
+          </div>
+          <div>
+            <div class="col-head">Pistes de réflexion pour les élèves</div>
+            <div class="intent-piste">J'ai résolu le problème en…</div>
+            <div class="intent-piste">Ma stratégie a fonctionné parce que…</div>
+            <div class="intent-piste">À un petit enfant, je lui expliquerais que…</div>
+            <div class="intent-piste">Je peux représenter la situation par…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prédire -->
+  <div class="intent-panel" id="ip-predire">
+    <div class="intent-card" style="--col:var(--plum);--col-lt:var(--plum-lt)">
+      <div class="intent-head">
+        <div class="intent-ico">🔮</div>
+        <div><div class="intent-ttl">Prédire un résultat, inventer ou résoudre un problème</div></div>
+      </div>
+      <div class="intent-body">
+        <p style="font-size:.8rem;color:var(--muted);margin-bottom:14px;font-style:italic">Ces questions aident les élèves à <strong>créer, planifier, prédire, justifier, défendre, explorer et débattre</strong>.</p>
+        <div class="cols">
+          <div>
+            <div class="col-head">Questions de l'enseignant</div>
+            <div class="intent-q">Qu'arriverait-il si… ?</div>
+            <div class="intent-q">De quelle autre manière peux-tu résoudre le problème ?</div>
+            <div class="intent-q">Est-ce que ce serait la même chose si on utilisait des nombres différents ?</div>
+            <div class="intent-q">Comment pourrais-tu nous convaincre que… ?</div>
+            <div class="intent-q">Quelles sont les ressemblances entre l'addition et la multiplication ?</div>
+          </div>
+          <div>
+            <div class="col-head">Pistes de réflexion pour les élèves</div>
+            <div class="intent-piste">D'après la régularité, je pense que…</div>
+            <div class="intent-piste">Avec cet instrument, je pourrais…</div>
+            <div class="intent-piste">Un ___ ressemble à un ___ parce que…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="source-line">Tiré du Guide d'enseignement efficace des mathématiques, de la maternelle à la 6e année, Fascicule 2, p. 111-114.</div>
+</div>
+
+<!-- ══════════ SECTION 4 : SYNTHÈSE ══════════ -->
+<div class="section" id="sec-synthese">
+  <div class="sec-head">
+    <div class="sec-num">04</div>
+    <div>
+      <div class="sec-title">Synthèse — L'essentiel à retenir</div>
+      <div class="sec-desc">Un résumé visuel des concepts clés pour ancrer votre pratique réflexive.</div>
+    </div>
+  </div>
+
+  <div class="formula-box">
+    <div class="formula-title">La structure d'une bonne question (Huinker et Freckman, 2004)</div>
+    <div class="formula-steps">
+      <div class="formula-step">
+        <div class="step-num">1</div>
+        <div class="step-label">Une invitation à réfléchir</div>
+        <div class="step-desc">Un début de question qui ouvre un espace de réflexion : « Pendant que tu examines… », « Lorsque tu penses à… »</div>
+      </div>
+      <div class="formula-step">
+        <div class="step-num">2</div>
+        <div class="step-label">Un processus cognitif</div>
+        <div class="step-desc">Un verbe d'action qui active la pensée : comparer, justifier, prédire, analyser, relier, expliquer…</div>
+      </div>
+      <div class="formula-step">
+        <div class="step-num">3</div>
+        <div class="step-label">Un sujet particulier</div>
+        <div class="step-desc">Le contenu mathématique spécifique lié aux grandes idées du programme-cadre.</div>
+      </div>
+    </div>
+    <div style="margin-top:18px;padding:14px;background:rgba(255,255,255,.07);border-radius:10px;font-size:.82rem;color:rgba(255,255,255,.65);line-height:1.6;border:1px solid rgba(255,255,255,.1)">
+      <em>« L'ordre des trois parties peut varier, mais toutes les trois sont nécessaires pour formuler une question efficace qui favorise la réflexion. »</em>
+    </div>
+  </div>
+
+  <div class="synth-grid">
+    <div class="synth-card">
+      <div class="synth-ico">🎯</div>
+      <div class="synth-title">Le but du questionnement</div>
+      <div class="synth-text">Non pas diriger vers une solution prédéterminée, mais aider les élèves à <strong>préciser leur raisonnement</strong> et à voir les liens entre les idées mathématiques.</div>
+    </div>
+    <div class="synth-card">
+      <div class="synth-ico">👂</div>
+      <div class="synth-title">L'écoute active d'abord</div>
+      <div class="synth-text">Commencer par écouter activement plutôt que de demander immédiatement aux élèves d'expliquer. Cela révèle davantage sur leur raisonnement (Storeygard, 2010).</div>
+    </div>
+    <div class="synth-card">
+      <div class="synth-ico">🌱</div>
+      <div class="synth-title">Une compétence qui se développe</div>
+      <div class="synth-text">L'acquisition de compétences en questionnement prend du temps et exige de la pratique. Le résultat est une compréhension approfondie des concepts par les élèves.</div>
+    </div>
+    <div class="synth-card">
+      <div class="synth-ico">⚖️</div>
+      <div class="synth-title">Questions fermées vs ouvertes</div>
+      <div class="synth-text">Les questions fermées freinent la communication. Les questions ouvertes favorisent <strong>intrinsèquement la différenciation</strong> — chaque élève répond selon son développement.</div>
+    </div>
+  </div>
+
+  <div class="verbes-box">
+    <div class="verbes-title">📚 Verbes d'action pour des questions de haut niveau (Bloom)</div>
+    <div class="verbes-grid">
+      <span class="verbe-chip" style="--col:var(--teal);--col-lt:var(--teal-lt)">observer</span>
+      <span class="verbe-chip" style="--col:var(--slate);--col-lt:var(--slate-lt)">évaluer</span>
+      <span class="verbe-chip" style="--col:var(--sage);--col-lt:var(--sage-lt)">décider</span>
+      <span class="verbe-chip" style="--col:var(--amber);--col-lt:var(--amber-lt)">conclure</span>
+      <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">remarquer</span>
+      <span class="verbe-chip" style="--col:var(--rose);--col-lt:var(--rose-lt)">résumer</span>
+      <span class="verbe-chip" style="--col:var(--teal);--col-lt:var(--teal-lt)">visualiser</span>
+      <span class="verbe-chip" style="--col:var(--slate);--col-lt:var(--slate-lt)">comparer</span>
+      <span class="verbe-chip" style="--col:var(--sage);--col-lt:var(--sage-lt)">relier</span>
+      <span class="verbe-chip" style="--col:var(--amber);--col-lt:var(--amber-lt)">contraster</span>
+      <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">prédire</span>
+      <span class="verbe-chip" style="--col:var(--rose);--col-lt:var(--rose-lt)">examiner</span>
+      <span class="verbe-chip" style="--col:var(--teal);--col-lt:var(--teal-lt)">interpréter</span>
+      <span class="verbe-chip" style="--col:var(--slate);--col-lt:var(--slate-lt)">distinguer</span>
+      <span class="verbe-chip" style="--col:var(--sage);--col-lt:var(--sage-lt)">expliquer</span>
+      <span class="verbe-chip" style="--col:var(--amber);--col-lt:var(--amber-lt)">décrire</span>
+      <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">justifier</span>
+      <span class="verbe-chip" style="--col:var(--rose);--col-lt:var(--rose-lt)">analyser</span>
+      <span class="verbe-chip" style="--col:var(--teal);--col-lt:var(--teal-lt)">créer</span>
+      <span class="verbe-chip" style="--col:var(--slate);--col-lt:var(--slate-lt)">déduire</span>
+    </div>
+  </div>
+  <div class="source-line">Huinker et Freckman (2004). Focusing conversations to promote teacher thinking. Teaching Children Mathematics.</div>
+</div>
+
+<!-- ══════════ SECTION 5 : PRATIQUE ══════════ -->
+<div class="section" id="sec-pratique">
+  <div class="sec-head">
+    <div class="sec-num">05</div>
+    <div>
+      <div class="sec-title">Mise en pratique</div>
+      <div class="sec-desc">Outils interactifs pour transférer ces apprentissages dans votre classe.</div>
+    </div>
+  </div>
+
+  <div class="pratique-intro">
+    💡 <strong>Rappel :</strong> Les questions ouvertes indiquent aux élèves qu'on s'attend à une variété de réponses — et que c'est valorisé. En revanche, les questions oui/non fournissent peu d'information sur le niveau de compréhension.
+  </div>
+
+  <!-- Convertisseur -->
+  <div class="converter">
+    <div class="converter-title">🔄 Convertir une question fermée en question ouverte</div>
+    <div class="converter-desc">Entrez une question fermée (typique d'un manuel) et obtenez des suggestions pour la transformer en question ouverte favorisant la réflexion.</div>
+    <textarea class="converter-input" id="closedQ" placeholder="Ex. : Combien font 3 × 4 ?&#10;Ex. : Un quadrilatère a combien de côtés ?&#10;Ex. : 0,5 est-il plus grand que 0,25 ?"></textarea>
+    <br>
+    <button class="converter-btn" onclick="convertQuestion()">✦ Transformer en question ouverte</button>
+    <div class="convert-result" id="convertResult"></div>
+  </div>
+
+  <!-- Checklist -->
+  <div class="checklist-card">
+    <div class="checklist-title">✅ Liste de vérification — Avant ma leçon</div>
+    <div id="checkItems">
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-text">J'ai résolu le problème de la leçon de plusieurs façons différentes.</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-text">J'ai identifié les grandes idées du programme-cadre que ce problème sollicite.</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-text">J'ai planifié au moins 3 questions ouvertes liées aux résultats d'apprentissage.</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-text">Mes questions utilisent des verbes d'action (comparer, justifier, prédire…).</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-text">J'ai prévu des questions pour chacune des 3 phases (avant, pendant, après).</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-text">Mes questions sont neutres (sans qualificatifs comme « facile » ou « difficile »).</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-text">J'ai prévu un temps de réflexion suffisant (≥ 3 secondes) après chaque question.</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-text">J'ai prévu des stratégies pour élargir la conversation à toute la classe.</div>
+      </div>
+    </div>
+    <div class="checklist-progress">
+      <div class="check-bar-wrap"><div class="check-bar" id="checkBar"></div></div>
+      <div class="check-pct" id="checkPct">0 %</div>
+    </div>
+  </div>
+
+</div>
+
+</div><!-- /main -->
+
+<script>
+"use strict";
+
+// ── Navigation tabs ──
+function showTab(name, btn) {
+  document.querySelectorAll('.section').forEach(function(s){ s.classList.remove('active'); });
+  document.querySelectorAll('.nav-tab').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById('sec-' + name).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({ top: document.querySelector('.nav-bar').offsetTop - 2, behavior:'smooth' });
+}
+
+// ── Conseil cards ──
+function toggleConseil(card) {
+  var wasOpen = card.classList.contains('open');
+  document.querySelectorAll('.conseil-card').forEach(function(c){ c.classList.remove('open'); });
+  if (!wasOpen) card.classList.add('open');
+}
+
+// ── Phase cards ──
+function togglePhase(card) {
+  card.classList.toggle('open');
+}
+
+// ── Intent tabs ──
+function showIntent(name, btn) {
+  document.querySelectorAll('.intent-panel').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.intent-tab').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById('ip-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── Checklist ──
+function toggleCheck(item) {
+  item.classList.toggle('checked');
+  updateCheckProgress();
+}
+
+function updateCheckProgress() {
+  var items = document.querySelectorAll('.check-item');
+  var done  = document.querySelectorAll('.check-item.checked').length;
+  var pct   = Math.round(done / items.length * 100);
+  document.getElementById('checkBar').style.width = pct + '%';
+  document.getElementById('checkPct').textContent = pct + '\u00A0%';
+}
+
+// ── Question converter ──
+var CONVERSIONS = [
+  { closed: /\bcombien font\b/i, open: 'Donne-moi au moins trois façons différentes d\'obtenir {n}. Explique ton raisonnement.' },
+  { closed: /\bcombien\b.*(côtés|angles)/i, open: 'Que remarques-tu au sujet des côtés et des angles de cette figure ? En quoi est-elle différente des autres figures que tu connais ?' },
+  { closed: /\best-il.*(plus grand|plus petit|égal)/i, open: 'Comment peux-tu décider lequel de ces deux nombres est le plus grand ? Représente ta réponse de deux façons différentes.' },
+  { closed: /\bgraphique\b.*\bcombien\b/i, open: 'Que remarques-tu dans ce graphique ? Quelles questions ce graphique te pose-t-il ?' },
+  { closed: /\bquelle\b.*(est la réponse|est le résultat)/i, open: 'Y a-t-il plus d\'une réponse possible ? Comment le sais-tu ? Justifie ta réponse.' },
+  { closed: /\bcalcule\b/i, open: 'Montre au moins deux stratégies différentes pour résoudre ce problème. Laquelle te semble la plus efficace ? Pourquoi ?' },
+  { closed: /\bvrai\b.*\bfaux\b|\bfaux\b.*\bvrai\b/i, open: 'Est-ce que cet énoncé est toujours vrai ? Dans quelles situations est-il vrai ou faux ? Donne des exemples.' },
+  { closed: /\bquels\b.*\bnombres\b|\bquel\b.*\bnombre\b/i, open: 'Quels nombres correspondraient à cette description ? Y en a-t-il plusieurs ? Comment peux-tu les trouver tous ?' },
+];
+
+function convertQuestion() {
+  var q = document.getElementById('closedQ').value.trim();
+  var result = document.getElementById('convertResult');
+  if (!q) {
+    result.className = 'convert-result show';
+    result.innerHTML = '<strong>⚠️ Entrez d\'abord une question fermée.</strong>';
+    return;
+  }
+
+  var suggestion = null;
+  for (var i = 0; i < CONVERSIONS.length; i++) {
+    if (CONVERSIONS[i].closed.test(q)) {
+      suggestion = CONVERSIONS[i].open;
+      break;
+    }
+  }
+
+  // Generic transformation tips
+  var tips = [
+    'Remplacez la demande d\'un résultat unique par : <em>« Y a-t-il plus d\'une réponse ? »</em>',
+    'Ajoutez : <em>« Explique comment tu le sais »</em> pour activer la métacognition.',
+    'Transformez en : <em>« Donne-moi deux nombres qui satisfont cette condition »</em>.',
+    'Demandez : <em>« Représente ta réponse de deux façons différentes »</em>.',
+    'Commencez par : <em>« Pendant que tu examines ce problème, qu\'est-ce que tu remarques ? »</em>',
+  ];
+
+  var html = '<strong>✦ Votre question :</strong><br>';
+  html += '<span style="color:var(--rose);font-style:italic">' + q + '</span>';
+  html += '<br><br><strong>💡 Version ouverte suggérée :</strong><br>';
+
+  if (suggestion) {
+    html += '<span style="color:var(--sage);font-weight:600">' + suggestion + '</span>';
+  } else {
+    // Generic suggestion
+    html += '<span style="color:var(--sage);font-weight:600">';
+    if (q.indexOf('?') >= 0) {
+      var stripped = q.replace(/\?.*$/, '').trim();
+      html += 'Pendant que tu réfléchis à ce problème — ' + stripped.toLowerCase() + ' — explique ta stratégie et montre si plusieurs réponses sont possibles.';
+    } else {
+      html += 'Pendant que tu examines cette situation, quelles observations peux-tu faire ? Y a-t-il plus d\'une façon d\'y répondre ? Justifie.';
+    }
+    html += '</span>';
+  }
+
+  html += '<br><br><strong>🛠 Stratégies de transformation :</strong><ul style="margin:8px 0 0 16px;line-height:1.9;font-size:.8rem">';
+  tips.forEach(function(t){ html += '<li>' + t + '</li>'; });
+  html += '</ul>';
+
+  result.innerHTML = html;
+  result.className = 'convert-result show';
+}
+</script>
+</body>
+</html>

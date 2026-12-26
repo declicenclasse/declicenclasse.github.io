@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>Le train des fractions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sniglet:wght@400;800&family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+/* Mise en page : la voie ferrée (scène) à gauche, la bande de la phrase mathématique dessous, le panneau de commandes à droite.
+   Univers : un chemin de fer. La droite numérique est la voie principale, les entiers sont des gares, les fractions sont des wagons.
+   Couleurs des wagons choisies pour rester distinctes pour un œil daltonien, et toujours doublées d’une étiquette. */
+:root {
+  color-scheme: light;
+  --fond: #e8eef5;
+  --surface: #fafcfe;
+  --case: #ffffff;
+  --encre: #1b2838;
+  --encre-douce: #3a4b60;
+  --voie: #2b4a6f;
+  --voie-fonce: #182f4b;
+  --voie-pale: #d6e2f0;
+  --accent: #b8460f;
+  --accent-fonce: #8a320a;
+  --ligne: #b9c8d9;
+  --f-titre: "Sniglet", "Nunito", "Trebuchet MS", sans-serif;
+  --f-texte: "Nunito", "Segoe UI", system-ui, sans-serif;
+  --doux: cubic-bezier(0.22, 1, 0.36, 1);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--encre);
+  font-family: var(--f-texte);
+  font-size: 20px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent;
+}
+::selection { background: var(--voie-pale); color: var(--encre); }
+:focus-visible { outline: 4px solid var(--accent); outline-offset: 2px; }
+button, input { font: inherit; color: inherit; }
+
+.app {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-block: 12px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.app.grand-ecran { position: fixed; inset: 0; z-index: 50; background: var(--fond); }
+
+.entete { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.marque { display: flex; align-items: center; gap: 12px; margin-right: auto; }
+.marque svg { width: 64px; height: 40px; flex: none; }
+.marque h1 {
+  margin: 0;
+  font-family: var(--f-titre);
+  font-weight: 800;
+  font-size: 40px;
+  line-height: 1;
+  color: var(--voie-fonce);
+}
+.onglets {
+  display: flex;
+  gap: 6px;
+  background: var(--surface);
+  border: 2px solid var(--ligne);
+  border-radius: 16px;
+  padding: 5px;
+  flex-wrap: wrap;
+}
+.onglet {
+  min-height: 56px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  font-weight: 800;
+  font-size: 21px;
+  color: var(--encre-douce);
+  cursor: pointer;
+}
+.onglet[aria-selected=true] { background: var(--voie); color: #ffffff; }
+.onglet:active { transform: translateY(1px); }
+
+.corps {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 410px;
+  gap: 16px;
+}
+.scene { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+.cadre {
+  position: relative;
+  flex: 1;
+  min-height: 320px;
+  border-radius: 24px;
+  border: 2px solid var(--ligne);
+  overflow: hidden;
+  background: var(--surface);
+}
+#voie { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#voie text { font-family: var(--f-texte); font-weight: 900; }
+#voie .wagon { cursor: pointer; }
+#voie .arrive { animation: rouler 760ms var(--doux) both; }
+@keyframes rouler { from { transform: translateX(-1600px); } to { transform: translateX(0); } }
+#voie .pousse { animation: pousser 420ms var(--doux) both; transform-box: fill-box; transform-origin: left center; }
+@keyframes pousser { from { transform: scaleX(0); opacity: 0.3; } to { transform: scaleX(1); opacity: 1; } }
+#voie .eclair { animation: eclair 900ms ease-out 1; }
+@keyframes eclair { 0% { stroke-opacity: 1; stroke-width: 7; } 100% { stroke-opacity: 0.85; stroke-width: 3; } }
+
+.bande {
+  flex: none;
+  min-height: 132px;
+  background: var(--surface);
+  border: 2px solid var(--ligne);
+  border-radius: 18px;
+  padding: 12px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+.equation {
+  font-family: var(--f-titre);
+  font-weight: 800;
+  font-size: 46px;
+  line-height: 1.15;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+}
+.equation .mot { font-family: var(--f-texte); font-size: 30px; font-weight: 800; color: var(--encre-douce); }
+.equation .inconnu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 62px;
+  height: 58px;
+  border: 3px dashed var(--voie);
+  border-radius: 12px;
+  color: var(--voie);
+}
+.equation .signe { color: var(--accent); font-size: 54px; }
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 34px;
+  line-height: 1.02;
+  vertical-align: middle;
+}
+.frac span:first-child { border-bottom: 3px solid currentColor; padding: 0 5px; }
+.mixte { display: inline-flex; align-items: center; gap: 4px; }
+.phrase { margin: 0; font-size: 25px; font-weight: 700; color: var(--encre-douce); text-wrap: pretty; }
+.phrase strong { color: var(--encre); }
+
+.panneau {
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 2px solid var(--ligne);
+  border-radius: 24px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ligne) transparent;
+}
+.bloc { display: flex; flex-direction: column; gap: 10px; }
+.bloc h2 { margin: 0; font-family: var(--f-titre); font-weight: 800; font-size: 26px; line-height: 1.1; color: var(--voie-fonce); }
+.aide { margin: 0; font-size: 19px; font-weight: 600; color: var(--encre-douce); text-wrap: pretty; }
+.etiquette-seg { font-size: 17px; font-weight: 800; color: var(--encre-douce); margin-bottom: -4px; }
+.rangee { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn {
+  min-height: 56px;
+  min-width: 56px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 2px solid var(--ligne);
+  border-radius: 14px;
+  background: var(--case);
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--encre);
+  cursor: pointer;
+  line-height: 1.1;
+}
+.btn svg { width: 26px; height: 26px; flex: none; }
+.btn:active { transform: translateY(1px); background: var(--voie-pale); }
+.btn[aria-pressed=true] { background: var(--voie); border-color: var(--voie); color: #ffffff; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn.plein { flex: 1; }
+.btn-action { min-height: 64px; border-color: var(--accent); background: var(--accent); color: #ffffff; font-size: 22px; }
+.btn-action:active { background: var(--accent-fonce); }
+.segment { display: flex; border: 2px solid var(--ligne); border-radius: 14px; overflow: hidden; background: var(--case); }
+.segment button {
+  flex: 1;
+  min-height: 54px;
+  border: 0;
+  border-left: 2px solid var(--ligne);
+  background: transparent;
+  font-weight: 800;
+  font-size: 18px;
+  padding: 4px 6px;
+  cursor: pointer;
+  line-height: 1.1;
+}
+.segment button:first-child { border-left: 0; }
+.segment button svg { vertical-align: middle; margin-right: 6px; }
+.segment button[aria-pressed=true] { background: var(--voie); color: #ffffff; }
+.grille-d { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.grille-d button {
+  min-height: 56px;
+  border: 2px solid var(--ligne);
+  border-radius: 12px;
+  background: var(--case);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.grille-d button[aria-pressed=true] { border-color: var(--voie-fonce); box-shadow: inset 0 0 0 3px var(--voie-fonce); }
+.mini-frac { display: inline-flex; flex-direction: column; align-items: center; font-weight: 900; font-size: 17px; line-height: 1; }
+.mini-frac span:first-child { border-bottom: 2px solid currentColor; padding: 0 3px 1px; }
+.mini-frac span:last-child { padding-top: 1px; }
+.pastille-d { width: 14px; height: 14px; border-radius: 4px; margin-right: 6px; border: 2px solid rgba(0, 0, 0, 0.45); flex: none; }
+.pas {
+  display: grid;
+  grid-template-columns: auto 56px 1fr 56px;
+  align-items: center;
+  gap: 8px;
+}
+.pas > span { font-weight: 800; min-width: 112px; }
+.pas output {
+  text-align: center;
+  font-family: var(--f-titre);
+  font-weight: 800;
+  font-size: 34px;
+  color: var(--voie-fonce);
+}
+.billet {
+  display: grid;
+  grid-template-columns: 54px 1fr;
+  gap: 4px 10px;
+  align-items: center;
+  border: 2px solid var(--ligne);
+  border-radius: 16px;
+  padding: 10px;
+  background: var(--case);
+}
+.billet .lettre {
+  grid-row: span 2;
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  background: var(--voie);
+  color: #ffffff;
+  font-family: var(--f-titre);
+  font-weight: 800;
+  font-size: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.billet .pas { grid-template-columns: 56px 1fr 56px; }
+.billet .pas > span { display: none; }
+details.programme { border-top: 2px solid var(--ligne); padding-top: 10px; font-size: 17px; color: var(--encre-douce); }
+details.programme summary {
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  font-weight: 900;
+  color: var(--voie-fonce);
+  cursor: pointer;
+  list-style: none;
+}
+details.programme summary::before { content: "+"; width: 28px; font-size: 26px; }
+details.programme[open] summary::before { content: "−"; }
+details.programme p { margin: 6px 0; }
+.credit { margin: 0; font-size: 16px; font-weight: 700; color: var(--encre-douce); }
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 80;
+  max-width: min(720px, calc(100% - 32px));
+  padding: 14px 22px;
+  border-radius: 16px;
+  background: var(--voie-fonce);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 22px;
+  box-shadow: 0 8px 24px rgba(24, 47, 75, 0.25);
+}
+@media (max-width: 1150px) {
+  .app { height: auto; min-height: 100vh; }
+  .corps { grid-template-columns: minmax(0, 1fr); }
+  .cadre { min-height: 60vh; }
+  .panneau { overflow: visible; }
+  .marque h1 { font-size: 32px; }
+}
+@media (max-width: 640px) {
+  .onglet { padding: 0 12px; font-size: 18px; }
+  .equation { font-size: 34px; }
+  .phrase { font-size: 20px; }
+  .cadre { min-height: 66vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #voie .arrive, #voie .eclair, #voie .pousse { animation: none; }
+}
+</style>
+
+<div class="app" id="app">
+  <header class="entete">
+    <div class="marque">
+      <svg viewBox="0 0 64 40" aria-hidden="true">
+        <rect x="3" y="6" width="27" height="20" rx="4" fill="#0072b2" stroke="#182f4b" stroke-width="2"/>
+        <rect x="34" y="6" width="27" height="20" rx="4" fill="#e69f00" stroke="#182f4b" stroke-width="2"/>
+        <circle cx="10" cy="29" r="4" fill="#182f4b"/><circle cx="23" cy="29" r="4" fill="#182f4b"/>
+        <circle cx="41" cy="29" r="4" fill="#182f4b"/><circle cx="54" cy="29" r="4" fill="#182f4b"/>
+        <path d="M0 35 H64" stroke="#2b4a6f" stroke-width="3"/>
+      </svg>
+      <h1>Le train des fractions</h1>
+    </div>
+    <nav class="onglets" role="tablist" aria-label="Activités">
+      <button class="onglet" role="tab" data-onglet="compter" aria-selected="true">Compter</button>
+      <button class="onglet" role="tab" data-onglet="equivalences" aria-selected="false">Équivalences</button>
+      <button class="onglet" role="tab" data-onglet="comparer" aria-selected="false">Comparer</button>
+      <button class="onglet" role="tab" data-onglet="construire" aria-selected="false">Construire</button>
+    </nav>
+    <button class="btn" id="btnSon" type="button" aria-pressed="true" aria-label="Sons">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5 h3.5 L12 5.5 v13 L7.5 14.5 H4 Z"/><path id="ondesSon" d="M15.5 9 C17 10.5 17 13.5 15.5 15 M18.3 6.5 C21.2 9.5 21.2 14.5 18.3 17.5"/><path id="barreSon" d="M16 9.5 L21 14.5 M21 9.5 L16 14.5" hidden/></svg>
+      <span id="txtSon">Son</span>
+    </button>
+    <button class="btn" id="btnPleinEcran" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9 V4 h5 M15 4 h5 v5 M20 15 v5 h-5 M9 20 H4 v-5"/></svg>
+      <span id="txtPleinEcran">Plein écran</span>
+    </button>
+  </header>
+
+  <div class="corps">
+    <main class="scene">
+      <div class="cadre" id="cadre">
+        <svg id="voie" role="img" aria-label="La voie ferrée graduée"></svg>
+      </div>
+      <section class="bande" aria-live="polite">
+        <div class="equation" id="equation"></div>
+        <p class="phrase" id="phrase"></p>
+      </section>
+    </main>
+
+    <aside class="panneau">
+      <!-- Compter -->
+      <section class="bloc" data-onglets="compter">
+        <h2 id="titreCompter">Compter les wagons</h2>
+        <div class="etiquette-seg" id="etiqTailleC">Taille d’un wagon</div>
+        <div class="grille-d" data-cible="compter"></div>
+        <button class="btn btn-action" id="btnAjouterC" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12 h14 M12 5 v14"/></svg>
+          <span id="txtAjouterC">Ajouter un wagon</span>
+        </button>
+        <div class="rangee">
+          <button class="btn plein" id="btnEnleverC" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12 h14"/></svg>
+            Enlever
+          </button>
+          <button class="btn plein" id="btnGareC" type="button">Jusqu’à la gare</button>
+        </div>
+        <button class="btn" id="btnViderC" type="button">Recommencer</button>
+      </section>
+
+      <!-- Équivalences -->
+      <section class="bloc" data-onglets="equivalences" hidden>
+        <h2>Fractions équivalentes</h2>
+        <p class="aide" id="aideE">Des trains différents peuvent arriver à la même gare.</p>
+        <div class="pas"><span>Numérateur</span><button class="btn" type="button" data-pas="E.a" data-delta="-1" aria-label="Numérateur plus petit">−</button><output id="sortieEa">2</output><button class="btn" type="button" data-pas="E.a" data-delta="1" aria-label="Numérateur plus grand">+</button></div>
+        <div class="pas"><span>Dénominateur</span><button class="btn" type="button" data-pas="E.b" data-delta="-1" aria-label="Dénominateur plus petit">−</button><output id="sortieEb">3</output><button class="btn" type="button" data-pas="E.b" data-delta="1" aria-label="Dénominateur plus grand">+</button></div>
+        <button class="btn btn-action" id="btnTrainSuivant" type="button">Faire partir le train suivant</button>
+        <div class="rangee">
+          <button class="btn plein" id="btnTousTrains" type="button">Tous les trains</button>
+          <button class="btn plein" id="btnRecommencerE" type="button">Recommencer</button>
+        </div>
+        <div class="rangee">
+          <button class="btn plein" id="btnSepares" type="button" aria-pressed="true">Wagons séparés</button>
+          <button class="btn plein" id="btnDecimaux" type="button" aria-pressed="false">Dixièmes et centièmes</button>
+        </div>
+      </section>
+
+      <!-- Comparer -->
+      <section class="bloc" data-onglets="comparer" hidden>
+        <h2 id="titreComparer">Quel train est le plus long&nbsp;?</h2>
+        <div class="etiquette-seg">Niveau du défi</div>
+        <div class="segment" data-groupe="niveau">
+          <button type="button" data-valeur="1" aria-pressed="true">Même taille</button>
+          <button type="button" data-valeur="2" aria-pressed="false">Même nombre</button>
+          <button type="button" data-valeur="3" aria-pressed="false">Repère ½</button>
+          <button type="button" data-valeur="4" aria-pressed="false">Mélange</button>
+        </div>
+        <button class="btn" id="btnNouveauDefi" type="button">Nouveau défi</button>
+        <div class="billet">
+          <div class="lettre">A</div>
+          <div class="pas"><span></span><button class="btn" type="button" data-pas="K.A.n" data-delta="-1" aria-label="Numérateur de A plus petit">−</button><output id="sortieAn">3</output><button class="btn" type="button" data-pas="K.A.n" data-delta="1" aria-label="Numérateur de A plus grand">+</button></div>
+          <div class="pas"><span></span><button class="btn" type="button" data-pas="K.A.d" data-delta="-1" aria-label="Dénominateur de A plus petit">−</button><output id="sortieAd">5</output><button class="btn" type="button" data-pas="K.A.d" data-delta="1" aria-label="Dénominateur de A plus grand">+</button></div>
+        </div>
+        <div class="billet">
+          <div class="lettre">B</div>
+          <div class="pas"><span></span><button class="btn" type="button" data-pas="K.B.n" data-delta="-1" aria-label="Numérateur de B plus petit">−</button><output id="sortieBn">2</output><button class="btn" type="button" data-pas="K.B.n" data-delta="1" aria-label="Numérateur de B plus grand">+</button></div>
+          <div class="pas"><span></span><button class="btn" type="button" data-pas="K.B.d" data-delta="-1" aria-label="Dénominateur de B plus petit">−</button><output id="sortieBd">3</output><button class="btn" type="button" data-pas="K.B.d" data-delta="1" aria-label="Dénominateur de B plus grand">+</button></div>
+        </div>
+        <div class="etiquette-seg">Ta prédiction</div>
+        <div class="segment" data-groupe="prediction">
+          <button type="button" data-valeur="A" aria-pressed="false">A plus long</button>
+          <button type="button" data-valeur="=" aria-pressed="false">Pareils</button>
+          <button type="button" data-valeur="B" aria-pressed="false">B plus long</button>
+        </div>
+        <button class="btn btn-action" id="btnLancer" type="button">Lancer les trains</button>
+        <button class="btn" id="btnReperes" type="button" aria-pressed="true">Repères ½ et 1</button>
+      </section>
+
+      <!-- Construire -->
+      <section class="bloc" data-onglets="construire" hidden>
+        <h2 id="titreConstruire">Le dépôt de wagons</h2>
+        <p class="aide" id="aideB">Touche un wagon pour le choisir, puis attelle-le, dételle-le ou clone-le.</p>
+        <div class="etiquette-seg" id="etiqVoie">Voie</div>
+        <div class="segment" data-groupe="voieActive">
+          <button type="button" data-valeur="0" aria-pressed="true">1</button>
+          <button type="button" data-valeur="1" aria-pressed="false">2</button>
+          <button type="button" data-valeur="2" aria-pressed="false">3</button>
+          <button type="button" data-valeur="3" aria-pressed="false">4</button>
+        </div>
+        <div class="etiquette-seg" id="etiqTailleB">Taille d’un wagon</div>
+        <div class="grille-d" data-cible="construire"></div>
+        <button class="btn btn-action" id="btnAjouterB" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12 h14 M12 5 v14"/></svg>
+          <span id="txtAjouterB">Ajouter un wagon</span>
+        </button>
+        <div class="etiquette-seg" id="etiqChoisi">Wagon choisi</div>
+        <div class="rangee">
+          <button class="btn plein" id="btnAtteler" type="button">Atteler au suivant</button>
+          <button class="btn plein" id="btnDeteler" type="button">Dételer</button>
+        </div>
+        <div class="rangee">
+          <button class="btn plein" id="btnCloner" type="button">Cloner</button>
+          <button class="btn plein" id="btnRetirer" type="button">Retirer</button>
+        </div>
+        <div class="rangee">
+          <button class="btn plein" id="btnViderVoie" type="button">Vider la voie</button>
+          <button class="btn plein" id="btnToutVider" type="button">Tout vider</button>
+        </div>
+      </section>
+
+      <!-- Affichage partagé -->
+      <section class="bloc">
+        <h2>Affichage</h2>
+        <div class="etiquette-seg">Vue</div>
+        <div class="segment" data-groupe="vue">
+          <button type="button" data-valeur="trains" aria-pressed="true">
+            <svg viewBox="0 0 40 24" width="40" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="3" width="16" height="12" rx="3"/><rect x="22" y="3" width="16" height="12" rx="3"/><circle cx="7" cy="19" r="2.4"/><circle cx="13" cy="19" r="2.4"/><circle cx="27" cy="19" r="2.4"/><circle cx="33" cy="19" r="2.4"/></svg>
+            Trains
+          </button>
+          <button type="button" data-valeur="barres" aria-pressed="false">
+            <svg viewBox="0 0 40 24" width="40" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="36" height="14" rx="1.5"/><path d="M11 5 v14 M20 5 v14 M29 5 v14"/></svg>
+            Barres
+          </button>
+        </div>
+        <div class="etiquette-seg" id="etiqGrad">Graduations de la voie</div>
+        <div class="segment" data-groupe="grad">
+          <button type="button" data-valeur="entiers" aria-pressed="false">Entiers</button>
+          <button type="button" data-valeur="fractions" aria-pressed="true">Fractions</button>
+          <button type="button" data-valeur="decimaux" aria-pressed="false">Décimaux</button>
+        </div>
+        <div class="etiquette-seg">Écrire au-delà de 1</div>
+        <div class="segment" data-groupe="ecriture">
+          <button type="button" data-valeur="impropre" aria-pressed="true">Fraction impropre</button>
+          <button type="button" data-valeur="mixte" aria-pressed="false">Nombre fractionnaire</button>
+        </div>
+      </section>
+
+      <details class="programme">
+        <summary>Liens avec le programme-cadre (5e)</summary>
+        <p><strong>Attente B1, Sens du nombre</strong>&nbsp;: démontrer une compréhension des nombres et établir des liens avec la façon dont ils sont utilisés dans la vie quotidienne.</p>
+        <p><strong>B1.3</strong>&nbsp;: représenter des fractions équivalentes des demis aux douzièmes, y compris des fractions impropres et des nombres fractionnaires (Compter, Construire).</p>
+        <p><strong>B1.4</strong>&nbsp;: comparer et ordonner des fractions des demis aux douzièmes à l’aide d’outils et de repères (Comparer).</p>
+        <p><strong>B1.7</strong>&nbsp;: décrire les relations et établir des équivalences entre des fractions, des nombres décimaux jusqu’aux centièmes et des pourcentages (Équivalences, graduations Décimaux).</p>
+      </details>
+      <p class="credit">Outil conçu par M. Rodrigue Oligny, EAO</p>
+    </aside>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+var SOURCE_PAGE = document.documentElement.outerHTML;
+(function () {
+  var NB = String.fromCharCode(160);
+  var REDUIT = false;
+  try { REDUIT = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  function $(id) { return document.getElementById(id); }
+  function guill(t) { return t.split("« ").join("«" + NB).split(" »").join(NB + "»"); }
+
+  /* ---------------- État ---------------- */
+  var etat = { onglet: "compter", son: true, grad: "fractions", ecriture: "impropre", niveau: "1", prediction: "", voieActive: "0", vue: "trains" };
+  try { if (window.localStorage.getItem("train-son") === "non") { etat.son = false; } } catch (e) {}
+  try { if (window.localStorage.getItem("train-vue") === "barres") { etat.vue = "barres"; } } catch (e) {}
+  var C = { d: 4, ids: [] };
+  var E = { a: 2, b: 3, montres: 0, separes: true, decimaux: false };
+  var K = { A: { n: 3, d: 5 }, B: { n: 2, d: 3 }, lance: false, reperes: true, idsA: [], idsB: [] };
+  var B = { voies: [[], [], [], []], d: 4, sel: null };
+  var prochainId = 1;
+  function nouvelId() { return prochainId++; }
+  if (window.ETAT_INITIAL) {
+    var ei = window.ETAT_INITIAL;
+    if (ei.etat) { for (var k1 in ei.etat) { if (etat.hasOwnProperty(k1)) { etat[k1] = ei.etat[k1]; } } }
+    if (ei.C) { C.d = ei.C.d; for (var q1 = 0; q1 < ei.C.n; q1++) { C.ids.push(nouvelId()); } }
+    if (ei.E) { E.a = ei.E.a; E.b = ei.E.b; E.montres = ei.E.montres; E.separes = ei.E.separes; E.decimaux = ei.E.decimaux; }
+    if (ei.K) { K.A = ei.K.A; K.B = ei.K.B; K.reperes = ei.K.reperes; }
+    if (ei.B) { B.d = ei.B.d; B.voies = ei.B.voies; for (var v1 = 0; v1 < 4; v1++) { for (var w1 = 0; w1 < B.voies[v1].length; w1++) { B.voies[v1][w1].id = nouvelId(); } } }
+  } else {
+    for (var q2 = 0; q2 < 3; q2++) { C.ids.push(nouvelId()); }
+  }
+
+  /* ---------------- Couleurs (lisibles pour un œil daltonien, toujours étiquetées) ---------------- */
+  var COUL_D = {
+    1: "#5c6b7a", 2: "#0072b2", 3: "#e69f00", 4: "#009e73", 5: "#cc79a7", 6: "#56b4e9", 7: "#d55e00",
+    8: "#f0e442", 9: "#7b5ea7", 10: "#8a96a3", 11: "#2a9d8f", 12: "#a0782a", 100: "#b9c3cd"
+  };
+  function couleurD(d) { return COUL_D[d] || "#8a96a3"; }
+  var COUL_ENTIERS = ["#0072b2", "#f0e442", "#d55e00", "#56b4e9"];
+
+  /* ---------------- Mathématiques ---------------- */
+  function pgcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = b; b = a % b; a = t; } return a || 1; }
+  function ppcm(a, b) { return a / pgcd(a, b) * b; }
+  function compare(a, b) { var x = a.n * b.d, y = b.n * a.d; return x === y ? 0 : (x > y ? 1 : -1); }
+  var NOMS = { 2: ["demi", "demis"], 3: ["tiers", "tiers"], 4: ["quart", "quarts"], 5: ["cinquième", "cinquièmes"], 6: ["sixième", "sixièmes"],
+    7: ["septième", "septièmes"], 8: ["huitième", "huitièmes"], 9: ["neuvième", "neuvièmes"], 10: ["dixième", "dixièmes"],
+    11: ["onzième", "onzièmes"], 12: ["douzième", "douzièmes"], 100: ["centième", "centièmes"] };
+  function motUnite(d, pl) { var m = NOMS[d]; if (!m) { return "parts de " + d; } return pl ? m[1] : m[0]; }
+  function enMots(n, d) { return (n === 1 ? "un" : String(n)) + NB + motUnite(d, n >= 2); }
+  function enDecimal(n, d) {
+    if (d !== 100 && d !== 10) { var gg = pgcd(n, d); n = n / gg; d = d / gg; }
+    if (100 % d !== 0) { return null; }
+    if (10 % d === 0) { var t = n * 10 / d; return Math.floor(t / 10) + "," + (t % 10); }
+    var c = n * 100 / d, r = c % 100;
+    return Math.floor(c / 100) + "," + (r < 10 ? "0" : "") + r;
+  }
+
+  /* ---------------- Écriture HTML des fractions (bande) ---------------- */
+  function fracH(n, d) { return "<span class='frac'><span>" + n + "</span><span>" + d + "</span></span>"; }
+  function nombreH(n, d) {
+    if (d === 1) { return "<span>" + n + "</span>"; }
+    if (etat.ecriture === "mixte" && n >= d) {
+      var e = Math.floor(n / d), r = n % d;
+      if (r === 0) { return "<span>" + e + "</span>"; }
+      return "<span class='mixte'><span>" + e + "</span>" + fracH(r, d) + "</span>";
+    }
+    return fracH(n, d);
+  }
+  function nombreTexte(n, d) {
+    if (etat.ecriture === "mixte" && n >= d) {
+      var e = Math.floor(n / d), r = n % d;
+      return r === 0 ? String(e) : e + NB + r + "/" + d;
+    }
+    return n + "/" + d;
+  }
+
+  /* ---------------- Sons doux ---------------- */
+  var sonCtx = null, sonMaitre = null, sonsProgrammes = [], dernierTic = 0;
+  function audio() {
+    if (!etat.son) { return null; }
+    try {
+      if (!sonCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) { return null; }
+        sonCtx = new AC();
+        var f = sonCtx.createBiquadFilter();
+        f.type = "lowpass"; f.frequency.value = 2600;
+        sonMaitre = sonCtx.createGain(); sonMaitre.gain.value = 0.85;
+        sonMaitre.connect(f); f.connect(sonCtx.destination);
+      }
+      if (sonCtx.state === "suspended") { sonCtx.resume(); }
+      return sonCtx;
+    } catch (e) { return null; }
+  }
+  function note(freq, debut, duree, vol, type, vers) {
+    var a = audio();
+    if (!a) { return; }
+    try {
+      var t = a.currentTime + Math.max(0, debut || 0) + 0.01;
+      var o = a.createOscillator(), g = a.createGain();
+      o.type = type || "sine";
+      o.frequency.setValueAtTime(freq, t);
+      if (vers) { o.frequency.exponentialRampToValueAtTime(vers, t + duree * 0.8); }
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+      o.connect(g); g.connect(sonMaitre);
+      o.start(t); o.stop(t + duree + 0.05);
+      sonsProgrammes.push({ o: o, t: t });
+      if (sonsProgrammes.length > 300) { sonsProgrammes.splice(0, 150); }
+    } catch (e) {}
+  }
+  function arreterSons() {
+    if (!sonCtx) { return; }
+    var m = sonCtx.currentTime, g = [];
+    for (var i = 0; i < sonsProgrammes.length; i++) {
+      var s = sonsProgrammes[i];
+      if (s.t > m + 0.02) { try { s.o.stop(0); } catch (e) {} } else if (s.t > m - 2) { g.push(s); }
+    }
+    sonsProgrammes = g;
+  }
+  var GAMME = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98, 1760.0];
+  function clac(debut, hauteur) {
+    if (etat.vue === "barres") { var f = 660 * (hauteur || 1); note(f, debut, 0.12, 0.035, "sine", f * 0.85); return; }
+    note(170 * (hauteur || 1), debut, 0.08, 0.07, "triangle", 120 * (hauteur || 1)); note(900 * (hauteur || 1), debut, 0.04, 0.02, "sine");
+  }
+  function cloche(debut, freq, vol) { var v = vol || 0.055; note(freq, debut, 0.95, v, "sine"); note(freq * 2, debut, 0.45, v * 0.28, "sine"); }
+  function sifflet(debut) {
+    if (etat.vue === "barres") { note(587.33, debut, 0.35, 0.04, "sine"); note(783.99, debut + 0.12, 0.4, 0.035, "sine"); return; }
+    note(880, debut, 0.3, 0.045, "triangle", 960); note(740, debut + 0.32, 0.42, 0.04, "triangle", 790);
+  }
+  function sonGare(debut) { cloche(debut, 1046.5, 0.05); cloche(debut + 0.16, 1318.51, 0.045); }
+  function sonSucces(debut) { cloche(debut, 659.25, 0.055); cloche(debut + 0.12, 987.77, 0.055); }
+  function sonEchec(debut) { note(233.08, debut, 0.32, 0.065, "triangle", 185); }
+  function sonFinale(debut) { var f = [523.25, 659.25, 783.99, 1046.5]; for (var i = 0; i < f.length; i++) { cloche(debut + i * 0.13, f[i], 0.05); } }
+  function sonTic(freq) { var m = performance.now(); if (m - dernierTic < 50) { return; } dernierTic = m; note(freq, 0, 0.09, 0.03, "sine", freq * 0.8); }
+  function sonsArrivee(nb, delaiBase, pas) {
+    var lim = Math.min(nb, 24);
+    for (var i = 0; i < lim; i++) { clac(delaiBase + (i * pas + 700) / 1000, 1 + (i % 3) * 0.08); }
+  }
+
+  /* ---------------- Toast ---------------- */
+  var minToast = null;
+  function annoncer(t) {
+    var el = $("toast");
+    el.textContent = t; el.hidden = false;
+    clearTimeout(minToast);
+    minToast = setTimeout(function () { el.hidden = true; }, 3800);
+  }
+
+  /* ================================================================
+     MODÈLE DE LA SCÈNE (selon l’onglet)
+     Chaque train : { rail, wagons: [{ id, debut, n, d, coul, etiq }], total: {n, d} }
+     ================================================================ */
+  function equivalents() {
+    var g = pgcd(E.a, E.b), a0 = E.a / g, b0 = E.b / g, liste = [{ n: E.a, d: E.b }];
+    for (var k = 1; k * b0 <= 12; k++) {
+      if (k * b0 !== E.b) { liste.push({ n: k * a0, d: k * b0 }); }
+    }
+    var reste = liste.slice(1).sort(function (x, y) { return x.d - y.d; });
+    liste = [liste[0]].concat(reste);
+    if (E.decimaux && 100 % b0 === 0) {
+      var aDix = false;
+      for (var i = 0; i < liste.length; i++) { if (liste[i].d === 10) { aDix = true; } }
+      if (!aDix && 10 % b0 === 0) { liste.push({ n: a0 * 10 / b0, d: 10 }); }
+      liste.push({ n: a0 * 100 / b0, d: 100 });
+    }
+    if (liste.length > 8) { liste = liste.slice(0, 8); }
+    return liste;
+  }
+
+  function trainUnitaire(rail, n, d, ids, coulParEntier) {
+    var w = [];
+    for (var i = 0; i < n; i++) {
+      w.push({ id: ids[i], debut: i / d, n: 1, d: d, coul: coulParEntier ? COUL_ENTIERS[Math.floor(i / d) % 4] : couleurD(d), etiq: d <= 12 });
+    }
+    return { rail: rail, wagons: w, total: { n: n, d: d } };
+  }
+
+  function sommeVoie(v) {
+    var den = 1, num = 0;
+    for (var i = 0; i < v.length; i++) { den = ppcm(den, v[i].d); }
+    for (var j = 0; j < v.length; j++) { num += v[j].n * den / v[j].d; }
+    return { n: num, d: den };
+  }
+
+  function modele() {
+    var M = { rails: [], trains: [], maxV: 1, dT: 1, reperes: false, guide: null, hMax: 120, etiquettesRails: [] };
+    if (etat.onglet === "compter") {
+      M.rails = [0]; M.hMax = 175; M.maxV = 3; M.dT = C.d;
+      M.trains.push(trainUnitaire(0, C.ids.length, C.d, C.ids, true));
+      return M;
+    }
+    if (etat.onglet === "equivalences") {
+      var liste = equivalents();
+      var g = pgcd(E.a, E.b);
+      M.maxV = Math.max(1, Math.ceil(E.a / E.b));
+      M.dT = E.b / g;
+      M.hMax = 104;
+      for (var i = 0; i < liste.length; i++) { M.rails.push(i); }
+      for (var j = 0; j < Math.min(E.montres, liste.length); j++) {
+        var f = liste[j];
+        if (!E.ids) { E.ids = []; }
+        if (!E.ids[j]) { E.ids[j] = []; }
+        var nbW = E.separes ? f.n : 1;
+        while (E.ids[j].length < nbW) { E.ids[j].push(nouvelId()); }
+        if (E.separes) { M.trains.push(trainUnitaire(j, f.n, f.d, E.ids[j], false)); }
+        else { M.trains.push({ rail: j, wagons: [{ id: E.ids[j][0], debut: 0, n: f.n, d: f.d, coul: couleurD(f.d), etiq: true }], total: { n: f.n, d: f.d } }); }
+      }
+      if (E.montres > 0) { M.guide = E.a / E.b; }
+      return M;
+    }
+    if (etat.onglet === "comparer") {
+      M.rails = [0, 1]; M.hMax = 130;
+      M.maxV = Math.max(1, Math.ceil(Math.max(K.A.n / K.A.d, K.B.n / K.B.d) - 0.0001));
+      var l = ppcm(K.A.d, K.B.d);
+      M.dT = l <= 24 ? l : 1;
+      M.reperes = K.reperes;
+      M.etiquettesRails = ["A", "B"];
+      if (K.lance) {
+        M.trains.push(trainUnitaire(0, K.A.n, K.A.d, K.idsA, false));
+        M.trains.push(trainUnitaire(1, K.B.n, K.B.d, K.idsB, false));
+      }
+      return M;
+    }
+    /* construire */
+    M.rails = [0, 1, 2, 3]; M.hMax = 112; M.dT = B.d;
+    M.etiquettesRails = ["1", "2", "3", "4"];
+    var maxTot = 0;
+    for (var r = 0; r < 4; r++) {
+      var v = B.voies[r], deb = 0, ws = [];
+      for (var k = 0; k < v.length; k++) {
+        ws.push({ id: v[k].id, debut: deb, n: v[k].n, d: v[k].d, coul: couleurD(v[k].d), etiq: true, voie: r, index: k });
+        deb += v[k].n / v[k].d;
+      }
+      maxTot = Math.max(maxTot, deb);
+      if (v.length) { M.trains.push({ rail: r, wagons: ws, total: sommeVoie(v) }); }
+    }
+    M.maxV = Math.min(4, Math.max(2, Math.ceil(maxTot - 0.0001)));
+    return M;
+  }
+
+  /* ================================================================
+     DESSIN DE LA VOIE (SVG)
+     ================================================================ */
+  var vus = {};
+  var W = 900, H = 600;
+
+  function fracSVG(cx, cy, n, d, fs, coul) {
+    var larg = Math.max(String(n).length, String(d).length) * fs * 0.62 + 6;
+    return "<text x='" + cx + "' y='" + (cy - fs * 0.16) + "' text-anchor='middle' font-size='" + fs + "' fill='" + coul + "'>" + n + "</text>" +
+      "<line x1='" + (cx - larg / 2) + "' y1='" + cy + "' x2='" + (cx + larg / 2) + "' y2='" + cy + "' stroke='" + coul + "' stroke-width='" + Math.max(1.6, fs * 0.1) + "' stroke-linecap='round'/>" +
+      "<text x='" + cx + "' y='" + (cy + fs * 0.86) + "' text-anchor='middle' font-size='" + fs + "' fill='" + coul + "'>" + d + "</text>";
+  }
+  function largeurFrac(n, d, fs) { return Math.max(String(n).length, String(d).length) * fs * 0.62 + 6; }
+
+  function nombreSVG(x, cy, n, d, fs, coul) {
+    /* écrit à partir de x (aligné à gauche); retourne { svg, w } */
+    if (d === 1 || (etat.ecriture === "mixte" && n % d === 0 && n >= d)) {
+      var ent = d === 1 ? n : n / d;
+      var wE = String(ent).length * fs * 0.75;
+      return { svg: "<text x='" + (x + wE / 2) + "' y='" + (cy + fs * 0.42) + "' text-anchor='middle' font-size='" + (fs * 1.35) + "' fill='" + coul + "'>" + ent + "</text>", w: wE };
+    }
+    if (etat.ecriture === "mixte" && n > d) {
+      var e = Math.floor(n / d), r = n % d;
+      var wEnt = String(e).length * fs * 0.78;
+      var wF = largeurFrac(r, d, fs);
+      return { svg: "<text x='" + (x + wEnt / 2) + "' y='" + (cy + fs * 0.42) + "' text-anchor='middle' font-size='" + (fs * 1.35) + "' fill='" + coul + "'>" + e + "</text>" + fracSVG(x + wEnt + 4 + wF / 2, cy, r, d, fs, coul), w: wEnt + 4 + wF };
+    }
+    var wf = largeurFrac(n, d, fs);
+    return { svg: fracSVG(x + wf / 2, cy, n, d, fs, coul), w: wf };
+  }
+
+  function dessiner(animer) {
+    var r = $("cadre").getBoundingClientRect();
+    if (r.width < 20) { return; }
+    W = r.width; H = r.height;
+    var M = modele();
+    var mG = W < 700 ? 44 : 70;
+    var mD = Math.min(190, Math.max(110, W * 0.15));
+    var x0 = mG;
+    var unite = (W - mG - mD) / M.maxV;
+    function X(v) { return x0 + v * unite; }
+    var yL = H - 92;
+    var haut = 26, bas = yL - 44;
+    var nb = M.rails.length;
+    var hR = Math.min(M.hMax, (bas - haut) / Math.max(nb, 1));
+    var yDebut = bas - nb * hR;
+    function yRail(i) { return yDebut + i * hR; }
+
+    var s = "";
+    /* fond : collines très pâles et ciel */
+    s += "<rect x='0' y='0' width='" + W + "' height='" + H + "' fill='#f6f9fc'/>";
+    s += "<path d='M0 " + (yL + 6) + " Q " + (W * 0.2) + " " + (yL - 40) + " " + (W * 0.42) + " " + (yL + 2) + " T " + W + " " + (yL - 8) + " L " + W + " " + H + " L 0 " + H + " Z' fill='#e4eef0'/>";
+
+    /* bande active (construire) */
+    if (etat.onglet === "construire") {
+      var ra = parseInt(etat.voieActive, 10);
+      s += "<rect x='4' y='" + (yRail(ra) + 2) + "' width='" + (W - 8) + "' height='" + (hR - 4) + "' rx='14' fill='#fff1e6' stroke='#e9b48f' stroke-width='2'/>";
+    }
+
+    /* rails (vue trains) ou entiers vides (vue barres) */
+    var BARRES = etat.vue === "barres";
+    function corpsY(yR) { return BARRES ? yR + hR * 0.14 : yR + hR * 0.18; }
+    var corpsH = BARRES ? hR * 0.66 : hR * 0.56;
+    for (var i = 0; i < nb; i++) {
+      var y = yRail(i);
+      var yRailBas = y + hR * 0.86;
+      s += "<g data-rail='" + i + "'>";
+      s += "<rect x='0' y='" + y + "' width='" + W + "' height='" + hR + "' fill='transparent'/>";
+      if (BARRES) {
+        for (var ue = 0; ue < M.maxV; ue++) {
+          s += "<rect x='" + (X(ue) + 1) + "' y='" + corpsY(y) + "' width='" + (unite - 2) + "' height='" + corpsH + "' rx='3' fill='#ffffff' stroke='#7f93a8' stroke-width='2' stroke-dasharray='7 5'/>";
+        }
+      } else {
+        for (var tx = X(0) - 14; tx <= X(M.maxV) + 14; tx += 20) {
+          s += "<rect x='" + tx + "' y='" + (yRailBas - 2) + "' width='7' height='" + Math.max(5, hR * 0.08) + "' rx='1.5' fill='#cdbca8'/>";
+        }
+        s += "<line x1='" + (X(0) - 16) + "' y1='" + yRailBas + "' x2='" + (X(M.maxV) + 16) + "' y2='" + yRailBas + "' stroke='#6f7f90' stroke-width='3'/>";
+        s += "<rect x='" + (X(0) - 12) + "' y='" + (y + hR * 0.22) + "' width='8' height='" + (hR * 0.62) + "' rx='3' fill='#6f7f90'/>";
+      }
+      if (M.etiquettesRails[i]) {
+        var fsE = Math.min(30, hR * 0.38);
+        s += "<text x='" + (X(0) - 32) + "' y='" + (y + hR * 0.58) + "' text-anchor='middle' font-size='" + fsE + "' fill='#182f4b' font-family='Sniglet, Nunito, sans-serif'>" + M.etiquettesRails[i] + "</text>";
+      }
+      s += "</g>";
+    }
+
+    /* repères 1/2 et entiers */
+    var lignesV = "";
+    if (M.reperes) {
+      var vals = [0.5];
+      for (var e = 1; e <= M.maxV; e++) { vals.push(e); }
+      for (var rv = 0; rv < vals.length; rv++) {
+        var xr = X(vals[rv]);
+        lignesV += "<line x1='" + xr + "' y1='" + (yDebut - 6) + "' x2='" + xr + "' y2='" + yL + "' stroke='#3a4b60' stroke-width='2.5' stroke-dasharray='8 7' opacity='0.55'/>";
+        if (vals[rv] === 0.5) { lignesV += fracSVG(xr, yDebut - 32, 1, 2, 17, "#3a4b60"); }
+      }
+    }
+    if (M.guide !== null) {
+      var xg = X(M.guide);
+      lignesV += "<line class='" + (animer && !REDUIT ? "eclair" : "") + "' x1='" + xg + "' y1='" + (yDebut - 10) + "' x2='" + xg + "' y2='" + yL + "' stroke='#b8460f' stroke-width='3' stroke-dasharray='10 8'/>";
+      lignesV += "<text x='" + xg + "' y='" + Math.max(18, yDebut - 16) + "' text-anchor='middle' font-size='18' fill='#8a320a'>" + (BARRES ? "même longueur" : "même gare") + "</text>";
+    }
+    s += lignesV;
+
+    /* wagons */
+    var nouveaux = 0, nouveauxParTrain = [];
+    var bodyY, bodyH;
+    for (var t = 0; t < M.trains.length; t++) {
+      var tr = M.trains[t];
+      var yT = yRail(tr.rail);
+      bodyY = corpsY(yT); bodyH = corpsH;
+      var nTrain = 0;
+      for (var w = 0; w < tr.wagons.length; w++) {
+        var wg = tr.wagons[w];
+        var xa = X(wg.debut), xb = X(wg.debut + wg.n / wg.d);
+        var lw = xb - xa;
+        var gap = BARRES ? 0 : (lw > 10 ? 1.6 : 0.4);
+        var estNouveau = !vus[wg.id];
+        var classe = "wagon" + (estNouveau && animer && !REDUIT ? (BARRES ? " pousse" : " arrive") : "");
+        var delai = estNouveau ? Math.min(nTrain, 40) * (wg.d >= 50 ? 12 : 70) : 0;
+        if (estNouveau) { nTrain++; nouveaux++; vus[wg.id] = true; }
+        var sel = B.sel && wg.voie === B.sel.voie && wg.index === B.sel.index && etat.onglet === "construire";
+        s += "<g class='" + classe + "' style='animation-delay:" + delai + "ms'" + (wg.voie !== undefined ? " data-voie='" + wg.voie + "' data-i='" + wg.index + "'" : "") + ">";
+        s += "<rect x='" + (xa + gap) + "' y='" + bodyY + "' width='" + Math.max(0.6, lw - 2 * gap) + "' height='" + bodyH + "' rx='" + (BARRES ? Math.min(3, lw * 0.15) : Math.min(7, lw * 0.25)) + "' fill='" + wg.coul + "' stroke='" + (sel ? "#b8460f" : "#182f4b") + "' stroke-width='" + (sel ? 5 : (lw > 10 ? 2 : 0.6)) + "'/>";
+        if (lw > 20 && !BARRES) {
+          var rr = Math.max(3, hR * 0.075);
+          s += "<circle cx='" + (xa + lw * 0.27) + "' cy='" + (bodyY + bodyH + rr * 0.5) + "' r='" + rr + "' fill='#182f4b'/>";
+          s += "<circle cx='" + (xa + lw * 0.73) + "' cy='" + (bodyY + bodyH + rr * 0.5) + "' r='" + rr + "' fill='#182f4b'/>";
+        }
+        if (wg.etiq) {
+          var fs = Math.min(bodyH * 0.32, 22);
+          var lf = largeurFrac(wg.n, wg.d, fs);
+          if (lw - 2 * gap >= lf + 6 && fs >= 10) {
+            var cx = xa + lw / 2, cy = bodyY + bodyH * 0.47;
+            s += "<rect x='" + (cx - lf / 2 - 4) + "' y='" + (cy - fs * 1.05) + "' width='" + (lf + 8) + "' height='" + (fs * 2.1) + "' rx='" + (fs * 0.35) + "' fill='#ffffff'/>";
+            s += fracSVG(cx, cy, wg.n, wg.d, fs, "#1b2838");
+          }
+        }
+        if (sel) { s += "<rect x='" + (xa - 3) + "' y='" + (bodyY - 5) + "' width='" + (lw + 6) + "' height='" + (bodyH + 10) + "' rx='10' fill='none' stroke='#b8460f' stroke-width='2.5' stroke-dasharray='6 5'/>"; }
+        s += "</g>";
+      }
+      nouveauxParTrain.push(nTrain);
+      /* étiquette du total, au bout du train */
+      if (tr.total.n > 0) {
+        var fsT = Math.min(22, hR * 0.26);
+        var xT = BARRES ? X(M.maxV) + 12 : X(tr.total.n / tr.total.d) + 12;
+        var cyT = yT + hR * 0.44;
+        var ns = nombreSVG(xT + 10, cyT, tr.total.n, tr.total.d, fsT, "#182f4b");
+        var extra = "", wExtra = 0;
+        var dec = (etat.grad === "decimaux" || (etat.onglet === "equivalences" && E.decimaux)) ? enDecimal(tr.total.n, tr.total.d) : null;
+        if (dec !== null) { wExtra = (dec.length + 2) * fsT * 0.62; extra = "<text x='" + (xT + 14 + ns.w + 4) + "' y='" + (cyT + fsT * 0.42) + "' font-size='" + (fsT * 1.1) + "' fill='#3a4b60'>= " + dec + "</text>"; }
+        var delaiT = (Math.min(nouveauxParTrain[t], 40) * (tr.total.d >= 50 ? 12 : 70)) + 500;
+        s += "<g class='" + (nouveauxParTrain[t] && animer && !REDUIT ? (BARRES ? "pousse" : "arrive") : "") + "' style='animation-delay:" + delaiT + "ms'>";
+        s += "<rect x='" + xT + "' y='" + (cyT - fsT * 1.25) + "' width='" + (ns.w + 20 + wExtra) + "' height='" + (fsT * 2.5) + "' rx='" + (fsT * 0.5) + "' fill='#ffffff' stroke='#2b4a6f' stroke-width='2'/>";
+        s += ns.svg + extra + "</g>";
+      }
+    }
+
+    /* voie principale : la droite numérique */
+    s += "<line x1='" + (X(0) - 18) + "' y1='" + yL + "' x2='" + (X(M.maxV) + 26) + "' y2='" + yL + "' stroke='#182f4b' stroke-width='5' stroke-linecap='round'/>";
+    s += "<path d='M " + (X(M.maxV) + 36) + " " + yL + " L " + (X(M.maxV) + 20) + " " + (yL - 10) + " L " + (X(M.maxV) + 20) + " " + (yL + 10) + " Z' fill='#182f4b'/>";
+    var dT = M.dT;
+    var esp = unite / dT;
+    var labelsOK = esp >= 32;
+    for (var k = 0; k <= M.maxV * dT; k++) {
+      var xk = X(k / dT);
+      var entier = k % dT === 0;
+      if (entier) {
+        var valE = k / dT;
+        s += "<line x1='" + xk + "' y1='" + (yL - 20) + "' x2='" + xk + "' y2='" + (yL + 20) + "' stroke='#182f4b' stroke-width='4.5' stroke-linecap='round'/>";
+        s += "<rect x='" + (xk - 22) + "' y='" + (yL + 28) + "' width='44' height='44' rx='10' fill='#2b4a6f'/>";
+        s += "<text x='" + xk + "' y='" + (yL + 59) + "' text-anchor='middle' font-size='27' fill='#ffffff' font-family='Sniglet, Nunito, sans-serif'>" + valE + "</text>";
+      } else if (dT > 1 && esp >= 7) {
+        s += "<line x1='" + xk + "' y1='" + (yL - 11) + "' x2='" + xk + "' y2='" + (yL + 11) + "' stroke='#182f4b' stroke-width='2.5' stroke-linecap='round'/>";
+        if (labelsOK && etat.grad !== "entiers") {
+          var gg = pgcd(k, dT);
+          if (etat.grad === "decimaux") {
+            var dc = enDecimal(k, dT);
+            if (dc !== null) { s += "<text x='" + xk + "' y='" + (yL + 46) + "' text-anchor='middle' font-size='" + Math.min(18, esp * 0.42) + "' fill='#3a4b60'>" + dc + "</text>"; }
+          } else if (etat.ecriture === "mixte" && k > dT) {
+            var nsm = nombreSVG(0, 0, k, dT, 15, "#3a4b60");
+            s += "<g transform='translate(" + (xk - nsm.w / 2) + "," + (yL + 40) + ")'>" + nsm.svg + "</g>";
+          } else {
+            s += fracSVG(xk, yL + 40, k, dT, Math.min(16, esp * 0.36), "#3a4b60");
+          }
+        }
+      }
+    }
+    $("voie").setAttribute("viewBox", "0 0 " + W + " " + H);
+    $("voie").innerHTML = s;
+    return { nouveaux: nouveaux };
+  }
+
+  /* ================================================================
+     TEXTES DE LA BANDE
+     ================================================================ */
+  /* Vocabulaire selon la vue : trains (wagons, gares) ou barres de fractions (parties, repères) */
+  function vb(trains, barres) { return etat.vue === "barres" ? barres : trains; }
+
+  function majTextes() {
+    var eq = "", ph = "";
+    if (etat.onglet === "compter") {
+      var n = C.ids.length, d = C.d, mot = motUnite(d, true);
+      if (n === 0) {
+        eq = "<span>0</span>";
+        ph = vb("Ajoute des wagons d’" + enMots(1, d) + " pour avancer sur la voie.", "Ajoute des parties d’" + enMots(1, d) + " pour allonger la barre.");
+      } else {
+        eq = fracH(n, d);
+        var e = Math.floor(n / d), rr = n % d;
+        if (n >= d) { eq += "<span>=</span>" + (rr === 0 ? "<span>" + e + "</span>" : "<span class='mixte'><span>" + e + "</span>" + fracH(rr, d) + "</span>"); }
+        var dec = etat.grad === "decimaux" ? enDecimal(n, d) : null;
+        if (dec !== null) { eq += "<span>=</span><span>" + dec + "</span>"; }
+        ph = vb("Le train compte " + n + " wagon" + (n >= 2 ? "s" : ""), "La barre compte " + n + " partie" + (n >= 2 ? "s" : "")) + " d’" + enMots(1, d) + ", donc <strong>" + enMots(n, d) + "</strong>. ";
+        if (e === 0) { ph += vb("Il lui manque " + enMots(d - rr, d) + " pour arriver à la gare 1.", "Il lui manque " + enMots(d - rr, d) + " pour remplir 1 entier."); }
+        else if (rr === 0) { ph += d + NB + mot + " font 1 entier&nbsp;: " + vb("le train est exactement à la gare " + e + ".", "la barre remplit exactement " + (e > 1 ? e + " entiers." : "1 entier.")); }
+        else { ph += vb("Il a dépassé la gare " + e + " de ", "Elle remplit " + (e > 1 ? e + " entiers" : "1 entier") + " et encore ") + enMots(rr, d) + "&nbsp;: on écrit " + n + "/" + d + " ou " + e + NB + rr + "/" + d + "."; }
+      }
+    } else if (etat.onglet === "equivalences") {
+      var liste = equivalents(), m = Math.min(E.montres, liste.length);
+      if (m === 0) {
+        eq = nombreH(E.a, E.b) + "<span>=</span><span class='inconnu'>?</span>";
+        ph = guill(vb("Appuie sur « Faire partir le train suivant ». Le premier train mesure ", "Appuie sur « Montrer la barre suivante ». La première barre mesure ") + E.a + "/" + E.b + ".");
+      } else {
+        var parts = [];
+        for (var i = 0; i < m; i++) { parts.push(fracH(liste[i].n, liste[i].d)); }
+        eq = parts.join("<span>=</span>");
+        var decE = E.decimaux ? enDecimal(E.a, E.b) : null;
+        if (decE !== null && m === liste.length) { eq += "<span>=</span><span>" + decE + "</span>"; }
+        if (m === 1) { ph = vb("Ce train mesure " + enMots(E.a, E.b) + ". Le prochain aura des wagons d’une autre taille. Arrivera-t-il à la même gare&nbsp;?", "Cette barre mesure " + enMots(E.a, E.b) + ". La prochaine aura des parties d’une autre taille. Aura-t-elle la même longueur&nbsp;?"); }
+        else {
+          var p0 = liste[0], pd = liste[m - 1], piece = vb("Les wagons", "Les parties");
+          ph = vb("Tous ces trains arrivent à la même gare", "Toutes ces barres ont la même longueur") + "&nbsp;: ce sont des <strong>fractions équivalentes</strong>. ";
+          if (pd.d > p0.d && pd.d % p0.d === 0) { var f = pd.d / p0.d; ph += piece + " de " + motUnite(pd.d, true) + " sont " + f + " fois plus petit" + vb("s", "es") + ", donc il en faut " + f + " fois plus."; }
+          else if (p0.d > pd.d && p0.d % pd.d === 0) { var f2 = p0.d / pd.d; ph += piece + " de " + motUnite(pd.d, true) + " sont " + f2 + " fois plus grand" + vb("s", "es") + ", donc il en faut " + f2 + " fois moins."; }
+          else { ph += piece + " changent de taille, mais la longueur reste la même."; }
+          if (m === liste.length) { ph += vb(" Il n’y a pas d’autre train possible avec ces tailles de wagons.", " Il n’y a pas d’autre barre possible avec ces tailles de parties."); }
+        }
+      }
+    } else if (etat.onglet === "comparer") {
+      var A = K.A, Bf = K.B, c = compare(A, Bf);
+      var signe = c === 0 ? "=" : (c > 0 ? ">" : "<");
+      eq = nombreH(A.n, A.d) + (K.lance ? "<span class='signe'>" + signe + "</span>" : "<span class='inconnu'>?</span>") + nombreH(Bf.n, Bf.d);
+      if (!K.lance) { ph = vb("Quel train sera le plus long&nbsp;? Fais ta prédiction, puis lance les trains.", "Quelle barre sera la plus longue&nbsp;? Fais ta prédiction, puis montre les barres."); }
+      else {
+        ph = strategie(A, Bf, c);
+        if (etat.prediction) {
+          var bon = (etat.prediction === "A" && c > 0) || (etat.prediction === "B" && c < 0) || (etat.prediction === "=" && c === 0);
+          ph = (bon ? "<strong>Bonne prédiction!</strong> " : "<strong>Pas cette fois.</strong> ") + ph;
+        }
+      }
+    } else {
+      var v = B.voies[parseInt(etat.voieActive, 10)];
+      var nomVoie = vb("Voie ", "Rangée ") + (parseInt(etat.voieActive, 10) + 1);
+      if (!v.length) {
+        eq = "<span class='mot'>" + nomVoie + " vide</span>";
+        ph = vb("Choisis une taille de wagon, puis appuie sur Ajouter. Essaie de bâtir le même train de deux façons sur deux voies.", "Choisis une taille de partie, puis appuie sur Ajouter. Essaie de bâtir la même barre de deux façons sur deux rangées.");
+      } else {
+        var termes = [];
+        for (var j = 0; j < v.length && j < 7; j++) { termes.push(fracH(v[j].n, v[j].d)); }
+        eq = termes.join("<span>+</span>") + (v.length > 7 ? "<span>+ …</span>" : "");
+        var so = sommeVoie(v);
+        if (v.length > 1 || etat.ecriture === "mixte") { eq += "<span>=</span>" + nombreH(so.n, so.d); }
+        if (B.sel && B.voies[B.sel.voie][B.sel.index]) {
+          var ws = B.voies[B.sel.voie][B.sel.index];
+          ph = vb("Wagon choisi", "Partie choisie") + "&nbsp;: <strong>" + enMots(ws.n, ws.d) + "</strong>. " + (ws.n > 1
+            ? vb("Dételer le sépare en " + ws.n + " wagons d’", "Couper la sépare en " + ws.n + " parties d’") + enMots(1, ws.d) + "."
+            : vb("Atteler le joint au wagon suivant.", "Joindre la colle à la partie suivante."));
+        } else {
+          var g2 = pgcd(so.n, so.d);
+          ph = vb("Le train de la voie ", "La barre de la rangée ") + (parseInt(etat.voieActive, 10) + 1) + " mesure " + enMots(so.n, so.d) + (g2 > 1 ? ", c’est la même longueur que " + (so.n / g2) + "/" + (so.d / g2) + "." : ".");
+        }
+      }
+    }
+    $("equation").innerHTML = eq;
+    $("phrase").innerHTML = ph;
+  }
+
+  function strategie(A, Bf, c) {
+    var tA = A.n + "/" + A.d, tB = Bf.n + "/" + Bf.d;
+    if (c === 0) { return vb("Les deux trains arrivent à la même gare", "Les deux barres ont la même longueur") + "&nbsp;: " + tA + " et " + tB + " sont équivalentes."; }
+    var grand = c > 0 ? tA : tB, petit = c > 0 ? tB : tA;
+    if (A.d === Bf.d) { return vb("Même taille de wagons", "Même taille de parties") + " (des " + motUnite(A.d, true) + ")&nbsp;: " + vb("le train qui a le plus de wagons est le plus long", "la barre qui a le plus de parties est la plus longue") + ". Donc " + grand + " est plus grande que " + petit + "."; }
+    if (A.n === Bf.n) { return vb("Même nombre de wagons", "Même nombre de parties") + "&nbsp;: plus le dénominateur est grand, plus " + vb("les wagons sont petits", "les parties sont petites") + ". Donc " + grand + " est plus grande que " + petit + "."; }
+    var cA2 = compare(A, { n: 1, d: 2 }), cB2 = compare(Bf, { n: 1, d: 2 });
+    if (cA2 * cB2 < 0) { return "Repère ½&nbsp;: " + petit + " est moins que la moitié et " + grand + " est plus que la moitié."; }
+    var cA1 = compare(A, { n: 1, d: 1 }), cB1 = compare(Bf, { n: 1, d: 1 });
+    if (cA1 * cB1 < 0) { return "Repère 1&nbsp;: " + grand + vb(" dépasse la gare 1, ", " dépasse 1 entier, ") + petit + " n’y arrive pas."; }
+    var l = ppcm(A.d, Bf.d);
+    return vb("Avec des wagons de même taille", "Avec des parties de même taille") + ", des " + motUnite(l, true) + "&nbsp;: " + tA + " = " + (A.n * l / A.d) + "/" + l + " et " + tB + " = " + (Bf.n * l / Bf.d) + "/" + l + ". Donc " + grand + " est plus grande.";
+  }
+
+  /* Libellés des boutons et titres selon la vue */
+  var LIBELLES = [
+    ["titreCompter", "Compter les wagons", "Compter les parties"],
+    ["etiqTailleC", "Taille d’un wagon", "Taille d’une partie"],
+    ["txtAjouterC", "Ajouter un wagon", "Ajouter une partie"],
+    ["btnGareC", "Jusqu’à la gare", "Jusqu’à l’entier"],
+    ["aideE", "Des trains différents peuvent arriver à la même gare.", "Des barres différentes peuvent avoir la même longueur."],
+    ["btnTrainSuivant", "Faire partir le train suivant", "Montrer la barre suivante"],
+    ["btnTousTrains", "Tous les trains", "Toutes les barres"],
+    ["btnSepares", "Wagons séparés", "Parties séparées"],
+    ["titreComparer", "Quel train est le plus long" + NB + "?", "Quelle barre est la plus longue" + NB + "?"],
+    ["titreConstruire", "Le dépôt de wagons", "L’atelier des barres"],
+    ["aideB", "Touche un wagon pour le choisir, puis attelle-le, dételle-le ou clone-le.", "Touche une partie pour la choisir, puis joins-la, coupe-la ou clone-la."],
+    ["etiqVoie", "Voie", "Rangée"],
+    ["etiqTailleB", "Taille d’un wagon", "Taille d’une partie"],
+    ["txtAjouterB", "Ajouter un wagon", "Ajouter une partie"],
+    ["etiqChoisi", "Wagon choisi", "Partie choisie"],
+    ["btnAtteler", "Atteler au suivant", "Joindre à la suivante"],
+    ["btnDeteler", "Dételer", "Couper"],
+    ["btnViderVoie", "Vider la voie", "Vider la rangée"],
+    ["etiqGrad", "Graduations de la voie", "Graduations de la droite"]
+  ];
+  function majLibelles() {
+    for (var i = 0; i < LIBELLES.length; i++) {
+      var el = $(LIBELLES[i][0]);
+      if (el) { el.textContent = vb(LIBELLES[i][1], LIBELLES[i][2]); }
+    }
+    var pred = document.querySelectorAll(".segment[data-groupe='prediction'] button");
+    if (pred.length === 3) {
+      pred[0].textContent = vb("A plus long", "A plus longue");
+      pred[2].textContent = vb("B plus long", "B plus longue");
+    }
+  }
+
+  /* ================================================================
+     PANNEAU
+     ================================================================ */
+  function construireGrillesD() {
+    var grilles = document.querySelectorAll(".grille-d");
+    for (var g = 0; g < grilles.length; g++) {
+      var html = "";
+      for (var d = 2; d <= 12; d++) {
+        html += "<button type='button' data-d='" + d + "' aria-label='Wagons d’" + enMots(1, d) + "' aria-pressed='false'><span class='pastille-d' style='background:" + couleurD(d) + "'></span><span class='mini-frac'><span>1</span><span>" + d + "</span></span></button>";
+      }
+      grilles[g].innerHTML = html;
+    }
+  }
+
+  function majPanneau() {
+    var tabs = document.querySelectorAll(".onglet");
+    for (var i = 0; i < tabs.length; i++) { tabs[i].setAttribute("aria-selected", tabs[i].getAttribute("data-onglet") === etat.onglet ? "true" : "false"); }
+    var blocs = document.querySelectorAll("[data-onglets]");
+    for (var j = 0; j < blocs.length; j++) { blocs[j].hidden = blocs[j].getAttribute("data-onglets").split(" ").indexOf(etat.onglet) < 0; }
+    var segs = document.querySelectorAll(".segment[data-groupe]");
+    for (var s = 0; s < segs.length; s++) {
+      var g = segs[s].getAttribute("data-groupe");
+      var bs = segs[s].querySelectorAll("button");
+      for (var b = 0; b < bs.length; b++) { bs[b].setAttribute("aria-pressed", String(etat[g]) === bs[b].getAttribute("data-valeur") ? "true" : "false"); }
+    }
+    var gr = document.querySelectorAll(".grille-d");
+    for (var q = 0; q < gr.length; q++) {
+      var val = gr[q].getAttribute("data-cible") === "compter" ? C.d : B.d;
+      var bb = gr[q].querySelectorAll("button");
+      for (var z = 0; z < bb.length; z++) { bb[z].setAttribute("aria-pressed", parseInt(bb[z].getAttribute("data-d"), 10) === val ? "true" : "false"); }
+    }
+    $("sortieEa").textContent = E.a; $("sortieEb").textContent = E.b;
+    $("sortieAn").textContent = K.A.n; $("sortieAd").textContent = K.A.d;
+    $("sortieBn").textContent = K.B.n; $("sortieBd").textContent = K.B.d;
+    $("btnSepares").setAttribute("aria-pressed", E.separes ? "true" : "false");
+    $("btnDecimaux").setAttribute("aria-pressed", E.decimaux ? "true" : "false");
+    $("btnReperes").setAttribute("aria-pressed", K.reperes ? "true" : "false");
+    var liste = equivalents();
+    $("btnTrainSuivant").disabled = E.montres >= liste.length;
+    $("btnTousTrains").disabled = E.montres >= liste.length;
+    $("btnLancer").textContent = K.lance ? vb("Relancer les trains", "Montrer de nouveau") : vb("Lancer les trains", "Montrer les barres");
+    majLibelles();
+    var aSel = !!(B.sel && B.voies[B.sel.voie][B.sel.index]);
+    $("btnDeteler").disabled = !aSel || B.voies[B.sel.voie][B.sel.index].n < 2;
+    $("btnAtteler").disabled = !aSel || B.sel.index >= B.voies[B.sel.voie].length - 1;
+    $("btnCloner").disabled = !aSel;
+    $("btnRetirer").disabled = !aSel;
+    $("btnEnleverC").disabled = C.ids.length === 0;
+    $("btnAjouterC").disabled = C.ids.length >= 3 * C.d;
+  }
+
+  function tout(animer) { majPanneau(); dessiner(animer); majTextes(); }
+
+  /* ================================================================
+     ACTIONS
+     ================================================================ */
+  /* Compter */
+  function ajouterC(nbr) {
+    var ajoutes = 0;
+    for (var i = 0; i < nbr; i++) {
+      if (C.ids.length >= 3 * C.d) { annoncer("La voie s’arrête à la gare 3."); break; }
+      C.ids.push(nouvelId()); ajoutes++;
+    }
+    if (!ajoutes) { return; }
+    tout(true);
+    arreterSons();
+    sonsArrivee(ajoutes, 0, 70);
+    var fin = ((ajoutes - 1) * 70 + 760) / 1000;
+    if (C.ids.length % C.d === 0) { sonGare(fin); }
+    else { note(GAMME[(C.ids.length - 1) % C.d % GAMME.length], fin, 0.3, 0.04, "sine"); }
+  }
+  $("btnAjouterC").addEventListener("click", function () { ajouterC(1); });
+  $("btnGareC").addEventListener("click", function () {
+    var manque = C.d - (C.ids.length % C.d);
+    ajouterC(manque);
+  });
+  $("btnEnleverC").addEventListener("click", function () {
+    if (!C.ids.length) { return; }
+    C.ids.pop();
+    clac(0, 0.8);
+    tout(false);
+  });
+  $("btnViderC").addEventListener("click", function () { C.ids = []; tout(false); note(330, 0, 0.25, 0.05, "sine", 250); });
+
+  /* Équivalences */
+  function resetE() { E.montres = 0; E.ids = []; }
+  $("btnTrainSuivant").addEventListener("click", function () {
+    var liste = equivalents();
+    if (E.montres >= liste.length) { return; }
+    E.montres++;
+    tout(true);
+    var f = liste[E.montres - 1];
+    arreterSons();
+    if (E.montres === 1) { sifflet(0); }
+    var nbW = E.separes ? f.n : 1, pas = f.d >= 50 ? 12 : 70;
+    sonsArrivee(nbW, 0, pas);
+    var fin = (Math.min(nbW - 1, 40) * pas + 780) / 1000;
+    if (E.montres > 1) { sonSucces(fin); }
+    if (E.montres === liste.length && E.montres > 1) { sonFinale(fin + 0.4); }
+  });
+  $("btnTousTrains").addEventListener("click", function () {
+    E.montres = equivalents().length;
+    tout(true);
+    arreterSons(); sifflet(0); sonFinale(1.3);
+  });
+  $("btnRecommencerE").addEventListener("click", function () { resetE(); tout(false); });
+  $("btnSepares").addEventListener("click", function () { E.separes = !E.separes; E.ids = []; tout(true); });
+  $("btnDecimaux").addEventListener("click", function () { E.decimaux = !E.decimaux; resetE(); tout(false); });
+
+  /* Comparer */
+  function nouveauxIdsK() { K.idsA = []; K.idsB = []; for (var i = 0; i < K.A.n; i++) { K.idsA.push(nouvelId()); } for (var j = 0; j < K.B.n; j++) { K.idsB.push(nouvelId()); } }
+  function hasard(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function genererDefi() {
+    var nv = etat.niveau, A, Bf, essais = 0;
+    do {
+      essais++;
+      if (nv === "1") { var d = hasard(3, 12); A = { n: hasard(1, d - 1), d: d }; Bf = { n: hasard(1, d - 1), d: d }; }
+      else if (nv === "2") { var n = hasard(1, 4); var d1 = hasard(n + 1, 12), d2 = hasard(n + 1, 12); A = { n: n, d: d1 }; Bf = { n: n, d: d2 }; }
+      else if (nv === "3") {
+        var da = hasard(3, 12), db = hasard(3, 12);
+        var pa = { n: hasard(1, Math.ceil(da / 2) - 1), d: da };
+        var pb = { n: hasard(Math.floor(db / 2) + 1, db - 1), d: db };
+        if (Math.random() < 0.5) { A = pa; Bf = pb; } else { A = pb; Bf = pa; }
+        if (A.n < 1 || Bf.n < 1) { A = { n: 0, d: 2 }; }
+      }
+      else { var dx = hasard(2, 12), dy = hasard(2, 12); A = { n: hasard(1, 2 * dx), d: dx }; Bf = { n: hasard(1, 2 * dy), d: dy }; }
+    } while (essais < 50 && (A.n < 1 || Bf.n < 1 || (compare(A, Bf) === 0 && Math.random() < 0.85) || (A.n === Bf.n && A.d === Bf.d)));
+    K.A = A; K.B = Bf;
+  }
+  $("btnNouveauDefi").addEventListener("click", function () {
+    genererDefi(); K.lance = false; etat.prediction = "";
+    tout(false);
+    note(587.33, 0, 0.18, 0.045, "sine", 700);
+  });
+  $("btnLancer").addEventListener("click", function () {
+    nouveauxIdsK(); K.lance = true;
+    tout(true);
+    arreterSons(); sifflet(0);
+    var nb = Math.max(K.A.n, K.B.n);
+    sonsArrivee(nb, 0, 70);
+    var fin = (Math.min(nb - 1, 40) * 70 + 1300) / 1000;
+    var c = compare(K.A, K.B);
+    if (etat.prediction) {
+      var bon = (etat.prediction === "A" && c > 0) || (etat.prediction === "B" && c < 0) || (etat.prediction === "=" && c === 0);
+      if (bon) { sonSucces(fin); } else { sonEchec(fin); }
+    } else { cloche(fin, 783.99, 0.05); }
+  });
+  $("btnReperes").addEventListener("click", function () { K.reperes = !K.reperes; tout(false); });
+
+  /* Construire */
+  function voieA() { return parseInt(etat.voieActive, 10); }
+  function longueurVoie(v) { var t = 0; for (var i = 0; i < v.length; i++) { t += v[i].n / v[i].d; } return t; }
+  $("btnAjouterB").addEventListener("click", function () {
+    var v = B.voies[voieA()];
+    if (longueurVoie(v) + 1 / B.d > 4.0001) { annoncer("La voie s’arrête à la gare 4."); sonEchec(0); return; }
+    v.push({ id: nouvelId(), n: 1, d: B.d });
+    B.sel = null;
+    tout(true);
+    clac(0.7, 1);
+    var t = sommeVoie(v);
+    if (t.n % t.d === 0) { sonGare(0.85); }
+  });
+  $("btnAtteler").addEventListener("click", function () {
+    if (!B.sel) { return; }
+    var v = B.voies[B.sel.voie], i = B.sel.index;
+    if (i >= v.length - 1) { return; }
+    var a = v[i], b = v[i + 1], l = ppcm(a.d, b.d);
+    var nw = { id: nouvelId(), n: a.n * l / a.d + b.n * l / b.d, d: l };
+    vus[nw.id] = true;
+    v.splice(i, 2, nw);
+    tout(false);
+    clac(0, 1.2); clac(0.12, 1.4);
+    annoncer(a.n + "/" + a.d + " + " + b.n + "/" + b.d + " = " + nw.n + "/" + nw.d);
+  });
+  $("btnDeteler").addEventListener("click", function () {
+    if (!B.sel) { return; }
+    var v = B.voies[B.sel.voie], w = v[B.sel.index];
+    if (!w || w.n < 2) { return; }
+    var morceaux = [];
+    for (var k = 0; k < w.n; k++) { var nw = { id: nouvelId(), n: 1, d: w.d }; vus[nw.id] = true; morceaux.push(nw); }
+    v.splice.apply(v, [B.sel.index, 1].concat(morceaux));
+    B.sel = null;
+    tout(false);
+    for (var s = 0; s < Math.min(w.n, 8); s++) { clac(s * 0.07, 1.3 - s * 0.05); }
+  });
+  $("btnCloner").addEventListener("click", function () {
+    if (!B.sel) { return; }
+    var v = B.voies[B.sel.voie], w = v[B.sel.index];
+    if (longueurVoie(v) + w.n / w.d > 4.0001) { annoncer("Pas assez de place sur la voie pour cloner ce wagon."); sonEchec(0); return; }
+    v.splice(B.sel.index + 1, 0, { id: nouvelId(), n: w.n, d: w.d });
+    tout(true);
+    clac(0.7, 1.1);
+  });
+  $("btnRetirer").addEventListener("click", function () {
+    if (!B.sel) { return; }
+    B.voies[B.sel.voie].splice(B.sel.index, 1);
+    B.sel = null;
+    tout(false);
+    note(300, 0, 0.22, 0.05, "sine", 220);
+  });
+  $("btnViderVoie").addEventListener("click", function () { B.voies[voieA()] = []; B.sel = null; tout(false); note(300, 0, 0.22, 0.05, "sine", 220); });
+  $("btnToutVider").addEventListener("click", function () { B.voies = [[], [], [], []]; B.sel = null; tout(false); note(300, 0, 0.22, 0.05, "sine", 220); });
+
+  $("voie").addEventListener("click", function (ev) {
+    if (etat.onglet !== "construire") { return; }
+    var wg = ev.target.closest("[data-voie]");
+    if (wg) {
+      var vv = parseInt(wg.getAttribute("data-voie"), 10), ii = parseInt(wg.getAttribute("data-i"), 10);
+      if (B.sel && B.sel.voie === vv && B.sel.index === ii) { B.sel = null; }
+      else { B.sel = { voie: vv, index: ii }; etat.voieActive = String(vv); }
+      tout(false);
+      note(880, 0, 0.08, 0.035, "sine", 990);
+      return;
+    }
+    var rl = ev.target.closest("[data-rail]");
+    if (rl) { etat.voieActive = rl.getAttribute("data-rail"); B.sel = null; tout(false); }
+  });
+
+  /* Pas à pas (numérateurs, dénominateurs) */
+  var pasBtns = document.querySelectorAll("[data-pas]");
+  for (var pi = 0; pi < pasBtns.length; pi++) {
+    pasBtns[pi].addEventListener("click", function () {
+      var cible = this.getAttribute("data-pas"), delta = parseInt(this.getAttribute("data-delta"), 10);
+      if (cible === "E.a") { E.a = Math.max(1, Math.min(2 * E.b, E.a + delta)); resetE(); }
+      else if (cible === "E.b") { E.b = Math.max(2, Math.min(12, E.b + delta)); E.a = Math.min(E.a, 2 * E.b); resetE(); }
+      else {
+        var lettre = cible.split(".")[1], champ = cible.split(".")[2], fr = K[lettre];
+        if (champ === "n") { fr.n = Math.max(1, Math.min(2 * fr.d, fr.n + delta)); }
+        else { fr.d = Math.max(2, Math.min(12, fr.d + delta)); fr.n = Math.min(fr.n, 2 * fr.d); }
+        K.lance = false;
+      }
+      tout(false);
+      note(660 + delta * 60, 0, 0.08, 0.03, "sine");
+    });
+  }
+
+  /* Grilles de dénominateurs */
+  var grilles = document.querySelectorAll(".grille-d");
+  function brancherGrille(g) {
+    g.addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-d]");
+      if (!b) { return; }
+      var d = parseInt(b.getAttribute("data-d"), 10);
+      if (g.getAttribute("data-cible") === "compter") {
+        if (d === C.d) { return; }
+        var n = C.ids.length;
+        C.d = d; C.ids = [];
+        var nb = Math.min(Math.max(n, 1), 3 * d);
+        for (var i = 0; i < nb; i++) { C.ids.push(nouvelId()); }
+        tout(true);
+        arreterSons(); sifflet(0); sonsArrivee(nb, 0, 70);
+      } else {
+        B.d = d; tout(false);
+        note(GAMME[(d - 2) % GAMME.length], 0, 0.15, 0.04, "sine");
+      }
+    });
+  }
+  for (var gi = 0; gi < grilles.length; gi++) { brancherGrille(grilles[gi]); }
+
+  /* Segments */
+  var segsAll = document.querySelectorAll(".segment[data-groupe]");
+  for (var si = 0; si < segsAll.length; si++) {
+    segsAll[si].addEventListener("click", function (ev) {
+      var b = ev.target.closest("button");
+      if (!b) { return; }
+      var g = this.getAttribute("data-groupe"), v = b.getAttribute("data-valeur");
+      if (g === "prediction") {
+        etat.prediction = etat.prediction === v ? "" : v;
+        if (K.lance) { K.lance = false; }
+        tout(false);
+        note(740, 0, 0.1, 0.035, "sine", 880);
+        return;
+      }
+      etat[g] = v;
+      if (g === "vue") {
+        try { window.localStorage.setItem("train-vue", v); } catch (e) {}
+        vus = {};
+        tout(true);
+        arreterSons(); sifflet(0);
+        return;
+      }
+      if (g === "niveau") { genererDefi(); K.lance = false; etat.prediction = ""; }
+      if (g === "voieActive") { B.sel = null; }
+      if (g === "grad" && v === "decimaux") {
+        var dRef = etat.onglet === "compter" ? C.d : (etat.onglet === "construire" ? B.d : 0);
+        if (dRef && 100 % dRef !== 0) { annoncer("Les " + motUnite(dRef, true) + " ne s’écrivent pas exactement en dixièmes ou en centièmes. Essaie avec des demis, des quarts, des cinquièmes ou des dixièmes."); }
+      }
+      tout(false);
+    });
+  }
+
+  /* Onglets */
+  var ongs = document.querySelectorAll(".onglet");
+  for (var oi = 0; oi < ongs.length; oi++) {
+    ongs[oi].addEventListener("click", function () {
+      var o = this.getAttribute("data-onglet");
+      if (o === etat.onglet) { return; }
+      etat.onglet = o;
+      vus = {};
+      if (o === "equivalences") { E.ids = []; }
+      tout(true);
+      arreterSons();
+      note(523.25, 0, 0.12, 0.035, "sine", 600);
+    });
+  }
+
+  /* Son */
+  function majBoutonSon() {
+    $("btnSon").setAttribute("aria-pressed", etat.son ? "true" : "false");
+    $("txtSon").textContent = etat.son ? "Son" : "Muet";
+    $("ondesSon").hidden = !etat.son;
+    $("barreSon").hidden = etat.son;
+  }
+  $("btnSon").addEventListener("click", function () {
+    etat.son = !etat.son;
+    if (!etat.son) { arreterSons(); }
+    try { window.localStorage.setItem("train-son", etat.son ? "oui" : "non"); } catch (e) {}
+    majBoutonSon();
+    if (etat.son) { sifflet(0); }
+  });
+
+  /* ---------- Plein écran (compatible Google Sites) ---------- */
+  function estPlein() { return !!(document.fullscreenElement || document.webkitFullscreenElement) || $("app").classList.contains("grand-ecran"); }
+  function majPlein() { $("txtPleinEcran").textContent = estPlein() ? "Quitter" : "Plein écran"; }
+  function exporterEtat() {
+    var voies = [];
+    for (var i = 0; i < 4; i++) { var v = []; for (var j = 0; j < B.voies[i].length; j++) { v.push({ n: B.voies[i][j].n, d: B.voies[i][j].d }); } voies.push(v); }
+    return { etat: etat, C: { d: C.d, n: C.ids.length }, E: { a: E.a, b: E.b, montres: E.montres, separes: E.separes, decimaux: E.decimaux }, K: { A: K.A, B: K.B, reperes: K.reperes }, B: { d: B.d, voies: voies } };
+  }
+  function ouvrirOnglet() {
+    try {
+      var balise = "scr" + "ipt";
+      var injection = "<" + balise + ">window.ETAT_INITIAL=" + JSON.stringify(exporterEtat()) + ";<" + "/" + balise + ">";
+      var html = SOURCE_PAGE;
+      var i = html.indexOf("<head>");
+      if (i >= 0) { html = html.slice(0, i + 6) + injection + html.slice(i + 6); } else { html = injection + html; }
+      html = "<!doctype html>" + html;
+      var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      var w = window.open(URL.createObjectURL(blob), "_blank");
+      return !!w;
+    } catch (e) { return false; }
+  }
+  function grandEcran(actif) { $("app").classList.toggle("grand-ecran", actif); majPlein(); setTimeout(function () { dessiner(false); }, 60); }
+  function secours() {
+    var dansCadre = true;
+    try { dansCadre = window.self !== window.top; } catch (e) { dansCadre = true; }
+    if (dansCadre && ouvrirOnglet()) { return; }
+    grandEcran(true);
+  }
+  $("btnPleinEcran").addEventListener("click", function () {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      if (document.exitFullscreen) { document.exitFullscreen(); } else if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); }
+      return;
+    }
+    if ($("app").classList.contains("grand-ecran")) { grandEcran(false); return; }
+    var el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!req) { secours(); return; }
+    try { var p = req.call(el); if (p && p.then) { p.then(function () {}, function () { secours(); }); } } catch (e) { secours(); }
+  });
+  document.addEventListener("fullscreenchange", function () { majPlein(); });
+  document.addEventListener("webkitfullscreenchange", function () { majPlein(); });
+
+  /* ---------- Démarrage ---------- */
+  construireGrillesD();
+  majBoutonSon();
+  var tailleAvant = "";
+  function auRedimensionnement() {
+    var r = $("cadre").getBoundingClientRect();
+    var cle = Math.round(r.width) + "x" + Math.round(r.height);
+    if (cle === tailleAvant) { return; }
+    tailleAvant = cle;
+    dessiner(false);
+  }
+  if (window.ResizeObserver) { new ResizeObserver(auRedimensionnement).observe($("cadre")); }
+  else { window.addEventListener("resize", auRedimensionnement); }
+  tout(false);
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { dessiner(false); }); }
+  if (window.ETAT_INITIAL) { annoncer(guill("Touche « Plein écran » encore une fois pour remplir tout l’écran.")); }
+})();
+</script>

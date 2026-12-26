@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumi – Mon accompagnateur d'écriture</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,800;1,9..144,400&family=Literata:ital,wght@0,400;0,500;0,700;1,400&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   VARIABLES
+═══════════════════════════════════════ */
+:root {
+  --paper:     #fdf6e8;
+  --paper2:    #faf0d7;
+  --paper3:    #f5e8c0;
+  --ink:       #2c1f0e;
+  --ink2:      #4a3520;
+  --muted:     #8a7256;
+  --border:    #ddd0b0;
+  --border2:   #c8b888;
+  --gold:      #b8860b;
+  --gold-lt:   #f5e8c0;
+  --teal:      #2a7f7f;
+  --teal-lt:   #d4eeee;
+  --rose:      #c0392b;
+  --rose-lt:   #fde8e6;
+  --green:     #2e7d52;
+  --green-lt:  #d4f0e0;
+  --purple:    #6a3fa0;
+  --purp-lt:   #ede4f8;
+  --sky:       #1a6b9a;
+  --sky-lt:    #dceef8;
+  --orange:    #c05c10;
+  --orng-lt:   #fdebd8;
+  --lumi-bg:   #fff9ee;
+  --shadow:    0 4px 24px rgba(44,31,14,.12);
+  --shadow2:   0 8px 40px rgba(44,31,14,.18);
+  --radius:    16px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin:0; padding:0; }
+
+html, body {
+  height: 100%;
+  font-family: 'Nunito', sans-serif;
+  background: var(--paper2);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+/* Texture papier */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  opacity: .6;
+}
+
+/* ═══════════════════════════════════════
+   MISE EN PAGE
+═══════════════════════════════════════ */
+#app {
+  position: relative; z-index: 1;
+  height: 100vh;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+
+/* ═══════════════════════════════════════
+   EN-TÊTE
+═══════════════════════════════════════ */
+header {
+  flex-shrink: 0;
+  height: 56px;
+  background: var(--paper);
+  border-bottom: 2px solid var(--border);
+  display: flex; align-items: center; padding: 0 20px; gap: 14px;
+  box-shadow: 0 2px 10px rgba(44,31,14,.08);
+}
+.header-logo {
+  display: flex; align-items: center; gap: 8px;
+}
+.logo-gem {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, #f5c842, #c8860a);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  box-shadow: 0 2px 8px rgba(184,134,11,.4);
+  flex-shrink: 0;
+}
+.logo-text {
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: 1.25rem;
+  color: var(--gold);
+  letter-spacing: -.01em;
+}
+.logo-sub { font-size: .78rem; color: var(--muted); font-weight: 600; }
+
+.header-sep { width: 1px; height: 28px; background: var(--border); }
+
+/* Sujets rapides */
+.prompt-pills {
+  display: flex; gap: 6px; align-items: center; overflow-x: auto;
+  flex: 1; min-width: 0;
+  scrollbar-width: none;
+}
+.prompt-pills::-webkit-scrollbar { display: none; }
+.prompt-pills .pills-label {
+  font-size: .75rem; font-weight: 800; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .07em;
+  white-space: nowrap; flex-shrink: 0;
+}
+.pill-btn {
+  flex-shrink: 0;
+  background: var(--paper2); border: 1.5px solid var(--border);
+  border-radius: 99px; padding: 5px 13px;
+  font-family: 'Nunito', sans-serif; font-weight: 700; font-size: .78rem;
+  color: var(--ink2); cursor: pointer; transition: all .2s;
+  white-space: nowrap;
+}
+.pill-btn:hover {
+  background: var(--gold-lt); border-color: var(--gold); color: var(--gold);
+}
+
+/* Compteurs */
+.header-stats {
+  display: flex; gap: 10px; align-items: center;
+  flex-shrink: 0;
+}
+.stat-chip {
+  background: var(--paper2); border: 1.5px solid var(--border);
+  border-radius: 8px; padding: 4px 10px;
+  font-size: .78rem; font-weight: 700; color: var(--muted);
+  display: flex; align-items: center; gap: 4px;
+  white-space: nowrap;
+}
+.stat-chip span { color: var(--ink2); }
+
+/* ═══════════════════════════════════════
+   CORPS PRINCIPAL
+═══════════════════════════════════════ */
+#main {
+  flex: 1; display: flex; gap: 0;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ═══════════════════════════════════════
+   ZONE D'ÉCRITURE (gauche)
+═══════════════════════════════════════ */
+#editor-panel {
+  flex: 1; min-width: 0;
+  display: flex; flex-direction: column;
+  background: var(--paper);
+  border-right: 2px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Lignes de cahier */
+#editor-panel::before {
+  content: '';
+  position: absolute; inset: 0; z-index: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 31px,
+    rgba(180,150,90,.12) 31px,
+    rgba(180,150,90,.12) 32px
+  );
+  background-position: 0 56px;
+  pointer-events: none;
+}
+
+/* Marge rouge de cahier */
+#editor-panel::after {
+  content: '';
+  position: absolute; left: 56px; top: 0; bottom: 0; width: 2px;
+  background: rgba(192,57,43,.18);
+  z-index: 0;
+}
+
+.editor-toolbar {
+  flex-shrink: 0;
+  height: 46px;
+  background: var(--paper2);
+  border-bottom: 1.5px solid var(--border);
+  display: flex; align-items: center; padding: 0 16px; gap: 8px;
+  position: relative; z-index: 2;
+}
+.toolbar-label {
+  font-family: 'Fraunces', serif; font-weight: 600; font-style: italic;
+  font-size: .85rem; color: var(--muted);
+}
+.toolbar-sep { width: 1px; height: 22px; background: var(--border); }
+.tool-btn {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: none; border: 1.5px solid transparent;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: .85rem; color: var(--muted);
+  transition: all .15s; font-family: 'Nunito', sans-serif; font-weight: 800;
+}
+.tool-btn:hover { background: var(--paper3); border-color: var(--border); color: var(--ink); }
+.tool-btn.active { background: var(--gold-lt); border-color: var(--gold); color: var(--gold); }
+.char-counter { margin-left: auto; font-size: .75rem; color: var(--muted); font-weight: 700; }
+
+#editor-area {
+  position: relative; z-index: 1;
+  flex: 1; padding: 18px 20px 18px 68px;
+  overflow-y: auto;
+  line-height: 32px;
+}
+
+/* Placeholder */
+#editor-area:empty::before {
+  content: attr(data-placeholder);
+  color: rgba(138,114,86,.4);
+  font-family: 'Literata', serif;
+  font-style: italic;
+  font-size: 1rem;
+  pointer-events: none;
+  position: absolute;
+  top: 18px; left: 68px;
+}
+
+#editor-area {
+  font-family: 'Literata', serif;
+  font-size: 1rem;
+  color: var(--ink);
+  outline: none;
+  caret-color: var(--gold);
+}
+#editor-area:focus { outline: none; }
+
+/* Surlignages */
+.hl-orth  { background: rgba(192,57,43,.15); border-bottom: 2px wavy #c0392b; border-radius: 2px; cursor: help; }
+.hl-gram  { background: rgba(26,107,154,.12); border-bottom: 2px wavy #1a6b9a; border-radius: 2px; cursor: help; }
+.hl-style { background: rgba(106,63,160,.1);  border-bottom: 2px dashed #6a3fa0; border-radius: 2px; cursor: help; }
+.hl-punct { background: rgba(184,134,11,.12); border-bottom: 2px wavy #b8860b; border-radius: 2px; cursor: help; }
+.hl-bravo { background: rgba(46,125,82,.12);  border-radius: 3px; }
+
+/* ═══════════════════════════════════════
+   PANNEAU LUMI (droite)
+═══════════════════════════════════════ */
+#lumi-panel {
+  width: 380px; flex-shrink: 0;
+  display: flex; flex-direction: column;
+  background: var(--lumi-bg);
+  overflow: hidden;
+}
+
+/* Avatar Lumi */
+.lumi-header {
+  flex-shrink: 0;
+  padding: 14px 16px 12px;
+  border-bottom: 1.5px solid var(--border);
+  background: var(--paper);
+  display: flex; align-items: center; gap: 12px;
+}
+.lumi-avatar {
+  width: 48px; height: 48px; border-radius: 50%;
+  background: linear-gradient(135deg, #f5d76e, #c47a10);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem;
+  box-shadow: 0 3px 12px rgba(196,122,16,.35);
+  flex-shrink: 0;
+  position: relative;
+}
+.lumi-status-dot {
+  position: absolute; bottom: 2px; right: 2px;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: #2e7d52; border: 2px solid var(--paper);
+}
+.lumi-info { flex: 1; }
+.lumi-name {
+  font-family: 'Fraunces', serif; font-weight: 800;
+  font-size: 1.05rem; color: var(--ink);
+}
+.lumi-role { font-size: .75rem; color: var(--muted); font-weight: 600; }
+
+/* Mode boutons */
+.lumi-modes {
+  display: flex; gap: 5px; margin-left: auto;
+}
+.mode-btn {
+  background: none; border: 1.5px solid var(--border);
+  border-radius: 8px; padding: 4px 9px;
+  font-family: 'Nunito', sans-serif; font-weight: 700;
+  font-size: .72rem; color: var(--muted); cursor: pointer;
+  transition: all .2s; white-space: nowrap;
+}
+.mode-btn:hover  { border-color: var(--gold); color: var(--gold); }
+.mode-btn.active { background: var(--gold-lt); border-color: var(--gold); color: var(--gold); }
+
+/* Zone de chat Lumi */
+#lumi-chat {
+  flex: 1; overflow-y: auto; padding: 14px 14px 10px;
+  display: flex; flex-direction: column; gap: 10px;
+  min-height: 0;
+}
+
+/* Bulles */
+.bubble {
+  max-width: 100%;
+  animation: bubbleIn .3s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes bubbleIn {
+  from { transform: scale(.9) translateY(6px); opacity: 0; }
+  to   { transform: scale(1)  translateY(0);   opacity: 1; }
+}
+
+.bubble-lumi {
+  display: flex; gap: 8px; align-items: flex-start;
+}
+.bubble-lumi .b-av {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: linear-gradient(135deg, #f5d76e, #c47a10);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .85rem; flex-shrink: 0; margin-top: 2px;
+}
+.bubble-lumi .b-content {
+  background: var(--paper); border: 1.5px solid var(--border);
+  border-radius: 4px 14px 14px 14px;
+  padding: 10px 13px;
+  box-shadow: 0 2px 8px rgba(44,31,14,.07);
+  font-size: .88rem; line-height: 1.6;
+  color: var(--ink);
+}
+.bubble-lumi .b-content strong { color: var(--ink); font-weight: 800; }
+.bubble-lumi .b-content em { font-family: 'Literata', serif; color: var(--teal); }
+.bubble-lumi .b-content .b-label {
+  display: inline-block; padding: 2px 8px; border-radius: 99px;
+  font-size: .72rem; font-weight: 800; letter-spacing: .05em;
+  text-transform: uppercase; margin-bottom: 6px;
+}
+.b-label-orth   { background: var(--rose-lt);  color: var(--rose);   }
+.b-label-gram   { background: var(--sky-lt);   color: var(--sky);    }
+.b-label-style  { background: var(--purp-lt);  color: var(--purple); }
+.b-label-bravo  { background: var(--green-lt); color: var(--green);  }
+.b-label-reflex { background: var(--orng-lt);  color: var(--orange); }
+.b-label-ques   { background: var(--gold-lt);  color: var(--gold);   }
+
+/* Carte de réflexe */
+.reflex-card {
+  background: var(--orng-lt); border: 1.5px solid rgba(192,92,16,.25);
+  border-radius: 10px; padding: 8px 10px; margin-top: 8px;
+  font-size: .82rem;
+}
+.reflex-card .rc-title {
+  font-weight: 800; color: var(--orange);
+  display: flex; align-items: center; gap: 5px; margin-bottom: 3px;
+  font-size: .78rem; text-transform: uppercase; letter-spacing: .06em;
+}
+.reflex-card p { color: var(--ink2); line-height: 1.5; }
+
+/* Question réflexive */
+.reflex-question {
+  background: var(--gold-lt); border: 1.5px solid rgba(184,134,11,.3);
+  border-radius: 10px; padding: 8px 12px; margin-top: 8px;
+  font-style: italic; font-family: 'Literata', serif;
+  color: var(--ink2); font-size: .88rem; line-height: 1.55;
+}
+
+/* Suggestions inline */
+.suggestion-row {
+  display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px;
+}
+.sug-chip {
+  background: var(--paper2); border: 1.5px solid var(--border2);
+  border-radius: 8px; padding: 4px 10px;
+  font-size: .8rem; font-weight: 700; color: var(--ink2);
+  cursor: pointer; transition: all .15s;
+}
+.sug-chip:hover { background: var(--teal-lt); border-color: var(--teal); color: var(--teal); }
+
+.piste { margin-top: 10px; padding-top: 10px; border-top: 1.5px solid var(--border); }
+.piste-nom { font-size: .78rem; color: var(--muted); }
+.extrait { font-family: 'Literata', serif; font-size: 1rem; margin: 3px 0; overflow-wrap: anywhere; }
+.extrait mark { color: inherit; font-weight: 700; }
+.piste summary { cursor: pointer; font-weight: 800; color: var(--sky); padding: 6px 0; }
+.sug-mot { background: var(--paper2); border: 1.5px solid var(--border2); border-radius: 8px; padding: 4px 10px; font-size: .84rem; font-weight: 700; color: var(--ink2); }
+/* Typing indicator */
+.typing-dot {
+  display: flex; gap: 4px; align-items: center;
+  padding: 12px 14px;
+}
+.typing-dot span {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--border2);
+  animation: bounce .9s infinite ease-in-out;
+}
+.typing-dot span:nth-child(2) { animation-delay: .15s; }
+.typing-dot span:nth-child(3) { animation-delay: .3s; }
+@keyframes bounce {
+  0%,80%,100% { transform: translateY(0); }
+  40%          { transform: translateY(-6px); }
+}
+
+/* ═══════════════════════════════════════
+   PIED DE PAGE LUMI (input question)
+═══════════════════════════════════════ */
+#lumi-footer {
+  flex-shrink: 0;
+  border-top: 1.5px solid var(--border);
+  background: var(--paper);
+  padding: 10px 12px;
+}
+.lumi-input-row {
+  display: flex; gap: 8px; align-items: flex-end;
+}
+#lumi-question {
+  flex: 1;
+  background: var(--paper2); border: 1.5px solid var(--border);
+  border-radius: 12px; padding: 9px 13px;
+  font-family: 'Nunito', sans-serif; font-size: .88rem;
+  color: var(--ink); resize: none; height: 38px;
+  transition: border-color .2s; outline: none;
+  max-height: 90px; overflow-y: auto; line-height: 1.5;
+}
+#lumi-question:focus { border-color: var(--gold); }
+#lumi-question::placeholder { color: var(--muted); font-style: italic; }
+.btn-ask {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: linear-gradient(135deg, #e8a812, #c47a10);
+  border: none; color: #fff; font-size: 1rem;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: transform .15s, box-shadow .15s; flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(196,122,16,.3);
+}
+.btn-ask:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(196,122,16,.45); }
+
+/* Action boutons bas */
+.action-row {
+  display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap;
+}
+.act-btn {
+  flex: 1; min-width: 0;
+  background: var(--paper2); border: 1.5px solid var(--border);
+  border-radius: 10px; padding: 7px 10px;
+  font-family: 'Nunito', sans-serif; font-weight: 700; font-size: .78rem;
+  color: var(--ink2); cursor: pointer; transition: all .2s;
+  text-align: center; white-space: nowrap;
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+}
+.act-btn:hover { border-color: var(--gold); background: var(--gold-lt); color: var(--gold); }
+.act-btn.primary {
+  background: linear-gradient(135deg, #e8a812, #c47a10);
+  border-color: transparent; color: #fff;
+}
+.act-btn.primary:hover { filter: brightness(1.1); }
+
+/* ═══════════════════════════════════════
+   PIED DE PAGE ÉDITEUR
+═══════════════════════════════════════ */
+#editor-footer {
+  flex-shrink: 0; border-top: 1.5px solid var(--border);
+  background: var(--paper2); padding: 8px 16px 8px 68px;
+  display: flex; align-items: center; gap: 10px; z-index: 2;
+}
+.ef-stat {
+  font-size: .75rem; color: var(--muted); font-weight: 700;
+  display: flex; align-items: center; gap: 4px;
+}
+.ef-stat span { color: var(--ink2); }
+.ef-bar { flex: 1; }
+.objective-bar {
+  background: var(--border); border-radius: 99px; height: 5px; overflow: hidden;
+}
+.objective-fill {
+  height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, var(--teal), var(--green));
+  transition: width .3s ease;
+  width: 0%;
+}
+
+/* ═══════════════════════════════════════
+   BADGE PROGRESSION
+═══════════════════════════════════════ */
+.badge-toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+  background: var(--paper); border: 2px solid var(--gold);
+  border-radius: 99px; padding: 10px 22px;
+  font-weight: 800; font-size: .92rem; color: var(--gold);
+  box-shadow: var(--shadow2);
+  transition: transform .4s cubic-bezier(.34,1.56,.64,1);
+  z-index: 100; white-space: nowrap;
+}
+.badge-toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ═══════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════ */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+/* ═══════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════ */
+@media (max-width: 750px) {
+  #lumi-panel { width: 320px; }
+}
+@media (max-width: 600px) {
+  #main { flex-direction: column; }
+  #lumi-panel { width: 100%; height: 45vh; }
+  #editor-panel { height: 55vh; }
+  body { overflow: auto; }
+  html, body, #app { height: auto; }
+  header { height: auto; flex-wrap: wrap; padding: 8px 12px; }
+  .header-sep { display: none; }
+  .prompt-pills { order: 3; flex: 1 1 100%; }
+  #lumi-panel { height: 75vh; }
+  #editor-panel { flex: none; height: auto; }
+  #editor-area { flex: none; min-height: 42vh; }
+  .lumi-header { flex-wrap: wrap; }
+  .lumi-modes { margin-left: 0; width: 100%; }
+  .mode-btn, .act-btn, .pill-btn { min-height: 44px; }
+  .mode-btn { flex: 1; }
+  #editor-footer { flex-wrap: wrap; padding-left: 16px; }
+}
+/* Tailles lisibles en classe */
+.lumi-header { flex-wrap: wrap; }
+.lumi-modes { margin-left: 0; width: 100%; }
+.mode-btn { flex: 1; }
+#editor-area, #editor-area:empty::before { font-size: 1.25rem; }
+.bubble-lumi .b-content, .reflex-question, .reflex-card { font-size: 1.05rem; }
+.mode-btn, .act-btn, .pill-btn, .ef-stat, .stat-chip, .char-counter, .lumi-role, .sug-chip { font-size: .92rem; }
+.act-btn { white-space: normal; min-height: 44px; }
+.pill-btn, .mode-btn, .sug-chip { min-height: 40px; }
+:root { --muted: #6b563c; --gold: #7d5a00; }
+@media (min-width: 1100px) { #lumi-panel { width: 460px; } }
+</style>
+</head>
+<body>
+
+<div class="badge-toast" id="badge-toast">🌟 Bravo !</div>
+
+<div id="app">
+
+  <!-- ═══ EN-TÊTE ═══ -->
+  <header>
+    <div class="header-logo">
+      <div class="logo-gem">✦</div>
+      <div>
+        <div class="logo-text">Lumi</div>
+        <div class="logo-sub">Atelier d'écriture</div>
+      </div>
+    </div>
+    <div class="header-sep"></div>
+    <div class="prompt-pills">
+      <span class="pills-label">Sujets :</span>
+      <button class="pill-btn" onclick="setPrompt('Mon animal préféré')">🐾 Mon animal préféré</button>
+      <button class="pill-btn" onclick="setPrompt('Une journée mémorable')">📅 Une journée mémorable</button>
+      <button class="pill-btn" onclick="setPrompt('Mon endroit préféré')">🏡 Mon endroit préféré</button>
+      <button class="pill-btn" onclick="setPrompt('Un personnage que j\'admire')">⭐ Un personnage que j'admire</button>
+      <button class="pill-btn" onclick="setPrompt('Ma saison préférée')">🍂 Ma saison préférée</button>
+      <button class="pill-btn" onclick="setPrompt('Un souvenir d\'enfance')">🎈 Un souvenir d'enfance</button>
+    </div>
+    <div class="header-sep"></div>
+    <div class="header-stats">
+      <div class="stat-chip">✍️ <span id="hdr-words">0</span> mots</div>
+      <div class="stat-chip">💬 <span id="hdr-phrases">0</span> phrases</div>
+    </div>
+  </header>
+
+  <!-- ═══ CORPS ═══ -->
+  <div id="main">
+
+    <!-- ── ÉDITEUR ── -->
+    <div id="editor-panel">
+      <div class="editor-toolbar">
+        <span class="toolbar-label">Mon texte</span>
+        <div class="toolbar-sep"></div>
+        <button class="tool-btn" title="Effacer tout" onclick="clearEditor()">🗑️</button>
+        <button class="tool-btn" title="Copier le texte" onclick="copyText(this)" id="btn-copy">📋</button>
+        <div class="char-counter" id="char-count">0 caractère</div>
+      </div>
+
+      <div id="editor-area"
+           contenteditable="true"
+           spellcheck="false"
+           data-placeholder="Commence à écrire ici… Lumi t'accompagnera à chaque étape ! ✨"
+           role="textbox" aria-multiline="true" aria-label="Mon texte"
+           oninput="onEditorInput()"></div>
+
+      <div id="editor-footer">
+        <div class="ef-stat">🎯 Objectif : <span id="obj-words">80</span> mots</div>
+        <div class="ef-bar">
+          <div class="objective-bar"><div class="objective-fill" id="obj-fill"></div></div>
+        </div>
+        <div class="ef-stat">📊 <span id="obj-pct">0</span>%</div>
+        <div class="ef-stat credit-lumi">Outil conçu par M. Rodrigue Oligny, EAO</div>
+      </div>
+    </div>
+
+    <!-- ── LUMI ── -->
+    <div id="lumi-panel">
+      <div class="lumi-header">
+        <div class="lumi-avatar">
+          ✦
+          <div class="lumi-status-dot"></div>
+        </div>
+        <div class="lumi-info">
+          <div class="lumi-name">Lumi</div>
+          <div class="lumi-role">Ton accompagnateur d'écriture</div>
+        </div>
+        <div class="lumi-modes">
+          <button class="mode-btn active" id="mode-guide"   onclick="setMode('guide')">🧭 Guide</button>
+          <button class="mode-btn"        id="mode-correct" onclick="setMode('correct')">✏️ Corriger</button>
+          <button class="mode-btn"        id="mode-amelio"  onclick="setMode('amelio')">✨ Améliorer</button>
+        </div>
+      </div>
+
+      <div id="lumi-chat">
+        <!-- Les bulles apparaissent ici -->
+      </div>
+
+      <div id="lumi-footer">
+        <div class="lumi-input-row">
+          <textarea id="lumi-question" placeholder="Pose une question à Lumi…"
+            rows="1" onkeydown="onQuestionKey(event)"
+            oninput="autoResize(this)"></textarea>
+          <button class="btn-ask" onclick="askLumi()" title="Envoyer">➤</button>
+        </div>
+        <div class="action-row">
+          <button class="act-btn primary" onclick="analyzeNow()">🔍 Analyser mon texte</button>
+          <button class="act-btn" onclick="askQuestion('Comment améliorer ce texte ?')">💡 Améliorer</button>
+          <button class="act-btn" onclick="askQuestion('Aide-moi à mieux commencer ma phrase.')">🚀 Début de phrase</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+/* ═══════════════════════════════════════
+   ÉTAT GLOBAL
+═══════════════════════════════════════ */
+var lumiMode = 'guide';
+var wordCount = 0;
+var typingTimer = null;
+var analysisTimer = null;
+var lastAnalyzedText = '';
+var sessionStats = { corrections: 0, reflexes: 0, questions: 0 };
+var isLoading = false;
+var currentPrompt = '';
+var objectifVu = false;
+
+/* ═══════════════════════════════════════
+   MOTEUR DE LUMI : des règles d'écriture, sans connexion.
+   Le texte de l'élève ne quitte jamais la page.
+═══════════════════════════════════════ */
+function net(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function propre(s) { return s.replace(/\u00a0|\u202f/g, ' ').replace(/[’‘]/g, "'"); }
+var L = "[a-zàâäçéèêëîïôöùûüÿœæ]";
+var AV = "(^|[^a-zàâäçéèêëîïôöùûüÿœæ'-])";
+var AP = "(?![a-zàâäçéèêëîïôöùûüÿœæ'-])";
+function dans(mot, liste) { return (' ' + liste + ' ').indexOf(' ' + mot.toLowerCase() + ' ') >= 0; }
+function lesPhrases(t) { return (propre(t).match(/[^.!?…\n]+[.!?…]*/g) || []).map(function(p) { return p.trim(); }).filter(function(p) { return /[a-zà-ÿ]/i.test(p); }); }
+function nbMots(t) { return t.trim() ? t.trim().split(/\s+/).length : 0; }
+function mots(t) { return propre(t).toLowerCase().match(/[a-zàâäçéèêëîïôöùûüÿœæ]+/g) || []; }
+function carte(titre, texte) { return "<div class='reflex-card'><div class='rc-title'>💡 " + titre + "</div><p>" + texte + "</p></div>"; }
+function question(q) { return "<div class='reflex-question'>" + q + "</div>"; }
+var dernierChoix = {};
+function varie(cle, liste) {
+  var i = dernierChoix[cle] === undefined ? 0 : (dernierChoix[cle] + 1) % liste.length;
+  dernierChoix[cle] = i; return liste[i];
+}
+
+/* Chaque règle : un motif, un tri (vrai = on le signale), un message. */
+var REGLES = [
+  { m: AV + "(il|on) à" + AP, lab: 'orth', q: function(x) { return "Ici, est-ce le verbe avoir? Essaie « " + x[2] + " avait »."; }, r: "Si je peux dire <em>avait</em>, j'écris <strong>a</strong>, sans accent." },
+  { m: AV + "(vais|vas|va|allons|allez|vont|aller|allé|allée|allés|jusqu'|grâce) ?a" + AP, lab: 'orth', q: function() { return "Peux-tu remplacer ce « a » par « avait »? Si la phrase ne se dit plus, il faut autre chose."; }, r: "Si je ne peux pas dire <em>avait</em>, j'écris <strong>à</strong>, avec un accent." },
+  { m: AV + "(ils|elles) (on|son)" + AP, lab: 'orth', q: function(x) { return "Après « " + x[2].toLowerCase() + " », il faut un verbe. Lequel : avoir ou être?"; }, r: "<strong>ont</strong> peut devenir <em>avaient</em>. <strong>sont</strong> peut devenir <em>étaient</em>." },
+  { m: AV + "(c'|il )et (" + L + "+)", tri: function(x) { return !dans(x[3], 'moi toi elle elles lui eux son sa ses mon ma mes'); }, lab: 'orth', q: function() { return "Peux-tu remplacer ce mot par « était »?"; }, r: "Si je peux dire <em>était</em>, j'écris <strong>est</strong>. Si je peux dire <em>et puis</em>, j'écris <strong>et</strong>." },
+  { m: AV + "(ces|ses) (un|une|le|la|très|pas|moi|toi)" + AP, lab: 'orth', q: function() { return "Veux-tu dire « cela est »?"; }, r: "Si je peux dire <em>cela est</em>, j'écris <strong>c'est</strong>." },
+  { m: AV + "sa (va|fait|ne|me|te|est|sera|était|prend|veut)" + AP, lab: 'orth', q: function() { return "Peux-tu remplacer ce mot par « cela »?"; }, r: "Si je peux dire <em>cela</em>, j'écris <strong>ça</strong>. <strong>sa</strong> va devant un nom : <em>sa maison</em>." },
+  { m: AV + "comme même" + AP, lab: 'orth', q: function() { return "Cette expression s'écrit autrement. Quel petit mot de temps vient avant « même »?"; }, r: "On écrit <strong>quand même</strong>." },
+  { m: AV + "si (j'aurais|tu aurais|il aurait|elle aurait|on aurait|nous aurions|ils auraient|elles auraient|je serais|tu serais|il serait|elle serait|on serait|nous serions|je pourrais|tu pourrais)" + AP, lab: 'gram', q: function() { return "Après « si », est-ce qu'on dit « j'aurais » ou « j'avais »?"; }, r: "Les <em>si</em> n'aiment pas les <em>-rais</em> : <strong>si j'avais</strong>, <strong>si j'étais</strong>." },
+  { m: AV + "(j'ai|tu as|il a|elle a|on a|nous avons|vous avez|ils ont|elles ont|avait|avaient|avais) (bien |déjà |pas |beaucoup |trop |tout |aussi )?(" + L + "{2,}er)" + AP, tri: function(x) { return !dans(x[4], 'hier cher fier premier dernier mer hiver'); }, lab: 'gram', q: function(x) { return "Remplace « " + x[4] + " » par « mordre » ou « mordu ». Lequel se dit bien?"; }, r: "Si je peux dire <em>mordu</em>, j'écris <strong>-é</strong>. Si je peux dire <em>mordre</em>, j'écris <strong>-er</strong>." },
+  { m: AV + "(vais|vas|va|allons|allez|vont|veux|veut|peux|peut|dois|doit) (" + L + "{2,}é)" + AP, tri: function(x) { return x[3] === x[3].toLowerCase(); }, lab: 'gram', q: function(x) { return "Remplace « " + x[3] + " » par « mordre » ou « mordu ». Lequel se dit bien?"; }, r: "Si je peux dire <em>mordre</em>, j'écris <strong>-er</strong>. Si je peux dire <em>mordu</em>, j'écris <strong>-é</strong>." },
+  { m: AV + "tu (ne |n'|me |m'|te |t'|le |la |l'|les |nous )?(" + L + "+)" + AP, tri: function(x) { return !/[sx]$/i.test(x[3]) && !dans(x[3], 'y en lui leur et ou aussi me te ne le la nous seul seule'); }, lab: 'gram', q: function(x) { return "Regarde la fin de « " + x[3] + " ». Que demande le sujet « tu »?"; }, r: "Avec <strong>tu</strong>, le verbe finit presque toujours par <strong>-s</strong> (ou <strong>-x</strong> : <em>tu peux</em>)." },
+  { m: AV + "(ils|elles) (ne |n'|me |m'|te |t'|se |s'|le |la |l'|les |nous |vous )?(" + L + "+)" + AP, tri: function(x) { return !/nt$/i.test(x[4]) && !dans(x[4], 'y en lui leur et ou aussi tous toutes deux trois me te se ne le la les nous vous on son'); }, lab: 'gram', q: function(x) { return "Regarde la fin de « " + x[4] + " ». Qui fait l'action : une personne ou plusieurs?"; }, r: "Avec <strong>ils</strong> ou <strong>elles</strong>, le verbe finit par <strong>-nt</strong>." },
+  { m: "(^|[.!?…\\n] *)nous (ne |n'|nous |le |la |l'|les )?(" + L + "+)" + AP, tri: function(x) { return !/(ons|mes)$/i.test(x[3]) && !dans(x[3], 'y en lui leur et ou aussi tous toutes deux trois quatre autres'); }, lab: 'gram', q: function(x) { return "Regarde la fin de « " + x[3] + " ». Que demande le sujet « nous »?"; }, r: "Avec <strong>nous</strong>, le verbe finit par <strong>-ons</strong>, sauf <em>nous sommes</em>." },
+  { m: "(^|[.!?…\\n] *|" + AV + "(?:dans|sur|sous|avec|chez|vers|tous|toutes) )(les) (" + L + "{3,})" + AP, tri: function(x) { return !/[sxz]$/i.test(x[4]) && !/^(uns|quatre|cinq|sept|huit|neuf)$/i.test(x[4]); }, lab: 'gram', bout: [3, 4] , q: function(x) { return "« Les » annonce combien de choses? Regarde la fin de « " + x[4] + " »."; }, r: "Après <strong>les, des, mes, ses, ces</strong>, le nom et l'adjectif prennent la marque du <strong>pluriel</strong>." },
+  { m: AV + "(des|mes|tes|ses|ces|nos|vos|plusieurs|quelques) (" + L + "{3,})" + AP, tri: function(x) { return !/[sxz]$/i.test(x[3]) && !dans(x[3], 'quatre cinq sept huit neuf'); }, lab: 'gram', q: function(x) { return "« " + x[2] + " » annonce combien de choses? Regarde la fin de « " + x[3] + " »."; }, r: "Après <strong>les, des, mes, ses, ces</strong>, le nom et l'adjectif prennent la marque du <strong>pluriel</strong>." },
+  { m: AV + "(je|le|la|de|ne|me|te|se|que) ([aeiouéèêàâîôû]" + L + "*)" + AP, tri: function(x) { return !dans(x[3], 'onze onzième oui ouate un uns'); }, lab: 'orth', q: function(x) { return "Lis « " + x[2] + " " + x[3] + " » à voix haute. Deux voyelles se cognent!"; }, r: "Devant une voyelle, le petit mot perd sa dernière lettre : <em>j'aime, l'ami, d'abord</em>." },
+  { m: AV + "(" + L + "{2,}) (\\2)" + AP, tri: function(x) { return !dans(x[2], 'nous vous très'); }, lab: 'orth', q: function() { return "Ce mot est-il écrit deux fois par accident?"; }, r: "Je relis en pointant chaque mot avec mon doigt." },
+  { m: "( ),|,(?=[a-zà-ÿ])", lab: 'punct', q: function() { return "Où place-t-on l'espace autour d'une virgule?"; }, r: "La virgule colle au mot d'avant. L'espace vient après." }
+];
+
+function chercherErreurs(texte) {
+  var t = propre(texte), out = [], vues = [];
+  REGLES.forEach(function(g, n) {
+    var re = new RegExp(g.m, 'gi'), x, nb = 0;
+    while ((x = re.exec(t)) && nb < 2) {
+      if (x[0] === '') { re.lastIndex++; continue; }
+      if (!g.tri || g.tri(x)) {
+        var a = x.index, b = x.index + x[0].length;
+        if (!vues.some(function(v) { return a < v[1] - 1 && b > v[0] + 1; })) {
+          vues.push([a, b]); nb++;
+          var d = t.lastIndexOf(' ', Math.max(0, a - 8)) + 1, f = t.indexOf(' ', Math.min(t.length, b + 8)); if (f < 0) f = t.length;
+          out.push({ n: n, pos: a, lab: g.lab, avant: t.slice(d, a) + (x[0].match(/^[.!?…\s]+/) || [''])[0], mot: t.slice(a, b).replace(/^[.!?…\s]+/, ''), apres: t.slice(b, f), q: g.q(x), r: g.r });
+        }
+      }
+      re.lastIndex = Math.max(x.index + 1, re.lastIndex - 1);
+    }
+  });
+  var re2 = /(^|[.!?…]\s+|\n\s*)([a-zà-ÿ])([a-zà-ÿ']*)/g, y, k = 0;
+  while ((y = re2.exec(t)) && k < 2) {
+    k++; out.push({ n: 90, pos: y.index, lab: 'punct', avant: '', mot: y[2] + y[3], apres: t.slice(re2.lastIndex, re2.lastIndex + 14), q: "Ce mot commence une phrase. Que lui manque-t-il?", r: "Une phrase commence par une <strong>majuscule</strong>." });
+  }
+  var bout = t.trim();
+  if (bout && !/[.!?…»"]$/.test(bout)) { out.push({ n: 91, pos: t.length, lab: 'punct', avant: '… ', mot: bout.split(/\s+/).slice(-3).join(' '), apres: '', q: "Ta dernière phrase est-elle finie? Quel signe lui faut-il?", r: "Une phrase finit par <strong>un point</strong>, un <strong>?</strong> ou un <strong>!</strong>." }); }
+  lesPhrases(t).forEach(function(p) {
+    var m = mots(p).length;
+    if (m > 32) { out.push({ n: 92, pos: t.indexOf(p), lab: 'punct', avant: '', mot: p.split(/\s+/).slice(0, 6).join(' '), apres: ' …', q: "Cette phrase a " + m + " mots. Où pourrais-tu mettre un point pour respirer?", r: "Une idée, une phrase. Quand j'ai trop de <em>et</em>, je coupe." }); }
+  });
+  return out.sort(function(a, b) { return a.pos - b.pos; });
+}
+
+/* ---------- Encourager à partir de ce qui est vraiment là ---------- */
+var LIENS = ["d'abord", "ensuite", "puis", "après", "enfin", "finalement", "mais", "car", "parce que", "parce qu'", "donc", "alors", "pourtant", "cependant", "quand", "lorsque", "pendant que", "de plus", "aussi", "c'est pourquoi", "par exemple", "comme", "soudain", "tout à coup"];
+function liensTrouves(t) { var s = ' ' + propre(t).toLowerCase() + ' '; return LIENS.filter(function(l) { return new RegExp(AV + l + (/'$/.test(l) ? '' : AP)).test(s); }); }
+function bonPoint(t) {
+  var ph = lesPhrases(t), l = liensTrouves(t), m = nbMots(t), o = [];
+  if (l.length > 1) { o.push("Tu relies tes idées avec <em>" + l.slice(0, 3).join('</em>, <em>') + "</em>. Ton texte se suit bien."); }
+  if (/!/.test(t) && /\?/.test(t)) { o.push("Tu varies tes phrases : une question, une exclamation. C'est vivant!"); }
+  if (/[«"]/.test(t) || /\n\s*[-–—]/.test(t)) { o.push("Tu fais parler quelqu'un. Un dialogue rend le texte vivant."); }
+  if (ph.length > 2 && ph.every(function(p) { return /^[^a-zà-ÿ]/.test(p); })) { o.push("Toutes tes phrases commencent par une majuscule. Beau réflexe!"); }
+  if (m >= 80) { o.push("Tu as écrit " + m + " mots. Tu as développé tes idées."); }
+  o.push("Tu as déjà " + ph.length + (ph.length > 1 ? " phrases" : " phrase") + " et " + m + " mots. Tes idées prennent forme.");
+  return "👏 " + varie('bon', o.slice(0, 3));
+}
+
+/* ---------- Mode Corriger ---------- */
+var pileErreurs = [];
+function analyserCorrection(t) {
+  pileErreurs = chercherErreurs(t);
+  if (!pileErreurs.length) {
+    return { lab: 'b-label-bravo', html: bonPoint(t) + "<br><br>Mes règles n'ont rien accroché. Attention : je ne vois <strong>pas toutes les erreurs</strong>, surtout l'orthographe des mots. Relis encore une fois :" +
+      carte("Mes quatre relectures", "1. Les majuscules et les points. 2. Chaque verbe avec son sujet. 3. Chaque nom avec son déterminant et son adjectif. 4. Les mots que je ne suis pas sûr d'écrire : dictionnaire!") };
+  }
+  return { lab: 'b-label-gram', html: bonPoint(t) + "<br><br>J'ai <strong>" + pileErreurs.length + (pileErreurs.length > 1 ? " endroits" : " endroit") + "</strong> à vérifier avec toi." + suiteErreurs() };
+}
+function suiteErreurs() {
+  var h = '', noms = { orth: 'Orthographe', gram: 'Grammaire', punct: 'Ponctuation' };
+  pileErreurs.splice(0, 2).forEach(function(e) {
+    h += "<div class='piste'><b class='piste-nom'>" + noms[e.lab] + "</b><p class='extrait'>« " + net(e.avant) + "<mark class='hl-" + e.lab + "'>" + net(e.mot) + "</mark>" + net(e.apres) + " »</p><p>" + net(e.q) + "</p><details><summary>Voir la règle</summary><p>" + e.r + "</p></details></div>";
+  });
+  if (pileErreurs.length) { h += "<div class='suggestion-row'><button class='sug-chip' onclick='voirSuite(this)'>Voir la suite (" + pileErreurs.length + ")</button></div>"; }
+  else { h += question("Quand tu as corrigé, clique encore sur « Analyser mon texte ». Est-ce mieux?"); }
+  return h;
+}
+function voirSuite(b) { b.disabled = true; b.parentNode.remove(); addBubble(suiteErreurs(), 'lumi', 'b-label-gram'); }
+
+/* ---------- Mode Guide ---------- */
+var QUESTIONS_SUJET = {
+  "Mon animal préféré": ["À quoi ressemble-t-il? Décris sa couleur, sa taille et un détail que personne ne remarque.", "Que fait-il qui te fait rire ou t'étonne?", "Raconte un moment précis avec lui.", "Pourquoi lui, et pas un autre animal?"],
+  "Une journée mémorable": ["Où étais-tu, et avec qui?", "Quel a été le tout premier moment de la journée?", "Quand as-tu ressenti l'émotion la plus forte?", "Que penses-tu de cette journée aujourd'hui?"],
+  "Mon endroit préféré": ["Ferme les yeux. Que vois-tu en premier quand tu y arrives?", "Quels sons et quelles odeurs y a-t-il?", "Que fais-tu là-bas que tu ne fais pas ailleurs?", "Comment te sens-tu quand tu dois en partir?"],
+  "Un personnage que j'admire": ["Qu'a fait cette personne qui t'impressionne?", "Quelle qualité as-tu envie de lui emprunter?", "Donne un exemple qui prouve cette qualité.", "Que lui dirais-tu si tu la rencontrais?"],
+  "Ma saison préférée": ["Quels changements vois-tu dehors?", "Quelle activité attends-tu toute l'année?", "Quelle odeur ou quel goût appartient à cette saison?", "En quoi est-elle meilleure que les autres?"],
+  "Un souvenir d'enfance": ["Quel âge avais-tu, et où étais-tu?", "Qui était avec toi? Que disait cette personne?", "Quel détail vois-tu encore clairement?", "Pourquoi t'en souviens-tu encore?"]
+};
+function questionSuivante(t) {
+  var ph = lesPhrases(t).length;
+  if (currentPrompt && QUESTIONS_SUJET[currentPrompt]) { return varie('s-' + currentPrompt, QUESTIONS_SUJET[currentPrompt]); }
+  if (ph < 3) { return varie('g1', ["Qui est dans ton texte? Présente cette personne en une phrase.", "Où et quand cela se passe-t-il?", "Que se passe-t-il juste après?"]); }
+  if (ph < 6) { return varie('g2', ["Peux-tu ajouter un exemple ou un détail précis?", "Que voit-on, qu'entend-on, que sent-on à ce moment-là?", "Comment te sentais-tu, et comment cela se voyait-il?"]); }
+  return varie('g3', ["Quelle phrase pourrait fermer ton texte?", "Quelle est la partie la plus importante? Mérite-t-elle une phrase de plus?", "Si un ami lisait ton texte, quelle question te poserait-il?"]);
+}
+function analyserGuide(t) {
+  var ph = lesPhrases(t), l = liensTrouves(t), c;
+  if (ph.length < 3) { c = carte("Mon réflexe : ouvrir", "Ma première phrase annonce le sujet. Ensuite, je réponds à : qui? où? quand?"); }
+  else if (!l.length) { c = carte("Mon réflexe : relier", "Je cherche deux phrases qui vont ensemble et je les relie : <em>d'abord, ensuite, mais, parce que, donc</em>."); }
+  else if (ph.length < 6) { c = carte("Mon réflexe : développer", "Pour chaque idée, j'ajoute un exemple, une raison ou un détail."); }
+  else if (!/(enfin|finalement|bref|pour conclure|c'est pourquoi|voilà|jamais|toujours)/i.test(ph[ph.length - 1])) { c = carte("Mon réflexe : fermer", "Ma dernière phrase revient sur l'idée principale ou dit ce que je ressens. Elle ne commence pas une nouvelle idée."); }
+  else { c = carte("Mon réflexe : relire à voix haute", "Quand je bute sur une phrase, c'est souvent qu'il faut la couper ou changer un mot."); }
+  return { lab: 'b-label-reflex', html: bonPoint(t) + c + question(questionSuivante(t)) };
+}
+
+/* ---------- Mode Améliorer ---------- */
+var FADES = [
+  { re: "il y a|il y avait", nom: "il y a", s: ["on voit", "se trouve", "apparaît", "se cache"] },
+  { re: "choses?|affaires?", nom: "chose", s: ["un objet", "une idée", "un moment", "une activité"], min: 1 },
+  { re: "belle?s?|beaux?|beau", nom: "beau", s: ["magnifique", "éclatant", "charmant", "splendide"] },
+  { re: "bonne?s?|bons?", nom: "bon", s: ["délicieux", "savoureux", "agréable", "excellent"] },
+  { re: "gentille?s?|gentils?", nom: "gentil", s: ["attentionné", "généreux", "patient", "doux"] },
+  { re: "content(?:e|s|es)?", nom: "content", s: ["ravi", "fier", "joyeux", "soulagé"] },
+  { re: "très", nom: "très", s: ["un mot plus fort, sans « très » : très gros → énorme", "très froid → glacial", "très content → ravi"] },
+  { re: "beaucoup", nom: "beaucoup", s: ["énormément", "une foule de", "des dizaines de", "sans arrêt"] },
+  { re: "fais|fait|faire|faisait|faisais|font", nom: "faire", s: ["fabriquer", "préparer", "pratiquer", "construire"] },
+  { re: "dit|dis|disait|dire", nom: "dire", s: ["murmurer", "expliquer", "s'écrier", "répondre"] },
+  { re: "mange|mangé|manger|mangeait", nom: "manger", s: ["dévorer", "grignoter", "savourer", "goûter"] },
+  { re: "gros|grosse|grosses|grande?s?", nom: "gros, grand", s: ["énorme", "immense", "géant", "imposant"] },
+  { re: "j'aime|j'aimais", nom: "j'aime", s: ["j'adore", "je préfère", "ce qui me plaît, c'est", "je raffole de"] }
+];
+function puces(liste) { return "<div class='suggestion-row'>" + liste.map(function(x) { return "<span class='sug-mot'>" + x + "</span>"; }).join('') + "</div>"; }
+function analyserAmelioration(t) {
+  var s = propre(t), ph = lesPhrases(t), o = [];
+  FADES.forEach(function(f) {
+    var m = s.match(new RegExp(AV + "(" + f.re + ")" + AP, 'gi')), n = m ? m.length : 0;
+    if (n >= (f.min || 2)) { o.push({ n: n + 1, h: "<strong>Un mot plus précis.</strong> J'ai vu « " + f.nom + " » " + n + " fois. Lequel de ces mots irait dans ta phrase?" + puces(f.s) }); }
+  });
+  var deb = {}; ph.forEach(function(p) { var d = (mots(p)[0] || ''); deb[d] = (deb[d] || 0) + 1; });
+  Object.keys(deb).forEach(function(d) { if (deb[d] >= 3) { o.push({ n: deb[d], h: "<strong>Des débuts variés.</strong> " + deb[d] + " phrases commencent par « " + net(d.charAt(0).toUpperCase() + d.slice(1)) + " ». Déplace un morceau au début :" + puces(["Hier soir, …", "Dans la cour, …", "Sans faire de bruit, …"]) }); } });
+  var moy = ph.length ? mots(t).length / ph.length : 0;
+  if (ph.length >= 3 && moy < 7) { o.push({ n: 4, h: "<strong>Des phrases qui se tiennent.</strong> Tes phrases ont environ " + Math.round(moy) + " mots. Colles-en deux avec un mot-lien :" + puces(["parce que", "pendant que", "mais", "alors"]) }); }
+  if (!/(son|bruit|odeur|parfum|goût|doux|douce|froid|chaud|rugueux|brill|couleur|rouge|bleu|vert|jaune|sent|entend|silence)/i.test(s)) { o.push({ n: 3, h: "<strong>Un détail pour les sens.</strong> Ton lecteur n'entend et ne sent encore rien. Ajoute un son, une odeur ou une couleur." + question("Si on y était, qu'est-ce qu'on entendrait en premier?") }); }
+  o.push({ n: 1, h: "<strong>Une image.</strong> Choisis une phrase et ajoute « comme… »." + puces(["rapide comme un écureuil", "silencieux comme la neige"]) });
+  o.push({ n: 0, h: "<strong>Une phrase plus riche.</strong> Prends ta phrase la plus courte et réponds à : où? quand? comment?" });
+  o.sort(function(a, b) { return b.n - a.n; });
+  return { lab: 'b-label-style', html: bonPoint(t) + "<br><br>" + o.slice(0, 2).map(function(x) { return "<div class='piste'>" + x.h + "</div>"; }).join('') };
+}
+
+/* ---------- Questions libres ---------- */
+var REPONSES = [
+  [/mourir|suicid|me tuer|me faire (du )?mal|me frappe|me touche|veux disparaître/, null, "Ce que tu écris est important, et je ne suis qu'un outil d'écriture. <strong>Parle tout de suite à un adulte en qui tu as confiance</strong> : un parent, ton enseignant, une personne de l'école.<br><br>Tu peux aussi appeler <strong>Jeunesse, J'écoute</strong> au 1 800 668-6868, jour et nuit. En cas de danger, appelle le 911."],
+  [/(début|debut|commenc|intro|première phrase|premiere phrase)/, "Pour commencer", "Ta première phrase doit donner envie de lire la suite. Trois façons d'ouvrir :" + puces(["une question : As-tu déjà vu…?", "un moment : Ce matin-là, …", "une surprise : Personne ne me croit, mais…"]) + question("Laquelle va le mieux avec ton idée?")],
+  [/(conclu|conclusion|finir|terminer|dernière phrase|derniere phrase|la fin)/, "Pour finir", "Ta dernière phrase ferme la porte, sans ouvrir une nouvelle idée." + puces(["Depuis ce jour, …", "Voilà pourquoi…", "Je n'oublierai jamais…"]) + question("Que veux-tu que ton lecteur garde en tête?")],
+  [/(améliorer|ameliorer|plus beau|enrichir|embellir)/, 'amelio'],
+  [/(corrig|erreur|faute)/, 'correct'],
+  [/((^|\s)[aà] ou [aà](\s|\?|$)|accent sur (le )?a)/, "a ou à", "Remplace par <em>avait</em>. Ça se dit? Écris <strong>a</strong>. Ça ne se dit pas? Écris <strong>à</strong>.<br><em>Il a un chat. Il va à l'école.</em>"],
+  [/(\bont?\b.*\bont?\b)/, "on ou ont", "<strong>ont</strong> peut devenir <em>avaient</em>. <strong>on</strong> peut devenir <em>il</em>.<br><em>Ils ont faim. On mange.</em>"],
+  [/(\bsont?\b.*\bsont?\b)/, "son ou sont", "<strong>sont</strong> peut devenir <em>étaient</em>. <strong>son</strong> peut devenir <em>mon</em>.<br><em>Ils sont là. Son chien dort.</em>"],
+  [/(\be(s)?t\b ou \be(s)?t\b)/, "et ou est", "<strong>est</strong> peut devenir <em>était</em>. <strong>et</strong> peut devenir <em>et puis</em>.<br><em>Il est grand et fort.</em>"],
+  [/(\b(ces|ses|c'est|s'est)\b)/, "ces, ses, c'est, s'est", "<strong>ces</strong> : ceux-là. <strong>ses</strong> : les siens. <strong>c'est</strong> : cela est. <strong>s'est</strong> : devant un verbe, <em>il s'est lavé</em>."],
+  [/((^|\s)(sa|ça) ou (sa|ça)(\s|\?|$))/, "sa ou ça", "<strong>ça</strong> peut devenir <em>cela</em>. <strong>sa</strong> peut devenir <em>ma</em>.<br><em>Ça va. Sa sœur rit.</em>"],
+  [/((^|[\s-])é ou -?er|(^|[\s-])er ou -?é|participe|infinitif)/, "-é ou -er", "Remplace par <em>mordre</em> ou <em>mordu</em>. <em>Mordre</em> se dit : écris <strong>-er</strong>. <em>Mordu</em> se dit : écris <strong>-é</strong>."],
+  [/(accord.*verbe|verbe.*accord|verbe|conjug)/, "Accorder le verbe", "1. Trouve le verbe. 2. Demande : <em>qui est-ce qui…?</em> 3. Remplace le sujet par <em>il, elle, ils</em> ou <em>elles</em>. 4. Regarde la fin du verbe.<br><em>Les enfants (ils) jou<strong>ent</strong>.</em>"],
+  [/(accord|pluriel|adjectif|féminin|feminin|nom)/, "Accorder dans le groupe du nom", "Le <strong>nom</strong> commande. Trouve-le, puis demande : masculin ou féminin? un ou plusieurs? Le déterminant et l'adjectif suivent.<br><em>des petit<strong>es</strong> fleur<strong>s</strong></em>"],
+  [/(virgule|point|ponctuation|majuscule|guillemet)/, "La ponctuation", "<strong>Majuscule</strong> au début, <strong>point</strong> à la fin. La <strong>virgule</strong> sépare les mots d'une liste, ou le petit morceau placé au début : <em>Ce matin, il neige.</em>"],
+  [/(dialogue|parler|parle)/, "Écrire un dialogue", "Change de ligne chaque fois qu'une autre personne parle, et commence par un tiret.<br><em>— Où vas-tu? demande Léo.<br>— Au parc! répond Mia.</em>"],
+  [/(lien|relier|marqueur|connecteur)/, "Les mots-liens", "Choisis selon l'idée :" + puces(["ordre : d'abord, ensuite, enfin", "raison : parce que, car", "contraste : mais, pourtant", "résultat : donc, alors"])],
+  [/(paragraphe|plan|organis)/, "Organiser ses idées", "Une phrase d'ouverture, deux ou trois idées avec un exemple chacune, une phrase de fermeture. <strong>Une nouvelle idée, un nouveau paragraphe.</strong>"],
+  [/titre/, "Trouver un titre", "Écris ton texte d'abord. Ensuite, choisis le mot ou le moment le plus fort, et garde moins de six mots."],
+  [/(décri|descri|decri)/, "Décrire", "Va du plus grand au plus petit : l'ensemble, puis un détail que les autres ne remarquent pas. Ajoute un son ou une odeur."],
+  [/(synonyme|autre mot|remplacer|répét|repet)/, "Éviter les répétitions", "Dis-le avec un pronom (<em>il, elle, celui-ci</em>), ou avec un mot plus précis. Clique aussi sur <strong>Améliorer</strong> : je repère les mots qui reviennent souvent."],
+  [/(idée|idee|sais pas|quoi écrire|quoi ecrire|bloqu|inspir)/, 'idee'],
+  [/(merci|super|cool)/, "Avec plaisir", "Continue! Relis ta dernière phrase, puis écris la suivante."],
+  [/(bonjour|salut|allo|allô)/, "Bonjour", "Choisis un sujet en haut, ou écris ta première phrase. Je t'accompagne."]
+];
+function repondre(q, t) {
+  var s = propre(q).toLowerCase(), i, r;
+  for (i = 0; i < REPONSES.length; i++) {
+    r = REPONSES[i]; if (!r[0].test(s)) { continue; }
+    if (r[1] === 'amelio' || r[1] === 'correct') {
+      if (t.trim().length < 15) { return { html: "Écris d'abord deux ou trois phrases. Ensuite, je les regarde avec toi." }; }
+      return r[1] === 'amelio' ? analyserAmelioration(t) : analyserCorrection(t);
+    }
+    if (r[1] === 'idee') { return { lab: 'b-label-ques', html: "Une idée commence par une question. Réponds à celle-ci en une phrase, même imparfaite :" + question(questionSuivante(t)) }; }
+    return { html: (r[1] ? "<strong>" + r[1] + "</strong><br>" : '') + r[2] };
+  }
+  return { html: "Je n'ai pas de réponse toute prête à cette question. Demande-la à ton enseignant, ou choisis une aide que je connais bien :" +
+    "<div class='suggestion-row'>" + [["Commencer", "Comment commencer mon texte?"], ["Finir", "Comment finir mon texte?"], ["Trouver une idée", "Je ne sais pas quoi écrire."], ["Accorder le verbe", "Comment accorder le verbe?"], ["-é ou -er", "é ou er"], ["Les mots-liens", "Quels mots-liens choisir?"]].map(function(c) { return "<button class='sug-chip' onclick='askQuestion(\"" + c[1] + "\")'>" + c[0] + "</button>"; }).join('') + "</div>" };
+}
+function analyser(t) { return lumiMode === 'correct' ? analyserCorrection(t) : lumiMode === 'amelio' ? analyserAmelioration(t) : analyserGuide(t); }
+function apresPause(f) { isLoading = true; showTyping(); setTimeout(function() { isLoading = false; var r = f(); addBubble(r.html, 'lumi', r.lab); }, 550); }
+
+/* ═══════════════════════════════════════
+   INTERFACE BULLES
+═══════════════════════════════════════ */
+function addBubble(html, type, label) {
+  html = html.replace(/ ([:;!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+  var chat = document.getElementById('lumi-chat');
+  // Retirer le typing indicator s'il y en a un
+  var typing = document.getElementById('typing-indicator');
+  if (typing) typing.remove();
+
+  var wrap = document.createElement('div');
+  wrap.className = 'bubble bubble-lumi';
+
+  var labelHtml = '';
+  if (label) {
+    labelHtml = '<span class="b-label ' + label + '">' + getLabelText(label) + '</span><br>';
+  }
+
+  wrap.innerHTML =
+    '<div class="b-av">✦</div>' +
+    '<div class="b-content">' + labelHtml + html + '</div>';
+  chat.appendChild(wrap);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function getLabelText(cls) {
+  var map = {
+    'b-label-orth':   '🔴 Orthographe',
+    'b-label-gram':   '🔵 Grammaire',
+    'b-label-style':  '💜 Style',
+    'b-label-bravo':  '🟢 Bravo !',
+    'b-label-reflex': '🟠 Réflexe',
+    'b-label-ques':   '💛 Question'
+  };
+  return map[cls] || '';
+}
+
+function showTyping() {
+  var chat = document.getElementById('lumi-chat');
+  var div = document.createElement('div');
+  div.id = 'typing-indicator';
+  div.className = 'bubble bubble-lumi';
+  div.innerHTML = '<div class="b-av">✦</div><div class="b-content"><div class="typing-dot"><span></span><span></span><span></span></div></div>';
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+/* ═══════════════════════════════════════
+   INIT
+═══════════════════════════════════════ */
+(function init() {
+  setTimeout(function() {
+    addBubble(
+      'Bonjour ! Je suis <strong>Lumi</strong>, ton accompagnateur d\'écriture. 🌟<br><br>' +
+      'Je suis là pour t\'aider à écrire de beaux textes en français. Commence à taper ton texte à gauche, ou choisis un sujet en haut !<br><br>' +
+      '<em>Astuce :</em> clique sur <strong>« Analyser »</strong> à tout moment. Je suis des règles d\'écriture : je ne vois pas toutes les erreurs, alors garde l\'œil ouvert!',
+      'lumi'
+    );
+  }, 400);
+  setTimeout(function() {
+    addBubble(
+      '<div class="reflex-card"><div class="rc-title">💡 Réflexe #1 — Avant d\'écrire</div><p>Pose-toi 3 questions : <strong>Qui ?</strong> (parle de quoi), <strong>Quoi ?</strong> (mon idée principale), <strong>Comment ?</strong> (comment je vais l\'expliquer).</p></div>',
+      'lumi'
+    );
+  }, 1200);
+})();
+
+/* ═══════════════════════════════════════
+   ÉDITEUR
+═══════════════════════════════════════ */
+function onEditorInput() {
+  var text = getPlainText();
+  updateStats(text);
+
+  clearTimeout(typingTimer);
+  typingTimer = setTimeout(function() {
+    if (text.length > 20 && lumiMode === 'guide') {
+      autoGuide(text);
+    }
+  }, 3500);
+}
+
+
+function getPlainText() {
+  var el = document.getElementById('editor-area');
+  return el.innerText || el.textContent || '';
+}
+
+function updateStats(text) {
+  var words = text.trim() === '' ? 0 : text.trim().split(/\s+/).filter(function(w) { return w.length > 0; }).length;
+  var phrases = text.split(/[.!?]+/).filter(function(p) { return p.trim().length > 5; }).length;
+  wordCount = words;
+  document.getElementById('hdr-words').textContent = words;
+  document.getElementById('hdr-phrases').textContent = phrases;
+  document.getElementById('char-count').textContent = text.trim().length + ' caractères';
+
+  var obj = 80;
+  var pct = Math.min(100, Math.round(words / obj * 100));
+  document.getElementById('obj-fill').style.width = pct + '%';
+  document.getElementById('obj-pct').textContent = pct;
+
+  if (words < obj) { objectifVu = false; }
+  if (words >= obj && !objectifVu) {
+    objectifVu = true;
+    showToast('🎯 Objectif atteint ! ' + words + ' mots !');
+  }
+}
+
+function clearEditor() {
+  if (!confirm('Effacer tout le texte ?')) return;
+  document.getElementById('editor-area').innerHTML = '';
+  updateStats('');
+  lastAnalyzedText = '';
+  dernierConseil = 0;
+  addBubble(
+    'Tu pars sur une nouvelle page ! ✨ Prends le temps de penser à ce que tu veux écrire avant de commencer.<br>' +
+    '<span class="reflex-question" style="display:block">Quelle est l\'idée principale que tu veux partager dans ton texte ?</span>',
+    'lumi'
+  );
+}
+
+function copyText(btn) {
+  var text = getPlainText();
+  if (!text.trim()) return;
+  navigator.clipboard.writeText(text).then(function() {
+    btn.textContent = '✅';
+    setTimeout(function() { btn.textContent = '📋'; }, 1500);
+  });
+}
+
+/* ═══════════════════════════════════════
+   MODES
+═══════════════════════════════════════ */
+function setMode(m) {
+  lumiMode = m;
+  ['guide','correct','amelio'].forEach(function(id) {
+    document.getElementById('mode-' + id).classList.toggle('active', id === m);
+  });
+  var msgs = {
+    guide: 'Mode <strong>Guide</strong> activé 🧭 — Je vais t\'accompagner au fil de l\'écriture avec des conseils et des questions.',
+    correct: 'Mode <strong>Correction</strong> activé ✏️ — Clique sur <strong>« Analyser »</strong> et je vérifierai l\'orthographe, la grammaire et la ponctuation.',
+    amelio: 'Mode <strong>Amélioration</strong> activé ✨ — Je vais t\'aider à enrichir ton vocabulaire et tes phrases pour les rendre encore plus belles !'
+  };
+  addBubble(msgs[m], 'lumi');
+}
+
+/* ═══════════════════════════════════════
+   SUJETS
+═══════════════════════════════════════ */
+function setPrompt(sujet) {
+  currentPrompt = sujet;
+  addBubble(
+    'Super choix ! Le sujet <strong>« ' + sujet + ' »</strong> est excellent. 🎉<br><br>' +
+    'Pour bien démarrer, pense à :<br>' +
+    '• Une <strong>phrase d\'introduction</strong> accrocheuse<br>' +
+    '• <strong>2 ou 3 idées</strong> que tu veux expliquer<br>' +
+    '• Une <strong>phrase de conclusion</strong> pour terminer<br>' +
+    '<span class="reflex-question" style="display:block">Quelle est la première chose qui te vient en tête pour ce sujet ?</span>',
+    'lumi'
+  );
+
+  document.getElementById('editor-area').focus();
+  document.getElementById('lumi-question').placeholder = 'Ex : Comment écrire une bonne introduction ?';
+}
+
+/* ═══════════════════════════════════════
+   ANALYSE PRINCIPALE
+═══════════════════════════════════════ */
+function analyzeNow() {
+  var text = getPlainText().trim();
+  if (text.length < 15) { addBubble('Ton texte est encore vide ou très court. Écris quelques phrases d\'abord. ✍️', 'lumi'); return; }
+  if (isLoading) return;
+  lastAnalyzedText = text;
+  apresPause(function() { return analyser(text); });
+}
+
+/* ═══════════════════════════════════════
+   GUIDE AUTOMATIQUE (pendant l'écriture)
+═══════════════════════════════════════ */
+var dernierConseil = 0;
+function autoGuide(text) {
+  var n = mots(text).length;
+  if (isLoading || n < 15 || n - dernierConseil < 20) return;
+  dernierConseil = n;
+  apresPause(function() { return { lab: 'b-label-ques', html: bonPoint(text) + question(questionSuivante(text)) }; });
+}
+
+/* ═══════════════════════════════════════
+   QUESTION LIBRE
+═══════════════════════════════════════ */
+function askLumi() {
+  var input = document.getElementById('lumi-question');
+  var question = input.value.trim();
+  if (!question || isLoading) return;
+
+  // Bulle question élève
+  var chat = document.getElementById('lumi-chat');
+  var elBubble = document.createElement('div');
+  elBubble.className = 'bubble';
+  elBubble.style.cssText = 'display:flex; justify-content:flex-end;';
+  elBubble.innerHTML =
+    '<div style="background:var(--gold-lt); border:1.5px solid var(--border2); border-radius:14px 4px 14px 14px; padding:9px 13px; max-width:85%; font-size:.88rem; color:var(--ink);">' +
+    net(question) + '</div>';
+  chat.appendChild(elBubble);
+  chat.scrollTop = chat.scrollHeight;
+  input.value = '';
+  input.style.height = '38px';
+
+  var text = getPlainText();
+  apresPause(function() { return repondre(question, text); });
+  sessionStats.questions++;
+}
+
+function askQuestion(q) {
+  document.getElementById('lumi-question').value = q;
+  askLumi();
+}
+
+function onQuestionKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    askLumi();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = '38px';
+  el.style.height = Math.min(el.scrollHeight, 90) + 'px';
+}
+
+/* ═══════════════════════════════════════
+   TOAST
+═══════════════════════════════════════ */
+var toastTimer;
+function showToast(msg) {
+  var t = document.getElementById('badge-toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { t.classList.remove('show'); }, 2600);
+}
+</script>
+</body>
+</html>

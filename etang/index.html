@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'étang des nombres</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Mise en page : une carte de l'étang (5 nénuphars = 5 jeux), puis un écran de jeu plein format : consigne audio, visuel, gros choix. Thème clair voulu (TBI, Chromebook). */
+:root{
+  --ciel:#EDF6FB; --carte:#FFFFFF; --encre:#1E2B45; --doux:#56688A; --ligne:#C8D5E6;
+  --eau:#BFE3F2; --eau-fonce:#8CCBE4; --nenuphar:#3BAA6B; --nenuphar-pale:#DDF3E7; --pierre:#F3ECDF; --pierre-bord:#BFAE90;
+  --bleu:#2F6FDB; --bleu-pale:#DDE8FB; --rouge:#E2483A; --rouge-pale:#FDE4E1;
+  --jaune:#F7C734; --jaune-bord:#D29E14; --jaune-txt:#A06C00; --prune:#8B4FC4; --prune-pale:#EFE4F9;
+  --vert:#23955F; --vert-pale:#DDF3E7; --carton:#C98A4B; --carton-fonce:#8A5A2B;
+  --f-titre:"Fredoka","Nunito",system-ui,sans-serif;
+  --f-texte:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-lecture:"Andika","Nunito",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--ciel)}
+body{margin:0;background:var(--ciel);color:var(--encre);font-family:var(--f-texte);font-size:18px;line-height:1.45;overflow-x:hidden}
+.app{max-width:1400px;margin:0 auto;padding-inline:clamp(16px,2vw,28px);padding-block:14px 12px;min-height:100vh}
+.ecran{display:flex;flex-direction:column;gap:16px}
+button{font-family:inherit}
+button:focus-visible,summary:focus-visible{outline:4px solid var(--jaune);outline-offset:3px}
+svg.ico{width:100%;height:100%;display:block}
+
+/* ---------- Boutons ---------- */
+.btn{min-height:56px;min-width:56px;padding:0 18px;border-radius:16px;border:2px solid var(--ligne);background:var(--carte);color:var(--encre);font-family:var(--f-titre);font-weight:600;font-size:1.15rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s ease}
+.btn:active{transform:scale(.96)}
+.btn.plein{background:var(--bleu);border-color:var(--bleu);color:#FFFFFF}
+.btn.vert{background:var(--nenuphar);border-color:var(--nenuphar);color:#FFFFFF}
+.btn[aria-pressed="true"]{background:var(--bleu-pale);border-color:var(--bleu)}
+.btn svg{width:28px;height:28px;flex:0 0 auto}
+.btn-rond{width:66px;height:66px;border-radius:50%;border:3px solid var(--ligne);background:var(--carte);color:var(--encre);cursor:pointer;padding:12px;flex:0 0 auto}
+.btn-son{width:78px;height:78px;border-radius:50%;border:0;background:var(--bleu);color:#FFFFFF;cursor:pointer;padding:16px;flex:0 0 auto;box-shadow:0 5px 0 #1F55B0}
+.btn-son:active{transform:translateY(3px);box-shadow:0 2px 0 #1F55B0}
+.btn-son.parle{animation:pulse 1s ease infinite}
+@keyframes pulse{0%,100%{box-shadow:0 5px 0 #1F55B0,0 0 0 0 rgba(47,111,219,.45)}50%{box-shadow:0 5px 0 #1F55B0,0 0 0 14px rgba(47,111,219,0)}}
+.rangee{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.code-chip{font-family:var(--f-texte);font-weight:800;font-size:.75rem;letter-spacing:.06em;color:var(--bleu);background:var(--bleu-pale);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.etiquette{font-weight:800;color:var(--doux);font-size:.85rem;letter-spacing:.06em;text-transform:uppercase}
+
+/* ---------- Carte de l'étang ---------- */
+.carte-tete{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.mascotte{width:clamp(90px,11vw,130px);flex:0 0 auto}
+.mascotte.saute{animation:saut .6s ease}
+.carte-tete-txt{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+.carte-tete h1{font-family:var(--f-titre);font-weight:700;font-size:clamp(1.7rem,3.4vw,2.8rem);margin:0;line-height:1.05;text-wrap:balance}
+.bulle-mascotte{display:inline-flex;align-items:center;gap:12px;background:var(--carte);border:3px solid var(--nenuphar);border-radius:20px 20px 20px 4px;padding:6px 8px 6px 18px;font-family:var(--f-lecture);font-weight:700;font-size:1.4rem;align-self:flex-start}
+.bulle-mascotte .btn-son{width:58px;height:58px;padding:12px}
+.etang{background:linear-gradient(180deg,var(--eau) 0%,var(--eau-fonce) 100%);border-radius:32px;padding:clamp(16px,3vw,34px);position:relative;overflow:hidden}
+.etang::before{content:"";position:absolute;inset:auto -10% -60px -10%;height:140px;background:radial-gradient(ellipse at center,rgba(255,255,255,.35) 0,rgba(255,255,255,0) 70%);pointer-events:none}
+.stations{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,1.6vw,22px);position:relative}
+.station{position:relative;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--encre);padding:6px 4px;min-width:0}
+.station:nth-child(even){margin-top:clamp(18px,4vw,54px)}
+.nenuphar{width:clamp(110px,14vw,180px);aspect-ratio:1/1;border-radius:50%;background:var(--nenuphar);display:flex;align-items:center;justify-content:center;padding:18%;position:relative;box-shadow:0 8px 0 #2B8452;transition:transform .15s ease;clip-path:polygon(50% 50%,58% 0,100% 0,100% 100%,0 100%,0 0,42% 0)}
+.nenuphar .rond{position:absolute;inset:14%;border-radius:50%;background:#FFFFFF}
+.nenuphar svg{position:relative;z-index:1}
+.station:hover .nenuphar,.station:focus-visible .nenuphar{transform:translateY(-4px) rotate(-4deg)}
+.station-num{position:absolute;top:0;left:12%;z-index:2;width:42px;height:42px;border-radius:50%;background:var(--encre);color:#FFFFFF;font-family:var(--f-titre);font-weight:700;font-size:1.3rem;display:flex;align-items:center;justify-content:center}
+.station-titre{font-family:var(--f-titre);font-weight:700;font-size:clamp(1.1rem,1.8vw,1.5rem);background:var(--carte);border-radius:12px;padding:2px 12px;text-align:center}
+.station-sous{font-size:.75rem;font-weight:800;color:var(--encre);letter-spacing:.04em;background:rgba(255,255,255,.7);border-radius:999px;padding:1px 8px;text-align:center}
+.etoiles{display:flex;gap:4px}
+.et{width:30px;height:30px;color:#FFFFFF;opacity:.75}
+.et.pleine{color:var(--jaune);opacity:1}
+.trophee{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;background:var(--carte);border:3px solid var(--jaune-bord);border-radius:22px;padding:12px 18px;font-family:var(--f-titre);font-weight:600;font-size:1.5rem}
+.trophee svg{width:70px;height:70px}
+
+.coin{background:var(--carte);border:2px solid var(--ligne);border-radius:18px;padding:0 16px}
+.coin summary{min-height:56px;display:flex;align-items:center;cursor:pointer;font-family:var(--f-titre);font-weight:600;font-size:1.05rem;color:var(--doux);list-style:none}
+.coin summary::-webkit-details-marker{display:none}
+.coin summary::after{content:"▾";margin-left:8px}
+.coin[open] summary::after{content:"▴"}
+.coin-corps{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;padding-bottom:16px}
+.credit{text-align:center;color:var(--doux);font-size:.85rem;margin:0}
+
+/* ---------- Écran de jeu ---------- */
+.jeu-tete{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.jeu-titre{display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:1;min-width:0}
+.jeu-titre h2{font-family:var(--f-titre);font-weight:700;font-size:clamp(1.4rem,2.6vw,2rem);margin:0}
+.points{display:flex;gap:8px;align-items:center}
+.point{width:22px;height:22px;border-radius:50%;background:var(--carte);border:3px solid var(--ligne)}
+.point.fait{background:var(--nenuphar);border-color:var(--nenuphar)}
+.point.actuel{border-color:var(--bleu);transform:scale(1.25)}
+.consigne-barre{display:flex;align-items:center;gap:16px;background:var(--carte);border-radius:22px;padding:12px 18px;border:2px solid var(--ligne)}
+.consigne-icone{width:clamp(56px,7vw,80px);height:clamp(56px,7vw,80px);flex:0 0 auto}
+.consigne-txt{margin:0;font-family:var(--f-lecture);font-weight:700;font-size:clamp(1.4rem,2.8vw,2.2rem);line-height:1.2}
+.scene{background:var(--carte);border-radius:26px;border:2px solid var(--ligne);padding:clamp(14px,2.2vw,28px);display:flex;flex-direction:column;gap:18px;align-items:center;min-width:0}
+.visuel{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
+.aide{width:100%}
+.aide-titre{font-family:var(--f-titre);font-weight:600;color:var(--jaune-txt);text-align:center;margin:0 0 4px;font-size:1.1rem}
+.options{display:flex;flex-wrap:wrap;gap:clamp(10px,1.6vw,20px);justify-content:center;width:100%}
+.choix{min-width:clamp(92px,12vw,150px);min-height:clamp(84px,10vw,124px);padding:8px 14px;border-radius:22px;border:4px solid var(--ligne);background:var(--carte);box-shadow:0 7px 0 var(--ligne);font-family:var(--f-titre);font-weight:700;font-size:clamp(2.4rem,5vw,3.8rem);color:var(--encre);cursor:pointer;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;transition:transform .1s ease}
+.choix:active{transform:translateY(4px);box-shadow:0 3px 0 var(--ligne)}
+.choix.bon{background:var(--vert-pale);border-color:var(--vert);box-shadow:0 7px 0 var(--vert)}
+.choix.non{animation:non .45s ease}
+.choix:disabled{opacity:.3;cursor:default}
+@keyframes non{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px)}40%{transform:translateX(12px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}
+@keyframes saut{0%,100%{transform:translateY(0)}45%{transform:translateY(-28px)}}
+
+/* Cadres à dix */
+.cadres{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-start}
+.cadre-bloc{display:flex;flex-direction:column;align-items:center;gap:4px}
+.cadre{--c:44px;display:grid;grid-template-columns:repeat(5,var(--c));grid-auto-rows:var(--c);border:3px solid var(--encre);border-radius:8px;background:#FFFFFF;overflow:hidden}
+.cadre.moyen{--c:34px}
+.cadre.petit{--c:22px;border-width:2px}
+.case{display:flex;align-items:center;justify-content:center;border-right:2px solid var(--encre);border-bottom:2px solid var(--encre)}
+.cadre.petit .case{border-right-width:1px;border-bottom-width:1px}
+.case:nth-child(5n){border-right:0}
+.case:nth-child(n+6){border-bottom:0}
+.jeton{display:block;width:76%;height:76%;border-radius:50%;background:var(--rouge);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.jeton.j{background:var(--jaune);box-shadow:inset 0 0 0 2px var(--jaune-bord)}
+.jeton.b{background:var(--bleu)}
+.jeton.p{background:var(--prune)}
+.legende{font-family:var(--f-titre);font-weight:700;font-size:1.3rem;color:var(--jaune-txt)}
+.choix .cadres{gap:6px}
+
+/* Dessins */
+.dessin{display:flex;flex-direction:column;gap:10px;align-items:center}
+.ligne-dessin{display:flex;gap:26px;flex-wrap:wrap;justify-content:center}
+.groupe5{display:flex;flex-direction:column;align-items:center;gap:2px}
+.groupe5-objs{display:flex;gap:3px}
+svg.obj{width:44px;height:44px}
+
+/* Droite numérique */
+.droite-zone{width:100%;overflow-x:auto}
+svg.droite{display:block;width:100%;min-width:560px;height:auto}
+
+/* Jeu 1 : le pont */
+.pont{--pierre:clamp(64px,10vw,124px);position:relative;width:100%;height:calc(var(--pierre) + clamp(90px,10vw,120px));background:linear-gradient(180deg,var(--eau) 0%,var(--eau-fonce) 100%);border-radius:26px;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding-bottom:16px;overflow:hidden}
+.pierre{justify-self:center;width:var(--pierre);height:var(--pierre);border-radius:50%;background:var(--pierre);border:4px solid var(--pierre-bord);display:flex;align-items:center;justify-content:center;font-family:var(--f-titre);font-weight:700;font-size:calc(var(--pierre) * .42);font-variant-numeric:tabular-nums;box-shadow:0 6px 0 rgba(30,43,69,.18)}
+.pierre.trou{background:rgba(255,255,255,.35);border:4px dashed var(--prune);color:var(--prune)}
+.pierre.rempli{background:var(--vert-pale);border:4px solid var(--vert);color:var(--encre);animation:saut .4s ease}
+.pierre.indice{animation:clignote .8s ease 3}
+@keyframes clignote{50%{background:var(--jaune)}}
+.grenouille{position:absolute;width:calc(var(--pierre) * .82);bottom:calc(16px + var(--pierre) - 14px);transform:translateX(-50%);transition:left .38s ease;z-index:2}
+.grenouille.hop{animation:hop .38s ease}
+@keyframes hop{0%,100%{margin-bottom:0}50%{margin-bottom:46px}}
+.fleche-sens{width:clamp(120px,16vw,200px);height:40px}
+
+/* Jeu 2 : écoute */
+.carte-ecoute{width:clamp(150px,18vw,220px);aspect-ratio:1/1;border-radius:28px;border:4px dashed var(--bleu);background:var(--bleu-pale);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;color:var(--bleu);padding:20px}
+.carte-ecoute svg{width:60%;height:60%}
+.chiffre-indice{font-family:var(--f-titre);font-weight:700;font-size:clamp(3rem,6vw,5rem);color:var(--jaune-txt);line-height:1}
+
+/* Jeu 3 : comparer */
+.duel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,2.5vw,32px);width:100%}
+.cmp{position:relative;border:5px solid var(--bleu);background:var(--bleu-pale);border-radius:28px;padding:18px 12px;display:flex;flex-direction:column;align-items:center;gap:12px;cursor:pointer;color:var(--encre);min-width:0;box-shadow:0 8px 0 #1F55B0;transition:transform .1s ease}
+.cmp.B{border-color:var(--prune);background:var(--prune-pale);box-shadow:0 8px 0 #6A3A98}
+.cmp:active{transform:translateY(4px)}
+.cmp .nb{font-family:var(--f-titre);font-weight:700;font-size:clamp(4.5rem,11vw,8rem);line-height:1;font-variant-numeric:tabular-nums}
+.cmp.bon{border-color:var(--vert);background:var(--vert-pale);box-shadow:0 8px 0 var(--vert)}
+.cmp.non{animation:non .45s ease}
+.cmp:disabled{opacity:.35;cursor:default}
+.cmp .mini-grenouille{position:absolute;top:-34px;right:10px;width:80px;animation:saut .6s ease}
+
+/* Jeu 4 : le train */
+.voie{width:100%;overflow:hidden;padding-top:6px}
+.train{display:flex;align-items:flex-end;gap:8px;justify-content:center;transition:transform 1.4s ease-in}
+.train.part{transform:translateX(-130vw)}
+.loco{width:clamp(120px,15vw,180px);flex:0 0 auto}
+.wagon{position:relative;width:clamp(76px,10vw,128px);height:clamp(66px,8.5vw,108px);border-radius:12px;background:var(--bleu-pale);border:4px solid var(--bleu);margin-bottom:22px;display:flex;align-items:center;justify-content:center;font-family:var(--f-titre);font-weight:700;font-size:clamp(2rem,4.2vw,3.4rem);color:var(--encre);font-variant-numeric:tabular-nums}
+.wagon::before,.wagon::after{content:"";position:absolute;bottom:-26px;width:26px;height:26px;border-radius:50%;background:var(--encre);border:5px solid var(--ligne)}
+.wagon::before{left:10%} .wagon::after{right:10%}
+.wagon.plein{background:#FFFFFF;animation:saut .35s ease}
+.rail{height:10px;border-radius:5px;background:repeating-linear-gradient(90deg,#8A6B4A 0 18px,#B08C63 18px 30px);margin-top:-6px}
+.carte-train{background:var(--jaune);border-color:var(--jaune-bord);box-shadow:0 7px 0 var(--jaune-bord)}
+.carte-train.parti{visibility:hidden}
+
+/* Jeu 5 : les cachés */
+.equ{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(10px,2vw,24px)}
+.signe{font-family:var(--f-titre);font-weight:700;font-size:clamp(2.6rem,5vw,4rem);color:var(--doux)}
+.total{width:clamp(110px,13vw,160px);aspect-ratio:1/1;border-radius:50%;background:var(--encre);color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:var(--f-titre);font-weight:700;font-size:clamp(3rem,6vw,4.6rem)}
+.partie{display:flex;flex-direction:column;align-items:center;gap:6px}
+.partie .nb{font-family:var(--f-titre);font-weight:700;font-size:clamp(2.4rem,4.5vw,3.4rem);color:var(--rouge);line-height:1}
+.boite{min-width:clamp(150px,18vw,220px);min-height:clamp(120px,14vw,160px);border:5px solid var(--carton-fonce);border-radius:20px;background:var(--carton);color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:var(--f-titre);font-weight:700;font-size:clamp(3.5rem,7vw,5rem);padding:10px}
+.boite.ouverte{background:#FFFFFF;border-style:dashed;color:var(--jaune-txt);animation:saut .4s ease;flex-direction:column;gap:4px}
+.boite.ouverte .nb{font-size:clamp(2.4rem,4.5vw,3.4rem);line-height:1}
+
+/* Fin de jeu */
+.fin{align-items:center;text-align:center;padding-block:20px}
+.fin .mascotte{width:clamp(140px,18vw,200px)}
+.fin h2{font-family:var(--f-titre);font-weight:700;font-size:clamp(2.4rem,6vw,4rem);margin:0}
+.grosses-etoiles{display:flex;gap:14px;justify-content:center}
+.grosses-etoiles .et{width:clamp(70px,10vw,110px);height:clamp(70px,10vw,110px);color:var(--ligne);opacity:1}
+.grosses-etoiles .et.pleine{color:var(--jaune);animation:pop .5s ease both}
+.grosses-etoiles .et:nth-child(2){animation-delay:.25s}
+.grosses-etoiles .et:nth-child(3){animation-delay:.5s}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+
+/* Modale */
+.modale-fond{position:fixed;inset:0;background:rgba(30,43,69,.5);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modale{background:#FFFFFF;color:var(--encre);max-width:860px;width:100%;max-height:88vh;overflow:auto;border-radius:22px;padding:24px clamp(18px,3vw,34px)}
+.modale h2{font-family:var(--f-titre);font-size:1.7rem;margin:0 0 10px}
+.modale h3{font-family:var(--f-titre);font-size:1.2rem;margin:18px 0 6px}
+.modale p{margin:0 0 10px;max-width:72ch}
+.modale .code-chip{margin-right:6px}
+.note{color:var(--doux);font-size:.95rem}
+#confettis{position:fixed;inset:0;pointer-events:none;z-index:60}
+
+@media (max-width:900px){
+  .stations{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .station:nth-child(even){margin-top:0}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .stations{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cadre{--c:28px} .cadre.moyen{--c:24px} .cadre.petit{--c:16px}
+  svg.obj{width:30px;height:30px}
+  .duel{grid-template-columns:minmax(0,1fr)}
+  .btn-son{width:64px;height:64px;padding:13px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="s-grenouille" viewBox="0 0 100 92">
+      <ellipse cx="30" cy="86" rx="13" ry="5" fill="#2B8452"/>
+      <ellipse cx="70" cy="86" rx="13" ry="5" fill="#2B8452"/>
+      <ellipse cx="50" cy="60" rx="38" ry="28" fill="#4CB86E"/>
+      <ellipse cx="50" cy="68" rx="24" ry="16" fill="#C4EBCB"/>
+      <circle cx="31" cy="28" r="15" fill="#4CB86E"/>
+      <circle cx="69" cy="28" r="15" fill="#4CB86E"/>
+      <circle cx="31" cy="27" r="10" fill="#FFFFFF"/>
+      <circle cx="69" cy="27" r="10" fill="#FFFFFF"/>
+      <circle cx="33" cy="28" r="5" fill="#1E2B45"/>
+      <circle cx="67" cy="28" r="5" fill="#1E2B45"/>
+      <circle cx="35" cy="26" r="1.6" fill="#FFFFFF"/>
+      <circle cx="69" cy="26" r="1.6" fill="#FFFFFF"/>
+      <path d="M35 56 Q50 69 65 56" stroke="#1E2B45" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+      <circle cx="25" cy="58" r="5" fill="#F59A8F" opacity=".75"/>
+      <circle cx="75" cy="58" r="5" fill="#F59A8F" opacity=".75"/>
+    </symbol>
+    <symbol id="s-etoile" viewBox="0 0 40 40">
+      <polygon points="20,2.5 25.2,14 37.6,14.6 27.9,22.5 31.3,34.8 20,27.8 8.7,34.8 12.1,22.5 2.4,14.6 14.8,14" fill="currentColor" stroke="#B9881A" stroke-width="1.4" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="s-pomme" viewBox="0 0 40 40">
+      <rect x="18.5" y="4" width="3" height="9" rx="1.5" fill="#6B4423"/>
+      <ellipse cx="27" cy="9" rx="6.5" ry="3.2" fill="#23955F" transform="rotate(-25 27 9)"/>
+      <circle cx="20" cy="24" r="14" fill="#E2483A"/>
+      <circle cx="14.5" cy="19" r="3.2" fill="#FFFFFF" opacity=".55"/>
+    </symbol>
+    <symbol id="s-mouche" viewBox="0 0 40 40">
+      <ellipse cx="13" cy="15" rx="9" ry="6" fill="#DDF0FB" stroke="#8CCBE4" stroke-width="1.5" transform="rotate(-30 13 15)"/>
+      <ellipse cx="27" cy="15" rx="9" ry="6" fill="#DDF0FB" stroke="#8CCBE4" stroke-width="1.5" transform="rotate(30 27 15)"/>
+      <ellipse cx="20" cy="25" rx="8" ry="10" fill="#1E2B45"/>
+      <circle cx="17" cy="20" r="2" fill="#FFFFFF"/>
+      <circle cx="23" cy="20" r="2" fill="#FFFFFF"/>
+    </symbol>
+    <symbol id="s-ballon" viewBox="0 0 40 40">
+      <path d="M20 31 q-4 4 0 8" stroke="#56688A" stroke-width="1.6" fill="none"/>
+      <ellipse cx="20" cy="16" rx="12" ry="14" fill="#2F6FDB"/>
+      <path d="M17.5 29.5 L22.5 29.5 L20 32.5 Z" fill="#2F6FDB"/>
+      <ellipse cx="15" cy="10" rx="3" ry="4.5" fill="#FFFFFF" opacity=".45"/>
+    </symbol>
+    <symbol id="i-son" viewBox="0 0 48 48">
+      <path d="M6 18 h9 l11 -9 v30 l-11 -9 h-9 z" fill="currentColor"/>
+      <path d="M32 17 q5 7 0 14" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M37 11 q10 13 0 26" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-maison" viewBox="0 0 48 48">
+      <path d="M6 23 L24 7 L42 23" stroke="currentColor" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M11 21 V41 H20 V30 H28 V41 H37 V21" stroke="currentColor" stroke-width="4.5" fill="none" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-rejouer" viewBox="0 0 48 48">
+      <path d="M38 24 A14 14 0 1 1 33.9 14.1" stroke="currentColor" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+      <path d="M35 5 L35 15 L25 15" stroke="currentColor" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-suivant" viewBox="0 0 48 48">
+      <path d="M8 24 H38 M26 12 L38 24 L26 36" stroke="currentColor" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-pont" viewBox="0 0 100 100">
+      <rect x="4" y="52" width="92" height="34" rx="17" fill="#8CCBE4"/>
+      <circle cx="22" cy="62" r="13" fill="#F3ECDF" stroke="#BFAE90" stroke-width="3"/>
+      <circle cx="50" cy="62" r="13" fill="#FFFFFF" stroke="#8B4FC4" stroke-width="3" stroke-dasharray="5 4"/>
+      <circle cx="78" cy="62" r="13" fill="#F3ECDF" stroke="#BFAE90" stroke-width="3"/>
+      <text x="50" y="70" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="22" fill="#8B4FC4">?</text>
+      <use href="#s-grenouille" x="6" y="14" width="32" height="30"/>
+    </symbol>
+    <symbol id="i-combien" viewBox="0 0 100 100">
+      <rect x="8" y="30" width="84" height="38" rx="4" fill="#FFFFFF" stroke="#1E2B45" stroke-width="3.5"/>
+      <path d="M24.8 30 V68 M41.6 30 V68 M58.4 30 V68 M75.2 30 V68 M8 49 H92" stroke="#1E2B45" stroke-width="2.5"/>
+      <circle cx="16.4" cy="39.5" r="6" fill="#E2483A"/><circle cx="33.2" cy="39.5" r="6" fill="#E2483A"/><circle cx="50" cy="39.5" r="6" fill="#E2483A"/><circle cx="66.8" cy="39.5" r="6" fill="#E2483A"/><circle cx="83.6" cy="39.5" r="6" fill="#E2483A"/>
+      <circle cx="16.4" cy="58.5" r="6" fill="#E2483A"/><circle cx="33.2" cy="58.5" r="6" fill="#E2483A"/>
+    </symbol>
+    <symbol id="i-compare" viewBox="0 0 100 100">
+      <rect x="18" y="52" width="26" height="36" rx="5" fill="#8B4FC4" opacity=".55"/>
+      <rect x="56" y="14" width="26" height="74" rx="5" fill="#2F6FDB"/>
+      <rect x="10" y="88" width="80" height="4" rx="2" fill="#1E2B45"/>
+    </symbol>
+    <symbol id="i-train" viewBox="0 0 100 100">
+      <rect x="8" y="38" width="38" height="32" rx="6" fill="#E2483A"/>
+      <rect x="30" y="22" width="18" height="22" rx="3" fill="#E2483A"/>
+      <rect x="14" y="26" width="8" height="14" fill="#1E2B45"/>
+      <rect x="52" y="44" width="40" height="26" rx="5" fill="#DDE8FB" stroke="#2F6FDB" stroke-width="3"/>
+      <text x="72" y="64" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="18" fill="#1E2B45">3</text>
+      <circle cx="20" cy="74" r="7" fill="#1E2B45"/><circle cx="38" cy="74" r="7" fill="#1E2B45"/><circle cx="62" cy="74" r="7" fill="#1E2B45"/><circle cx="82" cy="74" r="7" fill="#1E2B45"/>
+      <rect x="4" y="82" width="92" height="4" rx="2" fill="#8A6B4A"/>
+    </symbol>
+    <symbol id="i-boite" viewBox="0 0 100 100">
+      <rect x="18" y="42" width="64" height="44" rx="5" fill="#C98A4B" stroke="#8A5A2B" stroke-width="3"/>
+      <rect x="12" y="30" width="76" height="15" rx="4" fill="#A86F38" stroke="#8A5A2B" stroke-width="3"/>
+      <text x="50" y="76" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="30" fill="#FFFFFF">?</text>
+      <circle cx="80" cy="18" r="8" fill="#E2483A"/><circle cx="62" cy="14" r="8" fill="#E2483A"/>
+    </symbol>
+    <symbol id="i-grand" viewBox="0 0 100 100">
+      <rect x="16" y="56" width="28" height="32" rx="5" fill="#C8D5E6"/>
+      <rect x="56" y="12" width="28" height="76" rx="5" fill="#23955F"/>
+      <path d="M61 0 H79 L70 9 Z" fill="#23955F"/>
+    </symbol>
+    <symbol id="i-petit" viewBox="0 0 100 100">
+      <rect x="16" y="56" width="28" height="32" rx="5" fill="#23955F"/>
+      <rect x="56" y="12" width="28" height="76" rx="5" fill="#C8D5E6"/>
+      <path d="M21 42 H39 L30 51 Z" fill="#23955F"/>
+    </symbol>
+    <symbol id="i-monte" viewBox="0 0 100 100">
+      <rect x="8" y="66" width="18" height="22" rx="4" fill="#2F6FDB" opacity=".45"/>
+      <rect x="30" y="50" width="18" height="38" rx="4" fill="#2F6FDB" opacity=".6"/>
+      <rect x="52" y="34" width="18" height="54" rx="4" fill="#2F6FDB" opacity=".8"/>
+      <rect x="74" y="16" width="18" height="72" rx="4" fill="#2F6FDB"/>
+    </symbol>
+    <symbol id="i-descend" viewBox="0 0 100 100">
+      <rect x="8" y="16" width="18" height="72" rx="4" fill="#2F6FDB"/>
+      <rect x="30" y="34" width="18" height="54" rx="4" fill="#2F6FDB" opacity=".8"/>
+      <rect x="52" y="50" width="18" height="38" rx="4" fill="#2F6FDB" opacity=".6"/>
+      <rect x="74" y="66" width="18" height="22" rx="4" fill="#2F6FDB" opacity=".45"/>
+    </symbol>
+    <symbol id="i-avance" viewBox="0 0 100 100">
+      <path d="M10 50 H80 M60 28 L84 50 L60 72" stroke="#2F6FDB" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-recule" viewBox="0 0 100 100">
+      <path d="M90 50 H20 M40 28 L16 50 L40 72" stroke="#8B4FC4" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-oreille" viewBox="0 0 100 100">
+      <use href="#i-son" x="14" y="14" width="72" height="72"/>
+    </symbol>
+    <symbol id="i-trophee" viewBox="0 0 100 100">
+      <path d="M28 12 H72 V38 Q72 60 50 62 Q28 60 28 38 Z" fill="#F7C734" stroke="#B9881A" stroke-width="3"/>
+      <path d="M28 20 Q10 20 14 36 Q18 46 30 46 M72 20 Q90 20 86 36 Q82 46 70 46" stroke="#B9881A" stroke-width="5" fill="none"/>
+      <rect x="44" y="62" width="12" height="14" fill="#D29E14"/>
+      <rect x="30" y="76" width="40" height="12" rx="3" fill="#8A5A2B"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- ================= CARTE DE L'ÉTANG ================= -->
+  <section class="ecran" id="ecran-carte">
+    <header class="carte-tete">
+      <svg class="mascotte" id="mascotte" viewBox="0 0 100 92" role="img" aria-label="Pirouette la grenouille"><use href="#s-grenouille"/></svg>
+      <div class="carte-tete-txt">
+        <h1>L'étang des nombres</h1>
+        <div class="bulle-mascotte"><span>Choisis un jeu!</span><button class="btn-son" id="carte-son" aria-label="Écouter"><svg class="ico" viewBox="0 0 48 48"><use href="#i-son"/></svg></button></div>
+      </div>
+    </header>
+    <div class="etang">
+      <div class="stations" id="stations"></div>
+    </div>
+    <div class="trophee" id="trophee" hidden>
+      <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-trophee"/></svg>
+      <span>Tu as joué aux 5 jeux. Bravo!</span>
+    </div>
+    <details class="coin">
+      <summary>Coin de l'enseignant</summary>
+      <div class="coin-corps">
+        <div class="rangee"><span class="etiquette">Nombres jusqu'à</span>
+          <button class="btn" data-niveau="10" aria-pressed="false">10</button>
+          <button class="btn" data-niveau="20" aria-pressed="true">20</button>
+          <button class="btn" data-niveau="30" aria-pressed="false">30</button>
+        </div>
+        <button class="btn" id="b-voix" aria-pressed="true">Voix et sons</button>
+        <button class="btn" id="b-effacer">Effacer les étoiles</button>
+        <button class="btn plein" id="b-prof">Repères pour l'enseignant</button>
+      </div>
+    </details>
+    <p class="credit">Outil conçu par M. Rodrigue Oligny, EAO</p>
+  </section>
+
+  <!-- ================= ÉCRAN DE JEU ================= -->
+  <section class="ecran" id="ecran-jeu" hidden>
+    <header class="jeu-tete">
+      <button class="btn-rond" id="j-maison" aria-label="Retour à l'étang"><svg class="ico" viewBox="0 0 48 48"><use href="#i-maison"/></svg></button>
+      <div class="jeu-titre"><h2 id="j-titre"></h2><span class="code-chip" id="j-code"></span></div>
+      <div class="points" id="j-points" aria-label="Progression"></div>
+    </header>
+    <div class="consigne-barre">
+      <button class="btn-son" id="j-son" aria-label="Écouter la consigne"><svg class="ico" viewBox="0 0 48 48"><use href="#i-son"/></svg></button>
+      <svg class="consigne-icone" id="j-icone" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-pont"/></svg>
+      <p class="consigne-txt" id="j-txt"></p>
+    </div>
+    <div class="scene">
+      <div class="visuel" id="j-visuel"></div>
+      <div class="aide" id="j-aide" hidden></div>
+      <div class="options" id="j-options"></div>
+    </div>
+  </section>
+
+  <!-- ================= FIN DE JEU ================= -->
+  <section class="ecran fin" id="ecran-fin" hidden>
+    <svg class="mascotte saute" viewBox="0 0 100 92" aria-hidden="true"><use href="#s-grenouille"/></svg>
+    <h2>Bravo!</h2>
+    <div class="grosses-etoiles" id="f-etoiles"></div>
+    <div class="rangee" style="justify-content:center">
+      <button class="btn" id="f-rejouer"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-rejouer"/></svg>Rejouer</button>
+      <button class="btn vert" id="f-suivant"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-suivant"/></svg>Jeu suivant</button>
+      <button class="btn" id="f-carte"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-maison"/></svg>L'étang</button>
+    </div>
+  </section>
+</div>
+
+<div class="modale-fond" id="modale" hidden>
+  <div class="modale" role="dialog" aria-modal="true" aria-labelledby="m-titre">
+    <h2 id="m-titre">Repères pour l'enseignant</h2>
+    <p><b>Domaine B, Nombres.</b> Attente B1 : démontrer sa compréhension des nombres et établir des liens avec la façon dont ils sont utilisés au quotidien.</p>
+    <h3>Contenus d'apprentissage visés</h3>
+    <p><span class="code-chip">B1.1</span><span class="code-chip">B1.5</span> Lire et représenter les nombres naturels de 0 jusqu'à 50 et compter par 1. Le jeu 1, Le pont, fait trouver le nombre qui manque dans une suite, en avançant puis en reculant. Le jeu 2, Combien?, fait passer d'une représentation (cadres à dix, dessin, droite numérique) au chiffre, et du nombre entendu au cadre à dix.</p>
+    <p><span class="code-chip">B1.3</span> Comparer et ordonner les nombres naturels jusqu'à 50. Le jeu 3, Le plus grand, alterne « le plus grand » et « le plus petit »; les cadres à dix sont affichés aux trois premières manches, puis l'élève compare les chiffres seuls. Le jeu 4, Le train, demande de remplir les wagons en ordre croissant, puis décroissant aux deux dernières manches.</p>
+    <p><span class="code-chip">B1.2</span> Composer et décomposer les nombres naturels de 0 jusqu'à 50. Le jeu 5, Les cachés, montre un total et une partie visible; l'élève trouve la partie cachée. Au niveau 20 ou 30, deux manches partent d'un cadre plein (10 + ?).</p>
+    <p class="note">Le programme-cadre va jusqu'à 50; ces jeux s'arrêtent à 10, 20 ou 30 selon le niveau choisi ici. Les libellés sont reproduits d'après le programme-cadre de 2020 : vérifiez le texte officiel avant de les copier dans une planification.</p>
+    <h3>Comment l'élève travaille seul</h3>
+    <p>Chaque consigne est lue à voix haute au début de la manche, et le gros bouton bleu la répète autant de fois que nécessaire. Le texte reste court et toujours accompagné d'un pictogramme. Un jeu compte six manches. À la première erreur, un indice visuel apparaît (droite numérique, comptage des dizaines, suite lue à voix haute) et le choix erroné s'efface; l'élève finit donc toujours par réussir. Les étoiles dépendent du nombre d'erreurs : trois étoiles pour une erreur ou moins, deux pour quatre ou moins, une sinon.</p>
+    <p>Pour que la pratique reste vraiment autonome, il vaut la peine de jouer chaque jeu une fois en grand groupe au TBI avant de l'ouvrir en atelier. Les étoiles sont gardées dans le navigateur de l'appareil; le bouton Effacer les étoiles remet tout à zéro entre deux élèves. Sur Chromebook, la voix française s'active d'habitude sans réglage; si la voix lit en anglais, ajoutez le français dans les langues de l'appareil.</p>
+    <div class="rangee" style="justify-content:flex-end;margin-top:8px"><button class="btn plein" id="m-fermer">Fermer</button></div>
+  </div>
+</div>
+
+<canvas id="confettis" aria-hidden="true"></canvas>
+
+<script>
+(function(){
+  function $(id){ return document.getElementById(id); }
+  function rnd(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+  function melange(t){ var a=t.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var x=a[i]; a[i]=a[j]; a[j]=x; } return a; }
+  function remplir(n,l){ var a=[]; for(var i=0;i<n;i++){ a.push(l); } return a; }
+  function plage(a,b){ var t=[]; for(var i=a;i<=b;i++){ t.push(i); } return t; }
+
+  var UNITES=["zéro","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize","quatorze","quinze","seize","dix-sept","dix-huit","dix-neuf"];
+  function mot(n){
+    if(n<20){ return UNITES[n]; }
+    if(n===20){ return "vingt"; }
+    if(n===21){ return "vingt et un"; }
+    if(n<30){ return "vingt-" + UNITES[n-20]; }
+    return "trente";
+  }
+
+  /* ---------- Voix et sons ---------- */
+  var SON_ACTIF=true;
+  var voixOk=("speechSynthesis" in window) && (typeof SpeechSynthesisUtterance!=="undefined");
+  var voixFr=null;
+  function choisirVoix(){
+    if(!voixOk){ return; }
+    try{
+      var vs=window.speechSynthesis.getVoices(), meilleure=null;
+      for(var i=0;i<vs.length;i++){
+        var l=(vs[i].lang||"").toLowerCase();
+        if(l.indexOf("fr-ca")===0){ meilleure=vs[i]; break; }
+        if(!meilleure && l.indexOf("fr")===0){ meilleure=vs[i]; }
+      }
+      voixFr=meilleure;
+    }catch(e){}
+  }
+  if(voixOk){ choisirVoix(); try{ window.speechSynthesis.onvoiceschanged=choisirVoix; }catch(e){} }
+  function dire(t, bouton){
+    if(!voixOk || !SON_ACTIF){ return; }
+    try{
+      window.speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(String(t));
+      u.lang="fr-CA"; u.rate=0.82;
+      if(voixFr){ u.voice=voixFr; }
+      if(bouton){
+        bouton.classList.add("parle");
+        u.onend=function(){ bouton.classList.remove("parle"); };
+        u.onerror=function(){ bouton.classList.remove("parle"); };
+      }
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  var actx=null;
+  function son(type){
+    if(!SON_ACTIF){ return; }
+    try{
+      if(!actx){ var A=window.AudioContext||window.webkitAudioContext; if(!A){ return; } actx=new A(); }
+      var notes = type==="bon" ? [523,659,784] : (type==="petit" ? [740] : [230,190]);
+      var t=actx.currentTime;
+      for(var i=0;i<notes.length;i++){
+        var o=actx.createOscillator(), g=actx.createGain(), d=t+i*0.11;
+        o.type = type==="non" ? "triangle" : "sine";
+        o.frequency.value=notes[i];
+        g.gain.setValueAtTime(0.0001,d);
+        g.gain.exponentialRampToValueAtTime(0.22,d+0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001,d+0.28);
+        o.connect(g); g.connect(actx.destination);
+        o.start(d); o.stop(d+0.32);
+      }
+    }catch(e){}
+  }
+  var BRAVOS=["Bravo!","Super!","Oui!","Bien joué!","Excellent!"];
+
+  /* ---------- Confettis ---------- */
+  var cv=$("confettis"), ctx=cv.getContext("2d"), parts=[], anime=false;
+  var reduit = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var COUL=["#E2483A","#F7C734","#2F6FDB","#3BAA6B","#8B4FC4"];
+  function confettis(nb){
+    if(reduit || !ctx){ return; }
+    cv.width=window.innerWidth; cv.height=window.innerHeight;
+    for(var i=0;i<nb;i++){
+      parts.push({x:window.innerWidth/2 + rnd(-160,160), y:window.innerHeight*0.35, vx:(Math.random()-0.5)*16, vy:-Math.random()*13-4, r:rnd(6,11), c:COUL[i%5], vie:90+rnd(0,40), rot:Math.random()*6});
+    }
+    if(!anime){ anime=true; requestAnimationFrame(boucle); }
+  }
+  function boucle(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    for(var i=parts.length-1;i>=0;i--){
+      var p=parts[i];
+      p.vy+=0.35; p.x+=p.vx; p.y+=p.vy; p.vie--; p.rot+=0.2;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillStyle=p.c; ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6); ctx.restore();
+      if(p.vie<=0 || p.y>cv.height+30){ parts.splice(i,1); }
+    }
+    if(parts.length){ requestAnimationFrame(boucle); }
+    else { anime=false; ctx.clearRect(0,0,cv.width,cv.height); }
+  }
+
+  /* ---------- Outils visuels ---------- */
+  function cadresHTML(cols, nCadres, taille, legendes){
+    var h="<div class='cadres'>";
+    for(var f=0; f<nCadres; f++){
+      var compte=0, cases="";
+      for(var c=0;c<10;c++){
+        var i=f*10+c;
+        cases+="<div class='case'>";
+        if(i<cols.length){ compte++; cases+="<span class='jeton " + cols[i] + "'></span>"; }
+        cases+="</div>";
+      }
+      h+="<div class='cadre-bloc'><div class='cadre " + (taille||"") + "' role='img' aria-label='" + compte + " sur 10'>" + cases + "</div>";
+      if(legendes){ h+="<div class='legende'>" + compte + "</div>"; }
+      h+="</div>";
+    }
+    return h + "</div>";
+  }
+  function dessinHTML(n, obj, etiq){
+    var h="<div class='dessin'>";
+    for(var l=0;l<Math.ceil(n/10);l++){
+      h+="<div class='ligne-dessin'>";
+      for(var g=0; g<2; g++){
+        var debut=l*10+g*5;
+        if(debut>=n){ break; }
+        var fin=Math.min(n,debut+5);
+        h+="<div class='groupe5'><div class='groupe5-objs'>";
+        for(var k=debut;k<fin;k++){ h+="<svg class='obj' viewBox='0 0 40 40' aria-hidden='true'><use href='#s-" + obj + "'></use></svg>"; }
+        h+="</div>";
+        if(etiq){ h+="<span class='legende'>" + (fin-debut) + "</span>"; }
+        h+="</div>";
+      }
+      h+="</div>";
+    }
+    return h + "</div>";
+  }
+  function droiteSVG(max, marques, opts){
+    opts=opts||{};
+    var x0=30, x1=970, pas=(x1-x0)/max, y=74;
+    var r = pas<36 ? 15 : 19;
+    function X(n){ return x0 + n*pas; }
+    var s="<svg class='droite' viewBox='0 0 1000 126' role='img' aria-label='Droite numérique de 0 à " + max + "'>";
+    s+="<line x1='" + (x0-16) + "' y1='" + y + "' x2='" + (x1+16) + "' y2='" + y + "' stroke='#1E2B45' stroke-width='3' stroke-linecap='round'/>";
+    for(var i=0;i<=max;i++){
+      var grand=(i%10===0), moyen=(i%5===0);
+      var h = grand ? 15 : (moyen ? 11 : 8);
+      s+="<line x1='" + X(i).toFixed(1) + "' y1='" + (y-h) + "' x2='" + X(i).toFixed(1) + "' y2='" + (y+h) + "' stroke='#1E2B45' stroke-width='" + (grand?3:2) + "'/>";
+      if(opts.etiq!=="cinq" || moyen){
+        var fs = max>20 ? (grand?22:17) : (grand?27:23);
+        s+="<text x='" + X(i).toFixed(1) + "' y='" + (y+40) + "' text-anchor='middle' font-family='Fredoka, Nunito, sans-serif' font-size='" + fs + "' font-weight='" + (grand?700:500) + "' fill='#1E2B45'>" + i + "</text>";
+      }
+    }
+    if(opts.sauts){
+      for(var k=opts.sauts.de; k<opts.sauts.a; k++){
+        var xa=X(k), xb=X(k+1), xm=(xa+xb)/2;
+        s+="<path d='M" + xa.toFixed(1) + " " + (y-4) + " Q" + xm.toFixed(1) + " " + (y-38) + " " + xb.toFixed(1) + " " + (y-4) + "' stroke='#3BAA6B' stroke-width='4' fill='none' stroke-linecap='round'/>";
+      }
+    }
+    for(var m=0;m<marques.length;m++){
+      var mk=marques[m], xx=X(mk.n).toFixed(1);
+      var txt = (mk.texte!==undefined) ? mk.texte : mk.n;
+      var cy = mk.haut ? 22 : 42-r;
+      s+="<path d='M" + (parseFloat(xx)-9) + " " + (cy+r-2) + " L" + (parseFloat(xx)+9) + " " + (cy+r-2) + " L" + xx + " " + (y-12) + " Z' fill='" + mk.couleur + "'/>";
+      s+="<circle cx='" + xx + "' cy='" + cy + "' r='" + r + "' fill='" + mk.couleur + "'/>";
+      s+="<text x='" + xx + "' y='" + (cy+6) + "' text-anchor='middle' font-family='Fredoka, Nunito, sans-serif' font-size='" + (r<18?16:20) + "' font-weight='700' fill='#FFFFFF'>" + txt + "</text>";
+    }
+    return s + "</svg>";
+  }
+  function choixNombres(vals){
+    var h="";
+    for(var i=0;i<vals.length;i++){ h+="<button class='choix' data-v='" + vals[i] + "'>" + vals[i] + "</button>"; }
+    return h;
+  }
+  function distracteurs(bon, nb, interdits, prioritaires, secours){
+    var pris=[bon], res=[];
+    function ok(v){ return v>=0 && v<=30 && pris.indexOf(v)<0 && (!interdits || interdits.indexOf(v)<0); }
+    var listes=[melange(prioritaires), melange(secours||[])];
+    for(var l=0;l<listes.length;l++){
+      for(var i=0;i<listes[l].length && res.length<nb;i++){ var v=listes[l][i]; if(ok(v)){ res.push(v); pris.push(v); } }
+    }
+    var essai=0;
+    while(res.length<nb && essai<200){ var w=rnd(0,30); if(ok(w)){ res.push(w); pris.push(w); } essai++; }
+    return res;
+  }
+  function aide(html, titre){
+    var a=$("j-aide");
+    a.innerHTML=(titre ? "<p class='aide-titre'>" + titre + "</p>" : "") + html;
+    a.hidden=false;
+  }
+
+  /* =========================================================
+     Les cinq jeux
+     ========================================================= */
+  var NIVEAU=20;
+  var J={};
+
+  /* ---- 1. Le pont ---- */
+  J.pont={
+    titre:"Le pont", sous:"Compter", code:"B1.1 · B1.5", icone:"i-pont",
+    debut:function(){},
+    manche:function(i){
+      var max=NIVEAU, dir = i>=4 ? -1 : 1, seq=[], k;
+      if(dir===1){ var s=rnd(0,max-4); for(k=0;k<5;k++){ seq.push(s+k); } }
+      else { var s2=rnd(4,max); for(k=0;k<5;k++){ seq.push(s2-k); } }
+      var trou=rnd(1, i<3 ? 3 : 4);
+      this.d={seq:seq, trou:trou, dir:dir};
+      EN.bon=seq[trou];
+      EN.icone = dir===1 ? "i-avance" : "i-recule";
+      EN.consigne = dir===1 ? "Quel nombre manque?" : "On recule. Quel nombre manque?";
+      this.dessiner(trou-1, false);
+      var faux=distracteurs(EN.bon, 2, seq, [EN.bon+10, EN.bon-10, seq[4]+dir, seq[0]-dir], [EN.bon+11, EN.bon-11]);
+      $("j-options").innerHTML=choixNombres(melange([EN.bon].concat(faux)));
+    },
+    dessiner:function(posGrenouille, rempli){
+      var d=this.d, h="<div class='pont' id='pont-zone'>";
+      for(var k=0;k<5;k++){
+        if(k===d.trou){ h+="<div class='pierre " + (rempli ? "rempli" : "trou") + "' id='pierre" + k + "'>" + (rempli ? d.seq[k] : "?") + "</div>"; }
+        else { h+="<div class='pierre' id='pierre" + k + "'>" + d.seq[k] + "</div>"; }
+      }
+      h+="<svg class='grenouille' id='grenouille' viewBox='0 0 100 92' style='left:" + ((posGrenouille+0.5)*20) + "%' aria-hidden='true'><use href='#s-grenouille'></use></svg></div>";
+      $("j-visuel").innerHTML=h;
+    },
+    indice:function(){
+      var d=this.d, mots=[];
+      for(var k=0;k<d.trou;k++){ mots.push(mot(d.seq[k])); $("pierre"+k).classList.add("indice"); }
+      setTimeout(function(){ dire(mots.join(", ") + ", et après?"); }, 700);
+    },
+    reussi:function(){
+      var d=this.d, p=$("pierre"+d.trou);
+      p.className="pierre rempli"; p.textContent=d.seq[d.trou];
+      var g=$("grenouille"), pos=d.trou-1;
+      function sauter(){
+        pos++;
+        if(pos>4 || !g){ return; }
+        g.style.left=((pos+0.5)*20) + "%";
+        g.classList.remove("hop"); void g.getBoundingClientRect(); g.classList.add("hop");
+        setTimeout(sauter, 300);
+      }
+      setTimeout(sauter, 150);
+    }
+  };
+
+  /* ---- 2. Combien? ---- */
+  J.combien={
+    titre:"Combien?", sous:"Représenter", code:"B1.1", icone:"i-combien",
+    debut:function(){ this.types=["cadres","dessin","ecoute","cadres","droite","ecoute"]; },
+    manche:function(i){
+      var max=NIVEAU, type=this.types[i], n=rnd(1,max);
+      this.d={type:type, n:n, indice:false, obj:["pomme","mouche","ballon"][rnd(0,2)]};
+      EN.bon=n;
+      if(type==="ecoute"){
+        EN.icone="i-oreille";
+        EN.consigne="Écoute. Trouve " + mot(n) + ".";
+        var faux=distracteurs(n, 2, null, [n+1, n-1, n+10, n-10], [n+2, n-2]);
+        var vals=melange([n].concat(faux)), h="";
+        for(var k=0;k<vals.length;k++){
+          h+="<button class='choix' data-v='" + vals[k] + "' aria-label='Choix " + (k+1) + "'>" + cadresHTML(remplir(vals[k],"r"), Math.max(1,Math.ceil(vals[k]/10)), "petit", false) + "</button>";
+        }
+        $("j-options").innerHTML=h;
+      } else {
+        EN.icone="i-combien";
+        EN.consigne="Combien? Touche le nombre.";
+        var faux2=distracteurs(n, 3, null, [n+1, n-1, n+10, n-10], [n+2, n-2]);
+        $("j-options").innerHTML=choixNombres(melange([n].concat(faux2)));
+      }
+      this.dessiner();
+    },
+    dessiner:function(){
+      var d=this.d, h="";
+      if(d.type==="cadres"){ h=cadresHTML(remplir(d.n,"r"), Math.max(1,Math.ceil(d.n/10)), "", d.indice); }
+      else if(d.type==="dessin"){ h=dessinHTML(d.n, d.obj, d.indice); }
+      else if(d.type==="droite"){ h="<div class='droite-zone'>" + droiteSVG(NIVEAU, [{n:d.n, couleur:"#E2483A", texte:"?"}], {etiq: d.indice ? "toutes" : "cinq"}) + "</div>"; }
+      else {
+        h="<button class='carte-ecoute' id='rejouer-nb' aria-label='Écouter le nombre'><svg viewBox='0 0 48 48' aria-hidden='true'><use href='#i-son'></use></svg></button>";
+        if(d.indice){ h+="<div class='chiffre-indice'>" + d.n + "</div>"; }
+      }
+      $("j-visuel").innerHTML=h;
+    },
+    indice:function(){
+      var d=this.d; d.indice=true; this.dessiner();
+      if(d.type==="cadres"){ dire("Un cadre plein, c'est dix."); }
+      else if(d.type==="dessin"){ dire("Compte par groupes de cinq."); }
+      else if(d.type==="ecoute"){ dire(mot(d.n)); }
+    },
+    reussi:function(){ var d=this.d; if(d.type!=="ecoute"){ d.indice=true; this.dessiner(); } }
+  };
+
+  /* ---- 3. Le plus grand ---- */
+  J.compare={
+    titre:"Le plus grand", sous:"Comparer", code:"B1.3", icone:"i-compare",
+    debut:function(){ this.qs=melange(["grand","grand","grand","petit","petit","petit"]); },
+    manche:function(i){
+      var max=NIVEAU, a=rnd(0,max), b;
+      do { b=rnd(0,max); } while(b===a);
+      var q=this.qs[i];
+      this.d={a:a, b:b, q:q, aide: i<3};
+      EN.bon = ((q==="grand") === (a>b)) ? "a" : "b";
+      EN.icone = q==="grand" ? "i-grand" : "i-petit";
+      EN.consigne = q==="grand" ? "Touche le plus grand." : "Touche le plus petit.";
+      this.dessiner();
+      $("j-options").innerHTML="";
+    },
+    dessiner:function(){
+      var d=this.d, nf=Math.max(1,Math.ceil(NIVEAU/10));
+      var h="<div class='duel'>";
+      h+="<button class='cmp A' data-v='a' id='cmp-a'><span class='nb'>" + d.a + "</span>" + (d.aide ? cadresHTML(remplir(d.a,"b"), nf, "petit", false) : "") + "</button>";
+      h+="<button class='cmp B' data-v='b' id='cmp-b'><span class='nb'>" + d.b + "</span>" + (d.aide ? cadresHTML(remplir(d.b,"p"), nf, "petit", false) : "") + "</button>";
+      $("j-visuel").innerHTML=h + "</div>";
+    },
+    indice:function(){
+      var d=this.d;
+      aide("<div class='droite-zone'>" + droiteSVG(NIVEAU, [{n:d.a, couleur:"#2F6FDB"},{n:d.b, couleur:"#8B4FC4"}], {etiq:"toutes"}) + "</div>", "Le plus grand est plus loin sur la droite.");
+      dire("Regarde la droite. Le plus grand est plus loin.");
+    },
+    reussi:function(el){
+      el.insertAdjacentHTML("beforeend", "<svg class='mini-grenouille' viewBox='0 0 100 92' aria-hidden='true'><use href='#s-grenouille'></use></svg>");
+    }
+  };
+
+  /* ---- 4. Le train ---- */
+  J.train={
+    titre:"Le train", sous:"Ordonner", code:"B1.3", icone:"i-train",
+    debut:function(){},
+    manche:function(i){
+      var sens = i<4 ? "croissant" : "decroissant";
+      var vals=melange(plage(0,NIVEAU)).slice(0,4);
+      var ordre=vals.slice().sort(function(x,y){ return x-y; });
+      if(sens==="decroissant"){ ordre.reverse(); }
+      this.d={sens:sens, vals:vals, ordre:ordre, pos:0};
+      EN.icone = sens==="croissant" ? "i-monte" : "i-descend";
+      EN.consigne = sens==="croissant" ? "Du plus petit au plus grand." : "Du plus grand au plus petit.";
+      var loco="<svg class='loco' viewBox='0 0 170 120' aria-hidden='true'>" +
+        "<polygon points='4,104 22,76 22,104' fill='#1E2B45'/>" +
+        "<rect x='20' y='50' width='100' height='54' rx='8' fill='#E2483A'/>" +
+        "<rect x='34' y='22' width='18' height='30' rx='3' fill='#1E2B45'/>" +
+        "<rect x='28' y='16' width='30' height='9' rx='3' fill='#1E2B45'/>" +
+        "<rect x='110' y='18' width='54' height='86' rx='8' fill='#E2483A'/>" +
+        "<rect x='118' y='28' width='38' height='30' rx='5' fill='#DDF0FB'/>" +
+        "<use href='#s-grenouille' x='121' y='30' width='32' height='29'></use>" +
+        "<circle cx='50' cy='106' r='14' fill='#1E2B45'/><circle cx='50' cy='106' r='5' fill='#C8D5E6'/>" +
+        "<circle cx='132' cy='106' r='14' fill='#1E2B45'/><circle cx='132' cy='106' r='5' fill='#C8D5E6'/>" +
+        "</svg>";
+      var h="<div class='voie'><div class='train' id='train'>" + loco;
+      for(var k=0;k<4;k++){ h+="<div class='wagon' id='wagon" + k + "'></div>"; }
+      h+="</div><div class='rail'></div></div>";
+      $("j-visuel").innerHTML=h;
+      var c="";
+      for(var m=0;m<vals.length;m++){ c+="<button class='choix carte-train' data-v='" + vals[m] + "'>" + vals[m] + "</button>"; }
+      $("j-options").innerHTML=c;
+    },
+    verifier:function(v){
+      var d=this.d;
+      if(v!==d.ordre[d.pos]){ return 0; }
+      var w=$("wagon"+d.pos); w.textContent=v; w.classList.add("plein");
+      d.pos++;
+      return d.pos===4 ? 2 : 1;
+    },
+    garderChoix:true,
+    indice:function(){
+      var d=this.d, mk=[];
+      for(var k=0;k<d.vals.length;k++){ mk.push({n:d.vals[k], couleur:"#D29E14"}); }
+      aide("<div class='droite-zone'>" + droiteSVG(NIVEAU, mk, {etiq:"toutes"}) + "</div>", d.sens==="croissant" ? "Le plus petit est au début de la droite." : "Le plus grand est au bout de la droite.");
+      dire(d.sens==="croissant" ? "Cherche le plus petit." : "Cherche le plus grand.");
+    },
+    reussi:function(){ var t=$("train"); setTimeout(function(){ if(t){ t.classList.add("part"); } }, 350); }
+  };
+
+  /* ---- 5. Les cachés ---- */
+  J.caches={
+    titre:"Les cachés", sous:"Décomposer", code:"B1.2", icone:"i-boite",
+    debut:function(){},
+    manche:function(i){
+      var max=NIVEAU, T, p, q;
+      if(max>10 && (i===1 || i===3)){ T=rnd(11, Math.min(max,20)); p=10; q=T-10; }
+      else { T=rnd(3,max); q=rnd(1, Math.min(10, T-1)); p=T-q; }
+      this.d={T:T, p:p, q:q};
+      EN.bon=q;
+      EN.icone="i-boite";
+      EN.consigne="Combien sont cachés dans la boîte?";
+      var faux=distracteurs(q, 2, null, [q+1, q-1, T, p], [q+2, q-2]);
+      $("j-options").innerHTML=choixNombres(melange([q].concat(faux)));
+      this.dessiner(false);
+    },
+    dessiner:function(ouvert){
+      var d=this.d;
+      var h="<div class='equ'>";
+      h+="<div class='total' aria-label='En tout " + d.T + "'>" + d.T + "</div><span class='signe'>=</span>";
+      h+="<div class='partie'>" + cadresHTML(remplir(d.p,"r"), Math.max(1,Math.ceil(d.p/10)), "moyen", false) + "<span class='nb'>" + d.p + "</span></div>";
+      h+="<span class='signe'>+</span>";
+      if(ouvert){ h+="<div class='boite ouverte'>" + cadresHTML(remplir(d.q,"j"), 1, "moyen", false) + "<span class='nb'>" + d.q + "</span></div>"; }
+      else { h+="<div class='boite'>?</div>"; }
+      $("j-visuel").innerHTML=h + "</div>";
+    },
+    indice:function(){
+      var d=this.d;
+      aide("<div class='droite-zone'>" + droiteSVG(NIVEAU, [{n:d.p, couleur:"#E2483A"},{n:d.T, couleur:"#1E2B45"}], {etiq:"toutes", sauts:{de:d.p, a:d.T}}) + "</div>", "Pars de " + d.p + ". Compte les sauts jusqu'à " + d.T + ".");
+      dire("Pars de " + mot(d.p) + ". Compte les sauts jusqu'à " + mot(d.T) + ".");
+    },
+    reussi:function(){ this.dessiner(true); }
+  };
+
+  var ORDRE=["pont","combien","compare","train","caches"];
+
+  /* =========================================================
+     Moteur de jeu
+     ========================================================= */
+  var EN={id:null, jeu:null, manche:0, total:6, err:0, errManche:0, bon:null, verrou:false, consigne:"", icone:""};
+  var PROG={};
+
+  function charger(){
+    try{
+      var p=JSON.parse(localStorage.getItem("etang-progres")||"{}");
+      if(p && typeof p==="object"){ PROG=p; }
+      var n=parseInt(localStorage.getItem("etang-niveau"),10);
+      if(n===10 || n===20 || n===30){ NIVEAU=n; }
+      var s=localStorage.getItem("etang-son");
+      if(s==="non"){ SON_ACTIF=false; }
+    }catch(e){}
+  }
+  function sauver(){
+    try{
+      localStorage.setItem("etang-progres", JSON.stringify(PROG));
+      localStorage.setItem("etang-niveau", String(NIVEAU));
+      localStorage.setItem("etang-son", SON_ACTIF ? "oui" : "non");
+    }catch(e){}
+  }
+
+  function montrer(ecran){
+    $("ecran-carte").hidden = ecran!=="carte";
+    $("ecran-jeu").hidden = ecran!=="jeu";
+    $("ecran-fin").hidden = ecran!=="fin";
+    window.scrollTo(0,0);
+  }
+
+  function etoilesHTML(n, classe){
+    var h="";
+    for(var i=0;i<3;i++){ h+="<svg class='et" + (i<n ? " pleine" : "") + (classe ? " " + classe : "") + "' viewBox='0 0 40 40' aria-hidden='true'><use href='#s-etoile'></use></svg>"; }
+    return h;
+  }
+
+  function majCarte(){
+    var h="", tous=true;
+    for(var i=0;i<ORDRE.length;i++){
+      var id=ORDRE[i], j=J[id], e=PROG[id]||0;
+      if(!e){ tous=false; }
+      h+="<button class='station' data-jeu='" + id + "' aria-label='Jeu " + (i+1) + " : " + j.titre + "'>";
+      h+="<span class='station-num'>" + (i+1) + "</span>";
+      h+="<span class='nenuphar'><span class='rond'></span><svg class='ico' viewBox='0 0 100 100' aria-hidden='true'><use href='#" + j.icone + "'></use></svg></span>";
+      h+="<span class='station-titre'>" + j.titre + "</span>";
+      h+="<span class='station-sous'>" + j.sous + " · " + j.code + "</span>";
+      h+="<span class='etoiles'>" + etoilesHTML(e) + "</span>";
+      h+="</button>";
+    }
+    $("stations").innerHTML=h;
+    $("trophee").hidden=!tous;
+  }
+
+  function lancer(id){
+    EN.id=id; EN.jeu=J[id]; EN.manche=0; EN.err=0;
+    $("j-titre").textContent=EN.jeu.titre;
+    $("j-code").textContent=EN.jeu.code;
+    EN.jeu.debut();
+    montrer("jeu");
+    suivante();
+  }
+
+  function majPoints(){
+    var h="";
+    for(var i=0;i<EN.total;i++){ h+="<span class='point" + (i<EN.manche ? " fait" : (i===EN.manche ? " actuel" : "")) + "'></span>"; }
+    $("j-points").innerHTML=h;
+  }
+
+  function suivante(){
+    if(EN.manche>=EN.total){ terminer(); return; }
+    EN.errManche=0; EN.verrou=false;
+    $("j-aide").hidden=true; $("j-aide").innerHTML="";
+    majPoints();
+    EN.jeu.manche(EN.manche);
+    $("j-icone").innerHTML="<use href='#" + EN.icone + "'></use>";
+    $("j-txt").textContent=EN.consigne;
+    setTimeout(function(){ dire(EN.consigne, $("j-son")); }, 350);
+  }
+
+  function choisir(el){
+    if(EN.verrou || el.disabled){ return; }
+    var brut=el.getAttribute("data-v");
+    var v = (brut==="a" || brut==="b") ? brut : parseInt(brut,10);
+    var r = EN.jeu.verifier ? EN.jeu.verifier(v) : (String(v)===String(EN.bon) ? 2 : 0);
+    if(r===1){
+      el.classList.add("parti"); el.disabled=true;
+      son("petit"); dire(mot(v));
+      return;
+    }
+    if(r===2){
+      EN.verrou=true;
+      if(EN.jeu.garderChoix){ el.classList.add("parti"); el.disabled=true; }
+      else { el.classList.add("bon"); }
+      son("bon");
+      dire(BRAVOS[rnd(0,BRAVOS.length-1)]);
+      if(EN.jeu.reussi){ EN.jeu.reussi(el); }
+      confettis(28);
+      setTimeout(function(){ EN.manche++; suivante(); }, 2300);
+      return;
+    }
+    EN.err++; EN.errManche++;
+    el.classList.remove("non"); void el.offsetWidth; el.classList.add("non");
+    if(!EN.jeu.garderChoix){ setTimeout(function(){ el.disabled=true; }, 450); }
+    son("non");
+    if(EN.errManche===1 && EN.jeu.indice){ dire("Essaie encore."); setTimeout(function(){ EN.jeu.indice(); }, 900); }
+    else { dire("Essaie encore."); }
+  }
+
+  function terminer(){
+    var e = EN.err<=1 ? 3 : (EN.err<=4 ? 2 : 1);
+    if(!PROG[EN.id] || PROG[EN.id]<e){ PROG[EN.id]=e; sauver(); }
+    $("f-etoiles").innerHTML=etoilesHTML(e);
+    var idx=ORDRE.indexOf(EN.id);
+    $("f-suivant").hidden = idx>=ORDRE.length-1;
+    montrer("fin");
+    confettis(110);
+    son("bon");
+    setTimeout(function(){ dire("Bravo! Tu as " + (e===1 ? "une étoile" : mot(e) + " étoiles") + "."); }, 500);
+  }
+
+  /* =========================================================
+     Événements
+     ========================================================= */
+  document.addEventListener("click", function(e){
+    var t=e.target;
+    var st=t.closest(".station");
+    if(st){ lancer(st.getAttribute("data-jeu")); return; }
+    var ch=t.closest("#ecran-jeu [data-v]");
+    if(ch){ choisir(ch); return; }
+    if(t.closest("#rejouer-nb")){ dire(mot(J.combien.d.n), $("j-son")); return; }
+    var nv=t.closest("[data-niveau]");
+    if(nv){
+      NIVEAU=parseInt(nv.getAttribute("data-niveau"),10);
+      var b=document.querySelectorAll("[data-niveau]");
+      for(var i=0;i<b.length;i++){ b[i].setAttribute("aria-pressed", b[i]===nv ? "true" : "false"); }
+      sauver();
+    }
+  });
+
+  $("carte-son").addEventListener("click", function(){
+    var m=$("mascotte"); m.classList.remove("saute"); void m.getBoundingClientRect(); m.classList.add("saute");
+    dire("Bonjour! Je suis Pirouette. Choisis un jeu!", this);
+  });
+  $("mascotte").addEventListener("click", function(){ $("carte-son").click(); });
+  $("j-son").addEventListener("click", function(){ dire(EN.consigne, this); });
+  $("j-maison").addEventListener("click", function(){ try{ window.speechSynthesis.cancel(); }catch(e){} majCarte(); montrer("carte"); });
+  $("f-rejouer").addEventListener("click", function(){ lancer(EN.id); });
+  $("f-suivant").addEventListener("click", function(){ var i=ORDRE.indexOf(EN.id); if(i<ORDRE.length-1){ lancer(ORDRE[i+1]); } });
+  $("f-carte").addEventListener("click", function(){ majCarte(); montrer("carte"); });
+
+  $("b-voix").addEventListener("click", function(){
+    SON_ACTIF=!SON_ACTIF;
+    this.setAttribute("aria-pressed", SON_ACTIF ? "true" : "false");
+    if(!SON_ACTIF){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+    sauver();
+  });
+  var effTimer=null;
+  $("b-effacer").addEventListener("click", function(){
+    var b=this;
+    if(b.getAttribute("data-confirme")==="oui"){
+      PROG={}; sauver(); majCarte();
+      b.setAttribute("data-confirme","non"); b.textContent="Étoiles effacées";
+      clearTimeout(effTimer);
+      effTimer=setTimeout(function(){ b.textContent="Effacer les étoiles"; }, 2000);
+      return;
+    }
+    b.setAttribute("data-confirme","oui"); b.textContent="Toucher encore pour confirmer";
+    clearTimeout(effTimer);
+    effTimer=setTimeout(function(){ b.setAttribute("data-confirme","non"); b.textContent="Effacer les étoiles"; }, 3500);
+  });
+
+  function fermerModale(){ $("modale").hidden=true; $("b-prof").focus(); }
+  $("b-prof").addEventListener("click", function(){ $("modale").hidden=false; $("m-fermer").focus(); });
+  $("m-fermer").addEventListener("click", fermerModale);
+  $("modale").addEventListener("click", function(e){ if(e.target===this){ fermerModale(); } });
+  document.addEventListener("keydown", function(e){ if(e.key==="Escape" && !$("modale").hidden){ fermerModale(); } });
+
+  /* Démarrage */
+  charger();
+  var bn=document.querySelectorAll("[data-niveau]");
+  for(var i=0;i<bn.length;i++){ bn[i].setAttribute("aria-pressed", parseInt(bn[i].getAttribute("data-niveau"),10)===NIVEAU ? "true" : "false"); }
+  $("b-voix").setAttribute("aria-pressed", SON_ACTIF ? "true" : "false");
+  if(!voixOk){ $("j-son").hidden=true; $("carte-son").hidden=true; }
+  majCarte();
+  montrer("carte");
+})();
+</script>
+</html>

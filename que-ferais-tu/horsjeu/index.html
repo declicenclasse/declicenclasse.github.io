@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hors-jeu — Dilemme moral</title>
+<style>
+  :root{
+    --bg-cream:#FFF8EC;
+    --bg-panel:#FFFFFF;
+    --accent-teal:#2C7873;
+    --accent-teal-dark:#1F5652;
+    --accent-orange:#F2994A;
+    --accent-rose:#E8747C;
+    --accent-blue:#4A7FA7;
+    --text-dark:#2E2A26;
+    --border-soft:#E4D9C4;
+    --shadow:0 6px 18px rgba(46,42,38,0.12);
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;height:100%;
+    background:var(--bg-cream);
+    font-family:'Segoe UI','Trebuchet MS',Verdana,sans-serif;
+    color:var(--text-dark);
+    overflow:hidden;
+  }
+  #deck{position:relative;width:100vw;height:100vh;}
+  .slide{
+    position:absolute;inset:0;display:none;flex-direction:column;
+    align-items:center;justify-content:center;
+    padding:40px 60px 100px 60px;text-align:center;
+    animation:fadeIn 0.4s ease;
+  }
+  .slide.active{display:flex;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+  h1{font-size:clamp(28px,4vw,48px);color:var(--accent-teal-dark);margin:0 0 10px 0;}
+  h2{font-size:clamp(22px,3vw,34px);color:var(--accent-teal-dark);margin:0 0 18px 0;}
+  p{font-size:clamp(16px,1.6vw,22px);line-height:1.5;max-width:900px;}
+
+  .badge{
+    display:inline-block;background:var(--accent-orange);color:white;
+    padding:6px 18px;border-radius:20px;font-size:14px;font-weight:bold;
+    letter-spacing:1px;margin-bottom:16px;text-transform:uppercase;
+  }
+
+  #slide-titre h1{font-size:clamp(34px,5.5vw,58px);}
+  #slide-titre .sous-titre{font-style:italic;color:var(--accent-teal);font-size:clamp(18px,2vw,24px);max-width:750px;}
+  .demarrer-btn{
+    margin-top:30px;background:var(--accent-teal);color:white;border:none;
+    padding:16px 40px;font-size:20px;border-radius:40px;cursor:pointer;
+    box-shadow:var(--shadow);transition:transform .15s;
+  }
+  .demarrer-btn:hover{transform:scale(1.05);background:var(--accent-teal-dark);}
+
+  .carte{
+    background:var(--bg-panel);border:2px solid var(--border-soft);border-radius:20px;
+    box-shadow:var(--shadow);padding:28px 34px;max-width:820px;
+  }
+  .scene-svg{width:190px;margin-bottom:6px;}
+
+  .personnage-wrap{display:flex;align-items:center;gap:40px;max-width:1000px;}
+  .avatar-box{flex:0 0 auto;}
+  .parole{
+    background:var(--bg-panel);border:3px solid var(--border-soft);border-radius:24px;
+    padding:24px 30px;position:relative;text-align:left;box-shadow:var(--shadow);max-width:520px;
+  }
+  .parole:before{
+    content:"";position:absolute;left:-22px;top:40px;
+    border-width:12px 22px 12px 0;border-style:solid;
+    border-color:transparent var(--border-soft) transparent transparent;
+  }
+  .parole:after{
+    content:"";position:absolute;left:-18px;top:42px;
+    border-width:10px 18px 10px 0;border-style:solid;
+    border-color:transparent var(--bg-panel) transparent transparent;
+  }
+  .nom-perso{font-size:22px;font-weight:bold;margin:0 0 8px 0;}
+  .role-perso{font-size:14px;color:var(--accent-teal);font-weight:bold;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;}
+  .parole p{font-size:17px;margin:0;max-width:100%;}
+
+  .glossaire-btn{
+    position:fixed;bottom:100px;right:24px;background:var(--accent-blue);color:white;border:none;
+    border-radius:50px;padding:10px 18px;font-size:14px;cursor:pointer;box-shadow:var(--shadow);z-index:20;
+  }
+  .glossaire-panel{
+    position:fixed;bottom:150px;right:24px;background:var(--bg-panel);border:2px solid var(--accent-blue);
+    border-radius:16px;padding:16px 20px;max-width:320px;box-shadow:var(--shadow);display:none;z-index:20;text-align:left;
+  }
+  .glossaire-panel.show{display:block;}
+  .glossaire-panel h3{margin:0 0 10px 0;font-size:16px;color:var(--accent-blue);}
+  .glossaire-panel dt{font-weight:bold;color:var(--accent-teal-dark);margin-top:8px;}
+  .glossaire-panel dd{margin:2px 0 0 0;font-size:14px;}
+
+  .options-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:1000px;margin-top:10px;}
+  .option-carte{
+    background:var(--bg-panel);border:2px solid var(--border-soft);border-radius:16px;
+    padding:16px 20px;cursor:pointer;text-align:left;box-shadow:var(--shadow);transition:.2s;
+  }
+  .option-carte:hover{border-color:var(--accent-orange);}
+  .option-carte h4{margin:0 0 6px 0;color:var(--accent-teal-dark);font-size:17px;}
+  .option-carte p{font-size:14px;margin:0;max-width:100%;display:none;}
+  .option-carte.ouverte p{display:block;margin-top:8px;}
+  .option-carte .fleche{float:right;font-size:14px;color:var(--accent-orange);}
+
+  .liste-discussion{text-align:left;max-width:700px;margin:0 auto;}
+  .liste-discussion li{margin-bottom:10px;font-size:18px;}
+
+  #nav{
+    position:fixed;bottom:0;left:0;width:100%;background:rgba(255,248,236,0.95);
+    border-top:2px solid var(--border-soft);display:flex;align-items:center;justify-content:center;
+    gap:20px;padding:14px 0;z-index:30;
+  }
+  .nav-btn{background:var(--accent-teal);color:white;border:none;padding:10px 24px;border-radius:30px;font-size:16px;cursor:pointer;}
+  .nav-btn:disabled{background:#ccc;cursor:default;}
+  #dots{display:flex;gap:8px;}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--border-soft);cursor:pointer;}
+  .dot.active{background:var(--accent-orange);}
+  #plein-ecran{
+    position:fixed;top:14px;right:14px;z-index:30;background:var(--accent-teal-dark);color:white;
+    border:none;padding:8px 16px;border-radius:20px;font-size:13px;cursor:pointer;opacity:.85;
+  }
+</style>
+</head>
+<body>
+
+<button id="plein-ecran" onclick="toggleFullscreen()">⛶ Plein écran</button>
+
+<div id="deck">
+
+  <!-- SLIDE 0 : TITRE -->
+  <section class="slide active" id="slide-titre">
+    <svg width="90" height="90" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="46" fill="#F2994A" opacity="0.15"/>
+      <circle cx="50" cy="50" r="26" fill="none" stroke="#2C7873" stroke-width="4"/>
+      <polygon points="50,32 58,46 45,46" fill="#2C7873"/>
+      <polygon points="50,68 42,54 55,54" fill="#2C7873"/>
+      <circle cx="50" cy="50" r="4" fill="#F2994A"/>
+    </svg>
+    <span class="badge">Dilemme moral</span>
+    <h1>Hors-jeu</h1>
+    <p class="sous-titre">Quand gagner devient plus important que les amis...</p>
+    <button class="demarrer-btn" onclick="allerA(1)">Commencer ▶</button>
+  </section>
+
+  <!-- SLIDE 1 : MISE EN SITUATION -->
+  <section class="slide" id="slide-situation">
+    <svg class="scene-svg" viewBox="0 0 200 120">
+      <rect x="0" y="90" width="200" height="30" fill="#BFE3B4"/>
+      <circle cx="60" cy="80" r="10" fill="#F7D9B0"/>
+      <rect x="52" y="90" width="16" height="20" fill="#4A7FA7"/>
+      <circle cx="100" cy="80" r="10" fill="#EFC7A8"/>
+      <rect x="92" y="90" width="16" height="20" fill="#F2994A"/>
+      <circle cx="140" cy="80" r="10" fill="#D9A46B"/>
+      <rect x="132" y="90" width="16" height="20" fill="#E8747C"/>
+      <circle cx="20" cy="85" r="9" fill="#F7D9B0"/>
+      <rect x="13" y="94" width="14" height="18" fill="#2C7873"/>
+      <circle cx="170" cy="65" r="6" fill="#2E2A26" opacity="0.8"/>
+    </svg>
+    <div class="carte">
+      <span class="badge">Mise en situation</span>
+      <h2>L'équipe de soccer de la récré</h2>
+      <p style="text-align:left;">
+        Chaque midi, un groupe de quatre amis joue au soccer dans la cour : Maxime, Ana, Théo
+        et Léa. Ils forment toujours les mêmes équipes, juste pour le plaisir.
+      </p>
+      <p style="text-align:left;">
+        Cette semaine, une <u>ligue amicale</u> commence entre les classes de 5<sup>e</sup> année,
+        et tout le monde veut gagner. Maxime propose une idée : ne plus choisir Léa dans
+        l'équipe, parce qu'elle est moins habile au ballon et qu'il pense que ça va les
+        empêcher de gagner.
+      </p>
+      <p style="text-align:left;">
+        Les jours suivants, Léa remarque que ses amis <u>l'évitent</u> doucement au moment de
+        former les équipes, sans jamais lui expliquer pourquoi. Elle se sent <u>mise à l'écart</u>,
+        mais elle ne comprend pas exactement ce qui se passe.
+      </p>
+    </div>
+  </section>
+
+  <!-- SLIDE 2 : PERSONNAGE LÉA -->
+  <section class="slide" id="slide-lea">
+    <span class="badge">Point de vue</span>
+    <div class="personnage-wrap">
+      <div class="avatar-box">
+        <svg width="140" height="160" viewBox="0 0 140 160">
+          <circle cx="70" cy="55" r="42" fill="#F7D9B0"/>
+          <path d="M28 55 Q30 5 70 8 Q110 5 112 55 L108 95 L32 95 Z" fill="#8B5E34"/>
+          <circle cx="55" cy="58" r="4" fill="#2E2A26"/>
+          <circle cx="85" cy="58" r="4" fill="#2E2A26"/>
+          <path d="M58 76 Q70 70 82 76" stroke="#2E2A26" stroke-width="2" fill="none"/>
+          <rect x="30" y="100" width="80" height="55" rx="14" fill="#4A7FA7"/>
+        </svg>
+      </div>
+      <div class="parole">
+        <p class="nom-perso">Léa</p>
+        <p class="role-perso">Celle qu'on écarte du jeu</p>
+        <p>
+          « Je sais que je ne suis pas la meilleure au soccer, mais j'aime jouer avec mes amis
+          depuis toujours. Cette semaine, personne ne me choisit vraiment pour les équipes.
+          On me dit juste : « Ça va être correct, tu joueras plus tard. » Je me sens
+          <u>mise à l'écart</u>, mais je n'ose pas demander pourquoi, j'ai peur de la réponse. »
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3 : PERSONNAGE MAXIME -->
+  <section class="slide" id="slide-maxime">
+    <span class="badge">Point de vue</span>
+    <div class="personnage-wrap">
+      <div class="avatar-box">
+        <svg width="140" height="160" viewBox="0 0 140 160">
+          <circle cx="70" cy="55" r="42" fill="#EFC7A8"/>
+          <path d="M30 45 Q70 5 110 45 L110 52 Q70 30 30 52 Z" fill="#2E2A26"/>
+          <circle cx="55" cy="58" r="4" fill="#2E2A26"/>
+          <circle cx="85" cy="58" r="4" fill="#2E2A26"/>
+          <path d="M58 74 Q70 66 82 74" stroke="#2E2A26" stroke-width="2" fill="none"/>
+          <rect x="30" y="100" width="80" height="55" rx="14" fill="#F2994A"/>
+        </svg>
+      </div>
+      <div class="parole">
+        <p class="nom-perso">Maxime</p>
+        <p class="role-perso">Celui qui veut gagner à tout prix</p>
+        <p>
+          « J'aime vraiment gagner, et je pense qu'on a une bonne chance dans la ligue si on
+          forme la meilleure équipe possible. Ce n'est pas que je n'aime plus Léa comme amie...
+          mais quand je vois qu'on pourrait perdre à cause d'une erreur, ça me stresse. Je n'ai
+          pas pensé que ça pourrait la blesser autant. »
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4 : PERSONNAGE ANA -->
+  <section class="slide" id="slide-ana">
+    <span class="badge">Point de vue</span>
+    <div class="personnage-wrap">
+      <div class="avatar-box">
+        <svg width="140" height="160" viewBox="0 0 140 160">
+          <circle cx="70" cy="55" r="42" fill="#D9A46B"/>
+          <path d="M28 50 Q70 8 112 50 L112 60 Q70 34 28 60 Z" fill="#2E2A26"/>
+          <circle cx="55" cy="60" r="4" fill="#2E2A26"/>
+          <circle cx="85" cy="60" r="4" fill="#2E2A26"/>
+          <path d="M58 78 Q70 72 82 78" stroke="#2E2A26" stroke-width="2" fill="none"/>
+          <rect x="30" y="100" width="80" height="55" rx="14" fill="#E8747C"/>
+        </svg>
+      </div>
+      <div class="parole">
+        <p class="nom-perso">Ana</p>
+        <p class="role-perso">Témoin dans le groupe d'amis</p>
+        <p>
+          « Je vois bien que Léa est triste, et je trouve que ce que fait Maxime n'est pas
+          gentil. Mais je ne veux pas non plus créer une chicane dans notre groupe d'amis, ni
+          que Maxime se fâche contre moi. Je me sens coincée entre défendre Léa et garder la
+          paix avec tout le monde. »
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5 : QUESTION RETOUR -->
+  <section class="slide" id="slide-question">
+    <span class="badge">À toi de jouer</span>
+    <h2>Si tu étais Ana, que ferais-tu ?</h2>
+    <p style="max-width:850px;">Clique sur une option pour voir pourquoi elle pourrait être une bonne façon de régler la situation. Chaque choix a ses avantages et ses défis — il n'y a pas juste une seule bonne réponse.</p>
+    <div class="options-grid">
+      <div class="option-carte" onclick="toggleOption(this)">
+        <span class="fleche">▼</span>
+        <h4>A. Proposer une nouvelle façon de former les équipes</h4>
+        <p>Ana suggère au groupe de former les équipes autrement, par exemple en changeant les équipiers chaque jour ou en demandant à l'enseignant de les former. Cela peut régler le problème sans accuser personne directement. Le défi : Maxime pourrait quand même être déçu si l'équipe est moins forte.</p>
+      </div>
+      <div class="option-carte" onclick="toggleOption(this)">
+        <span class="fleche">▼</span>
+        <h4>B. Parler à Maxime en privé</h4>
+        <p>Ana explique calmement à Maxime que Léa se sent blessée par la situation. Cela lui donne une chance de comprendre l'effet de son geste et de changer d'attitude. Le défi : Maxime pourrait se sentir attaqué ou avoir de la difficulté à l'accepter tout de suite.</p>
+      </div>
+      <div class="option-carte" onclick="toggleOption(this)">
+        <span class="fleche">▼</span>
+        <h4>C. Continuer de jouer avec Léa, à part du groupe</h4>
+        <p>Ana choisit de jouer à autre chose avec Léa pendant les matchs, pour qu'elle ne soit pas seule. Cela montre de la loyauté envers Léa tout de suite. Le défi : ça ne change rien au comportement du reste du groupe envers elle.</p>
+      </div>
+      <div class="option-carte" onclick="toggleOption(this)">
+        <span class="fleche">▼</span>
+        <h4>D. Ne rien dire pour garder la paix dans le groupe</h4>
+        <p>Ana décide de ne pas intervenir, pour éviter les conflits avec ses amis. Cela évite une chicane immédiate dans le groupe. Le défi : Léa continue de se sentir mise à l'écart, et le problème risque de se répéter.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6 : CLÔTURE -->
+  <section class="slide" id="slide-cloture">
+    <span class="badge">Discussion de classe</span>
+    <h2>Et vous, qu'en pensez-vous ?</h2>
+    <div class="carte">
+      <ul class="liste-discussion">
+        <li>🗳️ Sondage à main levée : qui aurait choisi l'option A ? B ? C ? D ? (compte les mains à voix haute)</li>
+        <li>💬 Est-ce qu'on peut vouloir gagner ET rester juste envers tout le monde ?</li>
+        <li>💬 Pourquoi c'est parfois difficile de défendre quelqu'un devant un groupe d'amis ?</li>
+        <li>💬 Comment te sentirais-tu si tu étais Léa ? Est-ce que ça t'est déjà arrivé de te sentir mis(e) à l'écart ?</li>
+        <li>📝 N'oublie pas de compléter ta feuille d'activité individuelle après la discussion !</li>
+      </ul>
+    </div>
+  </section>
+
+</div>
+
+<button class="glossaire-btn" onclick="toggleGlossaire()">📖 Mots à connaître</button>
+<div class="glossaire-panel" id="glossaire-panel">
+  <h3>Glossaire</h3>
+  <dl id="glossaire-contenu"></dl>
+</div>
+
+<div id="nav">
+  <button class="nav-btn" id="btn-prev" onclick="changerSlide(-1)">◀ Précédent</button>
+  <div id="dots"></div>
+  <button class="nav-btn" id="btn-next" onclick="changerSlide(1)">Suivant ▶</button>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+let indexActuel = 0;
+
+const glossaireParSlide = {
+  1: {"ligue amicale":"une petite compétition organisée pour le plaisir entre plusieurs classes ou équipes","mise à l'écart":"laissée de côté, pas incluse avec les autres"},
+  2: {"mise à l'écart":"laissée de côté, pas incluse avec les autres"},
+  4: {"témoin":"une personne qui voit ce qui se passe entre les autres"}
+};
+
+const dotsContainer = document.getElementById('dots');
+slides.forEach((s,i)=>{
+  const d = document.createElement('div');
+  d.className='dot'+(i===0?' active':'');
+  d.onclick=()=>allerA(i);
+  dotsContainer.appendChild(d);
+});
+
+function majAffichage(){
+  slides.forEach((s,i)=>s.classList.toggle('active', i===indexActuel));
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active', i===indexActuel));
+  document.getElementById('btn-prev').disabled = indexActuel===0;
+  document.getElementById('btn-next').disabled = indexActuel===slides.length-1;
+  majGlossaire();
+  document.getElementById('glossaire-panel').classList.remove('show');
+}
+
+function changerSlide(dir){
+  const nouveau = indexActuel+dir;
+  if(nouveau>=0 && nouveau<slides.length){ indexActuel = nouveau; majAffichage(); }
+}
+function allerA(i){ indexActuel=i; majAffichage(); }
+
+function majGlossaire(){
+  const mots = glossaireParSlide[indexActuel];
+  const conteneur = document.getElementById('glossaire-contenu');
+  const bouton = document.querySelector('.glossaire-btn');
+  conteneur.innerHTML='';
+  if(mots){
+    bouton.style.display='block';
+    Object.entries(mots).forEach(([mot,def])=>{
+      const dt=document.createElement('dt'); dt.textContent=mot;
+      const dd=document.createElement('dd'); dd.textContent=def;
+      conteneur.appendChild(dt); conteneur.appendChild(dd);
+    });
+  } else {
+    bouton.style.display='none';
+  }
+}
+
+function toggleGlossaire(){
+  document.getElementById('glossaire-panel').classList.toggle('show');
+}
+
+function toggleOption(el){
+  el.classList.toggle('ouverte');
+  const fleche = el.querySelector('.fleche');
+  fleche.textContent = el.classList.contains('ouverte') ? '▲' : '▼';
+}
+
+function toggleFullscreen(){
+  if(!document.fullscreenElement){ document.documentElement.requestFullscreen().catch(()=>{}); }
+  else { document.exitFullscreen(); }
+}
+
+majAffichage();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Du jeton au crayon</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Disposition : à gauche ce que la main fait (cadres), à droite ce que le crayon écrit (papier), en bas ce que la voix dit. Thème clair unique, voulu pour le TBI. */
+:root{
+  --bg:#EAF3F1; --surface:#FFFFFF; --paper:#FFFEF9; --rule:#BCD6EA;
+  --ink:#16323A; --muted:#527079; --line:#C6DAD6;
+  --accent:#0B7A75; --accent-soft:#D6EEEA;
+  --red:#E2472F; --red-ink:#C0321C; --yel:#F7BC1C; --yel-ink:#946000;
+  --cross:#6A7E86; --ok:#2B8A4C; --ok-soft:#DDF3E3; --bad:#CF4B46; --bad-soft:#FBE4E2;
+  --display:"Fredoka","Trebuchet MS",sans-serif; --body:"Nunito","Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.4}
+.app{max-width:1360px;margin:0 auto;padding-inline:16px;padding-block:14px 20px;display:flex;flex-direction:column;gap:12px}
+button,select{font-family:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible{outline:4px solid var(--yel);outline-offset:2px}
+
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.brand{min-width:0}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(1.6rem,3vw,2.3rem);margin:0;line-height:1.05;text-wrap:balance}
+.goal{margin:2px 0 0;color:var(--muted);font-weight:700;font-size:1rem}
+.phases{display:flex;flex-wrap:wrap;gap:8px}
+.phase{min-height:62px;padding:8px 20px;border-radius:16px;border:3px solid var(--line);background:var(--surface);text-align:left;display:flex;flex-direction:column;justify-content:center}
+.phase b{font-family:var(--display);font-size:1.3rem;font-weight:600;line-height:1.1}
+.phase small{font-size:.82rem;font-weight:700;color:var(--muted)}
+.phase[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#FFFFFF}
+.phase[aria-pressed="true"] small{color:#D6EEEA}
+
+.settings{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-end}
+.grp{display:flex;flex-direction:column;gap:4px;min-width:0}
+.grp > span{font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:54px;padding:6px 16px;border-radius:14px;border:3px solid var(--line);background:var(--surface);font-weight:800;font-size:1.02rem}
+.chip[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:#FFFFFF}
+.nums{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nums select{min-height:54px;min-width:76px;padding:4px 10px;border-radius:14px;border:3px solid var(--line);background:var(--surface);font-family:var(--display);font-size:1.5rem;font-weight:600}
+.nums .sign{font-family:var(--display);font-size:1.8rem;font-weight:600;width:1ch;text-align:center}
+
+.work{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}
+.panel{background:var(--surface);border-radius:22px;padding:14px 18px 18px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.panel h2{margin:0;font-size:.82rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.panel.paper{background:var(--paper);border:2px solid var(--rule)}
+
+.frames{display:grid;gap:clamp(10px,2.2vw,26px);align-items:start;margin:auto 0}
+.frames.n2{grid-template-columns:1fr 1fr}
+.frames.n1{grid-template-columns:minmax(0,440px);justify-content:center}
+.frames.n3,.frames.n5{grid-template-columns:repeat(3,1fr);gap:clamp(8px,1.4vw,18px)}
+.work.wide{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.tool.plain2{padding-left:16px}
+.frame{display:grid;grid-template-columns:repeat(5,1fr);border:5px solid var(--ink);border-radius:12px;background:var(--ink);gap:3px;overflow:hidden}
+.cell{aspect-ratio:1;background:#FFFFFF;border:0;padding:0;display:flex;align-items:center;justify-content:center;min-width:0}
+.cell.miss{background:var(--accent-soft);box-shadow:inset 0 0 0 4px var(--accent)}
+.tok{width:74%;aspect-ratio:1;border-radius:50%;position:relative;display:block}
+.tok.r{background:var(--red);box-shadow:inset 0 -5px 0 rgba(0,0,0,.16)}
+.tok.y{background:var(--yel);box-shadow:inset 0 -5px 0 rgba(0,0,0,.14)}
+.tok.g{border:3px dashed var(--line);background:transparent}
+.tok.x{opacity:.42}
+.tok.x::before,.tok.x::after{content:"";position:absolute;left:-12%;right:-12%;top:43%;height:14%;border-radius:4px;background:var(--ink)}
+.tok.x::before{transform:rotate(45deg)}
+.tok.x::after{transform:rotate(-45deg)}
+.tok.pop{animation:pop .35s ease-out}
+.tok.out{animation:out .7s ease-in forwards}
+@keyframes out{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.3)}}
+@keyframes pop{from{transform:scale(.2)}70%{transform:scale(1.12)}to{transform:scale(1)}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tool{min-height:56px;padding:6px 16px 6px 10px;border-radius:14px;border:3px solid var(--line);background:var(--surface);font-weight:800;display:flex;align-items:center;gap:8px}
+.tool i{width:30px;height:30px;border-radius:50%;display:block;flex:none}
+.tool i.r{background:var(--red)} .tool i.y{background:var(--yel)}
+.tool i.x{background:linear-gradient(45deg,transparent 42%,var(--ink) 42%,var(--ink) 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,var(--ink) 42%,var(--ink) 58%,transparent 58%)}
+.tool[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.tool.plain{padding-left:16px;margin-left:auto}
+
+.trace{display:flex;flex-direction:column;font-family:var(--display);font-weight:600;font-size:clamp(1.7rem,3.3vw,2.9rem);font-variant-numeric:tabular-nums}
+.ln{display:flex;flex-wrap:wrap;align-items:center;gap:.28em;min-height:1.75em;border-bottom:2px solid var(--rule);padding:.08em .1em}
+.ln.bond{font-size:.62em;color:var(--muted);min-height:2.4em}
+.ln.final{background:var(--accent-soft);border-bottom-color:var(--accent);border-radius:10px 10px 0 0}
+.ln.in{animation:slide .4s ease-out}
+@keyframes slide{from{opacity:.2;transform:translateX(-14px)}to{opacity:1;transform:none}}
+.n.r{color:var(--red-ink)} .n.y{color:var(--yel-ink)} .n.t{color:var(--accent)} .n.x{color:var(--cross)} .n.k{color:var(--ink)}
+.w{font-family:var(--body);font-weight:800}
+.unk{color:var(--muted)}
+.blank{min-width:1.7em;height:1.45em;padding:0 .2em;border-radius:12px;border:3px dashed var(--muted);background:#FFFFFF;font:inherit;line-height:1;color:var(--ink)}
+.blank.on{border-style:solid;border-color:var(--accent);box-shadow:0 0 0 5px var(--accent-soft)}
+.blank.ok{border-style:solid;border-color:var(--ok);background:var(--ok-soft)}
+.blank.bad{border-style:solid;border-color:var(--bad);background:var(--bad-soft)}
+.pad{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:auto}
+.key{min-height:56px;border-radius:14px;border:3px solid var(--line);background:#FFFFFF;font-family:var(--display);font-size:1.5rem;font-weight:600}
+.key.wide{grid-column:span 2;font-family:var(--body);font-size:1rem;font-weight:800}
+
+.guide{background:var(--surface);border-radius:22px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.bubble{flex:1 1 380px;min-width:0}
+.tag{display:inline-block;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-right:10px}
+.count{font-size:.82rem;font-weight:800;color:var(--muted)}
+.say{margin:2px 0 0;font-size:clamp(1.15rem,1.9vw,1.55rem);font-weight:800;line-height:1.3;text-wrap:pretty}
+.stem{margin:6px 0 0;font-size:1.05rem;font-weight:700;color:var(--muted)}
+.stem b{color:var(--ink)}
+.msg{margin:6px 0 0;font-weight:800;font-size:1.05rem}
+.msg.good{color:var(--ok)} .msg.oops{color:var(--bad)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:60px;min-width:60px;padding:8px 22px;border-radius:16px;border:3px solid var(--accent);background:var(--accent);color:#FFFFFF;font-weight:800;font-size:1.1rem}
+.btn.ghost{background:var(--surface);color:var(--accent)}
+.btn.opt{font-family:var(--display);font-size:1.8rem;font-weight:600;min-width:76px;background:var(--surface);color:var(--ink);border-color:var(--ink)}
+.btn.opt.no{border-color:var(--bad);background:var(--bad-soft);color:var(--bad);text-decoration:line-through}
+.btn:disabled{opacity:.4;cursor:default}
+footer{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;color:var(--muted);font-size:.85rem;font-weight:700}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+@media (max-width:820px){.work,.work.wide{grid-template-columns:minmax(0,1fr)}.pad{grid-template-columns:repeat(4,1fr)}}
+@media (prefers-reduced-motion:reduce){.tok.pop,.ln.in{animation:none}.tok.out{animation:none;opacity:0}}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1>Du jeton au crayon</h1>
+      <p class="goal">Je montre avec le cadre à dix, je le dis, puis je l'écris.</p>
+    </div>
+    <div class="phases">
+      <button type="button" class="phase" data-act="phase" data-v="je"><b>Je fais</b><small>Modelage</small></button>
+      <button type="button" class="phase" data-act="phase" data-v="nous"><b>Nous faisons</b><small>Pratique guidée</small></button>
+      <button type="button" class="phase" data-act="phase" data-v="tu"><b>Tu fais</b><small>Pratique autonome</small></button>
+    </div>
+  </header>
+
+  <section class="settings" aria-label="Réglages">
+    <div class="grp"><span>Opération</span>
+      <div class="seg">
+        <button type="button" class="chip" data-act="op" data-v="add">Ajouter +</button>
+        <button type="button" class="chip" data-act="op" data-v="sub">Enlever −</button>
+      </div>
+    </div>
+    <div class="grp"><span>Activité</span>
+      <div class="seg">
+        <button type="button" class="chip" data-act="lvl" data-v="1">Ajout et retrait</button>
+        <button type="button" class="chip" data-act="lvl" data-v="2">Passer par 10</button>
+      </div>
+    </div>
+    <div class="grp" id="maxGrp"><span>Nombres jusqu'à</span>
+      <div class="seg">
+        <button type="button" class="chip" data-act="max" data-v="10">10</button>
+        <button type="button" class="chip" data-act="max" data-v="20">20</button>
+        <button type="button" class="chip" data-act="max" data-v="30">30</button>
+        <button type="button" class="chip" data-act="max" data-v="50">50</button>
+      </div>
+    </div>
+    <div class="grp"><span>Nombres</span>
+      <div class="nums">
+        <select id="selA" aria-label="Premier nombre"></select>
+        <span class="sign" id="sign">+</span>
+        <select id="selB" aria-label="Deuxième nombre"></select>
+        <button type="button" class="chip" data-act="rand">Au hasard</button>
+      </div>
+    </div>
+    <div class="grp" id="goneGrp"><span>Jetons enlevés</span>
+      <div class="seg">
+        <button type="button" class="chip" data-act="gone" data-v="0">Barrés</button>
+        <button type="button" class="chip" data-act="gone" data-v="1">Disparus</button>
+      </div>
+    </div>
+    <div class="grp" id="taskGrp"><span>Tâche de l'élève</span>
+      <div class="seg">
+        <button type="button" class="chip" data-act="task" data-v="solve">Je résous</button>
+        <button type="button" class="chip" data-act="task" data-v="read">Je lis le cadre</button>
+        <button type="button" class="chip" data-act="task" data-v="show">Je montre</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="work" id="work">
+    <section class="panel">
+      <h2>Avec les jetons</h2>
+      <div id="frames" class="frames"></div>
+      <div id="tools" class="tools"></div>
+    </section>
+    <section class="panel paper">
+      <h2>Sur papier</h2>
+      <div id="trace" class="trace"></div>
+      <div id="pad" class="pad"></div>
+    </section>
+  </main>
+
+  <section class="guide">
+    <div class="bubble" id="bubble"></div>
+    <div class="actions" id="actions"></div>
+  </section>
+
+  <footer><span>Outil conçu par M. Rodrigue Oligny, EAO</span><span id="wins"></span></footer>
+</div>
+<canvas id="fx"></canvas>
+
+<script>
+var S = { op: "add", lvl: 1, max: 20, gone: false, phase: "je", task: "solve", a: 12, b: 4, step: 0, cells: [], prev: [], tool: "r", blanks: [], active: -1, done: false, wins: 0, msg: "", msgType: "", opts: [], wrong: [], lastLines: 0 };
+var MINUS = "−";
+
+function $(id) { return document.getElementById(id); }
+function pl(n, w) { if (n > 1) { w = w.split(" ").join("s ") + "s"; } return n + " " + w; }
+function range(lo, hi) { var r = [], i; for (i = lo; i <= hi; i++) { r.push(i); } return r; }
+function shuffle(arr) { var i, j, t; for (i = arr.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function sign() { return S.op === "add" ? "+" : MINUS; }
+
+function validA() {
+  if (S.op === "add") { return S.lvl === 1 ? range(1, S.max - 1) : range(6, 9); }
+  return S.lvl === 1 ? range(2, S.max) : range(11, 18);
+}
+function validB(a) {
+  if (S.op === "add") { return S.lvl === 1 ? range(1, Math.min(10, S.max - a)) : range(11 - a, 9); }
+  return S.lvl === 1 ? range(1, Math.min(10, a - 1)) : range(a - 9, 9);
+}
+function pickRandom() { S.a = pick(validA()); S.b = pick(validB(S.a)); }
+
+function P() {
+  var o = { a: S.a, b: S.b };
+  if (S.op === "add") { o.total = S.a + S.b; o.need = 10 - S.a; o.rest = S.b - o.need; }
+  else { o.res = S.a - S.b; o.first = S.a - 10; o.second = S.b - o.first; }
+  return o;
+}
+
+function countPhrase(n) {
+  var tens = Math.floor(n / 10), u = n % 10;
+  if (tens === 0) { return "il y en a " + n + "."; }
+  return pl(tens, "cadre plein") + (u ? " et " + pl(u, "jeton") + " de plus" : "") + ", ça fait " + n + ".";
+}
+function steps() {
+  var p = P(), a = p.a, b = p.b, L = [];
+  if (S.op === "add" && S.lvl === 1) {
+    L.push({ say: "Je lis : " + a + " + " + b + ". J'ai " + a + " et j'en ajoute " + b + "." });
+    L.push({ say: "Je place " + pl(a, "jeton rouge") + "." + (a >= 10 ? " Un cadre plein, c'est 10." : "") + " J'écris " + a + ".", q: "Combien de jetons rouges faut-il placer au départ ?", ans: a });
+    L.push({ say: "J'ajoute " + pl(b, "jeton jaune") + " à la suite. J'écris + " + b + ".", q: "Combien de jetons jaunes faut-il ajouter ?", ans: b });
+    L.push({ say: "Je compte tous mes jetons : " + countPhrase(p.total) + " J'écris = " + p.total + ".", q: "Combien de jetons y a-t-il en tout ?", ans: p.total, stem: "J'ai " + a + ". J'en ajoute " + b + ". Ça fait " + p.total + "." });
+  } else if (S.op === "add") {
+    L.push({ say: "Je lis : " + a + " + " + b + ". Je cherche combien ça fait en tout." });
+    L.push({ say: "Je place " + pl(a, "jeton rouge") + " dans le premier cadre.", q: "Combien de jetons rouges faut-il placer ?", ans: a });
+    L.push({ say: "Je place " + pl(b, "jeton jaune") + " dans le deuxième cadre.", q: "Combien de jetons jaunes faut-il placer ?", ans: b });
+    L.push({ say: "Mon premier cadre n'est pas plein. Il manque " + pl(p.need, "case") + " pour faire 10.", q: "Combien de cases vides reste-t-il dans le premier cadre ?", ans: p.need, stem: "J'ai " + a + ". Il m'en manque " + p.need + " pour faire 10." });
+    L.push({ say: "Je déplace " + pl(p.need, "jeton jaune") + " pour remplir le cadre. Mon " + b + " devient " + p.need + " et " + p.rest + ". J'écris " + a + " + " + p.need + " = 10.", q: "On déplace " + pl(p.need, "jeton jaune") + ". Combien en reste-t-il dans le deuxième cadre ?", ans: p.rest });
+    L.push({ say: "J'ai un cadre plein, donc 10, et " + p.rest + " de plus. J'écris 10 + " + p.rest + " = " + p.total + ".", q: "10 et " + p.rest + ", ça fait combien ?", ans: p.total, stem: "10 et " + p.rest + ", ça fait " + p.total + "." });
+    L.push({ say: "Donc " + a + " + " + b + " = " + p.total + ". Mes jetons et mon papier racontent la même histoire." });
+  } else if (S.lvl === 1) {
+    L.push({ say: "Je lis : " + a + " " + MINUS + " " + b + ". J'ai " + a + " et j'en enlève " + b + "." });
+    L.push({ say: "Je place " + pl(a, "jeton") + "." + (a >= 10 ? " Un cadre plein, c'est 10." : "") + " J'écris " + a + ".", q: "Combien de jetons faut-il placer au départ ?", ans: a });
+    L.push({ say: "J'en enlève " + b + " : je barre " + pl(b, "jeton") + ", en commençant par les derniers. J'écris " + MINUS + " " + b + ".", q: "Combien de jetons faut-il barrer ?", ans: b });
+    L.push({ say: "Je compte les jetons qui ne sont pas barrés : il en reste " + p.res + ". J'écris = " + p.res + ".", q: "Combien de jetons reste-t-il ?", ans: p.res, stem: "J'ai " + a + ". J'en enlève " + b + ". Il en reste " + p.res + "." });
+  } else {
+    L.push({ say: "Je lis : " + a + " " + MINUS + " " + b + ". J'ai " + a + " et j'en enlève " + b + "." });
+    L.push({ say: "Je place " + a + " jetons : un cadre plein, c'est 10, et " + p.first + " de plus.", q: "Combien de jetons faut-il placer au départ ?", ans: a });
+    L.push({ say: "Je dois en enlever " + b + ". Je commence par le deuxième cadre : je barre " + pl(p.first, "jeton") + " pour revenir à 10. J'écris " + a + " " + MINUS + " " + p.first + " = 10.", q: "Combien de jetons faut-il barrer pour revenir à 10 ?", ans: p.first, stem: "J'ai " + a + ". J'en enlève " + p.first + " pour revenir à 10." });
+    L.push({ say: b + ", c'est " + p.first + " et " + p.second + ". J'en ai déjà barré " + p.first + ", il m'en reste " + p.second + " à barrer. J'écris 10 " + MINUS + " " + p.second + ".", q: "On en a barré " + p.first + ". Combien faut-il en barrer encore pour en avoir enlevé " + b + " ?", ans: p.second });
+    L.push({ say: "Je compte les jetons qui ne sont pas barrés : il en reste " + p.res + ". J'écris 10 " + MINUS + " " + p.second + " = " + p.res + ".", q: "Combien de jetons ne sont pas barrés ?", ans: p.res, stem: "10, j'en enlève " + p.second + ", il en reste " + p.res + "." });
+    L.push({ say: "Donc " + a + " " + MINUS + " " + b + " = " + p.res + ". Mes jetons et mon papier racontent la même histoire." });
+  }
+  return L;
+}
+
+function emptyCells() { var c = [], i; for (i = 0; i < 50; i++) { c.push({ c: "", x: false, g: false, m: false }); } return c; }
+function cellsAt(st) {
+  var p = P(), c = emptyCells(), i;
+  if (S.op === "add" && S.lvl === 1) {
+    if (st >= 1) { for (i = 0; i < p.a; i++) { c[i].c = "r"; } }
+    if (st >= 2) { for (i = p.a; i < p.a + p.b; i++) { c[i].c = "y"; } }
+  } else if (S.op === "add") {
+    if (st >= 1) { for (i = 0; i < p.a; i++) { c[i].c = "r"; } }
+    if (st === 2 || st === 3) { for (i = 0; i < p.b; i++) { c[10 + i].c = "y"; } }
+    if (st === 3) { for (i = p.a; i < 10; i++) { c[i].m = true; } }
+    if (st >= 4) {
+      for (i = p.a; i < 10; i++) { c[i].c = "y"; }
+      for (i = 0; i < p.rest; i++) { c[10 + i].c = "y"; }
+      for (i = p.rest; i < p.b; i++) { c[10 + i].g = true; }
+    }
+  } else if (S.lvl === 1) {
+    if (st >= 1) { for (i = 0; i < p.a; i++) { c[i].c = "r"; } }
+    if (st >= 2) { for (i = p.a - p.b; i < p.a; i++) { c[i].x = true; } }
+  } else {
+    if (st >= 1) { for (i = 0; i < p.a; i++) { c[i].c = "r"; } }
+    if (st >= 2) { for (i = 10; i < p.a; i++) { c[i].x = true; } }
+    if (st >= 3) { for (i = 10 - p.second; i < 10; i++) { c[i].x = true; } }
+  }
+  return c;
+}
+
+function N(v, cls, blank, at) { return { k: "n", v: v, cls: cls, b: !!blank, at: at || 0 }; }
+function O(v) { return { k: "o", v: v }; }
+function W(v) { return { k: "w", v: v }; }
+function Q() { return { k: "q" }; }
+function H(part, st) { part.hid = st; return part; }
+
+function lines() {
+  var p = P(), a = p.a, b = p.b, s = sign(), L = [], c2, res;
+  if (S.lvl === 1) {
+    c2 = S.op === "add" ? "y" : "x"; res = S.op === "add" ? p.total : p.res;
+    L.push({ from: 0, parts: [N(a, "r"), O(s), N(b, c2), O("="), Q()] });
+    L.push({ from: 1, fin: true, parts: [N(a, "r"), H(O(s), 2), H(N(b, c2), 2), H(O("="), 3), H(N(res, "k", true), 3)] });
+    return L;
+  }
+  if (S.op === "add") {
+    L.push({ from: 0, parts: [N(a, "r"), O(s), N(b, "y"), O("="), Q()] });
+    if (S.lvl === 2) {
+      L.push({ from: 4, bond: true, parts: [N(b, "y"), W("c'est"), N(p.need, "y"), W("et"), N(p.rest, "y")] });
+      L.push({ from: 4, parts: [N(a, "r"), O("+"), N(p.need, "y", true), O("="), N(10, "t")] });
+      L.push({ from: 5, parts: [N(10, "t"), O("+"), N(p.rest, "y", true), O("="), N(p.total, "k", true)] });
+    }
+    L.push({ from: S.lvl === 2 ? 6 : 3, fin: true, parts: [N(a, "r"), O(s), N(b, "y"), O("="), N(p.total, "k", true)] });
+  } else {
+    L.push({ from: 0, parts: [N(a, "r"), O(s), N(b, "x"), O("="), Q()] });
+    if (S.lvl === 2) {
+      L.push({ from: 2, bond: true, parts: [N(b, "x"), W("c'est"), N(p.first, "x"), W("et"), N(p.second, "x")] });
+      L.push({ from: 2, parts: [N(a, "r"), O(s), N(p.first, "x", true), O("="), N(10, "t")] });
+      L.push({ from: 3, parts: [N(10, "t"), O(s), N(p.second, "x", true), O("="), N(p.res, "k", true, 4)] });
+    }
+    L.push({ from: S.lvl === 2 ? 5 : 3, fin: true, parts: [N(a, "r"), O(s), N(b, "x"), O("="), N(p.res, "k", true)] });
+  }
+  return L;
+}
+
+function taskLines() {
+  var p = P(), s = sign(), second = S.op === "add" ? "y" : "x", result = S.op === "add" ? p.total : p.res, all, out = [], i, parts;
+  if (S.task === "solve") {
+    all = lines();
+    for (i = 0; i < all.length; i++) { if (!all[i].bond) { out.push(all[i]); } }
+    return out;
+  }
+  if (S.task === "read") {
+    return [{ fin: true, parts: [N(p.a, "r", true), O(s), N(p.b, second, true), O("="), N(result, "k", true)] }];
+  }
+  parts = [N(p.a, "r"), O(s), N(p.b, second)];
+  if (S.done) { parts.push(O("=")); parts.push(N(result, "k")); }
+  return [{ fin: S.done, parts: parts }];
+}
+
+function computeOpts() {
+  var st = steps(), nx = st[S.step + 1], pool = [], i, others = [];
+  S.wrong = []; S.opts = [];
+  if (!nx || nx.q === undefined) { return; }
+  for (i = nx.ans - 3; i <= nx.ans + 3; i++) { if (i >= 0 && i !== nx.ans) { pool.push(i); } }
+  others = shuffle(pool).slice(0, 3);
+  others.push(nx.ans);
+  others.sort(function (x, y) { return x - y; });
+  S.opts = others;
+}
+
+function reset() {
+  var va = validA(), vb, tl, i, j, last;
+  if (va.indexOf(S.a) < 0) { S.a = pick(va); }
+  vb = validB(S.a);
+  if (vb.indexOf(S.b) < 0) { S.b = pick(vb); }
+  if (S.op === "add" && S.tool === "x") { S.tool = "r"; }
+  if (S.op === "sub" && S.tool === "y") { S.tool = "r"; }
+  S.step = 0; S.done = false; S.msg = ""; S.msgType = ""; S.blanks = []; S.active = -1; S.lastLines = 0;
+  if (S.phase === "tu") {
+    if (S.task === "read") {
+      last = S.op === "add" ? 2 : (S.lvl === 2 ? 3 : 2);
+      S.cells = cellsAt(last);
+    } else { S.cells = emptyCells(); }
+    if (S.task !== "show") {
+      tl = taskLines();
+      for (i = 0; i < tl.length; i++) { for (j = 0; j < tl[i].parts.length; j++) { if (tl[i].parts[j].b) { S.blanks.push({ ans: tl[i].parts[j].v, val: "", st: "" }); } } }
+      S.active = 0;
+    }
+  }
+  computeOpts();
+  fillSelects();
+  render();
+}
+
+function fillSelects() {
+  var va = validA(), vb = validB(S.a), h = "", i;
+  for (i = 0; i < va.length; i++) { h += "<option value='" + va[i] + "'" + (va[i] === S.a ? " selected" : "") + ">" + va[i] + "</option>"; }
+  $("selA").innerHTML = h; h = "";
+  for (i = 0; i < vb.length; i++) { h += "<option value='" + vb[i] + "'" + (vb[i] === S.b ? " selected" : "") + ">" + vb[i] + "</option>"; }
+  $("selB").innerHTML = h;
+  $("sign").textContent = sign();
+}
+
+function sig(c) { return c.c + (c.x ? "x" : ""); }
+
+function renderFrames() {
+  var n = S.lvl === 2 ? 2 : S.max / 10, inter = S.phase === "tu" && S.task !== "read", cells = S.phase === "tu" ? S.cells : cellsAt(S.step), h = "", f, i, idx, c, tok, cls, h2 = "";
+  for (f = 0; f < n; f++) {
+    h += "<div class='frame'>";
+    for (i = 0; i < 10; i++) {
+      idx = f * 10 + i; c = cells[idx]; cls = "cell" + (c.m ? " miss" : ""); tok = "";
+      if (c.c && c.x && S.gone) {
+        if (S.phase === "tu" && S.task === "read") { tok = "<span class='tok g'></span>"; }
+        else if (S.prev[idx] !== sig(c)) { tok = "<span class='tok " + c.c + " out'></span>"; }
+      }
+      else if (c.c) { tok = "<span class='tok " + c.c + (c.x ? " x" : "") + (S.prev[idx] !== sig(c) ? " pop" : "") + "'></span>"; }
+      else if (c.g) { tok = "<span class='tok g'></span>"; }
+      if (inter) { h += "<button type='button' class='" + cls + "' data-act='cell' data-v='" + idx + "' aria-label='Case " + (idx + 1) + "'>" + tok + "</button>"; }
+      else { h += "<div class='" + cls + "'>" + tok + "</div>"; }
+    }
+    h += "</div>";
+  }
+  $("frames").className = "frames n" + n;
+  $("frames").innerHTML = h;
+  S.prev = [];
+  for (i = 0; i < 50; i++) { S.prev.push(sig(cells[i])); }
+  $("tools").hidden = !inter;
+  if (inter) {
+    h2 = "<button type='button' class='tool' data-act='tool' data-v='r' aria-pressed='" + (S.tool === "r") + "'><i class='r'></i>" + (S.op === "add" ? "Jeton rouge" : "Jeton") + "</button>";
+    if (S.op === "add") { h2 += "<button type='button' class='tool' data-act='tool' data-v='y' aria-pressed='" + (S.tool === "y") + "'><i class='y'></i>Jeton jaune</button>"; }
+    else { h2 += "<button type='button' class='tool' data-act='tool' data-v='x' aria-pressed='" + (S.tool === "x") + "'><i class='x'></i>" + (S.gone ? "Retirer" : "Barrer") + "</button>"; }
+    if (S.lvl === 1 && S.max > 10) { h2 += "<button type='button' class='tool plain2' data-act='ten'>Remplir un cadre (10)</button>"; }
+    h2 += "<button type='button' class='tool plain' data-act='clear'>Tout vider</button>";
+    $("tools").innerHTML = h2;
+  }
+}
+
+function renderTrace() {
+  var tu = S.phase === "tu", L = tu ? taskLines() : lines(), blankMode = tu && S.task !== "show", h = "", bi = 0, shown = 0, i, j, ln, pt, b, cls;
+  for (i = 0; i < L.length; i++) {
+    ln = L[i];
+    if (!tu && ln.from > S.step) { continue; }
+    shown++;
+    cls = "ln" + (ln.bond ? " bond" : "") + (ln.fin ? " final" : "") + (!tu && shown > S.lastLines ? " in" : "");
+    h += "<div class='" + cls + "'>";
+    for (j = 0; j < ln.parts.length; j++) {
+      pt = ln.parts[j];
+      if (!tu && pt.hid > S.step) { continue; }
+      if (pt.k === "o") { h += "<span>" + pt.v + "</span>"; }
+      else if (pt.k === "w") { h += "<span class='w'>" + pt.v + "</span>"; }
+      else if (pt.k === "q") { h += "<span class='unk'>?</span>"; }
+      else if (blankMode && pt.b) {
+        b = S.blanks[bi];
+        h += "<button type='button' class='blank " + b.st + (bi === S.active && !S.done ? " on" : "") + "' data-act='blank' data-v='" + bi + "' aria-label='Case à remplir'>" + (b.val === "" ? "&nbsp;" : b.val) + "</button>";
+        bi++;
+      }
+      else if (!tu && pt.at > S.step) { h += "<span class='unk'>?</span>"; }
+      else { h += "<span class='n " + pt.cls + "'>" + pt.v + "</span>"; }
+    }
+    h += "</div>";
+  }
+  S.lastLines = shown;
+  $("trace").innerHTML = h;
+  $("pad").hidden = !blankMode;
+  if (blankMode && $("pad").innerHTML === "") {
+    h = "";
+    for (i = 0; i <= 9; i++) { h += "<button type='button' class='key' data-act='key' data-v='" + i + "'>" + i + "</button>"; }
+    h += "<button type='button' class='key wide' data-act='del'>Effacer</button>";
+    $("pad").innerHTML = h;
+  }
+}
+
+function fix(t) {
+  return t.split("qui ne sont pas barrés").join("qui restent").split("ne sont pas barrés").join("restent").split("puis barre ceux que tu enlèves").join("puis retire ceux que tu enlèves").split("barrés").join("retirés").split("barré").join("retiré").split("barrer").join("retirer").split("barre").join("retire");
+}
+function renderGuide() {
+  var st = steps(), cur = st[S.step], nx = st[S.step + 1], last = S.step === st.length - 1, p = P(), eq = p.a + " " + sign() + " " + p.b, h = "", a = "", i, txt;
+  if (S.phase === "je") {
+    h = "<span class='tag'>Je dis à voix haute</span><span class='count'>Étape " + (S.step + 1) + " de " + st.length + "</span><p class='say'>" + cur.say + "</p>";
+    if (cur.stem) { h += "<p class='stem'>Phrase à faire répéter : <b>" + cur.stem + "</b></p>"; }
+    a = "<button type='button' class='btn ghost' data-act='prev'" + (S.step === 0 ? " disabled" : "") + ">Retour</button>";
+    if (last) { a += "<button type='button' class='btn ghost' data-act='new'>Un autre exemple</button><button type='button' class='btn' data-act='go' data-v='nous'>Nous faisons</button>"; }
+    else { a += "<button type='button' class='btn' data-act='next'>Étape suivante</button>"; }
+  } else if (S.phase === "nous") {
+    h = "<span class='tag'>On cherche ensemble</span><span class='count'>Étape " + (S.step + 1) + " de " + st.length + "</span>";
+    if (last) { h += "<p class='say'>" + cur.say.replace("Mes jetons et mon papier racontent", "Nos jetons et notre papier racontent") + "</p>"; a = "<button type='button' class='btn ghost' data-act='new'>Un autre problème</button><button type='button' class='btn' data-act='go' data-v='tu'>Tu fais</button>"; }
+    else if (nx.q !== undefined) {
+      h += "<p class='say'>" + nx.q + "</p>";
+      for (i = 0; i < S.opts.length; i++) { a += "<button type='button' class='btn opt" + (S.wrong.indexOf(S.opts[i]) >= 0 ? " no" : "") + "' data-act='opt' data-v='" + S.opts[i] + "'>" + S.opts[i] + "</button>"; }
+    } else { h += "<p class='say'>On a toutes nos étapes. Quelle est la réponse au problème ?</p>"; a = "<button type='button' class='btn' data-act='next'>Écrire la réponse</button>"; }
+    if (cur.stem) { h += "<p class='stem'>On dit ensemble : <b>" + cur.stem + "</b></p>"; }
+  } else {
+    if (S.task === "solve") { txt = "Résous " + eq + ". Sers-toi des jetons, puis écris chaque étape sur le papier."; }
+    else if (S.task === "read") { txt = S.op === "add" ? "Regarde le cadre. Quelle addition raconte ces jetons ?" : (S.gone ? "Regarde le cadre : les pointillés montrent les jetons retirés. Quelle soustraction raconte cette image ?" : "Regarde le cadre : des jetons sont barrés. Quelle soustraction raconte cette image ?"); }
+    else { txt = S.op === "add" ? "Montre " + eq + " avec tes jetons rouges et jaunes." : "Montre " + eq + " : place les jetons, puis barre ceux que tu enlèves."; }
+    h = "<span class='tag'>À toi</span><p class='say'>" + txt + "</p>";
+    if (S.done) { a = "<button type='button' class='btn' data-act='new'>Un autre problème</button>"; }
+    else { a = "<button type='button' class='btn' data-act='check'>Vérifier</button><button type='button' class='btn ghost' data-act='new'>Changer de problème</button>"; }
+  }
+  if (S.msg) { h += "<p class='msg " + S.msgType + "'>" + S.msg + "</p>"; }
+  $("bubble").innerHTML = S.gone ? fix(h) : h;
+  $("actions").innerHTML = a;
+}
+
+function render() {
+  var btns = document.querySelectorAll(".top [data-act], .settings [data-act][data-v]"), map = { phase: S.phase, op: S.op, lvl: String(S.lvl), max: String(S.max), gone: S.gone ? "1" : "0", task: S.task }, i, act;
+  for (i = 0; i < btns.length; i++) { act = btns[i].getAttribute("data-act"); if (map[act] !== undefined) { btns[i].setAttribute("aria-pressed", map[act] === btns[i].getAttribute("data-v") ? "true" : "false"); } }
+  $("taskGrp").hidden = S.phase !== "tu";
+  $("maxGrp").hidden = S.lvl !== 1;
+  $("goneGrp").hidden = S.op !== "sub";
+  $("work").className = "work" + (S.lvl === 1 && S.max >= 30 ? " wide" : "");
+  renderFrames(); renderTrace(); renderGuide();
+  $("wins").textContent = S.wins > 0 ? "Réussites en autonomie : " + S.wins : "";
+}
+
+function say(m, t) { S.msg = m; S.msgType = t; }
+
+function win(m) { S.done = true; S.wins++; S.active = -1; say(m, "good"); confetti(); }
+
+function check() {
+  var p = P(), i, good = true, empty = false, r = 0, y = 0, x = 0, c;
+  if (S.task === "show") {
+    for (i = 0; i < 50; i++) { c = S.cells[i]; if (c.c === "r") { r++; } if (c.c === "y") { y++; } if (c.c && c.x) { x++; } }
+    if (S.op === "add") {
+      if (r !== p.a) { say("Compte tes jetons rouges : il en faut " + p.a + ".", "oops"); }
+      else if (y !== p.b) { say("Compte tes jetons jaunes : il en faut " + p.b + ".", "oops"); }
+      else { win("Oui ! Tes jetons montrent bien " + p.a + " + " + p.b + ", et ça fait " + p.total + "."); }
+    } else {
+      if (r !== p.a) { say("Compte tes jetons : il en faut " + p.a + " au départ.", "oops"); }
+      else if (x !== p.b) { say("Il faut barrer " + pl(p.b, "jeton") + ". Recompte ceux que tu as barrés.", "oops"); }
+      else { win("Oui ! Tu as montré " + p.a + " " + MINUS + " " + p.b + ", et il en reste " + p.res + "."); }
+    }
+    return;
+  }
+  for (i = 0; i < S.blanks.length; i++) {
+    if (S.blanks[i].val === "") { empty = true; good = false; S.blanks[i].st = ""; }
+    else if (parseInt(S.blanks[i].val, 10) === S.blanks[i].ans) { S.blanks[i].st = "ok"; }
+    else { S.blanks[i].st = "bad"; good = false; }
+  }
+  if (good) { win("Bravo ! Ton papier raconte exactement ce que montrent les jetons."); }
+  else if (empty) { say("Il reste des cases à remplir sur ton papier.", "oops"); }
+  else { say("Presque ! Retourne voir tes jetons pour les cases en rouge.", "oops"); }
+}
+
+document.addEventListener("click", function (e) {
+  var t = e.target.closest ? e.target.closest("[data-act]") : null, act, v, st, nx, c, b;
+  if (!t || t.disabled) { return; }
+  act = t.getAttribute("data-act"); v = t.getAttribute("data-v");
+  if (act === "phase") { S.phase = v; reset(); return; }
+  if (act === "go") { pickRandom(); S.phase = v; reset(); return; }
+  if (act === "op") { S.op = v; pickRandom(); reset(); return; }
+  if (act === "lvl") { S.lvl = parseInt(v, 10); pickRandom(); reset(); return; }
+  if (act === "gone") { S.gone = v === "1"; render(); return; }
+  if (act === "max") { S.max = parseInt(v, 10); pickRandom(); reset(); return; }
+  if (act === "task") { S.task = v; reset(); return; }
+  if (act === "ten") {
+    (function () {
+      var f, i, free;
+      for (f = 0; f < S.max / 10; f++) {
+        free = true;
+        for (i = 0; i < 10; i++) { if (S.cells[f * 10 + i].c) { free = false; } }
+        if (free) { for (i = 0; i < 10; i++) { S.cells[f * 10 + i].c = "r"; } break; }
+      }
+    })();
+    S.msg = ""; render(); return;
+  }
+  if (act === "rand" || act === "new") { pickRandom(); reset(); return; }
+  st = steps();
+  if (act === "next" && S.step < st.length - 1) { S.step++; computeOpts(); if (S.phase === "nous" && S.step === st.length - 1) { confetti(); } }
+  else if (act === "prev" && S.step > 0) { S.step--; S.lastLines = 99; computeOpts(); }
+  else if (act === "opt") {
+    nx = st[S.step + 1];
+    if (parseInt(v, 10) === nx.ans) { S.step++; S.msg = ""; computeOpts(); if (S.step === st.length - 1) { confetti(); } }
+    else { if (S.wrong.indexOf(parseInt(v, 10)) < 0) { S.wrong.push(parseInt(v, 10)); } say("Pas tout à fait. Regardons le cadre et comptons ensemble.", "oops"); }
+  }
+  else if (act === "tool") { S.tool = v; }
+  else if (act === "clear") { S.cells = emptyCells(); S.msg = ""; }
+  else if (act === "cell") {
+    c = S.cells[parseInt(v, 10)];
+    if (S.tool === "x") { if (c.c) { c.x = !c.x; } }
+    else if (c.c === S.tool && !c.x) { c.c = ""; }
+    else { c.c = S.tool; c.x = false; }
+    if (!S.done) { S.msg = ""; }
+  }
+  else if (act === "blank" && !S.done) { S.active = parseInt(v, 10); }
+  else if ((act === "key" || act === "del") && !S.done && S.active >= 0) {
+    b = S.blanks[S.active]; b.st = "";
+    if (act === "del") { b.val = b.val.slice(0, -1); }
+    else { b.val = b.val.length >= 2 ? v : b.val + v; }
+    S.msg = "";
+  }
+  else if (act === "check" && !S.done) { check(); }
+  render();
+});
+
+$("selA").addEventListener("change", function () { S.a = parseInt(this.value, 10); reset(); });
+$("selB").addEventListener("change", function () { S.b = parseInt(this.value, 10); reset(); });
+
+function confetti() {
+  var cv = $("fx"), ctx, parts = [], cols = ["#E2472F", "#F7BC1C", "#0B7A75", "#16323A"], i, t0 = null;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { return; }
+  cv.width = window.innerWidth; cv.height = window.innerHeight; ctx = cv.getContext("2d");
+  for (i = 0; i < 90; i++) { parts.push({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * 0.4, r: 6 + Math.random() * 8, vy: 3 + Math.random() * 5, vx: -2 + Math.random() * 4, c: cols[i % cols.length] }); }
+  function frame(ts) {
+    var j, q;
+    if (t0 === null) { t0 = ts; }
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    if (ts - t0 > 2200) { return; }
+    for (j = 0; j < parts.length; j++) { q = parts[j]; q.x += q.vx; q.y += q.vy; ctx.fillStyle = q.c; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, Math.PI * 2); ctx.fill(); }
+    window.requestAnimationFrame(frame);
+  }
+  window.requestAnimationFrame(frame);
+}
+
+reset();
+</script>
+</body>
+</html>

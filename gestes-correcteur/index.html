@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les gestes du correcteur</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Mise en page : la feuille de l'élève à gauche, la tête du correcteur à droite ; fond clair unique, pensé pour le TBI. */
+:root{
+  color-scheme: light;
+  --papier:#F2F5FA;
+  --feuille:#FFFFFF;
+  --encre:#17233F;
+  --encre-douce:#566381;
+  --ligne:#D3DBE9;
+  --donneur:#2456E6;
+  --donneur-fond:#E6EDFF;
+  --receveur:#D6336C;
+  --bon:#0B7F5A;
+  --bon-fond:#DDF5EA;
+  --surligne:#FFF2A6;
+  --surligne-doux:#FFF9D6;
+  --titre:"Fredoka","Nunito","Trebuchet MS",sans-serif;
+  --texte:"Nunito","Trebuchet MS","Segoe UI",sans-serif;
+  --t-mot:clamp(21px, min(2.25vw, 4.2vh), 38px);
+  --t-tete:clamp(16px, 1.22vw, 21px);
+}
+*{box-sizing:border-box}
+body{background:var(--papier);color:var(--encre);font-family:var(--texte);font-size:var(--t-tete);line-height:1.4;overflow-x:hidden}
+.app{max-width:1720px;margin:0 auto;padding-inline:clamp(16px,2vw,32px);padding-block:14px 18px;display:flex;flex-direction:column;gap:14px}
+button{font-family:inherit;font-size:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--donneur);outline-offset:2px}
+
+.entete{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+.marque{display:flex;align-items:center;gap:12px;min-width:0}
+.marque-signe{width:46px;height:30px;border:4px solid var(--donneur);border-radius:999px;position:relative;flex:none}
+.marque-signe::after{content:"";position:absolute;left:8px;right:8px;bottom:-12px;height:5px;border-radius:3px;background:var(--receveur)}
+h1{font-family:var(--titre);font-weight:600;font-size:clamp(22px,2vw,32px);margin:0;line-height:1.1;text-wrap:balance}
+.reglages{min-width:0;max-width:100%;display:flex;flex-wrap:wrap;gap:10px 18px}
+.groupe{display:flex;flex-wrap:wrap;gap:6px;background:var(--feuille);border:2px solid var(--ligne);border-radius:16px;padding:5px}
+.selecteur{display:flex;align-items:center;gap:10px;background:var(--feuille);border:2px solid var(--ligne);border-radius:16px;padding:5px 5px 5px 16px;font-weight:800;min-width:0;max-width:100%}
+select{min-height:54px;border:0;border-radius:11px;background:var(--encre);color:var(--feuille);font-family:inherit;font-size:inherit;font-weight:700;padding:0 14px;min-width:0;width:100%;max-width:26em;cursor:pointer;text-overflow:ellipsis}
+.selecteur{display:flex;align-items:center;gap:10px;background:var(--feuille);border:2px solid var(--ligne);border-radius:16px;padding:5px 5px 5px 16px;font-weight:800;min-width:0}
+select{min-height:54px;border:0;border-radius:11px;background:var(--encre);color:var(--feuille);font-family:inherit;font-size:inherit;font-weight:700;padding:0 14px;max-width:100%;cursor:pointer}
+.onglet{min-height:54px;padding:0 18px;border:0;border-radius:11px;background:transparent;font-weight:700;cursor:pointer}
+.onglet[aria-pressed="true"]{background:var(--encre);color:var(--feuille)}
+
+.scene{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.feuille,.tete{background:var(--feuille);border:2px solid var(--ligne);border-radius:20px;padding:clamp(14px,1.4vw,24px);min-width:0}
+.feuille-haut{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 16px;border-bottom:2px dashed var(--ligne);padding-bottom:10px}
+.sur-titre{margin:0;color:var(--encre-douce);font-weight:700;font-size:.9em}
+h2{font-family:var(--titre);font-weight:600;margin:0;font-size:clamp(20px,1.7vw,28px);line-height:1.15}
+.compteur{font-weight:800;background:var(--surligne);border-radius:999px;padding:6px 16px;font-variant-numeric:tabular-nums}
+
+.texte{position:relative;margin-top:6px}
+#fleches{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.trait{fill:none;stroke:var(--donneur);stroke-width:3.5;stroke-linecap:round}
+.pointe{fill:var(--donneur)}
+.phrase{display:flex;flex-wrap:wrap;align-items:center;padding:1.12em .35em .18em;border-radius:14px;font-size:var(--t-mot);font-weight:700;transition:background .2s}
+.phrase.actif{background:var(--surligne-doux);box-shadow:inset 6px 0 0 var(--surligne)}
+.phrase.avenir{color:var(--encre-douce)}
+.phrase.avenir .mot{opacity:.62}
+.mot{min-height:54px;padding:.08em .22em;border:3px solid transparent;border-radius:0;background:transparent;font-weight:inherit;line-height:1.2;cursor:pointer;display:inline-flex;align-items:center}
+.mot:disabled{cursor:default;color:inherit;opacity:1}
+.phrase.actif .mot:not(:disabled):hover{background:var(--surligne)}
+.ponct{padding:0;margin-left:-.18em;margin-right:.1em;min-height:54px;display:inline-flex;align-items:center}
+.mot.don{border-left-color:var(--donneur-fond);border-right-color:var(--donneur-fond);border-top-color:var(--donneur);border-bottom-color:var(--donneur);background-color:var(--donneur-fond)}
+.mot.don-g{border-left-color:var(--donneur);border-top-left-radius:999px;border-bottom-left-radius:999px;padding-left:.4em}
+.mot.don-d{border-right-color:var(--donneur);border-top-right-radius:999px;border-bottom-right-radius:999px;padding-right:.4em}
+.mot.recv{background-image:linear-gradient(var(--receveur),var(--receveur));background-repeat:no-repeat;background-position:left bottom;background-size:100% 6px}
+.colle{display:inline-flex;align-items:center;flex:none;max-width:100%}
+.mot.fixe{background-image:linear-gradient(var(--bon),var(--bon));background-repeat:no-repeat;background-position:left bottom;background-size:100% 6px;background-color:var(--bon-fond);color:var(--bon)}
+.mot.ok::after,.mot.fixe::after{content:"✓";color:var(--bon);font-size:.62em;margin-left:.22em;font-weight:800}
+
+.legende{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px;padding-top:10px;border-top:2px dashed var(--ligne);color:var(--encre-douce);font-size:.9em;font-weight:700}
+.legende span{display:inline-flex;align-items:center;gap:8px}
+.ech{display:inline-block;width:34px;height:20px}
+.ech-s{border-bottom:6px solid var(--receveur)}
+.ech-e{border:3px solid var(--donneur);border-radius:999px;background:var(--donneur-fond)}
+.ech-c{color:var(--bon);font-weight:800;width:auto;height:auto}
+.textes-choix{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.petit{min-height:54px;padding:0 18px;border:2px solid var(--ligne);border-radius:12px;background:var(--feuille);font-weight:700;cursor:pointer}
+.petit[aria-pressed="true"]{border-color:var(--encre);background:var(--surligne-doux)}
+
+.tete{display:flex;flex-direction:column;gap:12px}
+#gestes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.geste{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:10px 12px;border:2px solid var(--ligne);border-radius:14px}
+.geste .no{grid-row:span 2;width:38px;height:38px;border-radius:50%;background:var(--papier);display:flex;align-items:center;justify-content:center;font-family:var(--titre);font-weight:600;font-size:1.1em}
+.geste .nom{font-weight:800;line-height:1.2;align-self:center}
+.geste .corps{grid-column:2;display:flex;flex-direction:column;gap:8px}
+.geste p{margin:0}
+.geste.avenir{opacity:.6}
+.geste.avenir .nom{font-weight:700}
+.geste.courant{border-color:var(--encre);background:var(--surligne-doux)}
+.geste.courant .no{background:var(--encre);color:var(--feuille)}
+.geste.fait .no{background:var(--bon-fond);color:var(--bon)}
+.question{font-weight:800}
+.reponse{font-weight:700}
+.sous{color:var(--encre-douce)}
+.consigne{color:var(--donneur);font-weight:800}
+.retro{background:var(--feuille);border:2px solid var(--receveur);border-radius:10px;padding:8px 12px;font-weight:700}
+.badge{align-self:flex-start;font-size:.8em;font-weight:800;border-radius:999px;padding:2px 12px;background:var(--bon-fond);color:var(--bon)}
+.badge.aide{background:var(--donneur-fond);color:var(--donneur)}
+.choix{display:flex;flex-wrap:wrap;gap:8px}
+.choix button{min-height:54px;padding:6px 16px;border:2px solid var(--encre);border-radius:12px;background:var(--feuille);font-weight:800;cursor:pointer;text-align:left}
+.choix button:hover{background:var(--surligne)}
+.actions{display:flex;flex-direction:column;gap:10px}
+.grand{min-height:64px;border:0;border-radius:16px;background:var(--donneur);color:var(--feuille);font-family:var(--titre);font-weight:600;font-size:1.25em;cursor:pointer;padding:8px 20px}
+.grand.second{background:var(--feuille);color:var(--encre);border:2px solid var(--encre)}
+.coche{display:flex;align-items:center;gap:10px;min-height:54px;font-weight:700;color:var(--encre-douce);cursor:pointer}
+.coche input{width:24px;height:24px;accent-color:var(--donneur);flex:none}
+.bilan{background:var(--surligne-doux);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.bilan .chiffre{font-family:var(--titre);font-weight:600;font-size:1.5em;line-height:1.15;font-variant-numeric:tabular-nums}
+.pied{color:var(--encre-douce);font-size:.85em;text-align:right;margin:0}
+#confettis{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none}
+@media (max-width:900px){.scene{grid-template-columns:minmax(0,1fr)}.onglet{padding:0 12px}}
+@media (prefers-reduced-motion:reduce){.phrase{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="entete">
+    <div class="marque">
+      <span class="marque-signe" aria-hidden="true"></span>
+      <h1>Les gestes du correcteur</h1>
+    </div>
+    <div class="reglages">
+      <label class="selecteur" for="chasse">Chasse<select id="chasse"></select></label>
+      <div class="groupe" role="group" aria-label="Choisir le mode">
+        <button class="onglet" id="modeDemo" type="button">Je regarde</button>
+        <button class="onglet" id="modeEssai" type="button">J'essaie</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="scene">
+    <section class="feuille" aria-label="Texte à corriger">
+      <div class="feuille-haut">
+        <div>
+          <p class="sur-titre" id="surTitre"></p>
+          <h2 id="titreTexte"></h2>
+        </div>
+        <div class="compteur" id="compteur" aria-live="polite"></div>
+      </div>
+      <div class="texte" id="texte">
+        <svg id="fleches" aria-hidden="true"></svg>
+        <div id="phrases"></div>
+      </div>
+      <div class="legende">
+        <span><i class="ech ech-s"></i>souligné : le mot que je vérifie</span>
+        <span><i class="ech ech-e"></i>encerclé : le mot qui commande</span>
+        <span><i class="ech ech-c">✓</i>vérifié</span>
+      </div>
+      <div class="textes-choix" id="choixTextes"></div>
+    </section>
+
+    <aside class="tete" aria-label="Dans la tête du correcteur">
+      <h2>Dans la tête du correcteur</h2>
+      <ol id="gestes"></ol>
+      <div class="actions" id="actions"></div>
+    </aside>
+  </main>
+
+  <p class="pied">Outil conçu par M. Rodrigue Oligny, EAO</p>
+</div>
+<canvas id="confettis" aria-hidden="true"></canvas>
+
+<script>
+var GN = {ms:"masculin singulier", fs:"féminin singulier", mp:"masculin pluriel", fp:"féminin pluriel"};
+var OPTIONS_GN = [{v:"ms", l:"Masculin, un seul"}, {v:"fs", l:"Féminin, un seul"}, {v:"mp", l:"Masculin, plusieurs"}, {v:"fp", l:"Féminin, plusieurs"}];
+var OPTIONS_NB = [{v:"s", l:"Un seul : il ou elle"}, {v:"p", l:"Plusieurs : ils ou elles"}];
+var HOMO = {
+  a:{verbe:"a", autre:"à", test:"avait", nom:"le verbe avoir"},
+  ont:{verbe:"ont", autre:"on", test:"avaient", nom:"le verbe avoir"},
+  sont:{verbe:"sont", autre:"son", test:"étaient", nom:"le verbe être"},
+  est:{verbe:"est", autre:"et", test:"était", nom:"le verbe être"}
+};
+var GESTES_VERBE = [
+  {n:"Je trouve le verbe", s:"Je souligne le mot qui dit ce qui se passe."},
+  {n:"Je trouve le sujet", s:"Je demande : qui est-ce qui… ?"},
+  {n:"Un seul ou plusieurs ?", s:"Je remplace le sujet par il, elle, ils ou elles."},
+  {n:"Je vérifie la fin du verbe", s:"Je corrige seulement s'il le faut."}
+];
+var ET = " Deux sujets reliés par « et », cela fait plusieurs.";
+var LES = " Attention : « les » est collé au verbe, mais ce n'est pas le sujet.";
+
+/* Dans les phrases : [mot qui commande] et {mot à vérifier}. */
+var CHASSES = [
+  {
+    id:"verbe", type:"verbe", famille:"Autour du verbe", nom:"Le verbe et son sujet", gestes:GESTES_VERBE,
+    demo:{titre:"La récréation", phrases:[
+      {s:"[Les élèves] {sorte} dans la cour.", n:"p", ok:false, fix:"sortent", choix:["sorte","sortes","sortent"], qv:"sort"},
+      {s:"[Mathis] {lance} le ballon très haut.", n:"s", ok:true, qv:"lance"},
+      {s:"[Ses amis] {courent} vers le filet.", n:"p", ok:true, qv:"court"},
+      {s:"[La cloche] {sonnent} déjà!", n:"s", ok:false, fix:"sonne", choix:["sonne","sonnent"], qv:"sonne"}
+    ]},
+    guides:[
+      {titre:"Le chien de Léa", phrases:[
+        {s:"[Léa] {promène} son chien au parc.", n:"s", ok:true, qv:"promène"},
+        {s:"[Les écureuils] {grimpe} dans l'arbre.", n:"p", ok:false, fix:"grimpent", choix:["grimpe","grimpes","grimpent"], qv:"grimpe"},
+        {s:"[Le chien] {jappent} très fort.", n:"s", ok:false, fix:"jappe", choix:["jappe","jappent"], qv:"jappe"},
+        {s:"[Deux enfants] {regardent} la scène.", n:"p", ok:true, qv:"regarde"},
+        {s:"[Ils] {rigole} ensemble.", n:"p", ok:false, fix:"rigolent", choix:["rigole","rigoles","rigolent"], qv:"rigole"}
+      ]},
+      {titre:"La cuisine de papa", phrases:[
+        {s:"[Mon père] {prépare} une soupe.", n:"s", ok:true, qv:"prépare"},
+        {s:"[Les légumes du jardin] {mijote} dans la casserole.", n:"p", ok:false, fix:"mijotent", choix:["mijote","mijotes","mijotent"], qv:"mijote", p2:" Attention : ce n'est pas le jardin qui mijote, ce sont les légumes."},
+        {s:"[Ma sœur] {coupent} le pain.", n:"s", ok:false, fix:"coupe", choix:["coupe","coupent"], qv:"coupe"},
+        {s:"[Mes cousins] {arrivent} à midi.", n:"p", ok:true, qv:"arrive"},
+        {s:"[Toute la famille] {mangent} avec appétit.", n:"s", ok:false, fix:"mange", choix:["mange","mangent"], qv:"mange", p3:" Une famille, c'est plusieurs personnes, mais c'est un seul groupe : je dis « elle »."}
+      ]}
+    ]
+  },
+  {
+    id:"pieges", type:"verbe", famille:"Autour du verbe", nom:"Le verbe : sujets pièges", gestes:GESTES_VERBE,
+    demo:{titre:"Le spectacle de l'école", phrases:[
+      {s:"[Léa et Samuel] {chante} sur la scène.", n:"p", ok:false, fix:"chantent", choix:["chante","chantes","chantent"], qv:"chante", p3:ET},
+      {s:"[Les parents de Noémie] {applaudissent} très fort.", n:"p", ok:true, qv:"applaudit", p2:" Ce n'est pas Noémie qui applaudit, ce sont ses parents."},
+      {s:"[Le directeur] les {félicitent}.", n:"s", ok:false, fix:"félicite", choix:["félicite","félicitent"], qv:"félicite", p2:LES},
+      {s:"[La chorale des petits] {salue} le public.", n:"s", ok:true, qv:"salue", p2:" Ce ne sont pas les petits qui commandent, c'est la chorale."}
+    ]},
+    guides:[
+      {titre:"Au camp", phrases:[
+        {s:"[Tom et sa sœur] {monte} la tente.", n:"p", ok:false, fix:"montent", choix:["monte","montes","montent"], qv:"monte", p3:ET},
+        {s:"[Le moniteur] nous {explique} les règles.", n:"s", ok:true, qv:"explique", p2:" « nous » est collé au verbe, mais c'est le moniteur qui explique."},
+        {s:"[Les branches du sapin] {craque} dans le feu.", n:"p", ok:false, fix:"craquent", choix:["craque","craques","craquent"], qv:"craque", p2:" Ce n'est pas le sapin qui craque, ce sont les branches."},
+        {s:"[Le chien des campeurs] {dort} près du lac.", n:"s", ok:true, qv:"dort", p2:" Ce ne sont pas les campeurs qui dorment, c'est le chien."},
+        {s:"[Maman] les {réveillent} à sept heures.", n:"s", ok:false, fix:"réveille", choix:["réveille","réveillent"], qv:"réveille", p2:LES}
+      ]},
+      {titre:"La tempête de neige", phrases:[
+        {s:"[Le vent et la neige] {ferme} les routes.", n:"p", ok:false, fix:"ferment", choix:["ferme","fermes","ferment"], qv:"ferme", p3:ET},
+        {s:"[Les autobus de l'école] {restent} au garage.", n:"p", ok:true, qv:"reste", p2:" Ce n'est pas l'école qui reste au garage, ce sont les autobus."},
+        {s:"[Ma voisine] nous {apportent} du chocolat chaud.", n:"s", ok:false, fix:"apporte", choix:["apporte","apportent"], qv:"apporte", p2:" « nous » est collé au verbe, mais c'est la voisine qui apporte."},
+        {s:"[Les enfants du quartier] {glisse} sur la colline.", n:"p", ok:false, fix:"glissent", choix:["glisse","glisses","glissent"], qv:"glisse", p2:" Ce n'est pas le quartier qui glisse, ce sont les enfants."},
+        {s:"[Papa] les {regarde} par la fenêtre.", n:"s", ok:true, qv:"regarde", p2:LES}
+      ]}
+    ]
+  },
+  {
+    id:"ppe", type:"ppe", famille:"Autour du verbe", nom:"Le participe passé avec être",
+    gestes:[
+      {n:"Je trouve le participe passé", s:"Je souligne le mot qui suit « est » ou « sont »."},
+      {n:"Je trouve le sujet", s:"Je demande : de qui ou de quoi parle-t-on ?"},
+      {n:"Je regarde le sujet", s:"Masculin ou féminin ? Un seul ou plusieurs ?"},
+      {n:"Je vérifie la fin du participe", s:"Je corrige seulement s'il le faut."}
+    ],
+    demo:{titre:"Le retour de voyage", phrases:[
+      {s:"[Ma tante] est {revenu} hier.", n:"fs", ok:false, fix:"revenue", choix:["revenu","revenue","revenus"], ind:"Je dis « ma tante », et il y en a une seule."},
+      {s:"[Ses valises] sont {arrivées} en retard.", n:"fp", ok:true, ind:"Je dis « une valise », et ici il y en a plusieurs."},
+      {s:"[Mes cousins] sont {allé} à l'aéroport.", n:"mp", ok:false, fix:"allés", choix:["allé","allée","allés"], ind:"Je dis « un cousin », et ici il y en a plusieurs."},
+      {s:"[Le chat] est {resté} à la maison.", n:"ms", ok:true, ind:"Je dis « le chat », et il y en a un seul."}
+    ]},
+    guides:[
+      {titre:"La cabane à sucre", phrases:[
+        {s:"[Les élèves] sont {partis} en autobus.", n:"mp", ok:true, ind:"Les élèves sont plusieurs, des garçons et des filles ensemble : j'écris au masculin."},
+        {s:"[La neige] est {tombé} toute la nuit.", n:"fs", ok:false, fix:"tombée", choix:["tombé","tombée","tombés"], ind:"Je dis « la neige », « une neige »."},
+        {s:"[Deux filles] sont {monté} dans la charrette.", n:"fp", ok:false, fix:"montées", choix:["monté","montés","montées"], ind:"Je dis « une fille », et ici il y en a deux."},
+        {s:"[Monsieur Roy] est {venu} avec nous.", n:"ms", ok:true, ind:"Monsieur Roy est un homme, et il est seul."},
+        {s:"[Les garçons] sont {rentré} très fatigués.", n:"mp", ok:false, fix:"rentrés", choix:["rentré","rentrée","rentrés"], ind:"Je dis « un garçon », et ici il y en a plusieurs."}
+      ]},
+      {titre:"La partie de hockey", phrases:[
+        {s:"[Les joueuses] sont {entrées} sur la glace.", n:"fp", ok:true, ind:"Je dis « une joueuse », et ici il y en a plusieurs."},
+        {s:"[La rondelle] est {sorti} du filet.", n:"fs", ok:false, fix:"sortie", choix:["sorti","sortie","sortis"], ind:"Je dis « une rondelle », et il y en a une seule."},
+        {s:"[Mon père] est {arrivé} en retard.", n:"ms", ok:true, ind:"Je dis « mon père », et il y en a un seul."},
+        {s:"[Nos adversaires] sont {tombé} plusieurs fois.", n:"mp", ok:false, fix:"tombés", choix:["tombé","tombée","tombés"], ind:"Les adversaires sont plusieurs. Je ne sais pas si ce sont des garçons ou des filles : j'écris au masculin."},
+        {s:"[Les deux équipes] sont {resté} sur la patinoire.", n:"fp", ok:false, fix:"restées", choix:["resté","restés","restées"], ind:"Je dis « une équipe », et ici il y en a deux."}
+      ]}
+    ]
+  },
+  {
+    id:"adjectif", type:"adj", famille:"Autour du nom", nom:"L'adjectif et son nom",
+    gestes:[
+      {n:"Je trouve l'adjectif", s:"Je souligne le mot qui décrit."},
+      {n:"Je trouve son nom", s:"Je demande : quel nom est décrit ?"},
+      {n:"Je regarde le nom", s:"Masculin ou féminin ? Un seul ou plusieurs ?"},
+      {n:"Je vérifie la fin de l'adjectif", s:"Je corrige seulement s'il le faut."}
+    ],
+    demo:{titre:"Le marché", phrases:[
+      {s:"Maman achète des [pommes] {rouge}.", n:"fp", ok:false, fix:"rouges", choix:["rouge","rouges"], ind:"Je dis « une pomme », et ici il y en a plusieurs."},
+      {s:"Le [vendeur] {souriant} pèse les fruits.", n:"ms", ok:true, ind:"Je dis « le vendeur », et il y en a un seul."},
+      {s:"Il porte une {grand} [boîte].", n:"fs", ok:false, fix:"grande", choix:["grand","grande","grands"], ind:"Je dis « une boîte », et il y en a une seule."},
+      {s:"Nous goûtons des [biscuits] {dorés}.", n:"mp", ok:true, ind:"Je dis « un biscuit », et ici il y en a plusieurs."}
+    ]},
+    guides:[
+      {titre:"La chambre de Noah", phrases:[
+        {s:"Noah range sa [chambre] {bleue}.", n:"fs", ok:true, ind:"Je dis « une chambre », et il y en a une seule."},
+        {s:"Il plie ses [chandails] {propre}.", n:"mp", ok:false, fix:"propres", choix:["propre","propres"], ind:"Je dis « un chandail », et ici il y en a plusieurs."},
+        {s:"Une {petit} [lampe] éclaire le bureau.", n:"fs", ok:false, fix:"petite", choix:["petit","petite","petits"], ind:"Je dis « une lampe », et il y en a une seule."},
+        {s:"Ses [livres] {préférés} sont sur la tablette.", n:"mp", ok:true, ind:"Je dis « un livre », et ici il y en a plusieurs."},
+        {s:"Il cache des [chaussettes] {sale} sous le lit.", n:"fp", ok:false, fix:"sales", choix:["sale","sales"], ind:"Je dis « une chaussette », et ici il y en a plusieurs."}
+      ]},
+      {titre:"Le match de soccer", phrases:[
+        {s:"Les [joueuses] {rapide} traversent le terrain.", n:"fp", ok:false, fix:"rapides", choix:["rapide","rapides"], ind:"Je dis « une joueuse », et ici il y en a plusieurs."},
+        {s:"Le [gardien] {attentif} surveille le ballon.", n:"ms", ok:true, ind:"Je dis « le gardien », et il y en a un seul."},
+        {s:"Une [passe] {parfait} arrive devant le filet.", n:"fs", ok:false, fix:"parfaite", choix:["parfait","parfaite","parfaits"], ind:"Je dis « une passe », et il y en a une seule."},
+        {s:"Les [partisans] {contents} applaudissent.", n:"mp", ok:true, ind:"Je dis « un partisan », et ici il y en a plusieurs."},
+        {s:"L'équipe porte des [chandails] {verte}.", n:"mp", ok:false, fix:"verts", choix:["vert","verte","verts","vertes"], ind:"Je dis « un chandail », et ici il y en a plusieurs.", p2:" Attention : ce sont les chandails qui sont verts, pas l'équipe."}
+      ]}
+    ]
+  },
+  {
+    id:"gn", type:"chaine", famille:"Autour du nom", nom:"Les accords dans le groupe du nom",
+    gestes:[
+      {n:"Je trouve le nom", s:"J'encercle le nom : c'est lui qui commande."},
+      {n:"Je trouve ses compagnons", s:"Je souligne le déterminant et l'adjectif."},
+      {n:"Je regarde le nom", s:"Masculin ou féminin ? Un seul ou plusieurs ?"},
+      {n:"Je vérifie tout le groupe", s:"Je corrige seulement s'il le faut."}
+    ],
+    demo:{titre:"Au zoo", phrases:[
+      {s:"{Les} {petit} [singes] grimpent partout.", n:"mp", ok:false, fix:"Les petits singes", choix:["Les petit singes","Les petits singes","Les petits singe"], ind:"« Les » annonce plusieurs, et je dis « un singe »."},
+      {s:"Nous regardons {une} [girafe] {géante}.", n:"fs", ok:true, ind:"« Une » annonce une seule, et je dis « une girafe »."},
+      {s:"{Deux} [lionne] {fatiguées} dorment au soleil.", n:"fp", ok:false, fix:"Deux lionnes fatiguées", choix:["Deux lionne fatiguées","Deux lionnes fatiguées","Deux lionnes fatigués"], ind:"« Deux » annonce plusieurs, et je dis « une lionne »."},
+      {s:"{Le} [gardien] {patient} nourrit les otaries.", n:"ms", ok:true, ind:"« Le » annonce un seul, et je dis « un gardien »."}
+    ]},
+    guides:[
+      {titre:"Le jardin de grand-papa", phrases:[
+        {s:"Grand-papa arrose {ses} [tomates] {rouges}.", n:"fp", ok:true, ind:"« Ses » annonce plusieurs, et je dis « une tomate »."},
+        {s:"{Un} {gros} [lapin] mange la laitue.", n:"ms", ok:true, ind:"« Un » annonce un seul, et je dis « un lapin »."},
+        {s:"Il cueille {des} [fraise] {sucrées}.", n:"fp", ok:false, fix:"des fraises sucrées", choix:["des fraise sucrées","des fraises sucrées","des fraises sucrés"], ind:"« Des » annonce plusieurs, et je dis « une fraise »."},
+        {s:"{Les} {grande} [feuilles] cachent les concombres.", n:"fp", ok:false, fix:"Les grandes feuilles", choix:["Les grande feuilles","Les grandes feuilles","Les grands feuilles"], ind:"« Les » annonce plusieurs, et je dis « une feuille »."},
+        {s:"Je porte {un} [panier] {pleine}.", n:"ms", ok:false, fix:"un panier plein", choix:["un panier pleine","un panier plein","un panier pleins"], ind:"« Un » annonce un seul, et je dis « un panier »."}
+      ]},
+      {titre:"La rentrée", phrases:[
+        {s:"Je range {mes} [crayons] {neuf}.", n:"mp", ok:false, fix:"mes crayons neufs", choix:["mes crayons neuf","mes crayons neufs","mes crayons neuves"], ind:"« Mes » annonce plusieurs, et je dis « un crayon »."},
+        {s:"{Notre} {nouvelle} [enseignante] sourit.", n:"fs", ok:true, ind:"« Notre » annonce une seule, et je dis « une enseignante »."},
+        {s:"Elle distribue {des} [cahier] {bleus}.", n:"mp", ok:false, fix:"des cahiers bleus", choix:["des cahier bleus","des cahiers bleus","des cahiers bleues"], ind:"« Des » annonce plusieurs, et je dis « un cahier »."},
+        {s:"{Une} [cloche] {bruyante} annonce la récréation.", n:"fs", ok:true, ind:"« Une » annonce une seule, et je dis « une cloche »."},
+        {s:"{Trois} {petite} [filles] jouent dehors.", n:"fp", ok:false, fix:"Trois petites filles", choix:["Trois petite filles","Trois petites filles","Trois petits filles"], ind:"« Trois » annonce plusieurs, et je dis « une fille »."}
+      ]}
+    ]
+  },
+  {
+    id:"attribut", type:"attr", famille:"Autour du nom", nom:"L'adjectif après être",
+    gestes:[
+      {n:"Je trouve l'adjectif", s:"Je souligne le mot qui vient après « est » ou « sont »."},
+      {n:"Je trouve de qui on parle", s:"Je demande : de qui ou de quoi dit-on cela ?"},
+      {n:"Je regarde le sujet", s:"Masculin ou féminin ? Un seul ou plusieurs ?"},
+      {n:"Je vérifie la fin de l'adjectif", s:"Je corrige seulement s'il le faut."}
+    ],
+    demo:{titre:"La sortie au musée", phrases:[
+      {s:"[Les élèves] sont {excité}.", n:"mp", ok:false, fix:"excités", choix:["excité","excitée","excités"], ind:"Les élèves sont plusieurs, des garçons et des filles ensemble : j'écris au masculin."},
+      {s:"[L'autobus] est {plein}.", n:"ms", ok:true, ind:"Je dis « un autobus », et il y en a un seul."},
+      {s:"[La guide] est très {gentil}.", n:"fs", ok:false, fix:"gentille", choix:["gentil","gentille","gentils"], ind:"Je dis « la guide », et il y en a une seule."},
+      {s:"[Les statues] sont {immenses}.", n:"fp", ok:true, ind:"Je dis « une statue », et ici il y en a plusieurs."}
+    ]},
+    guides:[
+      {titre:"La tempête", phrases:[
+        {s:"[La neige] est {épaisse}.", n:"fs", ok:true, ind:"Je dis « la neige », « une neige »."},
+        {s:"[Les routes] sont {glissante}.", n:"fp", ok:false, fix:"glissantes", choix:["glissante","glissants","glissantes"], ind:"Je dis « une route », et ici il y en a plusieurs."},
+        {s:"[Mon frère] est {content}.", n:"ms", ok:true, ind:"Je dis « mon frère », et il y en a un seul."},
+        {s:"[Ses mitaines] sont {mouillé}.", n:"fp", ok:false, fix:"mouillées", choix:["mouillé","mouillés","mouillées"], ind:"Je dis « une mitaine », et ici il y en a plusieurs."},
+        {s:"[Les autobus] sont {annulé}.", n:"mp", ok:false, fix:"annulés", choix:["annulé","annulée","annulés"], ind:"Je dis « un autobus », et ici il y en a plusieurs."}
+      ]},
+      {titre:"Le spectacle", phrases:[
+        {s:"[Les rideaux] sont {fermé}.", n:"mp", ok:false, fix:"fermés", choix:["fermé","fermée","fermés"], ind:"Je dis « un rideau », et ici il y en a plusieurs."},
+        {s:"[La salle] est {silencieuse}.", n:"fs", ok:true, ind:"Je dis « une salle », et il y en a une seule."},
+        {s:"[Les danseuses] sont {prêt}.", n:"fp", ok:false, fix:"prêtes", choix:["prêt","prêts","prêtes"], ind:"Je dis « une danseuse », et ici il y en a plusieurs."},
+        {s:"[Le décor] est {magnifique}.", n:"ms", ok:true, ind:"Je dis « un décor », et il y en a un seul."},
+        {s:"[Ma grand-mère] est {fier} de moi.", n:"fs", ok:false, fix:"fière", choix:["fier","fière","fiers"], ind:"Je dis « ma grand-mère », et il y en a une seule."}
+      ]}
+    ]
+  },
+  {
+    id:"homo", type:"homo", famille:"Les mots pièges", nom:"a ou à, on ou ont, son ou sont, et ou est",
+    gestes:[
+      {n:"Je trouve le mot piège", s:"Je souligne le petit mot qui s'écrit de deux façons."},
+      {n:"Je fais le remplacement", s:"J'essaie avait, avaient, était ou étaient."},
+      {n:"Je choisis le bon mot", s:"Le remplacement me donne la réponse."},
+      {n:"Je compare avec le texte", s:"Je corrige seulement s'il le faut."}
+    ],
+    demo:{titre:"La fête de Malik", phrases:[
+      {s:"Malik {à} dix ans aujourd'hui.", pair:"a", passe:true},
+      {s:"Ses amis {sont} dans le salon.", pair:"sont", passe:true},
+      {s:"Il ouvre {sont} cadeau.", pair:"sont", passe:false},
+      {s:"Le gâteau {est} énorme!", pair:"est", passe:true}
+    ]},
+    guides:[
+      {titre:"La patinoire", phrases:[
+        {s:"Zoé {a} des patins neufs.", pair:"a", passe:true},
+        {s:"Elle va {a} la patinoire du quartier.", pair:"a", passe:false},
+        {s:"Ses cousins {on} apporté des rondelles.", pair:"ont", passe:true},
+        {s:"La glace {est} très lisse.", pair:"est", passe:true},
+        {s:"Zoé lace ses patins {est} saute sur la glace.", pair:"est", passe:false}
+      ]},
+      {titre:"Le pique-nique", phrases:[
+        {s:"Dimanche, {ont} mange au parc.", pair:"ont", passe:false},
+        {s:"Papa prépare {sont} fameux sandwich.", pair:"sont", passe:false},
+        {s:"Les fourmis {sont} déjà sur la nappe.", pair:"sont", passe:true},
+        {s:"Mon frère {à} oublié les verres.", pair:"a", passe:true},
+        {s:"Le soleil brille {et} tout le monde rit.", pair:"est", passe:false}
+      ]}
+    ]
+  }
+];
+
+/* --- Lecture des phrases --- */
+function analyser(s){
+  var brut = s.split(" ");
+  var mots = [], rs = [];
+  var d0 = -1, d1 = -1, k;
+  for (k = 0; k < brut.length; k++){
+    var m = brut[k];
+    var debutD = false, finD = false, estR = false, ponct = "";
+    if (m.charAt(0) == "["){ debutD = true; m = m.substring(1); }
+    if (m.charAt(0) == "{"){ estR = true; m = m.substring(1); }
+    var der = m.charAt(m.length - 1);
+    if (".,!?;:".indexOf(der) > -1){ ponct = der; m = m.substring(0, m.length - 1); }
+    if (m.charAt(m.length - 1) == "]"){ finD = true; m = m.substring(0, m.length - 1); }
+    if (m.charAt(m.length - 1) == "}"){ m = m.substring(0, m.length - 1); }
+    var idx = mots.length;
+    mots.push({t:m, p:false});
+    if (debutD){ d0 = idx; }
+    if (finD){ d1 = idx; }
+    if (estR){ rs.push(idx); }
+    if (ponct){ mots.push({t:ponct, p:true}); }
+  }
+  return {mots:mots, d0:d0, d1:d1, rs:rs};
+}
+function joindre(mots, a, b, remplace, par){
+  var s = "", j;
+  for (j = a; j <= b; j++){
+    if (mots[j].p){ s += mots[j].t; continue; }
+    s += (s ? " " : "") + (j === remplace ? par : mots[j].t);
+  }
+  return s;
+}
+function preparerTexte(c, tx){
+  var k, j;
+  for (k = 0; k < tx.phrases.length; k++){
+    var it = tx.phrases[k];
+    var a = analyser(it.s);
+    it.mots = a.mots; it.d0 = a.d0; it.d1 = a.d1; it.rs = a.rs; it.r = a.rs[0];
+    it.R = a.mots[it.r].t;
+    it.D = a.d0 > -1 ? joindre(a.mots, a.d0, a.d1) : "";
+    if (c.type == "chaine"){
+      it.g0 = Math.min(a.d0, a.rs[0]); it.g1 = Math.max(a.d1, a.rs[a.rs.length - 1]);
+      it.groupe = joindre(a.mots, it.g0, it.g1);
+      if (it.ok){ it.fix = it.groupe; }
+      it.fixMots = it.fix.split(" ");
+      var noms = [];
+      for (j = 0; j < a.rs.length; j++){ noms.push("« " + a.mots[a.rs[j]].t + " »"); }
+      it.Rliste = noms.join(" et ");
+    }
+    if (c.type == "homo"){
+      var h = HOMO[it.pair];
+      it.h = h;
+      it.n = it.passe ? h.verbe : h.autre;
+      it.ok = it.R == it.n; it.fix = it.n; it.choix = [h.verbe, h.autre];
+      it.phraseTest = joindre(a.mots, 0, a.mots.length - 1, it.r, h.test);
+    }
+  }
+}
+(function(){
+  var c, g;
+  for (c = 0; c < CHASSES.length; c++){
+    preparerTexte(CHASSES[c], CHASSES[c].demo);
+    for (g = 0; g < CHASSES[c].guides.length; g++){ preparerTexte(CHASSES[c], CHASSES[c].guides[g]); }
+  }
+})();
+function optionsTrait(c, it){
+  if (c.type == "verbe"){ return OPTIONS_NB; }
+  if (c.type == "homo"){ return [{v:it.h.verbe, l:"« " + it.h.verbe + " », " + it.h.nom}, {v:it.h.autre, l:"« " + it.h.autre + " »"}]; }
+  return OPTIONS_GN;
+}
+
+/* --- Le raisonnement du correcteur, geste par geste --- */
+function regle(c, it){
+  if (c.type == "verbe"){
+    return it.n == "s" ? "Avec « il » ou « elle », le verbe ne finit pas par -nt." : "Avec « ils » ou « elles », le verbe finit par -nt.";
+  }
+  if (c.type == "homo"){ return "Si je peux dire « " + it.h.test + " », j'écris « " + it.h.verbe + " ». Sinon, j'écris « " + it.h.autre + " »."; }
+  if (c.type == "chaine"){ return "Dans un groupe du nom " + GN[it.n] + ", le déterminant, le nom et l'adjectif portent les mêmes marques."; }
+  if (c.type == "ppe"){
+    var fin = {ms:"je n'ajoute rien.", fs:"j'ajoute un -e.", mp:"j'ajoute un -s.", fp:"j'ajoute -es."};
+    return "Avec « être », le participe passé s'accorde avec le sujet. Ici, " + GN[it.n] + " : " + fin[it.n];
+  }
+  if (it.n == "ms"){ return "Avec un " + GN.ms + ", l'adjectif reste comme dans le dictionnaire : je n'ajoute rien."; }
+  if (it.n == "fs"){ return "Avec un " + GN.fs + ", l'adjectif prend la marque du féminin, le plus souvent un -e."; }
+  if (it.n == "mp"){ return "Avec un " + GN.mp + ", l'adjectif prend la marque du pluriel, le plus souvent un -s."; }
+  return "Avec un " + GN.fp + ", l'adjectif prend le féminin et le pluriel, le plus souvent -es.";
+}
+function pensees(c, it){
+  var R = "« " + it.R + " »", D = "« " + it.D + " »";
+  var p2 = it.p2 ? it.p2 : "", p3 = it.p3 ? it.p3 : "";
+  var quoi = c.type == "chaine" ? "« " + it.groupe + " » : tout s'accorde." : R + " est bien écrit.";
+  var fin = it.ok ? quoi + " Je coche et je continue, sans rien changer." : "Erreur trouvée. J'écris « " + it.fix + " ».";
+  var g4 = {q: regle(c, it) + " Je regarde la fin de " + R + ".", r: fin};
+  var g3 = {q: D + " : masculin ou féminin ? Un seul ou plusieurs ?", r: it.ind + " C'est " + GN[it.n] + "." + p3};
+  if (c.type == "verbe"){
+    return [
+      {q:"Quel mot dit ce qui se passe dans cette phrase ?", r:"C'est " + R + ". Je souligne mon verbe."},
+      {q:"Qui est-ce qui " + it.qv + " ?", r: D + ". J'encercle le sujet et je trace une flèche jusqu'au verbe." + p2},
+      {q: D + " : un seul ou plusieurs ?", r:(it.n == "s" ? "Un seul. Je peux le remplacer par « il » ou « elle »." : "Plusieurs. Je peux le remplacer par « ils » ou « elles ».") + p3},
+      g4
+    ];
+  }
+  if (c.type == "adj"){
+    return [
+      {q:"Quel mot décrit une personne, un animal ou une chose ?", r:"C'est " + R + ". Je souligne mon adjectif."},
+      {q:"Quel nom est décrit par " + R + " ?", r: D + ". J'encercle le nom et je trace une flèche jusqu'à l'adjectif." + p2},
+      g3, g4
+    ];
+  }
+  if (c.type == "attr"){
+    return [
+      {q:"Après « est » ou « sont », quel mot dit comment est quelqu'un ou quelque chose ?", r:"C'est " + R + ". Je souligne mon adjectif."},
+      {q:"De qui ou de quoi dit-on " + R + " ?", r:"De " + D + ". J'encercle le sujet, et ma flèche saute par-dessus le verbe." + p2},
+      g3, g4
+    ];
+  }
+  if (c.type == "ppe"){
+    return [
+      {q:"Quel mot suit « est » ou « sont » et dit ce qui est arrivé ?", r:"C'est " + R + ". Je souligne le participe passé."},
+      {q:"De qui ou de quoi parle-t-on ?", r:"De " + D + ". J'encercle le sujet, et ma flèche saute par-dessus « est » ou « sont »." + p2},
+      g3, g4
+    ];
+  }
+  if (c.type == "chaine"){
+    return [
+      {q:"Quel nom de cette phrase est décrit par un adjectif ?", r:"C'est " + D + ". J'encercle le nom : c'est lui qui commande."},
+      {q:"Quels mots accompagnent " + D + " ?", r: it.Rliste + ". Je les souligne et je trace une flèche du nom vers chacun."},
+      g3,
+      {q: regle(c, it) + " Je regarde la fin de chaque mot.", r: fin}
+    ];
+  }
+  var h = it.h, T = "« " + h.test + " »";
+  return [
+    {q:"Quel petit mot de cette phrase peut s'écrire de deux façons ?", r:"C'est " + R + ". Je souligne le mot piège."},
+    {q:"Je remplace " + R + " par " + T + " : « " + it.phraseTest + " » Est-ce que la phrase se dit bien ?", r: it.passe ? "Oui, la phrase se dit bien avec " + T + "." : "Non, avec " + T + ", la phrase ne se dit plus."},
+    {q:"Alors, quel mot faut-il écrire ?", r: it.passe ? "Le remplacement fonctionne : c'est " + h.nom + ". Il faut « " + h.verbe + " »." : "Le remplacement ne fonctionne pas. Il faut « " + h.autre + " »."},
+    {q:"Il faut « " + it.n + " ». Je compare avec le mot écrit dans la phrase : " + R + ".", r: fin}
+  ];
+}
+function indice(c, it, g){
+  var t = c.type;
+  if (g == 0){
+    if (t == "verbe"){ return "Ce mot ne dit pas ce qui se passe. Cherche l'action : que fait-on dans cette phrase ?"; }
+    if (t == "adj"){ return "Ce mot ne décrit rien. Cherche le mot qui dit comment est une personne, un animal ou une chose."; }
+    if (t == "chaine"){ return "Cherche le nom qui est décrit par un adjectif."; }
+    if (t == "homo"){ return "Cherche un petit mot qui s'écrit de deux façons : a ou à, on ou ont, son ou sont, et ou est."; }
+    if (t == "ppe"){ return "Regarde juste après « est » ou « sont » : quel mot dit ce qui est arrivé ?"; }
+    return "Regarde juste après « est » ou « sont » : quel mot dit comment est quelqu'un ou quelque chose ?";
+  }
+  if (g == 1){
+    if (t == "verbe"){ return "Pose la question tout bas : qui est-ce qui " + it.qv + " ? La réponse est dans la phrase."; }
+    if (t == "adj"){ return "Demande-toi : qu'est-ce qui est « " + it.R + " » dans cette phrase ?"; }
+    if (t == "chaine"){ return "Regarde les mots collés à « " + it.D + " » : son déterminant, placé avant, et l'adjectif qui le décrit."; }
+    if (t == "homo"){ return "Relis la phrase tout bas avec « " + it.h.test + " ». Est-ce qu'on parlerait comme ça ?"; }
+    return "Regarde au début de la phrase : de qui ou de quoi parle-t-on ?";
+  }
+  if (g == 2){
+    if (t == "verbe"){ return "Remplace « " + it.D + " » par « il », puis par « ils ». Lequel garde le sens de la phrase ?"; }
+    if (t == "homo"){ return regle(c, it); }
+    return it.ind + " Qu'est-ce que cela t'apprend ?";
+  }
+  if (t == "homo"){ return "Compare encore : il faut « " + it.n + " », et la phrase montre « " + it.R + " »."; }
+  if (t == "chaine"){ return "Regarde encore la fin de chaque mot du groupe. " + regle(c, it); }
+  return "Regarde encore la fin de « " + it.R + " ». " + regle(c, it);
+}
+
+/* --- État --- */
+var etat = {chasse:0, mode:"demo", texte:0, phrase:0, geste:0, temps:0, questionDabord:true, essais:0, essaisFix:0, sousEtape:"verdict", choixMel:[], retro:"", attente:false, fini:false, marques:[], gagnes:[]};
+
+function chasseCourante(){ return CHASSES[etat.chasse]; }
+function texteCourant(){ var c = chasseCourante(); return etat.mode == "demo" ? c.demo : c.guides[etat.texte]; }
+function melanger(t){
+  var a = t.slice(), i, j, x;
+  for (i = a.length - 1; i > 0; i--){ j = Math.floor(Math.random() * (i + 1)); x = a[i]; a[i] = a[j]; a[j] = x; }
+  return a;
+}
+function demarrer(){
+  var n = texteCourant().phrases.length, k;
+  etat.phrase = 0; etat.geste = 0; etat.essais = 0; etat.essaisFix = 0; etat.sousEtape = "verdict";
+  etat.retro = ""; etat.attente = false; etat.fini = false; etat.marques = []; etat.gagnes = [];
+  for (k = 0; k < n; k++){ etat.marques.push({recv:false, don:false, rt:[], etat:null}); etat.gagnes.push([false, false, false, false]); }
+  etat.temps = 0;
+  if (etat.mode == "demo" && !etat.questionDabord){ etat.temps = 1; appliquer(0, 0); }
+  rendre();
+}
+function appliquer(p, g){
+  var m = etat.marques[p], it = texteCourant().phrases[p], t = chasseCourante().type;
+  if (g == 0){ if (t == "chaine"){ m.don = true; } else { m.recv = true; } }
+  if (g == 1){ if (t == "chaine"){ m.recv = true; } else if (t != "homo"){ m.don = true; } }
+  if (g == 3){ m.etat = it.ok ? "ok" : "fixe"; }
+}
+
+/* --- Mode démonstration --- */
+function avancerDemo(){
+  if (etat.fini){ return; }
+  var n = texteCourant().phrases.length;
+  if (etat.temps == 0){ etat.temps = 1; appliquer(etat.phrase, etat.geste); rendre(); return; }
+  etat.geste++;
+  if (etat.geste > 3){
+    etat.geste = 0; etat.phrase++;
+    if (etat.phrase >= n){ etat.phrase = n - 1; etat.geste = 3; etat.fini = true; rendre(); return; }
+  }
+  etat.temps = etat.questionDabord ? 0 : 1;
+  if (etat.temps == 1){ appliquer(etat.phrase, etat.geste); }
+  rendre();
+}
+
+/* --- Mode texte guidé --- */
+function valider(gagne){
+  var g = etat.geste;
+  appliquer(etat.phrase, g);
+  etat.gagnes[etat.phrase][g] = gagne;
+  etat.essais = 0; etat.essaisFix = 0; etat.sousEtape = "verdict"; etat.retro = "";
+  etat.geste = g + 1;
+  if (etat.geste > 3){ etat.attente = true; }
+  rendre();
+}
+function rater(){
+  var c = chasseCourante(), it = texteCourant().phrases[etat.phrase];
+  etat.essais++;
+  if (etat.essais >= 2){ valider(false); return; }
+  etat.retro = indice(c, it, etat.geste);
+  rendre();
+}
+function toucherMot(p, i){
+  if (etat.mode != "essai" || etat.fini || etat.attente || p != etat.phrase || etat.geste > 1){ return; }
+  var it = texteCourant().phrases[p], t = chasseCourante().type, m = etat.marques[p];
+  if (t == "homo" && etat.geste == 1){ return; }
+  if (t == "chaine"){
+    if (etat.geste == 0){ if (i == it.d0){ valider(etat.essais == 0); } else { rater(); } return; }
+    if (m.rt.indexOf(i) > -1 || i == it.d0){ return; }
+    if (it.rs.indexOf(i) == -1){ rater(); return; }
+    m.rt.push(i);
+    if (m.rt.length == it.rs.length){ valider(etat.essais == 0); } else { etat.retro = ""; rendre(); }
+    return;
+  }
+  var bon = etat.geste == 0 ? (i == it.r) : (i >= it.d0 && i <= it.d1);
+  if (bon){ valider(etat.essais == 0); } else { rater(); }
+}
+function repondreTest(oui){
+  var it = texteCourant().phrases[etat.phrase];
+  if (oui == it.passe){ valider(etat.essais == 0); } else { rater(); }
+}
+function repondreTrait(v){
+  var it = texteCourant().phrases[etat.phrase];
+  if (v == it.n){ valider(etat.essais == 0); } else { rater(); }
+}
+function donnerVerdict(ditErreur){
+  var it = texteCourant().phrases[etat.phrase];
+  if (ditErreur == !it.ok){
+    if (it.ok){ valider(etat.essais == 0); return; }
+    etat.sousEtape = "fix"; etat.essaisFix = 0; etat.retro = ""; etat.choixMel = melanger(it.choix);
+    rendre();
+  } else { rater(); }
+}
+function choisirFix(mot){
+  var c = chasseCourante(), it = texteCourant().phrases[etat.phrase];
+  if (mot == it.fix){ valider(etat.essais == 0 && etat.essaisFix == 0); return; }
+  etat.essaisFix++;
+  if (etat.essaisFix >= 2){ valider(false); return; }
+  etat.retro = "Pas celui-là. " + regle(c, it);
+  rendre();
+}
+function phraseSuivante(){
+  var n = texteCourant().phrases.length;
+  etat.attente = false; etat.geste = 0; etat.phrase++;
+  if (etat.phrase >= n){
+    etat.phrase = n - 1; etat.geste = 4; etat.fini = true;
+    if (scoreGestes() >= Math.round(n * 4 * 0.75)){ lancerConfettis(); }
+  }
+  rendre();
+}
+function scoreGestes(){
+  var s = 0, a, b;
+  for (a = 0; a < etat.gagnes.length; a++){ for (b = 0; b < 4; b++){ if (etat.gagnes[a][b]){ s++; } } }
+  return s;
+}
+
+/* --- Affichage --- */
+function el(tag, cls, txt){
+  var e = document.createElement(tag);
+  if (cls){ e.className = cls; }
+  if (txt !== undefined){ e.textContent = txt; }
+  return e;
+}
+function bouton(cls, txt, action){
+  var b = el("button", cls, txt);
+  b.type = "button";
+  b.addEventListener("click", action);
+  return b;
+}
+function construireSelecteur(){
+  var sel = document.getElementById("chasse"), k, groupe = null, famille = "";
+  for (k = 0; k < CHASSES.length; k++){
+    if (CHASSES[k].famille != famille){
+      famille = CHASSES[k].famille;
+      groupe = document.createElement("optgroup");
+      groupe.label = famille;
+      sel.appendChild(groupe);
+    }
+    var o = el("option", "", CHASSES[k].nom);
+    o.value = String(k);
+    groupe.appendChild(o);
+  }
+  sel.addEventListener("change", function(){ etat.chasse = parseInt(sel.value, 10); etat.texte = 0; demarrer(); });
+}
+function rendreEntete(){
+  var c = chasseCourante(), tx = texteCourant(), k;
+  document.getElementById("chasse").value = String(etat.chasse);
+  document.getElementById("modeDemo").setAttribute("aria-pressed", etat.mode == "demo" ? "true" : "false");
+  document.getElementById("modeEssai").setAttribute("aria-pressed", etat.mode == "essai" ? "true" : "false");
+  document.getElementById("surTitre").textContent = etat.mode == "demo" ? "Démonstration : je regarde le correcteur travailler" : "Texte guidé : je pose mes traces avant de corriger";
+  document.getElementById("titreTexte").textContent = tx.titre;
+  var total = 0, trouvees = 0;
+  for (k = 0; k < tx.phrases.length; k++){
+    if (!tx.phrases[k].ok){ total++; }
+    if (etat.marques[k].etat == "fixe"){ trouvees++; }
+  }
+  document.getElementById("compteur").textContent = "Erreurs trouvées : " + trouvees + " sur " + total;
+  var ct = document.getElementById("choixTextes");
+  ct.innerHTML = "";
+  ct.hidden = etat.mode == "demo";
+  if (etat.mode == "essai"){
+    for (k = 0; k < c.guides.length; k++){
+      (function(i){
+        var b = bouton("petit", "Texte " + (i + 1) + " : " + c.guides[i].titre, function(){ etat.texte = i; demarrer(); });
+        b.setAttribute("aria-pressed", i == etat.texte ? "true" : "false");
+        ct.appendChild(b);
+      })(k);
+    }
+  }
+}
+function estSouligne(it, m, i){ return it.rs.indexOf(i) > -1 && (m.recv || m.rt.indexOf(i) > -1); }
+function rendreTexte(){
+  var tx = texteCourant(), zone = document.getElementById("phrases"), chaine = chasseCourante().type == "chaine", p, i;
+  zone.innerHTML = "";
+  for (p = 0; p < tx.phrases.length; p++){
+    var it = tx.phrases[p], m = etat.marques[p];
+    var cls = "phrase " + (etat.fini || p < etat.phrase ? "fait" : (p == etat.phrase ? "actif" : "avenir"));
+    var ligne = el("div", cls);
+    ligne.setAttribute("data-p", p);
+    var cliquable = etat.mode == "essai" && !etat.fini && !etat.attente && p == etat.phrase && etat.geste < 2;
+    for (i = 0; i < it.mots.length; i++){
+      if (it.mots[i].p){ continue; }
+      (function(pp, ii){
+        var txt = it.mots[ii].t, c2 = "mot";
+        if (estSouligne(it, m, ii)){ c2 += " recv"; }
+        if (chaine){
+          if (m.etat == "fixe" && ii >= it.g0 && ii <= it.g1){
+            var neuf = it.fixMots[ii - it.g0];
+            if (neuf != txt){ c2 += " fixe"; txt = neuf; }
+          }
+          if (m.etat == "ok" && it.rs.indexOf(ii) > -1){ c2 += " ok"; }
+        } else if (ii == it.r){
+          if (m.etat == "ok"){ c2 += " ok"; }
+          if (m.etat == "fixe"){ c2 += " fixe"; txt = it.fix; }
+        }
+        if (m.don && ii >= it.d0 && ii <= it.d1){
+          c2 += " don";
+          if (ii == it.d0){ c2 += " don-g"; }
+          if (ii == it.d1){ c2 += " don-d"; }
+        }
+        var b = bouton(c2, txt, function(){ toucherMot(pp, ii); });
+        b.setAttribute("data-i", ii);
+        b.disabled = !cliquable;
+        if (ii + 1 < it.mots.length && it.mots[ii + 1].p){
+          var colle = el("span", "colle");
+          colle.appendChild(b);
+          colle.appendChild(el("span", "ponct", it.mots[ii + 1].t));
+          ligne.appendChild(colle);
+        } else { ligne.appendChild(b); }
+      })(p, i);
+    }
+    zone.appendChild(ligne);
+  }
+}
+function rendreGestes(){
+  var c = chasseCourante(), it = texteCourant().phrases[etat.phrase], pens = pensees(c, it);
+  var liste = document.getElementById("gestes"), g, k;
+  liste.innerHTML = "";
+  liste.hidden = etat.fini;
+  if (etat.fini){ return; }
+  for (g = 0; g < 4; g++){
+    var fait = etat.mode == "demo" ? (g < etat.geste || (g == etat.geste && etat.temps == 1)) : g < etat.geste;
+    var courant = g == etat.geste;
+    var li = el("li", "geste " + (courant ? "courant" : (fait ? "fait" : "avenir")));
+    li.appendChild(el("span", "no", String(g + 1)));
+    li.appendChild(el("span", "nom", c.gestes[g].n));
+    var corps = el("div", "corps");
+    if (!fait && !courant){ corps.appendChild(el("p", "sous", c.gestes[g].s)); }
+    if (courant || fait){ corps.appendChild(el("p", "question", pens[g].q)); }
+    if (fait){
+      corps.appendChild(el("p", "reponse", pens[g].r));
+      if (etat.mode == "essai"){
+        corps.appendChild(el("span", "badge" + (etat.gagnes[etat.phrase][g] ? "" : " aide"), etat.gagnes[etat.phrase][g] ? "Réussi du premier coup" : "Montré par le correcteur"));
+      }
+    }
+    if (courant && etat.mode == "essai"){
+      var ch = el("div", "choix");
+      if (g == 1 && c.type == "homo"){
+        ch.appendChild(bouton("", "Oui, ça se dit", function(){ repondreTest(true); }));
+        ch.appendChild(bouton("", "Non, ça ne se dit pas", function(){ repondreTest(false); }));
+        corps.appendChild(ch);
+      } else if (g == 1 && c.type == "chaine"){
+        corps.appendChild(el("p", "consigne", "Touche chaque mot qui accompagne le nom. Il y en a " + it.rs.length + "."));
+      } else if (g < 2){
+        corps.appendChild(el("p", "consigne", "Touche le mot dans la phrase surlignée."));
+      } else if (g == 2){
+        var opts = optionsTrait(c, it);
+        for (k = 0; k < opts.length; k++){
+          (function(o){ ch.appendChild(bouton("", o.l, function(){ repondreTrait(o.v); })); })(opts[k]);
+        }
+        corps.appendChild(ch);
+      } else if (etat.sousEtape == "verdict"){
+        ch.appendChild(bouton("", "C'est bien écrit", function(){ donnerVerdict(false); }));
+        ch.appendChild(bouton("", "Il y a une erreur", function(){ donnerVerdict(true); }));
+        corps.appendChild(ch);
+      } else {
+        corps.appendChild(el("p", "consigne", "Quelle est la bonne écriture ?"));
+        for (k = 0; k < etat.choixMel.length; k++){
+          (function(mot){ ch.appendChild(bouton("", mot, function(){ choisirFix(mot); })); })(etat.choixMel[k]);
+        }
+        corps.appendChild(ch);
+      }
+      if (etat.retro){
+        var r = el("p", "retro", etat.retro);
+        r.setAttribute("role", "status");
+        corps.appendChild(r);
+      }
+    }
+    li.appendChild(corps);
+    liste.appendChild(li);
+  }
+}
+function rendreActions(){
+  var zone = document.getElementById("actions"), tx = texteCourant(), n = tx.phrases.length;
+  var derniere = etat.phrase == n - 1;
+  zone.innerHTML = "";
+  if (etat.mode == "demo"){
+    if (etat.fini){
+      var b1 = el("div", "bilan");
+      b1.appendChild(el("p", "chiffre", "Démonstration terminée"));
+      b1.appendChild(el("p", "", "Le texte garde toutes les traces du correcteur. Il a vérifié chaque mot, même ceux qui étaient bien écrits."));
+      zone.appendChild(b1);
+      zone.appendChild(bouton("grand", "À ton tour : texte guidé", function(){ etat.mode = "essai"; etat.texte = 0; demarrer(); }));
+      zone.appendChild(bouton("grand second", "Revoir la démonstration", demarrer));
+      return;
+    }
+    var libelle = etat.temps == 0 ? "Voir la réponse du correcteur" : (etat.geste < 3 ? "Geste suivant" : (derniere ? "Terminer" : "Phrase suivante"));
+    zone.appendChild(bouton("grand", libelle, avancerDemo));
+    var lab = el("label", "coche");
+    var cb = el("input");
+    cb.type = "checkbox"; cb.id = "questionDabord"; cb.checked = etat.questionDabord;
+    cb.addEventListener("change", function(){ etat.questionDabord = cb.checked; });
+    lab.appendChild(cb);
+    lab.appendChild(el("span", "", "Poser la question à la classe avant de montrer la réponse"));
+    zone.appendChild(lab);
+    return;
+  }
+  if (etat.fini){
+    var total = n * 4, s = scoreGestes();
+    var msg = "Tu as fait tout le travail du correcteur, et c'est ce qui compte. Refais ce texte : les gestes vont devenir plus faciles.";
+    if (s >= Math.round(total * 0.9)){ msg = "Tu travailles comme un vrai correcteur : presque toutes tes traces sont justes."; }
+    else if (s >= Math.round(total * 0.6)){ msg = "Tes gestes se placent. Reprends un texte pour qu'ils deviennent automatiques."; }
+    var b2 = el("div", "bilan");
+    b2.appendChild(el("p", "chiffre", s + " gestes sur " + total + " réussis du premier coup"));
+    b2.appendChild(el("p", "", msg));
+    zone.appendChild(b2);
+    zone.appendChild(bouton("grand", "Essayer l'autre texte", function(){ etat.texte = (etat.texte + 1) % chasseCourante().guides.length; demarrer(); }));
+    zone.appendChild(bouton("grand second", "Refaire ce texte", demarrer));
+    return;
+  }
+  if (etat.attente){
+    zone.appendChild(bouton("grand", derniere ? "Voir mon bilan" : "Phrase suivante", phraseSuivante));
+  }
+}
+
+/* --- Flèches du mot qui commande vers chaque mot vérifié --- */
+var NS = "http://www.w3.org/2000/svg";
+function dessinerFleches(){
+  var svg = document.getElementById("fleches"), cont = document.getElementById("texte");
+  var rc = cont.getBoundingClientRect(), tx = texteCourant(), p, k;
+  while (svg.firstChild){ svg.removeChild(svg.firstChild); }
+  svg.setAttribute("viewBox", "0 0 " + rc.width + " " + rc.height);
+  for (p = 0; p < tx.phrases.length; p++){
+    var m = etat.marques[p], it = tx.phrases[p];
+    if (!m.don){ continue; }
+    var ligne = cont.querySelector(".phrase[data-p='" + p + "']");
+    if (!ligne){ continue; }
+    var a0 = ligne.querySelector("[data-i='" + it.d0 + "']").getBoundingClientRect();
+    var a1 = ligne.querySelector("[data-i='" + it.d1 + "']").getBoundingClientRect();
+    var x1 = (Math.abs(a0.top - a1.top) < 4 ? (a0.left + a1.right) / 2 : (a0.left + a0.right) / 2) - rc.left;
+    var y1 = a0.top - rc.top - 1;
+    for (k = 0; k < it.rs.length; k++){
+      if (!estSouligne(it, m, it.rs[k])){ continue; }
+      var b = ligne.querySelector("[data-i='" + it.rs[k] + "']").getBoundingClientRect();
+      var x2 = (b.left + b.right) / 2 - rc.left;
+      var y2 = b.top - rc.top - 3;
+      var h = Math.min(a0.height * 0.62, 14 + Math.abs(x2 - x1) * 0.14);
+      var trait = document.createElementNS(NS, "path");
+      trait.setAttribute("class", "trait");
+      trait.setAttribute("d", "M" + x1 + " " + y1 + " C" + x1 + " " + (y1 - h) + " " + x2 + " " + (y2 - h) + " " + x2 + " " + (y2 - 7));
+      svg.appendChild(trait);
+      var pointe = document.createElementNS(NS, "path");
+      pointe.setAttribute("class", "pointe");
+      pointe.setAttribute("d", "M" + (x2 - 8) + " " + (y2 - 10) + " L" + (x2 + 8) + " " + (y2 - 10) + " L" + x2 + " " + (y2 + 3) + " Z");
+      svg.appendChild(pointe);
+    }
+  }
+}
+function rendre(){
+  rendreEntete(); rendreTexte(); rendreGestes(); rendreActions();
+  requestAnimationFrame(dessinerFleches);
+}
+
+/* --- Confettis --- */
+function lancerConfettis(){
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches){ return; }
+  var cv = document.getElementById("confettis"), cx = cv.getContext("2d");
+  var couleurs = ["#2456E6", "#D6336C", "#0B7F5A", "#F2B705"], pieces = [], k, debut = null;
+  cv.width = window.innerWidth; cv.height = window.innerHeight;
+  for (k = 0; k < 110; k++){
+    pieces.push({x:Math.random() * cv.width, y:-20 - Math.random() * cv.height * 0.4, vx:(Math.random() - 0.5) * 3, vy:3 + Math.random() * 4, t:6 + Math.random() * 8, a:Math.random() * 6, c:couleurs[k % couleurs.length]});
+  }
+  function image(ts){
+    if (debut === null){ debut = ts; }
+    cx.clearRect(0, 0, cv.width, cv.height);
+    for (var i = 0; i < pieces.length; i++){
+      var q = pieces[i];
+      q.x += q.vx; q.y += q.vy; q.a += 0.12;
+      cx.save(); cx.translate(q.x, q.y); cx.rotate(q.a); cx.fillStyle = q.c; cx.fillRect(-q.t / 2, -q.t / 4, q.t, q.t / 2); cx.restore();
+    }
+    if (ts - debut < 2600){ requestAnimationFrame(image); } else { cx.clearRect(0, 0, cv.width, cv.height); }
+  }
+  requestAnimationFrame(image);
+}
+
+construireSelecteur();
+document.getElementById("modeDemo").addEventListener("click", function(){ etat.mode = "demo"; demarrer(); });
+document.getElementById("modeEssai").addEventListener("click", function(){ etat.mode = "essai"; demarrer(); });
+window.addEventListener("resize", dessinerFleches);
+if (document.fonts && document.fonts.ready){ document.fonts.ready.then(function(){ dessinerFleches(); }); }
+demarrer();
+
+</script>
+</body>
+</html>

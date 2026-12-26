@@ -1,0 +1,407 @@
+<!DOCTYPE html><meta charset="utf-8">
+<html lang="fr-CA"><head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La ville sur le réseau</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Nunito:wght@500;700;800;900&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+:root{--titre:'Young Serif','Nunito',serif;--fond:#eaf1f5;--papier:#fcfdfb;--encre:#1b2a3a;--encre2:#45566a;--trait:#bfcdd8;--dom:#1d4e7a;--accent:#d9480f;--surAccent:#fff;--okf:#d5ecdf;--okt:#114a30;--nonf:#fbe0d3;--nont:#6f2308;--ratio:6/5}
+@media (max-width:600px){:root{--ratio:23/20}}
+*{box-sizing:border-box;margin:0}
+html{font-size:clamp(17px,1.2vw,26px);-webkit-text-size-adjust:100%}
+body{font-family:'Nunito',sans-serif;background:var(--fond);color:var(--encre);line-height:1.42;min-height:100vh;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+h1,h2,h3{font-family:var(--titre);line-height:1.12;text-wrap:balance}
+::selection{background:var(--dom);color:#fff}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+input{accent-color:var(--dom)}
+[hidden]{display:none!important}
+.app{display:flex;flex-direction:column;min-height:100vh}
+.haut{display:flex;align-items:center;gap:.6rem 1rem;flex-wrap:wrap;padding:.55rem 1rem;background:var(--papier);border-bottom:2px solid var(--trait)}
+.haut h1{font-size:1.5rem;color:var(--dom);margin-right:auto}
+.onglets{display:flex;gap:.3rem;flex-wrap:wrap}
+.onglets button{min-height:54px;padding:.3rem .95rem;border:0;background:transparent;font-weight:800;border-bottom:5px solid transparent;border-radius:.4rem .4rem 0 0}
+.onglets button[aria-selected=true]{color:var(--dom);border-bottom-color:var(--dom);background:var(--fond)}
+.bt{min-height:54px;padding:.35rem 1rem;border-radius:.55rem;border:2px solid var(--trait);background:var(--papier);font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;transition:transform .15s,background .15s}
+.bt svg{width:1.3em;height:1.3em;flex:none}
+.bt:active{transform:translateY(2px)}
+.bt.p{background:var(--accent);border-color:var(--accent);color:var(--surAccent)}
+.bt[aria-pressed=true]{background:var(--dom);border-color:var(--dom);color:#fff}
+.bt:disabled{opacity:1;background:var(--fond);color:var(--encre2);border-style:dashed;cursor:default}
+.vue{flex:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,29vw,560px);min-height:0}
+.scene{position:relative;min-height:0;min-width:0;overflow:hidden}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cote{padding:.9rem 1.1rem 1rem;background:var(--papier);border-left:2px solid var(--trait);display:flex;flex-direction:column;gap:.8rem;overflow:auto}
+.cote h2{font-size:1.3rem}
+.cote h3{font-size:1.02rem;margin-bottom:.35rem}
+.rang{display:flex;flex-wrap:wrap;gap:.45rem}
+.rang .bt{flex:1 1 auto}
+.rep{padding:.65rem .8rem;border-radius:.55rem;background:var(--fond);text-wrap:pretty}
+.rep b{font-weight:900}
+.rep.ok{background:var(--okf);color:var(--okt)}
+.rep.non{background:var(--nonf);color:var(--nont)}
+.pas{display:flex;align-items:center;gap:.6rem}
+.pas .bt{width:58px;padding:0;font-size:1.4rem}
+.pas output{font-weight:900;font-size:1.25rem;min-width:3ch;text-align:center;font-variant-numeric:tabular-nums}
+.credit{padding:.3rem 1rem;font-size:.78rem;color:var(--encre2);background:var(--papier);border-top:2px solid var(--trait);display:flex;justify-content:space-between;gap:.2rem 1rem;flex-wrap:wrap}
+dialog{border:0;border-radius:.8rem;padding:1.4rem 1.6rem;max-width:44rem;width:calc(100% - 2rem);margin:auto;background:var(--papier);color:var(--encre);box-shadow:0 18px 50px rgba(20,25,30,.35)}
+dialog::backdrop{background:rgba(25,30,35,.55)}
+dialog h2{font-size:1.4rem;color:var(--dom);margin-bottom:.6rem}
+dialog p{margin-bottom:.6rem}
+input[type=range]{width:100%;height:54px;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.3rem .4rem;border-bottom:1px solid var(--trait)}
+@media (min-width:900px) and (min-height:560px){.app{height:100vh}.credit{flex:none}}
+@media (min-width:900px) and (max-height:559px){.scene{min-height:460px}}
+@media (max-width:899px){.vue{display:flex;flex-direction:column}.scene{aspect-ratio:var(--ratio,3/2);width:100%;flex:none}.cote{border-left:0;border-top:2px solid var(--trait);overflow:visible}.haut h1{width:100%;font-size:1.35rem}.haut{padding:.5rem .7rem}.onglets{width:100%;flex-wrap:nowrap}.onglets button{flex:1 1 0;padding:.25rem .3rem;font-size:.9rem;line-height:1.15}.haut .bt{flex:1;font-size:.9rem}.cote{padding:.8rem}}
+.grand .cote{display:none}.grand .vue{display:block}.grand .scene{height:calc(100vh - 8rem)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+@media (min-width:900px) and (max-width:1250px){.haut{gap:.3rem .5rem}.haut h1{font-size:1.2rem}.onglets button{padding:.3rem .55rem;font-size:.88rem}.haut .bt{padding:.3rem .6rem;font-size:.88rem}}
+.bt.p:disabled{background:var(--fond);color:var(--encre2);border-color:var(--trait)}
+
+.bt.p{background:#b83a08;border-color:#b83a08}
+h1,h2,h3{font-weight:400}
+.src{display:grid;grid-template-columns:1fr auto;gap:0 .5rem;align-items:center;padding:.1rem 0;border-bottom:1px solid var(--trait)}
+.src b{display:flex;align-items:center;gap:.45rem;line-height:1.15}.src i{width:.85rem;height:.85rem;border-radius:3px;flex:none}
+.src b span{font-size:.82rem;color:#7a5600;margin-left:auto}.src small{display:block;font-size:.78rem;color:var(--encre2);font-weight:700;line-height:1.25}
+.src .pas{gap:.2rem}.src .pas .bt{width:54px}.src .pas output{min-width:1.6ch;font-size:1.1rem}
+.budget{display:flex;gap:3px;height:1.3rem;margin:.25rem 0}.budget i{flex:1;background:#d9e2e9;border-radius:3px;transition:background .2s}.budget i.on{background:#c08a00}
+.tri{grid-column:1/-1;display:grid;grid-template-rows:auto 1fr;gap:.8rem;padding:1rem 1.2rem;min-height:0;overflow:auto;max-width:1700px;width:100%;margin:auto}
+.tri h2{font-size:1.5rem}
+.zone{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:1.2rem;min-height:0}
+.bac{border:3px dashed var(--trait);border-radius:.8rem;padding:.8rem;display:flex;flex-direction:column;gap:.45rem;background:var(--papier);text-align:left;font:inherit;color:inherit}
+.bac.ren{border-color:#2f7d55}.bac.nre{border-color:#8a5a2b}
+.bac h3{font-size:1.15rem}.bac p{font-size:.88rem;color:var(--encre2);font-weight:700}
+.bac ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.4rem}.bac li{display:flex;align-items:center;gap:.35rem;font-weight:800;padding:.2rem .55rem;border-radius:.4rem;background:var(--fond)}.bac li svg{width:1.7rem;height:1.7rem}
+.mil{display:flex;flex-direction:column;align-items:center;gap:.7rem;text-align:center}
+.mil>svg{width:min(15rem,34vh);height:auto}
+.mil h3{font-size:1.9rem}.mil .rang{width:100%}.mil .rep{width:100%}
+.barre{display:flex;height:3.4rem;border-radius:.5rem;overflow:hidden;margin:.3rem 0 .7rem}.barre i{display:block}
+.leg2{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;font-weight:800}.leg2 span{display:flex;align-items:center;gap:.4rem}.leg2 i{width:1rem;height:1rem;border-radius:3px}
+.compare{display:flex;flex-direction:column;gap:1rem;grid-column:1/-1;padding:1.2rem;max-width:1500px;width:100%;margin:0 auto;overflow:auto}
+.compare p{max-width:62ch;text-wrap:pretty}
+@media (max-width:899px){.zone{grid-template-columns:1fr 1fr}.mil{grid-column:1/-1;order:-1}.tri{padding:.8rem}.bac{padding:.6rem}.mil>svg{width:9rem}}
+</style></head><body>
+<div class="app">
+<header class="haut"><h1>La ville sur le réseau</h1>
+<nav class="onglets" role="tablist"><button role="tab" data-v="trier">Trier les sources</button><button role="tab" data-v="ville">Alimenter la ville</button><button role="tab" data-v="ontario">Comparer à l'Ontario</button></nav>
+<button class='bt' id='prog'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M12 6c-2-1.600-5-2-8-2v14c3 0 6 .4 8 2 2-1.600 5-2 8-2V4c-3 0-6 .4-8 2zM12 6v14'/></svg>Programme</button><button class='bt' id='plein'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/></svg>Plein écran</button></header>
+
+<main class="vue" id="v-trier" hidden><div class="tri">
+ <div><h2>Est-ce que ça se renouvelle?</h2><p>Une source est renouvelable si la nature la remplace aussi vite qu'on l'utilise.</p></div>
+ <div class="zone"><div class="bac ren"><h3>Renouvelable</h3><p>La nature la remplace vite.</p><ul id="l1"></ul></div>
+ <div class="mil" id="mil"></div>
+ <div class="bac nre"><h3>Non renouvelable</h3><p>Il en reste une quantité limitée.</p><ul id="l0"></ul></div></div>
+</div></main>
+
+<main class="vue" id="v-ville" hidden>
+ <div class="scene"><canvas id="c" aria-label="La ville, ses centrales et la courbe de la demande pendant une journée"></canvas></div>
+ <aside class="cote" style="gap:.55rem">
+  <div><h3 id="bud"></h3><div class="budget" id="jetons" aria-hidden="true"></div></div>
+  <div id="srcs"></div>
+  <div><h3>La journée à traverser</h3><div class="rang" id="jours"></div></div>
+  <button class="bt p" id="go">Faire passer la journée</button>
+  <div class="rep" id="rep" aria-live="polite"></div>
+  <button class="bt" id="ans" hidden>Garder ces choix pendant 30 ans</button>
+ </aside>
+</main>
+
+<main class="vue" id="v-ontario" hidden><div class="compare" id="cmp"></div></main>
+<footer class="credit"><span>Outil conçu par M. Rodrigue Oligny, EAO</span><span>Sciences et technologie, 5e année, domaine E</span></footer>
+</div>
+<dialog id="dlg"><h2>La conservation de l'énergie et des ressources</h2>
+<p><b>Attente E1.</b> Évaluer les effets de l'utilisation de l'énergie et des ressources sur la société et l'environnement, et proposer des options pour conserver l'énergie et les ressources.<br><b>Attente E2.</b> Démontrer sa compréhension de la conservation de l'énergie ainsi que des diverses formes, sources et utilisations de l'énergie et des ressources.</p>
+<p><b>E2.5</b> Distinguer les sources renouvelables et non renouvelables : « Trier les sources ».<br><b>E1.1 et E1.2</b> Effets à long terme et réduction de la consommation : « Alimenter la ville », avec le choix « Économiser ».<br><b>E2.6</b> Combustibles fossiles et atmosphère : le bouton « 30 ans ».</p>
+<p><b>D'où viennent les nombres.</b> Le gaz à effet de serre est calculé avec les valeurs médianes du GIEC (2014), sur toute la vie des installations, en grammes par kilowattheure : gaz naturel 490, solaire 48, hydroélectricité 24, nucléaire 12, éolien 11. Le portrait de l'Ontario vient de la Commission de l'énergie de l'Ontario (données de 2025). La ville est imaginaire : les jetons, la météo et la demande sont simplifiés pour le jeu.</p>
+<button class="bt p" id="ferme">Retourner à la ville</button></dialog>
+<script>
+var SOURCE = "<!DOCTYPE html>" + document.documentElement.outerHTML;
+function $(id){ return document.getElementById(id); }
+function borne(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function mel(a, b, t){ return a + (b - a) * t; }
+function nb(v, d){ return v.toFixed(d || 0).replace(".", ","); }
+var CALME = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* Secours : si la bibliothèque GSAP ne se charge pas, l'outil fonctionne quand même. */
+if (!window.gsap){
+  window.gsap = (function(){
+    var vifs = [];
+    function to(cible, v){
+      var t0 = performance.now() + (v.delay || 0) * 1000, dur = (v.duration === undefined ? 0.5 : v.duration) * 1000;
+      var dep = null, cles = Object.keys(v).filter(function(k){ return typeof v[k] === "number" && ["duration","delay","repeat"].indexOf(k) < 0; });
+      var a = { cible: cible, mort: false, kill: function(){ a.mort = true; } };
+      vifs.push(a);
+      function pas(t){
+        if (a.mort) return;
+        if (t < t0){ requestAnimationFrame(pas); return; }
+        var libre = !(cible && cible.nodeType);
+        if (!dep){ dep = {}; cles.forEach(function(k){ dep[k] = libre ? cible[k] : 0; }); }
+        var p = dur ? Math.min(1, (t - t0) / dur) : 1, e = v.ease === "none" ? p : 1 - Math.pow(1 - p, 3);
+        if (libre) cles.forEach(function(k){ cible[k] = dep[k] + (v[k] - dep[k]) * e; });
+        if (v.onUpdate) v.onUpdate();
+        if (p < 1) requestAnimationFrame(pas); else { a.mort = true; if (v.onComplete) v.onComplete(); }
+      }
+      requestAnimationFrame(pas);
+      return a;
+    }
+    return { to: to, from: function(c, v){ return to({}, { duration: v.duration, onComplete: v.onComplete }); },
+      killTweensOf: function(c){ vifs.forEach(function(a){ if (a.cible === c) a.mort = true; }); vifs = vifs.filter(function(a){ return !a.mort; }); } };
+  })();
+}
+var MINI = 0;
+function toile(id, L, H, dessin, cadrage){
+  var c = $(id), x = c.getContext("2d"), o = { c: c, x: x, L: L, H: H, k: 1, dx: 0, dy: 0 };
+  o.tracer = function(){
+    var w = c.clientWidth, h = c.clientHeight; if (!w || !h) return;
+    var d = Math.min(2, window.devicePixelRatio || 1);
+    if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)){ c.width = Math.round(w * d); c.height = Math.round(h * d); }
+    o.k = Math.min(w / o.L, h / o.H); o.dx = (w - o.L * o.k) / 2; o.dy = (h - o.H * o.k) * (cadrage === undefined ? 0.5 : cadrage);
+    x.setTransform(d * o.k, 0, 0, d * o.k, d * o.dx, d * o.dy);
+    o.g = -o.dx / o.k; o.h = -o.dy / o.k; o.d = o.g + w / o.k; o.b = o.h + h / o.k;
+    x.clearRect(o.g, o.h, o.d - o.g, o.b - o.h);
+    MINI = 11.5 / o.k; dessin(x, o);
+  };
+  if (window.ResizeObserver) new ResizeObserver(function(){ o.tracer(); }).observe(c); else window.addEventListener("resize", o.tracer);
+  return o;
+}
+function fleche(x, x1, y1, x2, y2, ep, coul){
+  var a = Math.atan2(y2 - y1, x2 - x1), t = ep * 2.6, l = Math.hypot(x2 - x1, y2 - y1); if (l < 3) return; t = Math.min(t, l * 0.7);
+  x.save(); x.translate(x1, y1); x.rotate(a); x.fillStyle = coul; x.beginPath();
+  x.moveTo(0, -ep / 2); x.lineTo(l - t, -ep / 2); x.lineTo(l - t, -t * 0.62); x.lineTo(l, 0); x.lineTo(l - t, t * 0.62); x.lineTo(l - t, ep / 2); x.lineTo(0, ep / 2); x.closePath(); x.fill(); x.restore();
+}
+function rond(x, a, b, l, h, r){ x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + l, b, a + l, b + h, r); x.arcTo(a + l, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + l, b, r); x.closePath(); }
+function texte(x, t, a, b, taille, coul, al, gras){ taille = Math.max(taille, Math.min(MINI, taille * 1.7)); x.font = (gras || 800) + " " + taille + "px Nunito, sans-serif"; x.fillStyle = coul; x.textAlign = al || "left"; x.textBaseline = "middle"; x.fillText(t, a, b); }
+var ONGLET = "", surOnglet = {};
+function onglet(n){
+  ONGLET = n;
+  Array.prototype.forEach.call(document.querySelectorAll(".onglets button"), function(b){ var s = b.getAttribute("data-v") === n; b.setAttribute("aria-selected", s ? "true" : "false"); $("v-" + b.getAttribute("data-v")).hidden = !s; });
+  if (surOnglet[n]) surOnglet[n]();
+}
+function enPlein(){ return document.fullscreenElement || document.webkitFullscreenElement; }
+function basculerPlein(){
+  var r = document.documentElement;
+  if (enPlein()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  if (document.body.classList.contains("grand")){ document.body.classList.remove("grand"); majPlein(); return; }
+  var f = r.requestFullscreen || r.webkitRequestFullscreen, permis = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+  if (f && permis){ try { var p = f.call(r); if (p && p.catch) p.catch(ouvrirAilleurs); return; } catch (e) {} }
+  ouvrirAilleurs();
+}
+function ouvrirAilleurs(){
+  var w = null;
+  if (window.self !== window.top){
+    try {
+      var bal = "scr" + "ipt", h = SOURCE, i = h.indexOf("<body"), etat = JSON.stringify(etatActuel());
+      h = h.slice(0, i) + "<" + bal + ">window.ETAT=" + etat + ";<" + "/" + bal + ">" + h.slice(i);
+      w = window.open(URL.createObjectURL(new Blob([h], { type: "text/html;charset=utf-8" })), "_blank");
+    } catch (e) { w = null; }
+  }
+  if (!w){ document.body.classList.add("grand"); majPlein(); }
+}
+function majPlein(){ $("plein").lastChild.textContent = (enPlein() || document.body.classList.contains("grand")) ? "Quitter" : "Plein écran"; }
+function demarrer(premier){
+  Array.prototype.forEach.call(document.querySelectorAll(".onglets button"), function(b){ b.onclick = function(){ onglet(b.getAttribute("data-v")); }; });
+  $("plein").onclick = basculerPlein; document.addEventListener("fullscreenchange", majPlein); document.addEventListener("webkitfullscreenchange", majPlein);
+  $("prog").onclick = function(){ $("dlg").showModal(); }; $("ferme").onclick = function(){ $("dlg").close(); };
+  var e = window.ETAT; if (e && restaurer) restaurer(e); onglet(e ? e.onglet : premier);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ onglet(ONGLET); });
+}
+
+/* ---------- Dessins des sources ---------- */
+var SV = "<svg viewBox='0 0 120 120' aria-hidden='true'>", DESS = {
+  soleil: "<circle cx='60' cy='60' r='25' fill='#f2b01e'/><path d='M60 8v18M60 94v18M8 60h18M94 60h18M23 23l13 13M84 84l13 13M97 23L84 36M36 84L23 97' stroke='#d98a00' stroke-width='8' stroke-linecap='round'/>",
+  vent: "<path d='M57 60h7l5 52H52z' fill='#8fa3b3'/><g fill='#f7fafc' stroke='#5d7486' stroke-width='3'><path d='M60 56C52 38 54 18 60 6c6 12 8 32 0 50z'/><path d='M60 56C52 38 54 18 60 6c6 12 8 32 0 50z' transform='rotate(120 60 56)'/><path d='M60 56C52 38 54 18 60 6c6 12 8 32 0 50z' transform='rotate(240 60 56)'/></g><circle cx='60' cy='56' r='6' fill='#5d7486'/>",
+  eau: "<path d='M10 20h42v84H10z' fill='#9a9f9c'/><path d='M52 30c22 4 22 40 26 74H52z' fill='#4b9ccb'/><path d='M52 46c14 4 14 30 17 58' stroke='#d8eef8' stroke-width='5' fill='none'/><path d='M4 104c12-8 20 8 32 0s20 8 32 0 20 8 32 0 10 4 14 2v12H4z' fill='#2b7fb3'/>",
+  bois: "<g stroke='#5b3716' stroke-width='4'><path d='M22 68h70v24H22z' fill='#9a6231'/><ellipse cx='92' cy='80' rx='8' ry='12' fill='#e0b880'/><path d='M34 44h58v24H34z' fill='#b0733c'/><ellipse cx='92' cy='56' rx='8' ry='12' fill='#e8c690'/></g><path d='M34 40c-2-18 14-26 26-22-2 14-12 22-26 22z' fill='#3f8f55'/>",
+  geo: "<path d='M6 62h108v52H6z' fill='#7a5a3c'/><path d='M6 92h108v22H6z' fill='#c9431c'/><path d='M50 60V96M70 60V96' stroke='#dfe7ec' stroke-width='9'/><path d='M36 62V36h48v26z' fill='#8fa3b3'/><path d='M50 28c-8-8 8-12 0-22M68 28c-8-8 8-12 0-22' stroke='#6d8292' stroke-width='6' fill='none' stroke-linecap='round'/>",
+  charbon: "<path d='M12 98l14-34 22-8 18-24 26 14 18 28-4 26z' fill='#2c2f33'/><path d='M26 64l20 10 20-42M46 74l12 24M66 58l26-12M66 58l22 22 22-6' stroke='#6b7178' stroke-width='4' fill='none'/>",
+  petrole: "<path d='M30 22h60v84H30z' fill='#3b4a57'/><ellipse cx='60' cy='22' rx='30' ry='9' fill='#5a6b7a'/><path d='M30 50h60M30 78h60' stroke='#7f91a0' stroke-width='5'/><path d='M60 54c12 15 13 20 13 25a13 13 0 01-26 0c0-5 1-10 13-25z' fill='#14181c'/>",
+  gaz: "<path d='M18 92h84v14H18z' fill='#59656f'/><path d='M60 14c24 24 30 38 26 56-4 14-14 20-26 20s-22-6-26-20c-4-18 6-26 12-34 2 8 6 10 8 8 4-6 4-16 6-30z' fill='#2f86c8'/><path d='M60 54c10 12 12 18 10 26-2 6-6 8-10 8s-8-2-10-8c-2-8 2-14 10-26z' fill='#bfe2f7'/>",
+  uranium: "<path d='M22 104c4-32 6-50 4-74h40c-2 24 0 42 4 74z' fill='#b9c3ca'/><ellipse cx='46' cy='30' rx='20' ry='6' fill='#8d9aa4'/><path d='M34 20c-6-10 12-8 6-16M54 20c-4-10 14-8 8-16' stroke='#8fa3b3' stroke-width='6' fill='none' stroke-linecap='round'/><path d='M76 104V74a16 16 0 0132 0v30z' fill='#7f8d97'/><circle cx='92' cy='82' r='9' fill='#f2b01e'/>"
+};
+var SRC = [
+  ["soleil", "Le soleil", 1, "Il brille chaque jour, qu'on capte sa lumière ou non."], ["vent", "Le vent", 1, "Le soleil réchauffe l'air et le vent recommence sans cesse."], ["eau", "L'eau des rivières", 1, "Le cycle de l'eau remplit les rivières."],
+  ["bois", "Le bois (biomasse)", 1, "Les arbres repoussent, à condition d'en replanter et de ne pas couper trop vite."], ["geo", "La chaleur de la Terre", 1, "L'intérieur de la Terre reste chaud pendant des milliards d'années."],
+  ["charbon", "Le charbon", 0, "Il s'est formé pendant des millions d'années. On le brûle en un instant."], ["petrole", "Le pétrole", 0, "Il s'est formé pendant des millions d'années à partir d'organismes marins."], ["gaz", "Le gaz naturel", 0, "Naturel ne veut pas dire renouvelable : il a mis des millions d'années à se former."],
+  ["uranium", "L'uranium", 0, "On l'extrait de mines et il ne se reforme pas. Pourtant, la centrale nucléaire émet très peu de gaz à effet de serre."]
+];
+var TR = { ordre: [], i: 0, faits: [], err: 0 };
+function recommencerTri(){ TR.ordre = SRC.map(function(s, i){ return i; }); for (var i = 8; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = TR.ordre[i]; TR.ordre[i] = TR.ordre[j]; TR.ordre[j] = t; } TR.i = 0; TR.faits = []; TR.err = 0; afficherTri(); }
+function afficherTri(){
+  ["1", "0"].forEach(function(k){ $("l" + k).innerHTML = TR.faits.filter(function(n){ return String(SRC[n][2]) === k; }).map(function(n){ return "<li>" + SV + DESS[SRC[n][0]] + "</svg>" + SRC[n][1] + "</li>"; }).join(""); });
+  var m = $("mil");
+  if (TR.i >= SRC.length){ m.innerHTML = SV + DESS.vent + "</svg><h3>Les neuf sources sont triées</h3><div class='rep ok'>" + (TR.err ? TR.err + (TR.err > 1 ? " réponses corrigées" : " réponse corrigée") + " en chemin. " : "Aucune erreur. ") + "Attention : renouvelable et propre ne sont pas des synonymes. L'uranium est non renouvelable, mais émet peu de gaz à effet de serre. Le bois est renouvelable, mais sa fumée pollue l'air.</div><div class='rang'><button class='bt' id='t-re'>Trier de nouveau</button><button class='bt p' id='t-go'>Alimenter la ville</button></div>"; $("t-re").onclick = recommencerTri; $("t-go").onclick = function(){ onglet("ville"); }; return; }
+  var s = SRC[TR.ordre[TR.i]];
+  m.innerHTML = SV + DESS[s[0]] + "</svg><h3>" + s[1] + "</h3><div class='rang'><button class='bt' id='t1'>← Renouvelable</button><button class='bt' id='t0'>Non renouvelable →</button></div><div class='rep' id='t-r'>Source " + (TR.i + 1) + " sur " + SRC.length + ". Combien de temps faut-il à la nature pour en refaire?</div>";
+  $("t1").onclick = function(){ juger(1); }; $("t0").onclick = function(){ juger(0); };
+}
+function juger(v){
+  var n = TR.ordre[TR.i], s = SRC[n], r = $("t-r"); if (v !== s[2]){ TR.err++; r.className = "rep non"; r.innerHTML = "<b>Pas tout à fait.</b> Pense au temps : quelques saisons, ou des millions d'années?"; return; }
+  TR.faits.push(n); TR.i++; var z = $("mil").querySelector(".rang"); $("l" + v).innerHTML += "<li>" + SV + DESS[s[0]] + "</svg>" + s[1] + "</li>"; r.className = "rep ok"; r.innerHTML = "<b>Oui.</b> " + s[3]; z.innerHTML = "<button class='bt p'>" + (TR.i < SRC.length ? "Voir la source suivante" : "Voir le bilan") + "</button>"; z.firstChild.onclick = afficherTri;
+  if (!CALME) gsap.from($("l" + v).lastChild, { scale: 0.6, duration: 0.35, ease: "back.out(2)" });
+}
+
+/* ---------- La ville ---------- */
+var C = {
+  nuc: { n: "Nucléaire", c: 9, max: 1, col: "#7a5aa6", g: 12, d: "250 MW, jour et nuit" },
+  hydro: { n: "Hydroélectricité", c: 4, max: 1, col: "#2b7fb3", g: 24, d: "130 MW, une seule rivière" },
+  vent: { n: "Parc éolien", c: 2, max: 3, col: "#3f9a86", g: 11, d: "jusqu'à 100 MW, selon le vent" },
+  sol: { n: "Parc solaire", c: 2, max: 3, col: "#e0a100", g: 48, d: "jusqu'à 100 MW, selon le soleil" },
+  gaz: { n: "Centrale au gaz", c: 2, max: 2, col: "#6b6f76", g: 490, d: "jusqu'à 150 MW, sur demande" },
+  bat: { n: "Batteries", c: 2, max: 2, col: "#c4447a", g: 0, d: "gardent les surplus" },
+  eco: { n: "Économiser", c: 2, max: 2, col: "#1b2a3a", g: 0, d: "−10 % de demande" }
+};
+var ORD = ["nuc", "sol", "vent", "hydro", "bat", "gaz"], BUDGET = 18;
+var JOURS = {
+  ete: { n: "Juillet", me: "Grand soleil, peu de vent, climatiseurs en marche.", sol: 0.9, a: 5.5, b: 20.8, vent: function(h){ return 0.22 + 0.1 * Math.sin(h / 24 * 6.28 + 2); }, dem: [175,165,160,158,160,172,195,215,230,245,260,275,285,295,305,315,322,325,315,300,285,260,225,195] },
+  nov: { n: "Novembre", me: "Ciel gris, vent fort.", sol: 0.22, a: 7.2, b: 16.6, vent: function(h){ return 0.72 + 0.16 * Math.sin(h / 24 * 12.5); }, dem: [180,172,168,168,175,195,230,255,255,248,242,240,240,238,240,250,275,300,305,295,278,252,220,195] },
+  jan: { n: "Janvier", me: "Froid intense, journée courte, presque pas de vent.", sol: 0.42, a: 7.6, b: 16.8, vent: function(h){ return 0.12 + 0.05 * Math.sin(h); }, dem: [240,232,230,230,238,262,300,325,322,310,300,295,292,290,295,310,335,350,348,338,322,300,272,250] }
+};
+var W = { ch: { nuc: 0, hydro: 1, vent: 0, sol: 0, gaz: 1, bat: 0, eco: 0 }, jour: "ete", h: 0, joue: false, res: null, bilans: {}, air: { n: 0 }, ans: false, t: 0 };
+function cout(){ return Object.keys(C).reduce(function(a, k){ return a + C[k].c * W.ch[k]; }, 0); }
+function soleil(j, h){ return h <= j.a || h >= j.b ? 0 : j.sol * Math.pow(Math.sin(Math.PI * (h - j.a) / (j.b - j.a)), 0.8); }
+function demande(j, h){ var i = Math.floor(h) % 24; return mel(j.dem[i], j.dem[(i + 1) % 24], h - Math.floor(h)) * (1 - 0.1 * W.ch.eco); }
+function simuler(k){
+  var j = JOURS[k], e, r = null, dep = 200 * W.ch.bat, tour;
+  for (tour = 0; tour < 3; tour++){ /* on répète la journée pour que la charge des batteries soit celle d'un cycle normal */
+    e = dep; r = { p: [], panne: 0, co2: 0, tot: 0, ren: 0, fos: 0, perdu: 0, manque: 0 };
+    for (var q = 0; q < 96; q++){
+      var h = q / 4, d = demande(j, h), reste = d, l = { h: h, d: d }, f = 0.25;
+      l.nuc = Math.min(reste, 250 * W.ch.nuc); reste -= l.nuc; var sn = 250 * W.ch.nuc - l.nuc;
+      var s = 100 * W.ch.sol * soleil(j, h), v = 100 * W.ch.vent * j.vent(h); l.sol = Math.min(reste, s); reste -= l.sol; l.vent = Math.min(reste, v); reste -= l.vent; var sur = sn + s - l.sol + v - l.vent;
+      l.hydro = Math.min(reste, 130 * W.ch.hydro); reste -= l.hydro;
+      var pos = Math.min(sur, 100 * W.ch.bat, (400 * W.ch.bat - e) / f); e += pos * f; r.perdu += (sur - pos) * f;
+      l.bat = Math.min(reste, 100 * W.ch.bat, e / f); e -= l.bat * f; reste -= l.bat;
+      l.gaz = Math.min(reste, 150 * W.ch.gaz); reste -= l.gaz; l.m = reste; l.e = e;
+      if (reste > 0.5) r.panne += f; r.manque += reste * f; r.tot += (d - reste) * f; r.ren += (l.sol + l.vent + l.hydro) * f; r.batt = (r.batt || 0) + l.bat * f;
+      ORD.forEach(function(c){ r.co2 += l[c] * f * C[c].g / 1000; }); r.p.push(l);
+    } dep = e;
+  } return r;
+}
+function resume(k){ var r = simuler(k); return r; }
+function hasard(i){ var v = Math.sin(i * 127.1 + 3.7) * 43758.5; return v - Math.floor(v); }
+function melcoul(a, b, t){ return "rgb(" + a.map(function(v, i){ return Math.round(mel(v, b[i], t)); }).join(",") + ")"; }
+var MAISONS = (function(){ var l = [], i; for (i = 0; i < 26; i++) l.push({ x: 392 + (i % 9) * 52 + (Math.floor(i / 9) % 2) * 22, y: 318 + Math.floor(i / 9) * 46, w: 36, h: 24 + ((i * 7) % 4) * (i < 9 ? 17 : 6), o: (i * 11) % 26 }); return l; })();
+var V = toile("c", 1200, 800, function(x, o){ dessiner(x, o); });
+function dessiner(x, o){
+  x.og = o.g; x.od = o.d;
+  var j = JOURS[W.jour], h = W.h, jourN = borne(Math.min((h - j.a + 0.8) / 1.6, (j.b + 0.8 - h) / 1.6), 0, 1), gris = W.jour === "nov" ? 0.55 : (W.jour === "jan" ? 0.2 : 0), i, t = W.t, q = W.res ? W.res.p[Math.min(95, Math.floor(h * 4))] : null;
+  var ciel = [mel(mel(28, 150, jourN), 178, gris * jourN), mel(mel(42, 200, jourN), 192, gris * jourN), mel(mel(74, 230, jourN), 204, gris * jourN)].map(Math.round);
+  x.fillStyle = "rgb(" + ciel.join(",") + ")"; x.fillRect(o.g, o.h, o.d - o.g, 260 - o.h);
+  if (jourN < 0.5){ x.fillStyle = "rgba(255,255,255," + (1 - jourN * 2) * 0.8 + ")"; for (i = 0; i < 40; i++){ x.beginPath(); x.arc(o.g + hasard(i) * (o.d - o.g), o.h + hasard(i + 50) * Math.max(10, 150 - o.h), 1.5 + i % 2, 0, 7); x.fill(); } }
+  var s = (h - j.a) / (j.b - j.a); if (s > 0 && s < 1){ x.fillStyle = gris > 0.4 ? "#f3ecc9" : "#ffd24a"; x.beginPath(); x.arc(110 + 980 * s, 205 - 150 * Math.sin(Math.PI * s), 34, 0, 7); x.fill(); }
+  if (W.jour === "nov"){ x.fillStyle = melcoul([70, 80, 98], [226, 231, 235], jourN); for (i = 0; i < 6; i++){ var nx = ((i * 230 + t * 34) % 1500) - 150, ny = 66 + (i % 3) * 34; x.beginPath(); x.ellipse(nx, ny, 84, 24, 0, 0, 7); x.ellipse(nx - 30, ny - 18, 38, 26, 0, 0, 7); x.ellipse(nx + 26, ny - 22, 42, 30, 0, 0, 7); x.fill(); } }
+  var nuit = 1 - jourN, hiver = W.jour === "jan", h1 = hiver ? [226, 234, 240] : (W.jour === "nov" ? [172, 156, 106] : [138, 178, 104]), h2 = hiver ? [208, 220, 230] : (W.jour === "nov" ? [150, 136, 92] : [116, 160, 88]), sb = [36, 54, 66];
+  function terre(c){ return melcoul(c, sb, nuit * 0.72); }
+  x.fillStyle = terre(h2); x.beginPath(); x.moveTo(o.g, 260); x.quadraticCurveTo(170, 130, 380, 236); x.quadraticCurveTo(620, 168, 820, 236); x.quadraticCurveTo(1000, 150, o.d, 230); x.lineTo(o.d, 470); x.lineTo(o.g, 470); x.fill();
+  x.fillStyle = terre(h1); x.beginPath(); x.moveTo(o.g, 270); x.quadraticCurveTo(600, 220, o.d, 270); x.lineTo(o.d, 480); x.lineTo(o.g, 480); x.fill();
+  /* rivière et barrage */
+  x.fillStyle = terre([74, 156, 203]); x.beginPath(); x.moveTo(40, 218); x.lineTo(150, 210); x.quadraticCurveTo(230, 300, 190, 370); x.quadraticCurveTo(170, 430, 250, 480); x.lineTo(110, 480); x.quadraticCurveTo(70, 420, 100, 350); x.quadraticCurveTo(110, 280, 40, 218); x.fill();
+  if (W.ch.hydro){ x.fillStyle = terre([150, 158, 160]); x.beginPath(); x.moveTo(70, 296); x.lineTo(236, 290); x.lineTo(228, 346); x.lineTo(80, 352); x.fill(); x.fillStyle = "rgba(235,246,252,.9)"; for (i = 0; i < 3; i++){ x.fillRect(108 + i * 38, 306, 17, 44); } if (W.joue && q && q.hydro > 1) for (i = 0; i < 6; i++){ x.beginPath(); x.arc(112 + i * 20, 352 + Math.sin(t * 9 + i) * 5, 7, 0, 7); x.fill(); } etiq(x, "Barrage", 152, 278); }
+  /* nucléaire et gaz */
+  if (W.ch.nuc){ x.fillStyle = terre([196, 203, 208]); [900, 965].forEach(function(a){ x.beginPath(); x.moveTo(a - 32, 330); x.quadraticCurveTo(a - 14, 268, a - 21, 238); x.lineTo(a + 21, 238); x.quadraticCurveTo(a + 14, 268, a + 32, 330); x.fill(); }); x.fillStyle = terre([164, 172, 180]); x.beginPath(); x.arc(1024, 306, 24, Math.PI, 0); x.lineTo(1048, 330); x.lineTo(1000, 330); x.fill(); x.fillStyle = "rgba(255,255,255," + mel(0.35, 0.8, jourN) + ")"; [900, 965].forEach(function(a, k){ for (i = 0; i < 4; i++){ var p = (t * 0.16 + i / 4 + k * 0.12) % 1; x.globalAlpha = 1 - p; x.beginPath(); x.arc(a + p * 34, 232 - p * 74, 12 + p * 18, 0, 7); x.fill(); } }); x.globalAlpha = 1; etiq(x, "Nucléaire", 1078, 346); }
+  for (i = 0; i < W.ch.gaz; i++){ var gx = 936 + i * 128; x.fillStyle = terre([146, 128, 118]); x.fillRect(gx, 398, 80, 38); x.fillStyle = terre([176, 74, 54]); x.fillRect(gx + 10, 358, 14, 42); x.fillRect(gx + 38, 358, 14, 42); if (q && q.gaz > 150 * i + 1){ x.fillStyle = "#4c4f55"; [17, 45].forEach(function(b, k){ for (var n = 0; n < 5; n++){ var p = (t * 0.32 + n / 5 + k * 0.1) % 1; x.globalAlpha = (1 - p) * 0.7; x.beginPath(); x.arc(gx + b + p * 40, 352 - p * 96, 7 + p * 17, 0, 7); x.fill(); } }); x.globalAlpha = 1; } } if (W.ch.gaz) etiq(x, "Gaz naturel", W.ch.gaz > 1 ? 1040 : 980, 454);
+  /* éoliennes */
+  var vit = j.vent(h); for (i = 0; i < W.ch.vent; i++) for (var n = 0; n < 2; n++) eolienne(x, 330 + i * 150 + n * 62, 262 - n * 20 - (i % 2) * 12, t * (0.4 + vit * 4) + i + n, terre([246, 249, 251]));
+  if (W.ch.vent) etiq(x, "Éoliennes", 322, 286);
+  /* solaire */
+  for (i = 0; i < W.ch.sol; i++) for (n = 0; n < 2; n++){ var px = 268 + (i % 3) * 0 - 0, sx = 270 + n * 58, sy = 338 + i * 40; x.fillStyle = "#1e3f66"; x.beginPath(); x.moveTo(sx, sy); x.lineTo(sx + 40, sy); x.lineTo(sx + 52, sy + 26); x.lineTo(sx + 12, sy + 26); x.fill(); x.strokeStyle = "rgba(190,220,245," + (0.35 + 0.6 * soleil(j, h)) + ")"; x.lineWidth = 2; x.stroke(); x.beginPath(); x.moveTo(sx + 6, sy + 13); x.lineTo(sx + 46, sy + 13); x.moveTo(sx + 20, sy); x.lineTo(sx + 32, sy + 26); x.stroke(); } if (W.ch.sol) etiq(x, "Solaire", 326, 322);
+  /* ville */
+  var part = q ? 1 - q.m / q.d : 1, eteint = q && q.m > 0.5 ? Math.max(3, Math.ceil((1 - part) * 26 * 1.6)) : 0;
+  MAISONS.forEach(function(m, k){ var noir = m.o < eteint; x.fillStyle = terre([[222, 196, 160], [196, 142, 120], [168, 178, 190]][k % 3]); x.fillRect(m.x, m.y - m.h, m.w, m.h + 14); if (k > 8){ x.fillStyle = terre([124, 62, 50]); x.beginPath(); x.moveTo(m.x - 5, m.y - m.h); x.lineTo(m.x + m.w / 2, m.y - m.h - 17); x.lineTo(m.x + m.w + 5, m.y - m.h); x.fill(); } if (hiver){ x.fillStyle = terre([250, 252, 254]); if (k > 8){ x.beginPath(); x.moveTo(m.x + 4, m.y - m.h - 7); x.lineTo(m.x + m.w / 2, m.y - m.h - 19); x.lineTo(m.x + m.w - 4, m.y - m.h - 7); x.fill(); } else x.fillRect(m.x, m.y - m.h - 5, m.w, 6); }
+    x.fillStyle = noir ? "#12181f" : (nuit > 0.35 ? "#ffdc6b" : "#5f7f96"); for (var r = 0; r < Math.floor((m.h + 8) / 17); r++){ x.fillRect(m.x + 6, m.y - m.h + 7 + r * 17, 9, 9); x.fillRect(m.x + 21, m.y - m.h + 7 + r * 17, 9, 9); } });
+  if (W.ch.bat){ for (i = 0; i < W.ch.bat; i++){ var bx = 868, by = 384 + i * 40; x.fillStyle = "#f4f6f8"; x.strokeStyle = "#8c2f56"; x.lineWidth = 4; rond(x, bx, by, 50, 28, 5); x.fill(); x.stroke(); x.fillStyle = "#c4447a"; x.fillRect(bx + 4, by + 4, 42 * (q ? q.e / (400 * W.ch.bat) : 0.5), 20); } etiq(x, "Batteries", 893, 368); }
+  if (hiver && !CALME){ x.fillStyle = "rgba(255,255,255,.85)"; for (i = 0; i < 40; i++){ x.beginPath(); x.arc(o.g + hasard(i) * (o.d - o.g) + Math.sin(t + i) * 12, (hasard(i + 50) * 470 + t * 38) % 470, 2.6, 0, 7); x.fill(); } }
+  if (eteint && W.joue){ x.fillStyle = "#8f2606"; rond(x, 505, 176, 240, 48, 9); x.fill(); texte(x, "Panne de courant", 625, 201, 27, "#fff", "center", 900); }
+  if (W.ans) atmosphere(x, o); else courbe(x, o);
+}
+function etiq(x, t, a, b){ var z = Math.max(20, Math.min(MINI, 32)); x.font = "900 " + z + "px Nunito, sans-serif"; var w = x.measureText(t).width + 16; a = borne(a, x.og + w / 2 + 4, x.od - w / 2 - 4); x.fillStyle = "rgba(252,253,251,.93)"; rond(x, a - w / 2, b - z * 0.65, w, z * 1.3, 6); x.fill(); texte(x, t, a, b + 1, 20, "#1b2a3a", "center", 900); }
+function eolienne(x, a, b, r, c){ x.strokeStyle = c; x.lineCap = "round"; x.lineWidth = 7; x.beginPath(); x.moveTo(a, b); x.lineTo(a, b - 92); x.stroke(); x.lineWidth = 6; for (var i = 0; i < 3; i++){ x.beginPath(); x.moveTo(a, b - 92); x.lineTo(a + 44 * Math.cos(r + i * 2.094), b - 92 + 44 * Math.sin(r + i * 2.094)); x.stroke(); } x.fillStyle = "#5d7486"; x.beginPath(); x.arc(a, b - 92, 6, 0, 7); x.fill(); x.lineCap = "butt"; }
+function courbe(x, o){
+  var pt = MINI > 26, X = pt ? 110 : 92, Y = pt ? 590 : 520, L = pt ? 1060 : 1070, H = pt ? 290 : 220, i, mx = 400, j = JOURS[W.jour], r = W.res, n = r ? Math.min(96, Math.floor(W.h * 4) + 1) : 0;
+  x.fillStyle = "#fcfdfb"; x.fillRect(o.g, 474, o.d - o.g, o.b - 474);
+  function px(h){ return X + L * h / 24; } function py(v){ return Y + H - H * v / mx; }
+  x.strokeStyle = "#dbe4ea"; x.lineWidth = 2; [100, 200, 300, 400].forEach(function(v){ x.beginPath(); x.moveTo(X, py(v)); x.lineTo(X + L, py(v)); x.stroke(); texte(x, String(v), X - 10, py(v), 20, "#45566a", "right", 800); }); texte(x, "MW", X - 10, py(0), 20, "#45566a", "right", 800);
+  [[0, "minuit"], [6, "6 h"], [12, "midi"], [18, "18 h"], [24, "minuit"]].forEach(function(q, k){ texte(x, q[1], px(q[0]), Y + H + (pt ? 32 : 22), 21, "#1b2a3a", k === 0 ? "left" : (k === 4 ? "right" : "center"), 800); });
+  if (n > 1){
+    var bas = []; for (i = 0; i < n; i++) bas.push(0);
+    ORD.concat(["m"]).forEach(function(c){ var ha = bas.map(function(b, i){ return b + r.p[i][c]; }); x.beginPath(); ha.forEach(function(v, i){ var a = px(r.p[i].h); if (i) x.lineTo(a, py(v)); else x.moveTo(a, py(v)); }); x.lineTo(px(Math.min(24, r.p[n - 1].h + 0.25)), py(ha[n - 1])); x.lineTo(px(Math.min(24, r.p[n - 1].h + 0.25)), py(bas[n - 1])); for (i = n - 1; i >= 0; i--) x.lineTo(px(r.p[i].h), py(bas[i])); x.closePath(); x.fillStyle = c === "m" ? "#8f2606" : C[c].col; if (ha.some(function(v, i){ return v - bas[i] > 0.3; })) x.fill(); bas = ha; });
+    if (W.joue){ x.strokeStyle = "#1b2a3a"; x.lineWidth = 3; x.beginPath(); x.moveTo(px(W.h), Y - 6); x.lineTo(px(W.h), Y + H); x.stroke(); }
+  }
+  x.strokeStyle = "#1b2a3a"; x.lineWidth = 5; x.setLineDash([11, 7]); x.beginPath(); for (i = 0; i <= 96; i++){ var hh = i / 4, d = demande(j, Math.min(23.99, hh)); if (i) x.lineTo(px(hh), py(d)); else x.moveTo(px(hh), py(d)); } x.stroke(); x.setLineDash([]);
+  x.strokeStyle = "#1b2a3a"; x.lineWidth = 3; x.beginPath(); x.moveTo(X, Y - 4); x.lineTo(X, Y + H); x.lineTo(X + L, Y + H); x.stroke();
+  var lx = X, ly = 496; x.strokeStyle = "#1b2a3a"; x.lineWidth = 5; x.setLineDash([9, 6]); x.beginPath(); x.moveTo(lx, ly); x.lineTo(lx + 40, ly); x.stroke(); x.setLineDash([]); texte(x, "demande de la ville", lx + 50, ly, 21, "#1b2a3a", "left", 900); lx += pt ? 450 : 260;
+  if (r) ORD.concat(["m"]).forEach(function(c){ if (!r.p.some(function(q){ return q[c] > 0.5; })) return; var nm = c === "m" ? "manque" : { nuc: "nucléaire", sol: "solaire", vent: "éolien", hydro: "hydro", bat: "batteries", gaz: "gaz" }[c]; x.fillStyle = c === "m" ? "#8f2606" : C[c].col; if (pt && lx + 150 > X + L){ lx = X; ly += 46; } x.fillRect(lx, ly - 9, 18, 18); texte(x, nm, lx + 25, ly, 21, "#1b2a3a", "left", 900); lx += x.measureText(nm).width + (pt ? 54 : 46); });
+}
+function atmosphere(x, o){
+  /* coupe de l'atmosphère : chaque point = 100 000 tonnes d'équivalent CO2 */
+  var i, n = Math.round(W.air.n), t = W.t; x.fillStyle = "#17304a"; x.fillRect(o.g, 474, o.d - o.g, o.b - 474); x.fillStyle = "#86b8d6"; x.fillRect(o.g, 530, o.d - o.g, 200); x.fillStyle = "#5f8a52"; x.fillRect(o.g, 730, o.d - o.g, o.b - 730);
+  texte(x, "L'atmosphère après " + Math.round(W.air.a || 0) + " ans", 60, 502, 28, "#fff", "left", 900);
+  var piege = borne(n / 330, 0.04, 0.9);
+  for (i = 0; i < 9; i++){ var p = (t * 0.22 + hasard(i + 9)) % 1, ax = 130 + i * 118, re = i / 9 < piege; x.strokeStyle = "#d9480f"; x.lineWidth = 6; x.beginPath(); var y0 = 728 - p * 230; if (re && y0 < 610) y0 = 610 + (610 - y0); for (var k = 0; k < 5; k++){ var yy = y0 + k * 9; if (k) x.lineTo(ax + (k % 2 ? 8 : -8), yy); else x.moveTo(ax, yy); } x.stroke(); }
+  for (i = 0; i < n; i++){ x.fillStyle = "#26323d"; x.beginPath(); x.arc(40 + ((i * 197.7) % 1120) + Math.sin(t * 0.6 + i) * 5, 544 + ((i * 61.3) % 168), 6, 0, 7); x.fill(); }
+  etiq(x, "chaleur du sol", 150, 760); etiq(x, "● = 100 000 tonnes de gaz ajoutées", 830, 760);
+}
+function majSrc(){
+  var c = cout(); $("bud").textContent = "Budget : " + c + " jetons sur " + BUDGET; var s = ""; for (var i = 0; i < BUDGET; i++) s += "<i" + (i < c ? " class='on'" : "") + "></i>"; $("jetons").innerHTML = s;
+  Object.keys(C).forEach(function(k){ $("n-" + k).textContent = W.ch[k]; $("m-" + k).disabled = W.joue || W.ch[k] <= 0; $("p-" + k).disabled = W.joue || W.ch[k] >= C[k].max || c + C[k].c > BUDGET; });
+}
+var EFFET = {
+  nuc: "Elle émet très peu de gaz à effet de serre, mais ses déchets radioactifs doivent être gardés en lieu sûr pendant très longtemps.",
+  hydro: "L'eau se renouvelle, mais un barrage inonde des terres et bloque le passage des poissons.",
+  vent: "Le vent est gratuit et renouvelable, mais il ne souffle pas toujours quand on en a besoin.",
+  sol: "Le soleil est gratuit et renouvelable, mais la nuit, les panneaux ne produisent rien.",
+  gaz: "On l'allume quand on veut, mais brûler un combustible fossile rejette beaucoup de gaz à effet de serre.",
+  bat: "Elles gardent les surplus pour plus tard, mais elles ne produisent pas d'énergie et demandent des métaux qu'on extrait de mines.",
+  eco: "L'énergie qu'on n'utilise pas n'a pas besoin d'être produite. C'est la seule solution sans centrale."
+};
+function changer(k, d){ W.ch[k] += d; W.res = null; W.bilans = {}; W.ans = false; W.h = 12; $("ans").hidden = true; majSrc(); majJours(); dire(d > 0 ? "<b>" + C[k].n + ".</b> " + EFFET[k] : c0()); V.tracer(); }
+function c0(){ var p = 250 * W.ch.nuc + 130 * W.ch.hydro + 150 * W.ch.gaz; return "<b>" + JOURS[W.jour].me + "</b> Tes centrales peuvent fournir " + p + " MW à toute heure. La demande monte jusqu'à " + Math.round(Math.max.apply(null, JOURS[W.jour].dem) * (1 - 0.1 * W.ch.eco)) + " MW. Quand risque-t-on d'en manquer?"; }
+function dire(h, c){ $("rep").className = "rep " + (c || ""); $("rep").innerHTML = h; }
+function majJours(){ Array.prototype.forEach.call($("jours").children, function(b){ var k = b.getAttribute("data-k"), r = W.bilans[k]; b.setAttribute("aria-pressed", k === W.jour ? "true" : "false"); b.disabled = W.joue; b.textContent = JOURS[k].n + (r ? (r.panne ? " ✗" : " ✓") : ""); }); }
+function heures(p){ var h = Math.floor(p), m = Math.round((p - h) * 60); return (h ? h + " h" : "") + (m ? (h ? " " : "") + m + (h ? "" : " min") : ""); }
+function lancer(){
+  W.res = simuler(W.jour); W.joue = true; W.ans = false; W.h = 0; $("ans").hidden = true; $("go").disabled = true; $("go").textContent = "La journée passe…"; majSrc(); majJours(); dire("Compare la ligne pointillée et les couleurs : chaque couleur est une source.");
+  if (window.innerWidth < 900) $("c").scrollIntoView({ block: "start", behavior: CALME ? "auto" : "smooth" });
+  gsap.to(W, { h: 23.99, duration: 13, ease: "none", onComplete: finJour });
+}
+function finJour(){
+  var r = W.res, k = W.jour; W.joue = false; W.bilans[k] = r; $("go").disabled = false; $("go").textContent = "Refaire passer la journée"; majSrc(); majJours(); $("ans").hidden = false;
+  var ren = Math.round(100 * r.ren / Math.max(1, r.tot - (r.batt || 0))), g = Math.round(r.co2), txt = "";
+  if (r.panne){ var pire = r.p.reduce(function(a, b){ return b.m > a.m ? b : a; }); txt = "<b>Panne pendant " + heures(r.panne) + ".</b> Le pire moment : vers " + (Math.floor(pire.h) || "minuit") + (Math.floor(pire.h) ? " h" : "") + ", il manque " + Math.round(pire.m) + " MW. " + (W.ch.sol && soleil(JOURS[k], pire.h) < 0.05 ? "Le soleil n'est pas là à cette heure. " : "") + (W.ch.vent && JOURS[k].vent(pire.h) < 0.3 ? "Il y a peu de vent. " : ""); }
+  else txt = "<b>Aucune panne.</b> ";
+  txt += ren + " % d'énergie renouvelable. Gaz à effet de serre : " + String(g).replace(/(?=(...)+$)/g, function(m, a, p){ return p ? " " : ""; }) + " tonnes dans la journée."; if (r.perdu > 150) txt += " Surplus perdu : " + Math.round(r.perdu) + " MWh. Pourrait-on le garder?";
+  var tous = Object.keys(JOURS).every(function(q){ return W.bilans[q] && !W.bilans[q].panne; });
+  if (tous){ var m = Object.keys(JOURS).reduce(function(a, q){ return a + W.bilans[q].co2; }, 0) / 3; txt += "<br><b>La ville traverse les trois journées!</b> " + (m > 600 ? "Peux-tu y arriver en brûlant moins de gaz?" : "Et avec très peu de gaz à effet de serre. Peux-tu dépenser moins de jetons?"); }
+  dire(txt, r.panne ? "non" : "ok"); V.tracer(); if (window.innerWidth >= 900) $("ans").scrollIntoView({ block: "nearest" });
+}
+function trenteAns(){
+  var l = Object.keys(JOURS).map(function(k){ return simuler(k).co2; }), an = (l[0] + l[1] + l[2]) / 3 * 365, tot = an * 30, pts = Math.round(tot / 100000);
+  W.ans = true; W.air = { n: 0, a: 0 }; $("ans").hidden = true; gsap.to(W.air, { n: pts, a: 30, duration: CALME ? 0 : 6, ease: "none" });
+  var mt = tot / 1000000; dire("<b>En 30 ans, la ville ajoute environ " + (mt >= 10 ? Math.round(mt) : nb(mt, 1)) + (mt >= 2 ? " millions" : " million") + " de tonnes de gaz à effet de serre.</b> " + (W.ch.gaz && mt > 5 ? "Quand on brûle du gaz naturel, le carbone enfoui sous terre depuis des millions d'années passe dans l'air. L'atmosphère change et retient plus de chaleur." : "C'est peu, mais ce n'est pas zéro : construire des centrales, des panneaux et des barrages demande aussi de l'énergie."));
+  if (window.innerWidth < 900) $("c").scrollIntoView({ block: "start" });
+}
+
+/* ---------- Comparer à l'Ontario ---------- */
+var ONT = [["Nucléaire", 46.2, "#7a5aa6"], ["Eau", 22.5, "#2b7fb3"], ["Gaz naturel et pétrole", 19.4, "#6b6f76"], ["Vent", 9.3, "#3f9a86"], ["Soleil", 2.1, "#e0a100"], ["Biomasse et stockage", 0.5, "#8a5a2b"]];
+function bande(l){ return "<div class='barre'>" + l.map(function(q){ return "<i style='width:" + q[1] + "%;background:" + q[2] + "'></i>"; }).join("") + "</div><div class='leg2'>" + l.map(function(q){ return "<span><i style='background:" + q[2] + "'></i>" + q[0] + " " + nb(q[1], q[3] ? 0 : 1) + " %</span>"; }).join("") + "</div>"; }
+function comparer(){
+  var s = {}, tot = 0, h; Object.keys(JOURS).forEach(function(k){ simuler(k).p.forEach(function(l){ ORD.forEach(function(c){ s[c] = (s[c] || 0) + l[c]; if (c !== "bat") tot += l[c]; }); }); });
+  h = "<h2>D'où vient l'électricité de l'Ontario?</h2><div>" + bande(ONT) + "</div><p>Données de 2025. L'Ontario ne produit plus d'électricité avec du charbon.</p><h2>Et ta ville?</h2>";
+  if (tot){ var l = [["Nucléaire", "nuc"], ["Eau", "hydro"], ["Gaz naturel", "gaz"], ["Vent", "vent"], ["Soleil", "sol"]].map(function(q){ return [q[0], 100 * s[q[1]] / tot, C[q[1]].col, 1]; }).filter(function(q){ return q[1] >= 0.5; }); h += "<div>" + bande(l) + "</div><p>Moyenne des trois journées, avec tes choix actuels.</p>"; } else h += "<p>Ta ville n'a encore aucune centrale. Choisis-en dans « Alimenter la ville ».</p>";
+  h += "<div class='rep'><b>À discuter.</b> Quelle part de l'électricité de l'Ontario est renouvelable? Quelle part émet peu de gaz à effet de serre? Pourquoi ces deux réponses sont-elles différentes?<br><button class='bt' id='rv' style='margin-top:.6rem'>Voir la réponse</button><span id='rvt' hidden></span></div>";
+  $("cmp").innerHTML = h; $("rv").onclick = function(){ this.hidden = true; $("rvt").hidden = false; $("rvt").textContent = "Renouvelable (eau, vent, soleil, biomasse) : environ 34 %. Peu de gaz à effet de serre : environ 80 %, parce qu'on ajoute le nucléaire, qui n'est pas renouvelable, mais qui ne brûle rien."; };
+}
+
+/* ---------- Départ ---------- */
+Object.keys(C).forEach(function(k){
+  var c = C[k], d = document.createElement("div"); d.className = "src"; d.innerHTML = "<div><b><i style='background:" + c.col + "'></i>" + c.n + "<span>" + c.c + " jetons</span></b><small>" + c.d + "</small></div><div class='pas'><button class='bt' id='m-" + k + "' aria-label='Retirer : " + c.n + "'>−</button><output id='n-" + k + "'></output><button class='bt' id='p-" + k + "' aria-label='Ajouter : " + c.n + "'>+</button></div>"; $("srcs").appendChild(d);
+  $("m-" + k).onclick = function(){ changer(k, -1); }; $("p-" + k).onclick = function(){ changer(k, 1); };
+});
+Object.keys(JOURS).forEach(function(k){ var b = document.createElement("button"); b.className = "bt"; b.setAttribute("data-k", k); b.onclick = function(){ W.jour = k; W.res = W.bilans[k] || null; W.h = W.res ? 23.99 : 12; W.ans = false; $("ans").hidden = !W.res; $("go").textContent = "Faire passer la journée"; majJours(); dire(c0()); V.tracer(); }; $("jours").appendChild(b); });
+$("go").onclick = lancer; $("ans").onclick = trenteAns;
+function etatActuel(){ return { onglet: ONGLET, ch: W.ch, jour: W.jour }; }
+function restaurer(e){ W.ch = e.ch; W.jour = e.jour; majSrc(); majJours(); dire(c0()); }
+surOnglet = { trier: function(){}, ville: function(){ V.tracer(); }, ontario: comparer };
+W.h = 12; recommencerTri(); majSrc(); majJours(); dire(c0()); demarrer("trier");
+var av = performance.now(); requestAnimationFrame(function f(t){ var dt = Math.min(0.05, (t - av) / 1000); av = t; if (ONGLET === "ville" && !document.hidden && (W.joue || W.ans)){ if (!CALME || W.joue) W.t += dt; V.tracer(); } requestAnimationFrame(f); });
+</script></body></html>

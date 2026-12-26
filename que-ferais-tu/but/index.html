@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Le but qui n'aurait pas dû compter — Dilemme moral 5e année</title>
+<style>
+  :root{
+    --parchment:#f4ecd8;
+    --parchment-dark:#e9dfc4;
+    --forest:#2f4a3c;
+    --forest-dark:#1e3229;
+    --forest-light:#4a6d58;
+    --gold:#b8892b;
+    --gold-light:#d4a94f;
+    --ink:#3a3226;
+    --white:#fffdf8;
+    --red:#9c3b3b;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; height:100%;
+    font-family:Georgia,'Times New Roman',serif;
+    background:var(--parchment);
+    color:var(--ink);
+    overflow:hidden;
+  }
+  #app{
+    width:100vw; height:100vh;
+    display:flex; flex-direction:column;
+  }
+  header{
+    background:linear-gradient(135deg,var(--forest),var(--forest-dark));
+    color:var(--parchment);
+    padding:1.1vh 3vw;
+    text-align:center;
+    box-shadow:0 3px 10px rgba(0,0,0,0.25);
+    flex-shrink:0;
+  }
+  header h1{ margin:0; font-size:2.1vw; letter-spacing:0.5px; }
+  header p{ margin:2px 0 0; color:var(--gold-light); font-style:italic; font-size:1.1vw; }
+
+  main{
+    flex:1;
+    overflow:hidden;
+    position:relative;
+  }
+  .slide{
+    position:absolute; inset:0;
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:2vh 4vw;
+    text-align:center;
+    animation:fade .4s ease;
+  }
+  .slide.active{ display:flex; }
+  @keyframes fade{ from{opacity:0; transform:translateY(1.5vh);} to{opacity:1; transform:translateY(0);} }
+
+  .slide h2{
+    color:var(--forest-dark);
+    font-size:2.3vw;
+    margin:0 0 1.5vh;
+    border-bottom:3px solid var(--gold);
+    padding-bottom:1vh;
+  }
+  .big-text{ font-size:1.5vw; line-height:1.55; max-width:78vw; }
+  .lead{ font-size:1.7vw; line-height:1.5; max-width:80vw; color:var(--forest-dark); font-weight:bold;}
+
+  /* NAV BAR */
+  nav.bottom{
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:var(--parchment-dark);
+    border-top:3px solid var(--gold);
+    padding:1vh 2vw;
+  }
+  .nav-btn{
+    font-family:Georgia,serif;
+    background:var(--forest);
+    color:var(--white);
+    border:none;
+    border-radius:14px;
+    padding:1.6vh 2.4vw;
+    font-size:1.3vw;
+    cursor:pointer;
+    box-shadow:0 3px 8px rgba(0,0,0,0.2);
+    transition:transform .15s, background .2s;
+  }
+  .nav-btn:hover{ background:var(--forest-light); transform:translateY(-2px); }
+  .nav-btn:disabled{ opacity:0.35; cursor:default; transform:none; }
+  .dots{ display:flex; gap:0.8vw; }
+  .dots span{
+    width:1.3vw; height:1.3vw; max-width:16px; max-height:16px; min-width:8px; min-height:8px;
+    border-radius:50%; background:var(--white); border:2px solid var(--gold); cursor:pointer;
+  }
+  .dots span.active{ background:var(--gold); }
+
+  /* SLIDE 1 : TITLE */
+  #s0 .field-icon{ width:min(38vh,30vw); }
+
+  /* SLIDE 2 : scenario */
+  .scenario-wrap{ display:flex; align-items:center; gap:3vw; max-width:90vw; }
+  #field-svg{ width:min(40vh,32vw); flex-shrink:0; }
+  .scenario-text{ text-align:left; font-size:1.45vw; line-height:1.6; max-width:44vw; }
+
+  /* SLIDE 3 : sondage */
+  .poll-options{ display:flex; gap:2vw; margin-top:2vh; flex-wrap:wrap; justify-content:center; }
+  .poll-card{
+    background:var(--white);
+    border:3px solid var(--forest-light);
+    border-radius:18px;
+    padding:2vh 1.6vw;
+    width:22vw;
+    min-width:220px;
+    cursor:pointer;
+    transition:transform .15s, border-color .2s;
+  }
+  .poll-card:hover{ transform:translateY(-4px); border-color:var(--gold); }
+  .poll-card .opt-title{ font-size:1.3vw; font-weight:bold; color:var(--forest-dark); margin-bottom:1vh; }
+  .poll-card .opt-desc{ font-size:1.05vw; line-height:1.4; }
+  .poll-card .tally{
+    margin-top:1.4vh;
+    font-size:2vw;
+    font-weight:bold;
+    color:var(--gold);
+  }
+  .poll-bar-bg{
+    background:var(--parchment-dark); border-radius:8px; height:1.4vh; margin-top:0.8vh; overflow:hidden;
+  }
+  .poll-bar-fill{ background:var(--gold); height:100%; width:0%; transition:width .4s; }
+  .poll-controls{ margin-top:2vh; display:flex; gap:1.2vw; }
+  .poll-controls button{
+    font-family:Georgia,serif; font-size:1.1vw; padding:1vh 1.6vw; border-radius:12px; cursor:pointer;
+    background:var(--white); border:2px solid var(--forest-light); color:var(--forest-dark);
+  }
+  .poll-controls button:hover{ background:var(--parchment-dark); }
+  .poll-hint{ font-size:1.05vw; font-style:italic; color:var(--forest-light); margin-top:1vh; }
+
+  /* SLIDE 4 : perspectives */
+  .persp-wrap{ display:flex; gap:2vw; justify-content:center; margin-top:1vh; flex-wrap:wrap; }
+  .persp-card{
+    width:24vw; min-width:230px;
+    background:var(--white);
+    border-radius:16px;
+    border:1px solid var(--parchment-dark);
+    box-shadow:0 3px 10px rgba(0,0,0,0.08);
+    cursor:pointer;
+    perspective:1200px;
+    height:34vh;
+  }
+  .persp-inner{
+    position:relative; width:100%; height:100%;
+    transition:transform .5s; transform-style:preserve-3d;
+  }
+  .persp-card.flipped .persp-inner{ transform:rotateY(180deg); }
+  .persp-face{
+    position:absolute; inset:0; backface-visibility:hidden;
+    border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:1.6vh 1.2vw;
+  }
+  .persp-front{ background:var(--white); }
+  .persp-front .icon{ font-size:3.4vw; margin-bottom:1vh; }
+  .persp-front .name{ font-size:1.4vw; font-weight:bold; color:var(--forest-dark); }
+  .persp-front .tap{ font-size:0.95vw; font-style:italic; color:var(--forest-light); margin-top:1vh; }
+  .persp-back{
+    background:var(--forest); color:var(--parchment); transform:rotateY(180deg);
+    font-size:1.05vw; line-height:1.45;
+  }
+
+  /* SLIDE 5 : discussion questions (progressive reveal) */
+  .discuss-list{ text-align:left; max-width:70vw; }
+  .discuss-item{
+    background:var(--white);
+    border-left:6px solid var(--gold);
+    border-radius:8px;
+    padding:1.6vh 1.6vw;
+    margin-bottom:1.6vh;
+    font-size:1.35vw;
+    line-height:1.5;
+    opacity:0;
+    transform:translateY(1vh);
+    transition:opacity .4s, transform .4s;
+  }
+  .discuss-item.shown{ opacity:1; transform:translateY(0); }
+  .reveal-next{
+    margin-top:1vh;
+    font-family:Georgia,serif;
+    background:var(--forest);
+    color:var(--white);
+    border:none;
+    border-radius:14px;
+    padding:1.4vh 2vw;
+    font-size:1.2vw;
+    cursor:pointer;
+  }
+  .reveal-next:disabled{ opacity:0.35; cursor:default; }
+
+  /* SLIDE 6 : valeurs */
+  .values-row{ display:flex; gap:2vw; margin-top:2vh; flex-wrap:wrap; justify-content:center; }
+  .value-chip{
+    background:var(--white); border:2px solid var(--gold);
+    border-radius:30px; padding:1.4vh 2vw; font-size:1.3vw; color:var(--forest-dark); font-weight:bold;
+  }
+
+  /* SLIDE 7 : conclusion */
+  .conclusion-box{
+    background:var(--white); border:2px solid var(--gold); border-radius:16px;
+    padding:3vh 3vw; max-width:70vw; font-size:1.4vw; line-height:1.6;
+  }
+
+  .teacher-note{
+    margin-top:2vh;
+    background:var(--parchment-dark);
+    border-left:5px solid var(--forest);
+    border-radius:6px;
+    padding:1.2vh 1.4vw;
+    font-size:1vw;
+    line-height:1.5;
+    max-width:74vw;
+    text-align:left;
+  }
+  .teacher-note strong{ color:var(--forest-dark); }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>⚽ Le but qui n'aurait pas dû compter</h1>
+    <p>Un dilemme moral — Enseignement religieux, 5e année</p>
+  </header>
+
+  <main>
+
+    <!-- SLIDE 0 : titre -->
+    <section class="slide active" id="s0">
+      <svg class="field-icon" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="95" fill="#3a6d4a" stroke="#b8892b" stroke-width="4"/>
+        <circle cx="100" cy="100" r="35" fill="none" stroke="#fffdf8" stroke-width="3"/>
+        <line x1="100" y1="5" x2="100" y2="195" stroke="#fffdf8" stroke-width="3"/>
+        <rect x="5" y="70" width="20" height="60" fill="none" stroke="#fffdf8" stroke-width="3"/>
+        <rect x="175" y="70" width="20" height="60" fill="none" stroke="#fffdf8" stroke-width="3"/>
+        <circle cx="60" cy="100" r="6" fill="#fffdf8"/>
+      </svg>
+      <p class="big-text" style="margin-top:2vh;">Une finale de soccer. Un but qui n'aurait pas dû compter.<br>Toi seul·e sais ce qui s'est vraiment passé.</p>
+      <p class="poll-hint">👉 Utilise les flèches en bas de l'écran pour avancer, au rythme de la classe.</p>
+    </section>
+
+    <!-- SLIDE 1 : mise en situation -->
+    <section class="slide" id="s1">
+      <h2>La mise en situation</h2>
+      <div class="scenario-wrap">
+        <svg id="field-svg" viewBox="0 0 200 260">
+          <rect x="10" y="10" width="180" height="240" fill="#3a6d4a" stroke="#b8892b" stroke-width="3"/>
+          <rect x="55" y="10" width="90" height="35" fill="none" stroke="#fffdf8" stroke-width="2"/>
+          <rect x="55" y="215" width="90" height="35" fill="none" stroke="#fffdf8" stroke-width="2"/>
+          <circle cx="100" cy="130" r="30" fill="none" stroke="#fffdf8" stroke-width="2"/>
+          <line x1="10" y1="130" x2="190" y2="130" stroke="#fffdf8" stroke-width="2"/>
+          <circle cx="100" cy="35" r="7" fill="#d4a94f"/>
+          <circle cx="80" cy="55" r="6" fill="#fffdf8" stroke="#1e3229" stroke-width="1.5"/>
+          <circle cx="120" cy="60" r="6" fill="#9c3b3b" stroke="#1e3229" stroke-width="1.5"/>
+        </svg>
+        <p class="scenario-text">
+          C'est la finale du tournoi de soccer de l'école. Ton équipe et l'équipe adverse sont à égalité, 2 à 2, dans les dernières minutes.<br><br>
+          Ton coéquipier tire au but. Le ballon frappe son bras avant d'entrer dans le filet — mais l'arbitre ne l'a pas vu. Le but est compté. Ton équipe gagne le tournoi !<br><br>
+          Tu es le seul ou la seule à avoir bien vu ce qui s'est passé. Personne ne t'a rien demandé. La coupe a déjà été remise à ton équipe.
+        </p>
+      </div>
+    </section>
+
+    <!-- SLIDE 2 : sondage -->
+    <section class="slide" id="s2">
+      <h2>Sondage de classe : que ferais-tu ?</h2>
+      <p class="big-text" style="font-size:1.25vw;">Lève la main pour ton choix — l'enseignant·e clique pour compter les votes.</p>
+      <div class="poll-options">
+        <div class="poll-card" data-idx="0">
+          <div class="opt-title">🤐 Je ne dis rien</div>
+          <div class="opt-desc">C'est fait, l'arbitre a tranché, ce n'est pas à moi de revenir là-dessus.</div>
+          <div class="poll-bar-bg"><div class="poll-bar-fill" id="bar0"></div></div>
+          <div class="tally" id="tally0">0</div>
+        </div>
+        <div class="poll-card" data-idx="1">
+          <div class="opt-title">🗣️ J'en parle à l'entraîneur</div>
+          <div class="opt-desc">Je vais voir l'entraîneur en privé pour lui dire ce que j'ai vu.</div>
+          <div class="poll-bar-bg"><div class="poll-bar-fill" id="bar1"></div></div>
+          <div class="tally" id="tally1">0</div>
+        </div>
+        <div class="poll-card" data-idx="2">
+          <div class="opt-title">🤔 Ça dépend...</div>
+          <div class="opt-desc">Mon choix dépendrait d'autre chose (à expliquer en classe).</div>
+          <div class="poll-bar-bg"><div class="poll-bar-fill" id="bar2"></div></div>
+          <div class="tally" id="tally2">0</div>
+        </div>
+      </div>
+      <div class="poll-controls">
+        <button type="button" id="reset-poll">↺ Réinitialiser le sondage</button>
+      </div>
+      <p class="poll-hint">Clique sur une carte à chaque main levée pour cette option.</p>
+    </section>
+
+    <!-- SLIDE 3 : perspectives -->
+    <section class="slide" id="s3">
+      <h2>Trois points de vue à explorer</h2>
+      <p class="big-text" style="font-size:1.2vw; margin-bottom:1vh;">Touche chaque carte pour la retourner.</p>
+      <div class="persp-wrap" id="persp-wrap"></div>
+    </section>
+
+    <!-- SLIDE 4 : discussion -->
+    <section class="slide" id="s4">
+      <h2>Questions pour la discussion en groupe</h2>
+      <div class="discuss-list" id="discuss-list"></div>
+      <button type="button" class="reveal-next" id="reveal-btn">Afficher la prochaine question ⬇️</button>
+    </section>
+
+    <!-- SLIDE 5 : valeurs -->
+    <section class="slide" id="s5">
+      <h2>Quelles valeurs sont en jeu ?</h2>
+      <p class="big-text" style="font-size:1.25vw;">Ce dilemme touche à plusieurs valeurs chrétiennes en même temps.</p>
+      <div class="values-row">
+        <div class="value-chip">⚖️ La justice</div>
+        <div class="value-chip">🗣️ L'honnêteté</div>
+        <div class="value-chip">🦁 Le courage</div>
+        <div class="value-chip">🤝 La loyauté envers l'équipe</div>
+      </div>
+      <p class="big-text" style="font-size:1.2vw; margin-top:2vh;">Parfois, deux bonnes valeurs semblent tirer dans des directions différentes — c'est ça, un vrai dilemme moral.</p>
+    </section>
+
+    <!-- SLIDE 6 : conclusion -->
+    <section class="slide" id="s6">
+      <h2>Pour terminer</h2>
+      <div class="conclusion-box">
+        Il n'existe pas de réponse unique et parfaite à ce dilemme. Ce qui compte, c'est d'apprendre à reconnaître quand nos valeurs entrent en tension, et à réfléchir avec notre tête <em>et</em> notre cœur avant d'agir.<br><br>
+        <strong>Dans ton journal de réflexion :</strong> écris ce que tu ferais, et surtout, explique pourquoi.
+      </div>
+      <div class="teacher-note">
+        <strong>Note pour l'enseignant·e :</strong> ce dilemme se prête bien à un retour écrit individuel après la discussion orale. Aucune réponse n'est présentée comme « la bonne » dans cette leçon — l'objectif est le raisonnement moral, pas la conformité à une réponse attendue.
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bottom">
+    <button class="nav-btn" id="prev-btn">⬅ Précédent</button>
+    <div class="dots" id="dots"></div>
+    <button class="nav-btn" id="next-btn">Suivant ➡</button>
+  </nav>
+</div>
+
+<script>
+// ---------- SLIDE NAVIGATION ----------
+const slides = document.querySelectorAll(".slide");
+const dotsWrap = document.getElementById("dots");
+let current = 0;
+slides.forEach((_, i)=>{
+  const dot = document.createElement("span");
+  dot.dataset.idx = i;
+  dot.addEventListener("click", ()=>goTo(i));
+  dotsWrap.appendChild(dot);
+});
+function updateNav(){
+  slides.forEach((s,i)=>s.classList.toggle("active", i===current));
+  dotsWrap.querySelectorAll("span").forEach((d,i)=>d.classList.toggle("active", i===current));
+  document.getElementById("prev-btn").disabled = current===0;
+  document.getElementById("next-btn").disabled = current===slides.length-1;
+}
+function goTo(i){ current = Math.max(0, Math.min(slides.length-1, i)); updateNav(); }
+document.getElementById("prev-btn").addEventListener("click", ()=>goTo(current-1));
+document.getElementById("next-btn").addEventListener("click", ()=>goTo(current+1));
+document.addEventListener("keydown", (e)=>{
+  if(e.key==="ArrowRight") goTo(current+1);
+  if(e.key==="ArrowLeft") goTo(current-1);
+});
+updateNav();
+
+// ---------- SLIDE 2 : sondage (manual tally, teacher-controlled) ----------
+const tallies = [0,0,0];
+function renderPoll(){
+  const total = tallies.reduce((a,b)=>a+b,0) || 1;
+  tallies.forEach((t,i)=>{
+    document.getElementById("tally"+i).textContent = t;
+    document.getElementById("bar"+i).style.width = Math.round((t/total)*100) + "%";
+  });
+}
+document.querySelectorAll(".poll-card").forEach(card=>{
+  card.addEventListener("click", ()=>{
+    const idx = +card.dataset.idx;
+    tallies[idx]++;
+    renderPoll();
+  });
+});
+document.getElementById("reset-poll").addEventListener("click", ()=>{
+  tallies[0]=0; tallies[1]=0; tallies[2]=0;
+  renderPoll();
+});
+
+// ---------- SLIDE 3 : perspectives ----------
+const perspectives = [
+  { icon:"🧍", name:"Toi", text:"Tu as vu le ballon toucher le bras. Tu te demandes : si je parle, mon équipe pourrait perdre la coupe. Si je me tais, est-ce que je porterai ce secret longtemps ?" },
+  { icon:"👥", name:"Ton coéquipier", text:"Il n'a peut-être même pas senti le ballon toucher son bras, ou il a agi sans réfléchir dans le feu de l'action. Il est aussi soulagé et fier de la victoire." },
+  { icon:"🧑‍🏫", name:"L'entraîneur", text:"Il veut que l'équipe gagne, mais il tient aussi à ce que les jeunes apprennent l'esprit sportif — même quand une règle jouerait contre eux." }
+];
+const perspWrap = document.getElementById("persp-wrap");
+perspectives.forEach(p=>{
+  const card = document.createElement("div");
+  card.className = "persp-card";
+  card.innerHTML = `
+    <div class="persp-inner">
+      <div class="persp-face persp-front">
+        <div class="icon">${p.icon}</div>
+        <div class="name">${p.name}</div>
+        <div class="tap">touche pour retourner</div>
+      </div>
+      <div class="persp-face persp-back">${p.text}</div>
+    </div>
+  `;
+  card.addEventListener("click", ()=>card.classList.toggle("flipped"));
+  perspWrap.appendChild(card);
+});
+
+// ---------- SLIDE 4 : discussion progressive ----------
+const discussQuestions = [
+  "Est-ce que garder le silence, ici, est vraiment la même chose que mentir ?",
+  "Est-ce que le fait que ce soit « juste un tournoi d'école » change quelque chose à ta réponse ?",
+  "Si ton coéquipier ne l'a pas fait exprès, est-ce que ça change ce que tu devrais faire ?",
+  "Que ferais-tu si c'était l'équipe adverse qui avait bénéficié de l'erreur, et non la tienne ?",
+  "Est-ce qu'il existe une façon d'agir qui respecte à la fois l'honnêteté et la loyauté envers ton équipe ?"
+];
+const discussList = document.getElementById("discuss-list");
+let shownCount = 0;
+function addNextQuestion(){
+  if(shownCount >= discussQuestions.length){
+    document.getElementById("reveal-btn").disabled = true;
+    document.getElementById("reveal-btn").textContent = "Toutes les questions sont affichées";
+    return;
+  }
+  const item = document.createElement("div");
+  item.className = "discuss-item";
+  item.textContent = (shownCount+1) + ". " + discussQuestions[shownCount];
+  discussList.appendChild(item);
+  requestAnimationFrame(()=> item.classList.add("shown"));
+  shownCount++;
+  if(shownCount >= discussQuestions.length){
+    document.getElementById("reveal-btn").disabled = true;
+    document.getElementById("reveal-btn").textContent = "Toutes les questions sont affichées";
+  }
+}
+document.getElementById("reveal-btn").addEventListener("click", addNextQuestion);
+</script>
+</body>
+</html>

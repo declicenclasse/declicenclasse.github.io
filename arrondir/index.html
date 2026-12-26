@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Arrondir les nombres — 3e à 6e année</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papier:#F7F2E9;
+  --carte:#FFFFFF;
+  --encre:#1C2A4A;
+  --encre-doux:#47567A;
+  --trait:#DCD2BE;
+  --trait-fort:#B4A88C;
+  --accent:#D9480F;
+  --accent-fonce:#A83507;
+  --accent-pale:#FBE9DF;
+  --bas:#2B8A3E;
+  --bas-fonce:#1F6B2F;
+  --bas-pale:#E4F3E6;
+  --sarcelle:#0B7285;
+  --jaune:#E7B400;
+  --rayon:18px;
+}
+*{box-sizing:border-box;}
+[hidden]{display:none !important;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--papier);
+  background-image:linear-gradient(rgba(28,42,74,.05) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(28,42,74,.05) 1px,transparent 1px);
+  background-size:32px 32px;
+  color:var(--encre);
+  font-family:Nunito,"Segoe UI",Verdana,sans-serif;
+  font-variant-numeric:tabular-nums;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  min-height:100vh;
+}
+@media (min-width:1100px){
+  body{overflow:hidden;}
+  .app{height:100vh;display:flex;flex-direction:column;}
+  .app-main{flex:1;overflow-y:auto;}
+}
+.app{max-width:1240px;margin:0 auto;padding:0 18px;}
+
+/* ---------- Entête ---------- */
+.entete{
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:22px 6px 14px;
+}
+.entete-titre{flex:1;min-width:260px;}
+.entete h1{
+  margin:0;
+  font-family:Fredoka,Nunito,sans-serif;
+  font-weight:600;
+  font-size:clamp(28px,4vw,40px);
+  letter-spacing:.3px;
+}
+.entete p{margin:4px 0 0;font-weight:700;color:var(--encre-doux);font-size:17px;}
+
+/* ---------- Boutons ---------- */
+.btn{
+  font-family:Fredoka,Nunito,sans-serif;
+  font-weight:600;
+  font-size:19px;
+  min-height:54px;
+  padding:10px 22px;
+  border-radius:14px;
+  border:2px solid var(--encre);
+  background:var(--carte);
+  color:var(--encre);
+  cursor:pointer;
+  box-shadow:0 3px 0 var(--encre);
+  display:inline-flex;align-items:center;gap:10px;
+}
+.btn:active{transform:translateY(3px);box-shadow:none;}
+.btn svg{flex:none;}
+.btn-accent{background:var(--accent);border-color:var(--accent-fonce);color:#fff;box-shadow:0 3px 0 var(--accent-fonce);}
+.btn[disabled]{opacity:.4;cursor:default;}
+button:focus-visible{outline:3px solid var(--jaune);outline-offset:2px;}
+
+.btn-lien{
+  font-family:Nunito,sans-serif;font-weight:800;font-size:16px;
+  min-height:54px;padding:8px 18px;
+  border:none;background:transparent;color:var(--encre-doux);
+  text-decoration:underline;cursor:pointer;
+}
+
+/* ---------- Onglets ---------- */
+.onglets{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding:6px 8px 14px;}
+.onglets button{
+  font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:21px;
+  min-height:54px;padding:8px 28px;
+  border-radius:999px;border:2px solid var(--trait-fort);
+  background:var(--carte);color:var(--encre-doux);cursor:pointer;
+}
+.onglets button[aria-pressed="true"]{
+  background:var(--encre);border-color:var(--encre);color:#fff;
+  box-shadow:0 3px 0 #101C33;
+}
+
+/* ---------- Page active ---------- */
+.page{display:none;}
+.page.actif{display:block;}
+
+.carte{
+  background:var(--carte);
+  border:2px solid var(--trait);
+  border-radius:var(--rayon);
+}
+
+/* ---------- Puces d'étapes ---------- */
+.puces{display:flex;gap:8px;flex-wrap:wrap;margin:0 4px 12px;}
+.puce{
+  font-weight:800;font-size:15px;color:var(--encre-doux);
+  padding:7px 14px;border-radius:999px;
+  border:2px solid var(--trait);background:var(--carte);
+}
+.puce.actif{border-color:var(--encre);color:var(--encre);background:#EFE9DB;}
+.puce.fait{border-color:var(--bas);color:var(--bas);}
+
+/* ---------- Réglages ---------- */
+.reglages{
+  display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;
+  padding:16px 20px;margin-bottom:16px;
+}
+.champ{display:flex;flex-direction:column;gap:6px;}
+.champ span{font-weight:900;font-size:15px;color:var(--encre-doux);}
+.champ select,.champ input{
+  font-family:Nunito,sans-serif;font-weight:800;font-size:20px;
+  min-height:54px;padding:6px 12px;border-radius:12px;
+  border:2px solid var(--trait-fort);background:var(--papier);color:var(--encre);
+}
+.champ input{width:170px;}
+.reglages .btn{margin-bottom:1px;}
+
+/* ---------- Scène ---------- */
+.scene{padding:8px 8px 0;margin-bottom:16px;}
+.scene svg{width:100%;height:auto;display:block;}
+svg text{font-family:Fredoka,Nunito,sans-serif;}
+svg .txt-nunito{font-family:Nunito,sans-serif;}
+
+.repere{transform-box:fill-box;transform-origin:center;animation:popIn .5s cubic-bezier(.34,1.56,.64,1) both;}
+.point-nombre{transform-box:fill-box;transform-origin:center;animation:popIn .5s cubic-bezier(.34,1.56,.64,1) both;}
+.zone-bas,.zone-haut{transform-box:fill-box;transform-origin:center;animation:grandirX .5s cubic-bezier(.22,1,.36,1) both;}
+.zone-haut{animation-delay:.08s;}
+.milieu{animation:fadeUp .45s ease both;animation-delay:.15s;opacity:0;}
+.anneau{transform-box:fill-box;transform-origin:center;animation:pulsation 1.2s ease-in-out infinite;}
+.saut path{stroke-dasharray:1;stroke-dashoffset:1;animation:dessine .7s ease-out .2s forwards;}
+.saut polygon{opacity:0;animation:apparatTete .25s ease .85s forwards;}
+@keyframes popIn{0%{opacity:0;transform:scale(.3);}65%{opacity:1;transform:scale(1.15);}100%{opacity:1;transform:scale(1);}}
+@keyframes fadeUp{0%{opacity:0;transform:translateY(10px);}100%{opacity:1;transform:translateY(0);}}
+@keyframes grandirX{0%{transform:scaleX(0);}100%{transform:scaleX(1);}}
+@keyframes pulsation{0%,100%{stroke-width:4;opacity:1;}50%{stroke-width:8;opacity:.55;}}
+@keyframes dessine{0%{stroke-dashoffset:1;}100%{stroke-dashoffset:0;}}
+@keyframes apparatTete{0%{opacity:0;}100%{opacity:1;}}
+
+/* ---------- Décision ---------- */
+.decision{
+  display:flex;gap:16px;justify-content:center;align-items:center;flex-wrap:wrap;
+  margin-bottom:16px;
+}
+.btn-choix{font-size:22px;padding:12px 34px;}
+.btn-choix.bas{background:var(--bas);border-color:var(--bas-fonce);color:#fff;box-shadow:0 3px 0 var(--bas-fonce);}
+.btn-choix.haut{background:var(--accent);border-color:var(--accent-fonce);color:#fff;box-shadow:0 3px 0 var(--accent-fonce);}
+
+/* ---------- Explication ---------- */
+.explication{padding:18px 24px;margin-bottom:16px;min-height:96px;}
+.explication .texte{margin:0;font-size:21px;line-height:1.5;font-weight:700;}
+.explication .texte .etiquette-etape{color:var(--accent);font-weight:900;}
+.explication .texte .reponse-bas{color:var(--bas);font-weight:900;}
+.explication .texte .reponse-haut{color:var(--accent);font-weight:900;}
+
+.carte-chiffre{
+  margin-top:14px;padding:14px 18px;
+  border:2px dashed var(--trait-fort);border-radius:14px;
+  display:flex;gap:20px;align-items:center;flex-wrap:wrap;
+  background:#FDFBF5;
+}
+.carte-chiffre .titre-carte{font-weight:900;font-size:15px;color:var(--encre-doux);max-width:130px;line-height:1.25;}
+.carte-chiffre .grand-nombre{
+  font-family:Fredoka,Nunito,sans-serif;font-weight:600;
+  font-size:clamp(30px,4.5vw,44px);line-height:1.2;white-space:nowrap;
+}
+.dgt{display:inline-block;padding:1px 7px;border-radius:9px;}
+.dgt-garde{box-shadow:inset 0 -5px 0 var(--trait-fort);}
+.dgt-decide{background:var(--accent);color:#fff;}
+.carte-chiffre .verdict{font-weight:900;font-size:19px;flex:1;min-width:220px;}
+
+.regle-strip{
+  margin-top:14px;padding-top:12px;
+  border-top:2px solid var(--trait);
+  display:flex;gap:24px;flex-wrap:wrap;
+  font-weight:900;font-size:18px;
+}
+.regle-strip .bas{color:var(--bas);}
+.regle-strip .haut{color:var(--accent);}
+
+/* ---------- Pour l'enseignant ---------- */
+details.enseignant{padding:0 20px;margin-bottom:20px;}
+details.enseignant summary{
+  cursor:pointer;padding:14px 0;
+  font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:20px;
+  color:var(--sarcelle);
+}
+details.enseignant div{padding:0 4px 16px;line-height:1.55;font-size:16.5px;}
+details.enseignant h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:18px;margin:14px 0 4px;}
+
+footer{
+  text-align:center;padding:16px 12px 24px;
+  color:var(--encre-doux);font-size:14.5px;font-weight:700;
+}
+
+#confettis{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30;}
+
+/* ---------- Grand écran (repli plein écran) ---------- */
+body.grand .entete p,body.grand footer{display:none;}
+body.grand .app{max-width:none;}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="entete">
+    <div class="entete-titre">
+      <h1>Arrondir les nombres</h1>
+      <p>De quel repère mon nombre est-il le plus proche? — 3e à 6e année</p>
+    </div>
+    <button class="btn" id="plein" aria-label="Passer en plein écran">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      <span id="plein-libelle">Plein écran</span>
+    </button>
+  </header>
+
+  <nav class="onglets" id="onglets" aria-label="Choisir l'année scolaire"></nav>
+
+  <main class="app-main" id="pages"></main>
+
+  <footer>
+    Outil conçu par M. Rodrigue Oligny, EAO — Programme-cadre de mathématiques de l'Ontario (2020), domaine B — Nombres.
+  </footer>
+</div>
+<canvas id="confettis" aria-hidden="true"></canvas>
+
+<script>
+var SOURCE = "";
+try { SOURCE = "<!doctype html>\n" + document.documentElement.outerHTML; } catch (e) {}
+
+/* ============================================================
+   Données : une liste d'unités par année scolaire.
+   pas         : taille du bond en unités internes (entier)
+   decGen      : décimales affichées et générées (0 = entiers)
+   gardeFR / decideFR : position du chiffre comptée depuis la droite
+   ============================================================ */
+var NIVEAUX = [
+  {
+    cle:"n3", etiquette:"3e année",
+    unites:[
+      {et:"à la dizaine près", pas:10, decGen:0, garde:"dizaines", decide:"unités", gardeFR:2, decideFR:1, min:10, max:999},
+      {et:"à la centaine près", pas:100, decGen:0, garde:"centaines", decide:"dizaines", gardeFR:3, decideFR:2, min:100, max:999}
+    ],
+    curriculum:"Curriculum de l'Ontario (2020), domaine B — Nombres : <strong>B1.3</strong>, arrondir des nombres entiers à la dizaine ou à la centaine près, dans divers contextes."
+  },
+  {
+    cle:"n4", etiquette:"4e année",
+    unites:[
+      {et:"à la dizaine près", pas:10, decGen:0, garde:"dizaines", decide:"unités", gardeFR:2, decideFR:1, min:100, max:9999},
+      {et:"à la centaine près", pas:100, decGen:0, garde:"centaines", decide:"dizaines", gardeFR:3, decideFR:2, min:100, max:9999},
+      {et:"au millier près", pas:1000, decGen:0, garde:"unités de mille", decide:"centaines", gardeFR:4, decideFR:3, min:1000, max:9999}
+    ],
+    curriculum:"Curriculum de l'Ontario (2020), domaine B — Nombres : <strong>B1.3</strong>, arrondir des nombres entiers à la dizaine, à la centaine ou au millier près, dans divers contextes."
+  },
+  {
+    cle:"n5", etiquette:"5e année",
+    unites:[
+      {et:"à la dizaine près", pas:10, decGen:0, garde:"dizaines", decide:"unités", gardeFR:2, decideFR:1, min:1000, max:99999},
+      {et:"à la centaine près", pas:100, decGen:0, garde:"centaines", decide:"dizaines", gardeFR:3, decideFR:2, min:1000, max:99999},
+      {et:"au millier près", pas:1000, decGen:0, garde:"unités de mille", decide:"centaines", gardeFR:4, decideFR:3, min:1000, max:99999},
+      {et:"à la dizaine de mille près", pas:10000, decGen:0, garde:"dizaines de mille", decide:"unités de mille", gardeFR:5, decideFR:4, min:10000, max:99999},
+      {et:"au dixième près", pas:10, decGen:2, garde:"dixièmes", decide:"centièmes", gardeFR:2, decideFR:1, min:1, max:99.99}
+    ],
+    curriculum:"Curriculum de l'Ontario (2020), domaine B — Nombres : <strong>B1.1</strong>, lire et représenter des nombres entiers jusqu'à 100 000; <strong>B1.6</strong>, arrondir des nombres décimaux au dixième près, dans divers contextes. Pour B1.6, choisis l'unité « au dixième près »."
+  },
+  {
+    cle:"n6", etiquette:"6e année",
+    unites:[
+      {et:"au nombre entier près", pas:10, decGen:1, garde:"unités", decide:"dixièmes", gardeFR:2, decideFR:1, min:1, max:99.9},
+      {et:"au dixième près", pas:10, decGen:2, garde:"dixièmes", decide:"centièmes", gardeFR:2, decideFR:1, min:1, max:99.99},
+      {et:"au centième près", pas:10, decGen:3, garde:"centièmes", decide:"millièmes", gardeFR:2, decideFR:1, min:1, max:9.999},
+      {et:"à la dizaine de mille près", pas:10000, decGen:0, garde:"dizaines de mille", decide:"unités de mille", gardeFR:5, decideFR:4, min:10000, max:999999},
+      {et:"à la centaine de mille près", pas:100000, decGen:0, garde:"centaines de mille", decide:"dizaines de mille", gardeFR:6, decideFR:5, min:100000, max:999999}
+    ],
+    curriculum:"Curriculum de l'Ontario (2020), domaine B — Nombres : <strong>B1.1</strong>, lire et représenter des nombres entiers jusqu'à un million; <strong>B1.5</strong>, arrondir des nombres décimaux au dixième, au centième ou au nombre entier près, dans divers contextes."
+  }
+];
+
+var NOTE_ENSEIGNANT = ""
+ + "<div>"
+ + "<p>L'élève apprend que l'arrondissement est d'abord une question de <strong>proximité</strong> : on cherche les deux repères qui encadrent le nombre, on place le nombre, on regarde de quel côté du point milieu il tombe. La règle du « chiffre qui décide » (0 à 4 : vers le bas; 5 à 9 : vers le haut) vient <strong>confirmer</strong> ce que l'élève voit sur la droite, elle ne remplace pas le raisonnement.</p>"
+ + "<p>Le moment <strong>« Ta décision »</strong> invite l'élève à prédire avant la révélation. Une erreur ne donne jamais de verdict sec : la rétroaction est directionnelle (« de quel côté du point milieu le nombre se trouve-t-il? »). Si un nombre tombe <strong>pile au point milieu</strong>, l'outil nomme la convention : on arrondit vers le haut.</p>"
+ + "<p><strong>Vocabulaire à installer</strong> : repère, encadrer, point milieu, arrondir vers le bas, arrondir vers le haut, chiffre qui décide, symbole ≈ (approximativement égal à).</p>"
+ + "<h3>Liens au curriculum</h3>"
+ + "<p>CURRICULUM_ICI</p>"
+ + "</div>";
+
+var etat = {};
+var niveauActif = null;
+
+/* ============================== Outils ============================== */
+function $(id){ return document.getElementById(id); }
+
+function fmt(nInt, dec){
+  var v = nInt < 0 ? -nInt : nInt;
+  var signe = nInt < 0 ? "-" : "";
+  var p = Math.pow(10, dec);
+  var ent = Math.floor(v / p);
+  var frac = dec > 0 ? String(v % p) : "";
+  while (frac.length < dec) { frac = "0" + frac; }
+  var s = String(ent);
+  var grp = "";
+  while (s.length > 3) {
+    grp = "\u00A0" + s.slice(s.length - 3) + grp;
+    s = s.slice(0, s.length - 3);
+  }
+  return signe + s + grp + (dec > 0 ? "," + frac : "");
+}
+
+/* Un repère au dixième près s'écrit 78,6 et non 78,60. */
+function rep10(n, u){ return u.decGen > 0 ? fmt(n / 10, u.decGen - 1) : fmt(n, 0); }
+function genSc(u){ return Math.pow(10, u.decGen); }
+
+function pasSaisie(dec){
+  if (dec <= 0) { return "1"; }
+  var s = "0.";
+  for (var i = 1; i < dec; i++) { s += "0"; }
+  return s + "1";
+}
+
+/* Chiffre qui décide (et chiffre gardé) mis en évidence dans le nombre affiché */
+function surligner(nInt, dec, gardeFR, decideFR){
+  var txt = fmt(nInt, dec);
+  var total = 0;
+  var i;
+  for (i = 0; i < txt.length; i++) {
+    var c = txt.charAt(i);
+    if (c >= "0" && c <= "9") { total++; }
+  }
+  var idxGarde = total - gardeFR;
+  var idxDecide = total - decideFR;
+  var out = "";
+  var d = 0;
+  for (i = 0; i < txt.length; i++) {
+    var ch = txt.charAt(i);
+    if (ch >= "0" && ch <= "9") {
+      if (d === idxDecide) {
+        out += "<span class='dgt dgt-decide'>" + ch + "</span>";
+      } else if (d === idxGarde) {
+        out += "<span class='dgt dgt-garde'>" + ch + "</span>";
+      } else {
+        out += ch;
+      }
+      d++;
+    } else {
+      out += ch;
+    }
+  }
+  return { html: out };
+}
+
+/* Génère un nombre encadré par des repères non triviaux */
+function generer(u){
+  var gs = genSc(u);
+  var minI = Math.round(u.min * gs);
+  var maxI = Math.round(u.max * gs);
+  var nInt = minI + Math.floor(Math.random() * (maxI - minI + 1));
+  if (Math.random() < 0.12) {
+    /* point milieu : occasion de nommer la convention */
+    var bas = Math.floor((nInt - minI) / u.pas) * u.pas;
+    var cand = bas + u.pas / 2;
+    if (cand > maxI) { cand = cand - u.pas; }
+    if (cand >= minI) { nInt = cand; }
+  }
+  var garde = 0;
+  while (nInt % u.pas === 0 && garde < 40) {
+    nInt = minI + Math.floor(Math.random() * (maxI - minI + 1));
+    garde++;
+  }
+  return nInt;
+}
+
+/* ============================== Construction ============================== */
+function iconeDes(){
+  return "<svg width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='3.5' y='3.5' width='17' height='17' rx='4.5'/><circle cx='8.5' cy='8.5' r='1.4' fill='currentColor' stroke='none'/><circle cx='15.5' cy='15.5' r='1.4' fill='currentColor' stroke='none'/><circle cx='15.5' cy='8.5' r='1.4' fill='currentColor' stroke='none'/><circle cx='8.5' cy='15.5' r='1.4' fill='currentColor' stroke='none'/></svg>";
+}
+function iconeFleche(){
+  return "<svg width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 12h15M13 6l6 6-6 6'/></svg>";
+}
+function iconeRecommencer(){
+  return "<svg width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.3'/><path d='M3.5 3.5v4.8h4.8'/></svg>";
+}
+function iconeVersBas(){
+  return "<svg width='26' height='26' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M20 5L7 18M7 8v10h10'/></svg>";
+}
+function iconeVersHaut(){
+  return "<svg width='26' height='26' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 19L17 6M17 16V6H7'/></svg>";
+}
+
+function htmlPage(niv){
+  var options = "";
+  for (var i = 0; i < niv.unites.length; i++) {
+    options += "<option value='" + i + "'>" + niv.unites[i].et + "</option>";
+  }
+  return ""
+   + "<div class='puces' id='puces-" + niv.cle + "'></div>"
+   + "<div class='reglages carte'>"
+   +   "<label class='champ'><span>Unité</span><select id='unite-" + niv.cle + "'>" + options + "</select></label>"
+   +   "<label class='champ'><span>Nombre</span><input type='number' id='nombre-" + niv.cle + "' inputmode='decimal'></label>"
+   +   "<button class='btn' id='alea-" + niv.cle + "'>" + iconeDes() + "Autre nombre</button>"
+   +   "<button class='btn btn-accent' id='suivant-" + niv.cle + "'>Étape suivante" + iconeFleche() + "</button>"
+   +   "<button class='btn' id='reinit-" + niv.cle + "'>" + iconeRecommencer() + "Recommencer</button>"
+   + "</div>"
+   + "<div class='scene carte'><svg id='svg-" + niv.cle + "' viewBox='0 0 900 268' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Droite numérique'></svg></div>"
+   + "<div class='decision' id='decision-" + niv.cle + "' hidden>"
+   +   "<button class='btn btn-choix bas' id='bas-" + niv.cle + "'>" + iconeVersBas() + "Vers le bas</button>"
+   +   "<button class='btn btn-choix haut' id='haut-" + niv.cle + "'>" + iconeVersHaut() + "Vers le haut</button>"
+   +   "<button class='btn-lien' id='voir-" + niv.cle + "' hidden>Montrer la réponse</button>"
+   + "</div>"
+   + "<div class='explication carte' id='exp-" + niv.cle + "' aria-live='polite'>"
+   +   "<p class='texte' id='texte-" + niv.cle + "'></p>"
+   +   "<div id='carte-chiffre-" + niv.cle + "'></div>"
+   + "</div>"
+   + "<details class='enseignant carte'><summary>Pour l'enseignant</summary>"
+   + NOTE_ENSEIGNANT.replace("CURRICULUM_ICI", niv.curriculum)
+   + "</details>";
+}
+
+function construire(){
+  var nav = $("onglets");
+  var pages = $("pages");
+  for (var i = 0; i < NIVEAUX.length; i++) {
+    (function(){
+      var niv = NIVEAUX[i];
+      var b = document.createElement("button");
+      b.textContent = niv.etiquette;
+      b.id = "tab-" + niv.cle;
+      b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+      b.addEventListener("click", function(){ activerOnglet(niv); });
+      nav.appendChild(b);
+
+      var p = document.createElement("section");
+      p.className = "page" + (i === 0 ? " actif" : "");
+      p.id = "page-" + niv.cle;
+      p.innerHTML = htmlPage(niv);
+      pages.appendChild(p);
+
+      etat[niv.cle] = { uniteIdx: 0, nInt: 0, etape: 0, tente: 0, choixEleve: null, sansChoix: false };
+      niveauActif = NIVEAUX[0];
+
+      $("unite-" + niv.cle).addEventListener("change", function(){
+        var st = etat[niv.cle];
+        st.uniteIdx = parseInt($("unite-" + niv.cle).value, 10) || 0;
+        st.nInt = generer(niv.unites[st.uniteIdx]);
+        st.etape = 1; st.tente = 0; st.choixEleve = null; st.sansChoix = false;
+        majChamps(niv);
+        render(niv);
+      });
+      $("nombre-" + niv.cle).addEventListener("change", function(){
+        var st = etat[niv.cle];
+        var u = niv.unites[st.uniteIdx];
+        var v = parseFloat($("nombre-" + niv.cle).value);
+        if (isNaN(v)) { return; }
+        st.nInt = Math.round(v * genSc(u));
+        st.etape = 1; st.tente = 0; st.choixEleve = null; st.sansChoix = false;
+        render(niv);
+      });
+      $("alea-" + niv.cle).addEventListener("click", function(){
+        var st = etat[niv.cle];
+        st.nInt = generer(niv.unites[st.uniteIdx]);
+        st.etape = 1; st.tente = 0; st.choixEleve = null; st.sansChoix = false;
+        majChamps(niv);
+        render(niv);
+      });
+      $("suivant-" + niv.cle).addEventListener("click", function(){
+        var st = etat[niv.cle];
+        if (st.etape > 3) { return; }
+        st.etape = Math.min(4, st.etape + 1);
+        render(niv);
+      });
+      $("reinit-" + niv.cle).addEventListener("click", function(){
+        var st = etat[niv.cle];
+        st.etape = 0; st.tente = 0; st.choixEleve = null; st.sansChoix = false;
+        render(niv);
+      });
+      $("bas-" + niv.cle).addEventListener("click", function(){ choisir(niv, false); });
+      $("haut-" + niv.cle).addEventListener("click", function(){ choisir(niv, true); });
+      $("voir-" + niv.cle).addEventListener("click", function(){
+        var st = etat[niv.cle];
+        st.etape = 5; st.sansChoix = true;
+        render(niv);
+      });
+    })();
+  }
+  /* nombre de départ */
+  for (var j = 0; j < NIVEAUX.length; j++) {
+    var niv2 = NIVEAUX[j];
+    etat[niv2.cle].nInt = generer(niv2.unites[0]);
+    majChamps(niv2);
+    render(niv2);
+  }
+}
+
+function activerOnglet(niv){
+  niveauActif = niv;
+  for (var i = 0; i < NIVEAUX.length; i++) {
+    var n = NIVEAUX[i];
+    var actif = n === niv;
+    $("tab-" + n.cle).setAttribute("aria-pressed", actif ? "true" : "false");
+    var p = $("page-" + n.cle);
+    p.className = actif ? "page actif" : "page";
+  }
+}
+
+function majChamps(niv){
+  var st = etat[niv.cle];
+  var u = niv.unites[st.uniteIdx];
+  var inp = $("nombre-" + niv.cle);
+  inp.setAttribute("min", String(u.min));
+  inp.setAttribute("max", String(u.max));
+  inp.setAttribute("step", pasSaisie(u.decGen));
+  inp.value = fmt(st.nInt, u.decGen).replace(/\u00A0/g, "").replace(",", ".");
+}
+
+/* ============================== Rendu ============================== */
+function choisir(niv, versHaut){
+  var st = etat[niv.cle];
+  if (st.etape !== 4) { return; }
+  if (versHaut === st.arrondiHaut) {
+    st.choixEleve = versHaut;
+    st.etape = 5;
+    st.sansChoix = false;
+    render(niv);
+    confettis();
+  } else {
+    st.tente = st.tente + 1;
+    render(niv);
+  }
+}
+
+function render(niv){
+  var st = etat[niv.cle];
+  var u = niv.unites[st.uniteIdx];
+  var gs = genSc(u);
+  var nInt = st.nInt;
+  var lower = Math.floor(nInt / u.pas) * u.pas;
+  var upper = lower + u.pas;
+  var arrondiHaut = nInt * 2 >= lower + upper;
+  var reponse = arrondiHaut ? upper : lower;
+  st.lower = lower; st.upper = upper; st.arrondiHaut = arrondiHaut; st.reponse = reponse;
+  st.auMilieu = nInt * 2 === lower + upper;
+  st.surRepere = nInt % u.pas === 0;
+
+  $("svg-" + niv.cle).innerHTML = sceneSvg(u, st);
+  majPuces(niv, st.etape);
+  $("decision-" + niv.cle).hidden = st.etape !== 4;
+  $("voir-" + niv.cle).hidden = !(st.etape === 4 && st.tente >= 1);
+  $("suivant-" + niv.cle).hidden = st.etape >= 4;
+  $("texte-" + niv.cle).innerHTML = texteEtape(niv, u, st);
+  $("carte-chiffre-" + niv.cle).innerHTML = st.etape >= 4 ? carteChiffre(u, st) : "";
+}
+
+function majPuces(niv, etape){
+  var noms = ["1. Les repères", "2. Le nombre", "3. Le point milieu", "4. Ta décision"];
+  var s = "";
+  for (var i = 0; i < noms.length; i++) {
+    var rang = i + 1;
+        var cls = "puce";
+    if (etape === rang || (etape === 5 && rang === 4)) { cls += " actif"; }
+    else if (etape > rang) { cls += " fait"; }
+    s += "<span class='" + cls + "'>" + noms[i] + "</span>";
+  }
+  $("puces-" + niv.cle).innerHTML = s;
+}
+
+function sceneSvg(u, st){
+  var L = 100, R = 800, Y = 150;
+  var nInt = st.nInt;
+  var lower = st.lower, upper = st.upper, reponse = st.reponse;
+  var etape = st.etape;
+  function x(v){ return L + (v - lower) / (upper - lower) * (R - L); }
+  var coulBas = "#2B8A3E";
+  var coulHaut = "#D9480F";
+
+  var s = "<line x1='" + L + "' y1='" + Y + "' x2='" + R + "' y2='" + Y + "' stroke='#B4A88C' stroke-width='6' stroke-linecap='round'/>";
+
+  if (etape >= 3) {
+    var w = (R - L) / 2;
+    s += "<g class='zone-bas'><rect x='" + L + "' y='94' width='" + w + "' height='112' rx='12' fill='#E4F3E6'/></g>";
+    s += "<g class='zone-haut'><rect x='" + (L + w) + "' y='94' width='" + w + "' height='112' rx='12' fill='#FBE9DF'/></g>";
+    var xm = (L + R) / 2;
+    var mid = lower + u.pas / 2;
+    s += "<g class='milieu'>"
+      + "<line x1='" + xm + "' y1='86' x2='" + xm + "' y2='214' stroke='#1C2A4A' stroke-width='3' stroke-dasharray='8,7'/>"
+      + "<text x='" + xm + "' y='78' text-anchor='middle' font-size='22' font-weight='600' fill='#1C2A4A'>" + fmt(mid, u.decGen) + "</text>"
+      + "<text x='" + (L + w * 0.5) + "' y='202' text-anchor='middle' font-size='18' font-weight='800' fill='#2B8A3E' class='txt-nunito'>vers le bas</text>"
+      + "<text x='" + (L + w * 1.5) + "' y='202' text-anchor='middle' font-size='18' font-weight='800' fill='#D9480F' class='txt-nunito'>vers le haut</text>"
+      + "</g>";
+  }
+
+  if (etape >= 1) {
+    var vals = [lower, upper];
+    for (var k = 0; k < 2; k++) {
+      var v = vals[k];
+      var estRep = etape === 5 && v === reponse;
+      var coul = estRep ? (st.arrondiHaut ? coulHaut : coulBas) : "#1C2A4A";
+      s += "<g class='repere' style='animation-delay:" + (k * 0.12) + "s'>"
+        + "<circle cx='" + x(v) + "' cy='" + Y + "' r='7' fill='" + coul + "'/>"
+        + "<line x1='" + x(v) + "' y1='" + (Y - 16) + "' x2='" + x(v) + "' y2='" + (Y + 16) + "' stroke='" + coul + "' stroke-width='5' stroke-linecap='round'/>"
+        + "<text x='" + x(v) + "' y='240' text-anchor='middle' font-size='30' font-weight='600' fill='" + coul + "'>" + rep10(v, u) + "</text>"
+        + "</g>";
+    }
+  }
+
+  if (etape >= 2) {
+    s += "<g class='point-nombre'>"
+      + "<circle cx='" + x(nInt) + "' cy='" + Y + "' r='12' fill='#1C2A4A' stroke='#FFFFFF' stroke-width='3'/>"
+      + "<text x='" + x(nInt) + "' y='122' text-anchor='middle' font-size='28' font-weight='600' fill='#1C2A4A'>" + fmt(nInt, u.decGen) + "</text>"
+      + "</g>";
+  }
+
+  if (etape === 5) {
+    var col = st.arrondiHaut ? coulHaut : coulBas;
+    if (nInt !== reponse) {
+      var y = Y - 18;
+      var x1 = x(nInt), x2 = x(reponse);
+      var xmil = (x1 + x2) / 2;
+      var dir = x2 > x1 ? 1 : -1;
+      var tete = (x2 - 9 * dir) + "," + (y - 2) + " " + (x2 + 5 * dir) + "," + (y + 2) + " " + (x2 - 6 * dir) + "," + (y + 11);
+      s += "<g class='saut'>"
+        + "<path d='M " + x1 + " " + y + " Q " + xmil + " " + (y - 64) + " " + x2 + " " + y + "' fill='none' stroke='" + col + "' stroke-width='5' stroke-linecap='round' pathLength='1'/>"
+        + "<polygon points='" + tete + "' fill='" + col + "'/>"
+        + "</g>";
+    }
+    s += "<circle class='anneau' cx='" + x(reponse) + "' cy='" + Y + "' r='20' fill='none' stroke='" + col + "' stroke-width='4'/>";
+  }
+  return s;
+}
+
+function texteEtape(niv, u, st){
+  var n = fmt(st.nInt, u.decGen);
+  var lower = rep10(st.lower, u);
+  var upper = rep10(st.upper, u);
+  var mid = fmt(st.lower + u.pas / 2, u.decGen);
+  var rep = rep10(st.reponse, u);
+  var clsRep = st.arrondiHaut ? "reponse-haut" : "reponse-bas";
+
+  if (st.etape === 0) {
+    return "Choisis une unité, puis appuie sur <strong>« Autre nombre »</strong> (ou écris le tien). On va arrondir ensemble, étape par étape.";
+  }
+  if (st.etape === 1) {
+    return "<span class='etiquette-etape'>Étape 1 — Les repères.</span> " + n + " se trouve quelque part entre <strong>" + lower + "</strong> et <strong>" + upper + "</strong> " + u.et + ".";
+  }
+  if (st.etape === 2) {
+    return "<span class='etiquette-etape'>Étape 2 — Le nombre.</span> On place <strong>" + n + "</strong> sur la droite. Te semble-t-il plus près de <strong>" + lower + "</strong> ou de <strong>" + upper + "</strong>? On vérifie avec le point milieu…";
+  }
+  if (st.etape === 3) {
+    return "<span class='etiquette-etape'>Étape 3 — Le point milieu.</span> Le nombre à mi-chemin est <strong>" + mid + "</strong>. À gauche du point milieu : on arrondit <strong>vers le bas</strong>. À droite : <strong>vers le haut</strong>. Pile dessus? Par convention, vers le haut.";
+  }
+  if (st.etape === 4) {
+    var base = "<span class='etiquette-etape'>Étape 4 — Ta décision.</span> " + n + " est-il plus près de " + lower + " ou de " + upper + "? Regarde la droite (et le chiffre qui décide) : <strong>vers le bas ou vers le haut?</strong>";
+    if (st.tente >= 1) {
+      base = "Pas tout à fait… Regarde encore : <strong>" + n + "</strong> est-il à gauche ou à droite du point milieu <strong>" + mid + "</strong>? Et que dit le chiffre des <strong>" + u.decide + "</strong>?";
+    }
+    return base;
+  }
+  /* étape 5 : la réponse */
+  var phrase;
+  if (st.surRepere) {
+    phrase = "<strong>" + n + "</strong> est déjà un repère " + u.et + " : le nombre ne change pas. On écrit <strong>" + n + " ≈ " + rep + "</strong>.";
+  } else if (st.auMilieu) {
+    phrase = "Pile sur le point milieu! Par convention, on arrondit vers le haut : <strong>" + n + " ≈ <span class='" + clsRep + "'>" + rep + "</span></strong>.";
+  } else if (st.sansChoix) {
+    phrase = "<strong>" + n + "</strong> est plus près de <strong><span class='" + clsRep + "'>" + rep + "</span></strong> : on écrit <strong>" + n + " ≈ " + rep + "</strong> " + u.et + ".";
+  } else {
+    phrase = "Bravo! <strong>" + n + "</strong> est plus près de <strong><span class='" + clsRep + "'>" + rep + "</span></strong> : on écrit <strong>" + n + " ≈ " + rep + "</strong> " + u.et + ".";
+  }
+  return "<span class='etiquette-etape'>La réponse.</span> " + phrase;
+}
+
+function carteChiffre(u, st){
+  var gs = genSc(u);
+  var cible = u.pas / 10;
+  var chiffre = Math.floor(st.nInt / cible) % 10;
+  if (chiffre < 0) { chiffre = -chiffre; }
+  var res = surligner(st.nInt, u.decGen, u.gardeFR, u.decideFR);
+  if (res.html.indexOf("dgt-decide") === -1) { return ""; }
+  var verdict = "";
+  if (st.etape === 5) {
+    if (chiffre >= 5) {
+      verdict = "Le chiffre des <strong>" + u.decide + "</strong> est <strong>" + chiffre + "</strong> : 5 ou plus → on arrondit <strong>vers le haut</strong>.";
+    } else {
+      verdict = "Le chiffre des <strong>" + u.decide + "</strong> est <strong>" + chiffre + "</strong> : moins que 5 → on arrondit <strong>vers le bas</strong>.";
+    }
+  } else {
+    verdict = "Le chiffre des <strong>" + u.decide + "</strong> décide. Combien vaut-il?";
+  }
+  return "<div class='carte-chiffre'>"
+    + "<div class='titre-carte'>Le chiffre qui décide</div>"
+    + "<div class='grand-nombre'>" + res.html + "</div>"
+    + "<div class='verdict'>" + verdict + "</div>"
+    + "<div class='regle-strip'><span class='bas'>0 1 2 3 4 → vers le bas</span><span class='haut'>5 6 7 8 9 → vers le haut</span></div>"
+    + "</div>";
+}
+
+/* ============================== Confettis ============================== */
+var confettiActif = false;
+function confettis(){
+  if (confettiActif) { return; }
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { return; }
+  var cv = $("confettis");
+  var ctx = cv.getContext ? cv.getContext("2d") : null;
+  if (!ctx) { return; }
+  var larg = cv.width = (window.innerWidth || 900);
+  var haut = cv.height = (window.innerHeight || 600);
+  var couleurs = ["#D9480F", "#2B8A3E", "#0B7285", "#E7B400", "#1C2A4A"];
+  var parts = [];
+  for (var i = 0; i < 120; i++) {
+    parts.push({
+      x: larg / 2 + (Math.random() - 0.5) * 160,
+      y: haut * 0.28,
+      vx: (Math.random() - 0.5) * 11,
+      vy: -Math.random() * 10 - 3,
+      t: Math.random() * Math.PI * 2,
+      vt: (Math.random() - 0.5) * 0.3,
+      c: couleurs[Math.floor(Math.random() * couleurs.length)],
+      w: 7 + Math.random() * 7,
+      h: 4 + Math.random() * 5
+    });
+  }
+  confettiActif = true;
+  var debut = Date.now ? Date.now() : 0;
+  var raf = window.requestAnimationFrame || function(f){ return setTimeout(f, 16); };
+  function tic(){
+    var ecoule = Date.now() ? Date.now() - debut : 0;
+    ctx.clearRect(0, 0, larg, haut);
+    var fin = true;
+    for (var j = 0; j < parts.length; j++) {
+      var p = parts[j];
+      p.vy += 0.22;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.t += p.vt;
+      if (p.y < haut + 20) { fin = false; }
+      if (ecoule < 2600 && !fin) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.t);
+        ctx.fillStyle = p.c;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      }
+    }
+    if (ecoule < 2600 && !fin) {
+      raf(tic);
+    } else {
+      ctx.clearRect(0, 0, larg, haut);
+      confettiActif = false;
+    }
+  }
+  tic();
+}
+
+/* ============================== Plein écran ============================== */
+var bPlein = null;
+function estPlein(){
+  return !!(document.fullscreenElement || document.webkitFullscreenElement) || document.body.classList.contains("grand");
+}
+function majPlein(){
+  var lib = $("plein-libelle");
+  if (lib) { lib.textContent = estPlein() ? "Quitter" : "Plein écran"; }
+}
+function etatSer(){
+  var st = niveauActif ? etat[niveauActif.cle] : null;
+  if (!st) { return {}; }
+  return { o: niveauActif.cle, u: st.uniteIdx, n: st.nInt, e: st.etape, t: st.tente };
+}
+function secours(){
+  var dansCadre = false, html, url, w = null;
+  try { dansCadre = window.self !== window.top; } catch (e) { dansCadre = true; }
+  if (dansCadre && SOURCE && window.Blob && window.URL) {
+    html = SOURCE.replace("<head>", "<head><script>window.ETAT_INITIAL = " + JSON.stringify(etatSer()) + ";<\/script>");
+    try { url = URL.createObjectURL(new Blob([html], { type: "text/html" })); w = window.open(url, "_blank"); } catch (e) { w = null; }
+    if (w) { return; }
+  }
+  document.body.classList.add("grand");
+  majPlein();
+}
+function brancherPleinEcran(){
+  bPlein = $("plein");
+  bPlein.addEventListener("click", function(){
+    var de = document.documentElement;
+    var req = de.requestFullscreen || de.webkitRequestFullscreen;
+    var sortie, res;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      sortie = document.exitFullscreen || document.webkitExitFullscreen;
+      sortie.call(document);
+      return;
+    }
+    if (document.body.classList.contains("grand")) {
+      document.body.classList.remove("grand");
+      majPlein();
+      return;
+    }
+    if (!req) { secours(); return; }
+    try {
+      res = req.call(de);
+      if (res && res.then) { res.then(null, secours); }
+    } catch (e) { secours(); }
+  });
+  document.addEventListener("fullscreenchange", majPlein);
+  document.addEventListener("webkitfullscreenchange", majPlein);
+}
+
+function restaurer(){
+  var d = window.ETAT_INITIAL;
+  if (!d || !d.o) { return; }
+  var niv = null;
+  for (var i = 0; i < NIVEAUX.length; i++) {
+    if (NIVEAUX[i].cle === d.o) { niv = NIVEAUX[i]; }
+  }
+  if (!niv) { return; }
+  activerOnglet(niv);
+  var st = etat[niv.cle];
+  if (typeof d.u === "number" && d.u >= 0 && d.u < niv.unites.length) { st.uniteIdx = d.u; }
+  if (typeof d.n === "number" && d.n > 0) { st.nInt = d.n; }
+  if (typeof d.e === "number" && d.e >= 0 && d.e <= 5) { st.etape = d.e; }
+  if (typeof d.t === "number") { st.tente = d.t; }
+  if (st.etape === 5) { st.sansChoix = true; }
+  majChamps(niv);
+  render(niv);
+}
+
+/* ============================== Démarrage ============================== */
+construire();
+brancherPleinEcran();
+if (window.ETAT_INITIAL) { restaurer(); }
+</script>
+</body>
+</html>

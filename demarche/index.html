@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carnet de la démarche scientifique</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;
+--bg:#ffffff;--ink:#14251b;--soft:#44584b;
+--field:#e9f5df;--line:#7d9484;--deep:#17573a;--card:#ffffff;
+--av:#c2256b;--sa:#1f6fc4;--key:#fff0a8;
+--btn:#17573a;--btnink:#ffffff;--bad:#9a3412;--good:#17653f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.7 Lexend,Verdana,Arial,sans-serif;overflow-x:clip}
+.in{max-width:1000px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:var(--deep);color:#fff;padding-block:16px 0}
+header h1{font-size:22px;line-height:1.2;margin:0 0 12px}
+nav{display:flex;gap:4px;overflow-x:auto;padding:4px}
+nav a{flex:none;color:#fff;text-decoration:none;font-size:15px;min-height:44px;display:flex;align-items:center;padding:6px 14px;border-radius:10px 10px 0 0}
+nav a:hover{background:#ffffff22}
+nav a[aria-current]{background:var(--bg);color:var(--ink);font-weight:600}
+nav a.seen:not([aria-current])::after{content:"✓";margin-left:6px}
+main{padding-block:32px 24px}
+section{display:none}section.on{display:block}
+h2{font-size:clamp(30px,5vw,42px);line-height:1.12;margin:0 0 18px;outline:0;text-wrap:balance}
+h3{font-size:22px;line-height:1.3;margin:36px 0 10px}
+p,.sub{max-width:62ch}p{margin:0 0 16px}
+small,.sub{font-size:15px;color:var(--soft)}
+.key{background:var(--key);padding:16px 20px;border-radius:12px;margin:22px 0}
+.key p{margin:0}
+.box{background:var(--field);padding:20px;border-radius:14px;margin:18px 0}
+.box>:last-child{margin-bottom:0}
+fieldset{border:0;padding:0;margin:0 0 24px}legend{padding:0;margin-bottom:8px;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.opts label{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 16px;border:2px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
+.opts label:has(:checked){border-color:var(--btn);box-shadow:inset 0 0 0 1px var(--btn);font-weight:600}
+.col{flex-direction:column}
+input[type=radio],input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--btn)}
+.fb{margin:8px 0 0;min-height:0;font-size:16px}.fb:empty{display:none}
+.ok{color:var(--good)}.no{color:var(--bad)}
+textarea,input[type=number]{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;width:100%}
+textarea{min-height:96px;resize:vertical;margin-bottom:16px;display:block}
+input[type=number]{width:84px;padding:8px;text-align:center}
+.lab{display:block;font-weight:600;margin-bottom:6px}
+button,.go{font:600 17px/1.3 Lexend,Verdana,sans-serif;min-height:48px;padding:10px 20px;border-radius:12px;border:2px solid var(--btn);background:var(--btn);color:var(--btnink);cursor:pointer}
+button.alt{background:transparent;color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #ff9d00;outline-offset:2px}
+h2:focus-visible{outline:0}section{margin-bottom:28px}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-block:20px;border-top:2px solid var(--field)}
+svg{display:block;width:100%;height:auto}
+#scene{border-radius:16px;overflow:hidden;margin:20px 0}
+.groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.g h3{margin:0 0 8px;font-size:19px}.g h3::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--c);margin-right:8px}
+.pots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.pots svg{background:var(--field);border-radius:10px;margin-bottom:8px}
+.pots label{font-size:15px;font-weight:600;display:block}
+.pots input[type=number]{width:100%;max-width:84px}
+input[type=range]{width:100%;height:44px;accent-color:var(--btn)}
+.row{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;align-items:center;font-size:16px;margin:2px 0}
+.bar{display:flex;align-items:center;gap:8px}.bar i{height:22px;border-radius:0 4px 4px 0;background:var(--c)}
+.bar b{white-space:nowrap}
+.calc{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+ol.ord{list-style:none;padding:0;margin:0 0 16px}
+.ord li{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px 6px 6px 16px;margin-bottom:8px}
+.ord li span{flex:1}.ord button{padding:4px;width:46px;min-height:44px}
+details{margin:12px 0}summary{cursor:pointer;font-weight:600;min-height:44px;padding-block:8px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;padding:0;list-style:none;counter-reset:n}
+.sum li{background:var(--field);border-radius:12px;padding:16px;counter-increment:n}
+.sum b{display:block}.sum b::before{content:counter(n) ". "}
+#recap{white-space:pre-wrap;overflow-wrap:anywhere}
+li{margin-bottom:8px}
+@media(max-width:700px){.groups{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.foot button{padding-inline:12px}.foot{gap:8px}}
+</style>
+</head>
+<body>
+<header><div class="in"><h1>Le carnet de la démarche scientifique</h1><nav id="nav" aria-label="Étapes de l'enquête"></nav></div></header>
+<main class="in">
+
+<section id="p-depart">
+<h2 tabindex="-1">Est-ce que la musique aide les plantes à pousser ?</h2>
+<p>Aujourd'hui, tu mènes l'enquête comme une ou un scientifique. Tu vas poser une question, faire un test, puis utiliser des <b>preuves</b> pour répondre.</p>
+<div id="scene"></div>
+<h3>Ce que je vais apprendre</h3>
+<ul><li>Suivre les 7 étapes d'une démarche scientifique.</li><li>Planifier un test juste.</li><li>Tirer une conclusion à partir de données.</li></ul>
+<div class="box"><p><b>Avant de commencer, discute avec un ou une partenaire :</b> comment pourrait-on vérifier si la musique aide les plantes ?</p></div>
+<p class="sub">Tes réponses restent sur cet appareil. Les données de l'enquête sont inventées pour la leçon.</p>
+</section>
+
+<section id="p-question">
+<h2 tabindex="-1">1. Je pose une question</h2>
+<p>Une <b>question scientifique</b> est une question à laquelle on peut répondre en observant, en mesurant ou en faisant un test. Une opinion ne se teste pas.</p>
+<div class="box"><p><b>Notre question :</b> Est-ce que les plantes qui écoutent de la musique grandissent plus que les plantes sans musique ?</p></div>
+<h3>À toi : peut-on tester ces questions ?</h3>
+<div id="qQ"></div>
+</section>
+
+<section id="p-hypothese">
+<h2 tabindex="-1">2. Je formule une hypothèse</h2>
+<p>Une <b>hypothèse</b> est une réponse possible à la question, avec une raison. Elle s'appuie sur ce que tu sais déjà.</p>
+<p>Ton hypothèse peut être confirmée ou non. Dans les deux cas, tu apprends quelque chose !</p>
+<h3>Mon hypothèse</h3>
+<fieldset><legend>Je pense que les plantes avec musique vont grandir…</legend><div class="opts" id="hyp"></div></fieldset>
+<label class="lab" for="why">parce que…</label><textarea id="why"></textarea>
+</section>
+
+<section id="p-plan">
+<h2 tabindex="-1">3. Je planifie un test juste</h2>
+<p>Dans un <b>test juste</b>, on change une seule chose. Tout le reste demeure pareil. Sinon, on ne sait pas ce qui a causé le résultat.</p>
+<div class="key"><p><b>Une variable</b> est une chose qui peut changer dans une expérience.</p></div>
+<h3>Notre plan</h3>
+<ol><li>Prendre 6 jeunes plantes de la même sorte, hautes de 5 cm.</li><li>Placer 3 plantes dans une pièce avec de la musique, 1 heure par jour.</li><li>Placer 3 plantes dans une pièce semblable, sans musique.</li><li>Mesurer chaque plante une fois par semaine, pendant 4 semaines.</li></ol>
+<details><summary>Pourquoi 3 plantes par groupe, et pas une seule ?</summary><p>Une plante peut pousser plus vite qu'une autre par hasard. Avec plusieurs plantes, nos résultats sont plus fiables.</p></details>
+<h3>À toi : classe les variables</h3>
+<div id="qV"></div>
+<h3>Je travaille en sécurité</h3>
+<p>Coche chaque règle après l'avoir lue.</p>
+<div class="opts col" id="safe"></div>
+</section>
+
+<section id="p-observe">
+<h2 tabindex="-1">4. J'observe et je mesure</h2>
+<p>Une <b>donnée</b> est une information qu'on recueille, comme une mesure. On mesure toujours de la même façon : du dessus de la terre jusqu'au bout de la tige.</p>
+<label class="lab" for="week">Fais avancer le temps : <span id="wk"></span></label>
+<input type="range" id="week" min="0" max="4" step="1" value="0">
+<div class="groups" id="lab"></div>
+<p id="hint" style="margin-top:20px"></p>
+<button id="chkM">Vérifier mes mesures</button><p class="fb" id="fbM" role="status"></p>
+</section>
+
+<section id="p-analyse">
+<h2 tabindex="-1">5. J'analyse les données</h2>
+<p><b>Analyser</b>, c'est organiser les données pour y chercher des ressemblances, des différences et des tendances.</p>
+<h3>Hauteur des plantes après 4 semaines</h3>
+<div class="groups" id="chart"></div>
+<h3>À toi : calcule les moyennes</h3>
+<p>Additionne les 3 hauteurs d'un groupe, puis divise par 3.</p>
+<div class="calc"><label for="mA">Moyenne avec musique :</label><input type="number" id="mA" inputmode="decimal"> cm</div>
+<div class="calc"><label for="mS">Moyenne sans musique :</label><input type="number" id="mS" inputmode="decimal"> cm</div>
+<button id="chkA">Vérifier mes calculs</button><p class="fb" id="fbA" role="status"></p>
+<h3>À toi : observe bien le diagramme</h3>
+<div id="qA"></div>
+</section>
+
+<section id="p-conclusion">
+<h2 tabindex="-1">6. Je tire une conclusion</h2>
+<p>Une <b>conclusion</b> répond à la question de départ. Elle s'appuie sur les données, pas sur ce qu'on aurait aimé trouver.</p>
+<div class="box"><p><b>Mon hypothèse était :</b> <span id="myH"></span></p></div>
+<h3>À toi : quelle conclusion respecte le mieux les données ?</h3>
+<div id="qC"></div>
+<h3>J'écris ma conclusion</h3>
+<label class="lab" for="c1">Ma réponse à la question</label><textarea id="c1" placeholder="D'après nos données…"></textarea>
+<label class="lab" for="c2">Mes preuves</label><textarea id="c2" placeholder="Je le sais, car les mesures montrent…"></textarea>
+<label class="lab" for="c3">Ce que je ferais pour améliorer le test</label><textarea id="c3" placeholder="La prochaine fois, je…"></textarea>
+</section>
+
+<section id="p-communique">
+<h2 tabindex="-1">7. Je communique mes résultats</h2>
+<p>Les scientifiques partagent leurs découvertes. Les autres peuvent alors poser des questions ou refaire le test pour vérifier.</p>
+<h3>Le résumé de mon enquête</h3>
+<div class="box" id="recap"></div>
+<button id="copy">Copier mon résumé</button><p class="fb" id="fbC" role="status"></p>
+<h3>Je vérifie avant de partager</h3>
+<div class="opts col" id="crit"></div>
+</section>
+
+<section id="p-defis">
+<h2 tabindex="-1">Je relève des défis</h2>
+<h3>Défi 1 : l'ordre des étapes</h3>
+<p>Une équipe veut savoir quelle marque de piles dure le plus longtemps. Replace les étapes dans l'ordre.</p>
+<ol class="ord" id="ord"></ol>
+<button id="chkO">Vérifier l'ordre</button><p class="fb" id="fbO" role="status"></p>
+<h3>Défi 2 : le test est-il juste ?</h3>
+<p>Maya veut savoir si le savon fait durer les bulles plus longtemps. Dans le verre A, elle met 1 goutte de savon et de l'eau froide. Dans le verre B, elle met 5 gouttes de savon et de l'eau chaude.</p>
+<div id="qD"></div>
+<h3>Défi 3 : à toi de planifier</h3>
+<p>Zac se demande si l'eau salée gèle à la même température que l'eau sans sel. Planifie son enquête avec un ou une partenaire.</p>
+<label class="lab" for="z1">La question scientifique</label><textarea id="z1"></textarea>
+<label class="lab" for="z2">L'hypothèse (Je pense que… parce que…)</label><textarea id="z2"></textarea>
+<label class="lab" for="z3">Ce qu'on change, ce qu'on mesure et ce qui reste pareil</label><textarea id="z3"></textarea>
+<details><summary>Voir un exemple de réponse</summary><div class="box">
+<p><b>Question :</b> Est-ce que l'eau salée gèle à une température différente de l'eau sans sel ?</p>
+<p><b>Hypothèse :</b> Je pense que l'eau salée gèle à une température plus basse, parce qu'on met du sel sur les routes en hiver pour faire fondre la glace.</p>
+<p><b>On change :</b> la présence de sel. <b>On mesure :</b> la température à laquelle l'eau commence à geler. <b>On garde pareil :</b> la quantité d'eau, le contenant et le congélateur.</p></div></details>
+</section>
+
+<section id="p-resume">
+<h2 tabindex="-1">Ma démarche en un coup d'œil</h2>
+<ol class="sum" id="sum"></ol>
+<div class="key"><p>Une démarche n'est pas toujours une ligne droite. On peut revenir en arrière, et une conclusion mène souvent à une nouvelle question.</p></div>
+<h3>Mon billet de sortie</h3>
+<label class="lab" for="e1">Quelle étape te semble la plus importante ? Pourquoi ?</label><textarea id="e1"></textarea>
+<label class="lab" for="e2">Quelle nouvelle question aimerais-tu tester ?</label><textarea id="e2"></textarea>
+<button class="alt" id="reset">Effacer toutes mes réponses</button>
+</section>
+
+<div class="foot"><button class="alt" id="prev">Précédent</button><small id="pos"></small><button id="next">Suivant</button></div>
+<p class="sub">Outil conçu par M. Rodrigue Oligny, EAO</p>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),all=q=>[...document.querySelectorAll(q)];
+const P=[["depart","Départ"],["question","1. Question"],["hypothese","2. Hypothèse"],["plan","3. Plan"],["observe","4. Mesures"],["analyse","5. Analyse"],["conclusion","6. Conclusion"],["communique","7. Partage"],["defis","Défis"],["resume","Résumé"]];
+// Hauteurs fictives en cm, de la semaine 0 à la semaine 4
+const D={A:[5,7,9,12,14],B:[5,8,11,14,17],C:[5,6,9,11,14],D:[5,7,9,11,13],E:[5,7,10,13,16],F:[5,6,8,11,13]};
+const G=[["Avec musique","ABC","var(--av)"],["Sans musique","DEF","var(--sa)"]];
+const KEY="carnet-demarche-5e";
+const ORDER0=[3,0,5,2,6,1,4];
+const STEPS=[["Poser une question","Je peux y répondre par un test ou des observations."],["Formuler une hypothèse","Je propose une réponse et une raison."],["Planifier un test juste","Je change une seule variable."],["Observer et mesurer","Je note mes données avec soin."],["Analyser les données","Je cherche des tendances et des différences."],["Tirer une conclusion","Je réponds à la question avec des preuves."],["Communiquer les résultats","Je partage ma démarche et mes découvertes."]];
+let S={f:{},order:[...ORDER0],seen:[]};
+
+// ---- Questions à choix : [énoncé, choix, indice de la bonne réponse, explication si réussi, indice si raté]
+const YN=["On peut la tester","On ne peut pas la tester"],V=["Je la change","Je la mesure","Je la garde pareille"];
+const Q={
+qQ:[["Quelle est la plus belle plante ?",YN,1,"Oui. « Belle » est une opinion : chaque personne peut répondre autrement.","Est-ce que tout le monde donnerait la même réponse ?"],
+["Est-ce qu'une plante près d'une fenêtre grandit plus qu'une plante loin de la fenêtre ?",YN,0,"Oui. On peut mesurer la hauteur des deux plantes.","Pourrait-on mesurer quelque chose pour y répondre ?"],
+["Est-ce que le sucre se dissout plus vite dans l'eau chaude que dans l'eau froide ?",YN,0,"Oui. On peut chronométrer la dissolution.","Que pourrait-on faire avec un chronomètre ?"],
+["Est-ce que les sciences sont plus amusantes que les arts ?",YN,1,"Oui. C'est une question de goût personnel.","Est-ce un fait ou un goût personnel ?"]],
+qV:[["La musique",V,0,"Oui. C'est la seule différence entre les deux groupes.","Qu'est-ce qui est différent entre les deux groupes ?"],
+["La hauteur des plantes",V,1,"Oui. La hauteur nous donne le résultat.","Que va-t-on noter chaque semaine avec la règle ?"],
+["La quantité d'eau",V,2,"Oui. Sinon, l'eau pourrait expliquer la différence.","Que se passerait-il si un groupe recevait plus d'eau ?"],
+["La lumière",V,2,"Oui. Les plantes ont besoin de lumière pour pousser, alors chaque groupe doit en recevoir autant.","Notre question porte-t-elle sur la lumière ?"]],
+qA:[["Est-ce que toutes les plantes avec musique sont plus grandes que toutes les plantes sans musique ?",["Oui","Non"],1,"Exact. La plante E, sans musique, mesure 16 cm. Elle dépasse les plantes A et C.","Compare la plante E avec les plantes A et C."],
+["Dans le groupe avec musique, quel est l'écart entre la plus grande et la plus petite plante ?",["1 cm","3 cm","5 cm"],1,"Exact. 17 − 14 = 3 cm. C'est plus grand que l'écart de 1 cm entre les deux moyennes.","Soustrais la plus petite hauteur de la plus grande."]],
+qC:[["Choisis une conclusion.",["C'est prouvé : la musique fait pousser toutes les plantes plus vite.","Le groupe avec musique a grandi un peu plus en moyenne, mais l'écart est trop petit pour être certain.","La musique empêche les plantes de grandir."],1,"Oui. Les moyennes diffèrent de 1 cm seulement, et il y a peu de plantes. Il faudrait refaire le test avec plus de plantes.","Retourne voir les moyennes et la plante E à l'étape 5."]],
+qD:[["Que doit corriger Maya ?",["Rien, son test est juste","Utiliser de l'eau à la même température","Ajouter plus de savon dans les deux verres"],1,"Oui. Elle a changé deux variables : le savon et la température. Elle doit en changer une seule.","Combien de choses sont différentes entre les deux verres ?"]]};
+const radios=(n,o,col)=>o.map((t,j)=>`<label><input type="radio" name="${n}" id="${n}-${j}" value="${j}">${t}</label>`).join("");
+for(const k in Q)$(k).innerHTML=Q[k].map((q,i)=>`<fieldset><legend>${q[0]}</legend><div class="opts ${k=="qC"?"col":""}">${radios(k+i,q[1])}</div><p class="fb" id="fb-${k+i}" role="status"></p></fieldset>`).join("");
+const HYP=["plus que les plantes sans musique","autant que les plantes sans musique","moins que les plantes sans musique"];
+$("hyp").innerHTML=radios("hyp",HYP);
+const checks=(k,a)=>$(k).innerHTML=a.map((t,i)=>`<label><input type="checkbox" id="${k}-${i}">${t}</label>`).join("");
+checks("safe",["J'écoute et je suis les consignes.","Je ne goûte rien et je ne sens rien sans permission.","Je porte l'équipement de protection demandé.","Je signale tout dégât ou bris à un adulte.","Je range le matériel et je me lave les mains."]);
+checks("crit",["J'ai présenté la question et mon hypothèse.","J'ai expliqué comment le test était juste.","J'ai donné des mesures avec leur unité (cm).","Ma conclusion s'appuie sur des preuves.","J'ai utilisé des mots scientifiques."]);
+$("sum").innerHTML=STEPS.map(s=>`<li><b>${s[0]}</b>${s[1]}</li>`).join("");
+
+// ---- Dessins
+function plant(x,y,h,s,pot){
+  const top=y-h*s;let o=`<path d="M${x} ${y}V${top}" stroke="#2f7d3b" stroke-width="4" stroke-linecap="round"/>`;
+  const leaf=(ly,d,w)=>`<path d="M${x} ${ly}q${d*w*.4} ${-w*.75} ${d*w} ${-w*.35}q${-d*w*.35} ${w*.55} ${-d*w} ${w*.35}" fill="${d>0?"#3f9a47":"#65b850"}"/>`;
+  for(let i=1,c=2;c<h-.4;c+=2.2,i++){const w=Math.min(26,14+(h-c)*2);o+=leaf(y-c*s,i%2?1:-1,w)}
+  o+=leaf(top+8,1,13)+leaf(top+8,-1,13);
+  return o+`<path d="M${x-22} ${y}h44l-6 34h-32z" style="fill:${pot}"/><path d="M${x+6} ${y}h16l-6 34h-12z" fill="#0003"/><path d="M${x-25} ${y-1}h50v8h-50z" style="fill:${pot}"/><path d="M${x-21} ${y-1}h42v3h-42z" fill="#4b2e1c"/>`;
+}
+const room=(x,g)=>`<g transform="translate(${x} 0)"><rect width="450" height="360" fill="${g?"#ffe08a":"#ffd25e"}"/>
+<rect x="110" y="40" width="300" height="180" fill="#fff"/><path d="M120 50h135v160H120zM265 50h135v160H265z" fill="#9fdcf5"/><circle cx="355" cy="92" r="24" fill="#fff6c2"/><path d="M120 210v-34q40-30 80-8t55-6v48zM265 210v-40q50-26 80 0t55-4v44z" fill="#7cc06a"/>
+<rect y="294" width="450" height="66" fill="#a8693c"/><rect y="294" width="450" height="10" fill="#c98a55"/>
+${[175,260,345].map(p=>plant(p,260,5,17,g?"#1f6fc4":"#c2256b")).join("")}
+${g?"":`<rect x="24" y="190" width="72" height="104" rx="8" fill="#2b2b3a"/><path d="M76 190h12a8 8 0 0 1 8 8v88a8 8 0 0 1-8 8H76z" fill="#1b1b27"/><circle cx="58" cy="256" r="24" fill="#6a6a80"/><circle cx="58" cy="256" r="10" fill="#1b1b27"/><circle cx="58" cy="212" r="10" fill="#6a6a80"/><g fill="#c2256b" stroke="#c2256b" stroke-width="4"><path d="M44 168v-40l26-7v40" fill="none"/><ellipse cx="38" cy="169" rx="6" ry="4"/><ellipse cx="64" cy="162" rx="6" ry="4"/><path d="M76 106V76l10 9" fill="none"/><ellipse cx="70" cy="107" rx="6" ry="4"/></g>`}
+<text x="225" y="342" text-anchor="middle" font-size="26" font-weight="700" fill="#fff" font-family="Lexend,Verdana,sans-serif">${G[g][0]}</text></g>`;
+$("scene").innerHTML=`<svg viewBox="0 0 900 360" role="img" aria-label="Deux pièces semblables avec trois petites plantes chacune. Dans la pièce de gauche, un haut-parleur joue de la musique.">${room(0,0)}${room(450,1)}<rect x="444" width="12" height="360" fill="#fff"/></svg>`;
+$("lab").innerHTML=G.map(g=>`<div class="g" style="--c:${g[2]}"><h3>${g[0]}</h3><div class="pots">${[...g[1]].map(l=>`<div><div id="pl-${l}"></div><label for="h-${l}">Plante ${l} (cm)</label><input type="number" id="h-${l}" inputmode="numeric" min="0" max="30"></div>`).join("")}</div></div>`).join("");
+function drawLab(){
+  const w=+$("week").value;$("wk").textContent=w?`semaine ${w}`:"semaine 0 (début)";
+  for(const l in D){const h=D[l][w],y=292,s=15,g="ABC".includes(l)?0:1;let r="";
+    for(let c=0;c<=18;c++)r+=`<path d="M36 ${y-c*s}h${c%5?-7:-12}" stroke="#14251b"/><text x="22" y="${y-c*s+4}" text-anchor="end" font-size="11" fill="#14251b" font-family="Lexend,Verdana,sans-serif">${c}</text>`;
+    $("pl-"+l).innerHTML=`<svg viewBox="0 0 114 332" role="img" aria-label="Plante ${l} à côté d'une règle. Le bout de la tige arrive à ${h} centimètres."><rect x="4" y="10" width="32" height="290" fill="#ffe08a"/>${r}<path d="M36 ${y-h*s}H76" style="stroke:var(--ink)" stroke-dasharray="4 4"/>${plant(76,y,h,s,G[g][2])}</svg>`}
+  for(const l in D)$("h-"+l).disabled=w<4;$("chkM").disabled=w<4;
+  $("hint").textContent=w<4?"Regarde les plantes grandir. À la semaine 4, tu pourras noter tes mesures.":"Suis la ligne pointillée jusqu'à la règle. Note la hauteur de chaque plante.";
+}
+$("chart").innerHTML=G.map(g=>`<div class="g" style="--c:${g[2]}"><h3>${g[0]}</h3>${[...g[1]].map(l=>`<div class="row"><span>Plante ${l}</span><div class="bar"><i style="width:${D[l][4]/18*76}%"></i><b>${D[l][4]} cm</b></div></div>`).join("")}</div>`).join("");
+
+// ---- Rétroaction
+const say=(id,ok,t)=>{const e=$(id);e.className="fb "+(ok?"ok":"no");e.textContent=t?(ok?"✓ ":"↻ ")+t:""};
+function feedback(){for(const k in Q)Q[k].forEach((q,i)=>{const c=document.querySelector(`[name=${k+i}]:checked`);if(c)say("fb-"+k+i,+c.value==q[2],+c.value==q[2]?q[3]:"Pas encore. "+q[4]);else say("fb-"+k+i,1,"")})}
+const num=i=>$(i).value===""?null:+$(i).value;
+$("chkM").onclick=()=>{const e=Object.keys(D).filter(l=>num("h-"+l)===null),b=Object.keys(D).filter(l=>num("h-"+l)!==null&&num("h-"+l)!==D[l][4]);
+  if(b.length)say("fbM",0,"Mesure de nouveau : plante "+b.join(", ")+".");else if(e.length)say("fbM",0,"Il manque : plante "+e.join(", ")+".");else say("fbM",1,"Toutes tes mesures sont exactes. Passe à l'analyse !")};
+$("chkA").onclick=()=>{const a=num("mA")===15,s=num("mS")===14;
+  say("fbA",a&&s,a&&s?"Bravo ! L'écart entre les moyennes est de 1 cm.":a?"La moyenne avec musique est exacte. Revois l'autre : 13 + 16 + 13, puis divise par 3.":s?"La moyenne sans musique est exacte. Revois l'autre : 14 + 17 + 14, puis divise par 3.":"Additionne les 3 hauteurs du groupe, puis divise par 3.")};
+function drawOrd(){$("ord").innerHTML=S.order.map((n,i)=>`<li><span>${STEPS[n][0]}</span><button class="alt" data-i="${i}" data-d="-1" aria-label="Monter : ${STEPS[n][0]}" ${i?"":"disabled"}>↑</button><button class="alt" data-i="${i}" data-d="1" aria-label="Descendre : ${STEPS[n][0]}" ${i<6?"":"disabled"}>↓</button></li>`).join("")}
+$("ord").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i,d=+b.dataset.d,j=i+d,o=S.order;[o[i],o[j]]=[o[j],o[i]];drawOrd();say("fbO",1,"");save();
+  const q=x=>$("ord").querySelector(`[data-i="${j}"][data-d="${x}"]`);(q(d).disabled?q(-d):q(d)).focus()};
+$("chkO").onclick=()=>{const n=S.order.filter((x,i)=>x==i).length;say("fbO",n==7,n==7?"Bravo ! Les 7 étapes sont dans l'ordre.":`${n} étape${n>1?"s":""} sur 7 au bon endroit. Continue !`)};
+
+// ---- Résumé de l'élève
+const hyp=()=>{const c=document.querySelector("[name=hyp]:checked"),w=$("why").value.trim();return c?`Je pense que les plantes avec musique vont grandir ${HYP[c.value]}${w?", parce que "+w.replace(/^parce qu(e |')/i,""):""}`:"(à compléter à l'étape 2)"};
+const val=i=>$(i).value.trim()||"(à compléter à l'étape 6)";
+function texts(){$("myH").textContent=hyp();
+$("recap").textContent=`Question : Est-ce que les plantes qui écoutent de la musique grandissent plus que les plantes sans musique ?
+
+Hypothèse : ${hyp()}
+
+Test : 3 plantes avec musique et 3 plantes sans musique, pendant 4 semaines. Même sorte de plante, même eau, même lumière.
+
+Moyennes : ${$("mA").value||"…"} cm avec musique, ${$("mS").value||"…"} cm sans musique.
+
+Conclusion : ${val("c1")}
+
+Preuves : ${val("c2")}
+
+Amélioration : ${val("c3")}`}
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("recap").textContent);say("fbC",1,"Résumé copié. Colle-le dans ton document.")}catch{const r=document.createRange();r.selectNodeContents($("recap"));const s=getSelection();s.removeAllRanges();s.addRange(r);say("fbC",0,"Le texte est sélectionné. Copie-le avec Ctrl + C.")}};
+
+// ---- Sauvegarde et navigation
+const fields=()=>all("main input,main textarea");
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+function fill(){fields().forEach(e=>{const v=S.f[e.id];if(/radio|checkbox/.test(e.type))e.checked=!!v;else e.value=v??(e.id=="week"?0:"")});drawLab();drawOrd();feedback();texts()}
+$("next").parentNode.parentNode.addEventListener("input",e=>{const t=e.target;
+  if(t.type=="radio")all(`[name=${t.name}]`).forEach(r=>S.f[r.id]=r.checked);else S.f[t.id]=t.type=="checkbox"?t.checked:t.value;
+  if(t.id=="week")drawLab();feedback();texts();save()});
+let cur=0;
+function show(focus){
+  cur=Math.max(0,P.findIndex(p=>"#"+p[0]==location.hash));const id=P[cur][0];
+  if(!S.seen.includes(id))S.seen.push(id);save();
+  all("section").forEach(s=>s.classList.toggle("on",s.id=="p-"+id));
+  $("nav").innerHTML=P.map((p,i)=>`<a href="#${p[0]}" class="${S.seen.includes(p[0])?"seen":""}" ${i==cur?'aria-current="page"':""}>${p[1]}</a>`).join("");
+  const a=$("nav").children[cur];$("nav").scrollLeft=a.offsetLeft-$("nav").offsetLeft-60;
+  $("prev").disabled=!cur;$("next").disabled=cur==P.length-1;$("pos").textContent=`Page ${cur+1} sur ${P.length}`;
+  if(focus){scrollTo(0,0);$("p-"+id).querySelector("h2").focus({preventScroll:true})}
+}
+$("prev").onclick=()=>location.hash=P[cur-1][0];$("next").onclick=()=>location.hash=P[cur+1][0];
+addEventListener("hashchange",()=>show(true));
+let arm=0;
+$("reset").onclick=()=>{if(!arm){arm=1;$("reset").textContent="Clique encore pour tout effacer";setTimeout(()=>{arm=0;$("reset").textContent="Effacer toutes mes réponses"},4000);return}
+  S={f:{},order:[...ORDER0],seen:[]};["fbM","fbA","fbO","fbC"].forEach(i=>say(i,1,""));fill();save();location.hash="depart"};
+const start=d=>{let o=d&&d.f?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(o&&o.f)S={f:o.f,order:o.order?.length==7?o.order:[...ORDER0],seen:o.seen||[]};fill();show()};
+start();
+}
+</script>
+</body>
+</html>

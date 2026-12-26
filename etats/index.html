@@ -1,0 +1,340 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le laboratoire des états · Sciences 5e · C2.2 et C2.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<style>
+:root{
+  --paper:oklch(0.975 0.014 85);
+  --white:oklch(0.995 0.004 85);
+  --ink:oklch(0.24 0.05 255);
+  --ink2:oklch(0.4 0.045 255);
+  --line:oklch(0.86 0.02 85);
+  --cold:#2f6fb5;
+  --mid:#23806f;
+  --hot:#b8451f;
+  --mark:oklch(0.88 0.15 92);
+}
+*{box-sizing:border-box}
+html{font-size:clamp(15px,1.12vw,22px)}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:Nunito,sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden}
+::selection{background:var(--mark)}
+button{font-family:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:4px solid var(--mark);outline-offset:3px}
+
+#top{display:flex;align-items:center;gap:1rem;padding:.6rem 1.2rem;border-bottom:3px solid var(--ink)}
+#top h1{margin:0;font:800 1.5rem/1.05 "Bricolage Grotesque",sans-serif;white-space:nowrap}
+#top .att{margin:0;font-size:.85rem;font-weight:700;color:var(--ink2);line-height:1.35;flex:1;min-width:0}
+#top .att b{color:var(--ink)}
+
+main{flex:1;overflow:auto}
+.wrap{max-width:1650px;margin:0 auto;padding:1rem 1.5rem 1.5rem;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:1.6rem;align-items:start}
+.lab{background:var(--white);border:2px solid var(--line);border-radius:16px;padding:.8rem;display:grid;grid-template-columns:auto 1fr;gap:.8rem;align-items:end}
+#thermo{width:4.6rem;height:auto}
+.beaker{position:relative}
+.beaker svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#cv{display:block;width:100%;height:auto;aspect-ratio:1/1;border-radius:0 0 22px 22px}
+.lid{font-size:.85rem;font-weight:800;color:var(--ink2);text-align:center;margin-top:.3rem}
+
+.big{display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap}
+#tv{font:800 4rem/1 "Bricolage Grotesque",sans-serif;font-variant-numeric:tabular-nums}
+#sv{font:800 2rem/1 "Bricolage Grotesque",sans-serif}
+.slider{margin:.6rem 0 .3rem;position:relative}
+#t{width:100%;height:54px;accent-color:var(--ink)}
+.ticks{position:relative;height:3.2rem;font-weight:800;font-size:.85rem;color:var(--ink2)}
+.ticks span{position:absolute;transform:translateX(-50%);text-align:center;line-height:1.2;white-space:nowrap}
+.ticks span b{display:block;font-size:1rem;color:var(--ink)}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.b{min-height:54px;padding:0 1.1rem;border-radius:12px;border:2px solid var(--ink);background:var(--white);font-weight:800;font-size:1rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.5rem}
+.b:active{transform:translateY(2px)}
+.b svg{width:1.4rem;height:1.4rem}
+.b.c{border-color:var(--cold);color:var(--cold)}
+.b.m{border-color:var(--mid);color:var(--mid)}
+.b.h{border-color:var(--hot);color:var(--hot)}
+.b.step{min-width:58px;padding:0 .8rem;font-size:1.2rem}
+
+#msg{font-size:1.15rem;font-weight:800;line-height:1.45;margin:1rem 0 .6rem;min-height:3.4rem;text-wrap:pretty}
+#dir{display:inline-block;font-weight:900;font-size:1rem;padding:.45rem .8rem;border-radius:10px;opacity:0}
+
+table.cmp{width:100%;border-collapse:separate;border-spacing:0;margin-top:1rem;font-size:1rem;background:var(--white);border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.cmp th,.cmp td{padding:.6rem .7rem;text-align:left;vertical-align:top;line-height:1.3;border-top:2px solid var(--line);transition:background .35s,color .35s}
+.cmp thead th{border-top:none;font:800 1.15rem "Bricolage Grotesque",sans-serif}
+.cmp td.k{font-weight:900;color:var(--ink2);background:var(--paper);width:7.5rem}
+.cmp td{font-weight:700}
+.cmp .on{background:var(--mark);color:var(--ink)}
+.foot{text-align:center;font-size:.85rem;font-weight:700;color:var(--ink2);padding:.4rem;border-top:2px solid var(--line)}
+
+@media (max-width:1000px){
+  .wrap{grid-template-columns:1fr}
+  #top{flex-wrap:wrap}
+  #top h1{white-space:normal;flex:1}
+  #top .att{flex-basis:100%;order:3}
+}
+@media (max-width:640px){
+  html{font-size:15px}
+  .wrap{padding:.7rem}
+  #tv{font-size:3rem}
+  .cmp td.k{width:5.5rem}
+  .cmp th,.cmp td{padding:.45rem}
+  #fullLbl{display:none}
+}
+</style>
+</head>
+<body>
+<header id="top">
+  <h1>Le laboratoire des états</h1>
+  <p class="att"><b>Attente C2 · Contenus C2.2 et C2.6</b> · Reconnaître les états de la matière et décrire les propriétés des solides, des liquides et des gaz&nbsp;; expliquer des changements d’état qui se produisent lorsque la matière absorbe ou libère de l’énergie thermique.</p>
+  <button class="b" id="bFull"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="fullLbl">Plein écran</span></button>
+</header>
+<main><div class="wrap">
+  <div>
+    <div class="lab">
+      <svg id="thermo" viewBox="0 0 132 420" aria-label="Thermomètre"></svg>
+      <div>
+        <div class="beaker">
+          <canvas id="cv" width="600" height="600" aria-label="Particules d’eau dans un bécher fermé"></canvas>
+          <svg viewBox="0 0 600 600" aria-hidden="true"><rect x="4" y="4" width="592" height="14" rx="7" fill="#8a93a3"/><path d="M8 18V572q0 24 24 24H568q24 0 24-24V18" fill="none" stroke="#1f2a44" stroke-width="8" stroke-linecap="round"/></svg>
+        </div>
+        <div class="lid">Le bécher est fermé par un couvercle&nbsp;: la vapeur reste à l’intérieur.</div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="big"><span id="tv">20 °C</span><span id="sv">liquide</span></div>
+    <div class="slider"><input type="range" id="t" min="-30" max="130" step="1" value="20" aria-label="Température"></div>
+    <div class="ticks" id="ticks"></div>
+    <div class="row">
+      <button class="b step" id="down" aria-label="Refroidir de 5 degrés">−5</button>
+      <button class="b step" id="up" aria-label="Réchauffer de 5 degrés">+5</button>
+      <button class="b c" data-t="-20">Glace à −20&nbsp;°C</button>
+      <button class="b m" data-t="25">Eau à 25&nbsp;°C</button>
+      <button class="b h" data-t="120">Vapeur à 120&nbsp;°C</button>
+    </div>
+    <p id="msg"></p>
+    <span id="dir"></span>
+    <table class="cmp" id="cmp">
+      <thead><tr><th></th><th data-c="0" style="color:var(--cold)">Solide</th><th data-c="1" style="color:var(--mid)">Liquide</th><th data-c="2" style="color:var(--hot)">Gaz</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Forme</td><td data-c="0">garde sa forme</td><td data-c="1">prend la forme du contenant</td><td data-c="2">remplit tout le contenant</td></tr>
+        <tr><td class="k">Volume</td><td data-c="0">fixe</td><td data-c="1">fixe</td><td data-c="2">occupe tout l’espace</td></tr>
+        <tr><td class="k">Particules</td><td data-c="0">collées, vibrent sur place</td><td data-c="1">proches, glissent les unes sur les autres</td><td data-c="2">loin les unes des autres, filent vite</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div></main>
+<div class="foot">Outil conçu par M. Rodrigue Oligny, EAO</div>
+
+<script>
+var SOURCE = "<!DOCTYPE html>" + document.documentElement.outerHTML;
+if (!window.gsap){
+  window.gsap = {
+    to:function(t, v){ var e = typeof t === "string" ? document.querySelector(t) : t; if (e && v.attr){ var a; for (a in v.attr) e.setAttribute(a, v.attr[a]); } if (e && e.style && v.opacity !== undefined) e.style.opacity = v.opacity; return {}; },
+    fromTo:function(t, a, b){ return window.gsap.to(t, b); }
+  };
+}
+function $(id){ return document.getElementById(id); }
+function qa(s){ return document.querySelectorAll(s); }
+var INK = "#1f2a44", COLD = "#2f6fb5", MID = "#23806f", HOT = "#b8451f";
+
+/* ---------- thermomètre et repères ---------- */
+var TMIN = -30, TMAX = 130;
+function ty(t){ return 352 - (t - TMIN) / (TMAX - TMIN) * 320; }
+(function(){
+  var s = "<rect x='38' y='20' width='30' height='344' rx='15' fill='#fff' stroke='" + INK + "' stroke-width='5'/><circle cx='53' cy='380' r='32' fill='#fff' stroke='" + INK + "' stroke-width='5'/>";
+  s += "<rect id='col' x='45' y='200' width='16' height='170' rx='8' fill='" + MID + "'/><circle id='bulb' cx='53' cy='380' r='25' fill='" + MID + "'/>";
+  var marks = [0, 100], i;
+  for (i = 0; i < marks.length; i++){ var y = ty(marks[i]); s += "<path d='M68 " + y + "h14' stroke='" + INK + "' stroke-width='4'/><text x='86' y='" + (y + 7) + "' font-family='Nunito, sans-serif' font-weight='900' font-size='20' fill='" + INK + "'>" + marks[i] + "</text>"; }
+  $("thermo").innerHTML = s;
+  function pos(v){ return ((v - TMIN) / (TMAX - TMIN) * 100) + "%"; }
+  $("ticks").innerHTML = "<span style='left:" + pos(0) + "'><b>0&nbsp;°C</b>fusion / solidification</span><span style='left:" + pos(100) + "'><b>100&nbsp;°C</b>ébullition / condensation</span>";
+})();
+
+/* ---------- particules ---------- */
+var cv = $("cv"), cx = cv.getContext("2d"), W = 600, H = 600;
+var R = 15, COLS = 8, ROWS = 8, N = COLS * ROWS;
+var L = 20, Rt = W - 20, TOP = 26, BOT = H - 14;
+var P = [], i;
+var bx0 = W / 2 - (COLS - 1) * R, by0 = BOT - R - (ROWS - 1) * R * 2;
+for (i = 0; i < N; i++){
+  var c = i % COLS, r = Math.floor(i / COLS);
+  var gx = bx0 + c * R * 2, gy = by0 + r * R * 2;
+  P.push({ x:gx, y:gy, vx:0, vy:0, gx:gx, gy:gy, ph:Math.random() * 6.28, rel:Math.random(), st:1 });
+}
+var T = 20, Tshown = 20, lastT = 20, melt = 1, boil = 0;
+/* melt : fraction déjà liquide (0 à 1); boil : fraction en vapeur */
+function target(t){
+  if (t < 0) return { m:0, b:0 };
+  if (t === 0) return { m:.5, b:0 };
+  if (t < 100) return { m:1, b:0 };
+  if (t === 100) return { m:1, b:.5 };
+  return { m:1, b:1 };
+}
+function stateOf(p){ if (p.rel < boil) return 2; if (p.rel < melt) return 1; return 0; }
+
+function step(dt){
+  var g = target(T), k = Math.min(1, dt * 1.2);
+  melt += (g.m - melt) * k; boil += (g.b - boil) * k;
+  if (Math.abs(g.m - melt) < .003) melt = g.m;
+  if (Math.abs(g.b - boil) < .003) boil = g.b;
+  var j, p, q, tL = Math.max(0, T);
+  for (j = 0; j < N; j++){
+    p = P[j]; var s = stateOf(p);
+    if (s === 0){
+      var amp = .6 + (T - TMIN) / 30 * 1.6;
+      var tx = p.gx + Math.sin(now * 17 + p.ph) * amp, tyy = p.gy + Math.cos(now * 13 + p.ph) * amp;
+      p.vx += (tx - p.x) * 40 * dt - p.vx * 8 * dt;
+      p.vy += (tyy - p.y) * 40 * dt - p.vy * 8 * dt;
+    } else if (s === 1){
+      p.vy += 900 * dt;
+      var jit = 60 + tL * 2.2;
+      p.vx += (Math.random() - .5) * jit * 8 * dt;
+      p.vy += (Math.random() - .5) * jit * 4 * dt;
+      p.vx *= (1 - 1.2 * dt); p.vy *= (1 - 1.2 * dt);
+    } else {
+      var sp = 320 + Math.max(0, T - 100) * 8;
+      var v = Math.sqrt(p.vx * p.vx + p.vy * p.vy) || 1;
+      p.vx += (p.vx / v * sp - p.vx) * 2 * dt; p.vy += (p.vy / v * sp - p.vy) * 2 * dt;
+      if (v < 30){ var a = Math.random() * 6.28; p.vx = Math.cos(a) * sp; p.vy = Math.sin(a) * sp; }
+    }
+    p.st = s;
+  }
+  for (j = 0; j < N; j++){ p = P[j]; p.x += p.vx * dt; p.y += p.vy * dt; }
+  /* collisions entre particules */
+  var a2, b2, dx, dy, d, ov, nx, ny, rel;
+  for (a2 = 0; a2 < N; a2++){
+    p = P[a2];
+    for (b2 = a2 + 1; b2 < N; b2++){
+      q = P[b2];
+      if (p.st === 0 && q.st === 0) continue;
+      dx = q.x - p.x; dy = q.y - p.y;
+      if (dx > 2 * R || dx < -2 * R || dy > 2 * R || dy < -2 * R) continue;
+      d = Math.sqrt(dx * dx + dy * dy) || .01;
+      if (d < 2 * R){
+        ov = (2 * R - d) / 2; nx = dx / d; ny = dy / d;
+        var wp = p.st === 0 ? .15 : .5, wq = q.st === 0 ? .15 : .5;
+        p.x -= nx * ov * (wp / .5); p.y -= ny * ov * (wp / .5);
+        q.x += nx * ov * (wq / .5); q.y += ny * ov * (wq / .5);
+        rel = (q.vx - p.vx) * nx + (q.vy - p.vy) * ny;
+        if (rel < 0){ var imp = rel * .9; p.vx += imp * nx; p.vy += imp * ny; q.vx -= imp * nx; q.vy -= imp * ny; }
+      }
+    }
+  }
+  /* parois */
+  for (j = 0; j < N; j++){
+    p = P[j];
+    var bounce = p.st === 2 ? 1 : .3;
+    if (p.x < L + R){ p.x = L + R; p.vx = Math.abs(p.vx) * bounce; }
+    if (p.x > Rt - R){ p.x = Rt - R; p.vx = -Math.abs(p.vx) * bounce; }
+    if (p.y < TOP + R){ p.y = TOP + R; p.vy = Math.abs(p.vy) * bounce; }
+    if (p.y > BOT - R){ p.y = BOT - R; p.vy = -Math.abs(p.vy) * bounce; }
+  }
+}
+function draw(){
+  cx.clearRect(0, 0, W, H);
+  cx.fillStyle = "#f4f8fb"; cx.fillRect(0, 0, W, H);
+  /* liens entre particules du solide */
+  cx.strokeStyle = "rgba(47,111,181,.35)"; cx.lineWidth = 4;
+  var j, k, p, q;
+  for (j = 0; j < N; j++){
+    p = P[j]; if (p.st !== 0) continue;
+    for (k = j + 1; k < N; k++){
+      q = P[k]; if (q.st !== 0) continue;
+      var dgx = Math.abs(p.gx - q.gx), dgy = Math.abs(p.gy - q.gy);
+      if ((dgx < 1 && dgy < 2 * R + 1) || (dgy < 1 && dgx < 2 * R + 1)){ cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(q.x, q.y); cx.stroke(); }
+    }
+  }
+  for (j = 0; j < N; j++){
+    p = P[j];
+    cx.beginPath(); cx.arc(p.x, p.y, R - 1, 0, 6.2832);
+    cx.fillStyle = p.st === 0 ? "#3f86c4" : p.st === 1 ? "#4f97c7" : "rgba(79,151,199,.55)";
+    cx.fill();
+    cx.lineWidth = 3; cx.strokeStyle = p.st === 2 ? "rgba(47,111,181,.7)" : "#2f6fb5"; cx.stroke();
+    if (p.st === 2){
+      cx.strokeStyle = "rgba(184,69,31,.35)"; cx.lineWidth = 3;
+      cx.beginPath(); cx.moveTo(p.x - p.vx * .04, p.y - p.vy * .04); cx.lineTo(p.x - p.vx * .015, p.y - p.vy * .015); cx.stroke();
+    }
+  }
+}
+
+/* ---------- interface ---------- */
+var now = 0, lastTs = 0;
+function loop(ts){
+  var dt = lastTs ? Math.min(.033, (ts - lastTs) / 1000) : 0; lastTs = ts; now = ts / 1000;
+  var sub = 3, s;
+  for (s = 0; s < sub; s++) step(dt / sub);
+  draw();
+  requestAnimationFrame(loop);
+}
+function fmt(t){ return (t < 0 ? "−" + Math.abs(t) : t) + " °C"; }
+var STATE = ["solide", "liquide", "gaz"], STCOL = [COLD, MID, HOT];
+var lastState = -1, dirTimer = null;
+function setT(t, fromUser){
+  t = Math.max(TMIN, Math.min(TMAX, t));
+  var prev = T; T = t; $("t").value = t;
+  $("tv").textContent = fmt(t);
+  var st = t < 0 ? 0 : t < 100 ? 1 : 2;
+  var name = t === 0 ? "solide + liquide" : t === 100 ? "liquide + gaz" : STATE[st];
+  $("sv").textContent = name; $("sv").style.color = STCOL[st]; $("tv").style.color = STCOL[st];
+  gsap.to("#col", { attr:{ y:ty(t), height:370 - ty(t), fill:STCOL[st] }, duration:.4, ease:"power2.out" });
+  gsap.to("#bulb", { attr:{ fill:STCOL[st] }, duration:.4 });
+  var cells = qa("#cmp [data-c]"), k;
+  for (k = 0; k < cells.length; k++){
+    var c = parseInt(cells[k].getAttribute("data-c"), 10);
+    var on = c === st || (t === 0 && c <= 1) || (t === 100 && c >= 1);
+    cells[k].classList.toggle("on", on && cells[k].tagName === "TD");
+  }
+  var m;
+  if (t < 0) m = "Glace à " + fmt(t) + "&nbsp;: les particules sont collées en rangées. Elles vibrent sur place" + (t > -10 ? ", de plus en plus fort" : "") + ". Le bloc garde sa forme.";
+  else if (t === 0) m = "À 0&nbsp;°C, la glace fond (ou l’eau gèle). <b>La température reste à 0&nbsp;°C</b> pendant tout le changement d’état.";
+  else if (t < 100) m = "Eau liquide à " + fmt(t) + "&nbsp;: les particules restent proches, mais glissent les unes sur les autres. L’eau prend la forme du bécher.";
+  else if (t === 100) m = "À 100&nbsp;°C, l’eau bout (ou la vapeur se condense). <b>La température reste à 100&nbsp;°C</b> pendant le changement d’état.";
+  else m = "Vapeur à " + fmt(t) + "&nbsp;: les particules filent dans tous les sens et remplissent tout le bécher.";
+  $("msg").innerHTML = m;
+  if (fromUser && t !== prev){
+    var d = $("dir"), up = t > prev;
+    d.innerHTML = up ? "La matière <b>absorbe</b> de l’énergie thermique&nbsp;: ses particules accélèrent." : "La matière <b>libère</b> de l’énergie thermique&nbsp;: ses particules ralentissent.";
+    d.style.background = up ? "#fde3cf" : "#d9e8f7";
+    gsap.fromTo(d, { opacity:0, y:6 }, { opacity:1, y:0, duration:.3 });
+    clearTimeout(dirTimer); dirTimer = setTimeout(function(){ gsap.to(d, { opacity:0, duration:.6 }); }, 3500);
+  }
+  if (name !== lastState){ lastState = name; gsap.fromTo("#sv", { scale:1.25, opacity:.4 }, { scale:1, opacity:1, duration:.4, ease:"back.out(2)" }); }
+}
+$("t").oninput = function(){ setT(parseInt(this.value, 10), true); };
+$("up").onclick = function(){ setT(T + 5, true); };
+$("down").onclick = function(){ setT(T - 5, true); };
+(function(){ var bs = qa("[data-t]"), k; for (k = 0; k < bs.length; k++) bs[k].onclick = function(){ setT(parseInt(this.getAttribute("data-t"), 10), true); }; })();
+
+/* ---------- plein écran compatible Google Sites ---------- */
+function enPE(){ return document.fullscreenElement || document.webkitFullscreenElement; }
+function majFull(){ $("fullLbl").textContent = (enPE() || document.body.classList.contains("grand")) ? "Quitter" : "Plein écran"; }
+function modeGrand(){ document.body.classList.toggle("grand"); majFull(); }
+function ouvrirOnglet(){
+  if (window.self === window.top){ modeGrand(); return; }
+  var balise = "scr" + "ipt";
+  var inj = "<" + balise + ">window.__ETAT__=" + JSON.stringify({ t:T }) + ";<" + "/" + balise + ">";
+  var url = URL.createObjectURL(new Blob([SOURCE.replace("<head>", "<head>" + inj)], { type:"text/html;charset=utf-8" }));
+  var w = null; try { w = window.open(url, "_blank"); } catch (e) { w = null; }
+  if (!w) modeGrand();
+}
+$("bFull").onclick = function(){
+  if (document.body.classList.contains("grand")){ modeGrand(); return; }
+  if (enPE()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  var d = document.documentElement, req = d.requestFullscreen || d.webkitRequestFullscreen, p = null;
+  if (!req){ ouvrirOnglet(); return; }
+  try { p = req.call(d); } catch (e) { ouvrirOnglet(); return; }
+  if (p && p.then) p.then(majFull, function(){ ouvrirOnglet(); });
+};
+document.addEventListener("fullscreenchange", majFull);
+document.addEventListener("webkitfullscreenchange", majFull);
+
+var start = window.__ETAT__ ? window.__ETAT__.t : 20;
+if (start >= 0){ melt = 1; }
+if (start > 100){ boil = 1; }
+setT(start, false);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

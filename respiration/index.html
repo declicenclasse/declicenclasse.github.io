@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Une bouffée d'air</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --ink:#1B2A41; --muted:#56667E; --paper:#EFF4F9; --card:#FFFFFF; --line:#D5DDE9; --soft:#E8EDF5;
+  --acc:#1E7BD8; --acc-soft:#E2EFFC; --acc-deep:#0F4E96;
+  --o2:#1E7BD8; --co2:#6B7280; --blood:#D7263D;
+  --gold:#FFC93C; --q:#FFF4CF; --ok:#1C9A61; --ok-soft:#E3F5EC; --bad:#D2433B; --bad-soft:#FCE9E7;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{font-size:clamp(16px, 0.55vw + 11px, 20px)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:1580px;margin:0 auto;padding-inline:20px;padding-block:16px 48px;display:flex;flex-direction:column;gap:16px}
+button,input{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.kicker{margin:0 0 4px;font-weight:700;font-size:.85rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.brand h1{margin:0;font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:clamp(2.1rem,3.4vw,3.2rem);line-height:.95;letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+.brand h1 svg{width:1.05em;height:1.05em;flex:none}
+nav.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{min-height:54px;padding:6px 18px 6px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:800;cursor:pointer;display:flex;align-items:center;gap:10px}
+.tab .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--soft);font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.85rem;font-weight:600}
+.tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tab[aria-selected="true"] .n{background:#33445E;color:#fff}
+
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px}
+.eyebrow-plain{margin:0 0 6px;font-weight:800;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h2.display{font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:clamp(1.7rem,2.4vw,2.4rem);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+h3.sub{font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:1.4rem;line-height:1.1;margin:0 0 6px}
+.lead{margin:0;font-size:1.05rem;max-width:64ch}
+p{margin:0}
+
+.big-btn{min-height:60px;padding:0 22px;border-radius:16px;border:2px solid var(--ink);background:var(--ink);color:#fff;font-weight:800;font-size:1.05rem;display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}
+.big-btn.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+.big-btn.blue{background:var(--acc);border-color:var(--acc)}
+.big-btn:disabled{opacity:.35;cursor:default}
+.big-btn svg{width:22px;height:22px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:54px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:800;cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--acc);background:var(--acc-soft);color:var(--acc-deep)}
+
+.two>*,.lab-grid>*{min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:16px;align-items:start}
+@media (max-width:1020px){.two{grid-template-columns:1fr}}
+.stage-card{background:var(--card);border:2px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+svg.stage{display:block;width:100%;height:auto;aspect-ratio:1000/700;max-height:calc(100vh - 250px);min-height:250px;background:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage-foot{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 14px;border-top:2px solid var(--soft)}
+.stage-foot .hint{font-weight:700;color:var(--muted);font-size:.95rem}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.question{background:var(--q);border-radius:14px;padding:14px 16px}
+.question span{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;font-weight:800;color:#7A5A00}
+.question p{margin-top:4px;font-weight:800;font-size:1.05rem}
+.try{background:var(--acc-soft);border-radius:14px;padding:14px 16px}
+.try span{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;font-weight:800;color:var(--acc-deep)}
+.try p{margin-top:4px;font-weight:700}
+.fact{border-top:2px solid var(--soft);padding-top:12px;font-weight:600;color:var(--muted)}
+.fact b{color:var(--ink)}
+
+/* SVG text */
+.labtxt{font-family:"Nunito",sans-serif;font-weight:800;font-size:22px;fill:#1B2A41}
+.smtxt{font-family:"Nunito",sans-serif;font-weight:800;font-size:18px;fill:#1B2A41}
+.monotxt{font-family:"IBM Plex Mono",monospace;font-weight:600;fill:#1B2A41}
+.pulse-ring{transform-box:fill-box;transform-origin:center;animation:ring 1.6s ease-out infinite}
+@keyframes ring{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.8);opacity:0}}
+.beat{transform-box:fill-box;transform-origin:50% 60%;animation:beat .9s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.045)}24%{transform:scale(.995)}36%{transform:scale(1.02)}52%{transform:scale(1)}}
+.flow{stroke-dasharray:6 8;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-14}}
+.handle{cursor:grab}
+.handle:active{cursor:grabbing}
+
+/* ---------- 1. Respire ---------- */
+.guide{display:flex;align-items:center;gap:18px}
+.guide svg{width:120px;height:120px;flex:none}
+.gword{font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:clamp(2.2rem,3vw,3rem);line-height:1;color:var(--acc-deep)}
+.gsub{font-weight:700;color:var(--muted)}
+.gcount{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600}
+.explain{font-weight:600;min-height:5.5em}
+.bottle{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.bottle svg{width:150px;height:auto}
+@media (max-width:600px){.bottle{grid-template-columns:1fr}.bottle svg{width:120px}}
+
+/* ---------- 2. Voyage ---------- */
+.stops{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;padding:12px 14px;border-top:2px solid var(--soft)}
+.stopb{min-height:58px;border:2px solid transparent;background:var(--soft);border-radius:12px;font-weight:800;font-size:.74rem;line-height:1.1;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;overflow-wrap:anywhere}
+.stopb small{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.72rem;color:var(--muted)}
+.stopb.done{background:var(--acc-soft)}
+.stopb.on{border-color:var(--acc);background:#fff;color:var(--acc-deep)}
+@media (max-width:760px){.stops{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.nav2{display:flex;gap:10px;flex-wrap:wrap}
+.stepnum{align-self:flex-start;padding:5px 12px;border-radius:999px;font-weight:800;font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;background:var(--acc);color:#fff}
+.panel h2{font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:clamp(1.7rem,2.2vw,2.3rem);line-height:1.02;margin:0;text-wrap:balance}
+
+/* ---------- 3. Expérience ---------- */
+.lab-grid{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1100px){.lab-grid{grid-template-columns:1fr}}
+.steps{display:flex;flex-direction:column;gap:10px;margin:14px 0 0}
+.stepline{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start}
+.stepline b.n{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--acc);color:#fff;font-family:"IBM Plex Mono",monospace}
+.timer{display:flex;flex-direction:column;align-items:center;gap:12px}
+.timer svg.ring{width:min(260px,70vw);height:auto;aspect-ratio:1}
+.timer .modes{justify-content:center}
+.tbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.tnote{font-weight:700;text-align:center;color:var(--muted);min-height:3em;max-width:36ch}
+.pred{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--q);border-radius:14px;padding:12px 14px;font-weight:700}
+.pred input{width:90px;min-height:50px;border-radius:12px;border:2px solid var(--line);padding:4px 10px;font-weight:800;font-size:1.2rem;text-align:center;background:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+@media (max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--soft);border-radius:14px;padding:10px 14px}
+.stat span{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;font-weight:800;color:var(--muted)}
+.stat b{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:1.6rem;font-weight:600;font-variant-numeric:tabular-nums}
+.stat small{display:block;font-weight:700;color:var(--muted)}
+.chartbox{overflow-x:auto}
+#chart{display:block;width:100%;min-width:560px;height:auto}
+.axis{font-family:"IBM Plex Mono",monospace;font-size:15px;fill:#56667E}
+.xlab{font-family:"Nunito",sans-serif;font-weight:800;font-size:15px;fill:#1B2A41}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-weight:700;font-size:.95rem;margin-top:6px}
+.legend i{display:inline-block;width:18px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.example{background:var(--q);border-radius:12px;padding:10px 14px;font-weight:700;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.tablewrap{overflow-x:auto;margin-top:14px}
+table.data{border-collapse:collapse;width:100%;min-width:520px}
+table.data th{font-size:.75rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:2px solid var(--line)}
+table.data td{padding:4px 8px;border-bottom:1px solid var(--soft)}
+table.data input{width:100%;min-height:46px;border-radius:10px;border:2px solid var(--line);padding:4px 10px;font-weight:700;background:#fff}
+table.data input[type=number]{max-width:110px;text-align:center;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:1.1rem}
+table.data td.diff{font-family:"IBM Plex Mono",monospace;font-weight:600;white-space:nowrap}
+.rm{min-width:46px;min-height:46px;border-radius:10px;border:2px solid var(--line);background:#fff;cursor:pointer;font-weight:800}
+.tactions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+
+/* ---------- 4. Pourquoi ---------- */
+svg.stage4{display:block;width:100%;height:auto;aspect-ratio:1000/460;background:#fff}
+.efforts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:12px 14px;border-top:2px solid var(--soft)}
+.effort{min-height:64px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:1.05rem;cursor:pointer}
+.effort[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+@media (max-width:600px){.efforts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chain{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px;margin-top:14px;position:relative}
+@media (max-width:900px){.chain{grid-template-columns:1fr;gap:12px}}
+.link{position:relative;background:var(--soft);border-radius:14px;padding:12px 14px;font-weight:700;transition:background .3s,color .3s,transform .3s;min-height:92px}
+.link b{display:block;font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--muted)}
+.link.lit{background:var(--acc);color:#fff;transform:translateY(-3px)}
+.link.lit b{color:#CFE3F8}
+@media (min-width:901px){.link:not(:last-child)::after{content:"";position:absolute;right:-19px;top:50%;transform:translateY(-50%);border:9px solid transparent;border-left:13px solid var(--line);border-right:0}}
+.classline{background:var(--q);border-radius:14px;padding:12px 16px;font-weight:700}
+
+/* ---------- 5. Vrai ou faux ---------- */
+.quiz{max-width:1100px;margin:0 auto;width:100%}
+.qtop{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-weight:800;color:var(--muted)}
+.qtop b{font-family:"IBM Plex Mono",ui-monospace,monospace;color:var(--ink)}
+.qitem{font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:clamp(1.8rem,3.4vw,3rem);line-height:1.08;text-align:center;margin:30px auto 26px;max-width:26ch;text-wrap:balance}
+.vf{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:720px;margin:0 auto}
+.vfb{min-height:88px;border-radius:18px;border:3px solid transparent;font-weight:800;font-size:1.6rem;cursor:pointer;color:#fff;font-family:"Baloo 2","Nunito",sans-serif}
+.vfb.v{background:var(--ok)}.vfb.f{background:var(--bad)}
+.vfb:disabled{opacity:.35;cursor:default}
+.vfb.is-right{opacity:1;box-shadow:0 0 0 5px var(--gold)}
+.feedback{margin:22px auto 0;border-radius:16px;padding:16px 18px;font-weight:600;font-size:1.08rem;max-width:900px}
+.feedback b{font-weight:800}
+.feedback.ok{background:var(--ok-soft)}.feedback.no{background:var(--bad-soft)}
+.qnext{display:flex;justify-content:center;margin-top:18px}
+.exit{background:var(--q);border:none;margin-top:16px}
+.exit p{font-weight:800;font-size:1.2rem}
+
+.photo-thumb{position:relative;display:block;width:100%;padding:0;border:2px solid var(--line);border-radius:16px;overflow:hidden;background:#111;cursor:pointer}
+.photo-thumb img{display:block;width:100%;height:150px;object-fit:cover;opacity:.92;transition:transform .4s,opacity .3s}
+.photo-thumb:hover img{transform:scale(1.04);opacity:1}
+.photo-thumb span{position:absolute;left:10px;bottom:10px;padding:6px 12px;border-radius:999px;background:#fff;font-weight:800;font-size:.9rem;display:flex;align-items:center;gap:8px}
+.photo-thumb span::before{content:"";width:12px;height:12px;border-radius:50%;border:3px solid var(--ink)}
+.modal{position:fixed;inset:0;background:rgba(27,42,65,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:40}
+.modal-box{background:#fff;border-radius:22px;padding:18px;max-width:1000px;width:100%;display:flex;flex-direction:column;gap:12px;max-height:calc(100% - 20px);overflow:auto}
+.modal-box img{width:100%;border-radius:14px;object-fit:contain;max-height:62vh;background:#000}
+.modal-box p{font-weight:700}
+.modal-box .photo-q{background:var(--q);border-radius:12px;padding:10px 14px;font-weight:800}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.prive{margin-top:10px;font-weight:700;color:var(--muted)}
+
+/* Suite de la série */
+.serie{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;border-top:2px solid var(--line);padding-top:18px}
+.serie a{min-height:54px;display:inline-flex;align-items:center;padding:6px 20px;border-radius:14px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-weight:800;text-decoration:none}
+.serie a:active{transform:translateY(2px)}.serie a:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+.serie p{margin:0 0 0 auto;font-weight:700;color:var(--muted)}
+@media (max-width:600px){.serie p{margin-left:0}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="gHeart" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#E8586C"/><stop offset=".55" stop-color="#C8233A"/><stop offset="1" stop-color="#8A152C"/></radialGradient>
+    <radialGradient id="gLung" cx=".45" cy=".35" r=".75"><stop offset="0" stop-color="#E9F2FD"/><stop offset=".6" stop-color="#C3DAF4"/><stop offset="1" stop-color="#96B9E8"/></radialGradient>
+    <radialGradient id="gAlv" cx=".42" cy=".38" r=".62"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".65" stop-color="#E4EEFB"/><stop offset="1" stop-color="#B7CFF0"/></radialGradient>
+    <pattern id="stri" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#E9667D"/><rect width="5" height="14" fill="#C8435E"/><rect x="9" width="1.6" height="14" fill="#F39AAB"/></pattern>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0 L0 0 0 40" fill="none" stroke="#EEF2F8" stroke-width="2"/></pattern>
+    <clipPath id="lungClip" clipPathUnits="userSpaceOnUse">
+      <path d="M455,190 C420,185 380,240 350,320 C320,400 300,500 312,580 C320,620 360,630 410,615 C450,602 470,600 478,580 C485,500 480,380 472,300 C468,250 470,200 455,190 Z"/>
+      <path d="M545,190 C580,185 620,240 650,320 C680,400 700,500 688,580 C680,620 640,630 590,615 C560,605 545,600 540,590 C555,560 560,530 540,500 C528,470 530,400 528,300 C530,250 530,200 545,190 Z"/>
+    </clipPath>
+    <clipPath id="lensClip" clipPathUnits="userSpaceOnUse"><circle cx="0" cy="0" r="196"/></clipPath>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <p class="kicker">Sciences · 5e année · Les systèmes du corps humain · Leçon 2</p>
+      <h1><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 18 C14 18 16 12 24 12 C32 12 32 20 26 20" fill="none" stroke="#1E7BD8" stroke-width="5" stroke-linecap="round"/><path d="M4 28 H34 C42 28 42 38 35 38" fill="none" stroke="#1B2A41" stroke-width="5" stroke-linecap="round"/><circle cx="42" cy="16" r="4" fill="#1E7BD8"/></svg>Une bouffée d'air</h1>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Étapes de la leçon">
+      <button class="tab" role="tab" id="t-respire" data-v="respire" aria-selected="true"><span class="n">1</span>Respire avec moi</button>
+      <button class="tab" role="tab" id="t-voyage" data-v="voyage" aria-selected="false"><span class="n">2</span>Le voyage de l'air</button>
+      <button class="tab" role="tab" id="t-exp" data-v="exp" aria-selected="false"><span class="n">3</span>L'expérience</button>
+      <button class="tab" role="tab" id="t-pourquoi" data-v="pourquoi" aria-selected="false"><span class="n">4</span>Pourquoi plus vite?</button>
+      <button class="tab" role="tab" id="t-vf" data-v="vf" aria-selected="false"><span class="n">5</span>Vrai ou faux?</button>
+    </nav>
+  </header>
+
+  <!-- 1. RESPIRE AVEC MOI -->
+  <section id="v-respire" class="view" role="tabpanel" aria-labelledby="t-respire">
+    <div class="two">
+      <div class="stage-card">
+        <svg class="stage" id="s1" viewBox="0 0 1000 700" role="img" aria-label="Cage thoracique, poumons et diaphragme qui bougent au rythme de la respiration">
+          <rect width="1000" height="700" fill="#FFFFFF"/><rect width="1000" height="700" fill="url(#grid)"/>
+        </svg>
+        <div class="stage-foot">
+          <span class="hint">Tire la poignée jaune du diaphragme vers le bas, puis relâche-la vers le haut.</span>
+        </div>
+      </div>
+      <aside class="panel">
+        <div class="guide">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#E2EFFC" stroke-width="12"/>
+            <circle id="gRing" cx="60" cy="60" r="50" fill="none" stroke="#1E7BD8" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.2" stroke-dashoffset="314.2" transform="rotate(-90 60 60)"/>
+            <text id="gSec" x="60" y="72" text-anchor="middle" class="monotxt" style="font-size:34px">4</text>
+          </svg>
+          <div>
+            <div class="gword" id="gWord">Inspire</div>
+            <div class="gsub">Respirations guidées : <span class="gcount" id="gCount">0</span></div>
+          </div>
+        </div>
+        <div class="seg" role="group" aria-label="Rythme">
+          <button class="chip" id="bPause" aria-pressed="false">Pause</button>
+          <button class="chip rhythm" data-r="calme" aria-pressed="true">Calme</button>
+          <button class="chip rhythm" data-r="rapide" aria-pressed="false">Après une course</button>
+        </div>
+        <p class="explain" id="explain" aria-live="polite"></p>
+        <div class="question"><span>Question pour la classe</span><p>Pose une main sur ton ventre et l'autre sur tes côtes, puis respire avec l'animation. Qu'est-ce qui bouge quand l'air entre? Et quand il sort?</p></div>
+        <p class="fact"><b>Les poumons n'ont pas de muscles.</b> Ils ne peuvent pas se gonfler seuls : c'est le diaphragme, aidé des muscles entre les côtes, qui fait tout le travail.</p>
+      </aside>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="bottle">
+        <svg viewBox="0 0 150 230" aria-hidden="true">
+          <path d="M55 8 H95 V30 C120 40 128 60 128 80 V200 H22 V80 C22 60 30 40 55 30 Z" fill="#F4F8FD" stroke="#1B2A41" stroke-width="4"/>
+          <path d="M73 0 V120 M77 0 V120" stroke="#1B2A41" stroke-width="3"/>
+          <path d="M75 116 L50 140 M75 116 L100 140" stroke="#1B2A41" stroke-width="3"/>
+          <ellipse cx="46" cy="156" rx="20" ry="24" fill="#BFD8F5" stroke="#1E7BD8" stroke-width="3"/>
+          <ellipse cx="104" cy="156" rx="20" ry="24" fill="#BFD8F5" stroke="#1E7BD8" stroke-width="3"/>
+          <path d="M22 200 C60 222 90 222 128 200" fill="#EBA7B2" stroke="#B55A6A" stroke-width="4"/>
+          <path d="M75 214 V228" stroke="#B55A6A" stroke-width="6" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <p class="eyebrow-plain">À construire en classe</p>
+          <h3 class="sub">Le modèle de la bouteille</h3>
+          <p class="lead">Coupez le fond d'une bouteille de plastique. Dans le goulot, fixez une paille en forme de Y (ou deux pailles collées), avec un petit ballon au bout de chaque branche : ce sont les poumons. Tendez ensuite un grand ballon coupé sur l'ouverture du bas pour faire le diaphragme. Quand on tire la membrane vers le bas, les petits ballons se gonflent. Quand on la relâche, ils se dégonflent. Demandez aux élèves de nommer ce que représente chaque pièce, puis de trouver une chose que le modèle ne montre pas bien (les côtes, par exemple).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. LE VOYAGE -->
+  <section id="v-voyage" class="view" role="tabpanel" aria-labelledby="t-voyage" hidden>
+    <div class="two">
+      <div class="stage-card">
+        <svg class="stage" id="s2" viewBox="0 0 1000 700" role="img" aria-label="Le trajet d'une molécule d'oxygène du nez jusqu'à une cellule du bras">
+          <rect width="1000" height="700" fill="#FFFFFF"/><rect width="1000" height="700" fill="url(#grid)"/>
+        </svg>
+        <div class="stops" id="stops2"></div>
+      </div>
+      <aside class="panel" aria-live="polite">
+        <span class="stepnum" id="vNum">Étape 1 sur 9</span>
+        <h2 id="vTitle"></h2>
+        <p id="vText"></p>
+        <div class="try"><span>Essaie!</span><p id="vTry"></p></div>
+        <p class="fact" id="vFact"></p>
+        <button class="photo-thumb" id="photoBtn" hidden><img id="photoThumb" alt=""><span id="photoThumbLbl"></span></button>
+        <div class="nav2">
+          <button class="big-btn ghost" id="vPrev">Précédent</button>
+          <button class="big-btn blue" id="vNext">Étape suivante</button>
+          <button class="big-btn" id="vBack" hidden>Voir le chemin du retour</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 3. L'EXPÉRIENCE -->
+  <section id="v-exp" class="view" role="tabpanel" aria-labelledby="t-exp" hidden>
+    <div class="lab-grid">
+      <div class="card">
+        <p class="eyebrow-plain">Notre démarche</p>
+        <h2 class="display">Est-ce que bouger change notre respiration?</h2>
+        <div class="steps">
+          <div class="stepline"><b class="n">1</b><p><b>Prédis.</b> Au repos, combien de respirations par minute? Et après une minute de sauts? Notez votre prédiction pour la moyenne de la classe.</p></div>
+          <div class="stepline"><b class="n">2</b><p><b>Mesure au repos.</b> En équipe de deux, l'un respire normalement pendant que l'autre compte en observant son ventre ou ses épaules. Une inspiration et une expiration, ça fait une respiration.</p></div>
+          <div class="stepline"><b class="n">3</b><p><b>Bouge.</b> Tout le monde fait des sauts sur place pendant une minute.</p></div>
+          <div class="stepline"><b class="n">4</b><p><b>Mesure tout de suite après</b>, de la même façon. Puis on inverse les rôles.</p></div>
+        </div>
+        <div class="timer" style="margin-top:18px">
+          <div class="seg modes" role="group" aria-label="Minuterie">
+            <button class="chip tmode" data-m="c30" aria-pressed="true">Compter 30 s</button>
+            <button class="chip tmode" data-m="c60" aria-pressed="false">Compter 1 min</button>
+            <button class="chip tmode" data-m="jump" aria-pressed="false">Sauter 1 min</button>
+          </div>
+          <svg class="ring" viewBox="0 0 260 260" aria-label="Minuterie">
+            <circle cx="130" cy="130" r="112" fill="#fff" stroke="#E2EFFC" stroke-width="18"/>
+            <circle id="tRing" cx="130" cy="130" r="112" fill="none" stroke="#1E7BD8" stroke-width="18" stroke-linecap="round" stroke-dasharray="703.7" stroke-dashoffset="0" transform="rotate(-90 130 130)"/>
+            <g id="jumper" transform="translate(130,178) scale(.42)" display="none"></g>
+            <text id="tNum" x="130" y="150" text-anchor="middle" class="monotxt" style="font-size:64px">30</text>
+            <text id="tLab" x="130" y="190" text-anchor="middle" class="smtxt" style="fill:#56667E">secondes</text>
+          </svg>
+          <div class="tbtns">
+            <button class="big-btn blue" id="tStart">Démarrer</button>
+            <button class="big-btn ghost" id="tReset">Remettre à zéro</button>
+          </div>
+          <p class="tnote" id="tNote">Comptez pendant 30 secondes, puis multipliez par 2 pour obtenir les respirations par minute.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="example" id="exBanner"><span>Ce sont des données d'exemple. Effacez-les pour entrer celles de la classe.</span><button class="big-btn ghost" id="exClear" style="min-height:50px">Effacer l'exemple</button></div>
+        <div class="pred"><label for="predIn">Notre prédiction : après l'effort, la moyenne de la classe sera de</label><input type="number" id="predIn" min="0" max="120" inputmode="numeric"><span>respirations par minute.</span></div>
+        <div class="stats" id="stats"></div>
+        <div class="chartbox"><svg id="chart" viewBox="0 0 1000 420" role="img" aria-label="Diagramme à bandes doubles des respirations par minute"></svg></div>
+        <div class="legend"><span><i style="background:#9CC4EE"></i>Au repos</span><span><i style="background:#0F4E96"></i>Après une minute de sauts</span><span><i style="background:none;border-top:3px dashed #D2433B;height:0;border-radius:0"></i>Notre prédiction</span></div>
+        <div class="tablewrap">
+          <table class="data">
+            <thead><tr><th style="width:44px">#</th><th>Prénom (facultatif)</th><th>Au repos</th><th>Après l'effort</th><th>Différence</th><th></th></tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <p class="prive">Les mesures restent sur cet appareil. Un numéro suffit : le prénom n’est pas nécessaire.</p>
+        <div class="tactions">
+          <button class="big-btn blue" id="addRow">Ajouter un élève</button>
+          <button class="big-btn ghost" id="clearAll">Tout effacer</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. POURQUOI PLUS VITE -->
+  <section id="v-pourquoi" class="view" role="tabpanel" aria-labelledby="t-pourquoi" hidden>
+    <div class="stage-card">
+      <svg class="stage4" id="s4" viewBox="0 0 1000 460" role="img" aria-label="Effet de l'effort sur la respiration">
+        <rect width="1000" height="460" fill="#FFFFFF"/><rect width="1000" height="460" fill="url(#grid)"/>
+      </svg>
+      <div class="efforts" role="group" aria-label="Intensité de l'effort">
+        <button class="effort" data-e="0" aria-pressed="true">Au repos</button>
+        <button class="effort" data-e="1" aria-pressed="false">Marche</button>
+        <button class="effort" data-e="2" aria-pressed="false">Course</button>
+        <button class="effort" data-e="3" aria-pressed="false">Sprint</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <p class="eyebrow-plain">La chaîne de causes</p>
+      <h2 class="display">Pourquoi respire-t-on plus vite quand on bouge?</h2>
+      <p class="lead">Choisis un effort plus intense et regarde la chaîne s'allumer, maillon par maillon.</p>
+      <div class="chain" id="chain">
+        <div class="link"><b>1</b>Tes muscles travaillent plus fort et ont besoin de plus d'énergie.</div>
+        <div class="link"><b>2</b>Pour la fabriquer, ils utilisent plus d'oxygène et produisent plus de dioxyde de carbone.</div>
+        <div class="link"><b>3</b>Ton cerveau détecte qu'il y a plus de dioxyde de carbone dans ton sang.</div>
+        <div class="link"><b>4</b>Il ordonne au diaphragme de travailler plus vite et plus fort.</div>
+        <div class="link"><b>5</b>Plus d'oxygène entre, plus de dioxyde de carbone sort. Ton cœur accélère aussi!</div>
+      </div>
+      <p class="classline" id="classLine" style="margin-top:16px"></p>
+    </div>
+  </section>
+
+  <!-- 5. VRAI OU FAUX -->
+  <section id="v-vf" class="view" role="tabpanel" aria-labelledby="t-vf" hidden>
+    <div class="card quiz">
+      <div class="qtop"><span id="qProg"></span><span>Bonnes réponses : <b id="qScore">0</b></span></div>
+      <div id="qBody">
+        <p class="qitem" id="qItem"></p>
+        <div class="vf">
+          <button class="vfb v" id="bV">Vrai</button>
+          <button class="vfb f" id="bF">Faux</button>
+        </div>
+        <div class="feedback" id="qFeed" hidden></div>
+        <div class="qnext"><button class="big-btn" id="qNext" hidden>Suivant</button></div>
+      </div>
+      <div id="qEnd" hidden style="text-align:center">
+        <p class="eyebrow-plain" style="margin-top:20px">Résultat de la classe</p>
+        <p class="qitem" id="qFinal" style="margin-top:6px"></p>
+        <button class="big-btn" id="qAgain">Rejouer dans un nouvel ordre</button>
+      </div>
+    </div>
+    <div class="card exit">
+      <p class="eyebrow-plain" style="color:#7A5A00">Billet de sortie</p>
+      <p>Raconte le voyage d'une molécule d'oxygène, de ton nez jusqu'à une cellule de ton bras. Nomme au moins cinq étapes, dans l'ordre, et explique ce qui se passe à l'une d'elles.</p>
+    </div>
+  </section>
+  <nav class="serie" aria-label="Les autres leçons sur le corps humain"><a href="../zoom/">Leçon 1 : Le grand zoom</a><a href="../coeur/">Leçon 3 : Le cœur en action</a><p>Outil conçu par M. Rodrigue Oligny, EAO</p></nav>
+</div>
+<div class="modal" id="photoModal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="photoTitle">
+    <p class="eyebrow-plain" style="margin:0">Pour voir en vrai</p>
+    <h2 class="display" id="photoTitle" style="margin:0"></h2>
+    <img id="photoImg" alt="">
+    <p id="photoCap"></p>
+    <p class="photo-q">Compare avec le dessin dans la loupe. Qu'est-ce qui se ressemble? Qu'est-ce qui est différent?</p>
+    <div><button class="big-btn" id="photoClose">Fermer</button></div>
+  </div>
+</div>
+<canvas id="confetti"></canvas>
+
+<script>
+(function () {
+"use strict";
+
+var NS = "http://www.w3.org/2000/svg", INK = "#1B2A41";
+var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function E(tag, a, p) {
+  var n = document.createElementNS(NS, tag);
+  if (a) { for (var k in a) { if (Object.prototype.hasOwnProperty.call(a, k)) { n.setAttribute(k, a[k]); } } }
+  if (p) { p.appendChild(n); }
+  return n;
+}
+function P(d, a, p) { a = a || {}; a.d = d; return E("path", a, p); }
+function T(x, y, txt, cls, p, extra) { var a = { x: x, y: y, "class": cls || "labtxt" }; if (extra) { for (var k in extra) { a[k] = extra[k]; } } var t = E("text", a, p); t.textContent = txt; return t; }
+function $(id) { return document.getElementById(id); }
+function clamp(x, a, b) { return x < a ? a : (x > b ? b : x); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function sstep(a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+function r1(x) { return Math.round(x * 10) / 10; }
+function rng(seed) { var s = seed % 2147483647; if (s <= 0) { s += 2147483646; } return function () { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; }; }
+function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function poly(pts) { var d = "M" + r1(pts[0][0]) + "," + r1(pts[0][1]); for (var i = 1; i < pts.length; i++) { d += " L" + r1(pts[i][0]) + "," + r1(pts[i][1]); } return d; }
+function tube(g, d, w, fill, stroke) {
+  P(d, { fill: "none", stroke: stroke, "stroke-width": w + 8, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+  return P(d, { fill: "none", stroke: fill, "stroke-width": w, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+}
+function arcPath(cx, cy, R, a1, a2) {
+  var x1 = cx + R * Math.cos(a1), y1 = cy + R * Math.sin(a1), x2 = cx + R * Math.cos(a2), y2 = cy + R * Math.sin(a2);
+  return "M" + r1(x1) + "," + r1(y1) + " A" + R + "," + R + " 0 " + ((a2 - a1) > Math.PI ? 1 : 0) + " 1 " + r1(x2) + "," + r1(y2);
+}
+function scaleAt(fx, fy, K) { return "translate(" + fx + "," + fy + ") scale(" + (1 / K) + ") translate(-500,-350)"; }
+function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* rien */ } }
+function load(k) { try { var s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+function fmt1(x) { return String(Math.round(x * 10) / 10).replace(".", ","); }
+function label(g, a, t, txt, w) {
+  var lg = E("g", {}, g);
+  E("line", { x1: a[0], y1: a[1], x2: t[0], y2: t[1], stroke: INK, "stroke-width": 3 }, lg);
+  E("circle", { cx: a[0], cy: a[1], r: 7, fill: "#fff", stroke: INK, "stroke-width": 3 }, lg);
+  var ww = w || Math.round(txt.length * 12 + 32);
+  E("rect", { x: t[0] - ww / 2, y: t[1] - 21, width: ww, height: 42, rx: 21, fill: "#fff", stroke: INK, "stroke-width": 3 }, lg);
+  T(t[0], t[1] + 8, txt, "labtxt", lg, { "text-anchor": "middle" });
+  return lg;
+}
+
+/* ---------- Dessins partagés avec la leçon 1 ---------- */
+function buildFigure(g, mode) {
+  var x = mode === "xray";
+  var OL = x ? "#A9B8CD" : INK, ow = x ? 6 : 8, BF = x ? "#EEF3FA" : "#CFDAEF";
+  var limbs = [["M475,440 L470,626", 44], ["M525,440 L530,626", 44], ["M444,224 Q414,300 402,408", 32], ["M556,224 Q586,300 598,408", 32]];
+  var torso = "M438,212 Q440,196 470,192 L530,192 Q560,196 562,212 L566,300 Q570,390 556,452 L444,452 Q430,390 434,300 Z";
+  var i;
+  for (i = 0; i < limbs.length; i++) { P(limbs[i][0], { fill: "none", stroke: OL, "stroke-width": limbs[i][1] + ow, "stroke-linecap": "round" }, g); }
+  P(torso, { fill: OL, stroke: OL, "stroke-width": ow }, g);
+  E("rect", { x: 484 - ow / 2, y: 150, width: 32 + ow, height: 52, fill: OL }, g);
+  E("circle", { cx: 500, cy: 112, r: 50 + ow / 2, fill: OL }, g);
+  E("circle", { cx: 402, cy: 410, r: 19 + ow / 2, fill: OL }, g);
+  E("circle", { cx: 598, cy: 410, r: 19 + ow / 2, fill: OL }, g);
+  for (i = 0; i < limbs.length; i++) { P(limbs[i][0], { fill: "none", stroke: BF, "stroke-width": limbs[i][1], "stroke-linecap": "round" }, g); }
+  P(torso, { fill: BF }, g);
+  E("rect", { x: 484, y: 150, width: 32, height: 52, fill: BF }, g);
+  E("circle", { cx: 500, cy: 112, r: 50, fill: BF }, g);
+  E("circle", { cx: 402, cy: 410, r: 19, fill: BF }, g);
+  E("circle", { cx: 598, cy: 410, r: 19, fill: BF }, g);
+}
+function buildHeart(g) {
+  var grp = E("g", { "class": "beat" }, g);
+  var BL = "#3A63C9", BLD = "#23408F", RD = "#D93A4E", RDD = "#8E1027";
+  P("M700,232 L768,214", { stroke: RDD, "stroke-width": 26, "stroke-linecap": "round", fill: "none" }, grp);
+  P("M700,232 L768,214", { stroke: "#C8233A", "stroke-width": 18, "stroke-linecap": "round", fill: "none" }, grp);
+  P("M702,268 L770,280", { stroke: RDD, "stroke-width": 26, "stroke-linecap": "round", fill: "none" }, grp);
+  P("M702,268 L770,280", { stroke: "#C8233A", "stroke-width": 18, "stroke-linecap": "round", fill: "none" }, grp);
+  tube(grp, "M588,194 C540,178 472,178 424,188", 26, "#4A74D6", BLD);
+  tube(grp, "M532,106 L522,40", 20, RD, RDD); tube(grp, "M565,96 L566,32", 20, RD, RDD); tube(grp, "M598,99 L612,40", 20, RD, RDD);
+  tube(grp, "M505,300 C490,210 490,124 560,99 C626,78 656,124 652,205", 58, RD, RDD);
+  tube(grp, "M392,236 L386,64", 46, BL, BLD);
+  P("M590,205 C640,185 700,200 705,245 C710,285 670,305 625,300 C600,298 585,270 590,205 Z", { fill: "#B01E35", stroke: RDD, "stroke-width": 5 }, grp);
+  tube(grp, "M556,312 C560,256 574,214 592,190", 50, "#4A74D6", BLD);
+  tube(grp, "M590,192 C640,174 690,164 742,170", 28, "#4A74D6", BLD);
+  P("M350,215 C320,245 322,320 380,330 C425,338 455,300 450,255 C446,215 395,195 350,215 Z", { fill: "#B3243B", stroke: RDD, "stroke-width": 5 }, grp);
+  P("M395,285 C340,320 335,420 385,495 C425,555 490,605 548,628 C590,590 660,520 678,430 C695,345 655,280 600,272 C540,262 450,262 395,285 Z", { fill: "url(#gHeart)", stroke: RDD, "stroke-width": 6 }, grp);
+  P("M548,272 C538,380 546,500 548,622", { fill: "none", stroke: "#8C1328", "stroke-width": 6, "stroke-linecap": "round" }, grp);
+  E("ellipse", { cx: 445, cy: 360, rx: 36, ry: 74, fill: "#FFFFFF", opacity: 0.16, transform: "rotate(-24 445 360)" }, grp);
+}
+function buildLungs(g, opts) {
+  opts = opts || {};
+  var R = rng(11);
+  if (!opts.noDiaphragm) {
+    P("M262,668 C380,598 620,598 738,668", { fill: "none", stroke: "#B55A6A", "stroke-width": 22, "stroke-linecap": "round" }, g);
+    P("M262,668 C380,598 620,598 738,668", { fill: "none", stroke: "#E9A3AF", "stroke-width": 14, "stroke-linecap": "round" }, g);
+  }
+  var br = E("g", {}, g);
+  P("M455,190 C420,185 380,240 350,320 C320,400 300,500 312,580 C320,620 360,630 410,615 C450,602 470,600 478,580 C485,500 480,380 472,300 C468,250 470,200 455,190 Z", { fill: "url(#gLung)", stroke: "#3F6FB5", "stroke-width": 5 }, br);
+  P("M545,190 C580,185 620,240 650,320 C680,400 700,500 688,580 C680,620 640,630 590,615 C560,605 545,600 540,590 C555,560 560,530 540,500 C528,470 530,400 528,300 C530,250 530,200 545,190 Z", { fill: "url(#gLung)", stroke: "#3F6FB5", "stroke-width": 5 }, br);
+  var tree = E("g", { "clip-path": "url(#lungClip)" }, br);
+  var segs = [], leaves = [];
+  function branch(x, y, a, len, w, depth, side) {
+    var x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
+    segs.push([x, y, x2, y2, w]);
+    if (depth === 0) { leaves.push([x2, y2, side]); return; }
+    var sp = 0.4 + R() * 0.2;
+    branch(x2, y2, a - sp + (R() - 0.5) * 0.16, len * (0.72 + R() * 0.08), w * 0.68, depth - 1, side);
+    branch(x2, y2, a + sp + (R() - 0.5) * 0.16, len * (0.72 + R() * 0.08), w * 0.68, depth - 1, side);
+  }
+  branch(440, 318, 1.95, 64, 18, 6, "L");
+  branch(560, 318, 1.19, 64, 18, 6, "R");
+  var i, s;
+  for (i = 0; i < segs.length; i++) { s = segs[i]; if (s[4] > 5) { P("M" + r1(s[0]) + "," + r1(s[1]) + " L" + r1(s[2]) + "," + r1(s[3]), { stroke: "#3C6CB8", "stroke-width": r1(s[4] + 5), "stroke-linecap": "round" }, tree); } }
+  for (i = 0; i < segs.length; i++) {
+    s = segs[i];
+    if (s[4] > 5) { P("M" + r1(s[0]) + "," + r1(s[1]) + " L" + r1(s[2]) + "," + r1(s[3]), { stroke: "#EEF4FD", "stroke-width": r1(s[4]), "stroke-linecap": "round" }, tree); }
+    else { P("M" + r1(s[0]) + "," + r1(s[1]) + " L" + r1(s[2]) + "," + r1(s[3]), { stroke: "#3C6CB8", "stroke-width": r1(Math.max(s[4], 2)), "stroke-linecap": "round", opacity: 0.85 }, tree); }
+  }
+  for (i = 0; i < leaves.length; i++) { E("circle", { cx: r1(leaves[i][0]), cy: r1(leaves[i][1]), r: 5, fill: "#7FA6DE", opacity: 0.7 }, tree); }
+  tube(br, "M500,258 C482,282 462,300 440,318", 24, "#E3EDF9", "#3C6CB8");
+  tube(br, "M500,258 C518,282 538,300 560,318", 24, "#E3EDF9", "#3C6CB8");
+  tube(br, "M500,64 L500,262", 42, "#E3EDF9", "#3C6CB8");
+  for (var y = 84; y <= 244; y += 18) { P("M482," + y + " L518," + y, { stroke: "#9DB8DF", "stroke-width": 5, "stroke-linecap": "round" }, br); }
+  var best = null, bd = 1e9;
+  for (i = 0; i < leaves.length; i++) { if (leaves[i][2] !== "L") { continue; } var d = Math.pow(leaves[i][0] - 385, 2) + Math.pow(leaves[i][1] - 500, 2); if (d < bd) { bd = d; best = leaves[i]; } }
+  return { leaves: leaves, focal: best };
+}
+function alveolus(g, cx, cy, r, a0) {
+  E("circle", { cx: cx, cy: cy, r: r, fill: "url(#gAlv)", stroke: "#5F8BCB", "stroke-width": 4 }, g);
+  P(arcPath(cx, cy, r + 1, a0, a0 + 1.5), { fill: "none", stroke: "#D7263D", "stroke-width": 6, "stroke-linecap": "round", opacity: 0.85 }, g);
+  P(arcPath(cx, cy, r + 1, a0 + 2.3, a0 + 3.7), { fill: "none", stroke: "#2F63C8", "stroke-width": 6, "stroke-linecap": "round", opacity: 0.85 }, g);
+}
+function o2(g, r) { var m = E("g", {}, g); E("circle", { cx: -r * 0.85, cy: 0, r: r, fill: "#1E7BD8", stroke: "#fff", "stroke-width": 2 }, m); E("circle", { cx: r * 0.85, cy: 0, r: r, fill: "#1E7BD8", stroke: "#fff", "stroke-width": 2 }, m); return m; }
+function co2(g, r) { var m = E("g", {}, g); E("circle", { cx: -r * 1.6, cy: 0, r: r * 0.8, fill: "#A3ABB8", stroke: "#fff", "stroke-width": 2 }, m); E("circle", { cx: r * 1.6, cy: 0, r: r * 0.8, fill: "#A3ABB8", stroke: "#fff", "stroke-width": 2 }, m); E("circle", { cx: 0, cy: 0, r: r, fill: "#4B5563", stroke: "#fff", "stroke-width": 2 }, m); return m; }
+function mv(el, x, y, op, rot) { el.setAttribute("transform", "translate(" + r1(x) + "," + r1(y) + ")" + (rot ? " rotate(" + r1(rot) + ")" : "")); if (op !== undefined) { el.setAttribute("opacity", r1(op * 100) / 100); } }
+
+/* ==========================================================
+   1. RESPIRE AVEC MOI
+   ========================================================== */
+var S1 = { b: 0, bPrev: 0, clock: 0, paused: false, manual: false, rhythm: "calme", breaths: 0, lastNow: null, dir: 1, drag: false };
+var R1 = {};
+var RH = { calme: [4, 4], rapide: [1.3, 1.3] };
+function ribPath(i, side) {
+  var y0 = 165 + i * 42, Rr = 170 + Math.min(i, 4) * 22 - Math.max(0, i - 5) * 15;
+  var s = side, x0 = 500 + s * 12;
+  return "M" + x0 + "," + y0 + " C" + (500 + s * (12 + 0.55 * Rr)) + "," + (y0 - 24) + " " + (500 + s * (12 + 0.98 * Rr)) + "," + (y0 - 8) + " " + (500 + s * (12 + Rr)) + "," + (y0 + 38);
+}
+function torsoPath(b) {
+  var w = 10 * b;
+  return "M445,0 L445,62 C405,88 300,98 250,132 C222,152 218,200 " + r1(222 - w) + ",260 C" + r1(226 - w) + ",380 " + r1(236 - w) + ",520 240,700 L760,700 C" + r1(764 + w) + ",520 " + r1(774 + w) + ",380 " + r1(778 + w) + ",260 C782,200 778,152 750,132 C700,98 595,88 555,62 L555,0";
+}
+function setup1() {
+  var s = $("s1");
+  R1.torso = P(torsoPath(0), { fill: "#EEF3FA", stroke: "#A9B8CD", "stroke-width": 6 }, s);
+  R1.organs = E("g", {}, s);
+  P("M275,690 C320,650 460,655 500,675 L500,760 L275,760 Z", { fill: "#C98A67", opacity: 0.5 }, R1.organs);
+  P("M545,672 C590,648 690,652 712,684 C720,730 640,760 580,750 Z", { fill: "#F0B27F", opacity: 0.55 }, R1.organs);
+  R1.lungs = E("g", {}, s);
+  var info = buildLungs(R1.lungs, { noDiaphragm: true });
+  R1.air = [];
+  var ag = E("g", {}, R1.lungs), Rn = rng(3);
+  for (var i = 0; i < 26; i++) {
+    var lf = info.leaves[Math.floor(Rn() * info.leaves.length)];
+    R1.air.push({ el: o2(ag, 6), off: Rn() * 0.35, tx: lf[0], ty: lf[1], sx: (Rn() - 0.5) * 16 });
+  }
+  buildHeart(E("g", { transform: "translate(548,468) scale(0.26) translate(-500,-350)" }, s));
+  E("rect", { x: 486, y: 150, width: 28, height: 280, rx: 12, fill: "#F1E8D6", stroke: "#CDBF9E", "stroke-width": 4, opacity: 0.9 }, s);
+  R1.ribs = [];
+  for (i = 0; i < 9; i++) {
+    [-1, 1].forEach(function (side) {
+      var rg = E("g", { opacity: 0.82 }, s);
+      P(ribPath(i, side), { fill: "none", stroke: "#CDBF9E", "stroke-width": 16, "stroke-linecap": "round" }, rg);
+      P(ribPath(i, side), { fill: "none", stroke: "#F4ECDC", "stroke-width": 9, "stroke-linecap": "round" }, rg);
+      R1.ribs.push({ el: rg, side: side, y0: 165 + i * 42 });
+    });
+  }
+  R1.dia1 = P("", { fill: "none", stroke: "#B55A6A", "stroke-width": 24, "stroke-linecap": "round" }, s);
+  R1.dia2 = P("", { fill: "none", stroke: "#EBA7B2", "stroke-width": 15, "stroke-linecap": "round" }, s);
+  label(s, [500, 100], [140, 90], "Trachée");
+  label(s, [258, 318], [128, 210], "Côtes");
+  label(s, [365, 400], [128, 330], "Poumon droit");
+  label(s, [300, 668], [128, 610], "Diaphragme");
+  label(s, [642, 380], [880, 200], "Poumon gauche");
+  label(s, [560, 470], [880, 320], "Cœur");
+  R1.handle = E("g", { "class": "handle", tabindex: "0", role: "slider", "aria-label": "Diaphragme", "aria-valuemin": "0", "aria-valuemax": "100" }, s);
+  E("circle", { r: 34, fill: "#FFC93C", opacity: 0.35, "class": "pulse-ring" }, R1.handle);
+  E("circle", { r: 26, fill: "#FFC93C", stroke: INK, "stroke-width": 4 }, R1.handle);
+  P("M-8,-6 L0,-14 L8,-6 M-8,6 L0,14 L8,6", { fill: "none", stroke: INK, "stroke-width": 4, "stroke-linecap": "round", "stroke-linejoin": "round" }, R1.handle);
+  // Vue de côté
+  var pv = E("g", { transform: "translate(800,452)" }, s);
+  E("rect", { width: 185, height: 236, rx: 18, fill: "#fff", stroke: "#D5DDE9", "stroke-width": 3 }, pv);
+  T(92, 30, "Vu de côté", "smtxt", pv, { "text-anchor": "middle" });
+  E("circle", { cx: 88, cy: 70, r: 22, fill: "#EEF3FA", stroke: "#A9B8CD", "stroke-width": 4 }, pv);
+  R1.prof = P("", { fill: "#EEF3FA", stroke: "#A9B8CD", "stroke-width": 4 }, pv);
+  R1.belly = E("g", {}, pv);
+  P("M150,176 L166,176 M160,170 L166,176 L160,182", { fill: "none", stroke: "#1E7BD8", "stroke-width": 4, "stroke-linecap": "round", "stroke-linejoin": "round" }, R1.belly);
+  // glisser la poignée
+  function yFromEvt(e) { var pt = s.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(s.getScreenCTM().inverse()).y; }
+  R1.handle.addEventListener("pointerdown", function (e) { S1.drag = true; S1.manual = true; R1.handle.setPointerCapture(e.pointerId); e.preventDefault(); });
+  R1.handle.addEventListener("pointermove", function (e) { if (!S1.drag) { return; } S1.b = clamp((yFromEvt(e) - 600) / 42, 0, 1); });
+  R1.handle.addEventListener("pointerup", function () { S1.drag = false; });
+  R1.handle.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown") { S1.manual = true; S1.b = clamp(S1.b + 0.1, 0, 1); e.preventDefault(); }
+    if (e.key === "ArrowUp") { S1.manual = true; S1.b = clamp(S1.b - 0.1, 0, 1); e.preventDefault(); }
+  });
+  $("bPause").addEventListener("click", function () {
+    if (S1.manual) { S1.manual = false; S1.paused = false; }
+    else { S1.paused = !S1.paused; }
+    syncPause();
+  });
+  var rs = document.querySelectorAll(".rhythm");
+  for (i = 0; i < rs.length; i++) {
+    rs[i].addEventListener("click", function () {
+      for (var j = 0; j < rs.length; j++) { rs[j].setAttribute("aria-pressed", rs[j] === this ? "true" : "false"); }
+      var cyc = RH[S1.rhythm][0] + RH[S1.rhythm][1], ph = (S1.clock % cyc) / cyc;
+      S1.rhythm = this.getAttribute("data-r");
+      var ncyc = RH[S1.rhythm][0] + RH[S1.rhythm][1];
+      S1.clock = Math.floor(S1.clock / cyc) * ncyc + ph * ncyc;
+      S1.manual = false; S1.paused = false; syncPause();
+    });
+  }
+  draw1();
+}
+function syncPause() {
+  var b = $("bPause");
+  b.textContent = S1.manual ? "Reprendre le guide" : (S1.paused ? "Reprendre" : "Pause");
+  b.setAttribute("aria-pressed", (S1.paused || S1.manual) ? "true" : "false");
+}
+function draw1() {
+  var b = S1.b;
+  R1.torso.setAttribute("d", torsoPath(b));
+  var sx = 1 + 0.05 * b, sy = 1 + 0.085 * b;
+  R1.lungs.setAttribute("transform", "translate(500,190) scale(" + r1(sx * 1000) / 1000 + "," + r1(sy * 1000) / 1000 + ") translate(-500,-190)");
+  R1.organs.setAttribute("transform", "translate(0," + r1(26 * b) + ")");
+  for (var i = 0; i < R1.ribs.length; i++) { var rb = R1.ribs[i]; rb.el.setAttribute("transform", "rotate(" + r1(-rb.side * 5 * b) + " " + (500 + rb.side * 12) + " " + rb.y0 + ")"); }
+  var c = lerp(570, 623, b), apex = 690 + 0.75 * (c - 690);
+  var d = "M232,690 C330," + r1(c) + " 670," + r1(c) + " 768,690";
+  R1.dia1.setAttribute("d", d); R1.dia2.setAttribute("d", d);
+  R1.handle.setAttribute("transform", "translate(500," + r1(apex) + ")");
+  R1.handle.setAttribute("aria-valuenow", Math.round(b * 100));
+  for (i = 0; i < R1.air.length; i++) {
+    var A = R1.air[i], s = clamp(b * 1.35 - A.off, 0, 1), px, py;
+    if (s < 0.45) { var f = s / 0.45; px = 500 + A.sx * f * 0.3; py = lerp(-20, 262, f); }
+    else { var f2 = (s - 0.45) / 0.55; px = lerp(500, A.tx, f2); py = lerp(262, A.ty, f2); }
+    mv(A.el, px, py, s <= 0.01 ? 0 : 1);
+  }
+  var ch = 3 + 8 * b, bl = 4 + 18 * b;
+  R1.prof.setAttribute("d", "M76,90 L60,96 L60,222 L118,222 C" + r1(122 + bl * 0.4) + ",205 " + r1(124 + bl) + ",185 " + r1(118 + bl * 0.8) + ",165 C" + r1(114 + ch) + ",150 " + r1(120 + ch) + ",125 " + r1(108 + ch * 0.6) + ",100 L96,92 Z");
+  R1.belly.setAttribute("transform", "translate(" + r1(bl - 10) + ",0)");
+  R1.belly.setAttribute("opacity", r1(b * 100) / 100);
+}
+function tick1(dt) {
+  var rh = RH[S1.rhythm], inT = rh[0], outT = rh[1], cyc = inT + outT, word, sec, frac;
+  if (!S1.manual) {
+    if (!S1.paused) { S1.clock += dt; }
+    var tc = S1.clock % cyc;
+    if (tc < inT) { var p = tc / inT; S1.b = 0.5 - 0.5 * Math.cos(Math.PI * p); word = "Inspire"; sec = Math.ceil(inT - tc); frac = p; }
+    else { var q = (tc - inT) / outT; S1.b = 0.5 + 0.5 * Math.cos(Math.PI * q); word = "Expire"; sec = Math.ceil(cyc - tc); frac = 1 - q; }
+    S1.breaths = Math.floor(S1.clock / cyc);
+    $("gWord").textContent = S1.paused ? "En pause" : word;
+    $("gSec").textContent = S1.rhythm === "rapide" ? "" : sec;
+  } else {
+    frac = S1.b;
+    $("gWord").textContent = S1.b > S1.bPrev + 0.002 ? "L'air entre" : (S1.b < S1.bPrev - 0.002 ? "L'air sort" : "À toi!");
+    $("gSec").textContent = "";
+  }
+  $("gRing").setAttribute("stroke-dashoffset", r1(314.2 * (1 - frac)));
+  $("gCount").textContent = S1.breaths;
+  var dir = S1.b > S1.bPrev + 0.0005 ? 1 : (S1.b < S1.bPrev - 0.0005 ? -1 : S1.dir);
+  if (dir !== S1.dir || !$("explain").textContent) {
+    S1.dir = dir;
+    $("explain").textContent = dir > 0 ? "Le diaphragme se contracte et descend. Les muscles entre les côtes soulèvent la cage thoracique. La poitrine devient plus grande, alors l'air s'y engouffre et remplit les poumons." : "Le diaphragme se relâche et remonte comme un dôme. Les côtes redescendent. La poitrine rapetisse et l'air est poussé hors des poumons.";
+  }
+  if (Math.abs(S1.b - S1.bPrev) > 0.0001 || S1.manual) { draw1(); }
+  S1.bPrev = S1.b;
+}
+
+/* ==========================================================
+   2. LE VOYAGE DE L'AIR
+   ========================================================== */
+var STOPS = [
+  { name: "Le nez", short: "Nez", text: "L'air entre par les narines. À l'intérieur, des poils et un liquide collant, le mucus, attrapent la poussière et les microbes. Le nez réchauffe et humidifie aussi l'air avant qu'il descende vers les poumons.", tr: "Respire lentement par le nez, puis par la bouche. Dans ta gorge, l'air te semble-t-il aussi frais les deux fois?", fact: "<b>Le savais-tu?</b> Ton nez fabrique chaque jour une bonne quantité de mucus, et tu en avales la plus grande partie sans t'en rendre compte." },
+  { name: "Le pharynx", short: "Gorge", text: "Au fond de la gorge, l'air et la nourriture passent par le même carrefour. Quand tu avales, un petit clapet, l'épiglotte, ferme l'entrée de la trachée. Si tu ris en mangeant, elle peut rater son coup : tu « avales de travers » et tu tousses pour chasser l'intrus.", tr: "Pose tes doigts sur le devant de ta gorge et avale ta salive. Sens-tu quelque chose monter, puis redescendre?", fact: "<b>Le savais-tu?</b> C'est pour ça qu'on dit de ne pas parler la bouche pleine : parler ouvre le passage vers la trachée." },
+  { name: "Le larynx", short: "Larynx", text: "Le larynx contient les cordes vocales. Quand tu respires, elles restent écartées pour laisser passer l'air. Quand tu parles, elles se rapprochent et l'air qui sort des poumons les fait vibrer : c'est ta voix!", tr: "Pose ta main sur ta gorge et dis « aaaah ». Sens les vibrations. Maintenant, chuchote. Que remarques-tu?", fact: "<b>Le savais-tu?</b> Sans l'air qui sort de tes poumons, tu ne pourrais ni parler, ni chanter, ni crier." },
+  { name: "La trachée", short: "Trachée", text: "La trachée est un tube d'environ 12 cm chez l'adulte. Des anneaux de cartilage l'empêchent de s'écraser. Sur sa paroi, de minuscules cils balaient le mucus et la poussière vers le haut, comme un tapis roulant.", tr: "Touche doucement le devant de ton cou, sous la pomme d'Adam. Sens-tu les petits anneaux durs?", fact: "<b>Le savais-tu?</b> Quand tu tousses, l'air peut sortir de ta trachée à grande vitesse pour expulser ce qui dérange." },
+  { name: "Les bronches", short: "Bronches", text: "Au bas de la trachée, le tube se sépare en deux bronches, une pour chaque poumon. Le poumon gauche est un peu plus petit que le droit : il laisse de la place au cœur.", tr: "Lève les bras pour former la lettre Y. Ton corps est la trachée, tes bras sont les bronches. Maintenant, imagine ce Y à l'envers : c'est ce que tu as dans la poitrine!", fact: "<b>Le savais-tu?</b> Le poumon droit a trois parties, appelées lobes. Le gauche n'en a que deux." },
+  { name: "Les bronchioles", short: "Bronchioles", text: "Les bronches se divisent encore et encore, en tubes de plus en plus fins : les bronchioles. Les plus petites sont à peine plus larges qu'une mine de portemine.", tr: "Dessine un arbre à l'envers : un tronc, deux grosses branches, puis des branches de plus en plus petites. Combien de niveaux peux-tu faire?", fact: "<b>Le savais-tu?</b> Il y a des milliers de bronchioles dans chacun de tes poumons." },
+  { name: "Les alvéoles", short: "Alvéoles", text: "Fin du voyage dans les poumons! L'air arrive dans une alvéole. L'oxygène traverse sa paroi très mince et passe dans un capillaire sanguin. Tu te souviens de cette cellule toute plate, dans le grand zoom?", tr: "Gonfle tes joues, puis relâche l'air lentement. Imagine des centaines de millions de petits sacs qui font la même chose en même temps.", fact: "<b>Le savais-tu?</b> Tes poumons contiennent des centaines de millions d'alvéoles." },
+  { name: "Le globule rouge", short: "Globule rouge", text: "Un globule rouge attrape l'oxygène et l'emporte. Le sang passe d'abord par le cœur, qui le pompe ensuite vers tout le corps. On découvrira comment il fait à la leçon 3.", tr: "Trouve ton pouls au poignet ou dans le cou. Chaque battement pousse des milliards de globules rouges.", fact: "<b>Le savais-tu?</b> Un globule rouge peut faire le tour complet de ton corps en environ une minute." },
+  { name: "La cellule du muscle", short: "Muscle", text: "Arrivé dans ton bras, l'oxygène entre dans une cellule musculaire. Ses mitochondries s'en servent pour fabriquer l'énergie qui fait bouger ton muscle. Il reste un déchet, le dioxyde de carbone, qui doit maintenant faire le chemin inverse.", tr: "Ouvre et ferme ton poing dix fois, vite. Tes cellules musculaires viennent d'utiliser de l'oxygène!", fact: "<b>Le savais-tu?</b> C'est pour cette raison qu'on dit que la respiration commence dans le nez, mais se termine dans les cellules." }
+];
+var BACK = { name: "Le chemin du retour", text: "Le dioxyde de carbone fait le trajet inverse. Il quitte la cellule du muscle, voyage dans le sang jusqu'au cœur, puis jusqu'aux poumons. Il traverse la paroi d'une alvéole, remonte les bronchioles, les bronches et la trachée, et sort quand tu expires.", tr: "Souffle sur ta main. Cet air chaud contient environ cent fois plus de dioxyde de carbone que l'air que tu as inspiré.", fact: "<b>Le savais-tu?</b> L'air que tu expires contient encore de l'oxygène. C'est pour ça que le bouche-à-bouche peut sauver une vie." };
+var WP = [[500, 138, -1], [500, 124, -1], [500, 108, 0], [502, 130, -1], [501, 152, 1], [500, 172, 2], [500, 200, -1], [500, 238, 3], [493, 262, -1], [486, 277, 4], [480, 290, -1], [476, 302, 5], [473, 321, 6], [490, 318, -1], [510, 306, -1], [518, 300, 7], [512, 276, -1], [504, 252, -1], [480, 230, -1], [456, 228, -1], [440, 250, -1], [430, 270, -1], [425, 290, 8]];
+var PHOTOS2 = {};
+var S2 = { stop: 0, dist: 0, target: 0, back: false, backT: 0, mini: [] };
+var R2 = {};
+function fig2scr(p) { return [(p[0] - 500) * 1.6 + 330, (p[1] - 62) * 1.6 + 20]; }
+function setup2() {
+  var s = $("s2"), i;
+  var fg = E("g", { transform: "translate(330,20) scale(1.6) translate(-500,-62)" }, s);
+  buildFigure(fg, "xray");
+  buildLungs(E("g", { transform: scaleAt(500, 285, 4.2) }, fg));
+  P("M473,321 C490,318 505,310 518,300", { fill: "none", stroke: "#D7263D", "stroke-width": 2.4, "stroke-linecap": "round", "class": "flow" }, fg);
+  P("M518,300 C515,285 510,262 500,250 C488,236 470,226 456,228 C446,236 438,256 430,270 C427,280 425,286 425,290", { fill: "none", stroke: "#D7263D", "stroke-width": 2.4, "stroke-linecap": "round", "class": "flow" }, fg);
+  buildHeart(E("g", { transform: scaleAt(520, 300, 8.5) }, fg));
+  E("ellipse", { cx: 425, cy: 292, rx: 8, ry: 24, fill: "#E57A8C", stroke: "#B8435A", "stroke-width": 1.5, opacity: 0.85, transform: "rotate(18 425 292)" }, fg);
+  P("M500,97 C489,100 487,118 491,127 L509,127 C513,118 511,100 500,97 Z", { fill: "#CFE3F8", stroke: "#5B86C5", "stroke-width": 1.5 }, fg);
+  E("ellipse", { cx: 495, cy: 126, rx: 3, ry: 1.8, fill: "#5B6B85" }, fg);
+  E("ellipse", { cx: 505, cy: 126, rx: 3, ry: 1.8, fill: "#5B6B85" }, fg);
+  P("M488,142 Q500,148 512,142", { fill: "none", stroke: "#C27A86", "stroke-width": 2, "stroke-linecap": "round" }, fg);
+  P("M500,114 C505,130 506,150 500,168", { fill: "none", stroke: "#5B86C5", "stroke-width": 7, "stroke-linecap": "round" }, fg);
+  P("M500,114 C505,130 506,150 500,168", { fill: "none", stroke: "#DCE8F7", "stroke-width": 4, "stroke-linecap": "round" }, fg);
+  P("M500,168 L500,220", { fill: "none", stroke: "#3C6CB8", "stroke-width": 8, "stroke-linecap": "round" }, fg);
+  P("M500,168 L500,220", { fill: "none", stroke: "#E3EDF9", "stroke-width": 5, "stroke-linecap": "round" }, fg);
+  E("rect", { x: 492, y: 165, width: 16, height: 13, rx: 3, fill: "#E3EDF9", stroke: "#3C6CB8", "stroke-width": 1.5 }, fg);
+  P("M495,168 L500,176 L505,168", { fill: "none", stroke: "#B55A6A", "stroke-width": 1.4 }, fg);
+  // chemin de l'air (pointillé)
+  var airPts = []; for (i = 0; i <= 12; i++) { airPts.push([WP[i][0], WP[i][1]]); }
+  P(poly(airPts), { fill: "none", stroke: "#1E7BD8", "stroke-width": 1.4, "stroke-dasharray": "3 3", opacity: 0.6 }, fg);
+  R2.cum = [0];
+  for (i = 1; i < WP.length; i++) { R2.cum.push(R2.cum[i - 1] + Math.hypot(WP[i][0] - WP[i - 1][0], WP[i][1] - WP[i - 1][1])); }
+  R2.stopDist = []; for (i = 0; i < WP.length; i++) { if (WP[i][2] >= 0) { R2.stopDist[WP[i][2]] = R2.cum[i]; } }
+  S2.dist = R2.stopDist[0]; S2.target = S2.dist;
+  // lentille
+  R2.conn = E("line", { stroke: INK, "stroke-width": 3, "stroke-dasharray": "8 6" }, s);
+  R2.ring = E("g", {}, s);
+  E("circle", { r: 16, fill: "none", stroke: "#FFC93C", "stroke-width": 5, "class": "pulse-ring" }, R2.ring);
+  E("circle", { r: 13, fill: "none", stroke: INK, "stroke-width": 3 }, R2.ring);
+  R2.dot = E("g", {}, fg);
+  R2.dotO2 = o2(R2.dot, 3.2); R2.dotCO2 = co2(R2.dot, 3.2); R2.dotCO2.setAttribute("display", "none");
+  var lens = E("g", { transform: "translate(770,340)" }, s);
+  E("circle", { r: 204, fill: "#fff", stroke: INK, "stroke-width": 8 }, lens);
+  var inner = E("g", { "clip-path": "url(#lensClip)" }, lens);
+  for (i = 0; i < 9; i++) { var mg = E("g", { display: "none" }, inner); S2.mini.push({ g: mg, update: MINI[i](mg) }); }
+  E("circle", { r: 200, fill: "none", stroke: "#fff", "stroke-width": 3 }, lens);
+  R2.lensTag = E("g", { transform: "translate(0,212)" }, lens);
+  R2.lensRect = E("rect", { x: -110, y: -4, width: 220, height: 42, rx: 21, fill: INK }, R2.lensTag);
+  R2.lensTxt = T(0, 24, "", "labtxt", R2.lensTag, { "text-anchor": "middle", style: "fill:#fff" });
+  // boutons d'étapes
+  var box = $("stops2");
+  STOPS.forEach(function (st, k) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "stopb";
+    b.innerHTML = "<small>" + (k + 1) + "</small>" + st.short;
+    b.addEventListener("click", function () { goStop(k); });
+    box.appendChild(b);
+  });
+  $("vNext").addEventListener("click", function () { if (S2.back) { goStop(0); return; } goStop(Math.min(8, S2.stop + 1)); });
+  $("vPrev").addEventListener("click", function () { goStop(Math.max(0, S2.stop - 1)); });
+  $("vBack").addEventListener("click", function () { S2.back = true; S2.backDist = R2.cum[R2.cum.length - 1]; showPanel2(); });
+  $("photoBtn").addEventListener("click", function () {
+    var ph = PHOTOS2[S2.stop]; if (!ph) { return; }
+    $("photoImg").src = ph.src; $("photoImg").alt = ph.title; $("photoTitle").textContent = ph.title; $("photoCap").textContent = ph.cap;
+    $("photoModal").hidden = false; $("photoClose").focus();
+  });
+  $("photoClose").addEventListener("click", function () { $("photoModal").hidden = true; });
+  $("photoModal").addEventListener("click", function (e) { if (e.target === this) { this.hidden = true; } });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { $("photoModal").hidden = true; } });
+  showPanel2(); place2();
+}
+function goStop(k) {
+  S2.back = false; S2.stop = k; S2.target = R2.stopDist[k];
+  if (REDUCED) { S2.dist = S2.target; }
+  showPanel2();
+}
+function showPanel2() {
+  var st = S2.back ? BACK : STOPS[S2.stop];
+  $("vNum").textContent = S2.back ? "Le retour" : "Étape " + (S2.stop + 1) + " sur 9";
+  $("vTitle").textContent = st.name; $("vText").textContent = st.text; $("vTry").textContent = st.tr; $("vFact").innerHTML = st.fact;
+  $("vPrev").disabled = S2.stop === 0 && !S2.back;
+  $("vNext").hidden = S2.stop === 8 && !S2.back;
+  $("vNext").textContent = S2.back ? "Recommencer le voyage" : "Étape suivante";
+  $("vBack").hidden = !(S2.stop === 8 && !S2.back);
+  R2.dotO2.setAttribute("display", S2.back ? "none" : "");
+  R2.dotCO2.setAttribute("display", S2.back ? "" : "none");
+  var ph = S2.back ? null : PHOTOS2[S2.stop];
+  $("photoBtn").hidden = !ph;
+  if (ph) { $("photoThumb").src = ph.src; $("photoThumbLbl").textContent = ph.title; $("photoBtn").setAttribute("aria-label", "Agrandir l'image : " + ph.title); }
+  var bs = document.querySelectorAll(".stopb");
+  for (var i = 0; i < bs.length; i++) { bs[i].classList.toggle("on", i === S2.stop && !S2.back); bs[i].classList.toggle("done", i < S2.stop || S2.back); }
+  for (i = 0; i < 9; i++) { S2.mini[i].g.setAttribute("display", i === S2.stop ? "" : "none"); }
+  var nm = S2.back ? "Retour du CO₂" : STOPS[S2.stop].name, w = nm.length * 12 + 40;
+  R2.lensTxt.textContent = nm; R2.lensRect.setAttribute("x", -w / 2); R2.lensRect.setAttribute("width", w);
+}
+function pointAt(d) {
+  var c = R2.cum, lo = 0, hi = c.length - 1;
+  d = clamp(d, 0, c[hi]);
+  while (hi - lo > 1) { var m = (lo + hi) >> 1; if (c[m] < d) { lo = m; } else { hi = m; } }
+  var f = (d - c[lo]) / ((c[hi] - c[lo]) || 1);
+  return [lerp(WP[lo][0], WP[hi][0], f), lerp(WP[lo][1], WP[hi][1], f)];
+}
+function place2() {
+  var p = pointAt(S2.back ? S2.backDist : S2.dist);
+  R2.dot.setAttribute("transform", "translate(" + r1(p[0]) + "," + r1(p[1]) + ")");
+  var sp = fig2scr(p);
+  R2.ring.setAttribute("transform", "translate(" + r1(sp[0]) + "," + r1(sp[1]) + ")");
+  var dx = sp[0] - 770, dy = sp[1] - 340, L = Math.hypot(dx, dy) || 1;
+  R2.conn.setAttribute("x1", r1(sp[0] - dx / L * 16)); R2.conn.setAttribute("y1", r1(sp[1] - dy / L * 16));
+  R2.conn.setAttribute("x2", r1(770 + dx / L * 206)); R2.conn.setAttribute("y2", r1(340 + dy / L * 206));
+}
+function tick2(dt, t) {
+  var sp = 70;
+  if (S2.back) { S2.backDist = Math.max(0, S2.backDist - dt * sp * 1.4); if (S2.backDist <= 0) { S2.backDist = R2.cum[R2.cum.length - 1]; } }
+  else if (Math.abs(S2.target - S2.dist) > 0.01) {
+    var step = dt * sp * (Math.abs(S2.target - S2.dist) > 120 ? 2.2 : 1);
+    S2.dist = S2.target > S2.dist ? Math.min(S2.target, S2.dist + step) : Math.max(S2.target, S2.dist - step);
+  }
+  place2();
+  var m = S2.mini[S2.stop]; if (m && m.update && !REDUCED) { m.update(t); }
+}
+
+/* Mini-scènes de la lentille (centre 0,0, rayon 196) */
+var MINI = [];
+MINI[0] = function (g) {
+  E("rect", { x: -210, y: -210, width: 420, height: 420, fill: "#F6D5D9" }, g);
+  var ch = "M-80,210 C-70,90 -100,-40 -50,-210 L50,-210 C10,-40 80,90 80,210 Z";
+  P(ch, { fill: "#EAF3FD", stroke: "#D98E99", "stroke-width": 4 }, g);
+  var R = rng(8);
+  for (var i = 0; i < 16; i++) {
+    var y = -170 + i * 24, xl = lerp(-78, -60, Math.abs(y) / 210) + (y > 0 ? -8 : 10), xr = lerp(78, 44, (210 - y) / 420);
+    P("M" + r1(xl) + "," + y + " l" + r1(22 + R() * 14) + "," + r1(-8 - R() * 8), { stroke: "#6B4A3A", "stroke-width": 3, "stroke-linecap": "round" }, g);
+    P("M" + r1(xr) + "," + (y + 10) + " l" + r1(-22 - R() * 14) + "," + r1(-8 - R() * 8), { stroke: "#6B4A3A", "stroke-width": 3, "stroke-linecap": "round" }, g);
+  }
+  [[-62, -60], [-70, 70], [52, 20], [40, -130], [62, 130]].forEach(function (m) { E("ellipse", { cx: m[0], cy: m[1], rx: 18, ry: 12, fill: "#D6E28A", opacity: 0.85 }, g); E("circle", { cx: m[0] + 3, cy: m[1], r: 4, fill: "#8A6A3A" }, g); });
+  var dots = []; for (i = 0; i < 10; i++) { dots.push({ el: o2(g, 7), ph: i / 10, x: (R() - 0.5) * 40 }); }
+  T(0, -150, "Poils et mucus", "smtxt", g, { "text-anchor": "middle" });
+  return function (t) { for (var k = 0; k < dots.length; k++) { var u = (t * 0.25 + dots[k].ph) % 1; mv(dots[k].el, dots[k].x + Math.sin(u * 8) * 8, lerp(200, -200, u), sstep(0, 0.1, u) * (1 - sstep(0.9, 1, u))); } };
+};
+MINI[1] = function (g) {
+  E("rect", { x: -210, y: -210, width: 420, height: 420, fill: "#F6D5D9" }, g);
+  P("M-150,-210 L150,-210 L150,-60 C150,-20 120,0 100,10 L100,210 L20,210 L20,20 L-20,20 L-20,210 L-100,210 L-100,10 C-120,0 -150,-20 -150,-60 Z", { fill: "#FBEAEA", stroke: "#D98E99", "stroke-width": 4 }, g);
+  E("rect", { x: -100, y: 20, width: 80, height: 200, fill: "#EAF3FD", stroke: "#5B86C5", "stroke-width": 4 }, g);
+  E("rect", { x: 20, y: 20, width: 80, height: 200, fill: "#FCE9D6", stroke: "#D08B55", "stroke-width": 4 }, g);
+  T(-60, 150, "Trachée", "smtxt", g, { "text-anchor": "middle" });
+  T(60, 150, "Œsophage", "smtxt", g, { "text-anchor": "middle" });
+  var flap = E("g", { transform: "translate(-20,18)" }, g);
+  P("M0,0 C-20,-30 -45,-40 -75,-30", { fill: "none", stroke: "#B55A6A", "stroke-width": 14, "stroke-linecap": "round" }, flap);
+  T(-120, -100, "Épiglotte", "smtxt", g, { "text-anchor": "middle" });
+  P("M-110,-92 L-60,-20", { stroke: INK, "stroke-width": 2 }, g);
+  var food = E("circle", { r: 22, fill: "#B07A4A", stroke: "#6B4A2A", "stroke-width": 3 }, g);
+  var air = []; for (var i = 0; i < 5; i++) { air.push({ el: o2(g, 7), ph: i / 5 }); }
+  return function (t) {
+    var c = t % 5, closed = c > 2.5 && c < 4.8, ang = closed ? lerp(0, 58, sstep(2.5, 2.9, c)) * (1 - sstep(4.4, 4.8, c)) : 0;
+    flap.setAttribute("transform", "translate(-20,18) rotate(" + r1(-ang) + ")");
+    var fy = c < 2.5 ? -260 : lerp(-180, 230, sstep(2.7, 4.6, c));
+    mv(food, lerp(0, 60, sstep(2.6, 3.4, c)), fy, c < 2.6 ? 0 : 1);
+    for (var k = 0; k < air.length; k++) { var u = (t * 0.35 + air[k].ph) % 1; mv(air[k].el, lerp(-40, -60, u), lerp(-200, 210, u), closed ? 0 : sstep(0, 0.1, u) * (1 - sstep(0.9, 1, u))); }
+  };
+};
+MINI[2] = function (g) {
+  E("rect", { x: -210, y: -210, width: 420, height: 420, fill: "#F3C7CF" }, g);
+  E("ellipse", { cx: 0, cy: 10, rx: 130, ry: 160, fill: "#F9DDE2", stroke: "#D98E99", "stroke-width": 4 }, g);
+  var hole = P("", { fill: "#3A1F2A" }, g);
+  var L = P("", { fill: "none", stroke: "#FFFFFF", "stroke-width": 16, "stroke-linecap": "round" }, g);
+  var Rr = P("", { fill: "none", stroke: "#FFFFFF", "stroke-width": 16, "stroke-linecap": "round" }, g);
+  var waves = E("g", {}, g);
+  for (var i = 0; i < 3; i++) { P(arcPath(0, -160, 20 + i * 18, -2.4, -0.74), { fill: "none", stroke: "#1E7BD8", "stroke-width": 4, "stroke-linecap": "round" }, waves); }
+  T(0, 172, "Vue d'en haut", "smtxt", g, { "text-anchor": "middle" });
+  return function (t) {
+    var talk = (t % 6) > 3, gap = talk ? 5 + 4 * Math.sin(t * 50) : 38;
+    hole.setAttribute("d", "M0,120 L" + r1(-gap) + ",-120 L" + r1(gap) + ",-120 Z");
+    L.setAttribute("d", "M-2,118 L" + r1(-gap - 6) + ",-122"); Rr.setAttribute("d", "M2,118 L" + r1(gap + 6) + ",-122");
+    waves.setAttribute("opacity", talk ? 0.5 + 0.5 * Math.sin(t * 12) : 0);
+  };
+};
+MINI[3] = function (g) {
+  E("rect", { x: -210, y: -210, width: 420, height: 420, fill: "#F6E3E6" }, g);
+  E("rect", { x: -90, y: -210, width: 180, height: 420, fill: "#EAF3FD" }, g);
+  for (var y = -200; y <= 200; y += 50) { E("ellipse", { cx: -118, cy: y, rx: 20, ry: 16, fill: "#E3EDF9", stroke: "#3C6CB8", "stroke-width": 3 }, g); E("ellipse", { cx: 118, cy: y, rx: 20, ry: 16, fill: "#E3EDF9", stroke: "#3C6CB8", "stroke-width": 3 }, g); }
+  E("rect", { x: -98, y: -210, width: 14, height: 420, fill: "#E8D98A", opacity: 0.8 }, g);
+  E("rect", { x: 84, y: -210, width: 14, height: 420, fill: "#E8D98A", opacity: 0.8 }, g);
+  var cil = [];
+  for (y = -200; y <= 200; y += 12) { cil.push({ el: P("", { stroke: "#B55A6A", "stroke-width": 3, "stroke-linecap": "round" }, g), y: y, s: -1 }); cil.push({ el: P("", { stroke: "#B55A6A", "stroke-width": 3, "stroke-linecap": "round" }, g), y: y, s: 1 }); }
+  var dust = []; for (var i = 0; i < 6; i++) { dust.push({ el: E("circle", { r: 7, fill: "#8A6A3A" }, g), ph: i / 6, s: i % 2 ? 1 : -1 }); }
+  var air = []; for (i = 0; i < 6; i++) { air.push({ el: o2(g, 7), ph: i / 6 }); }
+  T(0, -170, "Cils et mucus", "smtxt", g, { "text-anchor": "middle" });
+  return function (t) {
+    for (var k = 0; k < cil.length; k++) { var c = cil[k], a = Math.sin(t * 8 + c.y * 0.05) * 0.5, x0 = c.s * 84; c.el.setAttribute("d", "M" + x0 + "," + c.y + " l" + r1(-c.s * 16 * Math.cos(a)) + "," + r1(-16 * Math.sin(a) - 4)); }
+    for (k = 0; k < dust.length; k++) { var u = (t * 0.12 + dust[k].ph) % 1; mv(dust[k].el, dust[k].s * 90, lerp(210, -210, u), 1); }
+    for (k = 0; k < air.length; k++) { var v = (t * 0.3 + air[k].ph) % 1; mv(air[k].el, Math.sin(v * 7 + k) * 20, lerp(-210, 210, v), sstep(0, 0.1, v) * (1 - sstep(0.9, 1, v))); }
+  };
+};
+MINI[4] = function (g) {
+  E("rect", { x: -210, y: -210, width: 420, height: 420, fill: "#F2F7FD" }, g);
+  var d = "M0,-220 L0,-40 C0,10 -60,40 -130,160 M0,-40 C0,10 60,40 130,160";
+  P(d, { fill: "none", stroke: "#3C6CB8", "stroke-width": 86, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+  P(d, { fill: "none", stroke: "#E3EDF9", "stroke-width": 72, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+  for (var y = -200; y < -60; y += 26) { P("M-30," + y + " L30," + y, { stroke: "#9DB8DF", "stroke-width": 6, "stroke-linecap": "round" }, g); }
+  T(-120, 205, "Poumon droit", "smtxt", g, { "text-anchor": "middle" });
+  T(120, 205, "Poumon gauche", "smtxt", g, { "text-anchor": "middle" });
+  var air = []; for (var i = 0; i < 8; i++) { air.push({ el: o2(g, 8), ph: i / 8, s: i % 2 ? 1 : -1 }); }
+  return function (t) { for (var k = 0; k < air.length; k++) { var u = (t * 0.25 + air[k].ph) % 1, x, yy; if (u < 0.5) { x = 0; yy = lerp(-210, -30, u / 0.5); } else { var f = (u - 0.5) / 0.5; x = air[k].s * lerp(10, 125, f); yy = lerp(-30, 160, f); } mv(air[k].el, x, yy, sstep(0, 0.08, u) * (1 - sstep(0.92, 1, u))); } };
+};
+MINI[5] = function (g) {
+  E("rect", { x: -210, y: -210, width: 420, height: 420, fill: "#EAF2FC" }, g);
+  var R = rng(17), segs = [], ends = [];
+  function br(x, y, a, len, w, dep) { var x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len; segs.push([x, y, x2, y2, w]); if (!dep) { ends.push([x2, y2]); return; } var sp = 0.38 + R() * 0.2; br(x2, y2, a - sp, len * 0.76, w * 0.7, dep - 1); br(x2, y2, a + sp, len * 0.76, w * 0.7, dep - 1); }
+  br(0, -220, Math.PI / 2, 90, 26, 5);
+  segs.forEach(function (s) { P("M" + r1(s[0]) + "," + r1(s[1]) + " L" + r1(s[2]) + "," + r1(s[3]), { stroke: "#3C6CB8", "stroke-width": r1(s[4] + 4), "stroke-linecap": "round" }, g); });
+  segs.forEach(function (s) { P("M" + r1(s[0]) + "," + r1(s[1]) + " L" + r1(s[2]) + "," + r1(s[3]), { stroke: "#EEF4FD", "stroke-width": r1(s[4]), "stroke-linecap": "round" }, g); });
+  ends.forEach(function (e) { E("circle", { cx: r1(e[0]), cy: r1(e[1]), r: 9, fill: "#BFD8F5", stroke: "#5F8BCB", "stroke-width": 2 }, g); });
+  var paths = [], air = [], i;
+  for (i = 0; i < 8; i++) { var e = ends[Math.floor(R() * ends.length)]; air.push({ el: o2(g, 6), ph: i / 8, ex: e[0], ey: e[1] }); }
+  return function (t) { for (var k = 0; k < air.length; k++) { var u = (t * 0.2 + air[k].ph) % 1; mv(air[k].el, lerp(0, air[k].ex, sstep(0.15, 1, u)), lerp(-200, air[k].ey, u), sstep(0, 0.08, u) * (1 - sstep(0.9, 1, u))); } };
+};
+MINI[6] = function (g) {
+  E("rect", { x: -210, y: -210, width: 420, height: 420, fill: "#EDF3FB" }, g);
+  E("rect", { x: -210, y: 90, width: 420, height: 80, fill: "#FDE7EA", stroke: "#C2566C", "stroke-width": 4 }, g);
+  for (var a = 0; a < 6; a++) { var ang = a / 6 * Math.PI * 2; alveolus(g, r1(Math.cos(ang) * 95), r1(-40 + Math.sin(ang) * 95), 58, ang); }
+  alveolus(g, 0, -40, 66, 0.8);
+  var rbc = []; for (var i = 0; i < 4; i++) { var rg = E("g", {}, g); E("ellipse", { rx: 30, ry: 13, fill: "#D93447", stroke: "#A61E30", "stroke-width": 2 }, rg); rbc.push({ el: rg, off: i * 120 }); }
+  var air = []; for (i = 0; i < 7; i++) { air.push({ el: o2(g, 7), ph: i / 7, x: (i - 3) * 20 }); }
+  T(0, 160, "Capillaire sanguin", "smtxt", g, { "text-anchor": "middle" });
+  return function (t) {
+    for (var k = 0; k < rbc.length; k++) { mv(rbc[k].el, ((t * 60 + rbc[k].off) % 520) - 260, 130); }
+    for (k = 0; k < air.length; k++) { var u = (t * 0.22 + air[k].ph) % 1; mv(air[k].el, air[k].x, lerp(-60, 130, u), sstep(0, 0.1, u) * (1 - sstep(0.85, 1, u))); }
+  };
+};
+MINI[7] = function (g) {
+  E("rect", { x: -210, y: -210, width: 420, height: 420, fill: "#FDE7EA" }, g);
+  var cell = E("g", {}, g);
+  E("circle", { r: 120, fill: "#D93447", stroke: "#A61E30", "stroke-width": 6 }, cell);
+  E("circle", { r: 62, fill: "#B01F33", opacity: 0.5 }, cell);
+  E("ellipse", { cx: -40, cy: -50, rx: 30, ry: 16, fill: "#fff", opacity: 0.2, transform: "rotate(-30 -40 -50)" }, cell);
+  var mols = []; for (var i = 0; i < 8; i++) { mols.push({ el: o2(g, 10), a: i / 8 * Math.PI * 2 }); }
+  T(0, 185, "Chargé d'oxygène!", "smtxt", g, { "text-anchor": "middle" });
+  return function (t) { for (var k = 0; k < mols.length; k++) { var u = (t * 0.25 + k / 8) % 1, rr = lerp(210, 128, sstep(0, 0.5, u)), a = mols[k].a + t * 0.3; mv(mols[k].el, Math.cos(a) * rr, Math.sin(a) * rr, 1, a * 57.3); } cell.setAttribute("transform", "translate(" + r1(Math.sin(t) * 6) + ",0)"); };
+};
+MINI[8] = function (g) {
+  E("rect", { x: -210, y: -210, width: 420, height: 420, fill: "#FBE4EA" }, g);
+  E("rect", { x: -220, y: -90, width: 440, height: 180, rx: 30, fill: "#F8CDD6", stroke: "#9E2140", "stroke-width": 6 }, g);
+  E("rect", { x: -220, y: -80, width: 440, height: 40, fill: "url(#stri)", opacity: 0.8 }, g);
+  E("rect", { x: -220, y: 40, width: 440, height: 40, fill: "url(#stri)", opacity: 0.8 }, g);
+  [[-120, 0], [-40, -4], [120, 2]].forEach(function (m) { var mg = E("g", { transform: "translate(" + m[0] + "," + m[1] + ")" }, g); E("rect", { x: -32, y: -13, width: 64, height: 26, rx: 13, fill: "#F2994A", stroke: "#B45F1C", "stroke-width": 2.5 }, mg); P("M-24,0 L-16,-8 L-8,8 L0,-8 L8,8 L16,-8 L24,0", { fill: "none", stroke: "#B45F1C", "stroke-width": 2 }, mg); });
+  E("ellipse", { cx: 45, cy: 0, rx: 34, ry: 22, fill: "#7E57C2" }, g);
+  T(0, -130, "Mitochondries au travail", "smtxt", g, { "text-anchor": "middle" });
+  var ins = [], outs = [], i;
+  for (i = 0; i < 5; i++) { ins.push({ el: o2(g, 8), ph: i / 5 }); outs.push({ el: co2(g, 8), ph: i / 5 + 0.1 }); }
+  return function (t) {
+    for (var k = 0; k < 5; k++) {
+      var u = (t * 0.25 + ins[k].ph) % 1; mv(ins[k].el, lerp(-200, -120, sstep(0.5, 1, u)) + k * 6, lerp(200, 0, sstep(0, 0.6, u)), 1 - sstep(0.85, 1, u));
+      var v = (t * 0.25 + outs[k].ph) % 1; mv(outs[k].el, lerp(120, 180, v) - k * 6, lerp(0, 200, sstep(0.2, 1, v)), sstep(0, 0.2, v) * (1 - sstep(0.9, 1, v)));
+    }
+  };
+};
+
+/* ==========================================================
+   3. L'EXPÉRIENCE
+   ========================================================== */
+var KEY = "bouffee-air-donnees";
+var EXAMPLE = { example: true, pred: 30, rows: [["", 18, 34], ["", 22, 40], ["", 20, 31], ["", 16, 29], ["", 24, 44], ["", 19, 36], ["", 21, 38], ["", 17, 30]] };
+var D = load(KEY) || JSON.parse(JSON.stringify(EXAMPLE));
+var TM = { mode: "c30", total: 30, left: 30, running: false, audio: null };
+function save3() { store(KEY, D); }
+function vals() {
+  var rest = [], eff = [];
+  D.rows.forEach(function (r) { if (r[1] > 0) { rest.push(+r[1]); } if (r[2] > 0) { eff.push(+r[2]); } });
+  function avg(a) { if (!a.length) { return null; } var s = 0; a.forEach(function (x) { s += x; }); return s / a.length; }
+  return { rest: avg(rest), eff: avg(eff), nR: rest.length, nE: eff.length };
+}
+function renderTable() {
+  var tb = $("tbody"); tb.innerHTML = "";
+  D.rows.forEach(function (r, i) {
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td style=\"font-family:'IBM Plex Mono',monospace;font-weight:600\">" + (i + 1) + "</td><td><input type=\"text\" aria-label=\"Prénom\" id=\"n" + i + "\"></td><td><input type=\"number\" min=\"0\" max=\"120\" inputmode=\"numeric\" aria-label=\"Au repos\" id=\"r" + i + "\"></td><td><input type=\"number\" min=\"0\" max=\"120\" inputmode=\"numeric\" aria-label=\"Après l'effort\" id=\"e" + i + "\"></td><td class=\"diff\" id=\"d" + i + "\"></td><td><button class=\"rm\" aria-label=\"Retirer\">×</button></td>";
+    tb.appendChild(tr);
+    var n = tr.querySelector("#n" + i), rr = tr.querySelector("#r" + i), ee = tr.querySelector("#e" + i);
+    n.value = r[0] || ""; rr.value = r[1] || ""; ee.value = r[2] || "";
+    function upd() { r[0] = n.value; r[1] = rr.value === "" ? 0 : Math.max(0, +rr.value); r[2] = ee.value === "" ? 0 : Math.max(0, +ee.value); markReal(); save3(); refresh3(false); }
+    n.addEventListener("input", upd); rr.addEventListener("input", upd); ee.addEventListener("input", upd);
+    tr.querySelector(".rm").addEventListener("click", function () { D.rows.splice(i, 1); markReal(); save3(); renderTable(); refresh3(true); });
+  });
+  refresh3(true);
+}
+function markReal() { if (D.example) { D.example = false; $("exBanner").hidden = true; } }
+function refresh3() {
+  D.rows.forEach(function (r, i) { var c = $("d" + i); if (c) { c.textContent = (r[1] > 0 && r[2] > 0) ? ((r[2] - r[1] >= 0 ? "+" : "") + (r[2] - r[1])) : ""; } });
+  var v = vals(), st = $("stats");
+  var pred = D.pred > 0 ? D.pred : null;
+  var inc = (v.rest && v.eff) ? v.eff / v.rest : null;
+  st.innerHTML = "<div class=\"stat\"><span>Moyenne au repos</span><b>" + (v.rest ? fmt1(v.rest) : "–") + "</b><small>resp. par minute</small></div>" +
+    "<div class=\"stat\"><span>Moyenne après l'effort</span><b>" + (v.eff ? fmt1(v.eff) : "–") + "</b><small>resp. par minute</small></div>" +
+    "<div class=\"stat\"><span>Changement</span><b>" + (inc ? "×" + fmt1(inc) : "–") + "</b><small>" + (inc ? (inc >= 2.15 ? "plus de deux fois plus vite" : (inc >= 1.9 ? "environ deux fois plus vite" : (inc >= 1.65 ? "presque deux fois plus vite" : (inc >= 1.35 ? "environ une fois et demie" : (inc > 1.03 ? "un peu plus vite" : (inc >= 0.97 ? "presque pareil" : "plus lentement")))))) : "après l'effort") + "</small></div>" +
+    "<div class=\"stat\"><span>Notre prédiction</span><b>" + (pred ? pred : "–") + "</b><small>" + (pred && v.eff ? (Math.abs(pred - v.eff) <= 3 ? "tout près!" : (pred < v.eff ? "trop basse de " + fmt1(v.eff - pred) : "trop haute de " + fmt1(pred - v.eff))) : "à comparer") + "</small></div>";
+  drawChart();
+  classLine();
+}
+function drawChart() {
+  var s = $("chart"); while (s.firstChild) { s.removeChild(s.firstChild); }
+  var rows = D.rows, n = rows.length, v = vals();
+  var maxV = 10; rows.forEach(function (r) { maxV = Math.max(maxV, +r[1] || 0, +r[2] || 0); }); if (D.pred > 0) { maxV = Math.max(maxV, D.pred); }
+  var top = Math.ceil(maxV / 10) * 10 + (maxV % 10 === 0 ? 10 : 0), step = top > 60 ? 20 : 10;
+  var X0 = 70, X1 = 985, Y0 = 350, Y1 = 20, H = Y0 - Y1;
+  function y(val) { return Y0 - val / top * H; }
+  for (var g = 0; g <= top; g += step) { E("line", { x1: X0, x2: X1, y1: r1(y(g)), y2: r1(y(g)), stroke: g === 0 ? "#1B2A41" : "#E3E9F2", "stroke-width": g === 0 ? 2 : 1.5 }, s); T(X0 - 10, r1(y(g) + 5), String(g), "axis", s, { "text-anchor": "end" }); }
+  var groups = n + 1, gw = (X1 - X0) / groups, bw = Math.min(34, gw * 0.36);
+  rows.forEach(function (r, i) {
+    var cx = X0 + gw * (i + 0.5);
+    if (r[1] > 0) { E("rect", { x: r1(cx - bw), y: r1(y(r[1])), width: r1(bw - 2), height: r1(Y0 - y(r[1])), rx: 4, fill: "#9CC4EE" }, s); }
+    if (r[2] > 0) { E("rect", { x: r1(cx + 2), y: r1(y(r[2])), width: r1(bw - 2), height: r1(Y0 - y(r[2])), rx: 4, fill: "#0F4E96" }, s); }
+    var nm = (r[0] || "").trim() || String(i + 1);
+    if (nm.length > 8) { nm = nm.slice(0, 7) + "."; }
+    var tx = T(r1(cx), 374, nm, "xlab", s, { "text-anchor": n > 14 ? "end" : "middle" });
+    if (n > 14) { tx.setAttribute("transform", "rotate(-45 " + r1(cx) + " 374)"); tx.setAttribute("y", 374); }
+  });
+  var cx = X0 + gw * (n + 0.5);
+  E("rect", { x: r1(cx - gw / 2 + 4), y: Y1, width: r1(gw - 8), height: H, rx: 10, fill: "#FFF4CF" }, s);
+  if (v.rest) { E("rect", { x: r1(cx - bw), y: r1(y(v.rest)), width: r1(bw - 2), height: r1(Y0 - y(v.rest)), rx: 4, fill: "#9CC4EE", stroke: INK, "stroke-width": 2 }, s); }
+  if (v.eff) { E("rect", { x: r1(cx + 2), y: r1(y(v.eff)), width: r1(bw - 2), height: r1(Y0 - y(v.eff)), rx: 4, fill: "#0F4E96", stroke: INK, "stroke-width": 2 }, s); }
+  T(r1(cx), 374, "Moyenne", "xlab", s, { "text-anchor": n > 14 ? "end" : "middle", transform: n > 14 ? "rotate(-45 " + r1(cx) + " 374)" : "" });
+  if (D.pred > 0) {
+    E("line", { x1: X0, x2: X1, y1: r1(y(D.pred)), y2: r1(y(D.pred)), stroke: "#D2433B", "stroke-width": 3, "stroke-dasharray": "10 8" }, s);
+    var lb = E("g", {}, s); E("rect", { x: X0 + 6, y: r1(y(D.pred) - 30), width: 118, height: 26, rx: 13, fill: "#fff", stroke: "#D2433B", "stroke-width": 2 }, lb); T(X0 + 65, r1(y(D.pred) - 12), "Prédiction", "xlab", lb, { "text-anchor": "middle", style: "fill:#D2433B" });
+  }
+  T(16, 190, "Respirations par minute", "axis", s, { transform: "rotate(-90 16 190)", "text-anchor": "middle" });
+}
+function setup3() {
+  $("exBanner").hidden = !D.example;
+  $("predIn").value = D.pred || "";
+  $("predIn").addEventListener("input", function () { D.pred = +this.value || 0; markReal(); save3(); refresh3(); });
+  $("exClear").addEventListener("click", function () { D = { example: false, pred: 0, rows: [] }; for (var i = 0; i < 24; i++) { D.rows.push(["", 0, 0]); } $("predIn").value = ""; $("exBanner").hidden = true; save3(); renderTable(); });
+  $("addRow").addEventListener("click", function () { D.rows.push(["", 0, 0]); markReal(); save3(); renderTable(); var el = $("r" + (D.rows.length - 1)); if (el) { el.focus(); } });
+  var armed = null;
+  $("clearAll").addEventListener("click", function () {
+    var b = this;
+    if (!armed) { b.textContent = "Toucher encore pour confirmer"; armed = setTimeout(function () { b.textContent = "Tout effacer"; armed = null; }, 3000); return; }
+    clearTimeout(armed); armed = null; b.textContent = "Tout effacer";
+    D = { example: false, pred: 0, rows: [] }; for (var i = 0; i < 24; i++) { D.rows.push(["", 0, 0]); }
+    $("predIn").value = ""; $("exBanner").hidden = true; save3(); renderTable();
+  });
+  renderTable();
+  // minuterie
+  var ms = document.querySelectorAll(".tmode");
+  for (var i = 0; i < ms.length; i++) {
+    ms[i].addEventListener("click", function () {
+      for (var j = 0; j < ms.length; j++) { ms[j].setAttribute("aria-pressed", ms[j] === this ? "true" : "false"); }
+      TM.mode = this.getAttribute("data-m"); resetTimer();
+    });
+  }
+  $("tStart").addEventListener("click", function () {
+    if (TM.left <= 0) { resetTimer(); }
+    TM.running = !TM.running;
+    this.textContent = TM.running ? "Pause" : "Reprendre";
+    if (TM.running) { beep(660, 0.12); }
+  });
+  $("tReset").addEventListener("click", resetTimer);
+  buildJumper($("jumper"));
+  resetTimer();
+}
+function resetTimer() {
+  TM.total = TM.mode === "c30" ? 30 : 60; TM.left = TM.total; TM.running = false;
+  $("tStart").textContent = "Démarrer";
+  var notes = { c30: "Comptez pendant 30 secondes, puis multipliez par 2 pour obtenir les respirations par minute.", c60: "Comptez les respirations pendant une minute complète.", jump: "Sauts sur place pendant une minute! Dès la fin, mesurez tout de suite." };
+  $("tNote").textContent = notes[TM.mode];
+  if (TM.mode === "jump") { $("jumper").removeAttribute("display"); } else { $("jumper").setAttribute("display", "none"); }
+  $("tNum").setAttribute("y", TM.mode === "jump" ? 70 : 150); $("tNum").style.fontSize = TM.mode === "jump" ? "40px" : "64px";
+  $("tLab").setAttribute("y", TM.mode === "jump" ? 98 : 190);
+  drawTimer();
+}
+function drawTimer() {
+  var sec = Math.ceil(TM.left);
+  $("tNum").textContent = sec;
+  $("tLab").textContent = sec > 1 ? "secondes" : "seconde";
+  $("tRing").setAttribute("stroke-dashoffset", r1(703.7 * (1 - TM.left / TM.total)));
+  $("tRing").setAttribute("stroke", TM.left <= 5 && TM.running ? "#D2433B" : "#1E7BD8");
+}
+function beep(f, d) {
+  try {
+    if (!TM.audio) { TM.audio = new (window.AudioContext || window.webkitAudioContext)(); }
+    var a = TM.audio, o = a.createOscillator(), gn = a.createGain();
+    o.frequency.value = f; o.connect(gn); gn.connect(a.destination);
+    gn.gain.setValueAtTime(0.25, a.currentTime); gn.gain.exponentialRampToValueAtTime(0.001, a.currentTime + d);
+    o.start(); o.stop(a.currentTime + d);
+  } catch (e) { /* son indisponible */ }
+}
+var JMP = {};
+function buildJumper(g) {
+  JMP.parts = [];
+  function limb() { var o = P("", { stroke: INK, "stroke-width": 26, "stroke-linecap": "round", fill: "none" }, g); JMP.parts.push(o); return o; }
+  JMP.ol = [limb(), limb(), limb(), limb(), limb()];
+  JMP.fl = [];
+  for (var i = 0; i < 5; i++) { JMP.fl.push(P("", { stroke: i === 4 ? "#27A395" : "#CFDAEF", "stroke-width": i === 4 ? 40 : 16, "stroke-linecap": "round", fill: "none" }, g)); }
+  JMP.head = E("circle", { r: 26, fill: "#CFDAEF", stroke: INK, "stroke-width": 5 }, g);
+  poseJumper(0);
+}
+function poseJumper(a) {
+  var jy = -14 * Math.sin(Math.PI * a);
+  var S = [0, -60 + jy], H = [0, 30 + jy];
+  var arms = [[-lerp(26, 70, a), lerp(10, -130, a) + jy], [lerp(26, 70, a), lerp(10, -130, a) + jy]];
+  var legs = [[-lerp(14, 60, a), 130 + jy * 0.2], [lerp(14, 60, a), 130 + jy * 0.2]];
+  var ds = [
+    "M" + S[0] + "," + S[1] + " L" + r1(arms[0][0]) + "," + r1(arms[0][1]),
+    "M" + S[0] + "," + S[1] + " L" + r1(arms[1][0]) + "," + r1(arms[1][1]),
+    "M" + H[0] + "," + H[1] + " L" + r1(legs[0][0]) + "," + r1(legs[0][1]),
+    "M" + H[0] + "," + H[1] + " L" + r1(legs[1][0]) + "," + r1(legs[1][1]),
+    "M0," + r1(S[1]) + " L0," + r1(H[1])
+  ];
+  for (var i = 0; i < 5; i++) { JMP.ol[i].setAttribute("d", ds[i]); JMP.fl[i].setAttribute("d", ds[i]); }
+  JMP.ol[4].setAttribute("stroke-width", 48);
+  JMP.head.setAttribute("cy", r1(-100 + jy));
+}
+function tick3(dt, t) {
+  if (TM.running) {
+    var before = Math.ceil(TM.left);
+    TM.left = Math.max(0, TM.left - dt);
+    var after = Math.ceil(TM.left);
+    if (after !== before && after <= 3 && after > 0) { beep(520, 0.1); }
+    if (TM.left <= 0) { TM.running = false; $("tStart").textContent = "Recommencer"; beep(880, 0.6); confetti(); }
+    drawTimer();
+  }
+  if (TM.mode === "jump" && !REDUCED) { poseJumper(TM.running ? 0.5 - 0.5 * Math.cos(t * Math.PI * 2 * 1.4) : 0); }
+}
+
+/* ==========================================================
+   4. POURQUOI PLUS VITE?
+   ========================================================== */
+var EFF = [
+  { rate: 20, depth: 0.25, heart: 85, jump: 0 },
+  { rate: 28, depth: 0.4, heart: 105, jump: 0.8 },
+  { rate: 40, depth: 0.7, heart: 140, jump: 1.5 },
+  { rate: 50, depth: 0.9, heart: 170, jump: 2.3 }
+];
+var S4 = { e: 0, ph: 0, hph: 0, jph: 0, cur: { rate: 20, depth: 0.25, heart: 85, jump: 0 } };
+var R4 = {};
+function setup4() {
+  var s = $("s4");
+  T(150, 40, "Ton corps", "smtxt", s, { "text-anchor": "middle", style: "fill:#56667E" });
+  T(465, 40, "Tes poumons", "smtxt", s, { "text-anchor": "middle", style: "fill:#56667E" });
+  T(815, 40, "Air respiré en une minute", "smtxt", s, { "text-anchor": "middle", style: "fill:#56667E" });
+  var jg = E("g", { transform: "translate(150,250) scale(1)" }, s);
+  E("ellipse", { cx: 0, cy: 150, rx: 80, ry: 10, fill: "#E3E9F2" }, jg);
+  var inner = E("g", {}, jg);
+  R4.jmp = {};
+  var save = JMP; JMP = R4.jmp; buildJumper(inner); R4.jmp = JMP; JMP = save;
+  R4.lungs = E("g", {}, s);
+  var lw = E("g", { transform: "translate(465,235) scale(0.52) translate(-500,-350)" }, R4.lungs);
+  buildLungs(lw);
+  R4.lungWrap = lw;
+  R4.rate = T(465, 440, "", "monotxt", s, { "text-anchor": "middle", style: "font-size:26px" });
+  R4.heart = E("g", { transform: "translate(52,428)" }, s);
+  var hh = E("g", {}, R4.heart);
+  buildHeart(E("g", { transform: "scale(0.13) translate(-520,-330)" }, hh));
+  R4.hh = hh;
+  R4.hr = T(84, 436, "", "monotxt", s, { style: "font-size:18px" });
+  R4.cartons = E("g", { transform: "translate(648,64)" }, s);
+  R4.air = T(815, 440, "", "monotxt", s, { "text-anchor": "middle", style: "font-size:26px" });
+  var bs = document.querySelectorAll(".effort");
+  for (var i = 0; i < bs.length; i++) {
+    bs[i].addEventListener("click", function () {
+      for (var j = 0; j < bs.length; j++) { bs[j].setAttribute("aria-pressed", bs[j] === this ? "true" : "false"); }
+      setEffort(+this.getAttribute("data-e"));
+    });
+  }
+  setEffort(0);
+}
+function drawCartons(n) {
+  var g = R4.cartons; while (g.firstChild) { g.removeChild(g.firstChild); }
+  var cols = 8, w = 36, h = 50, gx = 6, gy = 8;
+  var sc = 1;
+  for (var i = 0; i < n; i++) {
+    var cx = (i % cols) * (w + gx) * sc, cy = Math.floor(i / cols) * (h + gy) * sc;
+    var c = E("g", { transform: "translate(" + r1(cx) + "," + r1(cy) + ") scale(" + sc + ")" }, g);
+    P("M2,14 L10,2 L26,2 L34,14 L34,48 L2,48 Z", { fill: "#fff", stroke: INK, "stroke-width": 2.5, "stroke-linejoin": "round" }, c);
+    E("rect", { x: 2, y: 22, width: 32, height: 14, fill: "#1E7BD8" }, c);
+    T(18, 33, "1 L", "monotxt", c, { "text-anchor": "middle", style: "font-size:11px;fill:#fff" });
+  }
+}
+function setEffort(e) {
+  S4.e = e;
+  var E_ = EFF[e], air = Math.round(E_.rate * E_.depth);
+  R4.rate.textContent = E_.rate + " resp./min";
+  R4.hr.textContent = "≈ " + E_.heart + " battements/min";
+  R4.air.textContent = "environ " + air + " L";
+  drawCartons(air);
+  var links = document.querySelectorAll(".link");
+  for (var i = 0; i < links.length; i++) { links[i].classList.remove("lit"); }
+  if (e > 0) { for (i = 0; i < links.length; i++) { (function (k) { setTimeout(function () { if (S4.e === e) { links[k].classList.add("lit"); } }, REDUCED ? 0 : 350 * k); })(i); } }
+}
+function tick4(dt, t) {
+  var tgt = EFF[S4.e], c = S4.cur, k = Math.min(1, dt * 2.5);
+  c.rate = lerp(c.rate, tgt.rate, k); c.depth = lerp(c.depth, tgt.depth, k); c.heart = lerp(c.heart, tgt.heart, k); c.jump = lerp(c.jump, tgt.jump, k);
+  S4.ph += dt * c.rate / 60; S4.hph += dt * c.heart / 60; S4.jph += dt * c.jump;
+  var b = 0.5 - 0.5 * Math.cos(S4.ph * Math.PI * 2), amp = 0.03 + 0.1 * c.depth;
+  R4.lungWrap.setAttribute("transform", "translate(465,235) scale(" + r1((0.52 + 0.52 * amp * b * 0.6) * 1000) / 1000 + "," + r1((0.52 + 0.52 * amp * b) * 1000) / 1000 + ") translate(-500,-350)");
+  var hp = S4.hph % 1, hs = 1 + 0.12 * Math.max(0, Math.sin(hp * Math.PI * 2)) * (hp < 0.5 ? 1 : 0);
+  R4.hh.setAttribute("transform", "scale(" + r1(hs * 1000) / 1000 + ")");
+  var save = JMP; JMP = R4.jmp; poseJumper(c.jump > 0.05 ? 0.5 - 0.5 * Math.cos(S4.jph * Math.PI * 2) : 0); JMP = save;
+}
+function classLine() {
+  var v = vals(), el = $("classLine");
+  if (!el) { return; }
+  if (v.rest && v.eff) {
+    el.textContent = (D.example ? "Avec les données d'exemple : " : "Dans notre classe : ") + "au repos, " + fmt1(v.rest) + " respirations par minute. Après une minute de sauts, " + fmt1(v.eff) + ". Est-ce que nos mesures ressemblent à celles de l'animation?";
+  } else { el.textContent = "Entrez les mesures de la classe à l'étape 3 pour les comparer ici avec l'animation."; }
+}
+
+/* ==========================================================
+   5. VRAI OU FAUX
+   ========================================================== */
+var VF = [
+  { t: "Les poumons sont des muscles qui se gonflent tout seuls.", v: false, e: "Les poumons n'ont pas de muscles pour bouger. C'est le diaphragme, aidé des muscles entre les côtes, qui agrandit la poitrine et fait entrer l'air." },
+  { t: "Quand tu inspires, ton diaphragme descend.", v: true, e: "Il se contracte, s'aplatit et descend. La poitrine s'agrandit et l'air entre." },
+  { t: "L'air que tu expires ne contient plus du tout d'oxygène.", v: false, e: "Il en reste encore beaucoup : environ 16 %, contre 21 % dans l'air qu'on inspire. C'est pour ça que le bouche-à-bouche peut sauver une vie." },
+  { t: "L'air expiré contient beaucoup plus de dioxyde de carbone que l'air inspiré.", v: true, e: "Environ cent fois plus! C'est le déchet fabriqué par tes cellules." },
+  { t: "C'est dans les bronches que l'oxygène passe dans le sang.", v: false, e: "L'oxygène passe dans le sang au niveau des alvéoles, les minuscules sacs d'air au bout des bronchioles." },
+  { t: "Les poils du nez aident à filtrer l'air.", v: true, e: "Avec le mucus, ils attrapent la poussière et les microbes avant qu'ils descendent vers les poumons." },
+  { t: "Tu pourrais retenir ton souffle aussi longtemps que tu le veux.", v: false, e: "Le dioxyde de carbone s'accumule dans ton sang. Ton cerveau le détecte et finit par t'obliger à respirer." },
+  { t: "Pendant un effort, tu respires plus vite parce que tes muscles ont besoin de plus d'oxygène.", v: true, e: "Tes muscles utilisent plus d'oxygène et produisent plus de dioxyde de carbone. Ton cerveau accélère alors ta respiration." },
+  { t: "Le sang qui revient vers le cœur est vraiment bleu.", v: false, e: "Le sang est toujours rouge, parfois plus foncé. Le bleu, dans nos schémas, est seulement un code de couleur pour montrer le sang pauvre en oxygène." },
+  { t: "Ta voix est produite par l'air qui sort de tes poumons.", v: true, e: "L'air qui sort fait vibrer tes cordes vocales, dans le larynx." }
+];
+var QZ = { list: [], i: 0, score: 0 };
+function startVF() { QZ.list = shuffle(VF.slice()); QZ.i = 0; QZ.score = 0; $("qBody").hidden = false; $("qEnd").hidden = true; showVF(); }
+function showVF() {
+  var it = QZ.list[QZ.i];
+  $("qProg").textContent = "Affirmation " + (QZ.i + 1) + " sur " + QZ.list.length;
+  $("qScore").textContent = QZ.score; $("qItem").textContent = it.t;
+  $("qFeed").hidden = true; $("qNext").hidden = true;
+  ["bV", "bF"].forEach(function (id) { $(id).disabled = false; $(id).classList.remove("is-right"); });
+}
+function answerVF(ans) {
+  var it = QZ.list[QZ.i], ok = ans === it.v;
+  $("bV").disabled = true; $("bF").disabled = true;
+  $(it.v ? "bV" : "bF").classList.add("is-right");
+  if (ok) { QZ.score++; }
+  $("qScore").textContent = QZ.score;
+  var fb = $("qFeed"); fb.hidden = false; fb.className = "feedback " + (ok ? "ok" : "no");
+  fb.innerHTML = "<b>" + (ok ? "Bien vu! " : "Eh non! ") + "C'est " + (it.v ? "vrai" : "faux") + ".</b> " + it.e;
+  $("qNext").hidden = false; $("qNext").textContent = QZ.i < QZ.list.length - 1 ? "Suivant" : "Voir le résultat"; $("qNext").focus();
+}
+function setup5() {
+  $("bV").addEventListener("click", function () { answerVF(true); });
+  $("bF").addEventListener("click", function () { answerVF(false); });
+  $("qNext").addEventListener("click", function () {
+    if (QZ.i < QZ.list.length - 1) { QZ.i++; showVF(); return; }
+    $("qBody").hidden = true; $("qEnd").hidden = false;
+    $("qFinal").textContent = QZ.score + " sur " + QZ.list.length;
+    if (QZ.score >= 7) { confetti(); }
+  });
+  $("qAgain").addEventListener("click", startVF);
+  startVF();
+}
+
+/* ==========================================================
+   CONFETTIS, ONGLETS, BOUCLE
+   ========================================================== */
+function confetti() {
+  if (REDUCED) { return; }
+  var cv = $("confetti"), ctx = cv.getContext("2d"), dpr = window.devicePixelRatio || 1;
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  var cols = ["#1E7BD8", "#0F4E96", "#D7263D", "#FFC93C", "#27A395", "#9CC4EE"], ps = [];
+  for (var i = 0; i < 150; i++) { ps.push({ x: innerWidth / 2 + (Math.random() - 0.5) * 200, y: innerHeight * 0.35, vx: (Math.random() - 0.5) * 16, vy: -Math.random() * 14 - 4, w: 6 + Math.random() * 8, h: 4 + Math.random() * 6, a: Math.random() * 6, va: (Math.random() - 0.5) * 0.4, c: cols[i % cols.length] }); }
+  var start = performance.now();
+  function step(now) {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    for (var k = 0; k < ps.length; k++) { var p = ps[k]; p.vy += 0.35; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.a += p.va; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore(); }
+    if (now - start < 2600) { requestAnimationFrame(step); } else { ctx.clearRect(0, 0, innerWidth, innerHeight); }
+  }
+  requestAnimationFrame(step);
+}
+var view = "respire";
+function showView(v) {
+  view = v;
+  var tabs = document.querySelectorAll(".tab");
+  for (var i = 0; i < tabs.length; i++) { var on = tabs[i].getAttribute("data-v") === v; tabs[i].setAttribute("aria-selected", on ? "true" : "false"); $("v-" + tabs[i].getAttribute("data-v")).hidden = !on; }
+  if (v === "pourquoi") { classLine(); }
+  try { localStorage.setItem("bouffeeVue", v); } catch (e) { /* rien */ }
+}
+setup1(); setup2(); setup3(); setup4(); setup5();
+var tabs = document.querySelectorAll(".tab");
+for (var ti = 0; ti < tabs.length; ti++) { tabs[ti].addEventListener("click", function () { showView(this.getAttribute("data-v")); }); }
+var sv = "respire";
+try { var st = localStorage.getItem("bouffeeVue"); if (st && $("v-" + st)) { sv = st; } } catch (e) { /* rien */ }
+if (location.hash && $("v-" + location.hash.slice(1))) { sv = location.hash.slice(1); }
+showView(sv);
+var last = null;
+function frame(now) {
+  var dt = last === null ? 0 : Math.min(0.1, (now - last) / 1000); last = now;
+  var t = now / 1000;
+  if (view === "respire") { tick1(REDUCED ? 0 : dt); }
+  if (view === "voyage") { tick2(dt, t); }
+  tick3(dt, t);
+  if (view === "pourquoi" && !REDUCED) { tick4(dt, t); }
+  requestAnimationFrame(frame);
+}
+tick1(0);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maîtrise des nombres – Fractions, décimaux et pourcentages</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ============ Base ============ */
+:root{
+  color-scheme: light;
+  --papier:#EDF3F7;
+  --carte:#FFFFFF;
+  --encre:#1C2A4A;
+  --sous-texte:#42536E;
+  --trait:#C9D4E0;
+  --grille:#DFE8EF;
+  --teal:#0A5C68;
+  --teal-pale:#DDEDEE;
+  --accent:#D9480F;
+  --accent-pale:#FCEBDF;
+  --f1:#3B6FD9;
+  --f1-pale:#E5EDFB;
+  --f2:#2B8A3E;
+  --f2-pale:#E9F5EB;
+  --rose:#A61E4D;
+  --rose-pale:#FCE7EF;
+  --amber:#92400E;
+  --amber-pale:#FDF0DC;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{
+  font:500 1rem/1.45 "Nunito",sans-serif;
+  color:var(--encre);
+  background:var(--papier);
+  background-image:
+    linear-gradient(var(--grille) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grille) 1px, transparent 1px);
+  background-size:32px 32px;
+}
+[hidden]{display:none !important}
+button{font-family:inherit}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.app{height:100%;max-width:1180px;margin:0 auto;display:flex;flex-direction:column}
+
+/* ============ En-tête ============ */
+header{flex:none;display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--carte);border-bottom:2px solid var(--trait);flex-wrap:wrap}
+.logo{flex:none;width:52px;height:52px;background:var(--carte);border:2px solid var(--trait);border-radius:14px;display:flex;align-items:center;justify-content:center}
+.logo svg{width:36px;height:36px}
+.titre h1{margin:0;font:600 clamp(1.05rem,2.4vw,1.5rem) "Fredoka",sans-serif;color:var(--encre)}
+.titre p{margin:2px 0 0;font-weight:800;font-size:.78rem;color:var(--teal)}
+.puces{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.puce{background:var(--carte);border:2px solid var(--trait);border-radius:14px;padding:4px 14px;text-align:center;min-width:88px}
+.puce .etq{display:block;font:800 .62rem "Nunito";text-transform:uppercase;letter-spacing:.07em;color:var(--sous-texte)}
+.puce .val{font:600 1.35rem "Fredoka",sans-serif;font-variant-numeric:tabular-nums;line-height:1.1}
+#chrono.faible{color:var(--rose)}
+.puce-niveau{background:var(--teal);border-color:var(--teal)}
+.puce-niveau .etq{color:#CDE9EC}
+.puce-niveau .val{color:#fff}
+.btn{
+  min-height:54px;padding:0 16px;border:2px solid var(--trait);border-radius:14px;
+  background:var(--carte);color:var(--encre);font:600 1rem "Fredoka",sans-serif;
+  cursor:pointer;box-shadow:0 3px 0 rgba(28,42,74,.18);
+}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;margin-right:6px}
+.btn-plein{display:flex;align-items:center;gap:6px;background:var(--teal);border-color:var(--teal);color:#fff}
+
+/* ============ Ligne de rétroaction ============ */
+.retour{flex:none;padding:6px 18px;background:var(--carte);border-bottom:2px solid var(--trait);font-weight:800;min-height:36px;display:flex;align-items:center;color:var(--sous-texte)}
+.retour.ok{color:#064A55}
+.retour.err{color:var(--rose)}
+
+/* ============ Grille de cartes ============ */
+main{flex:1;overflow-y:auto;padding:14px 16px 10px}
+.grille{display:grid;gap:10px;grid-template-columns:repeat(4,1fr)}
+.grille.dense{grid-template-columns:repeat(6,1fr)}
+.carte{
+  min-height:132px;border:2px solid var(--trait);border-radius:16px;background:var(--carte);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;padding:8px;
+  box-shadow:0 3px 0 rgba(28,42,74,.12);font-variant-numeric:tabular-nums;
+}
+.grille.dense .carte{min-height:112px}
+.carte:active{transform:translateY(2px);box-shadow:none}
+.carte.choisie{border-color:var(--accent);border-width:3px;background:var(--accent-pale)}
+.carte.ratee{border-color:var(--rose);border-width:3px;background:var(--rose-pale)}
+.carte.trouvee{animation:evaporer .45s ease-out forwards;pointer-events:none}
+@keyframes evaporer{
+  0%{transform:scale(1);opacity:1}
+  50%{transform:scale(1.08);opacity:.8}
+  100%{transform:scale(0);opacity:0}
+}
+.carte svg{width:76%;height:auto;display:block}
+
+/* Écritures sur les cartes */
+.frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1.08;font:600 1.6rem "Fredoka",sans-serif}
+.grille.dense .frac{font-size:1.3rem}
+.frac .n{padding:0 .3em;border-bottom:3px solid currentColor}
+.frac .d{padding:0 .3em}
+.c-frac{color:var(--encre)}
+.c-eq{color:#2A53A5}
+.c-dec{color:#226B33}
+.c-per{color:#B03A0A}
+.texte{font:600 1.6rem "Fredoka",sans-serif}
+.grille.dense .texte{font-size:1.3rem}
+
+/* Niveau suivant */
+.zone-suivant{display:flex;justify-content:center;padding:16px 0 8px}
+.btn-suivant{
+  min-height:60px;padding:0 34px;border:none;border-radius:16px;background:var(--f2);color:#fff;
+  font:600 1.25rem "Fredoka",sans-serif;cursor:pointer;box-shadow:0 4px 0 #1E5F2E;
+  display:flex;align-items:center;gap:10px;
+}
+.btn-suivant:active{transform:translateY(4px);box-shadow:none}
+.btn-suivant svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* Pour l'enseignant */
+details.enseignant{max-width:720px;margin:4px auto 8px;border:2px solid var(--trait);border-radius:14px;background:var(--carte);padding:8px 14px}
+details.enseignant summary{cursor:pointer;font-weight:800;color:var(--teal)}
+details.enseignant p{margin:8px 0 0;font-size:.9rem;color:var(--sous-texte)}
+
+footer{flex:none;text-align:center;padding:9px 12px;font:800 .78rem "Nunito";color:var(--sous-texte);border-top:2px solid var(--trait);background:var(--carte)}
+
+/* ============ Voiles (départ, tutoriel, fin) ============ */
+.voile{position:fixed;inset:0;background:rgba(28,42,74,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.fenetre{background:var(--carte);border-radius:22px;border:3px solid var(--teal);max-width:560px;width:100%;padding:26px 28px;max-height:92vh;overflow-y:auto;box-shadow:0 8px 0 rgba(10,92,104,.3)}
+.fenetre h2{margin:0 0 4px;font:600 1.6rem "Fredoka",sans-serif;color:var(--encre)}
+.fenetre .surtitre{margin:0 0 2px;font-weight:800;font-size:.8rem;color:var(--teal);text-transform:uppercase;letter-spacing:.08em}
+.fenetre p{color:var(--sous-texte);font-weight:700}
+.icon-box{width:76px;height:76px;border-radius:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.icon-box svg{width:40px;height:40px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.b-teal{background:var(--teal)}
+.b-vert{background:var(--f2)}
+.b-orange{background:var(--accent)}
+.b-bleu{background:var(--f1)}
+.b-rose{background:var(--rose)}
+.b-ambre{background:#B45309}
+.apercu{display:flex;align-items:center;justify-content:center;gap:14px;background:var(--papier);border:2px solid var(--grille);border-radius:16px;padding:18px;margin:14px 0}
+.apercu .frac{font-size:1.8rem}
+.apercu .texte{font-size:1.8rem}
+.apercu .eg{font:600 1.8rem "Fredoka",sans-serif;color:var(--sous-texte)}
+.etapes{list-style:none;margin:14px 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.etapes li{display:flex;gap:12px;align-items:flex-start;font-weight:700;color:var(--sous-texte)}
+.etapes .num{flex:none;width:32px;height:32px;border-radius:10px;background:var(--teal);color:#fff;font:600 1rem "Fredoka",sans-serif;display:flex;align-items:center;justify-content:center}
+.btn-gros{
+  width:100%;min-height:60px;border:none;border-radius:16px;background:var(--teal);color:#fff;
+  font:600 1.25rem "Fredoka",sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(10,92,104,.4);
+  margin-top:8px;
+}
+.btn-gros:active{transform:translateY(4px);box-shadow:none}
+.score-fin{background:var(--papier);border:2px solid var(--grille);border-radius:16px;padding:12px;margin:14px 0;text-align:center}
+.score-fin .etq{font:800 .75rem "Nunito";text-transform:uppercase;letter-spacing:.07em;color:var(--sous-texte)}
+.score-fin .val{font:600 2.6rem "Fredoka",sans-serif;color:var(--teal);font-variant-numeric:tabular-nums;line-height:1.1}
+
+/* Confettis */
+#confettis{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+
+/* Grand écran (repli) */
+body.grand footer,body.grand details.enseignant,body.grand .titre p{display:none}
+body.grand .app{max-width:none}
+
+/* Accessibilité */
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important;animation:none !important}
+  .carte.trouvee{display:none}
+}
+
+/* Petits écrans */
+@media (max-width:900px){
+  .grille.dense{grid-template-columns:repeat(4,1fr)}
+}
+@media (max-width:620px){
+  .grille{grid-template-columns:repeat(3,1fr)}
+  .grille.dense{grid-template-columns:repeat(4,1fr)}
+  .carte{min-height:104px}
+  .frac,.texte{font-size:1.25rem}
+  .puce{min-width:70px;padding:4px 8px}
+  header{gap:8px;padding:8px 10px}
+  .logo{width:44px;height:44px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 48 48">
+        <circle cx="24" cy="24" r="19" fill="#DDEDEE" stroke="#1C2A4A" stroke-width="2.5"/>
+        <path d="M24 24 L24 5 A19 19 0 0 1 41.4 33.5 Z" fill="#0A5C68"/>
+        <line x1="24" y1="24" x2="24" y2="5" stroke="#fff" stroke-width="1.5"/>
+        <line x1="24" y1="24" x2="43" y2="24" stroke="#fff" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <div class="titre">
+      <h1>Maîtrise des nombres</h1>
+      <p>Fractions, décimaux et pourcentages · 5e année</p>
+    </div>
+    <div class="puces">
+      <div class="puce puce-niveau"><span class="etq">Niveau</span><span class="val" id="puce-niveau">1</span></div>
+      <div class="puce"><span class="etq" id="etq-mode">Chrono</span><span class="val" id="chrono">1:00</span></div>
+      <div class="puce"><span class="etq">Score</span><span class="val" id="puce-score">0</span></div>
+      <button type="button" id="btn-recommencer" class="btn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>Recommencer
+      </button>
+      <button type="button" id="plein" class="btn btn-plein">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        <span id="plein-txt">Plein écran</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="retour" id="retour" aria-live="polite">Appuie sur « Commencer » quand tu es prêt.</div>
+
+  <main>
+    <div class="grille" id="grille"></div>
+
+    <div class="zone-suivant" id="zone-suivant" hidden>
+      <button type="button" id="btn-suivant" class="btn-suivant">
+        Niveau suivant
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+
+    <details class="enseignant">
+      <summary>Pour l'enseignant</summary>
+      <p><b>Curriculum de l'Ontario (2020), 5e année, Domaine B : Nombre</b> — B1.3 : représenter des fractions équivalentes à l'aide d'outils et de dessins. B1.7 : décrire des relations et montrer des équivalences entre fractions, nombres décimaux jusqu'aux centièmes et pourcentages entiers, à l'aide d'outils et de dessins.</p>
+      <p>Chaque paire relie une écriture (fraction, fraction équivalente, nombre décimal ou pourcentage) à une image de la même quantité (cercle, barre ou grille). Niveau 6 : fractions équivalentes. Niveau 9 : nombres décimaux. Niveau 12 : pourcentages. Niveau 15 : accélération du chrono. Niveau 20 : les erreurs retirent du temps. Niveau 25 : hyper-vitesse.</p>
+    </details>
+  </main>
+
+  <footer>Outil conçu par M. Rodrigue Oligny, EAO</footer>
+</div>
+
+<!-- Voile de départ -->
+<div class="voile" id="voile-depart">
+  <div class="fenetre">
+    <div class="icon-box b-teal" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 12l7.8 4.5"/></svg>
+    </div>
+    <p class="surtitre">Jeu d'association</p>
+    <h2>Trouve les paires !</h2>
+    <p>Chaque carte écrite (une fraction, un décimal ou un pourcentage) va avec l'image qui montre <b>la même quantité</b>.</p>
+    <ul class="etapes">
+      <li><span class="num">1</span><span>Appuie sur une carte.</span></li>
+      <li><span class="num">2</span><span>Appuie sur sa jumelle : l'image pareille.</span></li>
+      <li><span class="num">3</span><span>Chaque bonne paire t'ajoute du temps. Finis le niveau avant la fin du chrono !</span></li>
+    </ul>
+    <button type="button" id="btn-depart" class="btn-gros">Commencer</button>
+  </div>
+</div>
+
+<!-- Voile tutoriel -->
+<div class="voile" id="voile-tuto" hidden>
+  <div class="fenetre">
+    <div class="icon-box b-teal" id="tuto-icon" aria-hidden="true"></div>
+    <p class="surtitre" id="tuto-surtitre">Nouvelle habileté</p>
+    <h2 id="tuto-titre"></h2>
+    <p id="tuto-desc"></p>
+    <div class="apercu" id="tuto-apercu"></div>
+    <button type="button" id="btn-tuto-ok" class="btn-gros">J'ai compris !</button>
+  </div>
+</div>
+
+<!-- Voile fin de partie -->
+<div class="voile" id="voile-fin" hidden>
+  <div class="fenetre">
+    <div class="icon-box b-rose" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 3L2 20h20zM12 10v5M12 18v.01"/></svg>
+    </div>
+    <p class="surtitre">Temps écoulé</p>
+    <h2>Fin de la partie !</h2>
+    <p id="fin-phrase">Tu as atteint le niveau 1.</p>
+    <div class="score-fin">
+      <span class="etq">Score final</span>
+      <div class="val" id="fin-score">0</div>
+    </div>
+    <button type="button" id="btn-rejouer" class="btn-gros">Rejouer</button>
+  </div>
+</div>
+
+<canvas id="confettis" aria-hidden="true"></canvas>
+
+<script>
+var SOURCE = "";
+try { SOURCE = "<!doctype html>\n" + document.documentElement.outerHTML; } catch (e) {}
+
+function $(id) { return document.getElementById(id); }
+
+/* ================= Données ================= */
+var POOL = [
+  { n: 1, d: 2, lvl: 1 }, { n: 1, d: 3, lvl: 1 }, { n: 1, d: 4, lvl: 1 },
+  { n: 2, d: 3, lvl: 2 }, { n: 3, d: 4, lvl: 2 }, { n: 1, d: 5, lvl: 2 },
+  { n: 2, d: 5, lvl: 3 }, { n: 4, d: 5, lvl: 3 }, { n: 1, d: 6, lvl: 3 },
+  { n: 5, d: 6, lvl: 4 }, { n: 1, d: 8, lvl: 4 }, { n: 3, d: 8, lvl: 4 },
+  { n: 5, d: 8, lvl: 5 }, { n: 7, d: 8, lvl: 5 }, { n: 1, d: 10, lvl: 5 },
+  { n: 3, d: 10, lvl: 15 }, { n: 7, d: 10, lvl: 15 }, { n: 9, d: 10, lvl: 15 },
+  { n: 1, d: 12, lvl: 15 }, { n: 5, d: 12, lvl: 15 }, { n: 11, d: 12, lvl: 15 },
+  { n: 3, d: 16, lvl: 15 }, { n: 5, d: 16, lvl: 15 }, { n: 15, d: 16, lvl: 15 }
+];
+
+/* Écritures spéciales par fraction de base. eq = fractions équivalentes. */
+var EQUIV = {
+  "1/2": { eq: ["2/4", "3/6", "5/10"], dec: "0,5", per: "50 %" },
+  "1/3": { eq: ["2/6", "4/12"], dec: "0,33", per: "33,3 %" },
+  "2/3": { eq: ["4/6", "8/12"], dec: "0,67", per: "66,7 %" },
+  "1/4": { eq: ["2/8", "4/16"], dec: "0,25", per: "25 %" },
+  "3/4": { eq: ["6/8", "12/16"], dec: "0,75", per: "75 %" },
+  "1/5": { eq: ["2/10"], dec: "0,2", per: "20 %" },
+  "2/5": { eq: ["4/10"], dec: "0,4", per: "40 %" },
+  "4/5": { eq: ["8/10"], dec: "0,8", per: "80 %" },
+  "5/6": { eq: ["10/12"], dec: "0,83", per: "83,3 %" },
+  "1/8": { eq: ["2/16"], dec: "0,125", per: "12,5 %" },
+  "3/8": { eq: ["6/16"], dec: "0,375", per: "37,5 %" },
+  "5/8": { eq: ["10/16"], dec: "0,625", per: "62,5 %" },
+  "7/8": { eq: ["14/16"], dec: "0,875", per: "87,5 %" },
+  "1/10": { eq: ["2/20"], dec: "0,1", per: "10 %" },
+  "3/10": { eq: ["6/20"], dec: "0,3", per: "30 %" },
+  "7/10": { eq: ["14/20"], dec: "0,7", per: "70 %" },
+  "9/10": { eq: ["18/20"], dec: "0,9", per: "90 %" }
+};
+
+var VISUELS = ["cercle", "barre", "grille"];
+
+/* ================= État ================= */
+var jeu = {
+  score: 0,
+  niveau: 1,
+  temps: 60,
+  actif: false,
+  cartes: [],
+  paires: 0,
+  trouvees: 0,
+  sel: null,
+  attente: false,
+  chrono: null
+};
+var jeton = 0;
+
+function appliquerEtatInitial() {
+  var s = null;
+  try { s = window.ETAT_INITIAL; } catch (e) { s = null; }
+  if (!s) { return; }
+  try {
+    if (typeof s.score === "number" && s.score >= 0) { jeu.score = Math.round(s.score); }
+    if (typeof s.niveau === "number" && s.niveau >= 1) { jeu.niveau = Math.round(s.niveau); }
+    $("btn-depart").textContent = "Reprendre au niveau " + jeu.niveau;
+  } catch (e) {}
+}
+
+/* ================= Outils ================= */
+function pgcd(a, b) {
+  a = Math.abs(a); b = Math.abs(b);
+  while (b) { var t = b; b = a % b; a = t; }
+  return a || 1;
+}
+function melange(arr) {
+  var i, j, t;
+  for (i = arr.length - 1; i > 0; i--) {
+    j = Math.floor(Math.random() * (i + 1));
+    t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+function vitesse() {
+  if (jeu.niveau >= 25) { return 1.5; }
+  if (jeu.niveau >= 15) { return 1.2; }
+  return 1;
+}
+function gainTemps() {
+  if (jeu.niveau >= 25) { return 3; }
+  if (jeu.niveau >= 15) { return 4; }
+  return 6;
+}
+function nbPairesDe(niveau) {
+  var p;
+  if (niveau >= 15) { p = 8 + Math.floor((niveau - 15) / 2); }
+  else { p = 4 + Math.floor(niveau / 2); }
+  return Math.min(p, 12);
+}
+function modeDe(niveau) {
+  if (niveau < 6) { return "Fractions de base"; }
+  if (niveau < 9) { return "Fractions équivalentes"; }
+  if (niveau < 12) { return "Décimales"; }
+  if (niveau < 15) { return "Multi-représentations"; }
+  if (niveau < 20) { return "Expert"; }
+  if (niveau < 25) { return "Survie"; }
+  return "Hyper-vitesse";
+}
+function formatTemps(t) {
+  t = Math.max(0, t);
+  var m = Math.floor(t / 60);
+  var s = Math.floor(t % 60);
+  return m + ":" + (s < 10 ? "0" : "") + s;
+}
+function dit(msg, classe) {
+  var el = $("retour");
+  el.textContent = msg;
+  el.className = "retour" + (classe ? " " + classe : "");
+}
+
+/* ================= Visuels SVG ================= */
+function arr3(x) { return Math.round(x * 1000) / 1000; }
+function svgCercle(n, d) {
+  var s = "<svg viewBox='0 0 100 100' role='img' aria-label='Cercle partagé en " + d + "'>";
+  var r = 40, cx = 50, cy = 50;
+  s += "<circle cx='" + cx + "' cy='" + cy + "' r='" + r + "' fill='#DDEDEE' stroke='#1C2A4A' stroke-width='2.5'/>";
+  if (n >= d) {
+    s += "<circle cx='" + cx + "' cy='" + cy + "' r='" + (r - 1) + "' fill='#0A5C68'/>";
+  } else if (n > 0) {
+    var a = (-90 + 360 * n / d) * Math.PI / 180;
+    var x2 = arr3(cx + r * Math.cos(a)), y2 = arr3(cy + r * Math.sin(a));
+    var large = (n / d > 0.5) ? 1 : 0;
+    s += "<path d='M" + cx + " " + cy + " L" + cx + " " + (cy - r) +
+         " A" + r + " " + r + " 0 " + large + " 1 " + x2 + " " + y2 + " Z' fill='#0A5C68'/>";
+  }
+  var i, ang, tr;
+  s += "<g stroke='#FFFFFF' stroke-width='" + (d > 10 ? 1 : 1.6) + "'>";
+  for (i = 0; i < d; i++) {
+    ang = (-90 + 360 * i / d) * Math.PI / 180;
+    tr = "M" + cx + " " + cy + " L" + arr3(cx + r * Math.cos(ang)) + " " + arr3(cy + r * Math.sin(ang));
+    s += "<path d='" + tr + "'/>";
+  }
+  s += "</g></svg>";
+  return s;
+}
+function svgBarre(n, d) {
+  var s = "<svg viewBox='0 0 100 100' role='img' aria-label='Barre partagée en " + d + "'>";
+  var x = 8, y = 36, w = 84, h = 28;
+  var cw = w / d;
+  var i;
+  for (i = 0; i < d; i++) {
+    s += "<rect x='" + arr3(x + cw * i) + "' y='" + y + "' width='" + arr3(cw) + "' height='" + h +
+         "' fill='" + (i < n ? "#0A5C68" : "#DDEDEE") + "' stroke='#FFFFFF' stroke-width='" + (d > 10 ? 1 : 1.6) + "'/>";
+  }
+  s += "<rect x='" + x + "' y='" + y + "' width='" + w + "' height='" + h + "' fill='none' stroke='#1C2A4A' stroke-width='2.5'/>";
+  s += "</svg>";
+  return s;
+}
+function facteurs(d) {
+  var c = Math.ceil(Math.sqrt(d));
+  while (c < d && d % c !== 0) { c++; }
+  return { cols: c, rows: d / c };
+}
+function svgGrille(n, d) {
+  var f = facteurs(d);
+  var s = "<svg viewBox='0 0 100 100' role='img' aria-label='Grille de " + d + " cases'>";
+  var x = 8, y = 8, t = 84;
+  var cw = t / f.cols, ch = t / f.rows;
+  var i;
+  for (i = 0; i < d; i++) {
+    var col = i % f.cols, row = Math.floor(i / f.cols);
+    s += "<rect x='" + arr3(x + cw * col) + "' y='" + arr3(y + ch * row) + "' width='" + arr3(cw) + "' height='" + arr3(ch) +
+         "' fill='" + (i < n ? "#0A5C68" : "#DDEDEE") + "' stroke='#FFFFFF' stroke-width='" + (d > 10 ? 1 : 1.6) + "'/>";
+  }
+  s += "<rect x='" + x + "' y='" + y + "' width='" + t + "' height='" + t + "' fill='none' stroke='#1C2A4A' stroke-width='2.5'/>";
+  s += "</svg>";
+  return s;
+}
+function svgVisuel(kind, n, d) {
+  if (kind === "cercle") { return svgCercle(n, d); }
+  if (kind === "barre") { return svgBarre(n, d); }
+  return svgGrille(n, d);
+}
+
+/* ================= Fabrication des cartes ================= */
+function probaEquiv() { return jeu.niveau >= 6 ? Math.min(0.6, (jeu.niveau - 5) * 0.1) : 0; }
+function probaDec() { return jeu.niveau >= 9 ? Math.min(0.5, (jeu.niveau - 8) * 0.1) : 0; }
+function probaPer() { return jeu.niveau >= 12 ? Math.min(0.5, (jeu.niveau - 11) * 0.1) : 0; }
+
+function choisitEcriture(cle) {
+  var f = EQUIV[cle];
+  var pPer = probaPer(), pDec = probaDec(), pEq = probaEquiv();
+  var r = Math.random();
+  if (f) {
+    if (pPer > 0 && f.per && r < pPer) { return { forme: "pourcentage", texte: f.per }; }
+    if (pDec > 0 && f.dec && r < pPer + pDec) { return { forme: "decimal", texte: f.dec }; }
+    if (pEq > 0 && f.eq && r < pPer + pDec + pEq) {
+      var e = f.eq[Math.floor(Math.random() * f.eq.length)];
+      return { forme: "equiv", texte: e };
+    }
+  }
+  return { forme: "fraction", texte: cle };
+}
+
+function fabriqueNiveau() {
+  var paires = nbPairesDe(jeu.niveau);
+  jeu.paires = paires;
+  jeu.trouvees = 0;
+  jeu.sel = null;
+  jeu.attente = false;
+  jeu.cartes = [];
+
+  var dispo = [], i;
+  for (i = 0; i < POOL.length; i++) {
+    if (POOL[i].lvl <= jeu.niveau) { dispo.push(POOL[i]); }
+  }
+  var choisies = melange(dispo.slice()).slice(0, Math.min(paires, dispo.length));
+  jeu.paires = choisies.length;
+
+  for (i = 0; i < choisies.length; i++) {
+    var f = choisies[i];
+    var cle = f.n + "/" + f.d;
+    var ecriture = choisitEcriture(cle);
+    var spec = (ecriture.forme !== "fraction");
+    jeu.cartes.push({ kind: "ecriture", n: f.n, d: f.d, forme: ecriture.forme, texte: ecriture.texte, spec: spec, trouvee: false, el: null });
+    var visuel = VISUELS[Math.floor(Math.random() * VISUELS.length)];
+    jeu.cartes.push({ kind: "image", n: f.n, d: f.d, visuel: visuel, trouvee: false, el: null });
+  }
+  melange(jeu.cartes);
+  afficheCartes();
+  majEntete();
+}
+
+function afficheCartes() {
+  var grille = $("grille");
+  grille.innerHTML = "";
+  var dense = (jeu.paires > 8) ? " dense" : "";
+  grille.className = "grille" + dense;
+  var i, c, b, html;
+  for (i = 0; i < jeu.cartes.length; i++) {
+    c = jeu.cartes[i];
+    b = document.createElement("button");
+    b.type = "button";
+    b.className = "carte";
+    if (c.kind === "ecriture") {
+      if (c.forme === "fraction" || c.forme === "equiv") {
+        var parts = c.texte.split("/");
+        html = "<span class='frac " + (c.forme === "equiv" ? "c-eq" : "c-frac") + "'><span class='n'>" + parts[0] + "</span><span class='d'>" + parts[1] + "</span></span>";
+      } else {
+        var cls = (c.forme === "pourcentage") ? "c-per" : "c-dec";
+        html = "<span class='texte " + cls + "'>" + c.texte + "</span>";
+      }
+      b.innerHTML = html;
+      b.setAttribute("aria-label", "Carte : " + c.texte.replace("/", " sur "));
+    } else {
+      b.innerHTML = svgVisuel(c.visuel, c.n, c.d);
+      b.setAttribute("aria-label", "Carte : image qui montre " + c.n + " sur " + c.d);
+    }
+    grille.appendChild(b);
+    c.el = b;
+    b.addEventListener("click", (function (carte) {
+      return function () { gereClic(carte); };
+    })(c));
+  }
+}
+
+function majEntete() {
+  $("puce-niveau").textContent = jeu.niveau;
+  $("puce-score").textContent = jeu.score;
+  $("etq-mode").textContent = (jeu.niveau >= 25 ? "Hyper" : (jeu.niveau >= 20 ? "Survie" : "Chrono"));
+  $("etq-mode").textContent += " · " + modeDe(jeu.niveau);
+}
+
+/* ================= Clics et paires ================= */
+function gereClic(c) {
+  if (!jeu.actif || jeu.attente || c.trouvee || c === jeu.sel) { return; }
+  c.el.classList.add("choisie");
+  if (!jeu.sel) {
+    jeu.sel = c;
+    dit("Trouve l'autre carte qui montre la même quantité.");
+    return;
+  }
+  if (jeu.sel.kind !== c.kind && jeu.sel.n === c.n && jeu.sel.d === c.d) {
+    reussite(jeu.sel, c);
+  } else {
+    echec(jeu.sel, c);
+  }
+}
+
+function reussite(a, b) {
+  jeu.attente = true;
+  var j = jeton;
+  var speciale = a.spec || b.spec;
+  setTimeout(function () {
+    if (j !== jeton) { return; }
+    a.trouvee = true; b.trouvee = true;
+    if (a.el) { a.el.classList.remove("choisie"); a.el.classList.add("trouvee"); }
+    if (b.el) { b.el.classList.remove("choisie"); b.el.classList.add("trouvee"); }
+    var points = 100 * jeu.niveau + (speciale ? 50 : 0);
+    jeu.score += points;
+    jeu.temps += gainTemps();
+    jeu.trouvees++;
+    jeu.sel = null;
+    jeu.attente = false;
+    majEntete();
+    majChrono();
+    if (jeu.trouvees === jeu.paires) {
+      victoire();
+    } else {
+      dit("Bonne paire ! +" + gainTemps() + " s, +" + points + " points.", "ok");
+    }
+  }, 350);
+}
+
+function echec(a, b) {
+  jeu.attente = true;
+  var j = jeton;
+  if (a.el) { a.el.classList.add("ratee"); }
+  if (b.el) { b.el.classList.add("ratee"); }
+  if (jeu.niveau >= 20) {
+    jeu.temps = Math.max(0, jeu.temps - 3);
+    dit("Ce n'est pas la même quantité. −3 s !", "err");
+    majChrono();
+  } else {
+    dit("Ce n'est pas la même quantité. Regarde bien !", "err");
+  }
+  setTimeout(function () {
+    if (j !== jeton) { return; }
+    if (a.el) { a.el.classList.remove("choisie", "ratee"); }
+    if (b.el) { b.el.classList.remove("choisie", "ratee"); }
+    jeu.sel = null;
+    jeu.attente = false;
+    if (jeu.temps <= 0) { finPartie(); }
+  }, 700);
+}
+
+function victoire() {
+  jeu.actif = false;
+  dit("Niveau " + jeu.niveau + " réussi ! Bravo !");
+  lanceConfettis();
+  $("zone-suivant").hidden = false;
+}
+
+/* ================= Progression ================= */
+function niveauSuivant() {
+  jeu.niveau++;
+  $("zone-suivant").hidden = true;
+  var bonus = Math.max(3, 12 - Math.floor(jeu.niveau / 3));
+  jeu.temps += bonus;
+  fabriqueNiveau();
+  majChrono();
+  majEntete();
+  dit("Niveau " + jeu.niveau + " : +" + bonus + " s de bonus. Trouve les paires !", "ok");
+  jeu.actif = true;
+}
+
+function verifierProgression() {
+  var suivant = jeu.niveau + 1;
+  if (suivant === 6) { tuto("equiv"); }
+  else if (suivant === 9) { tuto("decimal"); }
+  else if (suivant === 12) { tuto("percent"); }
+  else if (suivant === 15) { tuto("expert"); }
+  else if (suivant === 20) { tuto("survie"); }
+  else if (suivant === 25) { tuto("hyper"); }
+  else { niveauSuivant(); }
+}
+
+var TUTOS = {
+  equiv: {
+    icon: "b-bleu",
+    surtitre: "Nouvelle habileté",
+    titre: "Fractions équivalentes",
+    desc: "Certaines fractions montrent la même quantité avec des chiffres différents. Un demi, c'est aussi deux quarts !",
+    apercu: function () { return fracHTML("1", "2", "c-frac") + "<span class='eg'>=</span>" + fracHTML("2", "4", "c-eq"); }
+  },
+  decimal: {
+    icon: "b-vert",
+    surtitre: "Nouvelle habileté",
+    titre: "Nombres décimaux",
+    desc: "Une fraction peut aussi s'écrire avec une virgule. Un demi, c'est 0,5 : comme de l'argent ou des mesures !",
+    apercu: function () { return fracHTML("1", "2", "c-frac") + "<span class='eg'>=</span><span class='texte c-dec'>0,5</span>"; }
+  },
+  percent: {
+    icon: "b-orange",
+    surtitre: "Nouvelle habileté",
+    titre: "Les pourcentages",
+    desc: "Un pourcentage, c'est une fraction sur 100 déguisée. Un demi, c'est la moitié de 100 : 50 %.",
+    apercu: function () { return fracHTML("1", "2", "c-frac") + "<span class='eg'>=</span><span class='texte c-per'>50 %</span>"; }
+  },
+  expert: {
+    icon: "b-ambre",
+    surtitre: "Attention",
+    titre: "Accélération !",
+    desc: "Le chrono coule plus vite (1,2 fois) et le bonus de temps par paire est réduit. Reste concentré !",
+    apercu: null
+  },
+  survie: {
+    icon: "b-rose",
+    surtitre: "Mode survie",
+    titre: "L'erreur coûte cher",
+    desc: "Chaque mauvaise paire te retire 3 secondes. Prends le temps de bien regarder avant d'appuyer.",
+    apercu: null
+  },
+  hyper: {
+    icon: "b-rose",
+    surtitre: "Hyper-vitesse",
+    titre: "Vitesse critique !",
+    desc: "Le chrono coule 1,5 fois plus vite. C'est le moment de montrer ta maîtrise des nombres !",
+    apercu: null
+  }
+};
+
+function fracHTML(n, d, cls) {
+  return "<span class='frac " + cls + "'><span class='n'>" + n + "</span><span class='d'>" + d + "</span></span>";
+}
+
+var ICONES_TUTO = {
+  equiv: "<svg viewBox='0 0 24 24'><circle cx='6' cy='6' r='3'/><circle cx='18' cy='18' r='3'/><path d='M9 6h6a3 3 0 0 1 3 3v6'/></svg>",
+  decimal: "<svg viewBox='0 0 24 24'><path d='M3 12h18'/><path d='M12 12v.01'/><circle cx='12' cy='12' r='8'/></svg>",
+  percent: "<svg viewBox='0 0 24 24'><path d='M19 5L5 19'/><circle cx='7' cy='7' r='2.5'/><circle cx='17' cy='17' r='2.5'/></svg>",
+  expert: "<svg viewBox='0 0 24 24'><path d='M13 2L4 14h6l-1 8 9-12h-6z'/></svg>",
+  survie: "<svg viewBox='0 0 24 24'><path d='M12 3L2 20h20zM12 10v5M12 18v.01'/></svg>",
+  hyper: "<svg viewBox='0 0 24 24'><circle cx='12' cy='13' r='8'/><path d='M12 13V8M9 2h6'/></svg>"
+};
+
+function tuto(type) {
+  jeu.actif = false;
+  var t = TUTOS[type];
+  $("tuto-icon").className = "icon-box " + t.icon;
+  $("tuto-icon").innerHTML = ICONES_TUTO[type];
+  $("tuto-surtitre").textContent = t.surtitre;
+  $("tuto-titre").textContent = t.titre;
+  $("tuto-desc").textContent = t.desc;
+  var ap = $("tuto-apercu");
+  if (t.apercu) {
+    ap.hidden = false;
+    ap.innerHTML = t.apercu();
+  } else {
+    ap.hidden = true;
+  }
+  $("voile-tuto").hidden = false;
+}
+
+function fermerTuto() {
+  $("voile-tuto").hidden = true;
+  niveauSuivant();
+}
+
+/* ================= Chrono ================= */
+function tic() {
+  if (!jeu.actif) { return; }
+  jeu.temps -= 0.1 * vitesse();
+  if (jeu.temps <= 0) {
+    jeu.temps = 0;
+    majChrono();
+    finPartie();
+  } else {
+    majChrono();
+  }
+}
+function majChrono() {
+  var el = $("chrono");
+  el.textContent = formatTemps(jeu.temps);
+  if (jeu.temps <= 10) { el.classList.add("faible"); }
+  else { el.classList.remove("faible"); }
+}
+function finPartie() {
+  jeu.actif = false;
+  dit("Temps écoulé !");
+  $("fin-score").textContent = jeu.score;
+  $("fin-phrase").textContent = "Tu as atteint le niveau " + jeu.niveau + ".";
+  $("voile-fin").hidden = false;
+}
+
+/* ================= Départ / recommencer ================= */
+function recommencer() {
+  jeton++;
+  jeu.score = 0;
+  jeu.niveau = 1;
+  jeu.temps = 60;
+  jeu.actif = false;
+  jeu.sel = null;
+  jeu.attente = false;
+  $("voile-fin").hidden = true;
+  $("zone-suivant").hidden = true;
+  $("voile-tuto").hidden = true;
+  $("voile-depart").hidden = false;
+  $("btn-depart").textContent = "Commencer";
+  fabriqueNiveau();
+  majChrono();
+  majEntete();
+  dit("Appuie sur « Commencer » quand tu es prêt.");
+}
+
+function commencer() {
+  $("voile-depart").hidden = true;
+  dit("Niveau " + jeu.niveau + " : trouve les paires !");
+  jeu.actif = true;
+}
+
+/* ================= Confettis ================= */
+function lanceConfettis() {
+  var reduit = false;
+  try { reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { reduit = false; }
+  if (reduit || typeof requestAnimationFrame !== "function") { return; }
+  var cv = $("confettis");
+  var ctx = cv.getContext("2d");
+  if (!ctx) { return; }
+  cv.width = cv.clientWidth || 800;
+  cv.height = cv.clientHeight || 600;
+  var couleurs = ["#0A5C68", "#D9480F", "#3B6FD9", "#2B8A3E", "#F5B301"];
+  var parts = [], i;
+  for (i = 0; i < 90; i++) {
+    parts.push({
+      x: Math.random() * cv.width,
+      y: -20 - Math.random() * cv.height * 0.5,
+      v: 2 + Math.random() * 3,
+      l: 6 + Math.random() * 7,
+      c: couleurs[Math.floor(Math.random() * couleurs.length)],
+      r: Math.random() * Math.PI,
+      vr: -0.2 + Math.random() * 0.4
+    });
+  }
+  var debut = Date.now();
+  function cadre() {
+    if (Date.now() - debut > 2200) {
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      return;
+    }
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    var j;
+    for (j = 0; j < parts.length; j++) {
+      var p = parts[j];
+      p.y += p.v;
+      p.r += p.vr;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.r);
+      ctx.fillStyle = p.c;
+      ctx.fillRect(-p.l / 2, -p.l / 4, p.l, p.l / 2);
+      ctx.restore();
+    }
+    requestAnimationFrame(cadre);
+  }
+  requestAnimationFrame(cadre);
+}
+
+/* ================= Plein écran (fonctionne dans Google Sites) ================= */
+var bPlein = null;
+function estPlein() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement) || document.body.classList.contains("grand");
+}
+function majPlein() {
+  $("plein-txt").textContent = estPlein() ? "Quitter" : "Plein écran";
+}
+function secours() {
+  var dansCadre = false, html, url, w = null;
+  try { dansCadre = window.self !== window.top; } catch (e) { dansCadre = true; }
+  if (dansCadre && SOURCE && window.Blob && window.URL) {
+    html = SOURCE.replace("<head>", "<head><script>window.ETAT_INITIAL = " + JSON.stringify({ score: jeu.score, niveau: jeu.niveau }) + ";<\/script>");
+    try { url = URL.createObjectURL(new Blob([html], { type: "text/html" })); w = window.open(url, "_blank"); } catch (e) { w = null; }
+    if (w) { return; }
+  }
+  document.body.classList.add("grand");
+  majPlein();
+}
+function branchePleinEcran() {
+  bPlein = $("plein");
+  bPlein.addEventListener("click", function () {
+    var de = document.documentElement;
+    var req = de.requestFullscreen || de.webkitRequestFullscreen;
+    var sortie, res;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      sortie = document.exitFullscreen || document.webkitExitFullscreen;
+      sortie.call(document);
+      return;
+    }
+    if (document.body.classList.contains("grand")) {
+      document.body.classList.remove("grand");
+      majPlein();
+      return;
+    }
+    if (!req) { secours(); return; }
+    try {
+      res = req.call(de);
+      if (res && res.then) { res.then(null, secours); }
+    } catch (e) { secours(); }
+  });
+  document.addEventListener("fullscreenchange", majPlein);
+  document.addEventListener("webkitfullscreenchange", majPlein);
+}
+
+/* ================= Démarrage ================= */
+function init() {
+  appliquerEtatInitial();
+  $("btn-depart").addEventListener("click", commencer);
+  $("btn-tuto-ok").addEventListener("click", fermerTuto);
+  $("btn-suivant").addEventListener("click", verifierProgression);
+  $("btn-rejouer").addEventListener("click", recommencer);
+  $("btn-recommencer").addEventListener("click", recommencer);
+  branchePleinEcran();
+  fabriqueNiveau();
+  majChrono();
+  majEntete();
+  try {
+    jeu.chrono = setInterval(function () { tic(); }, 100);
+  } catch (e) {}
+  try {
+    window.TESTS = { svgVisuel: svgVisuel, svgCercle: svgCercle, svgBarre: svgBarre, svgGrille: svgGrille, melange: melange, facteurs: facteurs, formatTemps: formatTemps, vitesse: vitesse, nbPairesDe: nbPairesDe, modeDe: modeDe, tic: tic, gereClic: gereClic };
+    window.ETAT_TEST = jeu;
+  } catch (e) {}
+}
+init();
+</script>
+</body>
+</html>

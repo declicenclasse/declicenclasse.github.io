@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les chemins de la multiplication</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Concept : une carte de sentiers. Chaque stratégie est un chemin avec sa couleur; une seule scène claire, lisible de loin au TBI. */
+:root{
+  color-scheme: light;
+  --fond:#EEF3FA; --papier:#FFFFFF; --encre:#18264A; --doux:#56648A; --trait:#D3DDEE; --pale:#F6F9FD;
+  --c0:#18264A; --c1:#2456D6; --c2:#D93A74; --c3:#0B8F6E; --c4:#C97A00; --c5:#7447CC; --c6:#0F7FA8;
+  --ton:var(--c1);
+  --titre:"Fredoka","Nunito","Trebuchet MS",sans-serif;
+  --texte:"Nunito","Segoe UI",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{background:var(--fond)}
+body{margin:0;color:var(--encre);font-family:var(--texte);font-weight:500;font-size:clamp(17px,1.35vw,23px);line-height:1.5;overflow-x:hidden}
+.page{max-width:1280px;margin:0 auto;padding-inline:clamp(16px,2.5vw,36px);padding-block:18px 28px;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
+.entete-gauche{flex:1 1 auto}
+h1{font-family:var(--titre);font-weight:700;font-size:clamp(1.7rem,3.4vw,2.9rem);line-height:1.05;margin:0;text-wrap:balance}
+h1 span{color:var(--c1)}
+header p{margin:0;color:var(--doux)}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+button{font-family:var(--titre);font-weight:600;font-size:1rem;min-height:54px;padding:8px 18px;border-radius:14px;border:2px solid var(--trait);background:var(--papier);color:var(--encre);cursor:pointer}
+button:focus-visible{outline:4px solid #FFC83D;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+nav button{border-bottom-width:5px;border-bottom-color:var(--ton)}
+nav button[aria-selected="true"]{background:var(--ton);border-color:var(--ton);color:#fff}
+.plein{background:var(--ton);border-color:var(--ton);color:#fff}
+.panneau{background:var(--papier);border:2px solid var(--trait);border-top:8px solid var(--ton);border-radius:22px;padding:clamp(16px,2.2vw,30px);display:flex;flex-direction:column;gap:16px}
+h2{font-family:var(--titre);font-weight:700;font-size:clamp(1.4rem,2.5vw,2.1rem);margin:0;color:var(--ton);text-wrap:balance}
+.panneau p{margin:0;max-width:68ch}
+.rangee{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.puce[aria-pressed="true"]{background:var(--encre);border-color:var(--encre);color:#fff}
+.scene{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+.visuel{background:var(--pale);border:2px dashed var(--trait);border-radius:18px;padding:22px 16px;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;overflow-x:auto;min-width:0}
+.journal{display:flex;flex-direction:column;gap:10px;min-width:0}
+.journal p{padding:10px 14px;border-left:5px solid var(--trait);color:var(--doux);border-radius:4px}
+.journal p.ici{border-left-color:var(--ton);color:var(--encre);background:var(--pale);font-weight:700}
+.gros{font-family:var(--titre);font-weight:600;font-size:clamp(1.8rem,4.2vw,3.5rem);line-height:1.15;text-align:center;font-variant-numeric:tabular-nums}
+.moyen{font-family:var(--titre);font-weight:600;font-size:clamp(1.2rem,2.2vw,1.8rem);text-align:center}
+.q{color:var(--ton)}
+.entre{animation:entre .45s ease both}
+@keyframes entre{from{transform:translateY(10px) scale(.96);opacity:.2}to{transform:none;opacity:1}}
+/* sens */
+.groupes{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.groupe{border:3px solid var(--ton);border-radius:16px;padding:10px;display:grid;gap:7px;background:#fff}
+.groupe.reste{border-style:dashed;border-color:var(--c2)}
+.jeton{width:clamp(20px,2.4vw,32px);height:clamp(20px,2.4vw,32px);border-radius:50%;background:var(--c4);animation:pop .3s ease both}
+.reste .jeton{background:var(--c2)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.vocab{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;align-items:flex-start}
+.vocab div{display:flex;flex-direction:column;align-items:center}
+.vocab b{font-family:var(--titre);font-size:clamp(1.8rem,3.6vw,3rem);line-height:1.1}
+.vocab small{font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:.72rem;color:var(--doux)}
+/* bonds */
+.bonds{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.bond{font-family:var(--titre);font-weight:600;padding:6px 14px;border-radius:999px;background:#fff;border:2px solid var(--trait);font-size:1.25rem}
+.bond.fin{background:var(--ton);border-color:var(--ton);color:#fff}
+/* arbre */
+.arbre{display:flex;flex-direction:column;align-items:center;gap:14px}
+.noeud{font-family:var(--titre);font-weight:600;font-size:clamp(1.5rem,3vw,2.5rem);padding:6px 22px;border-radius:16px;background:#fff;border:3px solid var(--ton)}
+.tete{background:var(--ton);color:#fff}
+.branches{display:flex;gap:clamp(14px,4vw,60px);border-top:3px solid var(--ton);padding-top:14px}
+.br{display:flex;flex-direction:column;align-items:center;gap:8px}
+.calc{font-family:var(--titre);font-weight:600;font-size:clamp(1.1rem,2vw,1.6rem)}
+/* aire */
+.aire{display:flex;align-items:stretch;gap:10px;width:100%;padding-top:2.6em}
+.cote{font-family:var(--titre);font-weight:700;font-size:clamp(1.3rem,2.4vw,2rem);display:flex;align-items:center;color:var(--ton)}
+.rect{display:flex;flex:1;min-height:170px;border:4px solid var(--encre);border-radius:6px;background:#fff}
+.sec{position:relative;flex-basis:0;min-width:7.2em;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 6px;font-family:var(--titre);font-weight:600;font-size:clamp(1rem,1.7vw,1.4rem);border-right:3px solid var(--encre);background:#DCE7FF}
+.sec:last-child{border-right:0}
+.sec.s2{background:#FFE3EE}.sec.s3{background:#DDF5EC}
+.sec.vide{background:repeating-linear-gradient(45deg,#fff 0 10px,#EDF1F8 10px 20px);color:var(--doux)}
+.haut{position:absolute;top:-2.1em;left:0;right:0;font-size:1.25em;color:var(--ton)}
+/* quotients partiels */
+table.pq{border-collapse:collapse;font-family:var(--titre);font-weight:600;font-size:clamp(1.2rem,2.3vw,1.9rem);font-variant-numeric:tabular-nums}
+.pq td{padding:2px 14px;text-align:right;white-space:nowrap}
+.pq td+td{text-align:left;color:var(--ton);border-left:3px solid var(--trait)}
+.pq tr.trait td:first-child{border-bottom:3px solid var(--encre)}
+/* chaine */
+.chaine{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+.fleche{display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:.85rem;color:var(--ton)}
+.fleche::after{content:"\2192";font-size:2rem;line-height:.8}
+/* chemins */
+.cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
+.carte{border:2px solid var(--trait);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;background:var(--pale)}
+.carte .gros{font-size:clamp(1.6rem,2.8vw,2.4rem)}
+.badge{font-weight:800;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--ton);padding:4px 12px;border-radius:999px}
+/* pratique */
+.jeu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:20px;align-items:start}
+.clavier{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.clavier button{font-size:1.5rem;min-height:62px;padding:4px}
+.reponse{min-width:3.2em;display:inline-block;border-bottom:5px solid var(--ton);color:var(--ton);min-height:1.2em}
+.retour{font-weight:800;min-height:3em}
+.ok{color:var(--c3)}.non{color:var(--c2)}
+footer{color:var(--doux);font-size:.85rem;text-align:right}
+canvas#fete{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+@media (max-width:820px){.scene,.jeu{grid-template-columns:minmax(0,1fr)}.visuel{min-height:220px}}
+@media (prefers-reduced-motion:reduce){.entre,.jeton{animation:none}}
+/* multiplication */
+.cadre{display:flex;align-items:center;justify-content:center;min-height:clamp(250px,32vw,400px);width:100%}
+.reseau{display:grid;gap:7px;transition:transform .8s ease}
+.reseau.tourne{transform:rotate(90deg)}
+.grille{display:grid;width:100%;font-family:var(--titre);font-weight:600;font-size:clamp(.95rem,1.6vw,1.35rem)}
+.grille .et{display:flex;align-items:center;justify-content:center;color:var(--ton);font-size:1.3em;padding:4px 12px}
+.cel{border:3px solid var(--encre);margin:-1.5px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 4px;background:#fff;min-width:0}
+.cel.p0{background:#DCE7FF}.cel.p1{background:#FFE3EE}.cel.p2{background:#DDF5EC}.cel.p3{background:#FFF0CC}.cel.p4{background:#EADFFB}.cel.p5{background:#D8F0F7}
+.cel.vide{background:repeating-linear-gradient(45deg,#fff 0 10px,#EDF1F8 10px 20px);color:var(--doux)}
+@media (prefers-reduced-motion:reduce){.reseau{transition:none}}
+/* ---- Bouton plein écran et mode grand écran (repli) ---- */
+#plein{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:8px;background:var(--encre);border-color:var(--encre);color:#FFFFFF}
+#plein svg{flex:none}
+body.grand header p, body.grand footer{display:none}
+body.grand .page{max-width:none}
+</style>
+</head>
+<body>
+
+<div class="page">
+  <header>
+    <div class="entete-gauche">
+      <h1>Les chemins de la <span>multiplication</span></h1>
+      <p>Plusieurs routes mènent au même produit. Un bon mathématicien regarde les nombres avant de choisir la sienne.</p>
+    </div>
+    <button type="button" id="plein">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M15 4h5v5"/><path d="M20 15v5h-5"/><path d="M9 20H4v-5"/></svg>
+      <span>Plein écran</span>
+    </button>
+  </header>
+  <nav id="onglets" role="tablist" aria-label="Sections de la leçon"></nav>
+  <main id="scene"></main>
+  <footer>Outil conçu par M. Rodrigue Oligny, EAO</footer>
+</div>
+<canvas id="fete" hidden></canvas>
+
+<script>
+(function () {
+  var SOURCE = "";
+  try { SOURCE = "<!doctype html>\n" + document.documentElement.outerHTML; } catch (e) {}
+  var ESP = "\u00A0";
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ESP); }
+  function gros(h) { return "<div class='gros entre'>" + h + "</div>"; }
+  function moyen(h) { return "<div class='moyen entre'>" + h + "</div>"; }
+  function el(tag, cls, html) {
+    var e = document.createElement(tag);
+    if (cls) { e.className = cls; }
+    if (html !== undefined) { e.innerHTML = html; }
+    return e;
+  }
+  function bouton(texte, cls, action) {
+    var b = el("button", cls, texte);
+    b.type = "button";
+    b.addEventListener("click", action);
+    return b;
+  }
+  /* 236 -> [200, 30, 6] */
+  function parties(n) {
+    var liste = [], p = 1, c;
+    while (n > 0) { c = n % 10; if (c > 0) { liste.unshift(c * p); } n = Math.floor(n / 10); p *= 10; }
+    return liste;
+  }
+  function somme(liste) { var s = 0, i; for (i = 0; i < liste.length; i++) { s += liste[i]; } return s; }
+  function ecrire(liste) { var t = [], i; for (i = 0; i < liste.length; i++) { t.push(fmt(liste[i])); } return t.join(" + "); }
+
+  /* ---------- Chemin 1 : faits connus et puissances de dix ---------- */
+  var UNITES = ["", "dizaines", "centaines", "milliers", "dizaines de milliers"];
+  function etapesZeros(ex) {
+    var a = ex[0], b = ex[1], za = ex[2], zb = ex[3], A = a * Math.pow(10, za), B = b * Math.pow(10, zb);
+    var z = za + zb, P = Math.pow(10, z), fait = a * b, dix = [], expl = [];
+    if (za) { dix.push(fmt(Math.pow(10, za))); expl.push(fmt(A) + ", c'est " + a + " × " + fmt(Math.pow(10, za))); }
+    if (zb) { dix.push(fmt(Math.pow(10, zb))); expl.push(fmt(B) + ", c'est " + b + " × " + fmt(Math.pow(10, zb))); }
+    return [
+      { v: gros(fmt(A) + " × " + fmt(B) + " = <b class='q'>?</b>"), t: "Les zéros impressionnent, mais ils cachent un fait que tu connais déjà. Cherche-le." },
+      { v: gros(a + " × " + b + " = <b class='q'>" + fait + "</b>"), t: "Voici le fait caché : " + a + " × " + b + " = " + fait + "." },
+      { v: gros(a + " × " + b + " = " + fait) + gros(fait + " × " + dix.join(" × ")), t: expl.join(" et ") + ". On multiplie d'abord les petits nombres, ensuite les puissances de dix." },
+      { v: gros(fait + " × " + fmt(P) + " = <b class='q'>" + fmt(fait * P) + "</b>") + moyen(fmt(A) + " × " + fmt(B) + " = " + fmt(A * B)),
+        t: "On obtient " + fait + " " + UNITES[z] + ", ce qui s'écrit " + fmt(A * B) + "." + (fait % 10 === 0 ? " Attention : un des zéros vient de " + a + " × " + b + " = " + fait + ". Compter les zéros sans réfléchir aurait donné une mauvaise réponse." : "") }
+    ];
+  }
+
+  /* ---------- Chemin 2 : décomposer ---------- */
+  function arbre(a, N, morc, niveau) {
+    var h = "<div class='arbre'><div class='noeud tete'>" + a + " × " + fmt(N) + "</div>", i, prod = [];
+    if (niveau >= 1) {
+      h += "<div class='branches entre'>";
+      for (i = 0; i < morc.length; i++) {
+        prod.push(a * morc[i]);
+        h += "<div class='br'><div class='noeud'>" + fmt(morc[i]) + "</div>" + (niveau >= 2 ? "<div class='calc entre'>" + a + " × " + fmt(morc[i]) + " = <b class='q'>" + fmt(a * morc[i]) + "</b></div>" : "") + "</div>";
+      }
+      h += "</div>";
+    }
+    if (niveau >= 3) { h += gros(ecrire(prod) + " = <b class='q'>" + fmt(a * N) + "</b>"); }
+    return h + "</div>";
+  }
+  function etapesDecomposer(ex) {
+    var a = ex[0], N = ex[1], morc = ex[2], bouts = [], i;
+    for (i = 0; i < morc.length; i++) { bouts.push(a + " × " + fmt(morc[i]) + " = " + fmt(a * morc[i])); }
+    return [
+      { v: arbre(a, N, morc, 0), t: a + " × " + fmt(N) + " ne fait pas partie de tes tables. On va casser " + fmt(N) + " en morceaux faciles à multiplier." },
+      { v: arbre(a, N, morc, 1), t: fmt(N) + " = " + ecrire(morc) + ". On n'a rien perdu : les morceaux réunis redonnent le nombre de départ." },
+      { v: arbre(a, N, morc, 2), t: "On multiplie chaque morceau par " + a + " : " + bouts.join(", puis ") + "." },
+      { v: arbre(a, N, morc, 3), t: "On additionne les produits. Donc " + a + " × " + fmt(N) + " = " + fmt(a * N) + ". Les mathématiciens appellent cela la distributivité." }
+    ];
+  }
+
+  /* ---------- Chemin 3 : modèle d'aire ---------- */
+  function poids(v) { return v >= 100 ? 3 : (v >= 10 ? 2 : 1.2); }
+  function grille(A, B, n) {
+    var cols = parties(A), rangs = parties(B), gc = "auto", h, r, c, k = 0;
+    if (n < 0) {
+      return "<div class='grille' style='grid-template-columns:auto minmax(0,1fr)'><span></span><span class='et'>" + fmt(A) + "</span><span class='et'>" + B + "</span><div class='cel vide' style='min-height:170px'>Aire : ?</div></div>";
+    }
+    for (c = 0; c < cols.length; c++) { gc += " minmax(5.6em," + poids(cols[c]) + "fr)"; }
+    h = "<div class='grille' style='grid-template-columns:" + gc + "'><span></span>";
+    for (c = 0; c < cols.length; c++) { h += "<span class='et'>" + cols[c] + "</span>"; }
+    for (r = 0; r < rangs.length; r++) {
+      h += "<span class='et'>" + rangs[r] + "</span>";
+      for (c = 0; c < cols.length; c++) {
+        if (k < n) {
+          h += "<div class='cel p" + k + (k === n - 1 ? " entre" : "") + "' style='min-height:" + (rangs[r] >= 10 ? 116 : 84) + "px'>" + rangs[r] + " × " + cols[c] + "<br>= " + fmt(rangs[r] * cols[c]) + "</div>";
+        } else {
+          h += "<div class='cel vide' style='min-height:" + (rangs[r] >= 10 ? 116 : 84) + "px'></div>";
+        }
+        k++;
+      }
+    }
+    return h + "</div>";
+  }
+  function etapesAire(ex) {
+    var A = ex[0], B = ex[1], cols = parties(A), rangs = parties(B), et = [], prod = [], r, c, k = 0;
+    et.push({ v: grille(A, B, -1), t: "Un rectangle de " + fmt(A) + " sur " + B + " a une aire de " + fmt(A) + " × " + B + ". Trop gros pour être calculé d'un coup; on va le découper." });
+    et.push({ v: grille(A, B, 0), t: "On décompose chaque côté : " + fmt(A) + " = " + ecrire(cols) + " et " + B + " = " + ecrire(rangs) + ". Le grand rectangle devient " + (cols.length * rangs.length) + " petits rectangles." });
+    for (r = 0; r < rangs.length; r++) {
+      for (c = 0; c < cols.length; c++) {
+        k++;
+        prod.push(rangs[r] * cols[c]);
+        et.push({ v: grille(A, B, k), t: "L'aire de ce morceau : " + rangs[r] + " × " + cols[c] + " = " + fmt(rangs[r] * cols[c]) + "." });
+      }
+    }
+    et.push({ v: grille(A, B, k) + moyen(ecrire(prod) + " = <b class='q'>" + fmt(A * B) + "</b>"), t: "On additionne les aires de tous les morceaux. " + fmt(A) + " × " + B + " = " + fmt(A * B) + "." });
+    return et;
+  }
+
+  /* ---------- Chemin 4 : produits partiels ---------- */
+  var condense = false;
+  function lignes(A, B) {
+    var cols = parties(A).reverse(), rangs = parties(B).reverse(), L = [], r, c;
+    for (r = 0; r < rangs.length; r++) {
+      if (condense) { L.push([rangs[r] * A, rangs[r] + " × " + fmt(A)]); }
+      else { for (c = 0; c < cols.length; c++) { L.push([rangs[r] * cols[c], rangs[r] + " × " + cols[c]]); } }
+    }
+    return L;
+  }
+  function colonne(A, B, L, n, fin) {
+    var h = "<table class='pq'><tr><td>" + fmt(A) + "</td><td></td></tr><tr class='trait'><td>× " + B + "</td><td></td></tr>", i;
+    for (i = 0; i < n; i++) {
+      h += "<tr class='" + (i === L.length - 1 ? "trait" : "") + (i === n - 1 && !fin ? " entre" : "") + "'><td>" + fmt(L[i][0]) + "</td><td>" + L[i][1] + "</td></tr>";
+    }
+    if (fin) { h += "<tr class='entre'><td><b class='q'>" + fmt(A * B) + "</b></td><td></td></tr>"; }
+    return h + "</table>";
+  }
+  function etapesPartiels(ex) {
+    var A = ex[0], B = ex[1], L = lignes(A, B), et = [], i, tous = [];
+    et.push({ v: colonne(A, B, L, 0, false), t: "C'est le modèle d'aire, rangé en colonne. " + (condense ? "On multiplie " + fmt(A) + " au complet par chaque partie de " + B + "." : "Chaque partie de " + B + " multiplie chaque partie de " + fmt(A) + ", et on écrit chaque produit sur sa ligne.") });
+    for (i = 0; i < L.length; i++) {
+      tous.push(L[i][0]);
+      et.push({ v: colonne(A, B, L, i + 1, false), t: L[i][1] + " = " + fmt(L[i][0]) + ". On l'écrit en alignant bien les unités à droite." });
+    }
+    et.push({ v: colonne(A, B, L, L.length, true), t: (L.length > 1 ? "On additionne les lignes : " + ecrire(tous) + " = " + fmt(A * B) + ". " : "") + (condense ? "Moins de lignes, même produit. C'est exactement ce que fait l'algorithme usuel, en plus serré." : "Chaque ligne correspond à un morceau du rectangle. Essaie maintenant la version condensée.") });
+    return et;
+  }
+
+  /* ---------- Chemin 5 : raccourcis ---------- */
+  function chaine(a, n) {
+    var h = "<div class='chaine'>", i;
+    for (i = 0; i <= n; i++) {
+      if (i > 0) { h += "<span class='fleche entre'>" + a.etiqs[i - 1] + "</span>"; }
+      h += "<span class='noeud" + (i === 0 ? " tete" : "") + (i === n && i > 0 ? " entre" : "") + "'>" + a.vals[i] + "</span>";
+    }
+    return h + "</div>";
+  }
+  function etapesAstuce(a) {
+    var et = [], i;
+    for (i = 0; i < a.vals.length; i++) { et.push({ v: chaine(a, i) + (i === a.vals.length - 1 ? gros(a.fin) : ""), t: a.textes[i] }); }
+    return et;
+  }
+
+  /* ---------- Moteur de démonstration pas à pas ---------- */
+  function creerDemo(racine, exemples, etiquette, construire) {
+    var etat = { i: 0, pas: 0, etapes: [] };
+    var puces = el("div", "rangee"), sceneD = el("div", "scene"), visuel = el("div", "visuel"), journal = el("div", "journal");
+    var cmd = el("div", "rangee"), suivant, tout, debut;
+    function rendre() {
+      var k;
+      visuel.innerHTML = etat.etapes[etat.pas].v;
+      journal.innerHTML = "";
+      for (k = Math.max(0, etat.pas - 3); k <= etat.pas; k++) { journal.appendChild(el("p", k === etat.pas ? "ici" : "", etat.etapes[k].t)); }
+      suivant.disabled = etat.pas >= etat.etapes.length - 1;
+      tout.disabled = suivant.disabled;
+      for (k = 0; k < puces.children.length; k++) { puces.children[k].setAttribute("aria-pressed", k === etat.i ? "true" : "false"); }
+    }
+    function charger(i) { etat.i = i; etat.etapes = construire(exemples[i]); etat.pas = 0; rendre(); }
+    exemples.forEach(function (ex, i) { puces.appendChild(bouton(etiquette(ex), "puce", function () { charger(i); })); });
+    suivant = bouton("Étape suivante", "plein", function () { etat.pas++; rendre(); });
+    tout = bouton("Tout montrer", "", function () { etat.pas = etat.etapes.length - 1; rendre(); });
+    debut = bouton("Recommencer", "", function () { etat.pas = 0; rendre(); });
+    cmd.appendChild(suivant); cmd.appendChild(tout); cmd.appendChild(debut);
+    sceneD.appendChild(visuel); sceneD.appendChild(journal);
+    racine.appendChild(puces); racine.appendChild(sceneD); racine.appendChild(cmd);
+    charger(0);
+    return { recharger: function () { charger(etat.i); }, commandes: cmd };
+  }
+  function etiqMult(ex) { return fmt(ex[0]) + " × " + fmt(ex[1]); }
+
+  /* ---------- Sections ---------- */
+  function sectionSens(p) {
+    var cas = [[4, 6], [3, 7], [5, 8], [6, 9]], etat = { i: 0, mode: "groupes" };
+    var puces = el("div", "rangee"), modes = el("div", "rangee"), visuel = el("div", "visuel"), phrase = el("p", ""), vocab = el("div", "vocab");
+    var bG, bR, bT;
+    function jetons(n, pas) { var h = "", j; for (j = 0; j < n; j++) { h += "<span class='jeton' style='animation-delay:" + ((pas + j) * 45) + "ms'></span>"; } return h; }
+    function rendre() {
+      var a = cas[etat.i][0], b = cas[etat.i][1], h, g, rep = [], k, res;
+      for (g = 0; g < a; g++) { rep.push(b); }
+      if (etat.mode === "groupes") {
+        h = "<div class='groupes'>";
+        for (g = 0; g < a; g++) { h += "<div class='groupe' style='grid-template-columns:repeat(" + Math.ceil(Math.sqrt(b)) + ",auto)'>" + jetons(b, g * b) + "</div>"; }
+        visuel.innerHTML = h + "</div>" + moyen(rep.join(" + ") + " = " + (a * b));
+        phrase.innerHTML = "<b>Des groupes égaux.</b> " + a + " sacs contenant chacun " + b + " jetons. On pourrait additionner " + b + " encore et encore, mais la multiplication dit la même chose en trois symboles : " + a + " × " + b + ".";
+      } else {
+        visuel.innerHTML = "<div class='cadre'><div class='reseau' style='grid-template-columns:repeat(" + b + ",auto)'>" + jetons(a * b, 0) + "</div></div>";
+        res = visuel.querySelector(".reseau");
+        if (etat.mode === "tourne") { requestAnimationFrame(function () { requestAnimationFrame(function () { res.className = "reseau tourne"; }); }); }
+        phrase.innerHTML = etat.mode === "rangees"
+          ? "<b>Une disposition rectangulaire.</b> Les mêmes jetons, alignés en " + a + " rangées de " + b + ". Bien rangés, ils forment un rectangle : c'est l'image qui servira pour tous les grands calculs."
+          : "<b>On tourne le rectangle.</b> Aucun jeton n'a été ajouté ni enlevé, pourtant on voit maintenant " + b + " rangées de " + a + ". Donc " + a + " × " + b + " = " + b + " × " + a + ". On a toujours le droit d'inverser les facteurs.";
+      }
+      vocab.innerHTML = "<div><b>" + a + "</b><small>facteur</small></div><div><b>×</b></div><div><b>" + b + "</b><small>facteur</small></div><div><b>=</b></div><div><b class='q'>" + (a * b) + "</b><small>produit</small></div>";
+      for (k = 0; k < puces.children.length; k++) { puces.children[k].setAttribute("aria-pressed", k === etat.i ? "true" : "false"); }
+      bG.setAttribute("aria-pressed", etat.mode === "groupes" ? "true" : "false");
+      bR.setAttribute("aria-pressed", etat.mode === "rangees" ? "true" : "false");
+      bT.setAttribute("aria-pressed", etat.mode === "tourne" ? "true" : "false");
+    }
+    p.appendChild(el("h2", "", "Multiplier, c'est voir des groupes égaux"));
+    p.appendChild(el("p", "", "Avant de calculer vite, il faut voir clair. Une multiplication peut se regarder comme des sacs tous pareils, ou comme un rectangle bien rangé. La deuxième image est la plus puissante : garde-la en tête pour la suite."));
+    cas.forEach(function (c, i) { puces.appendChild(bouton(etiqMult(c), "puce", function () { etat.i = i; rendre(); })); });
+    bG = bouton("Groupes égaux", "puce", function () { etat.mode = "groupes"; rendre(); });
+    bR = bouton("En rectangle", "puce", function () { etat.mode = "rangees"; rendre(); });
+    bT = bouton("Tourner le rectangle", "puce", function () { etat.mode = "tourne"; rendre(); });
+    modes.appendChild(bG); modes.appendChild(bR); modes.appendChild(bT);
+    p.appendChild(puces); p.appendChild(modes); p.appendChild(visuel); p.appendChild(phrase); p.appendChild(vocab);
+    rendre();
+  }
+  function sectionZeros(p) {
+    p.appendChild(el("h2", "", "Chemin 1 · Le fait caché"));
+    p.appendChild(el("p", "", "Derrière beaucoup de grosses multiplications se cache une petite, tirée de tes tables. On la trouve, puis on s'occupe des dizaines, des centaines ou des milliers."));
+    creerDemo(p, [[6, 7, 1, 0], [8, 3, 2, 0], [6, 7, 1, 1], [5, 4, 1, 1], [9, 4, 2, 1], [7, 8, 0, 3]], function (ex) { return fmt(ex[0] * Math.pow(10, ex[2])) + " × " + fmt(ex[1] * Math.pow(10, ex[3])); }, etapesZeros);
+  }
+  function sectionDecomposer(p) {
+    p.appendChild(el("h2", "", "Chemin 2 · Décomposer un facteur"));
+    p.appendChild(el("p", "", "On casse le grand nombre en morceaux, on multiplie chaque morceau, puis on recolle. C'est le chemin qui sert le plus souvent en calcul mental."));
+    creerDemo(p, [[7, 46, [40, 6]], [6, 38, [30, 8]], [8, 53, [50, 3]], [9, 74, [70, 4]], [4, 125, [100, 25]], [5, 214, [200, 14]], [3, 268, [200, 60, 8]]], etiqMult, etapesDecomposer);
+  }
+  function sectionAire(p) {
+    p.appendChild(el("h2", "", "Chemin 3 · Le modèle d'aire"));
+    p.appendChild(el("p", "", "Quand les deux facteurs ont plusieurs chiffres, on décompose les deux à la fois. Le rectangle empêche d'oublier un morceau, l'erreur la plus fréquente en multiplication."));
+    creerDemo(p, [[23, 14], [36, 25], [47, 32], [58, 64], [124, 13], [236, 24]], etiqMult, etapesAire);
+  }
+  function sectionPartiels(p) {
+    var demo, bascule;
+    p.appendChild(el("h2", "", "Chemin 4 · Les produits partiels"));
+    p.appendChild(el("p", "", "Le même travail que le rectangle, écrit en colonne. La version détaillée montre chaque morceau; la version condensée en regroupe plusieurs sur une ligne et te rapproche de l'algorithme usuel."));
+    condense = false;
+    demo = creerDemo(p, [[47, 32], [23, 14], [58, 64], [386, 7], [124, 13], [236, 24]], etiqMult, etapesPartiels);
+    bascule = bouton("Version : détaillée", "", function () {
+      condense = !condense;
+      bascule.innerHTML = "Version : " + (condense ? "condensée" : "détaillée");
+      demo.recharger();
+    });
+    demo.commandes.appendChild(bascule);
+  }
+  function sectionAstuces(p) {
+    var liste = [
+      { nom: "Multiplier par 4", vals: ["36", "72", "144"], etiqs: ["double", "double"], fin: "4 × 36 = <b class='q'>144</b>", textes: ["Multiplier par 4, c'est doubler, puis doubler encore.", "Le double de 36 est 72.", "Le double de 72 est 144. Deux doubles, et c'est terminé."] },
+      { nom: "Multiplier par 8", vals: ["25", "50", "100", "200"], etiqs: ["double", "double", "double"], fin: "8 × 25 = <b class='q'>200</b>", textes: ["Comme 2 × 2 × 2 = 8, multiplier par 8 revient à doubler trois fois.", "Le double de 25 est 50.", "Le double de 50 est 100.", "Le double de 100 est 200."] },
+      { nom: "Multiplier par 5", vals: ["48", "480", "240"], etiqs: ["× 10", "moitié"], fin: "5 × 48 = <b class='q'>240</b>", textes: ["Multiplier par 10 ne demande aucun effort, et 5 est la moitié de 10.", "48 × 10 = 480.", "La moitié de 480 est 240. Dix fois, puis la moitié : c'est cinq fois."] },
+      { nom: "Multiplier par 25", vals: ["36", "3" + ESP + "600", "900"], etiqs: ["× 100", "÷ 4"], fin: "25 × 36 = <b class='q'>900</b>", textes: ["Il y a quatre 25 dans 100. On multiplie donc par 100, puis on divise par 4.", "36 × 100 = 3" + ESP + "600.", "3" + ESP + "600 ÷ 4 : la moitié est 1" + ESP + "800, puis la moitié est 900."] },
+      { nom: "Double et moitié", vals: ["16 × 25", "8 × 50", "4 × 100", "400"], etiqs: ["moitié · double", "moitié · double", "="], fin: "16 × 25 = <b class='q'>400</b>", textes: ["Si on prend la moitié d'un facteur et le double de l'autre, le produit ne change pas. On cherche une multiplication plus gentille.", "La moitié de 16 est 8, le double de 25 est 50.", "On recommence : la moitié de 8 est 4, le double de 50 est 100.", "4 × 100 = 400. La multiplication du début valait 400 depuis le départ."] },
+      { nom: "Presque 100", vals: ["6 × 99", "6 × 100 − 6", "600 − 6", "594"], etiqs: ["99 = 100 − 1", "=", "="], fin: "6 × 99 = <b class='q'>594</b>", textes: ["99 est tout près de 100. On calcule avec 100, puis on corrige.", "6 fois 99, c'est 6 fois 100, moins 6 fois 1.", "6 × 100 = 600. Il reste à enlever les 6 qu'on a comptés en trop.", "600 − 6 = 594."] },
+      { nom: "Multiplier par 9", vals: ["9 × 37", "10 × 37 − 37", "370 − 37", "333"], etiqs: ["9 = 10 − 1", "=", "="], fin: "9 × 37 = <b class='q'>333</b>", textes: ["Neuf fois un nombre, c'est dix fois ce nombre moins une fois.", "On remplace 9 par 10 − 1.", "10 × 37 = 370. On a un 37 de trop.", "370 − 37 = 333."] }
+    ];
+    p.appendChild(el("h2", "", "Chemin 5 · Les raccourcis"));
+    p.appendChild(el("p", "", "Certains facteurs ont un passage secret. La plupart de ces raccourcis se font de tête, à condition de bien savoir doubler et prendre la moitié."));
+    creerDemo(p, liste, function (a) { return a.nom; }, etapesAstuce);
+  }
+  function sectionChoisir(p) {
+    var items = [
+      ["40 × 600", "Le fait caché", "4 × 6 = 24, puis dizaines fois centaines donnent des milliers : 24" + ESP + "000."],
+      ["4 × 75", "Raccourci des doubles", "Le double de 75 est 150, le double de 150 est 300."],
+      ["7 × 99", "Presque 100", "7 × 100 = 700, et on enlève 7. On obtient 693."],
+      ["5 × 68", "Raccourci du × 5", "68 × 10 = 680, dont la moitié est 340."],
+      ["12 × 25", "Double et moitié", "6 × 50, puis 3 × 100. Le produit est 300."],
+      ["6 × 43", "Décomposer", "6 × 40 = 240 et 6 × 3 = 18. Ensemble : 258."],
+      ["34 × 27", "Modèle d'aire", "Quatre morceaux : 600, 210, 80 et 28. Le total est 918."],
+      ["215 × 32", "Produits partiels", "215 × 2 = 430 et 215 × 30 = 6" + ESP + "450. La somme donne 6" + ESP + "880."]
+    ];
+    var grilleC = el("div", "cartes");
+    p.appendChild(el("h2", "", "Quel chemin prendrais-tu?"));
+    p.appendChild(el("p", "", "Avant de calculer, regarde les nombres. Discutez-en en équipe, défendez votre choix, puis dévoilez un chemin possible. Le vôtre est peut-être meilleur!"));
+    items.forEach(function (it) {
+      var c = el("div", "carte"), zone = el("div", ""), b;
+      zone.hidden = true;
+      zone.innerHTML = "<span class='badge'>" + it[1] + "</span><p style='margin-top:8px'>" + it[2] + "</p>";
+      b = bouton("Dévoiler un chemin", "", function () { zone.hidden = !zone.hidden; b.innerHTML = zone.hidden ? "Dévoiler un chemin" : "Cacher"; });
+      c.appendChild(el("div", "gros", it[0])); c.appendChild(b); c.appendChild(zone);
+      grilleC.appendChild(c);
+    });
+    p.appendChild(grilleC);
+  }
+  function sectionPratique(p) {
+    var etat = { niveau: 1, a: 0, b: 0, saisie: "" };
+    var niveaux = el("div", "rangee"), jeu = el("div", "jeu"), gauche = el("div", "visuel"), clavier = el("div", "clavier");
+    var question = el("div", "gros"), retour = el("p", "retour"), aide = el("p", ""), cmd = el("div", "rangee");
+    var noms = ["1 chiffre × 2 chiffres", "1 chiffre × 3 chiffres", "2 chiffres × 2 chiffres"];
+    function hasard(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+    function arrondi(n) { var p10 = Math.pow(10, String(n).length - 1); return Math.round(n / p10) * p10; }
+    function afficher() {
+      var k;
+      question.innerHTML = etat.a + " × " + etat.b + " = <span class='reponse'>" + (etat.saisie ? fmt(etat.saisie) : "&nbsp;") + "</span>";
+      for (k = 0; k < niveaux.children.length; k++) { niveaux.children[k].setAttribute("aria-pressed", k + 1 === etat.niveau ? "true" : "false"); }
+    }
+    function nouvelle() {
+      if (etat.niveau === 1) { etat.a = hasard(3, 9); etat.b = hasard(12, 99); }
+      else if (etat.niveau === 2) { etat.a = hasard(3, 9); etat.b = hasard(101, 499); }
+      else { etat.a = hasard(12, 49); etat.b = hasard(12, 49); }
+      etat.saisie = ""; retour.innerHTML = ""; retour.className = "retour"; aide.innerHTML = "";
+      afficher();
+    }
+    function verifier() {
+      var ea = arrondi(etat.a), eb = arrondi(etat.b);
+      if (etat.saisie === "") { return; }
+      if (Number(etat.saisie) === etat.a * etat.b) {
+        retour.className = "retour ok";
+        retour.innerHTML = "Exact! " + etat.a + " × " + etat.b + " = " + fmt(etat.a * etat.b) + ". Quel chemin as-tu pris?";
+        confettis();
+      } else {
+        retour.className = "retour non";
+        retour.innerHTML = "Pas encore. Une estimation peut t'aider : " + etat.a + " × " + etat.b + " est proche de " + ea + " × " + eb + " = " + fmt(ea * eb) + ". Ta réponse est-elle dans ce coin-là?";
+      }
+    }
+    function montrer() {
+      var m = parties(etat.b), bouts = [], prod = [], i;
+      for (i = 0; i < m.length; i++) { bouts.push(etat.a + " × " + m[i] + " = " + fmt(etat.a * m[i])); prod.push(etat.a * m[i]); }
+      aide.innerHTML = "Un chemin possible : on décompose " + etat.b + " en " + ecrire(m) + ". " + bouts.join(", puis ") + ". " + (prod.length > 1 ? "On additionne " + ecrire(prod) + " et on obtient " : "On obtient ") + fmt(etat.a * etat.b) + ".";
+    }
+    p.appendChild(el("h2", "", "À toi de choisir ton chemin"));
+    p.appendChild(el("p", "", "Observe les nombres, estime le produit dans ta tête, puis lance-toi. Une réponse loin de ton estimation mérite d'être vérifiée."));
+    noms.forEach(function (n, i) { niveaux.appendChild(bouton(n, "puce", function () { etat.niveau = i + 1; nouvelle(); })); });
+    ["1", "2", "3", "4", "5", "6", "7", "8", "9", "Effacer", "0", "OK"].forEach(function (t) {
+      clavier.appendChild(bouton(t, t === "OK" ? "plein" : "", function () {
+        if (t === "OK") { verifier(); return; }
+        if (t === "Effacer") { etat.saisie = ""; } else if (etat.saisie.length < 4 && !(etat.saisie === "" && t === "0")) { etat.saisie += t; }
+        afficher();
+      }));
+    });
+    gauche.appendChild(question); gauche.appendChild(retour);
+    cmd.appendChild(bouton("Nouvelle multiplication", "plein", nouvelle));
+    cmd.appendChild(bouton("Montrer un chemin", "", montrer));
+    jeu.appendChild(gauche); jeu.appendChild(clavier);
+    p.appendChild(niveaux); p.appendChild(jeu); p.appendChild(cmd); p.appendChild(aide);
+    nouvelle();
+  }
+
+  /* ---------- Confettis ---------- */
+  function confettis() {
+    var c = document.getElementById("fete"), ctx, bouts = [], i, debut = null;
+    var couleurs = ["#2456D6", "#D93A74", "#0B8F6E", "#F2A900", "#7447CC"];
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { return; }
+    c.hidden = false; c.width = window.innerWidth; c.height = window.innerHeight; ctx = c.getContext("2d");
+    for (i = 0; i < 110; i++) {
+      bouts.push({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.4, vx: (Math.random() - 0.5) * 4, vy: 3 + Math.random() * 5, t: 6 + Math.random() * 8, c: couleurs[i % couleurs.length], a: Math.random() * 6 });
+    }
+    function image(ts) {
+      if (debut === null) { debut = ts; }
+      ctx.clearRect(0, 0, c.width, c.height);
+      for (i = 0; i < bouts.length; i++) {
+        bouts[i].x += bouts[i].vx; bouts[i].y += bouts[i].vy; bouts[i].a += 0.15;
+        ctx.fillStyle = bouts[i].c;
+        ctx.fillRect(bouts[i].x, bouts[i].y, bouts[i].t, bouts[i].t * (0.4 + Math.abs(Math.sin(bouts[i].a)) * 0.6));
+      }
+      if (ts - debut < 2200) { requestAnimationFrame(image); } else { ctx.clearRect(0, 0, c.width, c.height); c.hidden = true; }
+    }
+    requestAnimationFrame(image);
+  }
+
+  /* ---------- Navigation ---------- */
+  var sections = [
+    ["Le sens", "--c0", sectionSens],
+    ["1 · Fait caché", "--c1", sectionZeros],
+    ["2 · Décomposer", "--c2", sectionDecomposer],
+    ["3 · Modèle d'aire", "--c3", sectionAire],
+    ["4 · Produits partiels", "--c5", sectionPartiels],
+    ["5 · Raccourcis", "--c4", sectionAstuces],
+    ["Quel chemin?", "--c6", sectionChoisir],
+    ["À toi!", "--c1", sectionPratique]
+  ];
+  var nav = document.getElementById("onglets"), scene = document.getElementById("scene");
+  var ongletActif = 0;
+  function ouvrir(i) {
+    var k, p = el("section", "panneau");
+    ongletActif = i;
+    p.style.setProperty("--ton", "var(" + sections[i][1] + ")");
+    scene.innerHTML = "";
+    scene.appendChild(p);
+    sections[i][2](p);
+    for (k = 0; k < nav.children.length; k++) { nav.children[k].setAttribute("aria-selected", k === i ? "true" : "false"); }
+  }
+  sections.forEach(function (s, i) {
+    var b = bouton(s[0], "", function () { ouvrir(i); });
+    b.setAttribute("role", "tab");
+    b.style.setProperty("--ton", "var(" + s[1] + ")");
+    nav.appendChild(b);
+  });
+
+  /* ---------- Plein écran (motif à trois étages) ---------- */
+  var bPlein = document.getElementById("plein");
+  function estPlein() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement) || document.body.classList.contains("grand");
+  }
+  function majPlein() {
+    var s = bPlein.querySelector("span");
+    if (s) { s.textContent = estPlein() ? "Quitter" : "Plein écran"; }
+  }
+  function secours() {
+    var dansCadre = false, html, url, w = null;
+    try { dansCadre = window.self !== window.top; } catch (e) { dansCadre = true; }
+    if (dansCadre && SOURCE && window.Blob && window.URL) {
+      html = SOURCE.replace("<head>", "<head><script>window.ETAT_INITIAL = " + JSON.stringify({ onglet: ongletActif }).replace(/</g, "\\u003c") + ";<\/script>");
+      try {
+        url = window.URL.createObjectURL(new window.Blob([html], { type: "text/html" }));
+        w = window.open(url, "_blank");
+      } catch (e) { w = null; }
+      if (w) { return; }
+    }
+    document.body.classList.add("grand");
+    majPlein();
+  }
+  function basculerPlein() {
+    var de = document.documentElement;
+    var req = de.requestFullscreen || de.webkitRequestFullscreen;
+    var sortie, res;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      sortie = document.exitFullscreen || document.webkitExitFullscreen;
+      sortie.call(document);
+      return;
+    }
+    if (document.body.classList.contains("grand")) {
+      document.body.classList.remove("grand");
+      majPlein();
+      return;
+    }
+    if (!req) { secours(); return; }
+    try {
+      res = req.call(de);
+      if (res && res.then) { res.then(null, secours); }
+    } catch (e) { secours(); }
+  }
+  bPlein.addEventListener("click", basculerPlein);
+  document.addEventListener("fullscreenchange", majPlein);
+  document.addEventListener("webkitfullscreenchange", majPlein);
+
+  var depart = 0;
+  try {
+    if (window.ETAT_INITIAL && typeof window.ETAT_INITIAL.onglet === "number" &&
+        window.ETAT_INITIAL.onglet >= 0 && window.ETAT_INITIAL.onglet < sections.length) {
+      depart = window.ETAT_INITIAL.onglet;
+    }
+  } catch (e) {}
+  ouvrir(depart);
+})();
+</script>
+</body>
+</html>

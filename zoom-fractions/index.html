@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le grand zoom des fractions</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Mise en page : une grande droite sur papier quadrillé au centre, les onglets au-dessus,
+   le panneau du mode choisi en dessous. Une couleur par valeur de position, partout la même. */
+:root{
+  color-scheme: light;
+  --fond:#eaf2f7;
+  --papier:#ffffff;
+  --encre:#12283b;
+  --encre-douce:#4a6277;
+  --trait:#cddbe6;
+  --accent:#0c8599;
+  --accent-pale:#dff3f5;
+  --soleil:#ffd43b;
+  --alerte:#c2255c;
+  --reussi:#2b8a3e;
+  --titre:"Fredoka","Trebuchet MS",sans-serif;
+  --texte:"Nunito","Segoe UI",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--fond);color:var(--encre);font-family:var(--texte);font-size:18px;line-height:1.45;margin:0}
+.app{max-width:1320px;margin:0 auto;padding-block:18px 28px;padding-inline:clamp(16px,2.5vw,32px);display:flex;flex-direction:column;gap:16px}
+.entete{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+h1{font-family:var(--titre);font-weight:700;font-size:clamp(26px,3.4vw,42px);margin:0;line-height:1.05;text-wrap:balance}
+h1 span{color:var(--accent)}
+.onglets{display:flex;flex-wrap:wrap;gap:8px}
+button{font-family:var(--texte);font-weight:800;font-size:18px;min-height:54px;padding:8px 20px;border-radius:14px;border:2px solid var(--encre);background:var(--papier);color:var(--encre);cursor:pointer}
+button:hover{background:var(--accent-pale)}
+button:focus-visible{outline:4px solid var(--soleil);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default;background:var(--papier)}
+button[aria-pressed="true"]{background:var(--encre);color:#ffffff}
+.scene{background:var(--papier);border:2px solid var(--encre);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.fil{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:12px 14px;border-bottom:2px solid var(--trait);min-height:62px}
+.fil .zoom{font-family:var(--titre);font-weight:700;font-size:20px;background:var(--soleil);color:var(--encre);border-radius:999px;padding:4px 14px;margin-right:6px;white-space:nowrap}
+.fil button{min-height:40px;font-size:16px;padding:4px 12px;border-radius:999px;border-width:2px;font-variant-numeric:tabular-nums}
+.fil .fleche{color:var(--encre-douce);font-weight:800}
+.toile{position:relative;width:100%;background-color:var(--papier);
+  background-image:linear-gradient(var(--trait) 1px,transparent 1px),linear-gradient(90deg,var(--trait) 1px,transparent 1px);
+  background-size:28px 28px;background-position:center}
+canvas{display:block;width:100%;height:340px;cursor:pointer;touch-action:manipulation}
+.barre{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;border-top:2px solid var(--trait)}
+.message{flex:1 1 320px;min-width:0;font-weight:700;font-size:clamp(18px,1.7vw,23px);margin:0}
+.panneau{background:var(--papier);border:2px solid var(--encre);border-radius:20px;padding:18px clamp(14px,2vw,24px);display:flex;flex-direction:column;gap:14px}
+.panneau p{margin:0;max-width:68ch}
+.consigne{font-size:clamp(18px,1.6vw,22px)}
+.tableau{display:flex;gap:6px;align-items:stretch;overflow-x:auto;padding-bottom:4px}
+.case{flex:1 1 0;min-width:44px;border:3px solid var(--c);border-radius:14px;text-align:center;padding:8px 4px;display:flex;flex-direction:column;gap:2px;background:var(--papier)}
+.case b{font-family:var(--titre);font-size:clamp(30px,4vw,52px);line-height:1;color:var(--c);font-variant-numeric:tabular-nums}
+.case small{font-size:13px;font-weight:800;color:var(--encre-douce);line-height:1.15}
+.case.actif{background:var(--c)}
+.case.actif b,.case.actif small{color:#ffffff}
+.virgule{font-family:var(--titre);font-size:clamp(34px,4vw,56px);align-self:center;font-weight:700}
+.choix{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.choix .etiquette{font-weight:800;margin-right:4px}
+.cible{font-family:var(--titre);font-weight:700;font-size:clamp(34px,5vw,64px);line-height:1;font-variant-numeric:tabular-nums}
+.cible em{font-style:normal;color:var(--alerte)}
+.rangee{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.rangee .etiquette{font-weight:800;min-width:92px}
+.bond-plus{border-color:#0c8599;color:#0b6b7a}
+.bond-moins{border-color:#c2255c;color:#a61e4d}
+.bond-plus,.bond-moins{font-size:22px;font-variant-numeric:tabular-nums;min-width:112px}
+.suivi{font-weight:700;font-size:clamp(18px,1.6vw,22px);font-variant-numeric:tabular-nums}
+.pointage{font-family:var(--titre);font-weight:600;font-size:20px;background:var(--accent-pale);border-radius:999px;padding:6px 16px}
+.credit{font-size:14px;color:var(--encre-douce);text-align:right;margin:0}
+@media (max-width:560px){
+  body{font-size:16px}
+  canvas{height:300px}
+  .case small{display:none}
+  button{font-size:16px;padding:8px 14px}
+  .bond-plus,.bond-moins{min-width:92px;font-size:19px}
+}
+</style>
+<style>
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-variant-numeric:tabular-nums;margin:0 .2em;font-weight:800}
+.fr span:first-child{padding:0 .25em .05em}
+.fr span:last-child{border-top:.1em solid currentColor;padding:.05em .25em 0}
+#lecture{font-size:clamp(20px,2vw,28px);font-weight:700;max-width:none}
+#mur{height:auto}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="entete">
+    <h1>Le grand zoom <span>des fractions</span></h1>
+    <div class="onglets" role="group" aria-label="Choisir une activité">
+      <button type="button" id="ong-couper" aria-pressed="true">Découper</button>
+      <button type="button" id="ong-defi" aria-pressed="false">Fractions équivalentes</button>
+    </div>
+  </div>
+
+  <div class="scene">
+    <div class="toile"><canvas id="mur" role="img" aria-label="Un entier découpé en parts de plus en plus petites, étage par étage"></canvas></div>
+    <div class="barre"><p class="message" id="message" aria-live="polite"></p></div>
+  </div>
+
+  <div class="panneau" id="pan-couper">
+    <div class="rangee">
+      <span class="etiquette">Couper chaque part</span>
+      <button type="button" class="bond-plus" id="c2">en 2</button>
+      <button type="button" class="bond-plus" id="c3">en 3</button>
+      <button type="button" class="bond-plus" id="c5">en 5</button>
+      <button type="button" id="recoller">Recoller le dernier étage</button>
+      <button type="button" id="vider">Tout recoller</button>
+    </div>
+    <p class="consigne" id="lecture"></p>
+  </div>
+
+  <div class="panneau" id="pan-defi" hidden>
+    <div class="rangee">
+      <div class="cible" id="cible"></div>
+      <span class="pointage" id="pointage">0 trouvée</span>
+    </div>
+    <p class="consigne">La fraction en rose est coloriée dans son étage. Dans un autre étage, touche la part qui s'arrête exactement au même endroit.</p>
+    <div class="rangee"><button type="button" id="defi-nouveau">Une autre fraction</button></div>
+  </div>
+
+  <p class="credit">Outil conçu par M. Rodrigue Oligny, EAO</p>
+</div>
+
+<script>
+(function(){
+  var COUL = ["#6741d9","#1971c2","#0c8599","#2b8a3e","#b35c00","#d9480f"];
+  var ENCRE = "#12283b", ROSE = "#c2255c";
+  var NOMS = {2:"demis",3:"tiers",4:"quarts",5:"cinquièmes",6:"sixièmes",8:"huitièmes",9:"neuvièmes",10:"dixièmes",12:"douzièmes",15:"quinzièmes",16:"seizièmes",18:"dix-huitièmes",20:"vingtièmes",24:"vingt-quatrièmes",25:"vingt-cinquièmes",27:"vingt-septièmes",30:"trentièmes",32:"trente-deuxièmes",36:"trente-sixièmes",40:"quarantièmes",45:"quarante-cinquièmes",48:"quarante-huitièmes",50:"cinquantièmes",54:"cinquante-quatrièmes",60:"soixantièmes"};
+  var CHAINES = [[2,2,2],[3,2,2],[2,3],[5,2],[2,2,3],[3,3],[2,5],[3,2]];
+  var DMAX = 60, RMAX = 6;
+
+  var cv = document.getElementById("mur");
+  var ctx = cv.getContext("2d");
+  var W = 800, H = 200, dpr = 1, pad = 40, haut = 14, rangH = 64;
+  var denoms = [1];
+  var sel = null, cibleF = null, mode = "couper", fini = false, score = 0;
+  var app = 1, dernier = 0, raf = 0, confettis = [];
+  var reduit = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function el(id){ return document.getElementById(id); }
+  function alea(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+  function borne(n,a,b){ return n < a ? a : (n > b ? b : n); }
+  function pgcd(a,b){ var t; while (b) { t = a % b; a = b; b = t; } return a; }
+  function fr(n,d){ return "<span class=\"fr\"><span>" + n + "</span><span>" + d + "</span></span>"; }
+  function nom(d){ return NOMS[d] ? "les " + NOMS[d] : "les parts de 1/" + d; }
+  function X(t){ return pad + t*(W - 2*pad); }
+  function dire(t){ el("message").textContent = t; }
+
+  function taille(){
+    var r = cv.parentNode.getBoundingClientRect();
+    W = Math.max(280, r.width);
+    pad = W < 560 ? 14 : 40;
+    rangH = W < 560 ? 46 : 64;
+    H = haut + denoms.length*rangH + 96;
+    cv.style.height = H + "px";
+    dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(W*dpr);
+    cv.height = Math.round(H*dpr);
+    lancer();
+  }
+
+  function fraction(n, d, cx, cy, fs, coul){
+    var w;
+    ctx.font = "800 " + fs + "px Nunito, Arial, sans-serif";
+    ctx.fillStyle = coul;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    w = Math.max(ctx.measureText(String(n)).width, ctx.measureText(String(d)).width) + 6;
+    ctx.fillText(String(n), cx, cy - 4);
+    ctx.fillRect(cx - w/2, cy - 1, w, 2.5);
+    ctx.fillText(String(d), cx, cy + 4 + fs*0.74);
+  }
+
+  function dessiner(){
+    var R = denoms.length, r, d, k, y, pw, x, fs, j, yL, plein, pos, coul, teinte, nb;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+    pos = sel ? sel.k/denoms[sel.r] : -1;
+    for (r = 0; r < R; r++) {
+      d = denoms[r];
+      y = haut + r*rangH;
+      pw = (W - 2*pad)/d;
+      coul = COUL[r % COUL.length];
+      ctx.save();
+      if (r === R - 1 && app < 1) {
+        ctx.globalAlpha = app;
+        ctx.translate(0, -(1 - app)*rangH*0.6);
+      }
+      // nombre de parts coloriées dans cet étage
+      nb = 0; teinte = 0;
+      if (cibleF && cibleF.r === r) { nb = cibleF.k; teinte = 2; }
+      else if (sel && sel.r === r) { nb = sel.k; teinte = 1; }
+      else if (sel && mode === "couper" && (sel.k*d) % denoms[sel.r] === 0) { nb = sel.k*d/denoms[sel.r]; teinte = 3; }
+      for (k = 0; k < d; k++) {
+        x = X(k/d);
+        plein = k < nb;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(x, y, pw, rangH - 8);
+        ctx.save();
+        if (plein) {
+          ctx.globalAlpha = ctx.globalAlpha*(teinte === 3 ? 0.4 : 0.9);
+          ctx.fillStyle = teinte === 2 ? ROSE : coul;
+        } else {
+          ctx.globalAlpha = ctx.globalAlpha*0.12;
+          ctx.fillStyle = coul;
+        }
+        ctx.fillRect(x, y, pw, rangH - 8);
+        ctx.restore();
+        ctx.strokeStyle = ENCRE;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, y, pw, rangH - 8);
+        if (r === 0) {
+          ctx.font = "800 " + (W < 560 ? 18 : 24) + "px Nunito, Arial, sans-serif";
+          ctx.fillStyle = (plein && teinte !== 3) ? "#ffffff" : ENCRE;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "alphabetic";
+          ctx.fillText("1 entier", X(0.5), y + (rangH - 8)/2 + 8);
+        } else if (pw >= 26) {
+          fs = Math.min(19, pw*0.42, rangH*0.28);
+          fraction(1, d, x + pw/2, y + (rangH - 8)/2 - 1, fs, (plein && teinte !== 3) ? "#ffffff" : ENCRE);
+        }
+      }
+      ctx.restore();
+    }
+
+    // La droite numérique sous le mur
+    yL = haut + R*rangH + 26;
+    ctx.strokeStyle = ENCRE;
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(X(0), yL);
+    ctx.lineTo(X(1), yL);
+    ctx.stroke();
+    for (r = R - 1; r >= 0; r--) {
+      d = denoms[r];
+      ctx.strokeStyle = COUL[r % COUL.length];
+      ctx.lineWidth = r === 0 ? 4 : 2.5;
+      for (k = 0; k <= d; k++) {
+        ctx.beginPath();
+        ctx.moveTo(X(k/d), yL - (8 + (R - r)*4));
+        ctx.lineTo(X(k/d), yL + (8 + (R - r)*4));
+        ctx.stroke();
+      }
+    }
+    ctx.font = "800 22px Nunito, Arial, sans-serif";
+    ctx.fillStyle = ENCRE;
+    ctx.textAlign = "center";
+    ctx.fillText("0", X(0), yL + 58);
+    if (pos < 0.93) { ctx.fillText("1", X(1), yL + 58); }
+
+    if (sel && (mode === "couper" || fini)) {
+      x = X(pos);
+      ctx.strokeStyle = ENCRE;
+      ctx.lineWidth = 3;
+      ctx.setLineDash([7,6]);
+      ctx.beginPath();
+      ctx.moveTo(x, haut - 6);
+      ctx.lineTo(x, yL);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.arc(x, yL, 9, 0, Math.PI*2);
+      ctx.fillStyle = fini ? "#2b8a3e" : ENCRE;
+      ctx.fill();
+      if (pos > 0.07) { fraction(sel.k, denoms[sel.r], x, yL + 40, 20, ENCRE); }
+    }
+
+    for (j = 0; j < confettis.length; j++) {
+      ctx.save();
+      ctx.translate(confettis[j].x, confettis[j].y);
+      ctx.rotate(confettis[j].r);
+      ctx.fillStyle = confettis[j].coul;
+      ctx.fillRect(-5, -3, 10, 6);
+      ctx.restore();
+    }
+  }
+
+  function image(ts){
+    var encore = false, i, c;
+    raf = 0;
+    if (app < 1) {
+      app = Math.min(1, app + (dernier ? (ts - dernier)/420 : 0.05));
+      if (app < 1) { encore = true; }
+    }
+    dernier = encore ? ts : 0;
+    if (confettis.length) {
+      for (i = confettis.length - 1; i >= 0; i--) {
+        c = confettis[i];
+        c.x += c.vx; c.y += c.vy; c.vy += 0.25; c.r += c.vr;
+        if (c.y > H + 20) { confettis.splice(i, 1); }
+      }
+      if (confettis.length) { encore = true; dernier = ts; }
+    }
+    dessiner();
+    if (encore) { lancer(); }
+  }
+  function lancer(){ if (!raf) { raf = requestAnimationFrame(image); } }
+  function feter(){
+    var i;
+    if (reduit) { return; }
+    for (i = 0; i < 70; i++) {
+      confettis.push({x:W/2 + (Math.random() - 0.5)*W*0.5, y:-10 - Math.random()*40, vx:(Math.random() - 0.5)*7, vy:1 + Math.random()*3, r:Math.random()*6, vr:(Math.random() - 0.5)*0.4, coul:COUL[i % 6]});
+    }
+    lancer();
+  }
+
+  // ---------- Découper ----------
+  function majBoutons(){
+    var d = denoms[denoms.length - 1], plein = denoms.length >= RMAX;
+    el("c2").disabled = plein || d*2 > DMAX;
+    el("c3").disabled = plein || d*3 > DMAX;
+    el("c5").disabled = plein || d*5 > DMAX;
+    el("recoller").disabled = denoms.length < 2;
+    el("vider").disabled = denoms.length < 2;
+  }
+
+  function majLecture(){
+    var d, k, r, autres = [], g, t;
+    if (!sel) {
+      el("lecture").textContent = denoms.length < 2 ? "L'entier est encore en un seul morceau. Coupe-le pour faire apparaître un nouvel étage." : "Touche une part : tout ce qui se trouve à sa gauche sera colorié avec elle.";
+      return;
+    }
+    d = denoms[sel.r];
+    k = sel.k;
+    t = "Tu as colorié " + k + (k > 1 ? " parts" : " part") + " sur " + d + " : " + fr(k, d) + ". ";
+    for (r = 1; r < denoms.length; r++) {
+      if (r !== sel.r && (k*denoms[r]) % d === 0) { autres.push(fr(k*denoms[r]/d, denoms[r])); }
+    }
+    if (k === d) { t += "C'est l'entier au complet : " + fr(k, d) + " = 1."; }
+    else if (autres.length) { t += "Le même trait porte d'autres noms : " + fr(k, d) + " = " + autres.join(" = ") + "."; }
+    else {
+      g = pgcd(k, d);
+      t += g > 1 ? "Aucun autre étage visible ne tombe sur ce trait, mais sa forme la plus simple est " + fr(k/g, d/g) + "." : "Aucun autre étage ne tombe sur ce trait pour l'instant. Coupe encore pour lui trouver un autre nom.";
+    }
+    el("lecture").innerHTML = t;
+  }
+
+  function couper(f){
+    var d = denoms[denoms.length - 1]*f;
+    if (d > DMAX || denoms.length >= RMAX) { return; }
+    denoms.push(d);
+    app = reduit ? 1 : 0;
+    dernier = 0;
+    taille();
+    majBoutons();
+    majLecture();
+    dire("Chaque part a été coupée en " + f + " : voici " + nom(d) + ". 1 entier = " + d + " parts égales.");
+  }
+
+  function recoller(tout){
+    if (denoms.length < 2) { return; }
+    if (tout) { denoms = [1]; } else { denoms.pop(); }
+    if (sel && sel.r >= denoms.length) { sel = null; }
+    taille();
+    majBoutons();
+    majLecture();
+    dire(denoms.length < 2 ? "Retour à l'entier." : "Dernier étage recollé. Les parts redeviennent plus grandes.");
+  }
+
+  // ---------- Fractions équivalentes ----------
+  function nouveauDefi(){
+    var ch = CHAINES[alea(0, CHAINES.length - 1)], i, j, m, R;
+    denoms = [1];
+    for (i = 0; i < ch.length; i++) { denoms.push(denoms[i]*ch[i]); }
+    R = denoms.length;
+    j = alea(1, R - 2);
+    i = alea(j + 1, R - 1);
+    m = alea(1, denoms[j] - 1);
+    if (Math.random() < 0.5) { cibleF = {r:j, k:m}; }
+    else { cibleF = {r:i, k:m*denoms[i]/denoms[j]}; }
+    sel = null;
+    fini = false;
+    app = 1;
+    el("cible").innerHTML = "Trouve une fraction égale à <em>" + fr(cibleF.k, denoms[cibleF.r]) + "</em>";
+    taille();
+    dire("Regarde où s'arrête la partie rose, puis cherche le même endroit dans un autre étage.");
+  }
+
+  function verifier(r, k){
+    var d = denoms[r], dc = denoms[cibleF.r], kc = cibleF.k;
+    if (r === cibleF.r) { dire("Ça, c'est l'étage de la fraction de départ. Choisis un autre étage."); return; }
+    if (r === 0) { dire("L'entier au complet est trop long. Choisis un étage découpé."); return; }
+    sel = {r:r, k:k};
+    if (k*dc === kc*d) {
+      fini = true;
+      score += 1;
+      el("pointage").textContent = score + (score > 1 ? " trouvées" : " trouvée");
+      el("cible").innerHTML = "<em>" + fr(kc, dc) + "</em> = " + fr(k, d);
+      dire("Exact! Les deux fractions s'arrêtent au même trait : elles valent la même quantité.");
+      feter();
+    } else if ((kc*d) % dc !== 0) {
+      dire("Avec " + nom(d) + ", impossible de tomber juste sur ce trait. Essaie un autre étage.");
+    } else if (k*dc > kc*d) {
+      dire("Trop long : ta fraction dépasse la partie rose. Essaie avec moins de parts.");
+    } else {
+      dire("Trop court : il manque encore un bout pour rejoindre la partie rose.");
+    }
+    lancer();
+  }
+
+  function clic(e){
+    var rc = cv.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top, r, d, k;
+    r = Math.floor((y - haut)/rangH);
+    if (r < 0 || r >= denoms.length) { return; }
+    d = denoms[r];
+    k = borne(Math.floor((x - pad)/(W - 2*pad)*d) + 1, 1, d);
+    if (mode === "defi") {
+      if (!fini) { verifier(r, k); }
+      return;
+    }
+    if (sel && sel.r === r && sel.k === k) { sel = null; } else { sel = {r:r, k:k}; }
+    majLecture();
+    lancer();
+  }
+
+  function choisirMode(m){
+    mode = m;
+    el("ong-couper").setAttribute("aria-pressed", m === "couper" ? "true" : "false");
+    el("ong-defi").setAttribute("aria-pressed", m === "defi" ? "true" : "false");
+    el("pan-couper").hidden = m !== "couper";
+    el("pan-defi").hidden = m !== "defi";
+    confettis = [];
+    if (m === "defi") { nouveauDefi(); }
+    else {
+      cibleF = null; sel = null; fini = false;
+      denoms = [1, 2];
+      app = 1;
+      taille();
+      majBoutons();
+      majLecture();
+      dire("Voici l'entier coupé en 2 : les demis. Coupe encore pour voir apparaître de nouvelles parts.");
+    }
+  }
+
+  el("ong-couper").addEventListener("click", function(){ choisirMode("couper"); });
+  el("ong-defi").addEventListener("click", function(){ choisirMode("defi"); });
+  el("c2").addEventListener("click", function(){ couper(2); });
+  el("c3").addEventListener("click", function(){ couper(3); });
+  el("c5").addEventListener("click", function(){ couper(5); });
+  el("recoller").addEventListener("click", function(){ recoller(false); });
+  el("vider").addEventListener("click", function(){ recoller(true); });
+  el("defi-nouveau").addEventListener("click", nouveauDefi);
+  cv.addEventListener("click", clic);
+  window.addEventListener("resize", taille);
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function(){ lancer(); }); }
+
+  choisirMode("couper");
+})();
+</script>
+</body>
+</html>

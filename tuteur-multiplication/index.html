@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le tuteur de multiplication</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Mise en page : tableau quadrillé à gauche (le modèle d'aire se construit morceau par morceau),
+   tuteur, clavier et dialogue à droite. Un seul thème clair, voulu pour le TBI. */
+:root {
+  --papier: #F7F9FC;
+  --grille: #E4EAF3;
+  --carte: #FFFFFF;
+  --encre: #1C2A4A;
+  --encre-douce: #56637F;
+  --trait: #CDD6E4;
+  --accent: #D9480F;
+  --accent-fonce: #A8380B;
+  --accent-pale: #FFEADC;
+  --tuteur: #0B7285;
+  --tuteur-pale: #E2F4F6;
+  --c: #3B6FD9; --c-pale: #DDE7FB;
+  --d: #2B8A3E; --d-pale: #D7F0DC;
+  --u: #B87D00; --u-pale: #FFF0C6;
+  --m: #8C4FD1; --m-pale: #EEE4FC;
+  --bien: #2B8A3E; --bien-pale: #E3F5E7;
+  --oups: #C2255C;
+  --f-titre: "Fredoka", "Nunito", system-ui, sans-serif;
+  --f-texte: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background-color: var(--papier);
+  background-image:
+    linear-gradient(var(--grille) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grille) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: var(--encre);
+  font-family: var(--f-texte);
+  font-size: 17px;
+  overflow-x: hidden;
+}
+@media (min-width: 960px) and (min-height: 620px) {
+  body { overflow: hidden; }
+}
+button { font-family: inherit; color: inherit; }
+button:focus-visible { outline: 3px solid var(--tuteur); outline-offset: 3px; }
+
+.app {
+  height: 100%;
+  max-width: 1560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-block: 12px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* Barre du haut */
+.barre { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.marque { display: flex; align-items: center; gap: 12px; }
+.logo { display: grid; grid-template-columns: 26px 14px; grid-template-rows: 18px 18px; gap: 3px; }
+.logo span { border-radius: 3px; }
+.logo span:nth-child(1) { background: var(--c); }
+.logo span:nth-child(2) { background: var(--d); }
+.logo span:nth-child(3) { background: var(--c-pale); border: 2px solid var(--c); }
+.logo span:nth-child(4) { background: var(--u); }
+.marque h1 { font-family: var(--f-titre); font-weight: 700; font-size: 1.75rem; margin: 0; line-height: 1.05; }
+.marque p { margin: 2px 0 0; color: var(--encre-douce); font-weight: 700; font-size: 0.95rem; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.btn {
+  min-height: 54px;
+  padding: 0 18px;
+  border-radius: 14px;
+  border: 2px solid var(--trait);
+  background: var(--carte);
+  font-family: var(--f-titre);
+  font-weight: 600;
+  font-size: 1.1rem;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--trait);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.btn:active { transform: translateY(3px); box-shadow: none; }
+.btn-plein { background: var(--accent); border-color: var(--accent-fonce); color: #FFFFFF; box-shadow: 0 3px 0 var(--accent-fonce); }
+.btn-tuteur { background: var(--tuteur); border-color: #085A69; color: #FFFFFF; box-shadow: 0 3px 0 #085A69; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+.carte { background: var(--carte); border: 2px solid var(--trait); border-radius: 18px; }
+
+/* ===== Accueil ===== */
+.accueil { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-content: start; }
+.acc-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.bloc { padding: 18px 20px; }
+.etape-titre { display: flex; align-items: center; gap: 10px; font-family: var(--f-titre); font-weight: 600; font-size: 1.35rem; margin: 0 0 14px; }
+.num { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--encre); color: #FFFFFF; font-size: 1.05rem; }
+
+.tuiles-mode { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tuile {
+  text-align: left; min-height: 96px; padding: 14px 16px; border-radius: 16px; cursor: pointer;
+  border: 2px solid var(--trait); background: var(--carte); display: flex; flex-direction: column; gap: 4px;
+}
+.tuile .t-nom { font-family: var(--f-titre); font-weight: 600; font-size: 1.3rem; }
+.tuile .t-desc { color: var(--encre-douce); font-weight: 700; font-size: 0.95rem; line-height: 1.3; }
+.tuile[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-pale); box-shadow: inset 0 0 0 2px var(--accent); }
+
+.tuiles-niveau { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.niveau {
+  min-height: 112px; padding: 12px 14px; border-radius: 16px; cursor: pointer; text-align: left;
+  border: 2px solid var(--trait); background: var(--carte); display: flex; flex-direction: column; gap: 4px;
+  box-shadow: 0 3px 0 var(--trait);
+}
+.niveau:active { transform: translateY(3px); box-shadow: none; }
+.niveau .n-etiq { font-size: 0.8rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.niveau .n-nom { font-family: var(--f-titre); font-weight: 600; font-size: 1.15rem; line-height: 1.15; }
+.niveau .n-ex { margin-top: auto; color: var(--encre-douce); font-weight: 800; font-variant-numeric: tabular-nums; }
+.niveau.defi { border-style: dashed; }
+
+.perso { margin-top: 16px; padding-top: 16px; border-top: 2px dashed var(--trait); display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.perso-titre { font-family: var(--f-titre); font-weight: 600; font-size: 1.15rem; }
+.champs { display: flex; align-items: center; gap: 10px; }
+.champ {
+  min-width: 108px; min-height: 58px; padding: 0 12px; border-radius: 12px; border: 2px solid var(--trait);
+  background: var(--papier); font-family: var(--f-titre); font-weight: 600; font-size: 1.6rem; cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.champ.actif { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); background: var(--carte); }
+.champ .vide { color: var(--trait); }
+.fois { font-family: var(--f-titre); font-size: 1.8rem; font-weight: 700; }
+.mini-clavier { display: grid; grid-template-columns: repeat(6, 54px); gap: 6px; }
+.mini-clavier button { min-height: 54px; border-radius: 10px; border: 2px solid var(--trait); background: var(--carte); font-family: var(--f-titre); font-weight: 600; font-size: 1.3rem; cursor: pointer; }
+.perso-msg { flex-basis: 100%; margin: 0; color: var(--encre-douce); font-weight: 700; min-height: 1.4em; }
+.perso-msg.erreur { color: var(--oups); }
+
+.criteres-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.critere { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 14px; background: var(--papier); border: 1px solid var(--grille); font-weight: 800; line-height: 1.3; }
+.critere b { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; color: #FFFFFF; font-family: var(--f-titre); }
+.critere:nth-child(1) b { background: var(--tuteur); }
+.critere:nth-child(2) b { background: var(--c); }
+.critere:nth-child(3) b { background: var(--d); }
+.critere:nth-child(4) b { background: var(--accent); }
+
+.prof summary { cursor: pointer; font-family: var(--f-titre); font-weight: 600; font-size: 1.2rem; min-height: 44px; display: flex; align-items: center; }
+.prof p { line-height: 1.55; margin: 10px 0; max-width: 68ch; }
+.prof .ref { font-size: 0.82rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tuteur); margin: 16px 0 2px; }
+.credit { color: var(--encre-douce); font-weight: 700; font-size: 0.9rem; margin: 14px 0 0; }
+
+/* ===== Écran de travail ===== */
+.travail { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(330px, 1fr); gap: 14px; }
+.tableau { min-height: 0; overflow: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+.tete-tableau { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.enonce { font-family: var(--f-titre); font-weight: 700; font-size: clamp(2.2rem, 4.2vw, 3.4rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.enonce .op { color: var(--accent); }
+.enonce .inc { color: var(--trait); }
+.enonce .rep { color: var(--bien); animation: apparait 0.5s ease-out; }
+.chip-estim { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; border: 2px dashed var(--tuteur); color: var(--tuteur); font-weight: 900; font-size: 1.05rem; background: var(--tuteur-pale); font-variant-numeric: tabular-nums; }
+.chip-estim.vide { border-color: var(--trait); color: var(--encre-douce); background: var(--papier); }
+
+.aire-grille { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); row-gap: 4px; }
+.largeur { display: flex; align-items: center; gap: 8px; color: var(--encre-douce); font-weight: 900; font-size: 1rem; }
+.largeur::before, .largeur::after { content: ""; flex: 1; height: 2px; background: var(--trait); }
+.regle { display: flex; min-width: 0; }
+.regle span { flex-basis: 0; min-width: 0; text-align: center; font-family: var(--f-titre); font-weight: 600; font-size: 1.15rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.regle span.r-reste { color: var(--encre-douce); }
+.regle span.r-mince { font-size: 0.8rem; }
+.hauteur { display: grid; place-items: center; font-family: var(--f-titre); font-weight: 700; font-size: 1.5rem; color: var(--accent); border-right: 3px solid var(--accent); margin-right: 8px; }
+.aire { display: flex; height: clamp(110px, 22vh, 200px); border: 3px solid var(--encre); border-radius: 8px; overflow: hidden; min-width: 0; }
+.piece {
+  flex-basis: 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  border-right: 2px solid var(--encre); overflow: hidden; text-align: center; padding: 4px;
+}
+.piece:last-child { border-right: 0; }
+.piece.f-c { background: var(--c-pale); color: var(--c); }
+.piece.f-d { background: var(--d-pale); color: var(--d); }
+.piece.f-u { background: var(--u-pale); color: var(--u); }
+.piece.f-m { background: var(--m-pale); color: var(--m); }
+.piece.p-encours { background-image: repeating-linear-gradient(45deg, transparent 0 10px, rgba(255,255,255,0.75) 10px 20px); outline: 3px dashed currentColor; outline-offset: -8px; }
+.piece.p-reste { background: repeating-linear-gradient(-45deg, var(--papier) 0 9px, var(--grille) 9px 11px); color: var(--encre-douce); }
+.pc-calc { font-weight: 900; font-size: 1rem; white-space: nowrap; }
+.pc-prod { font-family: var(--f-titre); font-weight: 700; font-size: clamp(1.4rem, 2.6vw, 2.2rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.piece.etroit .pc-calc { display: none; }
+.piece.etroit .pc-prod { font-size: 1.05rem; }
+.piece.mince .pc-calc, .piece.mince .pc-prod { display: none; }
+.piece.neuf { animation: pousse 0.6s ease-out; }
+.reste-txt { margin: 6px 0 0; font-weight: 800; font-size: 1.1rem; color: var(--encre-douce); }
+.reste-txt b { color: var(--encre); }
+.legende { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px; font-weight: 800; font-size: 0.92rem; color: var(--encre-douce); }
+.legende span { display: inline-flex; align-items: center; gap: 6px; }
+.legende i { width: 16px; height: 16px; border-radius: 4px; border: 2px solid currentColor; }
+.lg-c { color: var(--c); } .lg-c i { background: var(--c-pale); }
+.lg-d { color: var(--d); } .lg-d i { background: var(--d-pale); }
+.lg-u { color: var(--u); } .lg-u i { background: var(--u-pale); }
+.lg-m { color: var(--m); } .lg-m i { background: var(--m-pale); }
+
+.bas-tableau { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 14px; align-items: start; }
+.sous-titre { font-size: 0.82rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--encre-douce); margin: 0 0 8px; }
+.colonne { display: flex; flex-direction: column; gap: 4px; font-variant-numeric: tabular-nums; }
+.ligne { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 4px 8px; border-radius: 10px; animation: apparait 0.4s ease-out; }
+.ligne .calc { font-weight: 800; color: var(--encre-douce); font-size: 1.05rem; }
+.ligne .prod { font-family: var(--f-titre); font-weight: 600; font-size: 1.55rem; text-align: right; min-width: 5.5ch; }
+.ligne .aide { font-size: 0.8rem; font-weight: 900; color: var(--oups); margin-left: 6px; }
+.pastille { width: 14px; height: 14px; border-radius: 4px; }
+.pastille.f-c { background: var(--c); } .pastille.f-d { background: var(--d); } .pastille.f-u { background: var(--u); } .pastille.f-m { background: var(--m); }
+.ligne.somme { border-top: 3px solid var(--encre); border-radius: 0; margin-top: 4px; padding-top: 8px; }
+.ligne.somme .prod { color: var(--bien); font-size: 1.9rem; }
+.ligne.somme .prod.attente { color: var(--trait); }
+.vide-txt { color: var(--encre-douce); font-weight: 700; margin: 0; }
+
+.bilan { background: var(--bien-pale); border: 2px solid var(--bien); border-radius: 16px; padding: 14px 16px; animation: apparait 0.5s ease-out; }
+.bilan h3 { font-family: var(--f-titre); font-weight: 600; font-size: 1.25rem; margin: 0 0 8px; color: var(--bien); }
+.bilan .eq { font-family: var(--f-titre); font-weight: 600; font-size: 1.3rem; margin: 2px 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.bilan p { margin: 8px 0 0; line-height: 1.45; font-weight: 700; }
+.bilan .stats { color: var(--encre-douce); }
+.t-c { color: var(--c); } .t-d { color: var(--d); } .t-u { color: var(--u); } .t-m { color: var(--m); }
+
+/* Tuteur */
+.tuteur { min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.tuteur-tete { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 2px solid var(--grille); }
+.tuteur-tete .nom { font-family: var(--f-titre); font-weight: 600; font-size: 1.2rem; }
+.chip-mode { margin-left: auto; padding: 5px 12px; border-radius: 999px; background: var(--accent-pale); color: var(--accent-fonce); font-weight: 900; font-size: 0.95rem; white-space: nowrap; }
+.avatar { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--tuteur-pale); border: 2px solid var(--tuteur); display: grid; place-items: center; font-size: 1.35rem; object-fit: contain; }
+.fil { flex: 1; min-height: 140px; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; scroll-behavior: smooth; }
+.bulle { max-width: 92%; font-size: 1.12rem; line-height: 1.4; animation: apparait 0.3s ease-out; }
+.b-tuteur { align-self: flex-start; display: flex; gap: 8px; align-items: flex-end; }
+.b-tuteur .avatar { width: 34px; height: 34px; font-size: 1.1rem; border-radius: 10px; }
+.bulle-texte { background: var(--tuteur-pale); border: 1px solid #B6E0E6; border-radius: 16px 16px 16px 4px; padding: 10px 14px; }
+.b-eleve { align-self: flex-end; background: var(--accent); color: #FFFFFF; border-radius: 16px 16px 4px 16px; padding: 9px 14px; font-weight: 800; }
+.b-reussi { align-self: center; background: var(--bien-pale); color: var(--bien); border: 2px dashed var(--bien); border-radius: 12px; padding: 8px 16px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.points { align-self: flex-start; display: flex; gap: 5px; padding: 12px 16px; margin-left: 42px; background: var(--tuteur-pale); border-radius: 14px; }
+.points i { width: 8px; height: 8px; border-radius: 50%; background: var(--tuteur); animation: saute 1s infinite; }
+.points i:nth-child(2) { animation-delay: 0.15s; } .points i:nth-child(3) { animation-delay: 0.3s; }
+
+.saisie { border-top: 2px solid var(--grille); padding: 10px 14px 14px; display: flex; flex-direction: column; gap: 8px; }
+.ligne-saisie { display: flex; gap: 10px; align-items: stretch; }
+.consigne { font-weight: 900; color: var(--encre-douce); font-size: 1rem; }
+.affichage { flex: 1; min-height: 56px; border-radius: 12px; border: 3px solid var(--accent); background: var(--papier); display: flex; align-items: center; justify-content: flex-end; padding: 0 16px; font-family: var(--f-titre); font-weight: 700; font-size: 2rem; font-variant-numeric: tabular-nums; }
+.affichage .vide { color: var(--trait); }
+.clavier { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.k { min-height: 54px; border-radius: 12px; border: 2px solid var(--trait); background: var(--carte); font-family: var(--f-titre); font-weight: 600; font-size: 1.5rem; cursor: pointer; box-shadow: 0 3px 0 var(--trait); }
+.k:active { transform: translateY(3px); box-shadow: none; }
+.k.zero { grid-column: span 2; }
+.k.valider { grid-column: span 2; background: var(--accent); border-color: var(--accent-fonce); color: #FFFFFF; box-shadow: 0 3px 0 var(--accent-fonce); font-size: 1.25rem; }
+.k.indice { background: var(--tuteur-pale); border-color: var(--tuteur); color: var(--tuteur); font-size: 1.1rem; }
+.k.retour { font-size: 1.2rem; }
+.verrouille .k { opacity: 0.45; pointer-events: none; }
+.choix { border-top: 2px solid var(--grille); padding: 12px 14px 14px; display: flex; flex-wrap: wrap; gap: 10px; }
+.choix .btn { flex: 1 1 180px; }
+
+/* Panneau des critères */
+.voile { position: fixed; inset: 0; background: rgba(28, 42, 74, 0.35); display: grid; place-items: center; padding: 16px; z-index: 20; }
+.voile .carte { max-width: 760px; width: 100%; padding: 20px; }
+.voile h2 { font-family: var(--f-titre); font-weight: 600; margin: 0 0 14px; }
+.voile .btn { margin-top: 14px; }
+
+#confettis { position: fixed; inset: 0; pointer-events: none; z-index: 30; }
+
+@keyframes apparait { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes pousse { from { opacity: 0.2; filter: brightness(1.25); } to { opacity: 1; filter: none; } }
+@keyframes saute { 0%, 60%, 100% { transform: none; opacity: 0.5; } 30% { transform: translateY(-5px); opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+@media (max-width: 1100px) {
+  .tuiles-niveau { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bas-tableau { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 959px) {
+  .accueil, .travail { grid-template-columns: minmax(0, 1fr); overflow: visible; }
+  .tableau, .tuteur { overflow: visible; }
+  .fil { max-height: 320px; }
+  .app { height: auto; min-height: 100%; }
+}
+@media (max-width: 620px) {
+  .tuiles-mode { grid-template-columns: minmax(0, 1fr); }
+  .criteres-grille { grid-template-columns: minmax(0, 1fr); }
+  .mini-clavier { grid-template-columns: repeat(6, minmax(0, 1fr)); width: 100%; }
+  .marque h1 { font-size: 1.35rem; }
+  .pc-calc { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="barre">
+    <div class="marque">
+      <div class="logo" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <div>
+        <h1>Le tuteur de multiplication</h1>
+        <p>Multiplier par produits partiels</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="btnCriteres" type="button">Critères</button>
+      <button class="btn" id="btnPlein" type="button">Plein écran</button>
+      <button class="btn btn-plein" id="btnMenu" type="button" hidden>Menu</button>
+    </div>
+  </header>
+
+  <!-- ===== Accueil ===== -->
+  <section id="accueil" class="accueil">
+    <div class="acc-col">
+      <div class="carte bloc">
+        <h2 class="etape-titre"><span class="num">1</span>Qui fait le travail?</h2>
+        <div class="tuiles-mode" id="tuilesMode">
+          <button class="tuile" type="button" data-mode="je" aria-pressed="false">
+            <span class="t-nom">Je fais</span>
+            <span class="t-desc">Le tuteur modèle le calcul en pensant à voix haute, étape par étape.</span>
+          </button>
+          <button class="tuile" type="button" data-mode="nous" aria-pressed="true">
+            <span class="t-nom">Nous faisons</span>
+            <span class="t-desc">L'élève calcule, le tuteur guide, explique les erreurs et offre des indices.</span>
+          </button>
+          <button class="tuile" type="button" data-mode="tu" aria-pressed="false">
+            <span class="t-nom">Tu fais</span>
+            <span class="t-desc">L'élève travaille seul. Les indices restent possibles, mais ils sont comptés.</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="carte bloc">
+        <h2 class="etape-titre"><span class="num">2</span>Choisis la multiplication</h2>
+        <div class="tuiles-niveau">
+          <button class="niveau" type="button" data-niveau="1">
+            <span class="n-etiq">Niveau 1</span><span class="n-nom">2 chiffres × 1 chiffre</span><span class="n-ex">ex. 24 × 7</span>
+          </button>
+          <button class="niveau" type="button" data-niveau="2">
+            <span class="n-etiq">Niveau 2</span><span class="n-nom">Plus grands nombres à 2 chiffres</span><span class="n-ex">ex. 76 × 8</span>
+          </button>
+          <button class="niveau" type="button" data-niveau="3">
+            <span class="n-etiq">Niveau 3</span><span class="n-nom">3 chiffres × 1 chiffre</span><span class="n-ex">ex. 243 × 6</span>
+          </button>
+          <button class="niveau defi" type="button" data-niveau="4">
+            <span class="n-etiq">Défi 5e</span><span class="n-nom">2 chiffres × 2 chiffres</span><span class="n-ex">ex. 46 × 17</span>
+          </button>
+        </div>
+        <div class="perso">
+          <span class="perso-titre">Mes nombres</span>
+          <div class="champs">
+            <button class="champ actif" type="button" id="champA" aria-label="Grand facteur"></button>
+            <span class="fois">×</span>
+            <button class="champ" type="button" id="champB" aria-label="Petit facteur"></button>
+          </div>
+          <div class="mini-clavier" id="miniClavier"></div>
+          <button class="btn btn-plein" type="button" id="btnPerso">Commencer</button>
+          <p class="perso-msg" id="persoMsg">Touche une case, puis tape le nombre. Jusqu'à 999 × 99.</p>
+        </div>
+      </div>
+    </div>
+
+    <aside class="acc-col">
+      <div class="carte bloc">
+        <h2 class="etape-titre">Je réussis quand…</h2>
+        <div class="criteres-grille" id="criteresAccueil"></div>
+      </div>
+
+      <details class="carte bloc prof">
+        <summary>Pour l'enseignant</summary>
+        <p>L'outil fait vivre la multiplication par produits partiels. L'élève découpe le plus grand facteur en morceaux faciles, calcule lui-même chaque produit partiel, puis additionne. Pendant ce temps, le modèle d'aire se construit à l'écran : chaque morceau devient un rectangle coloré selon sa valeur de position, bleu pour les centaines, vert pour les dizaines, jaune pour les unités et violet pour un morceau d'une autre forme. La distributivité devient visible avant même qu'on la nomme.</p>
+        <p>On peut commencer au TBI en « Je fais » : le tuteur estime, découpe selon la valeur de position, explique chaque calcul et vérifie avec l'estimation, une étape à la fois au rythme de l'enseignant. En « Nous faisons », c'est le groupe qui choisit les morceaux et calcule. Le tuteur reconnaît les erreurs fréquentes (le zéro oublié de la valeur de position, un groupe de trop ou de moins, une addition au lieu d'une multiplication) et donne un indice ciblé. « Tu fais » retire l'accompagnement automatique, et le bilan final indique le nombre de morceaux, d'indices et d'aides.</p>
+        <p>Vocabulaire à installer : facteur, produit, produit partiel, estimer, décomposer, valeur de position, distributivité.</p>
+        <p class="ref">Lien avec le curriculum (Ontario, 2020)</p>
+        <p>Domaine B, Nombres. Attente B2 : utiliser ses connaissances des nombres et des opérations pour résoudre des problèmes mathématiques de la vie quotidienne. En 5e année, le contenu d'apprentissage B2.1 porte sur l'utilisation des propriétés des opérations, dont la distributivité, pour résoudre des problèmes et vérifier des calculs, et le contenu B2.6 porte sur la multiplication de nombres à deux chiffres par des nombres à deux chiffres à l'aide du modèle d'aire et d'algorithmes, en faisant des liens entre les deux méthodes (niveau Défi 5e). Les niveaux 1 à 3 consolident le contenu B2.5 de 4e année (nombres à deux ou trois chiffres multipliés par un nombre à un chiffre) et s'appuient sur les faits de multiplication jusqu'à 12 × 12 (B2.2).</p>
+        <p class="credit">Outil conçu par M. Rodrigue Oligny, EAO</p>
+      </details>
+    </aside>
+  </section>
+
+  <!-- ===== Travail ===== -->
+  <section id="travail" class="travail" hidden>
+    <div class="carte tableau">
+      <div class="tete-tableau">
+        <div class="enonce" id="enonce"></div>
+        <div class="chip-estim vide" id="estim"></div>
+      </div>
+
+      <div>
+        <div class="aire-grille">
+          <span></span><div class="largeur" id="largeurA"></div>
+          <span></span><div class="regle" id="regle"></div>
+          <div class="hauteur" id="hauteurB"></div><div class="aire" id="aire"></div>
+        </div>
+        <p class="reste-txt" id="resteTxt"></p>
+        <div class="legende" aria-label="Légende des couleurs">
+          <span class="lg-c"><i></i>centaines</span>
+          <span class="lg-d"><i></i>dizaines</span>
+          <span class="lg-u"><i></i>unités</span>
+          <span class="lg-m"><i></i>autre morceau</span>
+        </div>
+      </div>
+
+      <div class="bas-tableau">
+        <div>
+          <p class="sous-titre">Produits partiels</p>
+          <div class="colonne" id="colonne"></div>
+        </div>
+        <div class="bilan" id="bilan" hidden></div>
+      </div>
+    </div>
+
+    <div class="carte tuteur">
+      <div class="tuteur-tete">
+        <span class="avatar" id="avatarTete">🤖</span>
+        <span class="nom">Tuto, ton tuteur</span>
+        <span class="chip-mode" id="chipMode"></span>
+      </div>
+      <div class="fil" id="fil" aria-live="polite"></div>
+      <div class="saisie" id="saisieZone">
+        <div class="consigne" id="consigne"></div>
+        <div class="ligne-saisie"><div class="affichage" id="affichage"></div></div>
+        <div class="clavier" id="clavier">
+          <button class="k" type="button" data-k="7">7</button>
+          <button class="k" type="button" data-k="8">8</button>
+          <button class="k" type="button" data-k="9">9</button>
+          <button class="k retour" type="button" data-k="retour" aria-label="Effacer">⌫</button>
+          <button class="k" type="button" data-k="4">4</button>
+          <button class="k" type="button" data-k="5">5</button>
+          <button class="k" type="button" data-k="6">6</button>
+          <button class="k indice" type="button" data-k="indice">Indice</button>
+          <button class="k" type="button" data-k="1">1</button>
+          <button class="k" type="button" data-k="2">2</button>
+          <button class="k" type="button" data-k="3">3</button>
+          <button class="k" type="button" data-k="0">0</button>
+          <button class="k zero" type="button" data-k="vider">Effacer tout</button>
+          <button class="k valider" type="button" data-k="valider">Valider ✔</button>
+        </div>
+      </div>
+      <div class="choix" id="choix" hidden></div>
+    </div>
+  </section>
+</div>
+
+<div class="voile" id="voileCriteres" hidden>
+  <div class="carte">
+    <h2>Je réussis quand…</h2>
+    <div class="criteres-grille" id="criteresVoile"></div>
+    <button class="btn btn-plein" type="button" id="fermerCriteres">Fermer</button>
+  </div>
+</div>
+
+<canvas id="confettis" hidden></canvas>
+
+<script>
+/* Pour remplacer l'émoji du tuteur par une image : coller ici l'adresse (URL) d'une image hébergée. */
+var IMAGE_TUTEUR = "";
+
+var CRITERES = [
+  "J'estime la réponse avant de calculer.",
+  "Je découpe le grand facteur en morceaux faciles.",
+  "Je calcule chaque produit partiel.",
+  "J'additionne les produits partiels et je compare avec mon estimation."
+];
+var NOMS_MODE = { je: "Je fais", nous: "Nous faisons", tu: "Tu fais" };
+
+var etat = {};
+var modeChoisi = "nous";
+var niveauCourant = 1;
+var saisie = "";
+var fileMsg = [];
+var occupe = false;
+var jeton = 0;
+var etapesModele = [];
+var perso = { A: "", B: "", actif: "A" };
+var reduit = false;
+try { reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+
+function $(id) { return document.getElementById(id); }
+
+/* ---------- Outils ---------- */
+function entre(min, max, pasDizaine) {
+  var n;
+  do { n = Math.floor(Math.random() * (max - min + 1)) + min; } while (pasDizaine && n % 10 === 0);
+  return n;
+}
+function pl(n, mot) { return n + " " + mot + (n > 1 ? "s" : ""); }
+function arrondir(n, pas) { return Math.round(n / pas) * pas; }
+function famille(n) {
+  if (n % 100 === 0) return "c";
+  if (n % 10 === 0) return "d";
+  if (n < 10) return "u";
+  return "m";
+}
+function amical(n) { return n <= 12 || n % 10 === 0 || n % 25 === 0 || n === 15; }
+function decomposer(A) {
+  var parts = [];
+  var c = Math.floor(A / 100) * 100;
+  var d = Math.floor((A % 100) / 10) * 10;
+  var u = A % 10;
+  if (c) parts.push(c);
+  if (d) parts.push(d);
+  if (u) parts.push(u);
+  return parts;
+}
+function suggestion(R) {
+  if (R >= 100) return Math.floor(R / 100) * 100;
+  if (R >= 10) return Math.floor(R / 10) * 10;
+  return R;
+}
+function felicitation() {
+  var l = ["Bravo!", "Exact!", "Bien calculé!", "Oui, c'est ça!", "Super!"];
+  return l[Math.floor(Math.random() * l.length)];
+}
+function avatarHTML(petit) {
+  if (IMAGE_TUTEUR) return "<img class=\"avatar\" src=\"" + IMAGE_TUTEUR + "\" alt=\"\">";
+  return "<span class=\"avatar\">🤖</span>";
+}
+
+var NIVEAUX = {
+  1: function () { return [entre(12, 29, true), entre(3, 9, false)]; },
+  2: function () { return [entre(31, 99, true), entre(3, 9, false)]; },
+  3: function () { return [entre(102, 499, true), entre(3, 9, false)]; },
+  4: function () { return [entre(23, 89, true), entre(12, 24, true)]; }
+};
+
+/* ---------- Estimation ---------- */
+function estimRef(A, B) {
+  var pasA = A >= 100 ? 100 : 10;
+  var rA = arrondir(A, pasA);
+  if (pasA === 100 && Math.abs(A - rA) / A > 0.2) { rA = arrondir(A, 10); pasA = 10; }
+  var rB = B >= 10 ? arrondir(B, 10) : B;
+  return { rA: rA, rB: rB, pasA: pasA, val: rA * rB };
+}
+function estimationAcceptable(v) {
+  var A = etat.A, B = etat.B, P = etat.total;
+  if (Math.abs(v - P) / P <= 0.2) return true;
+  var as = [Math.floor(A / 10) * 10, Math.ceil(A / 10) * 10, etat.ref.rA];
+  if (A >= 100) { as.push(Math.floor(A / 100) * 100); as.push(Math.ceil(A / 100) * 100); }
+  var bs = [B];
+  if (B >= 10) { bs.push(Math.floor(B / 10) * 10); bs.push(Math.ceil(B / 10) * 10); }
+  for (var i = 0; i < as.length; i++) {
+    for (var j = 0; j < bs.length; j++) {
+      if (as[i] > 0 && bs[j] > 0 && as[i] * bs[j] === v) return true;
+    }
+  }
+  return false;
+}
+function phraseEstimation() {
+  var r = etat.ref, A = etat.A, B = etat.B, t = "";
+  if (r.rA !== A) t += A + " est proche de <b>" + r.rA + "</b>";
+  else t += A + " est déjà un nombre facile";
+  if (B >= 10 && r.rB !== B) t += ", et " + B + " est proche de <b>" + r.rB + "</b>";
+  t += ". " + r.rA + " × " + r.rB + " = " + r.val + ". La réponse devrait tourner autour de <b>" + r.val + "</b>.";
+  return t;
+}
+function indiceEstimation() {
+  var t = "Arrondis " + etat.A + " à la " + (etat.ref.pasA === 100 ? "centaine" : "dizaine") + " la plus proche";
+  if (etat.B >= 10) t += ", arrondis " + etat.B + " à la dizaine la plus proche";
+  else t += ", puis multiplie par " + etat.B;
+  return t + ".";
+}
+function phraseVerification() {
+  var est = etat.estimation, T = etat.total;
+  if (est === null) est = etat.ref.val;
+  if (est === T) return "Je compare avec l'estimation : c'était déjà le bon nombre. La réponse est vérifiée.";
+  var ecart = Math.abs(T - est) / T;
+  if (ecart <= 0.25) return "On compare avec l'estimation, <b>" + est + "</b>. " + T + " est proche de " + est + ", donc notre réponse est <b>raisonnable</b>.";
+  return "On compare avec l'estimation, <b>" + est + "</b>. " + T + " en est assez loin. Les produits partiels sont pourtant justes : c'est l'estimation qui était grossière. Arrondir au nombre le plus proche donne une meilleure estimation.";
+}
+
+/* ---------- Explications et indices ---------- */
+function indiceCalcul(n, B) {
+  if (n % 100 === 0) {
+    var k = n / 100;
+    if (k === 1) return "100 fois " + B + ", c'est " + B + " centaines. Comment écris-tu " + B + " centaines?";
+    return n + " × " + B + ", c'est " + k + " × " + B + " centaines. Calcule d'abord " + k + " × " + B + ", puis pense en centaines.";
+  }
+  if (n % 10 === 0) {
+    var k2 = n / 10;
+    if (k2 === 1) return "10 fois " + B + ", c'est " + B + " dizaines. Comment écris-tu " + B + " dizaines?";
+    return n + " × " + B + ", c'est " + k2 + " × " + B + " dizaines. Calcule d'abord " + k2 + " × " + B + ", puis pense en dizaines.";
+  }
+  if (n > 12) {
+    var u = n % 10, d = n - u;
+    return "Découpe " + n + " en " + d + " + " + u + ". Calcule " + d + " × " + B + ", puis " + u + " × " + B + ", et additionne.";
+  }
+  if (B >= 10 && B % 10 !== 0) {
+    var uB = B % 10, tB = B - uB;
+    return "Découpe " + B + " en " + tB + " + " + uB + ". Calcule " + n + " × " + tB + ", puis " + n + " × " + uB + ", et additionne.";
+  }
+  if (B >= 10) return n + " × " + B + ", c'est " + n + " × " + (B / 10) + " dizaines.";
+  if (n > 5) return "Pars de 5 × " + B + " = " + (5 * B) + ", puis ajoute " + pl(n - 5, "groupe") + " de " + B + ".";
+  if (n === 1) return "1 groupe de " + B + ", c'est combien?";
+  return "Compte par bonds de " + B + " : " + B + ", " + (2 * B) + ", … Fais " + pl(n, "bond") + ".";
+}
+function explication(n, B) {
+  var P = n * B;
+  if (n % 100 === 0) {
+    var k = n / 100;
+    if (k === 1) return "100 × " + B + ", c'est " + B + " centaines, donc <b>100 × " + B + " = " + P + "</b>.";
+    return k + " × " + B + " = " + (k * B) + ", donc " + n + " × " + B + " = " + (k * B) + " centaines = <b>" + P + "</b>.";
+  }
+  if (n % 10 === 0) {
+    var k2 = n / 10;
+    if (k2 === 1) return "10 × " + B + ", c'est " + B + " dizaines, donc <b>10 × " + B + " = " + P + "</b>.";
+    return k2 + " × " + B + " = " + (k2 * B) + ", donc " + n + " × " + B + " = " + (k2 * B) + " dizaines = <b>" + P + "</b>.";
+  }
+  if (n > 12) {
+    var u = n % 10, d = n - u;
+    return d + " × " + B + " = " + (d * B) + " et " + u + " × " + B + " = " + (u * B) + ", donc " + n + " × " + B + " = " + (d * B) + " + " + (u * B) + " = <b>" + P + "</b>.";
+  }
+  if (B >= 10 && B % 10 !== 0) {
+    var uB = B % 10, tB = B - uB;
+    return "Je découpe " + B + " en " + tB + " + " + uB + ". " + n + " × " + tB + " = " + (n * tB) + " et " + n + " × " + uB + " = " + (n * uB) + ", donc <b>" + n + " × " + B + " = " + P + "</b>.";
+  }
+  if (B >= 10) return n + " × " + (B / 10) + " = " + (n * B / 10) + ", donc " + n + " × " + B + " = " + (n * B / 10) + " dizaines = <b>" + P + "</b>.";
+  if (n > 5) return "5 × " + B + " = " + (5 * B) + " et " + (n - 5) + " × " + B + " = " + ((n - 5) * B) + ", donc <b>" + n + " × " + B + " = " + P + "</b>.";
+  var bonds = [];
+  for (var i = 1; i <= n; i++) bonds.push(i * B);
+  return "Je compte par bonds de " + B + " : " + bonds.join(", ") + ". Donc <b>" + n + " × " + B + " = " + P + "</b>.";
+}
+function diagnostic(v, n, B) {
+  var P = n * B;
+  if (v > 0 && v * 10 === P) return "Attention à la valeur de position : il manque un zéro à ta réponse.";
+  if (v > 0 && v * 100 === P) return "Attention à la valeur de position : il manque deux zéros à ta réponse.";
+  if (v === P * 10) return "Attention à la valeur de position : ta réponse a un zéro de trop.";
+  if (v === P + B) return "Presque! Tu as compté un groupe de " + B + " de trop.";
+  if (v === P - B) return "Presque! Il te manque un groupe de " + B + ".";
+  if (v === n + B) return "Attention : tu as additionné " + n + " + " + B + ". Ici, on multiplie : " + n + " groupes de " + B + ".";
+  return "Pas tout à fait.";
+}
+function sommeTexte() {
+  var l = [];
+  for (var i = 0; i < etat.morceaux.length; i++) l.push(etat.morceaux[i].p);
+  return l.join(" + ");
+}
+function sommesProgressives() {
+  var m = etat.morceaux, s = m[0].p, t = [];
+  for (var i = 1; i < m.length; i++) {
+    t.push(s + " + " + m[i].p + " = " + (s + m[i].p));
+    s += m[i].p;
+  }
+  return t.join(", puis ");
+}
+
+/* ---------- File des messages du tuteur ---------- */
+function dire(html, qui) { fileMsg.push({ html: html, qui: qui || "tuteur" }); pomper(); }
+function ensuite(fn) { fileMsg.push({ fn: fn }); pomper(); }
+function pomper() {
+  if (occupe) return;
+  var m = fileMsg.shift();
+  if (!m) { majSaisie(); return; }
+  if (m.fn) { m.fn(); pomper(); return; }
+  occupe = true;
+  majSaisie();
+  var j = jeton;
+  var delai = 150;
+  if (m.qui === "tuteur" && !reduit) {
+    var l = m.html.replace(/<[^>]+>/g, "").length;
+    delai = Math.min(1300, 380 + l * 8);
+    montrerPoints();
+  }
+  setTimeout(function () {
+    if (j !== jeton) return;
+    cacherPoints();
+    ajouterBulle(m.html, m.qui);
+    occupe = false;
+    pomper();
+  }, delai);
+}
+function montrerPoints() {
+  cacherPoints();
+  var p = document.createElement("div");
+  p.className = "points"; p.id = "points";
+  p.innerHTML = "<i></i><i></i><i></i>";
+  $("fil").appendChild(p);
+  $("fil").scrollTop = $("fil").scrollHeight;
+}
+function cacherPoints() { var p = $("points"); if (p) p.parentNode.removeChild(p); }
+function ajouterBulle(html, qui) {
+  var d = document.createElement("div");
+  d.className = "bulle b-" + qui;
+  if (qui === "tuteur") d.innerHTML = avatarHTML() + "<div class=\"bulle-texte\">" + html + "</div>";
+  else d.innerHTML = html;
+  $("fil").appendChild(d);
+  $("fil").scrollTop = $("fil").scrollHeight;
+}
+function libre() { return !occupe && fileMsg.length === 0; }
+function saisieOuverte() {
+  return libre() && ["estimer", "choisir", "calculer", "additionner"].indexOf(etat.phase) >= 0;
+}
+
+/* ---------- Démarrage ---------- */
+function demarrerNiveau(niv) {
+  niveauCourant = niv;
+  var p = NIVEAUX[niv]();
+  demarrer(p[0], p[1], modeChoisi);
+}
+function demarrer(A, B, mode) {
+  jeton++;
+  fileMsg = [];
+  occupe = false;
+  etat = {
+    A: A, B: B, mode: mode, total: A * B, ref: estimRef(A, B),
+    fait: 0, enCours: 0, morceaux: [], nouveau: -1, phase: "", essais: 0,
+    estimation: null, indices: 0, aides: 0, conseilPetit: false, attente: 0,
+    sommeFaite: false, etape: 0
+  };
+  saisie = "";
+  $("accueil").hidden = true;
+  $("travail").hidden = false;
+  $("btnMenu").hidden = false;
+  $("fil").innerHTML = "";
+  $("bilan").hidden = true;
+  $("chipMode").textContent = NOMS_MODE[mode];
+  majTout();
+  if (mode === "je") lancerJeFais();
+  else lancerEstimation();
+}
+function retourMenu() {
+  jeton++;
+  fileMsg = [];
+  occupe = false;
+  etat = {};
+  $("travail").hidden = true;
+  $("accueil").hidden = false;
+  $("btnMenu").hidden = true;
+}
+
+/* ---------- Nous faisons / Tu fais ---------- */
+function lancerEstimation() {
+  var A = etat.A, B = etat.B;
+  etat.phase = "estimer";
+  etat.essais = 0;
+  if (etat.mode === "nous") {
+    dire("Salut! Aujourd'hui, on calcule <b>" + A + " × " + B + "</b> ensemble.");
+    dire("Avant de calculer, on <b>estime</b> : on cherche une réponse proche avec des nombres faciles. Arrondis " + A + ", puis multiplie. Quelle est ton estimation?");
+  } else {
+    dire("À toi de calculer <b>" + A + " × " + B + "</b>. Commence par estimer la réponse.");
+  }
+}
+function traiterEstimation(v) {
+  if (v <= 0) { dire("Une estimation doit être plus grande que 0."); return; }
+  etat.essais++;
+  if (estimationAcceptable(v)) {
+    etat.estimation = v;
+    if (v === etat.total) dire("Tu as déjà le résultat exact? Bravo! On va quand même le vérifier en découpant le calcul.");
+    else if (v === etat.ref.val) dire("Bonne estimation! " + phraseEstimation());
+    else dire("Bonne estimation! Une autre façon d'y penser : " + phraseEstimation());
+    ensuite(function () { majTout(); lancerChoix(true); });
+  } else if (etat.essais === 1) {
+    dire((v > etat.total ? "Hmm, c'est trop grand." : "Hmm, c'est trop petit.") + " " + indiceEstimation());
+  } else {
+    etat.aides++;
+    etat.estimation = etat.ref.val;
+    dire("Regarde comment je fais : " + phraseEstimation() + " On garde " + etat.ref.val + " comme estimation.");
+    ensuite(function () { majTout(); lancerChoix(true); });
+  }
+}
+function lancerChoix(premier) {
+  var A = etat.A, B = etat.B, R = A - etat.fait;
+  etat.phase = "choisir";
+  majTout();
+  if (premier) {
+    if (etat.mode === "nous") dire("C'est un gros calcul, alors on le découpe en morceaux faciles. Au lieu de " + A + " fois " + B + " d'un coup, <b>combien de fois " + B + "</b> veux-tu calculer pour commencer? Les centaines et les dizaines sont de bons choix.");
+    else dire("Découpe " + A + " en morceaux. Ton premier morceau : combien de fois " + B + "?");
+  } else {
+    if (etat.mode === "nous") dire("Il reste <b>" + R + " fois " + B + "</b> à calculer. Combien en fais-tu maintenant?");
+    else dire("Il reste " + R + " fois " + B + ". Prochain morceau?");
+  }
+}
+function choisirMorceau(n) {
+  var A = etat.A, B = etat.B, R = A - etat.fait;
+  if (n <= 0) { dire("Il faut un nombre plus grand que 0."); return; }
+  if (n > R) { dire("Oups! Il ne reste que <b>" + R + " fois " + B + "</b> à calculer. Choisis un nombre plus petit ou égal à " + R + "."); return; }
+  if (n === A && A > 12) { dire("Ça, c'est le calcul au complet! Le but est de le couper en morceaux plus faciles. Essaie " + suggestion(A) + ", par exemple."); return; }
+  if (!amical(n)) {
+    etat.attente = n;
+    etat.phase = "confirmer";
+    dire(n + " × " + B + ", ce n'est pas facile à calculer de tête. Un morceau comme <b>" + suggestion(n) + "</b> serait plus amical. Tu le gardes ou tu changes?");
+    ensuite(majTout);
+    return;
+  }
+  if (!etat.conseilPetit && n < 10 && R >= 20 && etat.mode === "nous") {
+    etat.conseilPetit = true;
+    etat.attente = n;
+    etat.phase = "confirmer";
+    dire("Ça marche, mais c'est un petit morceau. Il reste " + R + " fois " + B + " : avec <b>" + suggestion(R) + " fois " + B + "</b>, tu irais plus vite, et c'est aussi facile. Tu le gardes ou tu changes?");
+    ensuite(majTout);
+    return;
+  }
+  accepterMorceau(n);
+}
+function accepterMorceau(n) {
+  etat.enCours = n;
+  etat.phase = "calculer";
+  etat.essais = 0;
+  majTout();
+  var t = "Combien font <b>" + n + " × " + etat.B + "</b>?";
+  if (etat.mode === "nous" && n % 10 === 0) t = "Parfait. " + t + " Pense à la valeur de position.";
+  else if (etat.mode === "nous") t = "Parfait. " + t;
+  dire(t);
+}
+function calculerMorceau(v) {
+  var n = etat.enCours, B = etat.B, P = n * B;
+  if (v === P) {
+    dire("✔ " + n + " × " + B + " = " + P, "reussi");
+    ensuite(function () { ajouterMorceau(n, false); suite(); });
+    return;
+  }
+  etat.essais++;
+  if (etat.essais === 1) {
+    if (etat.mode === "nous") dire(diagnostic(v, n, B) + " " + indiceCalcul(n, B));
+    else dire(diagnostic(v, n, B) + " Essaie encore.");
+  } else {
+    etat.aides++;
+    dire("Voici comment faire : " + explication(n, B));
+    ensuite(function () { ajouterMorceau(n, true); suite(); });
+  }
+}
+function ajouterMorceau(n, aide) {
+  etat.morceaux.push({ n: n, p: n * etat.B, aide: aide });
+  etat.fait += n;
+  etat.enCours = 0;
+  etat.nouveau = etat.morceaux.length - 1;
+  majTout();
+}
+function suite() {
+  if (etat.fait < etat.A) { lancerChoix(false); return; }
+  if (etat.morceaux.length === 1) {
+    etat.sommeFaite = true;
+    majTout();
+    dire(phraseVerification());
+    ensuite(terminer);
+    return;
+  }
+  etat.phase = "additionner";
+  etat.essais = 0;
+  majTout();
+  if (etat.mode === "nous") dire("Tous les morceaux sont calculés! Il reste à additionner les produits partiels : <b>" + sommeTexte() + "</b>. Combien ça fait?");
+  else dire("Additionne les produits partiels : " + sommeTexte() + ".");
+}
+function calculerSomme(v) {
+  var T = etat.total;
+  if (v === T) {
+    etat.sommeFaite = true;
+    majTout();
+    dire(felicitation() + " La somme des produits partiels est <b>" + T + "</b>.");
+    dire(phraseVerification());
+    ensuite(terminer);
+    return;
+  }
+  etat.essais++;
+  if (etat.essais === 1) {
+    var m = etat.morceaux;
+    dire("Pas tout à fait. Additionne un nombre à la fois, en alignant les unités sous les unités. Commence par " + m[0].p + " + " + m[1].p + ".");
+  } else {
+    etat.aides++;
+    dire("Faisons-le ensemble : " + sommesProgressives() + ".");
+    ensuite(function () { etat.sommeFaite = true; majTout(); dire(phraseVerification()); ensuite(terminer); });
+  }
+}
+function indice() {
+  if (!saisieOuverte()) return;
+  etat.indices++;
+  ajouterBulle("Un indice, s'il te plaît!", "eleve");
+  var ph = etat.phase, B = etat.B;
+  if (ph === "estimer") dire(indiceEstimation());
+  else if (ph === "choisir") {
+    var R = etat.A - etat.fait, X = suggestion(R);
+    var mot = R >= 100 ? "les centaines" : (R >= 10 ? "les dizaines" : "les unités");
+    dire("Regarde la valeur de position du nombre qui reste, " + R + ". Commence par " + mot + " : essaie <b>" + X + " fois " + B + "</b>.");
+  } else if (ph === "calculer") dire(indiceCalcul(etat.enCours, B));
+  else if (ph === "additionner") {
+    var m = etat.morceaux;
+    dire("Additionne deux nombres à la fois. Commence par " + m[0].p + " + " + m[1].p + ", puis ajoute le suivant.");
+  }
+}
+
+/* ---------- Je fais (modelage) ---------- */
+function lancerJeFais() {
+  var A = etat.A, B = etat.B;
+  var parts = decomposer(A);
+  etat.phase = "modele";
+  etapesModele = [];
+  etapesModele.push(function () {
+    dire("Regarde bien : cette fois, c'est moi qui calcule, et je pense à voix haute. Je dois trouver <b>" + A + " × " + B + "</b>.");
+  });
+  etapesModele.push(function () {
+    dire("D'abord, j'<b>estime</b>. " + phraseEstimation());
+    ensuite(function () { etat.estimation = etat.ref.val; majTout(); });
+  });
+  if (parts.length > 1) {
+    etapesModele.push(function () {
+      dire("C'est un gros calcul, alors je le découpe. Je décompose " + A + " selon la valeur de position : <b>" + parts.join(" + ") + "</b>. Chaque morceau sera facile à multiplier par " + B + ".");
+    });
+  }
+  parts.forEach(function (n) {
+    etapesModele.push(function () {
+      dire("Je prends le morceau <b>" + n + "</b>. Je dois calculer " + n + " × " + B + ".");
+      ensuite(function () { etat.enCours = n; majTout(); });
+    });
+    etapesModele.push(function () {
+      dire(explication(n, B));
+      ensuite(function () { ajouterMorceau(n, false); });
+    });
+  });
+  if (parts.length > 1) {
+    etapesModele.push(function () {
+      dire("Tous les morceaux sont calculés. J'additionne les produits partiels : " + sommeTexte() + " = <b>" + etat.total + "</b>.");
+      ensuite(function () { etat.sommeFaite = true; majTout(); });
+    });
+  }
+  etapesModele.push(function () {
+    if (!etat.sommeFaite) { etat.sommeFaite = true; majTout(); }
+    dire(phraseVerification());
+    ensuite(terminer);
+  });
+  etat.etape = 0;
+  avancer();
+}
+function avancer() {
+  if (!libre() || etat.phase !== "modele") return;
+  var f = etapesModele[etat.etape];
+  if (!f) return;
+  etat.etape++;
+  f();
+  majSaisie();
+}
+
+/* ---------- Fin et bilan ---------- */
+function terminer() {
+  etat.phase = "fini";
+  etat.sommeFaite = true;
+  majTout();
+  var A = etat.A, B = etat.B, m = etat.morceaux, T = etat.total;
+  var ns = [], ps = [];
+  for (var i = 0; i < m.length; i++) {
+    ns.push("<span class=\"t-" + famille(m[i].n) + "\">" + m[i].n + "</span>");
+    ps.push("<span class=\"t-" + famille(m[i].n) + "\">" + m[i].p + "</span>");
+  }
+  var h = "<h3>Ce que nous avons fait</h3>";
+  if (m.length > 1) {
+    h += "<p class=\"eq\">" + A + " × " + B + " = (" + ns.join(" + ") + ") × " + B + "</p>";
+    h += "<p class=\"eq\">= " + ps.join(" + ") + "</p>";
+    h += "<p class=\"eq\">= " + T + "</p>";
+    h += "<p>C'est la <b>distributivité</b> : on multiplie chaque morceau, puis on additionne les produits partiels.</p>";
+  } else {
+    h += "<p class=\"eq\">" + A + " × " + B + " = " + T + "</p>";
+  }
+  if (etat.mode !== "je") {
+    h += "<p class=\"stats\">" + pl(m.length, "morceau").replace("morceaus", "morceaux") + " · " + pl(etat.indices, "indice") + " · " + pl(etat.aides, "aide") + "</p>";
+    var opt = decomposer(A).length;
+    if (m.length > opt + 1) h += "<p>Défi pour la prochaine fois : avec les centaines, les dizaines et les unités, tu pourrais le faire en " + pl(opt, "morceau").replace("morceaus", "morceaux") + ".</p>";
+    else if (m.length <= opt && m.length > 1) h += "<p>Découpage efficace!</p>";
+  }
+  $("bilan").innerHTML = h;
+  $("bilan").hidden = false;
+  if (etat.mode === "je") dire("À toi maintenant! Tu peux refaire ce calcul avec moi en « Nous faisons ».");
+  else dire("Bravo! <b>" + A + " × " + B + " = " + T + "</b>. Regarde le bilan à gauche.");
+  confettis();
+}
+
+/* ---------- Affichage ---------- */
+function majTout() {
+  if (!etat.A) return;
+  majProbleme();
+  majEstimation();
+  dessinerAire();
+  majColonne();
+  majSaisie();
+}
+function majProbleme() {
+  var rep = etat.sommeFaite ? "<span class=\"rep\">" + etat.total + "</span>" : "<span class=\"inc\">?</span>";
+  $("enonce").innerHTML = etat.A + " <span class=\"op\">×</span> " + etat.B + " = " + rep;
+}
+function majEstimation() {
+  var e = $("estim");
+  if (etat.estimation === null) { e.className = "chip-estim vide"; e.textContent = "Estimation : à faire"; }
+  else { e.className = "chip-estim"; e.textContent = "Estimation ≈ " + etat.estimation; }
+}
+function dessinerAire() {
+  var A = etat.A, B = etat.B, segs = [], i;
+  for (i = 0; i < etat.morceaux.length; i++) segs.push({ n: etat.morceaux[i].n, p: etat.morceaux[i].p, type: "fait", i: i });
+  if (etat.enCours) segs.push({ n: etat.enCours, type: "encours" });
+  var R = A - etat.fait - etat.enCours;
+  if (R > 0) segs.push({ n: R, type: "reste" });
+  var haut = "", bas = "";
+  for (i = 0; i < segs.length; i++) {
+    var s = segs[i], part = s.n / A, cl = "piece";
+    cl += s.type === "reste" ? " p-reste" : " f-" + famille(s.n);
+    if (s.type === "encours") cl += " p-encours";
+    if (s.type === "fait" && s.i === etat.nouveau) cl += " neuf";
+    if (part < 0.06) cl += " mince"; else if (part < 0.15) cl += " etroit";
+    var contenu;
+    if (s.type === "fait") contenu = "<span class=\"pc-calc\">" + s.n + " × " + B + "</span><span class=\"pc-prod\">" + s.p + "</span>";
+    else if (s.type === "encours") contenu = "<span class=\"pc-calc\">" + s.n + " × " + B + "</span><span class=\"pc-prod\">?</span>";
+    else contenu = "<span class=\"pc-calc\">à calculer</span>";
+    bas += "<div class=\"" + cl + "\" style=\"flex-grow:" + s.n + "\">" + contenu + "</div>";
+    var rc = (s.type === "reste" ? "r-reste" : "") + (part < 0.06 ? " r-mince" : "");
+    haut += "<span class=\"" + rc + "\" style=\"flex-grow:" + s.n + "\">" + s.n + "</span>";
+  }
+  etat.nouveau = -1;
+  $("aire").innerHTML = bas;
+  $("regle").innerHTML = haut;
+  $("largeurA").textContent = A;
+  $("hauteurB").textContent = B;
+  var rt = A - etat.fait;
+  if (rt > 0) $("resteTxt").innerHTML = "Déjà calculé : <b>" + etat.fait + " fois " + B + "</b> · Reste : <b>" + rt + " fois " + B + "</b>";
+  else $("resteTxt").innerHTML = "Les <b>" + A + " fois " + B + "</b> sont tous calculés.";
+}
+function majColonne() {
+  var m = etat.morceaux, h = "";
+  if (!m.length) { $("colonne").innerHTML = "<p class=\"vide-txt\">Chaque morceau calculé viendra s'écrire ici.</p>"; return; }
+  for (var i = 0; i < m.length; i++) {
+    h += "<div class=\"ligne\"><span class=\"pastille f-" + famille(m[i].n) + "\"></span>";
+    h += "<span class=\"calc\">" + m[i].n + " × " + etat.B + (m[i].aide ? "<span class=\"aide\">aidé</span>" : "") + "</span>";
+    h += "<span class=\"prod\">" + (i > 0 ? "+ " : "") + m[i].p + "</span></div>";
+  }
+  var montrer = m.length > 1 && (etat.phase === "additionner" || etat.sommeFaite);
+  if (montrer) {
+    h += "<div class=\"ligne somme\"><span></span><span class=\"calc\">Total</span>";
+    h += etat.sommeFaite ? "<span class=\"prod\">" + etat.total + "</span>" : "<span class=\"prod attente\">?</span>";
+    h += "</div>";
+  }
+  $("colonne").innerHTML = h;
+}
+function majSaisie() {
+  if (!etat.A) return;
+  var ph = etat.phase, B = etat.B;
+  var avecClavier = ["estimer", "choisir", "calculer", "additionner"].indexOf(ph) >= 0;
+  $("saisieZone").hidden = !avecClavier;
+  $("clavier").className = "clavier" + (saisieOuverte() ? "" : " verrouille");
+  var c = "";
+  if (ph === "estimer") c = "Ton estimation de " + etat.A + " × " + B;
+  else if (ph === "choisir") c = "Combien de fois " + B + "?";
+  else if (ph === "calculer") c = etat.enCours + " × " + B + " = ?";
+  else if (ph === "additionner") c = "Somme des produits partiels";
+  $("consigne").textContent = c;
+  $("affichage").innerHTML = saisie ? saisie : "<span class=\"vide\">…</span>";
+  majChoix();
+}
+function majChoix() {
+  var ph = etat.phase, z = $("choix"), dis = libre() ? "" : " disabled";
+  if (ph === "confirmer") {
+    z.innerHTML = "<button class=\"btn btn-plein\" type=\"button\" id=\"cGarder\"" + dis + ">Je garde " + etat.attente + "</button>" +
+      "<button class=\"btn\" type=\"button\" id=\"cChanger\"" + dis + ">Je change</button>";
+    z.hidden = false;
+    $("cGarder").onclick = garder;
+    $("cChanger").onclick = changer;
+  } else if (ph === "modele") {
+    z.innerHTML = "<button class=\"btn btn-tuteur\" type=\"button\" id=\"cSuivant\"" + dis + ">Étape suivante ▶</button>";
+    z.hidden = false;
+    $("cSuivant").onclick = avancer;
+  } else if (ph === "fini") {
+    var h = "<button class=\"btn btn-plein\" type=\"button\" id=\"cAutre\">Une autre multiplication</button>";
+    if (etat.mode === "je") h += "<button class=\"btn btn-tuteur\" type=\"button\" id=\"cRefaire\">Le refaire avec moi</button>";
+    h += "<button class=\"btn\" type=\"button\" id=\"cMenu\">Menu</button>";
+    z.innerHTML = h;
+    z.hidden = false;
+    $("cAutre").onclick = uneAutre;
+    if ($("cRefaire")) $("cRefaire").onclick = function () { demarrer(etat.A, etat.B, "nous"); };
+    $("cMenu").onclick = retourMenu;
+  } else {
+    z.hidden = true;
+    z.innerHTML = "";
+  }
+}
+function garder() {
+  if (!libre() || etat.phase !== "confirmer") return;
+  ajouterBulle("Je garde " + etat.attente + ".", "eleve");
+  accepterMorceau(etat.attente);
+}
+function changer() {
+  if (!libre() || etat.phase !== "confirmer") return;
+  ajouterBulle("Je change.", "eleve");
+  etat.phase = "choisir";
+  majTout();
+  dire("D'accord. Combien de fois " + etat.B + " choisis-tu?");
+}
+function uneAutre() {
+  if (niveauCourant === "perso") { retourMenu(); return; }
+  demarrerNiveau(niveauCourant);
+}
+
+/* ---------- Saisie au clavier ---------- */
+function touche(d) {
+  if (!saisieOuverte() || saisie.length >= 6) return;
+  if (saisie === "0") saisie = "";
+  saisie += d;
+  majSaisie();
+}
+function effacer() { if (!saisieOuverte()) return; saisie = saisie.slice(0, -1); majSaisie(); }
+function vider() { if (!saisieOuverte()) return; saisie = ""; majSaisie(); }
+function valider() {
+  if (!saisieOuverte() || saisie === "") return;
+  var v = parseInt(saisie, 10);
+  saisie = "";
+  majSaisie();
+  var ph = etat.phase;
+  if (ph === "estimer") { ajouterBulle("Mon estimation : " + v, "eleve"); traiterEstimation(v); }
+  else if (ph === "choisir") { ajouterBulle("Je calcule " + v + " fois " + etat.B + ".", "eleve"); choisirMorceau(v); }
+  else if (ph === "calculer") { ajouterBulle(etat.enCours + " × " + etat.B + " = " + v, "eleve"); calculerMorceau(v); }
+  else if (ph === "additionner") { ajouterBulle(sommeTexte() + " = " + v, "eleve"); calculerSomme(v); }
+}
+
+$("clavier").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-k]");
+  if (!b) return;
+  var k = b.getAttribute("data-k");
+  if (k === "retour") effacer();
+  else if (k === "vider") vider();
+  else if (k === "valider") valider();
+  else if (k === "indice") indice();
+  else touche(k);
+});
+
+/* ---------- Accueil : modes, niveaux, nombres choisis ---------- */
+$("tuilesMode").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-mode]");
+  if (!b) return;
+  modeChoisi = b.getAttribute("data-mode");
+  var t = document.querySelectorAll("#tuilesMode .tuile");
+  for (var i = 0; i < t.length; i++) t[i].setAttribute("aria-pressed", t[i] === b ? "true" : "false");
+});
+var niv = document.querySelectorAll(".niveau");
+for (var i = 0; i < niv.length; i++) {
+  niv[i].addEventListener("click", function () { demarrerNiveau(parseInt(this.getAttribute("data-niveau"), 10)); });
+}
+
+function majPerso() {
+  $("champA").innerHTML = perso.A ? perso.A : "<span class=\"vide\">grand</span>";
+  $("champB").innerHTML = perso.B ? perso.B : "<span class=\"vide\">petit</span>";
+  $("champA").className = "champ" + (perso.actif === "A" ? " actif" : "");
+  $("champB").className = "champ" + (perso.actif === "B" ? " actif" : "");
+}
+function tapePerso(k) {
+  var cle = perso.actif;
+  if (k === "retour") perso[cle] = perso[cle].slice(0, -1);
+  else if (perso[cle].length < 3) {
+    if (perso[cle] === "0") perso[cle] = "";
+    perso[cle] += k;
+  }
+  majPerso();
+}
+(function () {
+  var touches = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "retour"];
+  var h = "";
+  for (var i = 0; i < touches.length; i++) {
+    h += "<button type=\"button\" data-p=\"" + touches[i] + "\"" + (touches[i] === "retour" ? " aria-label=\"Effacer\"" : "") + ">" + (touches[i] === "retour" ? "⌫" : touches[i]) + "</button>";
+  }
+  $("miniClavier").innerHTML = h;
+})();
+$("miniClavier").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-p]");
+  if (b) tapePerso(b.getAttribute("data-p"));
+});
+$("champA").onclick = function () { perso.actif = "A"; majPerso(); };
+$("champB").onclick = function () { perso.actif = "B"; majPerso(); };
+$("btnPerso").onclick = function () {
+  var A = parseInt(perso.A, 10), B = parseInt(perso.B, 10), msg = $("persoMsg");
+  if (isNaN(A) || isNaN(B) || A < 2 || B < 2) {
+    msg.className = "perso-msg erreur";
+    msg.textContent = "Écris deux nombres plus grands que 1.";
+    return;
+  }
+  if (A < B) { var t = A; A = B; B = t; }
+  if (A > 999 || B > 99) {
+    msg.className = "perso-msg erreur";
+    msg.textContent = "Le grand facteur va jusqu'à 999 et le petit jusqu'à 99.";
+    return;
+  }
+  msg.className = "perso-msg";
+  msg.textContent = "Touche une case, puis tape le nombre. Jusqu'à 999 × 99.";
+  niveauCourant = "perso";
+  demarrer(A, B, modeChoisi);
+};
+
+/* ---------- Clavier physique ---------- */
+document.addEventListener("keydown", function (e) {
+  var k = e.key;
+  if (!$("voileCriteres").hidden) { if (k === "Escape") $("voileCriteres").hidden = true; return; }
+  if (!$("accueil").hidden) {
+    if (/^[0-9]$/.test(k)) tapePerso(k);
+    else if (k === "Backspace") tapePerso("retour");
+    else if (k === "Tab" && document.activeElement === document.body) { e.preventDefault(); perso.actif = perso.actif === "A" ? "B" : "A"; majPerso(); }
+    return;
+  }
+  if (/^[0-9]$/.test(k)) touche(k);
+  else if (k === "Backspace") effacer();
+  else if (k === "Enter") {
+    if (etat.phase === "modele") { e.preventDefault(); avancer(); }
+    else if (saisieOuverte()) { e.preventDefault(); valider(); }
+  }
+});
+
+/* ---------- Critères, plein écran, menu ---------- */
+(function () {
+  var h = "";
+  for (var i = 0; i < CRITERES.length; i++) h += "<div class=\"critere\"><b>" + (i + 1) + "</b><span>" + CRITERES[i] + "</span></div>";
+  $("criteresAccueil").innerHTML = h;
+  $("criteresVoile").innerHTML = h;
+})();
+$("btnCriteres").onclick = function () { $("voileCriteres").hidden = false; };
+$("fermerCriteres").onclick = function () { $("voileCriteres").hidden = true; };
+$("voileCriteres").onclick = function (e) { if (e.target === this) this.hidden = true; };
+$("btnMenu").onclick = retourMenu;
+$("btnPlein").onclick = function () {
+  try {
+    if (!document.fullscreenElement) {
+      var p = document.documentElement.requestFullscreen();
+      if (p && p.catch) p.catch(function () {});
+    } else {
+      document.exitFullscreen();
+    }
+  } catch (err) {}
+};
+if (IMAGE_TUTEUR) $("avatarTete").outerHTML = avatarHTML();
+
+/* ---------- Confettis (couleurs des valeurs de position) ---------- */
+function confettis() {
+  if (reduit) return;
+  var cv = $("confettis"), ctx = cv.getContext("2d");
+  cv.width = window.innerWidth;
+  cv.height = window.innerHeight;
+  cv.hidden = false;
+  var couleurs = ["#3B6FD9", "#2B8A3E", "#B87D00", "#8C4FD1", "#D9480F"];
+  var parts = [];
+  for (var i = 0; i < 160; i++) {
+    parts.push({
+      x: cv.width / 2 + (Math.random() - 0.5) * 240, y: cv.height * 0.6,
+      vx: (Math.random() - 0.5) * 15, vy: -Math.random() * 15 - 6,
+      r: Math.random() * 7 + 5, c: couleurs[i % couleurs.length],
+      a: Math.random() * 6, va: (Math.random() - 0.5) * 0.3
+    });
+  }
+  var debut = null;
+  function image(t) {
+    if (debut === null) debut = t;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    for (var j = 0; j < parts.length; j++) {
+      var p = parts[j];
+      p.vy += 0.35; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.a += p.va;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r);
+      ctx.restore();
+    }
+    if (t - debut < 3000) requestAnimationFrame(image);
+    else { ctx.clearRect(0, 0, cv.width, cv.height); cv.hidden = true; }
+  }
+  requestAnimationFrame(image);
+}
+
+majPerso();
+</script>
+</body>
+</html>

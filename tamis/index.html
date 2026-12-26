@@ -1,0 +1,1189 @@
+<!DOCTYPE html><meta charset="utf-8">
+<html lang="fr">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Tamis — La phrase dictée du jour (5e année)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Grandstander:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --papier: oklch(97.6% 0.014 85);
+  --blanc: oklch(99.3% 0.005 85);
+  --encre: oklch(27% 0.07 262);
+  --doux: oklch(42% 0.045 258);
+  --bleu: oklch(42% 0.13 258);
+  --bleu-pale: oklch(93.5% 0.03 250);
+  --ligne: oklch(85% 0.045 245);
+  --marge: oklch(47% 0.18 25);
+  --vert: oklch(44% 0.11 150);
+  --vert-pale: oklch(94.5% 0.045 150);
+  --ambre: oklch(46% 0.11 60);
+  --ambre-pale: oklch(94.5% 0.055 80);
+  --sarcelle: oklch(45% 0.09 200);
+  --f-titre: "Grandstander", "Nunito", sans-serif;
+  --f-mot: "Andika", "Nunito", sans-serif;
+  --courbe: cubic-bezier(0.22, 1, 0.36, 1);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body {
+  height: 100vh; overflow: hidden; display: flex; flex-direction: column;
+  background: var(--papier); color: var(--encre);
+  font-family: "Nunito", sans-serif; font-size: 22px; line-height: 1.45;
+  caret-color: var(--bleu); accent-color: var(--bleu);
+  -webkit-tap-highlight-color: transparent;
+}
+::selection { background: oklch(88% 0.08 245); color: var(--encre); }
+:focus-visible { outline: 4px solid var(--bleu); outline-offset: 3px; border-radius: 10px; }
+* { scrollbar-width: thin; scrollbar-color: var(--ligne) transparent; }
+.ico { width: 1.15em; height: 1.15em; flex: none; }
+
+/* En-tête */
+.entete { display: flex; align-items: center; gap: 24px; padding: 10px 24px; background: var(--blanc); border-bottom: 3px solid var(--ligne); }
+.marque { display: flex; align-items: center; gap: 12px; }
+.marque .logo { width: 54px; height: 54px; color: var(--bleu); }
+.marque-nom { font-family: var(--f-titre); font-weight: 800; font-size: 38px; line-height: 1; color: var(--bleu); }
+.marque-sous { font-size: 18px; font-weight: 700; color: var(--doux); }
+.etapes { display: flex; gap: 4px; margin: 0 auto; padding: 0; list-style: none; }
+.etapes button { min-height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 16px 0 10px; border: none; background: none; border-radius: 30px; font: 700 20px "Nunito", sans-serif; color: var(--doux); cursor: pointer; }
+.etapes .num { width: 38px; height: 38px; border-radius: 50%; border: 2.5px solid currentColor; display: grid; place-items: center; font-weight: 800; font-variant-numeric: tabular-nums; }
+.etapes button[aria-current="step"] { background: var(--bleu); color: #fff; }
+.etapes button:disabled { opacity: .4; cursor: default; }
+.etapes button:active:not(:disabled) { background: var(--bleu-pale); }
+
+/* Boutons */
+.btn { min-height: 56px; padding: 0 22px; border-radius: 12px; border: 2.5px solid var(--bleu); background: var(--blanc); color: var(--bleu); font: 800 21px "Nunito", sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; transition: background .15s var(--courbe); }
+.btn .ico { width: 26px; height: 26px; }
+.btn:active:not(:disabled) { background: var(--bleu-pale); transform: translateY(1px); }
+.btn[aria-pressed="true"] { background: var(--bleu-pale); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn-principal { background: var(--marge); border-color: var(--marge); color: #fff; box-shadow: 0 3px 10px oklch(40% 0.12 25 / .25); }
+.btn-principal:active:not(:disabled) { background: oklch(40% 0.17 25); }
+.btn-icone { width: 56px; padding: 0; border-color: var(--ligne); color: var(--doux); }
+.btn-rond { width: 54px; height: 54px; border-radius: 50%; border: 2.5px solid var(--ligne); background: var(--blanc); color: var(--bleu); display: grid; place-items: center; cursor: pointer; flex: none; }
+.btn-rond .ico { width: 28px; height: 28px; }
+.btn-rond:active { background: var(--bleu-pale); }
+
+.barre-action { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 24px; border-top: 2px solid var(--ligne); background: var(--blanc); flex-wrap: wrap; }
+.barre-action .droite { display: flex; gap: 12px; flex-wrap: wrap; margin-left: auto; }
+main#scene { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.petit-titre { font-family: var(--f-titre); font-weight: 700; font-size: 26px; margin: 0 0 10px; color: var(--bleu); }
+.lbl { font-size: 18px; font-weight: 800; color: var(--doux); }
+.petite-note { font-size: 17px; color: var(--doux); margin: 10px 0 0; text-wrap: pretty; }
+.vide { font-size: 18px; color: var(--doux); margin: 8px 0; }
+input[type="text"], textarea { font-family: var(--f-mot); color: var(--encre); background: var(--blanc); border: 2.5px solid var(--ligne); border-radius: 12px; }
+input[type="text"]:focus, textarea:focus { border-color: var(--bleu); outline: none; }
+
+/* Étape 1 : choisir */
+.choisir { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(300px, 380px) 1fr; }
+.choisir-filtres { padding: 22px 26px; overflow: auto; border-right: 2px solid var(--ligne); }
+.segment { display: flex; border: 2.5px solid var(--bleu); border-radius: 14px; overflow: hidden; margin-bottom: 24px; }
+.segment button { flex: 1; min-height: 56px; border: none; border-left: 2px solid var(--bleu); background: var(--blanc); font: 800 20px "Nunito", sans-serif; color: var(--bleu); cursor: pointer; font-variant-numeric: tabular-nums; }
+.segment button:first-child { border-left: none; }
+.segment button[aria-pressed="true"] { background: var(--bleu); color: #fff; }
+.liste-notions { display: flex; flex-direction: column; gap: 4px; margin-bottom: 26px; }
+.liste-notions button { min-height: 54px; text-align: left; border: 2px solid transparent; border-radius: 12px; background: none; font: 700 19px "Nunito", sans-serif; color: var(--encre); padding: 6px 12px; display: flex; justify-content: space-between; gap: 10px; align-items: center; cursor: pointer; }
+.liste-notions button[aria-pressed="true"] { background: var(--bleu-pale); border-color: var(--bleu); }
+.code { font-size: 16px; font-weight: 800; color: var(--bleu); font-variant-numeric: tabular-nums; white-space: nowrap; }
+textarea { width: 100%; font-size: 24px; padding: 10px 12px; resize: vertical; line-height: 1.35; }
+.plein-large { width: 100%; margin-top: 10px; }
+.choisir-liste { display: flex; flex-direction: column; min-height: 0; }
+.liste-tete { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 26px 6px; flex-wrap: wrap; }
+.compte { margin: 0; font-size: 19px; font-weight: 800; color: var(--doux); font-variant-numeric: tabular-nums; }
+.avis { margin: 0 26px 6px; font-size: 18px; color: var(--doux); display: flex; gap: 8px; align-items: center; }
+.reprise { margin: 12px 26px 0; padding: 8px 8px 8px 18px; background: var(--bleu-pale); border-radius: 14px; display: flex; align-items: center; justify-content: space-between; gap: 14px; font-size: 20px; flex-wrap: wrap; }
+.rangees { flex: 1; overflow: auto; padding: 0 26px 16px; }
+.sous-liste { font-family: var(--f-titre); font-weight: 700; font-size: 22px; color: var(--doux); margin: 16px 0 2px; }
+.rangee { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 2px solid var(--ligne); cursor: pointer; }
+.rangee.choisie { background: var(--bleu-pale); }
+.r-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.r-titre { font-family: var(--f-titre); font-weight: 700; font-size: 26px; line-height: 1.2; display: flex; align-items: center; gap: 10px; color: var(--encre); }
+.r-titre .ico { width: 28px; height: 28px; color: var(--bleu); }
+.r-meta { font-size: 17px; color: var(--doux); font-weight: 600; }
+.r-faite { font-size: 17px; color: var(--vert); font-weight: 800; display: inline-flex; gap: 6px; align-items: center; }
+.r-phrase { font-family: var(--f-mot); font-size: 30px; margin-top: 4px; }
+.choix-actuel { margin: 0; font-size: 20px; }
+
+/* Étape 2 : dicter */
+.dicter { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; padding: 24px; text-align: center; }
+.grand-titre { font-family: var(--f-titre); font-weight: 800; font-size: clamp(44px, 4.6vw, 86px); line-height: 1.1; margin: 0; color: var(--bleu); text-wrap: balance; }
+.lectures { display: flex; gap: 14px; list-style: none; padding: 0; margin: 0; flex-wrap: wrap; justify-content: center; }
+.lectures li { display: flex; align-items: center; gap: 12px; font-size: clamp(22px, 1.8vw, 32px); font-weight: 700; color: var(--doux); padding: 10px 20px 10px 12px; border-radius: 18px; }
+.lectures li.actuelle { background: var(--blanc); color: var(--encre); font-weight: 800; box-shadow: 0 4px 14px oklch(40% 0.05 258 / .14); }
+.lectures .num { width: 46px; height: 46px; border-radius: 50%; border: 3px solid currentColor; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+.lectures li.actuelle .num { background: var(--bleu); border-color: var(--bleu); color: #fff; }
+.lectures li.faite .num { background: var(--vert); border-color: var(--vert); color: #fff; }
+.lectures .num .ico { width: 26px; height: 26px; }
+.rangee-boutons { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.cases { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; max-width: 1400px; }
+.case { width: clamp(64px, 6vw, 120px); height: 14px; border-bottom: 5px solid var(--bleu); }
+.compte-mots { margin: -18px 0 0; font-size: 22px; font-weight: 800; color: var(--bleu); font-variant-numeric: tabular-nums; }
+.rappel { margin: 0; font-size: clamp(22px, 1.8vw, 30px); font-weight: 700; display: flex; gap: 14px 26px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.rappel span { display: inline-flex; gap: 8px; align-items: center; }
+.rappel .ico { color: var(--bleu); }
+.secret-zone { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.secret { font-family: var(--f-mot); font-size: 26px; background: var(--bleu-pale); padding: 4px 14px; border-radius: 10px; }
+
+/* Étapes 3 et 4 : l'atelier des colonnes */
+.atelier { flex: 1; min-height: 0; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.atelier.tri { grid-template-columns: minmax(0, 1fr) auto; }
+.plan { display: flex; flex-direction: column; min-height: 0; position: relative; }
+.outils { display: flex; align-items: center; gap: 14px; padding: 12px 24px; border-bottom: 2px solid var(--ligne); flex-wrap: wrap; min-height: 82px; }
+.outils input[type="text"] { flex: 1; min-width: 240px; min-height: 56px; font-size: 26px; padding: 0 14px; }
+.outils-2 { min-height: 0; padding-top: 8px; padding-bottom: 8px; justify-content: space-between; }
+.message { font-size: 19px; font-weight: 700; color: var(--doux); margin: 0; font-variant-numeric: tabular-nums; text-wrap: pretty; }
+.message.fort { color: var(--encre); font-size: 22px; }
+.bandeau { display: flex; align-items: center; gap: 12px; font-size: clamp(20px, 1.6vw, 26px); font-weight: 800; }
+.bandeau > .ico { width: 30px; height: 30px; color: var(--bleu); }
+.rond { width: 48px; height: 48px; border-radius: 50%; background: var(--bleu-pale); color: var(--bleu); display: grid; place-items: center; flex: none; }
+.rond .ico { width: 28px; height: 28px; }
+.bandeau .rond { background: var(--bleu); color: #fff; }
+.colonnes { flex: 1; min-height: 0; overflow: auto; display: flex; flex-wrap: wrap; align-content: flex-start; padding: 10px 14px 24px; }
+.col { flex: 1 0 auto; min-width: 98px; display: flex; flex-direction: column; gap: 4px; padding: 6px 10px 16px; border-left: 2px solid var(--ligne); transition: background .2s var(--courbe); }
+.col:first-child { border-left-color: transparent; }
+.col.ponct { flex-grow: 0; min-width: 90px; }
+.colonnes.deux-rangees .col { flex-grow: 0; padding-right: 22px; }
+.col.cible { background: var(--bleu-pale); }
+.col.ok { background: var(--vert-pale); }
+.col.revoir { background: var(--ambre-pale); }
+.col-tete { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 54px; font-size: 17px; font-weight: 800; color: var(--doux); font-variant-numeric: tabular-nums; }
+.col-statut { min-height: 26px; }
+.badge { display: inline-flex; gap: 5px; align-items: center; font-size: 17px; font-weight: 800; }
+.badge .ico { width: 22px; height: 22px; }
+.badge.ok { color: var(--vert); }
+.badge.revoir { color: var(--ambre); }
+.badge.trier { color: var(--bleu); }
+.g-ligne { display: flex; align-items: center; gap: 2px; }
+.graphie { min-height: 58px; padding: 4px 10px; border: none; border-radius: 10px; background: none; color: var(--encre); display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; cursor: pointer; }
+.graphie.fixe { cursor: default; }
+button.graphie:active { background: var(--bleu-pale); }
+.graphie .mot { font-family: var(--f-mot); font-size: var(--tg, clamp(26px, 2.3vw, 46px)); line-height: 1.2; white-space: nowrap; transition: opacity .2s var(--courbe), color .2s var(--courbe); }
+.graphie.barree .mot { text-decoration: line-through; text-decoration-thickness: 5px; text-decoration-color: var(--marge); color: var(--doux); opacity: .6; }
+.graphie .s-ico { color: var(--doux); display: inline-flex; }
+.graphie .s-ico .ico { width: 26px; height: 26px; }
+.oubli { font-family: "Nunito", sans-serif; font-size: 16px; font-weight: 800; color: var(--doux); margin-left: 6px; }
+.g-retirer { width: 54px; height: 54px; flex: none; border: none; background: none; color: var(--doux); border-radius: 50%; cursor: pointer; display: grid; place-items: center; }
+.g-retirer .ico { width: 24px; height: 24px; }
+.g-retirer:active { background: var(--bleu-pale); }
+.ajout { min-height: 54px; padding: 0 6px; border: 2.5px dashed var(--ligne); border-radius: 12px; background: none; color: var(--bleu); font: 800 17px "Nunito", sans-serif; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; margin-top: 6px; }
+.ajout:active { background: var(--bleu-pale); }
+
+.tiroir { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; max-height: 58%; overflow: auto; background: var(--blanc); border-top: 3px solid var(--bleu); box-shadow: 0 -10px 28px oklch(40% 0.05 258 / .16); padding: 14px 24px 20px; animation: monte .25s var(--courbe); }
+@keyframes monte { from { transform: translateY(18px); } to { transform: none; } }
+.tiroir-tete { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 12px; }
+.tiroir h3 { font-family: var(--f-titre); font-weight: 700; font-size: 28px; margin: 0; color: var(--bleu); display: flex; gap: 10px; align-items: center; }
+.puces { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.puce { min-height: 66px; padding: 0 22px; border: 2.5px solid var(--bleu); border-radius: 14px; background: var(--blanc); font-family: var(--f-mot); font-size: 34px; color: var(--encre); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.puce:active:not(:disabled) { background: var(--bleu-pale); }
+.puce:disabled { border-color: var(--ligne); color: var(--doux); cursor: default; }
+.puce .ico { width: 24px; height: 24px; color: var(--vert); }
+.autre { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.autre input { min-height: 58px; font-size: 28px; padding: 0 14px; width: 320px; max-width: 100%; }
+.aide-strat { display: flex; gap: 12px; align-items: center; font-size: 22px; font-weight: 800; color: var(--bleu); margin: 0 0 10px; }
+.aide-texte { font-size: clamp(24px, 2vw, 34px); line-height: 1.45; max-width: 62ch; margin: 0 0 16px; text-wrap: pretty; }
+
+.strategies { width: clamp(280px, 20vw, 370px); border-left: 2px solid var(--ligne); padding: 16px 14px; overflow: auto; background: var(--blanc); }
+.strat { width: 100%; min-height: 66px; display: flex; gap: 12px; align-items: center; text-align: left; font: 700 19px "Nunito", sans-serif; color: var(--encre); border: 2.5px solid transparent; background: none; border-radius: 14px; padding: 6px 10px; margin-bottom: 4px; cursor: pointer; line-height: 1.25; }
+.strat[aria-pressed="true"] { background: var(--bleu-pale); border-color: var(--bleu); }
+.strat[aria-pressed="true"] .rond { background: var(--bleu); color: #fff; }
+.strat:active { background: var(--bleu-pale); }
+
+/* Étape 5 : écrire */
+.ecrire { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 20px 32px; }
+.consigne { font-size: clamp(26px, 2.4vw, 42px); font-weight: 800; margin: 0; text-align: center; text-wrap: balance; }
+.bande { position: relative; width: min(100%, 1720px); background: var(--blanc); border-radius: 18px; padding: 96px 40px 96px; box-shadow: 0 4px 18px oklch(40% 0.05 258 / .10);
+  background-image: linear-gradient(var(--ligne), var(--ligne)), linear-gradient(var(--ligne), var(--ligne));
+  background-size: calc(100% - 64px) 2px, calc(100% - 64px) 2px; background-position: 32px 28px, 32px calc(100% - 28px); background-repeat: no-repeat; }
+.phrase-finale { position: relative; z-index: 1; margin: 0; display: flex; flex-wrap: wrap; justify-content: center; column-gap: .32em; row-gap: 120px; font-family: var(--f-mot); font-size: clamp(36px, 3.5vw, 70px); line-height: 1.25; }
+.phrase-finale .colle { margin-left: -.3em; }
+.arcs { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; z-index: 2; }
+.arc { fill: none; stroke-width: 4; stroke-linecap: round; }
+.arc-n { stroke: var(--bleu); }
+.arc-v { stroke: var(--sarcelle); }
+.pointe-n { fill: var(--bleu); }
+.pointe-v { fill: var(--sarcelle); }
+.bande.cachee .phrase-finale, .bande.cachee .arcs { visibility: hidden; }
+.legende { display: flex; gap: 14px 34px; flex-wrap: wrap; justify-content: center; font-size: 20px; font-weight: 700; }
+.legende span { display: inline-flex; gap: 10px; align-items: center; }
+.trait { display: inline-block; width: 46px; border-top: 5px solid; border-radius: 3px; }
+.trait-n { border-color: var(--bleu); }
+.trait-v { border-color: var(--sarcelle); }
+.bilan { font-size: 22px; text-align: center; max-width: 80ch; margin: 0; text-wrap: pretty; font-variant-numeric: tabular-nums; }
+.strat-utilisee { display: inline-flex; gap: 6px; align-items: center; margin: 2px 12px; font-weight: 700; vertical-align: middle; }
+.strat-utilisee .ico { width: 26px; height: 26px; color: var(--bleu); }
+
+/* Pied */
+.pied { display: flex; justify-content: space-between; gap: 6px 20px; flex-wrap: wrap; padding: 7px 24px; font-size: 16px; color: var(--doux); border-top: 2px solid var(--ligne); background: var(--blanc); }
+.pied .credit { font-weight: 800; color: var(--bleu); }
+
+body.grand-ecran .pied, body.grand-ecran .marque-sous { display: none; }
+#confettis { position: fixed; inset: 0; pointer-events: none; display: none; z-index: 50; }
+#impression { display: none; }
+
+@media (max-width: 1150px) {
+  .etapes .lib, .marque-sous { display: none; }
+  .etapes button { padding: 0 8px; }
+}
+@media (max-width: 900px) {
+  .choisir { grid-template-columns: 1fr; overflow: auto; }
+  .choisir-filtres { border-right: none; border-bottom: 2px solid var(--ligne); }
+  .choisir-liste { min-height: 70vh; }
+  .atelier.tri { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .strategies { width: auto; border-left: none; border-top: 2px solid var(--ligne); display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; padding: 8px 10px; }
+  .strategies .petit-titre { display: none; }
+  .strat { width: auto; flex: none; max-width: 250px; margin: 0; font-size: 17px; }
+  .pied > span:first-child { display: none; }
+  #pe-lib { display: none; }
+  .entete { gap: 10px; padding: 8px 12px; }
+  .marque-nom { font-size: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tiroir { animation: none; }
+  * { transition: none !important; }
+}
+@media print {
+  body { display: block; height: auto; overflow: visible; background: #fff; font-size: 12pt; }
+  body > *:not(#impression) { display: none !important; }
+  #impression { display: block !important; color: #000; }
+  #impression h1 { font-family: var(--f-titre); font-size: 20pt; margin: 0 0 4pt; }
+  #impression p { margin: 0 0 10pt; }
+  #impression table { width: 100%; border-collapse: collapse; }
+  #impression th, #impression td { border: 1px solid #999; padding: 5pt 7pt; text-align: left; vertical-align: top; }
+  #impression td.ph { font-family: var(--f-mot); font-size: 14pt; }
+  #impression tr { break-inside: avoid; }
+}
+@media (max-width: 640px) { .etapes { flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 100%; } .etapes button { min-height: 48px; padding: 0 3px; } }
+</style>
+</head>
+<body>
+<header class="entete">
+  <div class="marque">
+    <span id="logo"></span>
+    <div>
+      <div class="marque-nom">Le Tamis</div>
+      <div class="marque-sous">La phrase dictée du jour · 5<sup>e</sup> année</div>
+    </div>
+  </div>
+  <ol class="etapes" id="etapes"></ol>
+  <button class="btn" id="btn-pe" data-a="pe" aria-label="Plein écran"><span id="pe-ico"></span><span id="pe-lib">Plein écran</span></button>
+</header>
+<main id="scene"></main>
+<footer class="pied">
+  <span>Curriculum de l'Ontario, Français (2023), 5<sup>e</sup> année : attentes B2, B3 et D2 · contenus B2.2, B2.3, B3.2, B3.3 et D2.6 · d'après la phrase dictée du jour de D.&nbsp;Cogis (2005)</span>
+  <span class="credit">Outil conçu par M. Rodrigue Oligny, EAO</span>
+</footer>
+<canvas id="confettis"></canvas>
+<section id="impression"></section>
+<script>
+var SOURCE_HTML = "<!DOCTYPE html>" + document.documentElement.outerHTML;
+(function () {
+var NB = String.fromCharCode(160);
+var DQ = String.fromCharCode(34);
+function el(id) { return document.getElementById(id); }
+
+var ICONES = {
+  tamis: "<ellipse cx='12' cy='6.5' rx='9' ry='3'/><path d='M3 6.5V9c0 4 4 7 9 7s9-3 9-7V6.5'/><path d='M8 10.5v3M12 11v4M16 10.5v3'/><circle cx='10' cy='20.5' r='1.1' fill='currentColor' stroke='none'/><circle cx='14.5' cy='22' r='1.1' fill='currentColor' stroke='none'/>",
+  oreille: "<path d='M6.5 9.5a5.5 5.5 0 0 1 11 0c0 3.4-3.2 4-3.2 7a2.8 2.8 0 0 1-5.4 1'/><path d='M9.8 9.8a2.2 2.2 0 0 1 4.4 0c0 1.1-1 1.6-1.6 2.2'/>",
+  famille: "<path d='M12 21v-9M12 12 6.5 8M12 12l5.5-4M12 12V6'/><circle cx='5.5' cy='6.5' r='2'/><circle cx='18.5' cy='6.5' r='2'/><circle cx='12' cy='4' r='2'/>",
+  livre: "<path d='M3.5 5.5h6A2.5 2.5 0 0 1 12 8v11.5a2 2 0 0 0-2-2H3.5z'/><path d='M20.5 5.5h-6A2.5 2.5 0 0 0 12 8v11.5a2 2 0 0 1 2-2h6.5z'/>",
+  det: "<circle cx='4.8' cy='12' r='2.2'/><path d='M9 12h2.5'/><circle cx='16' cy='7.8' r='2.1'/><circle cx='16' cy='16.2' r='2.1'/><circle cx='20.3' cy='12' r='2.1'/>",
+  sujet: "<path d='M3 18.5h6M15 18.5h6'/><path d='M6 15.5c0-6.5 12-6.5 12 0'/><path d='M15.3 13.6 18 15.6l2.2-2.6'/>",
+  remplace: "<path d='M4 8h14M14.5 4.5 18 8l-3.5 3.5'/><path d='M20 16H6M9.5 12.5 6 16l3.5 3.5'/>",
+  majuscule: "<path d='M3.5 19 8.5 5l5 14M5.4 14h6.2'/><circle cx='18.5' cy='18' r='1.5' fill='currentColor' stroke='none'/>",
+  ampoule: "<path d='M9 18h6M10 21h4'/><path d='M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z'/>",
+  plus: "<path d='M12 5v14M5 12h14'/>",
+  x: "<path d='M6 6l12 12M18 6 6 18'/>",
+  check: "<path d='M4.5 12.5 9.5 17.5 19.5 6.5'/>",
+  question: "<path d='M9.2 9a2.9 2.9 0 1 1 4.2 2.6c-.8.4-1.4 1.1-1.4 2v.9'/><circle cx='12' cy='18.3' r='1.2' fill='currentColor' stroke='none'/>",
+  filtre: "<path d='M4 5h16l-6.2 7.2V18l-3.6 2v-7.8z'/>",
+  oeil: "<path d='M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z'/><circle cx='12' cy='12' r='3'/>",
+  oeilbarre: "<path d='M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z'/><circle cx='12' cy='12' r='3'/><path d='M4 4l16 16'/>",
+  plein: "<path d='M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'/>",
+  quitter: "<path d='M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5'/>",
+  suivant: "<path d='M5 12h14M13 6l6 6-6 6'/>",
+  retour: "<path d='M19 12H5M11 6l-6 6 6 6'/>",
+  imprimer: "<path d='M7 9V3.5h10V9'/><path d='M7 17.5H4V10h16v7.5h-3'/><path d='M7 14h10v6.5H7z'/>",
+  relire: "<circle cx='10.5' cy='10.5' r='6'/><path d='M15 15l5.5 5.5'/>",
+  chaine: "<path d='M9.5 14.5l5-5'/><path d='M10.8 6.7l1.6-1.6a3.8 3.8 0 0 1 5.4 5.4l-1.6 1.6'/><path d='M13.2 17.3l-1.6 1.6a3.8 3.8 0 0 1-5.4-5.4l1.6-1.6'/>",
+  recommencer: "<path d='M4 12a8 8 0 1 0 2.4-5.7'/><path d='M4 4.5v4h4'/>"
+};
+function ico(n, cls) {
+  return "<svg class='ico" + (cls ? " " + cls : "") + "' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>" + (ICONES[n] || "") + "</svg>";
+}
+
+var NOTIONS_ORDRE = ["gn", "verbe", "pp", "temps", "homo", "muettes", "majpoint"];
+var NOTIONS = {
+  gn: { nom: "Accord dans le groupe du nom", code: "B3.2" },
+  verbe: { nom: "Accord du verbe (sujet éloigné, sujet multiple)", code: "B3.2" },
+  pp: { nom: "Participe passé et infinitif (é / er)", code: "B3.2" },
+  temps: { nom: "Terminaisons des verbes (imparfait, futur)", code: "B3.2" },
+  homo: { nom: "Homophones", code: "B3.2" },
+  muettes: { nom: "Lettres muettes et familles de mots", code: "B2.3" },
+  majpoint: { nom: "Ponctuation : virgule et point d'interrogation", code: "B3.3" }
+};
+
+var STRATS = [
+  { id: "ecoute", nom: "J'écoute chaque son du mot", ico: "oreille" },
+  { id: "famille", nom: "Je pense à un mot de la même famille", ico: "famille" },
+  { id: "mur", nom: "Je vérifie dans le dictionnaire ou sur le mur de mots", ico: "livre" },
+  { id: "det", nom: "Je trouve le nom noyau : un ou plusieurs ? masculin ou féminin ?", ico: "det" },
+  { id: "sujet", nom: "Je trouve le vrai sujet du verbe, même s'il est loin", ico: "sujet" },
+  { id: "etre", nom: "Avec être, le participe passé s'accorde avec le sujet", ico: "chaine" },
+  { id: "remplace", nom: "Je remplace par un autre mot pour vérifier (avait, vendu, mordre…)", ico: "remplace" },
+  { id: "majuscule", nom: "Je vérifie la majuscule et la ponctuation", ico: "majuscule" }
+];
+function strat(id) { for (var i = 0; i < STRATS.length; i++) { if (STRATS[i].id === id) return STRATS[i]; } return null; }
+
+/* Banque de phrases de 5e année. ch : chaînes d'accord [type, donneur, [receveurs]] ; n = s'accorde avec le nom, v = s'accorde avec le sujet */
+var BANQUE = [
+  { id: "c01", n: 1, titre: "Les orignaux", texte: "Les orignaux mangent des branches en hiver.", notions: ["gn", "verbe"],
+    pieges: { "orignaux": ["orignals", "orignaus", "orignal", "originaux"], "mangent": ["mange", "manges", "mangents"], "branches": ["branche", "branchent"], "hiver": ["hivers", "iver", "hivère"] },
+    aides: { "orignaux": ["det", "Je regarde le déterminant : « les ». Il y a plusieurs orignaux. Les noms en -al font leur pluriel en -aux : un orignal, des orignaux."], "mangent": ["sujet", "Qui est-ce qui mangent ? Les orignaux. C'est « ils ». Le verbe finit par -ent."], "hiver": ["mur", "Hiver commence par un h muet. C'est un mot à retenir : h-i-v-e-r."] },
+    ch: [["n", 1, [0]], ["v", 1, [2]], ["n", 4, [3]]] },
+  { id: "c02", n: 1, titre: "L'exposé", texte: "Julien et Sarah préparent un exposé sur les volcans.", notions: ["verbe", "homo"],
+    pieges: { "et": ["est", "é"], "préparent": ["prépare", "prépares", "préparant"], "exposé": ["exposer", "exposée", "exposés", "éxposé"], "volcans": ["volcan", "volquans"] },
+    aides: { "et": ["remplace", "Je remplace par « et puis » : « Julien et puis Sarah ». Ça se dit ! Alors c'est et."], "préparent": ["sujet", "Qui est-ce qui préparent ? Julien et Sarah. Deux personnes, ça fait « ils ». Le verbe finit par -ent."], "exposé": ["remplace", "Ici, exposé est un nom : « un exposé ». Je ne peux pas dire « un exposer ». Alors il finit par é."] },
+    ch: [["v", 0, [3]], ["v", 2, [3]], ["n", 5, [4]], ["n", 8, [7]]] },
+  { id: "c03", n: 1, titre: "À la récréation", texte: "Nous avons mangé des pommes à la récréation.", notions: ["pp", "homo"],
+    pieges: { "avons": ["avont", "avon"], "mangé": ["manger", "mangés", "mangez", "mangée"], "pommes": ["pomme", "pomes"], "à": ["a", "as"], "récréation": ["recréation", "récréassion", "récréations"] },
+    aides: { "mangé": ["remplace", "Je remplace par « vendu » : « Nous avons vendu. » Ça se dit ! Alors c'est le participe passé : mangé, avec é. Après avoir, il ne s'accorde pas avec le sujet."], "à": ["remplace", "Je remplace par « avait » : « des pommes avait la récréation ». Ça ne se dit pas ! Alors c'est à, avec un accent."] },
+    ch: [["v", 0, [1]], ["n", 4, [3]], ["n", 7, [6]]] },
+  { id: "c04", n: 1, titre: "Les tuques", texte: "Il faisait très froid, alors les enfants portaient des tuques.", notions: ["temps", "majpoint"],
+    pieges: { "faisait": ["faisais", "fesait", "faisai"], "très": ["trè", "trait", "tres"], "froid": ["froit", "froi"], "portaient": ["portait", "portais", "portaien"], "tuques": ["tuque", "tuc", "tuks"] },
+    aides: { "faisait": ["sujet", "Le sujet, c'est il. À l'imparfait, avec il, le verbe finit par -ait : il faisait."], "froid": ["famille", "Je pense à « froide ». J'entends le d ! Alors froid finit par un d muet."], ",": ["majuscule", "« Alors » commence une deuxième partie de la phrase. Je mets une virgule avant pour séparer les deux idées."], "portaient": ["sujet", "Qui est-ce qui portaient ? Les enfants. C'est « ils ». À l'imparfait, avec ils, le verbe finit par -aient."] },
+    ch: [["v", 0, [1]], ["n", 7, [6]], ["v", 7, [8]], ["n", 10, [9]]] },
+  { id: "c05", n: 1, titre: "Les bottes oubliées", texte: "Mes amis ont oublié leurs bottes dans l'autobus.", notions: ["homo", "pp"],
+    pieges: { "ont": ["on", "sont"], "oublié": ["oublier", "oubliés", "oubliez"], "leurs": ["leur", "leures"], "bottes": ["botte", "botes"], "l'autobus": ["lautobus", "l'otobus", "l'autobuss"] },
+    aides: { "ont": ["remplace", "Je remplace par « avaient » : « Mes amis avaient oublié ». Ça se dit ! Alors c'est ont."], "oublié": ["remplace", "Je remplace par « vendu » : « Mes amis ont vendu ». Ça se dit ! Alors c'est oublié, avec é."], "leurs": ["det", "Leurs accompagne le nom bottes. Il y a plusieurs bottes, alors j'écris leurs avec un s."] },
+    ch: [["n", 1, [0]], ["v", 1, [2]], ["n", 5, [4]]] },
+  { id: "c06", n: 1, titre: "Le dégel", texte: "Le soleil brillait et la neige fondait doucement.", notions: ["temps", "homo"],
+    pieges: { "brillait": ["brillais", "brillai", "brilait"], "et": ["est", "é"], "fondait": ["fondais", "fondé", "fondai"], "doucement": ["doussement", "doucemant"] },
+    aides: { "brillait": ["sujet", "Qui est-ce qui brillait ? Le soleil, c'est « il ». À l'imparfait, le verbe finit par -ait."], "et": ["remplace", "Je remplace par « et puis » : « brillait et puis la neige… ». Ça se dit ! Alors c'est et."], "fondait": ["sujet", "Qui est-ce qui fondait ? La neige, c'est « elle ». À l'imparfait, le verbe finit par -ait."], "doucement": ["famille", "Je pense à « douce ». J'ajoute -ment : doucement. Le c fait le son « s »."] },
+    ch: [["v", 1, [2]], ["v", 5, [6]]] },
+  { id: "c07", n: 1, titre: "Le cahier", texte: "Où as-tu mis ton cahier de sciences ?", notions: ["homo", "majpoint"],
+    pieges: { "Où": ["Ou", "où"], "as-tu": ["a-tu", "as tu", "à-tu"], "mis": ["mi", "mit", "mie"], "cahier": ["cahié", "cayer", "cahiers"], "sciences": ["science", "siences", "sciance"], "?": ["."] },
+    aides: { "Où": ["remplace", "Je remplace par « ou bien » : « Ou bien as-tu mis… ». Ça ne se dit pas. On parle d'un endroit. Alors c'est où, avec un accent."], "as-tu": ["sujet", "Le sujet, c'est tu. Avec tu, le verbe avoir s'écrit as. Dans une question, un trait d'union relie le verbe et tu."], "mis": ["famille", "Je pense à « mise ». J'entends le s ! Alors mis finit par un s."], "?": ["majuscule", "C'est une question. Elle se termine par un point d'interrogation."] },
+    ch: [["n", 4, [3]]] },
+  { id: "c08", n: 1, titre: "Les feuilles", texte: "Les feuilles jaunes et rouges tombent des arbres.", notions: ["gn", "verbe"],
+    pieges: { "feuilles": ["feuille", "feulles", "feuilless"], "jaunes": ["jaune", "jônes", "jaunent"], "rouges": ["rouge", "rougent"], "tombent": ["tombe", "tombes", "tombant"], "arbres": ["arbre", "arbes"] },
+    aides: { "jaunes": ["det", "Jaunes décrit les feuilles. Plusieurs feuilles : jaunes prend un s. Rouges aussi !"], "tombent": ["sujet", "Qui est-ce qui tombent ? Les feuilles jaunes et rouges. Le nom noyau, c'est feuilles : « elles ». Le verbe finit par -ent."] },
+    ch: [["n", 1, [0, 2, 4]], ["v", 1, [5]], ["n", 7, [6]]] },
+
+  { id: "c09", n: 2, titre: "Au musée", texte: "Ces élèves sont allés au musée des sciences naturelles.", notions: ["pp", "homo"],
+    pieges: { "Ces": ["Ses", "C'est", "ces"], "sont": ["son"], "allés": ["allé", "aller", "allées", "allez"], "musée": ["musé", "muser", "musées"], "naturelles": ["naturelle", "naturels", "naturèles"] },
+    aides: { "Ces": ["det", "Ces montre les élèves : ces élèves-là. Ce ne sont pas « ses » élèves à lui. Alors j'écris ces, avec un c."], "allés": ["etre", "Avec être, le participe passé s'accorde avec le sujet. Qui est-ce qui sont allés ? Ces élèves : plusieurs. Alors allés prend un s."], "musée": ["mur", "Musée est un nom masculin qui finit par -ée, comme lycée. C'est un mot à retenir."], "naturelles": ["det", "Naturelles décrit les sciences : féminin et pluriel. J'écris naturelles avec deux l, un e et un s."] },
+    ch: [["n", 1, [0]], ["v", 1, [2, 3]], ["n", 7, [6, 8]]] },
+  { id: "c10", n: 2, titre: "Après la partie", texte: "Les joueurs de l'équipe de hockey sont fatigués après la partie.", notions: ["verbe", "gn"],
+    pieges: { "joueurs": ["joueur", "joueures"], "l'équipe": ["léquipe", "l'équippe", "l'équipes"], "sont": ["son", "est"], "fatigués": ["fatigué", "fatiguer", "fatiguées"], "après": ["apprès", "aprés", "aprè"], "partie": ["parti", "partis", "partit"] },
+    aides: { "sont": ["sujet", "Qui est-ce qui sont fatigués ? Les joueurs, pas l'équipe ! Le nom noyau, c'est joueurs : plusieurs. Alors c'est sont."], "fatigués": ["det", "Fatigués décrit les joueurs. Ils sont plusieurs : fatigués prend un s."], "après": ["mur", "Après s'écrit avec un seul p et un accent grave : è. C'est un mot à retenir."] },
+    ch: [["n", 1, [0, 7]], ["v", 1, [6]], ["n", 10, [9]]] },
+  { id: "c11", n: 2, titre: "Le déneigement", texte: "Ma voisine s'est levée tôt pour déneiger son entrée.", notions: ["homo", "pp"],
+    pieges: { "s'est": ["c'est", "ses", "ces", "sait"], "levée": ["levé", "lever", "levés"], "tôt": ["tot", "tôts", "taux"], "déneiger": ["déneigé", "déneigez", "déneijer"], "son": ["sont"], "entrée": ["entré", "entrer", "antrée"] },
+    aides: { "s'est": ["remplace", "Je remplace par « je me suis » : « je me suis levée ». Ça se dit ! C'est le verbe se lever. Alors j'écris s'est."], "levée": ["etre", "Avec être, le participe s'accorde avec le sujet. Ma voisine, c'est féminin : levée prend un e."], "déneiger": ["remplace", "Je remplace par « mordre » : « pour mordre ». Ça se dit ! Alors c'est l'infinitif : déneiger, avec -er."], "son": ["remplace", "Je remplace par « mon » : « mon entrée ». Ça se dit ! Alors c'est son."] },
+    ch: [["n", 1, [0]], ["v", 1, [2, 3]], ["n", 8, [7]]] },
+  { id: "c12", n: 2, titre: "La cabane à sucre", texte: "Demain, nous visiterons la cabane à sucre avec nos familles.", notions: ["temps", "majpoint"],
+    pieges: { "Demain": ["demain", "Demin"], "visiterons": ["visiterond", "visiterrons", "visiteron", "visitrons"], "cabane": ["cabanne", "cabanes"], "à": ["a"], "nos": ["no", "nôs"], "familles": ["famille", "familes", "famiyes"] },
+    aides: { ",": ["majuscule", "« Demain » dit quand ça se passe. Il est au début de la phrase, alors je mets une virgule après."], "visiterons": ["sujet", "Le sujet, c'est nous. Au futur, avec nous, le verbe finit par -rons : nous visiterons."], "familles": ["det", "Je regarde le déterminant : « nos ». Plusieurs familles : un s. Et j'écris « ille » avec deux l."] },
+    ch: [["v", 2, [3]], ["n", 5, [4]], ["n", 10, [9]]] },
+  { id: "c13", n: 2, titre: "Dans le champ", texte: "Les chevaux et les chiens jouaient ensemble dans le champ.", notions: ["gn", "verbe", "muettes"],
+    pieges: { "chevaux": ["chevals", "chevaus", "cheveaux"], "et": ["est"], "chiens": ["chien", "chiennes"], "jouaient": ["jouait", "jouais", "jouaien"], "ensemble": ["ansemble", "ensembles"], "champ": ["chant", "champs", "chan"] },
+    aides: { "chevaux": ["det", "Un cheval, des chevaux : les noms en -al font leur pluriel en -aux."], "jouaient": ["sujet", "Qui est-ce qui jouaient ? Les chevaux et les chiens. Ça fait « ils ». À l'imparfait, avec ils : -aient."], "champ": ["famille", "Je pense à « champêtre ». J'entends le p ! Alors champ finit par un p muet."] },
+    ch: [["n", 1, [0]], ["n", 4, [3]], ["v", 1, [5]], ["v", 4, [5]], ["n", 9, [8]]] },
+  { id: "c14", n: 2, titre: "Les mitaines", texte: "Mais où sont mes mitaines ? Je les cherche partout.", notions: ["homo", "majpoint"],
+    pieges: { "Mais": ["Mes", "Mai", "mais"], "où": ["ou"], "sont": ["son"], "mes": ["mais", "mai", "met"], "mitaines": ["mitaine", "mittaines", "mitènes"], "?": ["."], "cherche": ["cherches", "cherchent", "chèrche"], "partout": ["partous", "parttout", "partou"] },
+    aides: { "Mais": ["remplace", "Je remplace par « pourtant » : ça garde le sens. Alors c'est Mais, m-a-i-s."], "où": ["remplace", "On cherche un endroit. Je ne peux pas dire « ou bien ». Alors c'est où, avec un accent."], "mes": ["det", "Mes, ce sont les mitaines à moi. Je remplace par « tes » : ça se dit. Alors c'est mes."], "cherche": ["sujet", "Le sujet, c'est je. Les est un pronom : ce n'est pas le sujet ! Avec je, le verbe en -er finit par un e : je cherche."] },
+    ch: [["n", 4, [3]], ["v", 4, [2]], ["v", 6, [8]]] },
+  { id: "c15", n: 2, titre: "Le pupitre", texte: "Elle a rangé ses crayons et ses livres dans son pupitre.", notions: ["homo", "pp"],
+    pieges: { "a": ["à", "as"], "rangé": ["ranger", "rangée", "rangés"], "ses": ["ces", "c'est", "s'est"], "crayons": ["crayon", "creyons"], "et": ["est"], "livres": ["livre"], "son": ["sont"], "pupitre": ["pupite", "pupitres", "pupître"] },
+    aides: { "a": ["remplace", "Je remplace par « avait » : « Elle avait rangé ». Ça se dit ! Alors c'est a."], "rangé": ["remplace", "Je remplace par « vendu » : « Elle a vendu ». Ça se dit ! Alors c'est rangé, avec é."], "ses": ["det", "Les crayons sont à elle : ce sont ses crayons. Je remplace par « mes » : ça se dit. Alors c'est ses."] },
+    ch: [["v", 0, [1]], ["n", 4, [3]], ["n", 7, [6]], ["n", 10, [9]]] },
+  { id: "c16", n: 2, titre: "La tempête", texte: "Les nuages gris annoncent une grosse tempête de neige.", notions: ["gn", "verbe"],
+    pieges: { "nuages": ["nuage", "nuajes"], "gris": ["grise", "grits", "gri"], "annoncent": ["annonce", "anoncent", "annonces"], "grosse": ["grose", "gros", "grosses"], "tempête": ["tempète", "tempete", "tampête"] },
+    aides: { "gris": ["famille", "Je pense à « grise » : j'entends le s. Gris finit toujours par un s, même au singulier. Au pluriel, il ne change pas."], "annoncent": ["sujet", "Qui est-ce qui annoncent ? Les nuages gris. C'est « ils ». Le verbe finit par -ent."], "grosse": ["det", "Une tempête, c'est féminin : grosse, avec deux s et un e."] },
+    ch: [["n", 1, [0, 2]], ["v", 1, [3]], ["n", 6, [4, 5]]] },
+
+  { id: "c17", n: 3, titre: "En retard", texte: "Les filles qui sont arrivées en retard ont manqué l'autobus.", notions: ["pp", "verbe", "muettes"],
+    pieges: { "sont": ["son", "ont"], "arrivées": ["arrivé", "arrivés", "arriver", "arrivée"], "retard": ["retars", "retart", "retards"], "ont": ["on", "sont"], "manqué": ["manquer", "manqués", "manquées", "manquait"] },
+    aides: { "arrivées": ["etre", "Qui est-ce qui sont arrivées ? Qui remplace les filles. Avec être, le participe s'accorde : féminin pluriel, arrivées."], "retard": ["famille", "Je pense à « retarder ». J'entends le d ! Alors retard finit par un d muet."], "ont": ["sujet", "Qui est-ce qui ont manqué l'autobus ? Les filles. Il y a des mots entre le sujet et le verbe : je ne me fais pas piéger. Je remplace par « avaient » : ça se dit. Alors c'est ont."], "manqué": ["remplace", "Je remplace par « vendu » : « ont vendu ». Ça se dit ! Alors c'est manqué, avec é. Après avoir, pas d'accord avec le sujet."] },
+    ch: [["n", 1, [0]], ["v", 1, [3, 4]], ["v", 1, [7]]] },
+  { id: "c18", n: 3, titre: "L'orignal", texte: "Ce matin, on a vu un orignal près de la rivière gelée.", notions: ["homo", "majpoint"],
+    pieges: { "Ce": ["Se", "ce"], "on": ["ont", "on n'"], "a": ["à", "as"], "vu": ["vue", "vus", "vut"], "orignal": ["original", "orignale", "origna"], "près": ["prêt", "prés", "pré"], "rivière": ["rivièr", "rivierre", "rivières"], "gelée": ["gelé", "geler", "gelées"] },
+    aides: { ",": ["majuscule", "« Ce matin » dit quand ça se passe. Au début de la phrase, il est suivi d'une virgule."], "on": ["remplace", "Je remplace par « il » : « il a vu ». Ça se dit ! Alors c'est on, sans t."], "orignal": ["mur", "Orignal s'écrit o-r-i-g-n-a-l. Attention : ce n'est pas « original » !"], "près": ["remplace", "Ici, près veut dire « proche de ». Ce n'est pas prêt, comme être prêt à partir. Près s'écrit avec è et s."], "gelée": ["det", "Gelée décrit la rivière : c'est féminin. Alors gelée prend un e."] },
+    ch: [["v", 3, [4]], ["n", 7, [6]], ["n", 11, [10, 12]]] },
+  { id: "c19", n: 3, titre: "Les mains gelées", texte: "Quand ils sont rentrés, leurs mains étaient gelées.", notions: ["pp", "temps"],
+    pieges: { "Quand": ["Quant", "Qand", "Kan"], "sont": ["son"], "rentrés": ["rentré", "rentrer", "rentrées", "rentrait"], "leurs": ["leur"], "mains": ["main", "mins"], "étaient": ["était", "étais", "étaien"], "gelées": ["gelé", "gelés", "geler", "gelée"] },
+    aides: { "Quand": ["mur", "Quand parle du moment. Il s'écrit avec qu au début et un d muet à la fin. C'est un mot à retenir."], "rentrés": ["etre", "Avec être, le participe s'accorde avec le sujet. Ils : masculin pluriel. Alors rentrés prend un s."], "leurs": ["det", "Leurs accompagne mains : plusieurs mains. Alors leurs prend un s."], "étaient": ["sujet", "Qui est-ce qui étaient gelées ? Leurs mains : « elles ». À l'imparfait, avec elles : -aient."], "gelées": ["det", "Gelées décrit les mains : féminin pluriel. J'ajoute e et s."] },
+    ch: [["v", 1, [2, 3]], ["n", 6, [5, 8]], ["v", 6, [7]]] },
+  { id: "c20", n: 3, titre: "Le fort de neige", texte: "Pendant la récréation, les élèves de cinquième année construisent un fort.", notions: ["verbe", "majpoint", "muettes"],
+    pieges: { "Pendant": ["Pendent", "Pandant", "pendant"], "récréation": ["recréation", "récréassion"], "élèves": ["élève", "élèvent"], "cinquième": ["cinquiéme", "cinqième", "sinquième"], "année": ["anné", "annés", "anée"], "construisent": ["construise", "construit", "construisant", "constuisent"], "fort": ["for", "fors", "fore"] },
+    aides: { ",": ["majuscule", "« Pendant la récréation » dit quand ça se passe. Placé au début, il est suivi d'une virgule."], "année": ["mur", "Année s'écrit avec deux n et finit par -ée."], "construisent": ["sujet", "Qui est-ce qui construisent ? Les élèves de cinquième année. Le nom noyau, c'est élèves, pas année ! « Ils » : -ent."], "fort": ["famille", "Je pense à « forteresse » et à « fortifier ». J'entends le t ! Alors fort finit par un t muet."] },
+    ch: [["n", 2, [1]], ["n", 5, [4]], ["v", 5, [9]], ["n", 11, [10]]] },
+  { id: "c21", n: 3, titre: "Les loups", texte: "Les loups chassent souvent la nuit, mais ils se reposent le jour.", notions: ["homo", "verbe"],
+    pieges: { "loups": ["loup", "lous", "loupes"], "chassent": ["chasse", "chasses", "chassant"], "souvent": ["souvant", "souvents", "souven"], "nuit": ["nuits", "nui", "nuie"], "mais": ["mes", "mai"], "se": ["ce", "ceux"], "reposent": ["repose", "reposes", "reposant"] },
+    aides: { "loups": ["mur", "Loup a un p muet à la fin. Il y a plusieurs loups : un s après le p."], "mais": ["remplace", "Je remplace par « pourtant » : ça garde le sens. Alors c'est mais. Je mets une virgule avant."], "se": ["remplace", "Je remplace par « me » : « je me repose ». Ça se dit ! C'est le verbe se reposer. Alors c'est se, avec un s."], "reposent": ["sujet", "Qui est-ce qui se reposent ? Ils. Se n'est pas le sujet ! Avec ils : -ent."] },
+    ch: [["n", 1, [0]], ["v", 1, [2]], ["v", 8, [10]]] },
+  { id: "c22", n: 3, titre: "L'histoire drôle", texte: "Hier, notre enseignant nous a lu une histoire très drôle.", notions: ["verbe", "homo"],
+    pieges: { "Hier": ["Hièr", "Yer", "hier"], "enseignant": ["enseignent", "ensègnant", "enseignan"], "a": ["à", "avons", "as"], "lu": ["lue", "lus", "lut"], "histoire": ["istoire", "histoir", "histoires"], "très": ["trè", "tres", "trait"], "drôle": ["drole", "drolle"] },
+    aides: { ",": ["majuscule", "« Hier » dit quand ça se passe. Au début de la phrase, il est suivi d'une virgule."], "a": ["sujet", "Qui est-ce qui a lu ? Notre enseignant, c'est « il ». Nous n'est pas le sujet ici ! Je remplace par « avait » : ça se dit. Alors c'est a, sans accent."], "lu": ["remplace", "Je remplace par « vendu » : ça se dit. Lu est un participe passé. Après avoir, il ne s'accorde pas avec le sujet."], "histoire": ["mur", "Histoire commence par un h muet. C'est un mot à retenir : h-i-s-t-o-i-r-e."] },
+    ch: [["n", 3, [2]], ["v", 3, [5]], ["n", 8, [7, 10]]] },
+  { id: "c23", n: 3, titre: "La finale", texte: "Leurs cousines ont joué au soccer et elles ont gagné la finale.", notions: ["pp", "homo"],
+    pieges: { "Leurs": ["Leur", "leurs"], "cousines": ["cousine", "cousins", "cousinnes"], "ont": ["on", "sont"], "joué": ["jouer", "jouées", "jouait"], "au": ["aux", "o"], "soccer": ["socker", "soccers"], "et": ["est"], "elles": ["elle", "èles"], "gagné": ["gagner", "gagnées", "gagnait"], "finale": ["final", "finalle", "finales"] },
+    aides: { "Leurs": ["det", "Leurs accompagne cousines : il y en a plusieurs. Alors leurs prend un s, et une majuscule au début de la phrase."], "joué": ["remplace", "Je remplace par « vendu » : « ont vendu ». Ça se dit ! Alors c'est joué, avec é."], "et": ["remplace", "Je remplace par « et puis » : ça se dit. Alors c'est et."], "elles": ["det", "Elles remplace les cousines : plusieurs filles. Elles prend un s."], "gagné": ["remplace", "Je remplace par « vendu » : « elles ont vendu ». Ça se dit ! Alors c'est gagné, avec é."] },
+    ch: [["n", 1, [0]], ["v", 1, [2]], ["v", 7, [8]], ["n", 11, [10]]] },
+  { id: "c24", n: 3, titre: "Les flocons", texte: "Les flocons de neige qui tombent du ciel sont tous différents.", notions: ["verbe", "gn"],
+    pieges: { "flocons": ["flocon", "floquons", "flocont"], "tombent": ["tombe", "tombes"], "ciel": ["siel", "ciels"], "sont": ["son", "est"], "tous": ["tout", "toux"], "différents": ["différent", "diférents", "différants", "différentes"] },
+    aides: { "tombent": ["sujet", "Qui est-ce qui tombent ? Qui remplace les flocons. Plusieurs flocons : -ent."], "sont": ["sujet", "Qui est-ce qui sont différents ? Les flocons, pas la neige ni le ciel ! Plusieurs : sont."], "tous": ["det", "Tous parle des flocons : plusieurs. Alors j'écris tous, avec un s."], "différents": ["det", "Différents décrit les flocons : masculin pluriel. J'écris deux f et -ents."] },
+    ch: [["n", 1, [0, 10]], ["v", 1, [5]], ["v", 1, [8]]] }
+];
+
+/* Outils de texte */
+function typo(s) {
+  return String(s).split("« ").join("«" + NB).split(" »").join(NB + "»").split(" :").join(NB + ":").split(" !").join(NB + "!").split(" ?").join(NB + "?").split(" ;").join(NB + ";");
+}
+function esc(s) {
+  return String(s).split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;").split(DQ).join("&quot;").split("'").join("&#39;");
+}
+function aff(s) { return esc(typo(String(s).split("'").join("’"))); }
+function affG(g) { return g === "∅" ? "∅<span class='oubli'>oublié</span>" : aff(g); }
+function norm(s) {
+  s = String(s || "");
+  s = s.split("’").join("'").split("‘").join("'").split(NB).join(" ").split(String.fromCharCode(10)).join(" ").split(String.fromCharCode(13)).join(" ").split(String.fromCharCode(9)).join(" ");
+  while (s.indexOf("  ") >= 0) { s = s.split("  ").join(" "); }
+  return s.trim();
+}
+var PONCT = ".,!?;:";
+function tokens(texte) {
+  var bruts = norm(texte).split(" ");
+  var out = [];
+  for (var i = 0; i < bruts.length; i++) {
+    var b = bruts[i];
+    if (!b) continue;
+    if (b.length === 1 && PONCT.indexOf(b) >= 0) { out.push({ t: b, p: true }); continue; }
+    var fin = b.charAt(b.length - 1);
+    if (PONCT.indexOf(fin) >= 0) { out.push({ t: b.slice(0, -1), p: false }); out.push({ t: fin, p: true }); }
+    else { out.push({ t: b, p: false }); }
+  }
+  return out;
+}
+function melanger(t) {
+  for (var i = t.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = t[i]; t[i] = t[j]; t[j] = x; }
+  return t;
+}
+function variantes(mot, premier, ponct) {
+  var r = [];
+  function aj(v) { if (v && v !== mot && r.indexOf(v) < 0) r.push(v); }
+  if (ponct) { aj("∅"); if (mot === ".") aj(","); if (mot === ",") aj("."); return r; }
+  if (premier) aj(mot.charAt(0).toLowerCase() + mot.slice(1));
+  var fin = mot.slice(-1);
+  if (mot.length > 3 && mot.slice(-3) === "ent") { aj(mot.slice(0, -3) + "e"); aj(mot.slice(0, -3) + "es"); }
+  else if (mot.length > 2 && (fin === "s" || fin === "x")) { aj(mot.slice(0, -1)); }
+  else if (mot.length > 2) { aj(mot + "s"); }
+  if (fin === "e" && mot.length > 3) aj(mot.slice(0, -1));
+  var acc = [["é", "e"], ["è", "e"], ["ê", "e"], ["à", "a"], ["â", "a"], ["ô", "o"], ["î", "i"], ["ï", "i"], ["ë", "e"], ["û", "u"], ["ù", "u"], ["ç", "c"]];
+  var sans = mot;
+  for (var i = 0; i < acc.length; i++) { sans = sans.split(acc[i][0]).join(acc[i][1]); }
+  aj(sans);
+  var dbl = ["ll", "tt", "mm", "nn", "ss", "pp", "rr", "ff"];
+  for (var k = 0; k < dbl.length; k++) { if (mot.indexOf(dbl[k]) >= 0) aj(mot.split(dbl[k]).join(dbl[k].charAt(0))); }
+  var sons = [["eau", "o"], ["au", "o"], ["ph", "f"], ["qu", "k"]];
+  for (var m = 0; m < sons.length; m++) { if (mot.indexOf(sons[m][0]) >= 0) aj(mot.split(sons[m][0]).join(sons[m][1])); }
+  return r.slice(0, 5);
+}
+function aujourdhui() {
+  var d = new Date();
+  function p(n) { return (n < 10 ? "0" : "") + n; }
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+function dateCourte(iso) {
+  var t = String(iso).split("-");
+  var d = new Date(+t[0], +t[1] - 1, +t[2]);
+  try { return d.toLocaleDateString("fr-CA", { day: "numeric", month: "long" }); } catch (e) { return iso; }
+}
+
+/* Mémoire locale (facultative) */
+var CLE = "le-tamis-5e";
+var store = { faites: {}, mes: [], compteur: 0, courant: null };
+function chargerStore() {
+  try {
+    var t = localStorage.getItem(CLE);
+    if (t) { var o = JSON.parse(t); if (o) { store.faites = o.faites || {}; store.mes = o.mes || []; store.compteur = o.compteur || 0; store.courant = o.courant || null; } }
+  } catch (e) {}
+}
+function sauver() {
+  store.courant = etat.phraseId ? etat : null;
+  try { localStorage.setItem(CLE, JSON.stringify(store)); } catch (e) {}
+}
+
+function nouvelEtat() {
+  return { etape: 1, etapeReprise: null, phraseId: null, choisieId: null, cols: [], lecture: 0, montrerMots: false, strat: null, valide: false, toutOk: false, tiroir: null, niveau: 0, notion: null, voir: {}, brouillonEleve: "", brouillonPerso: "", msg: "", phraseCachee: false };
+}
+var etat = nouvelEtat();
+
+function trouver(id) {
+  if (!id) return null;
+  for (var i = 0; i < BANQUE.length; i++) { if (BANQUE[i].id === id) return BANQUE[i]; }
+  for (var j = 0; j < store.mes.length; j++) { if (store.mes[j].id === id) return store.mes[j]; }
+  return null;
+}
+function construireChoix(ph, t, i) {
+  var liste = [t.t];
+  function aj(v) { if (v && liste.indexOf(v) < 0) liste.push(v); }
+  var pg = (ph.pieges && ph.pieges[t.t]) || [];
+  for (var k = 0; k < pg.length; k++) aj(pg[k]);
+  var vr = variantes(t.t, i === 0, t.p);
+  for (var m = 0; m < vr.length; m++) aj(vr[m]);
+  return melanger(liste.slice(0, 8));
+}
+function initCols(ph) {
+  var tk = tokens(ph.texte);
+  var cols = [];
+  for (var i = 0; i < tk.length; i++) cols.push({ items: [], statut: null, choix: construireChoix(ph, tk[i], i) });
+  return cols;
+}
+function present(col, g) {
+  for (var i = 0; i < col.items.length; i++) { if (col.items[i].g === g) return true; }
+  return false;
+}
+function invalider() {
+  etat.valide = false; etat.toutOk = false;
+  for (var i = 0; i < etat.cols.length; i++) etat.cols[i].statut = null;
+}
+function numerosMots(tk) {
+  var nums = [], n = 0;
+  for (var i = 0; i < tk.length; i++) { if (!tk[i].p) n++; nums.push(n); }
+  return nums;
+}
+
+/* Rendu */
+function rendreEtapes() {
+  var noms = ["Choisir", "Dicter", "Recueillir", "Trier", "Écrire"];
+  var h = "";
+  for (var i = 0; i < noms.length; i++) {
+    var k = i + 1;
+    var dis = k > 1 && !etat.phraseId;
+    h += "<li><button data-a='etape' data-n='" + k + "'" + (etat.etape === k ? " aria-current='step'" : "") + (dis ? " disabled" : "") + "><span class='num'>" + k + "</span><span class='lib'>" + noms[i] + "</span></button></li>";
+  }
+  el("etapes").innerHTML = h;
+}
+
+function htmlRangee(p, perso) {
+  var sel = etat.choisieId === p.id;
+  var vu = !!etat.voir[p.id];
+  var meta = perso ? "Ma phrase" : "Niveau " + p.n;
+  var nots = [];
+  for (var i = 0; i < p.notions.length; i++) { var no = NOTIONS[p.notions[i]]; if (no) nots.push(no.nom + " (" + no.code + ")"); }
+  if (nots.length) meta += " · " + nots.join(" · ");
+  var h = "<div class='rangee" + (sel ? " choisie" : "") + "' data-a='choisir' data-id='" + p.id + "' role='button' tabindex='0'>";
+  h += "<div class='r-texte'><span class='r-titre'>" + (sel ? ico("check") : "") + aff(p.titre) + "</span><span class='r-meta'>" + aff(meta) + "</span>";
+  if (store.faites[p.id]) h += "<span class='r-faite'>" + ico("check") + "Faite le " + aff(dateCourte(store.faites[p.id])) + "</span>";
+  if (vu) h += "<span class='r-phrase'>" + aff(p.texte) + "</span>";
+  h += "</div><button class='btn' data-a='voir' data-id='" + p.id + "' aria-pressed='" + (vu ? "true" : "false") + "'>" + ico(vu ? "oeilbarre" : "oeil") + (vu ? "Cacher" : "Voir") + "</button>";
+  if (perso) h += "<button class='btn btn-icone' data-a='perso-retirer' data-id='" + p.id + "' aria-label='Retirer cette phrase'>" + ico("x") + "</button>";
+  h += "</div>";
+  return h;
+}
+
+function htmlChoisir() {
+  var ph = trouver(etat.choisieId);
+  var liste = [];
+  for (var i = 0; i < BANQUE.length; i++) {
+    var p = BANQUE[i];
+    if (etat.niveau && p.n !== etat.niveau) continue;
+    if (etat.notion && p.notions.indexOf(etat.notion) < 0) continue;
+    liste.push(p);
+  }
+  var h = "<div class='choisir'><aside class='choisir-filtres'>";
+  h += "<h2 class='petit-titre'>Niveau</h2><div class='segment' role='group' aria-label='Niveau'>";
+  var libs = ["Tous", "1", "2", "3"];
+  for (var n = 0; n < 4; n++) h += "<button data-a='niveau' data-n='" + n + "' aria-pressed='" + (etat.niveau === n ? "true" : "false") + "'>" + libs[n] + "</button>";
+  h += "</div><h2 class='petit-titre'>Notion</h2><div class='liste-notions'>";
+  h += "<button data-a='notion' data-id='' aria-pressed='" + (!etat.notion ? "true" : "false") + "'>Toutes les notions</button>";
+  for (var k = 0; k < NOTIONS_ORDRE.length; k++) {
+    var id = NOTIONS_ORDRE[k];
+    h += "<button data-a='notion' data-id='" + id + "' aria-pressed='" + (etat.notion === id ? "true" : "false") + "'><span>" + aff(NOTIONS[id].nom) + "</span><span class='code'>" + NOTIONS[id].code + "</span></button>";
+  }
+  h += "</div><h2 class='petit-titre'>Ma propre phrase</h2>";
+  h += "<label class='lbl' for='perso-texte'>Phrase à dicter</label><textarea id='perso-texte' rows='3' placeholder='Écrivez votre phrase ici…'>" + esc(etat.brouillonPerso) + "</textarea>";
+  h += "<button class='btn plein-large' data-a='perso-ajout'>" + ico("plus") + "Ajouter à mes phrases</button>";
+  h += "<p class='petite-note'>Le Tamis prépare lui-même des graphies probables pour chacun de vos mots.</p>";
+  h += "</aside><section class='choisir-liste'>";
+  var enCours = trouver(etat.phraseId);
+  if (enCours && etat.etapeReprise) {
+    h += "<div class='reprise'><span>Phrase en cours : <strong>" + aff(enCours.titre) + "</strong> (étape " + etat.etapeReprise + ")</span><button class='btn' data-a='reprendre'>" + ico("suivant") + "Reprendre</button></div>";
+  }
+  h += "<div class='liste-tete'><p class='compte'>" + liste.length + (liste.length > 1 ? " phrases" : " phrase") + " de 5<sup>e</sup> année</p><button class='btn' data-a='imprimer'>" + ico("imprimer") + "Imprimer la banque</button></div>";
+  h += "<p class='avis'>" + ico("oeil") + "Les élèves voient l’écran : chaque phrase reste cachée tant que vous n’appuyez pas sur Voir.</p>";
+  h += "<div class='rangees'>";
+  if (store.mes.length) {
+    h += "<h3 class='sous-liste'>Mes phrases</h3>";
+    for (var m = 0; m < store.mes.length; m++) h += htmlRangee(store.mes[m], true);
+    h += "<h3 class='sous-liste'>Banque du Tamis</h3>";
+  }
+  if (!liste.length) h += "<p class='vide'>Aucune phrase ne correspond à ces choix. Essayez « Toutes les notions ».</p>";
+  for (var r = 0; r < liste.length; r++) h += htmlRangee(liste[r], false);
+  h += "</div>";
+  h += "<div class='barre-action'><p class='choix-actuel'>" + (ph ? "Phrase choisie : <strong>" + aff(ph.titre) + "</strong>" : "Touchez une phrase pour la choisir.") + "</p>";
+  h += "<button class='btn btn-principal' data-a='dicter'" + (ph ? "" : " disabled") + ">Dicter cette phrase" + ico("suivant") + "</button></div>";
+  h += "</section></div>";
+  return h;
+}
+
+function htmlDicter(ph) {
+  var tk = tokens(ph.texte);
+  var nb = 0;
+  for (var i = 0; i < tk.length; i++) { if (!tk[i].p) nb++; }
+  var lect = ["Toute la phrase", "Groupe de mots par groupe de mots", "Toute la phrase, pour relire"];
+  var h = "<div class='dicter'><h1 class='grand-titre'>Écoute bien la phrase.</h1><ol class='lectures'>";
+  for (var k = 0; k < 3; k++) {
+    var cls = k < etat.lecture ? "faite" : (k === etat.lecture ? "actuelle" : "");
+    h += "<li class='" + cls + "'><span class='num'>" + (k < etat.lecture ? ico("check") : (k + 1)) + "</span>" + lect[k] + "</li>";
+  }
+  h += "</ol><div class='rangee-boutons'>";
+  if (etat.lecture < 3) h += "<button class='btn' data-a='lecture-suivante'>" + ico("suivant") + (etat.lecture === 2 ? "La dernière lecture est faite" : "Lecture suivante") + "</button>";
+  else h += "<button class='btn' data-a='lecture-zero'>" + ico("recommencer") + "Recommencer les lectures</button>";
+  h += "<button class='btn' data-a='montrer-mots' aria-pressed='" + (etat.montrerMots ? "true" : "false") + "'>" + (etat.montrerMots ? "Cacher le nombre de mots" : "Montrer le nombre de mots") + "</button></div>";
+  if (etat.montrerMots) {
+    h += "<div class='cases' aria-hidden='true'>";
+    for (var c = 0; c < nb; c++) h += "<span class='case'></span>";
+    h += "</div><p class='compte-mots'>" + nb + " mots</p>";
+  }
+  h += "<p class='rappel'><span>" + ico("relire") + "Puis je relis :</span><span>" + ico("majuscule") + "la majuscule et le point</span><span>" + ico("det") + "les accords</span><span>" + ico("livre") + "les mots que je connais</span></p>";
+  h += "</div>";
+  h += "<div class='barre-action'><div class='secret-zone'><button class='btn' data-tenir='1'>" + ico("oeil") + "Maintenir pour lire la phrase</button><span id='secret' class='secret' hidden>" + aff(ph.texte) + "</span></div>";
+  h += "<button class='btn btn-principal' data-a='etape' data-n='3'>Recueillir les graphies" + ico("suivant") + "</button></div>";
+  return h;
+}
+
+function htmlTiroir(ph, tk) {
+  var c = etat.tiroir.c;
+  var t = tk[c];
+  var col = etat.cols[c];
+  if (!t || !col) return "";
+  var nums = numerosMots(tk);
+  var nomCol = t.p ? "Ponctuation" : "Mot " + nums[c];
+  var h = "";
+  if (etat.tiroir.type === "aide") {
+    var a = ph.aides && ph.aides[t.t];
+    if (!a) return "";
+    var s = strat(a[0]);
+    h += "<div class='tiroir' role='dialog' aria-label='Je pense tout haut'><div class='tiroir-tete'><h3>" + ico("ampoule") + "Je pense tout haut</h3><button class='btn' data-a='fermer'>" + ico("x") + "Fermer</button></div>";
+    if (s) h += "<p class='aide-strat'><span class='rond'>" + ico(s.ico) + "</span>" + aff(s.nom) + "</p>";
+    h += "<p class='aide-texte'>" + aff(a[1]) + "</p>";
+    if (s) h += "<button class='btn' data-a='utiliser-strat' data-id='" + s.id + "'>" + ico("check") + "Utiliser cette stratégie</button>";
+    h += "</div>";
+    return h;
+  }
+  h += "<div class='tiroir' role='dialog' aria-label='Ajouter une graphie'><div class='tiroir-tete'><h3>" + ico("plus") + aff(nomCol + " : quelle graphie a-t-on écrite ?") + "</h3><button class='btn' data-a='fermer'>" + ico("x") + "Fermer</button></div><div class='puces'>";
+  for (var v = 0; v < col.choix.length; v++) {
+    var deja = present(col, col.choix[v]);
+    h += "<button class='puce' data-a='choix' data-c='" + c + "' data-v='" + v + "'" + (deja ? " disabled" : "") + ">" + (deja ? ico("check") : "") + affG(col.choix[v]) + "</button>";
+  }
+  h += "</div><div class='autre'><label class='lbl' for='autre-g'>Une autre graphie</label><input id='autre-g' type='text' autocomplete='off' autocorrect='off' autocapitalize='off' spellcheck='false'><button class='btn' data-a='autre' data-c='" + c + "'>" + ico("plus") + "Ajouter</button></div></div>";
+  return h;
+}
+
+function htmlAtelier(ph) {
+  var mode = etat.etape;
+  var tk = tokens(ph.texte);
+  var nums = numerosMots(tk);
+  var total = 0;
+  for (var q = 0; q < etat.cols.length; q++) total += etat.cols[q].items.length;
+  var h = "<div class='atelier" + (mode === 4 ? " tri" : "") + "'><div class='plan'>";
+  if (mode === 3) {
+    h += "<div class='outils'><label class='lbl' for='eleve-phrase'>Phrase d’un élève</label><input id='eleve-phrase' type='text' autocomplete='off' autocorrect='off' autocapitalize='off' spellcheck='false' value='" + esc(etat.brouillonEleve) + "' placeholder='Tapez la phrase telle que l’élève l’a écrite'><button class='btn' data-a='eleve'>" + ico("plus") + "Placer ses graphies</button></div>";
+    h += "<div class='outils outils-2'><p class='message'>" + (etat.msg ? aff(etat.msg) : total + (total > 1 ? " graphies recueillies" : " graphie recueillie") + ". Le bouton Ajouter de chaque colonne propose les graphies les plus probables.") + "</p><button class='btn' data-a='completer'>" + ico("plus") + "Ajouter la graphie de l’enseignant</button></div>";
+  } else {
+    var s = strat(etat.strat);
+    h += "<div class='outils'><div class='bandeau'>" + (s ? "<span class='rond'>" + ico(s.ico) + "</span>On utilise : " + aff(s.nom) : ico("filtre") + aff("On choisit une stratégie, puis on touche la graphie qui tombe du tamis.")) + "</div></div>";
+    if (etat.msg) h += "<div class='outils outils-2'><p class='message fort'>" + aff(etat.msg) + "</p></div>";
+  }
+  h += "<div class='colonnes'>";
+  for (var i = 0; i < tk.length; i++) {
+    var t = tk[i], col = etat.cols[i];
+    var cls = "col" + (t.p ? " ponct" : "");
+    if (etat.tiroir && etat.tiroir.c === i) cls += " cible";
+    else if (col.statut === "ok") cls += " ok";
+    else if (col.statut === "revoir" || col.statut === "manque") cls += " revoir";
+    h += "<div class='" + cls + "'><div class='col-tete'><span>" + (t.p ? "ponctuation" : "mot " + nums[i]) + "</span>";
+    if (mode === 4 && ph.aides && ph.aides[t.t]) h += "<button class='btn-rond' data-a='aide' data-c='" + i + "' aria-label='Je pense tout haut'>" + ico("ampoule") + "</button>";
+    h += "</div>";
+    if (mode === 4) {
+      var b = "";
+      if (col.statut === "ok") b = "<span class='badge ok'>" + ico("check") + "Réglé</span>";
+      else if (col.statut === "trier") b = "<span class='badge trier'>" + ico("filtre") + "À trier</span>";
+      else if (col.statut === "revoir") b = "<span class='badge revoir'>" + ico("question") + "À revoir</span>";
+      else if (col.statut === "manque") b = "<span class='badge revoir'>" + ico("plus") + "À compléter</span>";
+      h += "<div class='col-statut'>" + b + "</div>";
+    }
+    if (!col.items.length) h += "<p class='vide'>Aucune graphie.</p>";
+    for (var k = 0; k < col.items.length; k++) {
+      var it = col.items[k];
+      if (mode === 3) {
+        h += "<div class='g-ligne'><span class='graphie fixe'><span class='mot'>" + affG(it.g) + "</span></span><button class='g-retirer' data-a='retirer-g' data-c='" + i + "' data-k='" + k + "' aria-label='Retirer cette graphie'>" + ico("x") + "</button></div>";
+      } else {
+        var st = it.out && it.s ? strat(it.s) : null;
+        h += "<button class='graphie" + (it.out ? " barree" : "") + "' data-a='graphie' data-c='" + i + "' data-k='" + k + "' aria-pressed='" + (it.out ? "true" : "false") + "'><span class='mot'>" + affG(it.g) + "</span>" + (st ? "<span class='s-ico' title='" + aff(st.nom) + "'>" + ico(st.ico) + "</span>" : "") + "</button>";
+      }
+    }
+    h += "<button class='ajout' data-a='ouvrir' data-c='" + i + "'>" + ico("plus") + "Ajouter</button></div>";
+  }
+  h += "</div>";
+  if (etat.tiroir) h += htmlTiroir(ph, tk);
+  h += "<div class='barre-action'>";
+  if (mode === 3) {
+    h += "<button class='btn' data-a='etape' data-n='2'>" + ico("retour") + "Revenir à la dictée</button>";
+    h += "<div class='droite'><button class='btn btn-principal' data-a='etape' data-n='4'" + (total ? "" : " disabled") + ">Commencer le tri" + ico("suivant") + "</button></div>";
+  } else {
+    h += "<button class='btn' data-a='etape' data-n='3'>" + ico("retour") + "Ajouter des graphies</button><div class='droite'>";
+    if (etat.valide && etat.toutOk) {
+      h += "<button class='btn btn-principal' data-a='ecrire'>Écrire la phrase" + ico("suivant") + "</button>";
+    } else {
+      h += "<button class='btn' data-a='ecrire'>Passer à la phrase correcte</button>";
+      h += "<button class='btn btn-principal' data-a='valider'>" + ico("check") + "Valider la phrase</button>";
+    }
+    h += "</div>";
+  }
+  h += "</div></div>";
+  if (mode === 4) {
+    h += "<aside class='strategies'><h2 class='petit-titre'>Nos stratégies</h2>";
+    for (var z = 0; z < STRATS.length; z++) {
+      var sz = STRATS[z];
+      h += "<button class='strat' data-a='strat' data-id='" + sz.id + "' aria-pressed='" + (etat.strat === sz.id ? "true" : "false") + "'><span class='rond'>" + ico(sz.ico) + "</span><span>" + aff(sz.nom) + "</span></button>";
+    }
+    h += "</aside>";
+  }
+  h += "</div>";
+  return h;
+}
+
+function htmlEcrire(ph) {
+  var tk = tokens(ph.texte);
+  var total = 0, tombees = 0, utilisees = [];
+  for (var i = 0; i < etat.cols.length; i++) {
+    var its = etat.cols[i].items;
+    for (var k = 0; k < its.length; k++) {
+      total++;
+      if (its[k].out) { tombees++; if (its[k].s && utilisees.indexOf(its[k].s) < 0) utilisees.push(its[k].s); }
+    }
+  }
+  var h = "<div class='ecrire'><p class='consigne'>" + (etat.phraseCachee ? "Écris la phrase de mémoire. Ensuite, on la montre pour vérifier." : "Écris la phrase sans faute dans ton cahier.") + "</p>";
+  h += "<div class='bande" + (etat.phraseCachee ? " cachee" : "") + "' id='bande'><svg class='arcs' id='arcs' aria-hidden='true'></svg><p class='phrase-finale'>";
+  for (var j = 0; j < tk.length; j++) {
+    var colle = tk[j].p && (tk[j].t === "." || tk[j].t === ",");
+    h += "<span class='m" + (colle ? " colle" : "") + "' data-i='" + j + "'>" + aff(tk[j].t) + "</span>";
+  }
+  h += "</p></div>";
+  var aN = false, aV = false;
+  var ch = ph.ch || [];
+  for (var c = 0; c < ch.length; c++) { if (ch[c][0] === "n") aN = true; else aV = true; }
+  if (aN || aV) {
+    h += "<div class='legende'>";
+    if (aN) h += "<span><i class='trait trait-n'></i>Ce mot s’accorde avec le nom</span>";
+    if (aV) h += "<span><i class='trait trait-v'></i>Le verbe s’accorde avec son sujet</span>";
+    h += "</div>";
+  }
+  if (total) {
+    h += "<p class='bilan'>Au départ, la classe a proposé " + total + (total > 1 ? " graphies. " : " graphie. ") + (tombees > 1 ? tombees + " sont tombées du tamis." : (tombees === 1 ? "Une seule est tombée du tamis." : "Aucune n’est tombée du tamis.")) + "</p>";
+  }
+  if (utilisees.length) {
+    h += "<p class='bilan'>Nos stratégies : ";
+    for (var u = 0; u < utilisees.length; u++) { var su = strat(utilisees[u]); if (su) h += "<span class='strat-utilisee'>" + ico(su.ico) + aff(su.nom) + "</span>"; }
+    h += "</p>";
+  }
+  h += "</div><div class='barre-action'><button class='btn' data-a='etape' data-n='4'>" + ico("retour") + "Revenir au tri</button><div class='droite'>";
+  h += "<button class='btn' data-a='cacher'>" + ico(etat.phraseCachee ? "oeil" : "oeilbarre") + (etat.phraseCachee ? "Montrer la phrase" : "Cacher la phrase") + "</button>";
+  h += "<button class='btn btn-principal' data-a='nouvelle'>Choisir une autre phrase" + ico("suivant") + "</button></div></div>";
+  return h;
+}
+
+function f1(n) { return Math.round(n * 10) / 10; }
+function dessinerArcs() {
+  var b = el("bande"), svg = el("arcs");
+  if (!b || !svg) return;
+  var ph = trouver(etat.phraseId);
+  var r0 = b.getBoundingClientRect();
+  svg.setAttribute("width", r0.width);
+  svg.setAttribute("height", r0.height);
+  svg.setAttribute("viewBox", "0 0 " + f1(r0.width) + " " + f1(r0.height));
+  if (!ph || !ph.ch || !ph.ch.length) { svg.innerHTML = ""; return; }
+  var spans = b.querySelectorAll(".m");
+  var defs = "<defs>";
+  var types = ["n", "v"];
+  for (var t = 0; t < 2; t++) {
+    defs += "<marker id='fl-" + types[t] + "' viewBox='0 0 10 10' refX='6' refY='5' markerWidth='4' markerHeight='4' orient='auto'><path d='M0 0L10 5L0 10z' class='pointe-" + types[t] + "'/></marker>";
+    defs += "<marker id='pt-" + types[t] + "' viewBox='0 0 10 10' refX='5' refY='5' markerWidth='3' markerHeight='3'><circle cx='5' cy='5' r='4.5' class='pointe-" + types[t] + "'/></marker>";
+  }
+  defs += "</defs>";
+  var chemins = "";
+  for (var i = 0; i < ph.ch.length; i++) {
+    var c = ph.ch[i], type = c[0], d = spans[c[1]];
+    if (!d) continue;
+    var a = d.getBoundingClientRect();
+    for (var k = 0; k < c[2].length; k++) {
+      var r = spans[c[2][k]];
+      if (!r) continue;
+      var q = r.getBoundingClientRect();
+      if (Math.abs(a.top - q.top) > 8) continue;
+      var x1 = a.left + a.width / 2 - r0.left, x2 = q.left + q.width / 2 - r0.left;
+      var dx = Math.abs(x2 - x1);
+      var haut = Math.min(80, 28 + dx * 0.16);
+      var y, yc;
+      if (type === "n") { y = a.top - r0.top + 4; yc = y - haut; }
+      else { y = a.bottom - r0.top - 4; yc = y + haut; }
+      chemins += "<path class='arc arc-" + type + "' d='M" + f1(x1) + " " + f1(y) + " C" + f1(x1) + " " + f1(yc) + " " + f1(x2) + " " + f1(yc) + " " + f1(x2) + " " + f1(y) + "' marker-start='url(#pt-" + type + ")' marker-end='url(#fl-" + type + ")'/>";
+    }
+  }
+  svg.innerHTML = defs + chemins;
+}
+
+function rendre() {
+  var sc = {};
+  var zones = ["colonnes", "rangees", "strategies"];
+  for (var z = 0; z < zones.length; z++) { var e = document.querySelector("." + zones[z]); if (e) sc[zones[z]] = e.scrollTop; }
+  var actif = document.activeElement && document.activeElement.id;
+  var ph = trouver(etat.phraseId);
+  if (etat.etape > 1 && !ph) { etat.etape = 1; etat.phraseId = null; }
+  rendreEtapes();
+  var s = el("scene");
+  if (etat.etape === 1) s.innerHTML = htmlChoisir();
+  else if (etat.etape === 2) s.innerHTML = htmlDicter(ph);
+  else if (etat.etape === 3 || etat.etape === 4) s.innerHTML = htmlAtelier(ph);
+  else s.innerHTML = htmlEcrire(ph);
+  for (var k in sc) { var e2 = document.querySelector("." + k); if (e2) e2.scrollTop = sc[k]; }
+  if (actif && el(actif) && el(actif).focus) el(actif).focus();
+  if (etat.etape === 5) { ajusterPhrase(); dessinerArcs(); }
+  if (etat.etape === 3 || etat.etape === 4) ajusterColonnes();
+  sauver();
+}
+
+/* Réduit la taille des graphies jusqu'à ce que toutes les colonnes tiennent sur une rangée */
+function ajusterColonnes() {
+  var zone = document.querySelector(".colonnes");
+  if (!zone) return;
+  var cols = zone.querySelectorAll(".col");
+  if (cols.length < 2) return;
+  var taille = Math.round(Math.max(26, Math.min(46, window.innerWidth * 0.023)));
+  function deborde() { return cols[cols.length - 1].offsetTop > cols[0].offsetTop + 4; }
+  zone.style.setProperty("--tg", taille + "px");
+  var depart = taille;
+  while (deborde() && taille > 22) {
+    taille -= 2;
+    zone.style.setProperty("--tg", taille + "px");
+  }
+  zone.classList.remove("deux-rangees");
+  if (deborde()) { zone.style.setProperty("--tg", Math.min(depart, 38) + "px"); zone.classList.add("deux-rangees"); }
+}
+
+/* Garde la phrase finale sur une seule ligne quand c'est possible, pour que les flèches d'accord restent entières */
+function ajusterPhrase() {
+  var ph = document.querySelector(".phrase-finale");
+  if (!ph) return;
+  var mots = ph.querySelectorAll(".m");
+  if (mots.length < 2) return;
+  var taille = Math.round(Math.max(40, Math.min(70, window.innerWidth * 0.035)));
+  function deborde() { return mots[mots.length - 1].offsetTop > mots[0].offsetTop + 4; }
+  ph.style.fontSize = taille + "px";
+  while (deborde() && taille > 38) {
+    taille -= 2;
+    ph.style.fontSize = taille + "px";
+  }
+}
+
+/* Actions */
+function ajouterGraphie(c, g) {
+  var col = etat.cols[c];
+  if (!col || !g) return false;
+  if (present(col, g)) { etat.msg = "Cette graphie est déjà dans la colonne."; return false; }
+  col.items.push({ g: g, out: false, s: null });
+  invalider();
+  return true;
+}
+function ajouterPhraseEleve() {
+  var ph = trouver(etat.phraseId);
+  var champ = el("eleve-phrase");
+  var txt = norm(champ ? champ.value : etat.brouillonEleve);
+  if (!txt) { etat.msg = "Tapez d’abord la phrase de l’élève."; return; }
+  var tk = tokens(txt), att = tokens(ph.texte), n = att.length, i;
+  if (tk.length === n) {
+    for (i = 0; i < n; i++) { if (!present(etat.cols[i], tk[i].t)) etat.cols[i].items.push({ g: tk[i].t, out: false, s: null }); }
+  } else if (tk.length === n - 1 && att[n - 1].p && !tk[tk.length - 1].p) {
+    for (i = 0; i < n - 1; i++) { if (!present(etat.cols[i], tk[i].t)) etat.cols[i].items.push({ g: tk[i].t, out: false, s: null }); }
+    if (!present(etat.cols[n - 1], "∅")) etat.cols[n - 1].items.push({ g: "∅", out: false, s: null });
+  } else {
+    var motsE = 0, motsA = 0;
+    for (i = 0; i < tk.length; i++) { if (!tk[i].p) motsE++; }
+    for (i = 0; i < att.length; i++) { if (!att[i].p) motsA++; }
+    etat.msg = "Cette phrase compte " + motsE + " mots et la phrase dictée en compte " + motsA + ". Ajoutez plutôt ses graphies colonne par colonne.";
+    return;
+  }
+  invalider();
+  etat.brouillonEleve = "";
+  etat.msg = "Les graphies de l’élève sont placées dans les colonnes.";
+}
+function completer() {
+  var ph = trouver(etat.phraseId);
+  var tk = tokens(ph.texte), n = 0;
+  for (var i = 0; i < tk.length; i++) {
+    var col = etat.cols[i];
+    if (!present(col, tk[i].t)) {
+      var pos = Math.floor(Math.random() * (col.items.length + 1));
+      col.items.splice(pos, 0, { g: tk[i].t, out: false, s: null });
+      n++;
+    }
+  }
+  invalider();
+  etat.msg = n ? "Graphie de l’enseignant ajoutée dans " + n + (n > 1 ? " colonnes." : " colonne.") : "Rien à ajouter : la graphie de l’enseignant est déjà dans chaque colonne.";
+}
+function valider() {
+  var ph = trouver(etat.phraseId);
+  var tk = tokens(ph.texte), ok = 0;
+  for (var i = 0; i < tk.length; i++) {
+    var col = etat.cols[i], bon = tk[i].t, restants = 0, bonItem = null;
+    for (var k = 0; k < col.items.length; k++) {
+      if (!col.items[k].out) restants++;
+      if (col.items[k].g === bon) bonItem = col.items[k];
+    }
+    if (!bonItem) col.statut = "manque";
+    else if (bonItem.out) col.statut = "revoir";
+    else if (restants > 1) col.statut = "trier";
+    else { col.statut = "ok"; ok++; }
+  }
+  etat.valide = true;
+  etat.toutOk = ok === tk.length;
+  if (etat.toutOk) etat.msg = "Chaque mot n’a plus qu’une graphie, et c’est la bonne. La phrase est réglée !";
+  else etat.msg = ok + (ok > 1 ? " colonnes réglées" : " colonne réglée") + " sur " + tk.length + ". On reprend la discussion là où c’est marqué.";
+}
+
+function nombre(b, nom) { return parseInt(b.getAttribute(nom), 10); }
+
+document.addEventListener("click", function (ev) {
+  var b = ev.target.closest ? ev.target.closest("[data-a]") : null;
+  if (!b || b.disabled) return;
+  var a = b.getAttribute("data-a");
+  var id = b.getAttribute("data-id");
+  if (a === "pe") { pleinEcran(); return; }
+  if (a === "imprimer") { imprimer(); return; }
+  etat.msg = "";
+  var confettisApres = false;
+  if (a === "etape") {
+    var n = nombre(b, "data-n");
+    if (n > 1 && !etat.phraseId) return;
+    if (n === 1 && etat.etape > 1) etat.etapeReprise = etat.etape;
+    etat.etape = n; etat.tiroir = null;
+    if (n === 5) store.faites[etat.phraseId] = aujourdhui();
+  } else if (a === "niveau") { etat.niveau = nombre(b, "data-n"); }
+  else if (a === "notion") { etat.notion = id || null; }
+  else if (a === "choisir") { etat.choisieId = id; }
+  else if (a === "voir") { etat.voir[id] = !etat.voir[id]; }
+  else if (a === "perso-ajout") {
+    var champ = el("perso-texte");
+    var txt = norm(champ ? champ.value : "");
+    if (tokens(txt).length < 2) { etat.brouillonPerso = txt; alerteDouce("perso-texte"); return; }
+    store.compteur = (store.compteur || 0) + 1;
+    var p = { id: "m" + Date.now(), n: 0, titre: "Ma phrase " + store.compteur, texte: txt, notions: [], pieges: {}, aides: {}, ch: [] };
+    store.mes.push(p);
+    etat.choisieId = p.id; etat.brouillonPerso = "";
+  } else if (a === "perso-retirer") {
+    for (var i = 0; i < store.mes.length; i++) { if (store.mes[i].id === id) { store.mes.splice(i, 1); break; } }
+    if (etat.choisieId === id) etat.choisieId = null;
+    if (etat.phraseId === id) { etat.phraseId = null; etat.etapeReprise = null; }
+  } else if (a === "dicter") {
+    var ph = trouver(etat.choisieId);
+    if (!ph) return;
+    etat.phraseId = ph.id; etat.cols = initCols(ph); etat.lecture = 0; etat.valide = false; etat.toutOk = false;
+    etat.strat = null; etat.tiroir = null; etat.phraseCachee = false; etat.etapeReprise = null; etat.voir = {}; etat.brouillonEleve = "";
+    etat.etape = 2;
+  } else if (a === "reprendre") {
+    etat.etape = etat.etapeReprise || 2; etat.etapeReprise = null; etat.choisieId = etat.phraseId; etat.voir = {};
+  } else if (a === "lecture-suivante") { etat.lecture = Math.min(3, etat.lecture + 1); }
+  else if (a === "lecture-zero") { etat.lecture = 0; }
+  else if (a === "montrer-mots") { etat.montrerMots = !etat.montrerMots; }
+  else if (a === "ouvrir") { etat.tiroir = { type: "choix", c: nombre(b, "data-c") }; }
+  else if (a === "aide") { etat.tiroir = { type: "aide", c: nombre(b, "data-c") }; }
+  else if (a === "fermer") { etat.tiroir = null; }
+  else if (a === "choix") {
+    var c = nombre(b, "data-c");
+    ajouterGraphie(c, etat.cols[c].choix[nombre(b, "data-v")]);
+  } else if (a === "autre") {
+    var c2 = nombre(b, "data-c");
+    var ch = el("autre-g");
+    var g = norm(ch ? ch.value : "");
+    if (!g) { alerteDouce("autre-g"); return; }
+    if (ajouterGraphie(c2, g) && ch) ch.value = "";
+  } else if (a === "retirer-g") {
+    etat.cols[nombre(b, "data-c")].items.splice(nombre(b, "data-k"), 1);
+    invalider();
+  } else if (a === "eleve") { ajouterPhraseEleve(); }
+  else if (a === "completer") { completer(); }
+  else if (a === "strat") { etat.strat = etat.strat === id ? null : id; }
+  else if (a === "utiliser-strat") { etat.strat = id; etat.tiroir = null; }
+  else if (a === "graphie") {
+    var it = etat.cols[nombre(b, "data-c")].items[nombre(b, "data-k")];
+    it.out = !it.out; it.s = it.out ? etat.strat : null;
+    invalider();
+  } else if (a === "valider") {
+    etat.tiroir = null;
+    valider();
+    confettisApres = etat.toutOk;
+  } else if (a === "ecrire") {
+    etat.etape = 5; etat.tiroir = null; etat.phraseCachee = false;
+    store.faites[etat.phraseId] = aujourdhui();
+  } else if (a === "cacher") { etat.phraseCachee = !etat.phraseCachee; }
+  else if (a === "nouvelle") {
+    etat.phraseId = null; etat.choisieId = null; etat.cols = []; etat.etape = 1; etat.etapeReprise = null; etat.voir = {}; etat.strat = null; etat.tiroir = null;
+  }
+  rendre();
+  if (a === "autre" && el("autre-g")) el("autre-g").focus();
+  if (confettisApres) confettis();
+});
+
+function alerteDouce(id) {
+  var e = el(id);
+  if (!e) return;
+  e.style.borderColor = "var(--marge)";
+  e.focus();
+  setTimeout(function () { e.style.borderColor = ""; }, 1200);
+}
+
+document.addEventListener("input", function (ev) {
+  if (ev.target.id === "eleve-phrase") etat.brouillonEleve = ev.target.value;
+  if (ev.target.id === "perso-texte") etat.brouillonPerso = ev.target.value;
+});
+document.addEventListener("keydown", function (ev) {
+  if (ev.key === "Escape" && etat.tiroir) { etat.tiroir = null; rendre(); return; }
+  if (ev.key !== "Enter") return;
+  var t = ev.target;
+  if (t.id === "autre-g") { ev.preventDefault(); var b1 = document.querySelector("[data-a=autre]"); if (b1) b1.click(); }
+  else if (t.id === "eleve-phrase") { ev.preventDefault(); var b2 = document.querySelector("[data-a=eleve]"); if (b2) b2.click(); }
+  else if (t.getAttribute && t.getAttribute("role") === "button") { ev.preventDefault(); t.click(); }
+});
+document.addEventListener("pointerdown", function (ev) {
+  var t = ev.target.closest ? ev.target.closest("[data-tenir]") : null;
+  if (t && el("secret")) el("secret").hidden = false;
+});
+function cacherSecret() { if (el("secret")) el("secret").hidden = true; }
+document.addEventListener("pointerup", cacherSecret);
+document.addEventListener("pointercancel", cacherSecret);
+document.addEventListener("contextmenu", function (ev) { if (ev.target.closest && ev.target.closest("[data-tenir]")) ev.preventDefault(); });
+
+/* Impression de la banque */
+function imprimer() {
+  var h = "<h1>Le Tamis : banque de phrases dictées, 5<sup>e</sup> année</h1><p>Curriculum de l'Ontario, Français (2023) : contenus B2.2, B2.3, B3.2, B3.3 et D2.6.</p><table><thead><tr><th>Niv.</th><th>Titre</th><th>Phrase</th><th>Notions</th></tr></thead><tbody>";
+  var tout = store.mes.concat(BANQUE);
+  for (var i = 0; i < tout.length; i++) {
+    var p = tout[i], nots = [];
+    for (var k = 0; k < p.notions.length; k++) { var no = NOTIONS[p.notions[k]]; if (no) nots.push(no.nom + " (" + no.code + ")"); }
+    h += "<tr><td>" + (p.n || "—") + "</td><td>" + aff(p.titre) + "</td><td class='ph'>" + aff(p.texte) + "</td><td>" + aff(nots.join(", ")) + "</td></tr>";
+  }
+  h += "</tbody></table>";
+  el("impression").innerHTML = h;
+  window.print();
+}
+
+/* Confettis : le seul moment fort, quand la phrase est réglée */
+function confettis() {
+  try { if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) {}
+  var c = el("confettis"), ctx = c.getContext("2d");
+  c.width = window.innerWidth; c.height = window.innerHeight; c.style.display = "block";
+  var couleurs = ["#2f4f9e", "#b3262d", "#2f7a4a", "#b7862a", "#2f8296"];
+  var ps = [];
+  for (var i = 0; i < 170; i++) {
+    ps.push({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.5, vx: (Math.random() - 0.5) * 4, vy: 2 + Math.random() * 4, r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.3, w: 8 + Math.random() * 8, h: 5 + Math.random() * 6, col: couleurs[i % couleurs.length] });
+  }
+  var debut = null;
+  function image(t) {
+    if (debut === null) debut = t;
+    ctx.clearRect(0, 0, c.width, c.height);
+    for (var k = 0; k < ps.length; k++) {
+      var p = ps[k];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.col; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+    }
+    if (t - debut < 3400) requestAnimationFrame(image);
+    else { ctx.clearRect(0, 0, c.width, c.height); c.style.display = "none"; }
+  }
+  requestAnimationFrame(image);
+}
+
+/* Plein écran, compatible Google Sites */
+function estPE() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function majPE() {
+  var on = estPE() || document.body.classList.contains("grand-ecran");
+  el("pe-ico").innerHTML = ico(on ? "quitter" : "plein");
+  el("pe-lib").textContent = on ? "Quitter" : "Plein écran";
+  el("btn-pe").setAttribute("aria-label", on ? "Quitter le plein écran" : "Plein écran");
+}
+function ouvrirOnglet() {
+  try {
+    var balise = "scr" + "ipt";
+    var ouvre = "<" + balise + ">window.ETAT_INJECTE";
+    var ferme = "<" + "/" + balise + ">";
+    var html = SOURCE_HTML;
+    var deb = html.indexOf(ouvre);
+    if (deb >= 0) { var fin = html.indexOf(ferme, deb); if (fin > deb) html = html.slice(0, deb) + html.slice(fin + ferme.length); }
+    var donnees = encodeURIComponent(JSON.stringify({ etat: etat, store: { faites: store.faites, mes: store.mes, compteur: store.compteur } })).split("'").join("%27");
+    var inj = ouvre + " = '" + donnees + "';" + ferme;
+    var pos = html.indexOf("<head>");
+    html = pos >= 0 ? html.slice(0, pos + 6) + inj + html.slice(pos + 6) : inj + html;
+    var url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+    var w = window.open(url, "_blank");
+    return !!w;
+  } catch (e) { return false; }
+}
+function grandEcran() { document.body.classList.add("grand-ecran"); majPE(); setTimeout(redessiner, 60); }
+function pleinEcran() {
+  var d = document;
+  if (estPE()) { var sortir = d.exitFullscreen || d.webkitExitFullscreen; if (sortir) sortir.call(d); return; }
+  if (d.body.classList.contains("grand-ecran")) { d.body.classList.remove("grand-ecran"); majPE(); setTimeout(redessiner, 60); return; }
+  var cadre = false;
+  try { cadre = window.self !== window.top; } catch (e) { cadre = true; }
+  var permis = d.fullscreenEnabled || d.webkitFullscreenEnabled;
+  if (cadre && !permis) { if (!ouvrirOnglet()) grandEcran(); return; }
+  var racine = d.documentElement;
+  var req = racine.requestFullscreen || racine.webkitRequestFullscreen;
+  var regle = false;
+  function secours() {
+    if (regle) return;
+    regle = true;
+    if (estPE()) return;
+    if (cadre && ouvrirOnglet()) return;
+    grandEcran();
+  }
+  if (!req) { secours(); return; }
+  try {
+    var p = req.call(racine);
+    if (p && typeof p.then === "function") p.then(function () { regle = true; }, secours);
+    else setTimeout(function () { if (!estPE()) secours(); }, 400);
+  } catch (e) { secours(); }
+}
+function redessiner() { if (etat.etape === 5) { ajusterPhrase(); dessinerArcs(); } if (etat.etape === 3 || etat.etape === 4) ajusterColonnes(); }
+document.addEventListener("fullscreenchange", function () { majPE(); setTimeout(redessiner, 60); });
+document.addEventListener("webkitfullscreenchange", function () { majPE(); setTimeout(redessiner, 60); });
+var minuterie = null;
+window.addEventListener("resize", function () { clearTimeout(minuterie); minuterie = setTimeout(redessiner, 80); });
+
+/* Démarrage */
+chargerStore();
+if (window.ETAT_INJECTE) {
+  try {
+    var inj = JSON.parse(decodeURIComponent(window.ETAT_INJECTE));
+    if (inj.etat) etat = inj.etat;
+    if (inj.store) { store.faites = inj.store.faites || store.faites; store.mes = inj.store.mes || store.mes; store.compteur = inj.store.compteur || store.compteur; }
+  } catch (e) {}
+} else if (store.courant && store.courant.phraseId && trouver(store.courant.phraseId)) {
+  etat = store.courant;
+  etat.etapeReprise = etat.etape > 1 ? etat.etape : null;
+  etat.etape = 1; etat.tiroir = null; etat.msg = ""; etat.voir = {};
+}
+var base = nouvelEtat();
+for (var cle in base) { if (!(cle in etat)) etat[cle] = base[cle]; }
+el("logo").innerHTML = ico("tamis", "logo");
+majPE();
+rendre();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(redessiner);
+})();
+</script>
+</body>
+</html>

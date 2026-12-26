@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="fr">
+<title>Le grand zoom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --ink:#1B2A41; --muted:#56667E; --paper:#F0F3F8; --card:#FFFFFF; --line:#D5DDE9; --soft:#E8EDF5;
+  --l0:#3A1F63; --l1:#56338F; --l2:#7651BA; --l3:#9A7BD6; --l4:#BFA6EE;
+  --path:#D7263D; --path-soft:#FBE3E7;
+  --gold:#FFC93C; --q:#FFF4CF; --ok:#1C9A61; --ok-soft:#E3F5EC; --bad:#D2433B; --bad-soft:#FCE9E7;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{font-size:clamp(16px, 0.55vw + 11px, 20px)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:1580px;margin:0 auto;padding-inline:20px;padding-block:16px 48px;display:flex;flex-direction:column;gap:16px}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+
+/* En-tête */
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.kicker{margin:0 0 4px;font-weight:700;font-size:.85rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.brand h1{margin:0;font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:clamp(2.1rem,3.4vw,3.2rem);line-height:.95;letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+.brand h1 svg{width:1em;height:1em;flex:none}
+nav.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{min-height:54px;padding:6px 18px 6px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:800;cursor:pointer;display:flex;align-items:center;gap:10px}
+.tab .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--soft);font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.85rem;font-weight:600}
+.tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tab[aria-selected="true"] .n{background:#33445E;color:#fff}
+
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:24px}
+.eyebrow-plain{margin:0 0 6px;font-weight:800;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h2.display{font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:clamp(1.8rem,2.7vw,2.7rem);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+.lead{margin:0;font-size:1.05rem;max-width:62ch}
+
+.big-btn{min-height:62px;padding:0 22px;border-radius:16px;border:2px solid var(--ink);background:var(--ink);color:#fff;font-weight:800;font-size:1.05rem;display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}
+.big-btn.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+.big-btn:disabled{opacity:.35;cursor:default}
+.big-btn svg{width:22px;height:22px}
+
+/* ---------- Le grand zoom ---------- */
+.zoom-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,410px);gap:16px;align-items:start}
+@media (max-width:1020px){.zoom-grid{grid-template-columns:1fr}}
+.stage-card{background:var(--card);border:2px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.pathbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;border-bottom:2px solid var(--soft)}
+.pathbar .lbl{font-weight:800;color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;margin-right:4px}
+.chip{min-height:54px;padding:6px 18px 6px 10px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:800;display:flex;align-items:center;gap:10px;cursor:pointer;line-height:1.1;text-align:left}
+.chip .dot{width:26px;height:26px;border-radius:50%;background:var(--cc);flex:none;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.chip small{display:block;font-weight:600;color:var(--muted);font-size:.78rem}
+.chip[aria-pressed="true"]{border-color:var(--cc);background:var(--cs)}
+#stage{display:block;width:100%;height:auto;aspect-ratio:1000/700;max-height:calc(100vh - 360px);min-height:250px;background:#fff;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;border-top:2px solid var(--soft)}
+.ladder{position:relative;min-width:0}
+.ladder input[type=range]{-webkit-appearance:none;appearance:none;display:block;margin:0 0 0 calc(10% - 19px);width:calc(80% + 38px);height:38px;background:transparent;cursor:pointer}
+.ladder input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--l0),var(--l1),var(--l2),var(--l3),var(--l4))}
+.ladder input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;margin-top:-13px;border-radius:50%;background:#fff;border:6px solid var(--ink);box-shadow:0 2px 6px rgba(27,42,65,.3)}
+.ladder input[type=range]::-moz-range-track{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--l0),var(--l1),var(--l2),var(--l3),var(--l4))}
+.ladder input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:6px solid var(--ink)}
+.stops{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:2px}
+.stop{min-height:54px;border:none;background:none;font-weight:800;color:var(--muted);cursor:pointer;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-size:.95rem;padding:4px 2px;overflow-wrap:anywhere}
+.stop small{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.7rem;font-weight:600}
+.stop.on{color:var(--ink);background:var(--soft)}
+@media (max-width:600px){
+  .controls{grid-template-columns:1fr 1fr}
+  .ladder{grid-column:1/-1;order:-1}
+  .stop{font-size:.78rem}
+}
+
+.panel{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.eyebrow{align-self:flex-start;padding:5px 12px;border-radius:999px;font-weight:800;font-size:.78rem;letter-spacing:.07em;text-transform:uppercase}
+.panel h2{font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:clamp(1.7rem,2.2vw,2.3rem);line-height:1.02;margin:0;text-wrap:balance}
+.def{background:var(--soft);border-radius:14px;padding:12px 14px;font-weight:700}
+.def span{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:800;margin-bottom:2px}
+.panel p.txt{margin:0}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0;padding:12px 0;border-block:2px solid var(--soft)}
+.facts dt{font-weight:800;color:var(--muted);font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;padding-top:4px}
+.facts dd{margin:0;font-weight:700}
+.question{background:var(--q);border-radius:14px;padding:14px 16px}
+.question span{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;font-weight:800;color:#7A5A00}
+.question p{margin:4px 0 0;font-weight:800;font-size:1.05rem}
+.tools{display:flex;flex-wrap:wrap;gap:10px}
+.tool{min-height:54px;padding:6px 16px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:800;cursor:pointer}
+.tool[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+.photo-thumb{position:relative;display:block;width:100%;padding:0;border:2px solid var(--line);border-radius:16px;overflow:hidden;background:#111;cursor:pointer}
+.photo-thumb img{display:block;width:100%;height:150px;object-fit:cover;opacity:.92;transition:transform .4s,opacity .3s}
+.photo-thumb:hover img{transform:scale(1.04);opacity:1}
+.photo-thumb span{position:absolute;left:10px;bottom:10px;padding:6px 12px;border-radius:999px;background:#fff;font-weight:800;font-size:.9rem;display:flex;align-items:center;gap:8px}
+.photo-thumb span::before{content:"";width:12px;height:12px;border-radius:50%;border:3px solid var(--ink)}
+/* SVG */
+.labtxt{font-family:"Nunito",sans-serif;font-weight:800;font-size:24px;fill:#1B2A41}
+.lab{cursor:default}
+.lab.guess{cursor:pointer}
+.hudlab{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px;letter-spacing:.12em;fill:#56667E}
+.hudval{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:30px;fill:#1B2A41}
+.hudscale{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:20px;fill:#1B2A41}
+.tgttxt{font-family:"Nunito",sans-serif;font-weight:800;font-size:20px;fill:#fff}
+.target{cursor:pointer}
+.beat{transform-box:fill-box;transform-origin:50% 60%;animation:beat .9s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.045)}24%{transform:scale(.995)}36%{transform:scale(1.02)}52%{transform:scale(1)}}
+.breathe{transform-box:fill-box;transform-origin:50% 8%;animation:breathe 4.2s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.04,1.05)}}
+.contract{transform-box:fill-box;transform-origin:50% 50%;animation:contract .9s ease-in-out infinite}
+@keyframes contract{0%,100%{transform:scaleX(1)}14%{transform:scaleX(.975)}36%{transform:scaleX(1)}}
+.pulse-ring{transform-box:fill-box;transform-origin:center;animation:ring 1.6s ease-out infinite}
+@keyframes ring{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.7);opacity:0}}
+.glow{animation:glow 1.3s ease-in-out infinite alternate}
+@keyframes glow{from{stroke-opacity:.3}to{stroke-opacity:1}}
+.flow-a{stroke-dasharray:10 16;animation:flowA 1.1s linear infinite}
+.flow-v{stroke-dasharray:10 16;animation:flowV 1.5s linear infinite}
+@keyframes flowA{to{stroke-dashoffset:-26}}
+@keyframes flowV{to{stroke-dashoffset:26}}
+.thumb .beat,.thumb .breathe,.thumb .contract,.thumb .flow-a,.thumb .flow-v,.thumb .glow{animation:none}
+
+/* ---------- Le défi ---------- */
+.hook{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:start}
+@media (max-width:1020px){.hook{grid-template-columns:1fr}}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+@media (max-width:480px){.choices{grid-template-columns:1fr}}
+.choice{min-height:86px;border-radius:18px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:1.15rem;cursor:pointer;text-align:left;padding:12px 16px;line-height:1.2}
+.choice small{display:block;margin-top:4px;font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:500;font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
+.choice[aria-pressed="true"]{border-color:var(--ink);background:var(--soft);box-shadow:inset 0 0 0 2px var(--ink)}
+.choice.right{border-color:var(--ok);background:var(--ok-soft);box-shadow:inset 0 0 0 2px var(--ok)}
+.choice.dim{opacity:.5}
+.verdict{min-height:1.5em;margin:0 0 14px;font-weight:800;font-size:1.1rem}
+.hook-a{display:flex;flex-direction:column;gap:12px}
+.bignum{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;font-size:clamp(1.6rem,4vw,3.7rem);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-x:auto;color:var(--l1)}
+.bigsub{margin:0;font-weight:800;color:var(--muted)}
+#dots{display:block;width:100%;height:auto;aspect-ratio:1000/360;border-radius:14px;background:#F5F1FD}
+.legend{margin:0;font-weight:700;color:var(--muted);font-size:.95rem}
+.facts3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.facts3{grid-template-columns:1fr}}
+.fact{background:var(--soft);border-radius:16px;padding:14px 16px;font-weight:600}
+.fact strong{display:block;font-family:"Baloo 2","Nunito",sans-serif;font-size:1.7rem;line-height:1.05;color:var(--l1);margin-bottom:4px}
+
+/* ---------- En ordre ---------- */
+.order-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px}
+.rounds{display:flex;gap:8px}
+.rdot{width:16px;height:16px;border-radius:50%;background:var(--soft);border:2px solid var(--line)}
+.rdot.done{background:var(--ok);border-color:var(--ok)}
+.rdot.now{background:var(--ink);border-color:var(--ink)}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.slot{min-height:190px;border:3px dashed var(--line);border-radius:18px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:8px;gap:6px;background:#FAFBFD}
+.slot .sn{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;font-size:.8rem;color:var(--muted);text-align:center}
+.slot.ok{border-style:solid;border-color:var(--ok);background:var(--ok-soft)}
+.slot.no{border-style:solid;border-color:var(--bad);background:var(--bad-soft);animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.size-arrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 4px 22px;font-weight:800;color:var(--muted);font-size:.9rem}
+.size-arrow i{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--l4),var(--l0));position:relative}
+.size-arrow i::after{content:"";position:absolute;right:-6px;top:50%;transform:translateY(-50%);border:12px solid transparent;border-left:16px solid var(--l0);border-right:0}
+.pool{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;min-height:120px}
+.ocard{width:190px;min-height:70px;border-radius:16px;border:2px solid var(--line);background:#fff;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 10px 10px;line-height:1.15;text-align:center}
+.slot .ocard{width:100%}
+.ocard svg{width:100%;height:auto;aspect-ratio:10/7;border-radius:10px;background:#fff;border:1px solid var(--soft)}
+.ocard.word{font-family:"Baloo 2","Nunito",sans-serif;font-size:1.5rem;min-height:92px;justify-content:center}
+.o-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:22px}
+.o-msg{text-align:center;font-weight:800;font-size:1.1rem;min-height:1.6em;margin:14px 0 0}
+@media (max-width:760px){
+  .slots{grid-template-columns:1fr}
+  .slot{min-height:84px}
+  .slot .ocard svg{display:none}
+  .size-arrow{display:none}
+}
+
+/* ---------- Qui suis-je ---------- */
+.quiz{max-width:1100px;margin:0 auto;width:100%}
+.qtop{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-weight:800;color:var(--muted)}
+.qtop b{font-family:"IBM Plex Mono",ui-monospace,monospace;color:var(--ink)}
+.qprompt{text-align:center;margin:26px 0 4px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:.85rem}
+.qitem{font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:clamp(2rem,4vw,3.4rem);line-height:1.05;text-align:center;margin:0 auto 26px;max-width:24ch;text-wrap:balance}
+.lvlbtns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media (max-width:700px){.lvlbtns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lvlbtn{min-height:76px;border:3px solid transparent;border-radius:16px;font-weight:800;font-size:1.15rem;cursor:pointer;background:var(--b);color:var(--f)}
+.lvlbtn:disabled{cursor:default;opacity:.4}
+.lvlbtn.is-right{opacity:1;box-shadow:0 0 0 4px var(--ok)}
+.lvlbtn.is-wrong{opacity:1;box-shadow:0 0 0 4px var(--bad)}
+.feedback{margin:22px 0 0;border-radius:16px;padding:16px 18px;font-weight:600;font-size:1.08rem}
+.feedback b{font-weight:800}
+.feedback.ok{background:var(--ok-soft)}
+.feedback.no{background:var(--bad-soft)}
+.qnext{display:flex;justify-content:center;margin-top:18px}
+
+/* ---------- École ---------- */
+.ana-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px;align-items:start}
+@media (max-width:1020px){.ana-grid{grid-template-columns:1fr}}
+.ana-rows{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.ana-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px}
+@media (max-width:520px){.ana-row{grid-template-columns:1fr}}
+.ana-lvl{border-radius:14px;background:var(--b);color:var(--f);font-weight:800;display:flex;align-items:center;justify-content:center;min-height:66px;padding:6px 10px;text-align:center;font-size:1.05rem}
+.ana-card{border:2px dashed var(--line);border-radius:14px;background:#FAFBFD;text-align:left;padding:10px 16px;cursor:pointer;min-height:66px;display:flex;flex-direction:column;justify-content:center}
+.ana-card .hid{font-weight:800;color:var(--muted)}
+.ana-card strong{font-family:"Baloo 2","Nunito",sans-serif;font-size:1.35rem;line-height:1.1}
+.ana-card p{margin:2px 0 0;font-weight:600}
+.ana-card.shown{border-style:solid;background:#fff;cursor:default}
+.side-stack{display:flex;flex-direction:column;gap:16px}
+.limit{width:100%;border:2px dashed var(--line);border-radius:14px;background:#FAFBFD;text-align:left;padding:12px 16px;cursor:pointer;font-weight:700;min-height:58px;margin-top:10px}
+.limit.shown{border-style:solid;background:#fff;cursor:default}
+.exit{background:var(--q);border:none}
+.exit p{margin:0;font-weight:800;font-size:1.2rem}
+
+/* Photo */
+.modal{position:fixed;inset:0;background:rgba(27,42,65,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:40}
+.modal-box{background:#fff;border-radius:22px;padding:18px;max-width:960px;width:100%;display:flex;flex-direction:column;gap:12px;max-height:calc(100% - 20px);overflow:auto}
+.modal-box img{width:100%;border-radius:14px;object-fit:contain;max-height:70vh;background:#000}
+.modal-box p{margin:0;font-weight:700}
+.modal-box .photo-q{background:var(--q);border-radius:12px;padding:10px 14px;font-weight:800}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* Suite de la série */
+.serie{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;border-top:2px solid var(--line);padding-top:18px}
+.serie a{min-height:54px;display:inline-flex;align-items:center;padding:6px 20px;border-radius:14px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-weight:800;text-decoration:none}
+.serie a:active{transform:translateY(2px)}.serie a:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+.serie p{margin:0 0 0 auto;font-weight:700;color:var(--muted)}
+@media (max-width:600px){.serie p{margin-left:0}}
+</style>
+
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="gHeart" cx=".36" cy=".3" r=".78">
+      <stop offset="0" stop-color="#E8586C"/><stop offset=".55" stop-color="#C8233A"/><stop offset="1" stop-color="#8A152C"/>
+    </radialGradient>
+    <radialGradient id="gLung" cx=".45" cy=".35" r=".75">
+      <stop offset="0" stop-color="#E9F2FD"/><stop offset=".6" stop-color="#C3DAF4"/><stop offset="1" stop-color="#96B9E8"/>
+    </radialGradient>
+    <radialGradient id="gAlv" cx=".42" cy=".38" r=".62">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset=".65" stop-color="#E4EEFB"/><stop offset="1" stop-color="#B7CFF0"/>
+    </radialGradient>
+    <linearGradient id="gCap" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#D7263D"/><stop offset="1" stop-color="#2F63C8"/>
+    </linearGradient>
+    <linearGradient id="gFiber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".45"/><stop offset=".4" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#5A0E22" stop-opacity=".22"/>
+    </linearGradient>
+    <pattern id="stri" width="14" height="14" patternUnits="userSpaceOnUse">
+      <rect width="14" height="14" fill="#E9667D"/><rect width="5" height="14" fill="#C8435E"/><rect x="9" width="1.6" height="14" fill="#F39AAB"/>
+    </pattern>
+    <pattern id="sarc" width="64" height="10" patternUnits="userSpaceOnUse">
+      <rect width="64" height="10" fill="#F6D1D9"/><rect x="14" width="36" height="10" fill="#C9405C"/><rect x="30" width="4" height="10" fill="#DE7890"/><rect width="2.6" height="10" fill="#7A1830"/>
+    </pattern>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0 L0 0 0 40" fill="none" stroke="#EEF2F8" stroke-width="2"/>
+    </pattern>
+    <clipPath id="lungClip" clipPathUnits="userSpaceOnUse">
+      <path d="M455,190 C420,185 380,240 350,320 C320,400 300,500 312,580 C320,620 360,630 410,615 C450,602 470,600 478,580 C485,500 480,380 472,300 C468,250 470,200 455,190 Z"/>
+      <path d="M545,190 C580,185 620,240 650,320 C680,400 700,500 688,580 C680,620 640,630 590,615 C560,605 545,600 540,590 C555,560 560,530 540,500 C528,470 530,400 528,300 C530,250 530,200 545,190 Z"/>
+    </clipPath>
+    <clipPath id="cellClipC" clipPathUnits="userSpaceOnUse">
+      <path d="M95,238 C300,222 700,230 905,236 L905,466 C700,474 300,478 95,462 Z"/>
+    </clipPath>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <p class="kicker">Sciences · 5e année · Les systèmes du corps humain · Leçon 1</p>
+      <h1><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="20" r="14" fill="#fff" stroke="#1B2A41" stroke-width="5"/><circle cx="20" cy="20" r="6" fill="#D7263D"/><path d="M30 30 L43 43" stroke="#1B2A41" stroke-width="7" stroke-linecap="round"/></svg>Le grand zoom</h1>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Étapes de la leçon">
+      <button class="tab" role="tab" id="t-defi" data-v="defi" aria-selected="true"><span class="n">1</span>Le défi des cellules</button>
+      <button class="tab" role="tab" id="t-zoom" data-v="zoom" aria-selected="false"><span class="n">2</span>Le grand zoom</button>
+      <button class="tab" role="tab" id="t-ordre" data-v="ordre" aria-selected="false"><span class="n">3</span>Remets en ordre</button>
+      <button class="tab" role="tab" id="t-quiz" data-v="quiz" aria-selected="false"><span class="n">4</span>Qui suis-je?</button>
+      <button class="tab" role="tab" id="t-ecole" data-v="ecole" aria-selected="false"><span class="n">5</span>L'école, un corps?</button>
+    </nav>
+  </header>
+
+  <!-- 1. Le défi -->
+  <section id="v-defi" class="view" role="tabpanel" aria-labelledby="t-defi">
+    <div class="hook">
+      <div class="card">
+        <p class="eyebrow-plain">Question de départ</p>
+        <h2 class="display">À ton avis, combien de cellules forment ton corps?</h2>
+        <p class="lead">Votez à main levée, puis touchez la réponse choisie par la majorité de la classe.</p>
+        <div class="choices" id="choices">
+          <button class="choice" data-c="0" aria-pressed="false">Environ 100<small>une centaine</small></button>
+          <button class="choice" data-c="1" aria-pressed="false">Environ 1 million<small>1 000 000</small></button>
+          <button class="choice" data-c="2" aria-pressed="false">Environ 1 milliard<small>1 000 000 000</small></button>
+          <button class="choice" data-c="3" aria-pressed="false">Environ 30 000 milliards<small>30 000 000 000 000</small></button>
+        </div>
+        <p class="verdict" id="verdict" aria-live="polite"></p>
+        <button class="big-btn" id="reveal">Révéler la réponse</button>
+      </div>
+      <div class="card hook-a">
+        <div class="bignum" id="bignum">? ? ?</div>
+        <p class="bigsub" id="bigsub">cellules dans ton corps</p>
+        <canvas id="dots" width="1000" height="360" aria-label="Nuage de points représentant les cellules du corps"></canvas>
+        <p class="legend">Chaque point représente 1 milliard de cellules. <span id="dotcount"></span></p>
+        <div class="facts3" id="facts3" hidden>
+          <div class="fact"><strong>950 000 ans</strong>C'est le temps qu'il faudrait pour compter tes cellules, une par seconde, jour et nuit, sans jamais dormir.</div>
+          <div class="fact"><strong>30 billions</strong>En français, mille milliards, ça s'appelle un billion. Ton corps en contient donc environ trente.</div>
+          <div class="fact"><strong>1 seule</strong>Et pourtant, au tout début de ta vie, tu n'étais qu'une seule petite cellule.</div>
+        </div>
+        <div><button class="big-btn" id="goZoom" hidden>Partons en zoom <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Le grand zoom -->
+  <section id="v-zoom" class="view" role="tabpanel" aria-labelledby="t-zoom" hidden>
+    <div class="zoom-grid">
+      <div class="stage-card">
+        <div class="pathbar" role="group" aria-label="Choisis ton chemin">
+          <span class="lbl">Choisis ton chemin</span>
+          <button class="chip" data-p="c" aria-pressed="true" style="--cc:#D7263D;--cs:#FBE3E7"><span class="dot"></span><span>Le cœur<small>système circulatoire</small></span></button>
+          <button class="chip" data-p="r" aria-pressed="false" style="--cc:#1E7BD8;--cs:#E2EFFC"><span class="dot"></span><span>Les poumons<small>système respiratoire</small></span></button>
+          <button class="chip" data-p="d" aria-pressed="false" style="--cc:#E0801A;--cs:#FCEEDC"><span class="dot"></span><span>L'intestin<small>système digestif</small></span></button>
+        </div>
+        <svg id="stage" viewBox="0 0 1000 700" role="img" aria-label="Zoom du corps humain jusqu'à la cellule">
+          <defs id="stageDefs"></defs>
+          <rect width="1000" height="700" fill="#FFFFFF"/>
+          <rect width="1000" height="700" fill="url(#grid)"/>
+          <g id="scenes"></g>
+          <g id="hud"></g>
+        </svg>
+        <div class="controls">
+          <button class="big-btn ghost" id="zPrev" aria-label="Reculer d'un niveau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Reculer</span></button>
+          <div class="ladder">
+            <input type="range" id="zRange" min="0" max="4" step="0.005" value="0" aria-label="Niveau de zoom">
+            <div class="stops" id="stops"></div>
+          </div>
+          <button class="big-btn" id="zNext" aria-label="Zoomer d'un niveau"><span>Zoomer</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+      <aside class="panel" aria-live="polite">
+        <span class="eyebrow" id="pEyebrow">Niveau 1 sur 5</span>
+        <h2 id="pTitle">Toi, un organisme</h2>
+        <div class="def" id="pDef"></div>
+        <p class="txt" id="pText"></p>
+        <dl class="facts">
+          <dt>Taille réelle</dt><dd id="pSize"></dd>
+          <dt>Pour comparer</dt><dd id="pCompare"></dd>
+        </dl>
+        <div class="question"><span>Question pour la classe</span><p id="pQuestion"></p></div>
+        <button class="photo-thumb" id="photoBtn" hidden><img id="photoThumb" alt=""><span id="photoThumbLbl">Comme au microscope</span></button>
+        <div class="tools">
+          <button class="tool" id="labelMode" aria-pressed="false">Mode devinette</button>
+          
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 3. En ordre -->
+  <section id="v-ordre" class="view" role="tabpanel" aria-labelledby="t-ordre" hidden>
+    <div class="card">
+      <div class="order-head">
+        <div>
+          <p class="eyebrow-plain" id="oRound">Manche 1 sur 4</p>
+          <h2 class="display" id="oTitle">Les cinq niveaux</h2>
+          <p class="lead">Place les cartes du plus petit au plus grand. Touche une carte pour la mettre dans la prochaine case libre, et touche-la de nouveau pour la retirer.</p>
+        </div>
+        <div class="rounds" id="oDots" aria-hidden="true"></div>
+      </div>
+      <div class="slots" id="slots"></div>
+      <div class="size-arrow"><span>plus petit</span><i></i><span>plus grand</span></div>
+      <div class="pool" id="pool"></div>
+      <p class="o-msg" id="oMsg" aria-live="polite"></p>
+      <div class="o-actions">
+        <button class="big-btn ghost" id="oReset">Recommencer la manche</button>
+        <button class="big-btn" id="oCheck">Vérifier</button>
+        <button class="big-btn" id="oNext" hidden>Manche suivante</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Qui suis-je -->
+  <section id="v-quiz" class="view" role="tabpanel" aria-labelledby="t-quiz" hidden>
+    <div class="card quiz">
+      <div class="qtop"><span id="qProg">Question 1 sur 12</span><span>Bonnes réponses : <b id="qScore">0</b></span></div>
+      <div id="qBody">
+        <p class="qprompt">À quel niveau d'organisation appartient…</p>
+        <p class="qitem" id="qItem"></p>
+        <div class="lvlbtns" id="qBtns"></div>
+        <div class="feedback" id="qFeed" hidden></div>
+        <div class="qnext"><button class="big-btn" id="qNext" hidden>Question suivante</button></div>
+      </div>
+      <div id="qEnd" hidden style="text-align:center">
+        <p class="qprompt">Résultat de la classe</p>
+        <p class="qitem" id="qFinal"></p>
+        <p class="lead" id="qFinalMsg" style="margin:0 auto 20px"></p>
+        <button class="big-btn" id="qAgain">Rejouer avec un nouvel ordre</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. L'école -->
+  <section id="v-ecole" class="view" role="tabpanel" aria-labelledby="t-ecole" hidden>
+    <div class="ana-grid">
+      <div class="card">
+        <p class="eyebrow-plain">Une comparaison pour mieux comprendre</p>
+        <h2 class="display">Et si notre école était un corps?</h2>
+        <p class="lead">Avant de toucher une carte, essayez de deviner : à quoi correspondrait chaque niveau dans notre monde à nous?</p>
+        <div class="ana-rows" id="anaRows"></div>
+      </div>
+      <div class="side-stack">
+        <div class="card">
+          <p class="eyebrow-plain">Pensée critique</p>
+          <h2 class="display" style="font-size:clamp(1.5rem,2vw,2rem)">Où la comparaison ne tient-elle plus?</h2>
+          <p class="lead">En équipe, trouvez au moins une différence importante entre l'école et le corps. Ensuite, dévoilez nos pistes.</p>
+          <div id="limits"></div>
+        </div>
+        <div class="card exit">
+          <p class="eyebrow-plain" style="color:#7A5A00">Billet de sortie</p>
+          <p>Explique à un élève de 3e année la différence entre un tissu et un organe. Utilise tes propres mots et un exemple tiré de la leçon.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <nav class="serie" aria-label="Les autres leçons sur le corps humain"><a href="../respiration/">Leçon 2 : Une bouffée d’air</a><a href="../coeur/">Leçon 3 : Le cœur en action</a><p>Outil conçu par M. Rodrigue Oligny, EAO</p></nav>
+</div>
+
+<div class="modal" id="photoModal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-label="Image réelle">
+    <p class="eyebrow-plain" style="margin:0">Au microscope</p>
+    <h2 class="display" id="photoTitle" style="margin:0"></h2>
+    <img id="photoImg" alt="">
+    <p id="photoCap"></p>
+    <p class="photo-q">Compare avec le dessin du grand zoom. Qu'est-ce qui se ressemble? Qu'est-ce qui est différent?</p>
+    <div><button class="big-btn" id="photoClose">Fermer</button></div>
+  </div>
+</div>
+<canvas id="confetti"></canvas>
+
+<script>
+(function () {
+"use strict";
+
+/* ==========================================================
+   IMAGES AU MICROSCOPE (facultatif, vide pour l'instant)
+   Pour ajouter une photo au microscope à un niveau, ajoute une
+   entrée ici. La clé est le niveau : c = cœur, r = poumons,
+   d = intestin, suivi du niveau (2 = organe, 3 = tissu, 4 = cellule).
+   Exemple : c3: { src: "data:image/jpeg;base64,...", cap: "Muscle du cœur au microscope" }
+   ========================================================== */
+var PHOTOS = {};
+
+var NS = "http://www.w3.org/2000/svg";
+var INK = "#1B2A41";
+var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function E(tag, a, p) {
+  var n = document.createElementNS(NS, tag);
+  if (a) { for (var k in a) { if (Object.prototype.hasOwnProperty.call(a, k)) { n.setAttribute(k, a[k]); } } }
+  if (p) { p.appendChild(n); }
+  return n;
+}
+function P(d, a, p) { a = a || {}; a.d = d; return E("path", a, p); }
+function $(id) { return document.getElementById(id); }
+function clamp(x, a, b) { return x < a ? a : (x > b ? b : x); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function sstep(a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+function rng(seed) {
+  var s = seed % 2147483647; if (s <= 0) { s += 2147483646; }
+  return function () { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; };
+}
+function r1(x) { return Math.round(x * 10) / 10; }
+function shuffle(a) {
+  for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function dense(pts, steps) {
+  var out = [];
+  for (var i = 0; i < pts.length - 1; i++) {
+    var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || pts[i + 1];
+    for (var s = 0; s < steps; s++) {
+      var t = s / steps, t2 = t * t, t3 = t2 * t;
+      out.push([
+        0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
+        0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3)
+      ]);
+    }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+function poly(pts) {
+  var d = "M" + r1(pts[0][0]) + "," + r1(pts[0][1]);
+  for (var i = 1; i < pts.length; i++) { d += " L" + r1(pts[i][0]) + "," + r1(pts[i][1]); }
+  return d;
+}
+function tube(g, d, w, fill, stroke) {
+  P(d, { fill: "none", stroke: stroke, "stroke-width": w + 8, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+  return P(d, { fill: "none", stroke: fill, "stroke-width": w, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+}
+function arcPath(cx, cy, R, a1, a2) {
+  var x1 = cx + R * Math.cos(a1), y1 = cy + R * Math.sin(a1), x2 = cx + R * Math.cos(a2), y2 = cy + R * Math.sin(a2);
+  var large = (a2 - a1) > Math.PI ? 1 : 0;
+  return "M" + r1(x1) + "," + r1(y1) + " A" + R + "," + R + " 0 " + large + " 1 " + r1(x2) + "," + r1(y2);
+}
+function scaleAt(fx, fy, K) { return "translate(" + fx + "," + fy + ") scale(" + (1 / K) + ") translate(-500,-350)"; }
+function nbsp(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+
+/* ==========================================================
+   CONTENU
+   ========================================================== */
+var LEVELS = [
+  { name: "Organisme", art: "Un organisme", def: "un être vivant complet, capable de vivre par lui-même." },
+  { name: "Système", art: "Un système", def: "un groupe d'organes qui travaillent ensemble pour accomplir une grande fonction." },
+  { name: "Organe", art: "Un organe", def: "une partie du corps faite de plusieurs tissus différents, qui a un travail précis." },
+  { name: "Tissu", art: "Un tissu", def: "un groupe de cellules semblables qui font le même travail, côte à côte." },
+  { name: "Cellule", art: "Une cellule", def: "la plus petite unité vivante. Tout ton corps en est fait." }
+];
+var LVLC = ["#3A1F63", "#56338F", "#7651BA", "#9A7BD6", "#BFA6EE"];
+var LVLF = ["#FFFFFF", "#FFFFFF", "#FFFFFF", "#1B2A41", "#1B2A41"];
+
+var L0 = {
+  title: "Toi, un organisme",
+  text: "Te voici au complet. Tu respires, ton cœur bat et ton dîner se digère, tout ça en même temps et sans que tu y penses. Pour comprendre comment, on va plonger à l'intérieur, un niveau à la fois.",
+  size: "Environ 1,40 m",
+  compare: "La taille moyenne d'un élève de 5e année.",
+  question: "Nomme trois choses que ton corps fait en ce moment sans que tu aies à y penser."
+};
+
+var PATHS = {
+  c: {
+    color: "#D7263D", soft: "#FBE3E7",
+    K: [0, 7, 10, 4.2],
+    FOCAL: [null, [515, 285], [590, 470], [500, 350]],
+    FIELD: [2.4, 2.4, 0.3, 0.0012, 0.00016],
+    L: [
+      { title: "Le système circulatoire", text: "Le cœur, les vaisseaux sanguins et le sang forment une équipe. Ensemble, ils livrent l'oxygène et les nutriments à chaque partie de ton corps, jusqu'au bout de tes orteils. En rouge, le sang part du cœur. En bleu, il y revient.", size: "Tout ton corps", compare: "Mis bout à bout, les vaisseaux sanguins d'un adulte feraient plus de deux fois le tour de la Terre.", question: "Pourquoi le sang doit-il se rendre jusqu'au bout de tes orteils?" },
+      { title: "Le cœur", text: "Le cœur est un organe. Il est fait de plusieurs tissus (du muscle, des nerfs, des vaisseaux) qui accomplissent ensemble un travail précis : pomper le sang. Il a quatre chambres, deux oreillettes en haut et deux ventricules en bas. Attention, la partie gauche du cœur se trouve à TA droite quand tu regardes quelqu'un en face.", size: "Environ 12 cm", compare: "À peu près la grosseur de ton poing fermé.", question: "Serre le poing, puis relâche-le, encore et encore pendant une minute. Tu te fatigues? Ton cœur, lui, bat plus de 100 000 fois par jour." },
+      { title: "Le tissu musculaire du cœur", text: "Dans la paroi du cœur, on découvre un tissu : des milliers de cellules musculaires semblables, attachées bout à bout comme les wagons d'un train. Elles se contractent toutes en même temps, et c'est ce qui produit un battement.", size: "L'image mesure environ 1 mm de large", compare: "À peu près l'épaisseur d'une pièce de 10 cents.", question: "Que se passerait-il si chaque cellule se contractait à son propre rythme?" },
+      { title: "Une cellule musculaire du cœur", text: "Voici la plus petite unité vivante. Comme toutes les cellules, elle a une membrane qui l'entoure, un noyau qui contient ses instructions et un cytoplasme où tout se passe. Celle-ci est remplie de fibres qui raccourcissent et de mitochondries, les petites centrales d'énergie de la cellule.", size: "Environ 0,1 mm de long", compare: "À peu près la largeur d'un de tes cheveux.", question: "Pourquoi une cellule du cœur aurait-elle besoin d'autant de mitochondries?" }
+    ]
+  },
+  r: {
+    color: "#1E7BD8", soft: "#E2EFFC",
+    K: [0, 4.2, 9, 6],
+    FOCAL: [null, [500, 285], [385, 500], [560, 412]],
+    FIELD: [2.4, 2.4, 0.6, 0.0012, 0.00006],
+    L: [
+      { title: "Le système respiratoire", text: "Le nez, la bouche, la trachée, les bronches et les poumons forment le système respiratoire. Son travail consiste à faire entrer l'oxygène dans ton corps et à faire sortir le dioxyde de carbone. Sous les poumons, un muscle appelé diaphragme les aide à se remplir.", size: "Tout ton corps", compare: "Tu respires plus de 20 000 fois par jour.", question: "Pose une main sur ton ventre et respire lentement. Qu'est-ce qui bouge? Pourquoi?" },
+      { title: "Les poumons", text: "Chaque poumon est un organe. À l'intérieur, les bronches se divisent encore et encore, de plus en plus fines, comme les branches d'un arbre à l'envers. Les plus petites s'appellent les bronchioles.", size: "Environ 25 cm de haut chez l'adulte", compare: "À peu près la longueur d'une règle de 30 cm.", question: "Pourquoi dit-on que les bronches forment un arbre à l'envers?" },
+      { title: "Le tissu des alvéoles", text: "Au bout des bronchioles, on trouve des grappes de minuscules sacs d'air, les alvéoles. Leur paroi est un tissu très mince, collé contre de petits vaisseaux sanguins, les capillaires. Tes poumons en contiennent des centaines de millions.", size: "L'image mesure environ 1 mm de large", compare: "Étalées à plat, toutes tes alvéoles couvriraient environ la moitié d'un terrain de tennis.", question: "Pourquoi est-ce utile d'avoir des millions de petits sacs plutôt qu'un seul gros?" },
+      { title: "Une cellule de l'alvéole", text: "Cette cellule est plate et incroyablement mince, pour que l'oxygène puisse la traverser et passer dans le sang. Juste en dessous, les globules rouges, qui sont les cellules du sang, attrapent l'oxygène. Le dioxyde de carbone, lui, fait le chemin inverse.", size: "Environ 0,05 mm de large", compare: "Sa partie la plus mince est des centaines de fois plus fine qu'une feuille de papier.", question: "Qu'arriverait-il si cette paroi devenait épaisse?" }
+    ]
+  },
+  d: {
+    color: "#E0801A", soft: "#FCEEDC",
+    K: [0, 4.8, 9, 14],
+    FOCAL: [null, [500, 400], [500, 420], [500, 162]],
+    FIELD: [2.4, 2.4, 0.5, 0.003, 0.00006],
+    L: [
+      { title: "Le système digestif", text: "La bouche, l'œsophage, l'estomac, le foie, l'intestin grêle et le gros intestin forment le système digestif. Il transforme ton dîner en nutriments assez petits pour passer dans ton sang.", size: "Tout ton corps", compare: "Un repas peut prendre d'un à trois jours pour traverser tout le système.", question: "Où va ton dîner après que tu l'as avalé? Trace son chemin avec ton doigt." },
+      { title: "L'intestin grêle", text: "L'intestin grêle est un organe en forme de long tube replié dans ton ventre. C'est là que la plupart des nutriments passent dans le sang. On l'appelle « grêle » parce qu'il est plus mince que le gros intestin, pas parce qu'il est court!", size: "Environ 6 m de long chez l'adulte", compare: "Déroulé, il serait plus long qu'une voiture.", question: "Pourquoi un tube aussi long serait-il utile pour absorber la nourriture?" },
+      { title: "Le tissu des villosités", text: "L'intérieur de l'intestin n'est pas lisse du tout. Il est couvert de millions de petits doigts, les villosités. Leur surface est un tissu fait de cellules serrées les unes contre les autres, et chaque villosité cache de minuscules vaisseaux sanguins.", size: "Une villosité mesure environ 1 mm", compare: "À peu près l'épaisseur d'une pièce de 10 cents.", question: "Pourquoi l'intérieur est-il plissé en petits doigts plutôt que lisse?" },
+      { title: "Une cellule de l'intestin", text: "Sur le dessus, cette cellule porte sa propre petite brosse, les microvillosités. Les nutriments entrent par là, traversent la cellule et passent dans le capillaire en dessous. Elle a elle aussi une membrane, un noyau, du cytoplasme et des mitochondries.", size: "Environ 0,025 mm de haut", compare: "Il faudrait en empiler quatre pour égaler la largeur d'un cheveu.", question: "Compare cette cellule à celle du cœur. Qu'est-ce qui est pareil? Qu'est-ce qui change?" }
+    ]
+  }
+};
+
+var LABELS = {
+  o0: [{ a: [548, 118], t: [760, 118], txt: "Un organisme : toi!" }],
+  c1: [{ a: [532, 268], t: [730, 230], txt: "Cœur" }, { a: [437, 262], t: [250, 250], txt: "Artère" }, { a: [468, 560], t: [290, 560], txt: "Veine" }],
+  c2: [
+    { a: [372, 262], t: [170, 230], txt: "Oreillette droite" },
+    { a: [430, 440], t: [180, 470], txt: "Ventricule droit" },
+    { a: [645, 380], t: [835, 470], txt: "Ventricule gauche" },
+    { a: [665, 262], t: [850, 330], txt: "Oreillette gauche" },
+    { a: [640, 110], t: [830, 60], txt: "Aorte" },
+    { a: [720, 167], t: [850, 180], txt: "Artère pulmonaire" },
+    { a: [388, 120], t: [205, 132], txt: "Veine cave" }
+  ],
+  c3: [
+    { a: [440, 345], t: [250, 250], txt: "Cellule musculaire" },
+    { a: [299, 465], t: [160, 560], txt: "Noyau" },
+    { a: [595, 350], t: [790, 250], txt: "Jonction entre deux cellules" },
+    { a: [760, 410], t: [800, 640], txt: "Capillaire sanguin" }
+  ],
+  c4: [
+    { a: [250, 232], t: [380, 50], txt: "Membrane" },
+    { a: [700, 264], t: [760, 50], txt: "Fibres qui se contractent" },
+    { a: [500, 350], t: [500, 610], txt: "Noyau" },
+    { a: [322, 289], t: [330, 610], txt: "Mitochondries" },
+    { a: [600, 352], t: [820, 610], txt: "Cytoplasme" }
+  ],
+  r1: [{ a: [500, 128], t: [320, 118], txt: "Nez et bouche" }, { a: [500, 200], t: [320, 200], txt: "Trachée" }, { a: [468, 300], t: [280, 310], txt: "Poumons" }, { a: [530, 352], t: [730, 390], txt: "Diaphragme" }],
+  r2: [
+    { a: [500, 150], t: [330, 110], txt: "Trachée" },
+    { a: [452, 306], t: [240, 250], txt: "Bronche" },
+    { a: [345, 400], t: [150, 400], txt: "Poumon droit" },
+    { a: [655, 420], t: [860, 400], txt: "Poumon gauche" },
+    { a: [640, 520], t: [860, 530], txt: "Bronchiole" },
+    { a: [700, 648], t: [860, 650], txt: "Diaphragme" }
+  ],
+  r3: [
+    { a: [149, 131], t: [120, 205], txt: "Bronchiole" },
+    { a: [262, 196], t: [400, 110], txt: "Oxygène" },
+    { a: [560, 292], t: [620, 40], txt: "Alvéole" },
+    { a: [251, 523], t: [440, 650], txt: "Capillaire sanguin" }
+  ],
+  r4: [
+    { a: [230, 309], t: [270, 200], txt: "Cellule de la paroi de l'alvéole" },
+    { a: [500, 286], t: [560, 130], txt: "Noyau" },
+    { a: [800, 301], t: [840, 200], txt: "Membrane" },
+    { a: [300, 460], t: [500, 645], txt: "Globules rouges (cellules du sang)" },
+    { a: [860, 337], t: [885, 645], txt: "Capillaire" }
+  ],
+  d1: [{ a: [500, 200], t: [320, 200], txt: "Œsophage" }, { a: [460, 332], t: [290, 320], txt: "Foie" }, { a: [538, 340], t: [720, 300], txt: "Estomac" }, { a: [530, 425], t: [730, 440], txt: "Intestins" }],
+  d2: [
+    { a: [690, 110], t: [870, 70], txt: "Estomac" },
+    { a: [392, 330], t: [150, 300], txt: "Intestin grêle" },
+    { a: [698, 420], t: [870, 470], txt: "Gros intestin" },
+    { a: [330, 648], t: [160, 640], txt: "Appendice" }
+  ],
+  d3: [
+    { a: [420, 100], t: [450, 40], txt: "Nutriments" },
+    { a: [220, 330], t: [200, 112], txt: "Villosité" },
+    { a: [600, 380], t: [760, 60], txt: "Cellules de la paroi" },
+    { a: [346, 420], t: [480, 645], txt: "Capillaires sanguins" }
+  ],
+  d4: [
+    { a: [560, 128], t: [800, 50], txt: "Microvillosités" },
+    { a: [382, 330], t: [190, 330], txt: "Membrane" },
+    { a: [412, 420], t: [190, 450], txt: "Cytoplasme" },
+    { a: [560, 230], t: [810, 220], txt: "Mitochondrie" },
+    { a: [540, 480], t: [810, 430], txt: "Noyau" },
+    { a: [760, 664], t: [820, 560], txt: "Capillaire sanguin" }
+  ]
+};
+
+/* ==========================================================
+   DESSINS
+   ========================================================== */
+function buildFigure(g, mode) {
+  var x = mode === "xray";
+  var OL = x ? "#A9B8CD" : INK, ow = x ? 6 : 8, BF = x ? "#EEF3FA" : "#CFDAEF";
+  E("ellipse", { cx: 500, cy: 654, rx: 104, ry: 12, fill: "#E3E9F2" }, g);
+  var limbs = [["M475,440 L470,626", 44], ["M525,440 L530,626", 44], ["M444,224 Q414,300 402,408", 32], ["M556,224 Q586,300 598,408", 32]];
+  var torso = "M438,212 Q440,196 470,192 L530,192 Q560,196 562,212 L566,300 Q570,390 556,452 L444,452 Q430,390 434,300 Z";
+  var i;
+  for (i = 0; i < limbs.length; i++) { P(limbs[i][0], { fill: "none", stroke: OL, "stroke-width": limbs[i][1] + ow, "stroke-linecap": "round" }, g); }
+  P(torso, { fill: OL, stroke: OL, "stroke-width": ow }, g);
+  E("rect", { x: 484 - ow / 2, y: 150, width: 32 + ow, height: 52, fill: OL }, g);
+  E("circle", { cx: 500, cy: 112, r: 50 + ow / 2, fill: OL }, g);
+  E("circle", { cx: 402, cy: 410, r: 19 + ow / 2, fill: OL }, g);
+  E("circle", { cx: 598, cy: 410, r: 19 + ow / 2, fill: OL }, g);
+  E("ellipse", { cx: 462, cy: 640, rx: 30 + ow / 2, ry: 14 + ow / 2, fill: OL }, g);
+  E("ellipse", { cx: 538, cy: 640, rx: 30 + ow / 2, ry: 14 + ow / 2, fill: OL }, g);
+  for (i = 0; i < limbs.length; i++) { P(limbs[i][0], { fill: "none", stroke: BF, "stroke-width": limbs[i][1], "stroke-linecap": "round" }, g); }
+  P(torso, { fill: BF }, g);
+  E("rect", { x: 484, y: 150, width: 32, height: 52, fill: BF }, g);
+  E("circle", { cx: 500, cy: 112, r: 50, fill: BF }, g);
+  E("circle", { cx: 402, cy: 410, r: 19, fill: BF }, g);
+  E("circle", { cx: 598, cy: 410, r: 19, fill: BF }, g);
+  var shoe = x ? BF : "#2C3E57";
+  E("ellipse", { cx: 462, cy: 640, rx: 30, ry: 14, fill: shoe }, g);
+  E("ellipse", { cx: 538, cy: 640, rx: 30, ry: 14, fill: shoe }, g);
+  if (x) { return; }
+  var TEAL = "#27A395";
+  P("M444,224 Q436,246 428,272", { fill: "none", stroke: INK, "stroke-width": 48, "stroke-linecap": "round" }, g);
+  P("M556,224 Q564,246 572,272", { fill: "none", stroke: INK, "stroke-width": 48, "stroke-linecap": "round" }, g);
+  P("M444,224 Q436,246 428,272", { fill: "none", stroke: TEAL, "stroke-width": 40, "stroke-linecap": "round" }, g);
+  P("M556,224 Q564,246 572,272", { fill: "none", stroke: TEAL, "stroke-width": 40, "stroke-linecap": "round" }, g);
+  P("M436,208 Q440,196 470,192 L530,192 Q560,196 564,208 L567,300 Q569,370 562,420 L438,420 Q431,370 433,300 Z", { fill: TEAL, stroke: INK, "stroke-width": 4 }, g);
+  P("M480,194 Q500,216 520,194", { fill: BF, stroke: INK, "stroke-width": 4 }, g);
+  P("M530,276 C518,266 512,258 518,251 C523,246 528,249 530,254 C532,249 537,246 542,251 C548,258 542,266 530,276 Z", { fill: "#FFFFFF" }, g);
+  P("M441,418 L559,418 L561,505 L508,505 L500,472 L492,505 L439,505 Z", { fill: "#34506F", stroke: INK, "stroke-width": 4, "stroke-linejoin": "round" }, g);
+  P("M450,110 C446,64 488,52 512,57 C542,61 558,86 550,114 C542,94 522,84 500,86 C480,86 462,94 450,110 Z", { fill: "#3A2A22" }, g);
+  E("ellipse", { cx: 482, cy: 114, rx: 5, ry: 6.5, fill: INK }, g);
+  E("ellipse", { cx: 518, cy: 114, rx: 5, ry: 6.5, fill: INK }, g);
+  E("circle", { cx: 470, cy: 131, r: 8, fill: "#F29CA8", opacity: 0.55 }, g);
+  E("circle", { cx: 530, cy: 131, r: 8, fill: "#F29CA8", opacity: 0.55 }, g);
+  P("M485,133 Q500,146 515,133", { fill: "none", stroke: INK, "stroke-width": 4, "stroke-linecap": "round" }, g);
+}
+
+function buildHeart(g) {
+  var grp = E("g", { "class": "beat" }, g);
+  var BL = "#3A63C9", BLD = "#23408F", RD = "#D93A4E", RDD = "#8E1027";
+  P("M700,232 L768,214", { stroke: RDD, "stroke-width": 26, "stroke-linecap": "round", fill: "none" }, grp);
+  P("M700,232 L768,214", { stroke: "#C8233A", "stroke-width": 18, "stroke-linecap": "round", fill: "none" }, grp);
+  P("M702,268 L770,280", { stroke: RDD, "stroke-width": 26, "stroke-linecap": "round", fill: "none" }, grp);
+  P("M702,268 L770,280", { stroke: "#C8233A", "stroke-width": 18, "stroke-linecap": "round", fill: "none" }, grp);
+  tube(grp, "M588,194 C540,178 472,178 424,188", 26, "#4A74D6", BLD);
+  tube(grp, "M532,106 L522,40", 20, RD, RDD);
+  tube(grp, "M565,96 L566,32", 20, RD, RDD);
+  tube(grp, "M598,99 L612,40", 20, RD, RDD);
+  tube(grp, "M505,300 C490,210 490,124 560,99 C626,78 656,124 652,205", 58, RD, RDD);
+  P("M512,280 C500,212 502,142 552,116", { fill: "none", stroke: "#FFFFFF", "stroke-opacity": 0.25, "stroke-width": 10, "stroke-linecap": "round" }, grp);
+  tube(grp, "M392,236 L386,64", 46, BL, BLD);
+  P("M590,205 C640,185 700,200 705,245 C710,285 670,305 625,300 C600,298 585,270 590,205 Z", { fill: "#B01E35", stroke: RDD, "stroke-width": 5 }, grp);
+  tube(grp, "M556,312 C560,256 574,214 592,190", 50, "#4A74D6", BLD);
+  tube(grp, "M590,192 C640,174 690,164 742,170", 28, "#4A74D6", BLD);
+  P("M350,215 C320,245 322,320 380,330 C425,338 455,300 450,255 C446,215 395,195 350,215 Z", { fill: "#B3243B", stroke: RDD, "stroke-width": 5 }, grp);
+  P("M395,285 C340,320 335,420 385,495 C425,555 490,605 548,628 C590,590 660,520 678,430 C695,345 655,280 600,272 C540,262 450,262 395,285 Z", { fill: "url(#gHeart)", stroke: RDD, "stroke-width": 6 }, grp);
+  P("M548,272 C538,380 546,500 548,622", { fill: "none", stroke: "#F2D16B", "stroke-width": 16, "stroke-linecap": "round", opacity: 0.5 }, grp);
+  P("M548,272 C538,380 546,500 548,622", { fill: "none", stroke: "#8C1328", "stroke-width": 6, "stroke-linecap": "round" }, grp);
+  P("M542,350 C505,372 468,410 440,462", { fill: "none", stroke: "#8C1328", "stroke-width": 4, "stroke-linecap": "round" }, grp);
+  P("M545,440 C580,462 612,492 634,522", { fill: "none", stroke: "#8C1328", "stroke-width": 4, "stroke-linecap": "round" }, grp);
+  P("M420,300 C400,340 390,385 392,432", { fill: "none", stroke: "#8C1328", "stroke-width": 4, "stroke-linecap": "round" }, grp);
+  P("M562,300 C602,320 640,352 660,402", { fill: "none", stroke: BL, "stroke-width": 4, "stroke-linecap": "round", opacity: 0.8 }, grp);
+  E("ellipse", { cx: 445, cy: 360, rx: 36, ry: 74, fill: "#FFFFFF", opacity: 0.16, transform: "rotate(-24 445 360)" }, grp);
+}
+
+function buildLungs(g) {
+  var R = rng(11);
+  P("M262,668 C380,598 620,598 738,668", { fill: "none", stroke: "#B55A6A", "stroke-width": 22, "stroke-linecap": "round" }, g);
+  P("M262,668 C380,598 620,598 738,668", { fill: "none", stroke: "#E9A3AF", "stroke-width": 14, "stroke-linecap": "round" }, g);
+  var br = E("g", { "class": "breathe" }, g);
+  var LL = "M455,190 C420,185 380,240 350,320 C320,400 300,500 312,580 C320,620 360,630 410,615 C450,602 470,600 478,580 C485,500 480,380 472,300 C468,250 470,200 455,190 Z";
+  var RL = "M545,190 C580,185 620,240 650,320 C680,400 700,500 688,580 C680,620 640,630 590,615 C560,605 545,600 540,590 C555,560 560,530 540,500 C528,470 530,400 528,300 C530,250 530,200 545,190 Z";
+  P(LL, { fill: "url(#gLung)", stroke: "#3F6FB5", "stroke-width": 5 }, br);
+  P(RL, { fill: "url(#gLung)", stroke: "#3F6FB5", "stroke-width": 5 }, br);
+  var tree = E("g", { "clip-path": "url(#lungClip)" }, br);
+  var segs = [], leaves = [];
+  function branch(x, y, a, len, w, depth, side) {
+    var x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
+    segs.push([x, y, x2, y2, w]);
+    if (depth === 0) { leaves.push([x2, y2, side]); return; }
+    var sp = 0.4 + R() * 0.2;
+    branch(x2, y2, a - sp + (R() - 0.5) * 0.16, len * (0.72 + R() * 0.08), w * 0.68, depth - 1, side);
+    branch(x2, y2, a + sp + (R() - 0.5) * 0.16, len * (0.72 + R() * 0.08), w * 0.68, depth - 1, side);
+  }
+  branch(440, 318, 1.95, 64, 18, 6, "L");
+  branch(560, 318, 1.19, 64, 18, 6, "R");
+  var i, s;
+  for (i = 0; i < segs.length; i++) { s = segs[i]; if (s[4] > 5) { P("M" + r1(s[0]) + "," + r1(s[1]) + " L" + r1(s[2]) + "," + r1(s[3]), { stroke: "#3C6CB8", "stroke-width": r1(s[4] + 5), "stroke-linecap": "round" }, tree); } }
+  for (i = 0; i < segs.length; i++) {
+    s = segs[i];
+    if (s[4] > 5) { P("M" + r1(s[0]) + "," + r1(s[1]) + " L" + r1(s[2]) + "," + r1(s[3]), { stroke: "#EEF4FD", "stroke-width": r1(s[4]), "stroke-linecap": "round" }, tree); }
+    else { P("M" + r1(s[0]) + "," + r1(s[1]) + " L" + r1(s[2]) + "," + r1(s[3]), { stroke: "#3C6CB8", "stroke-width": r1(Math.max(s[4], 2)), "stroke-linecap": "round", opacity: 0.85 }, tree); }
+  }
+  for (i = 0; i < leaves.length; i++) { E("circle", { cx: r1(leaves[i][0]), cy: r1(leaves[i][1]), r: 5, fill: "#7FA6DE", opacity: 0.7 }, tree); }
+  P("M472,330 C420,360 380,400 330,420", { fill: "none", stroke: "#3F6FB5", "stroke-width": 3, opacity: 0.55 }, br);
+  P("M476,470 C430,482 380,472 336,452", { fill: "none", stroke: "#3F6FB5", "stroke-width": 3, opacity: 0.55 }, br);
+  P("M530,360 C580,392 624,440 672,470", { fill: "none", stroke: "#3F6FB5", "stroke-width": 3, opacity: 0.55 }, br);
+  tube(br, "M500,258 C482,282 462,300 440,318", 24, "#E3EDF9", "#3C6CB8");
+  tube(br, "M500,258 C518,282 538,300 560,318", 24, "#E3EDF9", "#3C6CB8");
+  tube(br, "M500,64 L500,262", 42, "#E3EDF9", "#3C6CB8");
+  for (var y = 84; y <= 244; y += 18) { P("M482," + y + " L518," + y, { stroke: "#9DB8DF", "stroke-width": 5, "stroke-linecap": "round" }, br); }
+  function nearest(px, py, side) {
+    var best = null, bd = 1e9;
+    for (var k = 0; k < leaves.length; k++) {
+      if (leaves[k][2] !== side) { continue; }
+      var d = (leaves[k][0] - px) * (leaves[k][0] - px) + (leaves[k][1] - py) * (leaves[k][1] - py);
+      if (d < bd) { bd = d; best = leaves[k]; }
+    }
+    return [r1(best[0]), r1(best[1])];
+  }
+  return { focal: nearest(385, 500, "L"), labelLeaf: nearest(640, 520, "R") };
+}
+
+function buildGut(g) {
+  var R = rng(7);
+  P("M612,48 C660,22 735,48 732,110 C730,165 680,195 628,188 C600,184 586,172 590,160 C596,148 626,150 646,140 C670,126 668,94 642,84 C622,76 610,64 612,48 Z", { fill: "#F0A868", stroke: "#9C5413", "stroke-width": 5, opacity: 0.9 }, g);
+  P("M640,60 C680,60 712,90 706,130", { fill: "none", stroke: "#C9803F", "stroke-width": 3, opacity: 0.7 }, g);
+  P("M660,72 C690,84 700,120 690,150", { fill: "none", stroke: "#C9803F", "stroke-width": 3, opacity: 0.7 }, g);
+  tube(g, "M324,600 C312,632 326,654 344,650", 13, "#E7A160", "#9C5413");
+  var CD = "M335,585 C300,500 300,330 330,245 C345,210 400,205 500,212 C600,205 655,210 670,245 C700,330 700,480 672,560 C652,612 600,625 555,605";
+  var colon = E("g", { opacity: 0.92 }, g);
+  P(CD, { fill: "none", stroke: "#9C5413", "stroke-width": 62, "stroke-linecap": "round" }, colon);
+  P(CD, { fill: "none", stroke: "#E7A160", "stroke-width": 52, "stroke-linecap": "round" }, colon);
+  P(CD, { fill: "none", stroke: "#B86B2A", "stroke-width": 50, "stroke-dasharray": "3 24", opacity: 0.55 }, colon);
+  var pts = [[590, 168], [602, 224]];
+  var rows = [285, 330, 375, 420, 465, 510, 552];
+  for (var i = 0; i < rows.length; i++) {
+    var xs = (i % 2 === 0) ? [612, 556, 500, 444, 388] : [388, 444, 500, 556, 612];
+    for (var j = 0; j < xs.length; j++) { pts.push([xs[j] + (R() - 0.5) * 12, rows[i] + (R() - 0.5) * 14]); }
+    if (i < rows.length - 1) { pts.push([(i % 2 === 0) ? 364 : 636, (rows[i] + rows[i + 1]) / 2]); }
+  }
+  pts.push([362, 572]); pts.push([338, 586]);
+  var dp = dense(pts, 10), d = poly(dp);
+  P(d, { fill: "none", stroke: "#B8643A", "stroke-width": 36, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+  P(d, { fill: "none", stroke: "#F6B488", "stroke-width": 28, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+  P(d, { fill: "none", stroke: "#FFE3CC", "stroke-width": 6, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.8, transform: "translate(-2,-6)" }, g);
+  var cum = [0];
+  for (i = 1; i < dp.length; i++) { cum.push(cum[i - 1] + Math.hypot(dp[i][0] - dp[i - 1][0], dp[i][1] - dp[i - 1][1])); }
+  var total = cum[cum.length - 1];
+  var bolus = E("circle", { r: 11, fill: "#7A4A22", stroke: "#4A2A10", "stroke-width": 2 }, g);
+  function at(len) {
+    var lo = 0, hi = cum.length - 1;
+    while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (cum[mid] < len) { lo = mid; } else { hi = mid; } }
+    var f = (len - cum[lo]) / ((cum[hi] - cum[lo]) || 1);
+    return [lerp(dp[lo][0], dp[hi][0], f), lerp(dp[lo][1], dp[hi][1], f)];
+  }
+  function update(t) { var p = at((t * 60) % total); bolus.setAttribute("cx", r1(p[0])); bolus.setAttribute("cy", r1(p[1])); }
+  update(3);
+  var fp = dp[Math.floor(dp.length * 0.52)];
+  var lp = pts[8];
+  return { update: update, focal: [r1(fp[0]), r1(fp[1])], labelPt: [r1(lp[0]), r1(lp[1])] };
+}
+
+function addTarget(g, f) {
+  var tg = E("g", { "class": "target", transform: "translate(" + f[0] + "," + f[1] + ")" }, g);
+  E("circle", { r: 30, fill: "none", stroke: "#FFC93C", "stroke-width": 6, "class": "pulse-ring" }, tg);
+  E("circle", { r: 26, fill: "rgba(255,201,60,0.22)", stroke: INK, "stroke-width": 4 }, tg);
+  P("M-40,0 L-30,0 M30,0 L40,0 M0,-40 L0,-30 M0,30 L0,40", { stroke: INK, "stroke-width": 4, "stroke-linecap": "round" }, tg);
+  E("rect", { x: -64, y: 46, width: 128, height: 36, rx: 18, fill: INK }, tg);
+  var t = E("text", { x: 0, y: 71, "text-anchor": "middle", "class": "tgttxt" }, tg);
+  t.textContent = "Zoome ici";
+  tg.addEventListener("click", function () { goTo(Math.floor(state.v + 0.01) + 1); });
+  return tg;
+}
+
+var BUILD = {};
+BUILD.o0 = function (g) { buildFigure(g, "clothes"); return null; };
+
+BUILD.c1 = function (g) {
+  buildFigure(g, "xray");
+  var ds = [
+    "M512,262 C504,225 496,195 492,160 C488,130 482,105 480,82",
+    "M520,262 C516,225 512,195 512,160 C514,130 520,105 524,82",
+    "M506,258 C480,230 458,224 444,232 C428,270 414,330 404,402",
+    "M526,258 C544,232 548,224 556,232 C572,270 586,330 596,402",
+    "M515,300 C514,360 512,400 506,430 C494,448 478,462 476,500 L472,622",
+    "M515,300 C514,360 512,400 506,430 C518,448 524,462 524,500 L528,622"
+  ];
+  var vg = E("g", { transform: "translate(-7,1)" }, g), ag = E("g", {}, g), i;
+  for (i = 0; i < ds.length; i++) {
+    P(ds[i], { fill: "none", stroke: "#AFC3EC", "stroke-width": 6, "stroke-linecap": "round" }, vg);
+    P(ds[i], { fill: "none", stroke: "#2F63C8", "stroke-width": 6, "stroke-linecap": "round", "class": "flow-v" }, vg);
+    P(ds[i], { fill: "none", stroke: "#F4AEB8", "stroke-width": 6, "stroke-linecap": "round" }, ag);
+    P(ds[i], { fill: "none", stroke: "#D7263D", "stroke-width": 6, "stroke-linecap": "round", "class": "flow-a" }, ag);
+  }
+  buildHeart(E("g", { transform: scaleAt(515, 285, 7) }, g));
+  return null;
+};
+BUILD.c2 = function (g) { buildHeart(g); return null; };
+
+function fiberTop(k, x) { return 350 + k * 115 - 38 + 5 * Math.sin(x / 85 + k * 1.3); }
+function fiberBot(k, x) { return 350 + k * 115 + 38 + 5 * Math.sin(x / 85 + k * 1.3 + 0.6); }
+function fiberPath(k, x0, x1) {
+  var pts = [], x;
+  for (x = x0; x <= x1; x += 20) { pts.push([x, fiberTop(k, x)]); }
+  for (x = x1; x >= x0; x -= 20) { pts.push([x, fiberBot(k, x)]); }
+  return poly(pts) + " Z";
+}
+BUILD.c3 = function (g) {
+  E("rect", { x: -400, y: -400, width: 1800, height: 1500, fill: "#F8DCE2" }, g);
+  var k, x, j;
+  for (k = -5; k <= 4; k++) {
+    if (Math.abs(k) % 2 !== 0) { continue; }
+    var cy = 350 + k * 115 + 57.5, cp = [];
+    for (x = -200; x <= 1200; x += 20) { cp.push([x, cy + 4 * Math.sin(x / 60 + k)]); }
+    P(poly(cp), { fill: "none", stroke: "#B51E3A", "stroke-width": 11, "stroke-linecap": "round" }, g);
+    for (x = -160 + ((k + 5) * 37) % 110; x <= 1200; x += 110) { E("ellipse", { cx: x, cy: r1(cy + 4 * Math.sin(x / 60 + k)), rx: 7, ry: 4, fill: "#F0677C" }, g); }
+  }
+  var mg = E("g", { "class": "contract" }, g);
+  for (k = -5; k <= 4; k++) {
+    if (Math.abs(k) % 2 !== 1) { continue; }
+    var bxs = [((k + 5) * 137) % 900 + 40, ((k + 5) * 211 + 430) % 900 + 40];
+    for (j = 0; j < bxs.length; j++) {
+      var bx = bxs[j];
+      var d = "M" + bx + "," + r1(fiberBot(k, bx) - 4) + " L" + (bx + 44) + "," + r1(fiberBot(k, bx + 44) - 4) + " L" + (bx + 104) + "," + r1(fiberTop(k + 1, bx + 104) + 4) + " L" + (bx + 60) + "," + r1(fiberTop(k + 1, bx + 60) + 4) + " Z";
+      P(d, { fill: "url(#stri)", stroke: "#B23A55", "stroke-width": 2.5 }, mg);
+    }
+  }
+  for (k = -5; k <= 5; k++) {
+    var fd = fiberPath(k, -200, 1200);
+    P(fd, { fill: "url(#stri)", stroke: "#B23A55", "stroke-width": 2.5 }, mg);
+    P(fd, { fill: "url(#gFiber)" }, mg);
+    var off = k === 0 ? 25 : ((k + 7) * 73) % 190;
+    for (x = off - 190; x <= 1200; x += 190) {
+      var zz = [], y0 = fiberTop(k, x), y1 = fiberBot(k, x), n = 0;
+      for (var y = y0; y <= y1; y += 9) { zz.push([x + ((n % 2) ? 6 : -6), y]); n++; }
+      P(poly(zz), { fill: "none", stroke: "#6B1830", "stroke-width": 4, "stroke-linejoin": "round" }, mg);
+      var nx = x + 95, ny = (fiberTop(k, nx) + fiberBot(k, nx)) / 2;
+      E("ellipse", { cx: r1(nx), cy: r1(ny), rx: 22, ry: 11, fill: "#5B3A8C", opacity: 0.92 }, mg);
+      E("ellipse", { cx: r1(nx - 6), cy: r1(ny - 3), rx: 7, ry: 3, fill: "#9C7FCB" }, mg);
+    }
+  }
+  var hp = [];
+  for (x = 405; x <= 595; x += 10) { hp.push([x, fiberTop(0, x) - 3]); }
+  for (x = 595; x >= 405; x -= 10) { hp.push([x, fiberBot(0, x) + 3]); }
+  P(poly(hp) + " Z", { fill: "none", stroke: "#FFC93C", "stroke-width": 7, "stroke-linejoin": "round", "class": "glow" }, mg);
+  return null;
+};
+
+BUILD.c4 = function (g) {
+  E("rect", { x: -400, y: -400, width: 1800, height: 1500, fill: "#FBE4EA" }, g);
+  E("rect", { x: -400, y: 100, width: 1800, height: 56, fill: "#F9CAD3", stroke: "#C2566C", "stroke-width": 4 }, g);
+  for (var x = -120; x < 1200; x += 170) {
+    E("ellipse", { cx: x, cy: 128, rx: 30, ry: 12, fill: "#D93447", stroke: "#A61E30", "stroke-width": 2 }, g);
+    E("ellipse", { cx: x, cy: 128, rx: 16, ry: 4, fill: "#B01F33", opacity: 0.6 }, g);
+  }
+  var nb = E("g", { opacity: 0.55 }, g);
+  E("rect", { x: -400, y: 540, width: 1800, height: 150, fill: "url(#stri)" }, nb);
+  E("rect", { x: -400, y: 238, width: 495, height: 228, fill: "url(#stri)" }, nb);
+  E("rect", { x: 905, y: 238, width: 600, height: 228, fill: "url(#stri)" }, nb);
+  var CP = "M95,238 C300,222 700,230 905,236 L905,466 C700,474 300,478 95,462 Z";
+  var cell = E("g", { "class": "contract" }, g);
+  P(CP, { fill: "#F8CDD6" }, cell);
+  var inner = E("g", { "clip-path": "url(#cellClipC)" }, cell);
+  E("rect", { x: 95, y: 248, width: 810, height: 32, fill: "url(#sarc)" }, inner);
+  E("rect", { x: 95, y: 300, width: 315, height: 24, fill: "url(#sarc)" }, inner);
+  E("rect", { x: 590, y: 300, width: 315, height: 24, fill: "url(#sarc)" }, inner);
+  E("rect", { x: 95, y: 376, width: 315, height: 24, fill: "url(#sarc)" }, inner);
+  E("rect", { x: 590, y: 376, width: 315, height: 24, fill: "url(#sarc)" }, inner);
+  E("rect", { x: 95, y: 420, width: 810, height: 34, fill: "url(#sarc)" }, inner);
+  function mito(px, py, w, h) {
+    var mg = E("g", { transform: "translate(" + px + "," + py + ")" }, inner);
+    E("rect", { x: -w / 2, y: -h / 2, width: w, height: h, rx: h / 2, fill: "#F2994A", stroke: "#B45F1C", "stroke-width": 2 }, mg);
+    var zz = "M" + (-w / 2 + 8) + ",0", s = 1;
+    for (var q = -w / 2 + 14; q < w / 2 - 6; q += 7) { zz += " L" + q + "," + (s * (h / 2 - 4)); s = -s; }
+    P(zz, { fill: "none", stroke: "#B45F1C", "stroke-width": 1.6 }, mg);
+  }
+  var mx;
+  for (mx = 132; mx < 890; mx += 64) { mito(mx, 289, 54, 15); mito(mx + 20, 410, 54, 15); }
+  for (mx = 140; mx < 400; mx += 80) { mito(mx, 350, 64, 22); }
+  for (mx = 650; mx < 890; mx += 80) { mito(mx, 350, 64, 22); }
+  E("ellipse", { cx: 500, cy: 350, rx: 85, ry: 40, fill: "#7E57C2", stroke: "#5B3A9A", "stroke-width": 4 }, cell);
+  E("circle", { cx: 518, cy: 342, r: 13, fill: "#4B2A86" }, cell);
+  var R = rng(5);
+  for (var i = 0; i < 14; i++) { E("circle", { cx: r1(450 + R() * 100), cy: r1(330 + R() * 40), r: 3, fill: "#5B3A9A", opacity: 0.7 }, cell); }
+  P(CP, { fill: "none", stroke: "#9E2140", "stroke-width": 6 }, cell);
+  [95, 905].forEach(function (dx) {
+    var zz = [], n = 0;
+    for (var y = 236; y <= 468; y += 12) { zz.push([dx + ((n % 2) ? 7 : -7), y]); n++; }
+    P(poly(zz), { fill: "none", stroke: "#6B1830", "stroke-width": 6, "stroke-linejoin": "round" }, cell);
+  });
+  return null;
+};
+
+BUILD.r1 = function (g) {
+  buildFigure(g, "xray");
+  P("M500,120 C492,136 492,152 500,168 L500,226", { fill: "none", stroke: "#5B86C5", "stroke-width": 13, "stroke-linecap": "round" }, g);
+  P("M500,120 C492,136 492,152 500,168 L500,226", { fill: "none", stroke: "#DCE8F7", "stroke-width": 7, "stroke-linecap": "round" }, g);
+  buildLungs(E("g", { transform: scaleAt(500, 285, 4.2) }, g));
+  return null;
+};
+BUILD.r2 = function (g, live) {
+  var info = buildLungs(g);
+  if (live) { PATHS.r.FOCAL[2] = info.focal; LABELS.r2[4].a = info.labelLeaf; }
+  return null;
+};
+
+function alveolus(g, cx, cy, r, a0, faint) {
+  E("circle", { cx: cx, cy: cy, r: r, fill: faint ? "#F6F9FE" : "url(#gAlv)", stroke: faint ? "#C3D5EE" : "#5F8BCB", "stroke-width": faint ? 3 : 4 }, g);
+  P(arcPath(cx, cy, r + 1, a0, a0 + 1.5), { fill: "none", stroke: "#D7263D", "stroke-width": 6, "stroke-linecap": "round", opacity: faint ? 0.3 : 0.85 }, g);
+  P(arcPath(cx, cy, r + 1, a0 + 2.3, a0 + 3.7), { fill: "none", stroke: "#2F63C8", "stroke-width": 6, "stroke-linecap": "round", opacity: faint ? 0.3 : 0.85 }, g);
+}
+BUILD.r3 = function (g, live) {
+  E("rect", { x: -400, y: -400, width: 1800, height: 1500, fill: "#EDF3FB" }, g);
+  var CL = [[250, 470], [560, 360], [800, 520], [770, 170]];
+  var R = rng(21), row = 0, x, y, i;
+  for (y = -320; y <= 1020; y += 100) {
+    for (x = -260 + (row % 2) * 52; x <= 1260; x += 105) {
+      var jx = x + (R() - 0.5) * 24, jy = y + (R() - 0.5) * 24, near = false;
+      for (i = 0; i < CL.length; i++) { if (Math.hypot(jx - CL[i][0], jy - CL[i][1]) < 150) { near = true; } }
+      if (!near && Math.hypot(jx - 150, jy - 130) > 70) { alveolus(g, r1(jx), r1(jy), r1(40 + R() * 10), R() * 6, true); }
+    }
+    row++;
+  }
+  var J = [330, 230];
+  tube(g, "M-40,40 C80,90 220,170 330,230", 38, "#DCE8F7", "#3C6CB8");
+  for (i = 0; i < CL.length; i++) { tube(g, "M" + J[0] + "," + J[1] + " L" + CL[i][0] + "," + CL[i][1], 24, "#DCE8F7", "#3C6CB8"); }
+  for (i = 0; i < CL.length; i++) {
+    var c = CL[i];
+    for (var a = 0; a < 7; a++) {
+      var ang = a / 7 * Math.PI * 2 + i * 0.4;
+      alveolus(g, r1(c[0] + Math.cos(ang) * 80), r1(c[1] + Math.sin(ang) * 80), 46, ang + 0.4, false);
+    }
+    alveolus(g, c[0], c[1], 52, 0.8, false);
+  }
+  var dots = [], dg = E("g", {}, g);
+  for (i = 0; i < 18; i++) {
+    var cl = CL[i % 4];
+    dots.push({ el: E("circle", { r: 7, fill: "#1E7BD8", stroke: "#FFFFFF", "stroke-width": 2.5 }, dg), ph: i / 18, tx: cl[0] + (R() - 0.5) * 70, ty: cl[1] + (R() - 0.5) * 70 });
+  }
+  function update(t) {
+    for (var q = 0; q < dots.length; q++) {
+      var D = dots[q], u = (t * 0.11 + D.ph) % 1, px, py, op = 1;
+      if (u < 0.45) { var f = u / 0.45; px = lerp(-40, J[0], f); py = lerp(40, J[1], f) + Math.sin(f * 3) * 10; op = sstep(0, 0.1, u); }
+      else if (u < 0.8) { var f2 = (u - 0.45) / 0.35; px = lerp(J[0], D.tx, f2); py = lerp(J[1], D.ty, f2); }
+      else { px = D.tx; py = D.ty; op = 1 - sstep(0.8, 1, u); }
+      D.el.setAttribute("cx", r1(px)); D.el.setAttribute("cy", r1(py)); D.el.setAttribute("opacity", r1(op * 10) / 10);
+    }
+  }
+  update(2);
+  return live ? update : null;
+};
+
+BUILD.r4 = function (g, live) {
+  E("rect", { x: -400, y: -400, width: 1800, height: 700, fill: "#EAF3FD" }, g);
+  E("rect", { x: -400, y: 300, width: 1800, height: 800, fill: "#F6EEF2" }, g);
+  E("rect", { x: -400, y: 344, width: 1800, height: 222, fill: "#FDE7EA" }, g);
+  E("rect", { x: -400, y: 330, width: 1800, height: 14, fill: "#F4C3CC", stroke: "#C2566C", "stroke-width": 3 }, g);
+  E("rect", { x: -400, y: 566, width: 1800, height: 14, fill: "#F4C3CC", stroke: "#C2566C", "stroke-width": 3 }, g);
+  E("ellipse", { cx: 220, cy: 338, rx: 42, ry: 9, fill: "#C79AD8" }, g);
+  E("ellipse", { cx: 760, cy: 573, rx: 42, ry: 9, fill: "#C79AD8" }, g);
+  E("rect", { x: -400, y: 318, width: 1800, height: 12, fill: "#E6D6EC" }, g);
+  var rbcG = E("g", {}, g), i;
+  P("M-400,300 L1400,300 L1400,318 L-400,318 Z", { fill: "#DCEAF9", stroke: "#7FA8DD", "stroke-width": 3 }, g);
+  P("M120,300 L380,300 C420,300 430,252 500,250 C570,252 580,300 620,300 L880,300 L880,318 L120,318 Z", { fill: "#BFD8F5", stroke: "#1E7BD8", "stroke-width": 4 }, g);
+  [120, 880].forEach(function (x) { P("M" + x + ",296 L" + x + ",322", { stroke: "#0F4E96", "stroke-width": 6, "stroke-linecap": "round" }, g); });
+  E("ellipse", { cx: 500, cy: 284, rx: 76, ry: 24, fill: "#7E57C2", stroke: "#5B3A9A", "stroke-width": 3 }, g);
+  E("circle", { cx: 520, cy: 280, r: 8, fill: "#4B2A86" }, g);
+  var rbc = [], lanes = [410, 480, 525, 440, 500];
+  for (i = 0; i < 5; i++) {
+    var rg = E("g", {}, rbcG);
+    E("ellipse", { cx: 0, cy: 0, rx: 50, ry: 22, fill: "#D93447", stroke: "#A61E30", "stroke-width": 3 }, rg);
+    E("ellipse", { cx: 0, cy: 0, rx: 30, ry: 8, fill: "#B01F33", opacity: 0.55 }, rg);
+    rbc.push({ el: rg, y: lanes[i], off: i * 260 });
+  }
+  var R = rng(31), mol = [], pg = E("g", {}, g);
+  for (i = 0; i < 12; i++) {
+    var og = E("g", {}, pg);
+    E("circle", { cx: -7, cy: 0, r: 8, fill: "#1E7BD8", stroke: "#FFFFFF", "stroke-width": 2 }, og);
+    E("circle", { cx: 7, cy: 0, r: 8, fill: "#1E7BD8", stroke: "#FFFFFF", "stroke-width": 2 }, og);
+    mol.push({ el: og, x: 60 + R() * 880, ph: i / 12, dir: 1 });
+  }
+  for (i = 0; i < 6; i++) {
+    var cg = E("g", {}, pg);
+    E("circle", { cx: -14, cy: 0, r: 7, fill: "#A3ABB8", stroke: "#FFFFFF", "stroke-width": 2 }, cg);
+    E("circle", { cx: 14, cy: 0, r: 7, fill: "#A3ABB8", stroke: "#FFFFFF", "stroke-width": 2 }, cg);
+    E("circle", { cx: 0, cy: 0, r: 9, fill: "#4B5563", stroke: "#FFFFFF", "stroke-width": 2 }, cg);
+    mol.push({ el: cg, x: 80 + R() * 840, ph: i / 6 + 0.05, dir: -1 });
+  }
+  var lg = E("g", { transform: "translate(700,20)" }, g);
+  E("rect", { width: 280, height: 94, rx: 16, fill: "#FFFFFF", stroke: "#D5DDE9", "stroke-width": 3 }, lg);
+  E("circle", { cx: 26, cy: 30, r: 8, fill: "#1E7BD8" }, lg); E("circle", { cx: 40, cy: 30, r: 8, fill: "#1E7BD8" }, lg);
+  var t1 = E("text", { x: 60, y: 37, "class": "labtxt", style: "font-size:20px" }, lg); t1.textContent = "Oxygène";
+  E("circle", { cx: 19, cy: 66, r: 6, fill: "#A3ABB8" }, lg); E("circle", { cx: 45, cy: 66, r: 6, fill: "#A3ABB8" }, lg); E("circle", { cx: 32, cy: 66, r: 8, fill: "#4B5563" }, lg);
+  var t2 = E("text", { x: 60, y: 73, "class": "labtxt", style: "font-size:20px" }, lg); t2.textContent = "Dioxyde de carbone";
+  function update(t) {
+    var q;
+    for (q = 0; q < rbc.length; q++) { var X = ((t * 70 + rbc[q].off) % 1300) - 150; rbc[q].el.setAttribute("transform", "translate(" + r1(X) + "," + rbc[q].y + ")"); }
+    for (q = 0; q < mol.length; q++) {
+      var M = mol[q], u = (t * 0.08 + M.ph) % 1;
+      var y = M.dir > 0 ? lerp(130, 470, u) : lerp(520, 130, u);
+      var op = sstep(0, 0.1, u) * (1 - sstep(0.85, 1, u));
+      M.el.setAttribute("transform", "translate(" + r1(M.x + Math.sin(u * 6 + q) * 8) + "," + r1(y) + ")");
+      M.el.setAttribute("opacity", r1(op * 10) / 10);
+    }
+  }
+  update(4);
+  return live ? update : null;
+};
+
+BUILD.d1 = function (g) {
+  buildFigure(g, "xray");
+  P("M500,132 L500,200 C500,262 510,310 523,337", { fill: "none", stroke: "#B8643A", "stroke-width": 11, "stroke-linecap": "round" }, g);
+  P("M500,132 L500,200 C500,262 510,310 523,337", { fill: "none", stroke: "#F4B183", "stroke-width": 6, "stroke-linecap": "round" }, g);
+  P("M438,318 C468,300 510,304 518,322 C512,348 470,356 440,350 C430,340 430,326 438,318 Z", { fill: "#B5653A", stroke: "#7C3F1D", "stroke-width": 2.5, opacity: 0.9 }, g);
+  buildGut(E("g", { transform: scaleAt(500, 400, 4.8) }, g));
+  return null;
+};
+BUILD.d2 = function (g, live) {
+  var info = buildGut(g);
+  if (live) { PATHS.d.FOCAL[2] = info.focal; LABELS.d2[1].a = info.labelPt; return info.update; }
+  return null;
+};
+
+BUILD.d3 = function (g, live) {
+  E("rect", { x: -400, y: -400, width: 1800, height: 1500, fill: "#FFF3E3" }, g);
+  var R = rng(41), centerTop = 150, x, y, i;
+  for (x = -200; x <= 1200; x += 140) {
+    var top = x === 500 ? centerTop : r1(185 + R() * 70);
+    var lean = x === 500 ? 0 : r1((R() - 0.5) * 7);
+    var vg = E("g", { transform: "rotate(" + lean + " " + x + " 580)" }, g);
+    var outer = "M" + (x - 52) + ",600 L" + (x - 52) + "," + (top + 52) + " A52,52 0 0 1 " + (x + 52) + "," + (top + 52) + " L" + (x + 52) + ",600";
+    P(outer, { fill: "none", stroke: "#E3A36B", "stroke-width": 12, "stroke-dasharray": "2 4" }, vg);
+    P(outer, { fill: "#F7C491", stroke: "#B8743C", "stroke-width": 3 }, vg);
+    P("M" + (x - 28) + ",600 L" + (x - 28) + "," + (top + 52) + " A28,28 0 0 1 " + (x + 28) + "," + (top + 52) + " L" + (x + 28) + ",600", { fill: "#FCE6D2", stroke: "#D9A57A", "stroke-width": 2 }, vg);
+    var cells = "";
+    for (y = 596; y > top + 52; y -= 18) {
+      cells += "M" + (x - 52) + "," + y + " L" + (x - 28) + "," + y + " M" + (x + 28) + "," + y + " L" + (x + 52) + "," + y + " ";
+      E("ellipse", { cx: x - 40, cy: y - 9, rx: 4.5, ry: 6, fill: "#8B5A3C" }, vg);
+      E("ellipse", { cx: x + 40, cy: y - 9, rx: 4.5, ry: 6, fill: "#8B5A3C" }, vg);
+    }
+    for (var a = Math.PI; a <= 2 * Math.PI + 0.01; a += Math.PI / 12) {
+      cells += "M" + r1(x + 28 * Math.cos(a)) + "," + r1(top + 52 + 28 * Math.sin(a)) + " L" + r1(x + 52 * Math.cos(a)) + "," + r1(top + 52 + 52 * Math.sin(a)) + " ";
+      if (a < 2 * Math.PI - 0.05) {
+        var am = a + Math.PI / 24;
+        E("ellipse", { cx: r1(x + 40 * Math.cos(am)), cy: r1(top + 52 + 40 * Math.sin(am)), rx: 4.5, ry: 6, fill: "#8B5A3C", transform: "rotate(" + r1(am * 180 / Math.PI + 90) + " " + r1(x + 40 * Math.cos(am)) + " " + r1(top + 52 + 40 * Math.sin(am)) + ")" }, vg);
+      }
+    }
+    P(cells, { stroke: "#D08B55", "stroke-width": 2 }, vg);
+    P("M" + x + ",598 L" + x + "," + (top + 66), { stroke: "#E4C66E", "stroke-width": 11, "stroke-linecap": "round" }, vg);
+    P("M" + x + ",598 L" + x + "," + (top + 66), { stroke: "#FFF7CF", "stroke-width": 6, "stroke-linecap": "round" }, vg);
+    P("M" + (x - 15) + ",600 L" + (x - 15) + "," + (top + 58) + " A15,15 0 0 1 " + (x + 15) + "," + (top + 58) + " L" + (x + 15) + ",600", { fill: "none", stroke: "url(#gCap)", "stroke-width": 6 }, vg);
+    if (x === 500) {
+      var cx0 = 500, cy0 = top + 52;
+      var a1 = 1.5 * Math.PI - 0.14, a2 = 1.5 * Math.PI + 0.14;
+      var wedge = "M" + r1(cx0 + 52 * Math.cos(a1)) + "," + r1(cy0 + 52 * Math.sin(a1)) + " A52,52 0 0 1 " + r1(cx0 + 52 * Math.cos(a2)) + "," + r1(cy0 + 52 * Math.sin(a2)) + " L" + r1(cx0 + 28 * Math.cos(a2)) + "," + r1(cy0 + 28 * Math.sin(a2)) + " A28,28 0 0 0 " + r1(cx0 + 28 * Math.cos(a1)) + "," + r1(cy0 + 28 * Math.sin(a1)) + " Z";
+      P(wedge, { fill: "none", stroke: "#FFC93C", "stroke-width": 5, "class": "glow" }, vg);
+    }
+  }
+  E("rect", { x: -400, y: 575, width: 1800, height: 600, fill: "#EFAA85" }, g);
+  P("M-400,575 L1400,575", { stroke: "#C9784E", "stroke-width": 4 }, g);
+  for (y = 610; y <= 700; y += 30) { P("M-400," + y + " L1400," + y, { stroke: "#DD8E68", "stroke-width": 4 }, g); }
+  var cols = ["#F2C94C", "#6FCF97", "#EB8F5A"];
+  var sg = E("g", {}, g);
+  E("circle", { cx: 410, cy: 98, r: 8, fill: cols[0], stroke: "#8A6A10", "stroke-width": 2 }, sg);
+  E("rect", { x: 422, y: 86, width: 14, height: 14, rx: 3, fill: cols[1], stroke: "#2D7A52", "stroke-width": 2 }, sg);
+  E("circle", { cx: 430, cy: 114, r: 7, fill: cols[2], stroke: "#8A4A20", "stroke-width": 2 }, sg);
+  var parts = [], pg = E("g", {}, g);
+  for (i = 0; i < 26; i++) {
+    var c = cols[i % 3], el;
+    if (i % 2 === 0) { el = E("circle", { r: 7, fill: c, stroke: "#8A6A10", "stroke-width": 2, "stroke-opacity": 0.5 }, pg); }
+    else { el = E("rect", { x: -6, y: -6, width: 12, height: 12, rx: 3, fill: c, stroke: "#2D7A52", "stroke-width": 2, "stroke-opacity": 0.5 }, pg); }
+    parts.push({ el: el, x: -150 + R() * 1300, y: 20 + R() * 120, ph: R() * 6 });
+  }
+  function update(t) {
+    for (var q = 0; q < parts.length; q++) {
+      var p = parts[q];
+      p.el.setAttribute("transform", "translate(" + r1(p.x + 24 * Math.sin(t * 0.5 + p.ph)) + "," + r1(p.y + 16 * Math.cos(t * 0.4 + p.ph * 1.3)) + ") rotate(" + r1(t * 30 + p.ph * 50) + ")");
+    }
+  }
+  update(0);
+  return live ? update : null;
+};
+
+BUILD.d4 = function (g, live) {
+  E("rect", { x: -400, y: -400, width: 1800, height: 1500, fill: "#EED3BC" }, g);
+  E("rect", { x: -400, y: -400, width: 1800, height: 560, fill: "#FFF3E3" }, g);
+  var xs = [[-360, -120], [-120, 140], [140, 380], [380, 620], [620, 860], [860, 1100], [1100, 1340]];
+  var i, mx;
+  for (i = 0; i < xs.length; i++) {
+    var x0 = xs[i][0], x1 = xs[i][1], main = x0 === 380;
+    var fill = main ? "#FCD2A8" : "#FBE3CC", st = main ? "#A85A20" : "#D09A6C";
+    for (mx = x0 + 10; mx <= x1 - 18; mx += 15) { E("rect", { x: mx, y: 100, width: 10, height: 58, rx: 5, fill: fill, stroke: st, "stroke-width": 2 }, g); }
+    E("rect", { x: x0 + 3, y: 150, width: x1 - x0 - 6, height: 450, rx: 16, fill: fill, stroke: st, "stroke-width": main ? 6 : 4 }, g);
+    var cx = (x0 + x1) / 2;
+    E("ellipse", { cx: cx, cy: 470, rx: 58, ry: 80, fill: main ? "#7E57C2" : "#CDBDEB", stroke: main ? "#5B3A9A" : "#A792D6", "stroke-width": 4 }, g);
+    E("circle", { cx: cx + 12, cy: 450, r: 15, fill: main ? "#4B2A86" : "#A792D6" }, g);
+    E("rect", { x: x1 - 5, y: 152, width: 10, height: 28, rx: 3, fill: "#7A3E12" }, g);
+  }
+  function mito(px, py, rot, op, parent) {
+    var mg = E("g", { transform: "translate(" + px + "," + py + ") rotate(" + rot + ")", opacity: op }, parent);
+    E("rect", { x: -30, y: -12, width: 60, height: 24, rx: 12, fill: "#F39C4A", stroke: "#B45F1C", "stroke-width": 2.5 }, mg);
+    P("M-22,0 L-16,-7 L-10,7 L-4,-7 L2,7 L8,-7 L14,7 L20,0", { fill: "none", stroke: "#B45F1C", "stroke-width": 2 }, mg);
+  }
+  [[440, 210, -20], [560, 230, 15], [430, 300, 70], [575, 320, -35], [500, 262, 5], [452, 372, 20], [565, 385, -60], [500, 330, 90]].forEach(function (m) { mito(m[0], m[1], m[2], 1, g); });
+  [[210, 250, 30], [300, 330, -40], [700, 260, -15], [790, 340, 50]].forEach(function (m) { mito(m[0], m[1], m[2], 0.55, g); });
+  E("rect", { x: -400, y: 600, width: 1800, height: 14, fill: "#D7B08E" }, g);
+  E("rect", { x: -400, y: 626, width: 1800, height: 500, fill: "#FDE3E6", stroke: "#C2566C", "stroke-width": 5 }, g);
+  var rb = [], rg = E("g", {}, g);
+  for (i = 0; i < 5; i++) {
+    var e = E("g", {}, rg);
+    E("ellipse", { rx: 36, ry: 15, fill: "#D93447", stroke: "#A61E30", "stroke-width": 2.5 }, e);
+    E("ellipse", { rx: 20, ry: 5, fill: "#B01F33", opacity: 0.55 }, e);
+    rb.push({ el: e, off: i * 250 });
+  }
+  var R = rng(51), cols = ["#F2C94C", "#6FCF97", "#EB8F5A"], parts = [], pg = E("g", {}, g);
+  for (i = 0; i < 14; i++) {
+    var el = (i % 2 === 0) ? E("circle", { r: 8, fill: cols[i % 3], stroke: "#6B4A10", "stroke-width": 2, "stroke-opacity": 0.5 }, pg) : E("rect", { x: -7, y: -7, width: 14, height: 14, rx: 3, fill: cols[i % 3], stroke: "#2D7A52", "stroke-width": 2, "stroke-opacity": 0.5 }, pg);
+    parts.push({ el: el, x: 405 + R() * 190, ph: i / 14 });
+  }
+  function update(t) {
+    var q;
+    for (q = 0; q < rb.length; q++) { rb[q].el.setAttribute("transform", "translate(" + r1(((t * 60 + rb[q].off) % 1300) - 150) + ",664)"); }
+    for (q = 0; q < parts.length; q++) {
+      var p = parts[q], u = (t * 0.06 + p.ph) % 1, y = lerp(20, 650, u);
+      var op = sstep(0, 0.08, u) * (1 - sstep(0.9, 1, u));
+      p.el.setAttribute("transform", "translate(" + r1(p.x + Math.sin(u * 9 + q) * 10) + "," + r1(y) + ") rotate(" + r1(u * 360) + ")");
+      p.el.setAttribute("opacity", r1(op * 10) / 10);
+    }
+  }
+  update(3);
+  return live ? update : null;
+};
+
+/* ==========================================================
+   SCÈNE
+   ========================================================== */
+var SC = {};
+var state = { path: "c", v: 0, anim: null, guess: false, revealed: {}, panelKey: "" };
+var hud = {};
+
+function addLabels(g, list, key) {
+  var out = [];
+  list.forEach(function (L, idx) {
+    var lg = E("g", { "class": "lab" }, g);
+    E("line", { x1: L.a[0], y1: L.a[1], x2: L.t[0], y2: L.t[1], stroke: INK, "stroke-width": 3 }, lg);
+    E("circle", { cx: L.a[0], cy: L.a[1], r: 8, fill: "#FFFFFF", stroke: INK, "stroke-width": 3.5 }, lg);
+    var w = Math.round(L.txt.length * 13.2 + 36);
+    var rect = E("rect", { x: L.t[0] - w / 2, y: L.t[1] - 22, width: w, height: 44, rx: 22, fill: "#FFFFFF", stroke: INK, "stroke-width": 3 }, lg);
+    var tx = E("text", { x: L.t[0], y: L.t[1] + 8, "text-anchor": "middle", "class": "labtxt" }, lg);
+    tx.textContent = L.txt;
+    var item = { g: lg, rect: rect, tx: tx, L: L, w: w, id: key + ":" + idx, n: idx + 1 };
+    lg.addEventListener("click", function () {
+      if (!state.guess) { return; }
+      state.revealed[item.id] = !state.revealed[item.id];
+      paintLabel(item);
+    });
+    out.push(item);
+  });
+  return out;
+}
+function paintLabel(it) {
+  var hidden = state.guess && !state.revealed[it.id];
+  if (hidden) {
+    it.tx.textContent = String(it.n);
+    it.rect.setAttribute("width", 56); it.rect.setAttribute("x", it.L.t[0] - 28);
+    it.rect.setAttribute("fill", "#FFC93C");
+    it.g.setAttribute("class", "lab guess");
+  } else {
+    it.tx.textContent = it.L.txt;
+    it.rect.setAttribute("width", it.w); it.rect.setAttribute("x", it.L.t[0] - it.w / 2);
+    it.rect.setAttribute("fill", "#FFFFFF");
+    it.g.setAttribute("class", state.guess ? "lab guess" : "lab");
+  }
+}
+function paintAllLabels() { for (var k in SC) { if (SC[k].labItems) { SC[k].labItems.forEach(paintLabel); } } }
+
+function makeStage() {
+  var scenesG = $("scenes"), sdefs = $("stageDefs");
+  var keys = ["o0", "c1", "c2", "c3", "c4", "r1", "r2", "r3", "r4", "d1", "d2", "d3", "d4"];
+  keys.forEach(function (key) {
+    var lvl = +key.charAt(1);
+    var wrap = E("g", { display: "none" }, scenesG);
+    var inner = E("g", {}, wrap);
+    var cp = E("clipPath", { id: "clip-" + key, clipPathUnits: "userSpaceOnUse" }, sdefs);
+    var clipEl = lvl <= 1 ? E("rect", { x: -400, y: -400, width: 1800, height: 1500 }, cp) : E("circle", { cx: 500, cy: 350, r: 3000 }, cp);
+    inner.setAttribute("clip-path", "url(#clip-" + key + ")");
+    var art = E("g", {}, inner);
+    var upd = BUILD[key](art, true);
+    var lab = E("g", {}, wrap);
+    var p = key.charAt(0);
+    if (lvl >= 1 && lvl <= 3) { addTarget(lab, PATHS[p].FOCAL[lvl]); }
+    var items = addLabels(lab, LABELS[key], key);
+    SC[key] = { wrap: wrap, clip: clipEl, lab: lab, update: upd, lvl: lvl, labItems: items };
+  });
+  var H = $("hud");
+  hud.lens = E("circle", { cx: 500, cy: 350, r: 50, fill: "none", stroke: INK, "stroke-width": 6, display: "none" }, H);
+  hud.lens2 = E("circle", { cx: 500, cy: 350, r: 50, fill: "none", stroke: "#FFFFFF", "stroke-width": 2, display: "none" }, H);
+  hud.scanG = E("g", { display: "none" }, H);
+  hud.scanGlow = E("rect", { x: 0, y: 0, width: 1000, height: 26, fill: "#1E7BD8", opacity: 0.18 }, hud.scanG);
+  hud.scan = E("line", { x1: 0, x2: 1000, y1: 0, y2: 0, stroke: "#1E7BD8", "stroke-width": 4 }, hud.scanG);
+  var rg = E("g", { transform: "translate(20,20)" }, H);
+  E("rect", { width: 236, height: 58, rx: 16, fill: "#FFFFFF", stroke: "#D5DDE9", "stroke-width": 3 }, rg);
+  var zl = E("text", { x: 18, y: 36, "class": "hudlab" }, rg); zl.textContent = "ZOOM";
+  hud.val = E("text", { x: 82, y: 40, "class": "hudval" }, rg);
+  hud.sg = E("g", { transform: "translate(20,612)" }, H);
+  hud.sbg = E("rect", { width: 200, height: 68, rx: 16, fill: "#FFFFFF", stroke: "#D5DDE9", "stroke-width": 3 }, hud.sg);
+  hud.stxt = E("text", { x: 20, y: 30, "class": "hudscale" }, hud.sg);
+  hud.sline = E("path", { d: "", stroke: INK, "stroke-width": 5, fill: "none", "stroke-linecap": "round" }, hud.sg);
+}
+
+function mtx(s, tx, ty) { return "matrix(" + s + ",0,0," + s + "," + r1(tx) + "," + r1(ty) + ")"; }
+function resetScene(sc) {
+  sc.wrap.removeAttribute("transform");
+  sc.wrap.setAttribute("opacity", 1);
+  if (sc.lvl <= 1) { sc.clip.setAttribute("y", -400); sc.clip.setAttribute("height", 1500); }
+  else { sc.clip.setAttribute("r", 3000); }
+}
+function keysFor(p) { return ["o0", p + "1", p + "2", p + "3", p + "4"]; }
+function visibleKeys() {
+  var ks = keysFor(state.path), v = state.v, i = Math.floor(v), t = v - i;
+  if (i >= 4) { return [ks[4]]; }
+  if (t < 0.001) { return [ks[i]]; }
+  if (t > 0.999) { return [ks[i + 1]]; }
+  return [ks[i], ks[i + 1]];
+}
+
+function niceLen(field) {
+  var target = field * 0.17, pw = Math.pow(10, Math.floor(Math.log(target) / Math.LN10));
+  var best = pw, bd = 1e9, c = [1, 2, 5, 10];
+  for (var i = 0; i < c.length; i++) { var d = Math.abs(Math.log(c[i] * pw / target)); if (d < bd) { bd = d; best = c[i] * pw; } }
+  return best;
+}
+function fmtNum(x) { return String(parseFloat(x.toPrecision(3))).replace(".", ","); }
+function fmtLen(m) {
+  if (m >= 1) { return fmtNum(m) + " m"; }
+  if (m >= 0.01) { return fmtNum(m * 100) + " cm"; }
+  return fmtNum(m * 1000) + " mm";
+}
+function fmtZoom(z) {
+  if (z < 10) { return "×" + Math.max(1, Math.round(z)); }
+  var p = Math.pow(10, Math.floor(Math.log(z) / Math.LN10) - 1);
+  return "×" + nbsp(Math.round(z / p) * p);
+}
+
+function render() {
+  var p = state.path, ks = keysFor(p), v = state.v, P_ = PATHS[p];
+  var i = Math.floor(v), t = v - i;
+  if (i >= 4) { i = 3; t = 1; }
+  var vis = visibleKeys(), k;
+  for (k in SC) { if (vis.indexOf(k) < 0) { SC[k].wrap.setAttribute("display", "none"); } }
+  hud.lens.setAttribute("display", "none"); hud.lens2.setAttribute("display", "none");
+  hud.scanG.setAttribute("display", "none");
+  if (vis.length === 1) {
+    var sc = SC[vis[0]];
+    sc.wrap.removeAttribute("display"); resetScene(sc); sc.lab.removeAttribute("display");
+  } else {
+    var A = SC[ks[i]], B = SC[ks[i + 1]];
+    A.wrap.removeAttribute("display"); B.wrap.removeAttribute("display");
+    A.lab.setAttribute("display", "none"); B.lab.setAttribute("display", "none");
+    if (i === 0) {
+      resetScene(A); resetScene(B);
+      var sy = t * 760;
+      A.clip.setAttribute("y", r1(sy)); A.clip.setAttribute("height", 1500);
+      B.clip.setAttribute("y", -400); B.clip.setAttribute("height", r1(400 + sy));
+      hud.scanG.removeAttribute("display");
+      hud.scan.setAttribute("y1", r1(sy)); hud.scan.setAttribute("y2", r1(sy));
+      hud.scanGlow.setAttribute("y", r1(sy - 26));
+    } else {
+      var K = P_.K[i], f = P_.FOCAL[i];
+      var s = Math.pow(K, t), px = lerp(f[0], 500, t), py = lerp(f[1], 350, t), s2 = s / K;
+      A.wrap.setAttribute("transform", mtx(s, px - s * f[0], py - s * f[1]));
+      B.wrap.setAttribute("transform", mtx(s2, px - s2 * 500, py - s2 * 350));
+      if (i === 1) {
+        B.clip.setAttribute("r", 3000);
+        B.wrap.setAttribute("opacity", r1(sstep(0, 0.3, t) * 100) / 100);
+        A.wrap.setAttribute("opacity", r1((1 - sstep(0.25, 0.7, t)) * 100) / 100);
+      } else {
+        var rr = lerp(44 * K, 660, sstep(0, 1, t));
+        B.clip.setAttribute("r", r1(rr));
+        B.wrap.setAttribute("opacity", r1(sstep(0, 0.12, t) * 100) / 100);
+        A.wrap.setAttribute("opacity", r1((1 - sstep(0.8, 1, t)) * 100) / 100);
+        var ro = 1 - sstep(0.6, 0.95, t);
+        if (ro > 0.01) {
+          [hud.lens, hud.lens2].forEach(function (c) { c.removeAttribute("display"); c.setAttribute("cx", r1(px)); c.setAttribute("cy", r1(py)); c.setAttribute("r", r1(rr * s2)); c.setAttribute("stroke-opacity", r1(ro * 100) / 100); });
+        }
+      }
+    }
+  }
+  var F = P_.FIELD, field = Math.exp(lerp(Math.log(F[i]), Math.log(F[i + 1]), t));
+  hud.val.textContent = fmtZoom(F[0] / field);
+  var L = niceLen(field), px2 = L / field * 1000, lab = fmtLen(L);
+  var bw = Math.max(px2 + 40, lab.length * 12.5 + 40);
+  hud.sbg.setAttribute("width", r1(bw));
+  hud.stxt.textContent = lab;
+  hud.sline.setAttribute("d", "M20,40 L20,54 M20,47 L" + r1(20 + px2) + ",47 M" + r1(20 + px2) + ",40 L" + r1(20 + px2) + ",54");
+  $("zRange").value = state.v;
+  updatePanel();
+}
+
+function updatePanel() {
+  var Lv = Math.round(state.v), p = state.path, key = keysFor(p)[Lv];
+  var btns = document.querySelectorAll(".stop");
+  for (var i = 0; i < btns.length; i++) { btns[i].classList.toggle("on", i === Lv); }
+  $("zPrev").disabled = state.v <= 0.001;
+  $("zNext").disabled = state.v >= 3.999;
+  if (state.panelKey === key) { return; }
+  state.panelKey = key;
+  var c = Lv === 0 ? L0 : PATHS[p].L[Lv - 1];
+  var eb = $("pEyebrow");
+  eb.textContent = "Niveau " + (Lv + 1) + " sur 5 · " + LEVELS[Lv].name;
+  eb.style.background = LVLC[Lv]; eb.style.color = LVLF[Lv];
+  $("pTitle").textContent = c.title;
+  $("pDef").innerHTML = "<span>Définition</span>" + LEVELS[Lv].art + ", c'est " + LEVELS[Lv].def;
+  $("pText").textContent = c.text;
+  $("pSize").textContent = c.size;
+  $("pCompare").textContent = c.compare;
+  $("pQuestion").textContent = c.question;
+  var ph = PHOTOS[key];
+  $("photoBtn").hidden = !ph;
+  if (ph) { $("photoThumb").src = ph.src; $("photoThumbLbl").textContent = ph.title; $("photoBtn").setAttribute("aria-label", "Agrandir l'image : " + ph.title); }
+}
+
+function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+function goTo(target) {
+  target = clamp(target, 0, 4);
+  if (REDUCED) { state.v = target; state.anim = null; render(); return; }
+  var d = Math.abs(target - state.v);
+  if (d < 0.001) { return; }
+  state.anim = { from: state.v, to: target, start: performance.now(), dur: 700 + 1000 * Math.min(d, 1) + 450 * Math.max(0, d - 1) };
+}
+function stepNext() { goTo(Math.floor(state.v + 0.001) + 1); }
+function stepPrev() { goTo(Math.ceil(state.v - 0.001) - 1); }
+
+var activeView = "defi";
+function frame(now) {
+  if (activeView === "zoom") {
+    if (state.anim) {
+      var A = state.anim, u = clamp((now - A.start) / A.dur, 0, 1);
+      state.v = lerp(A.from, A.to, ease(u));
+      if (u >= 1) { state.v = A.to; state.anim = null; }
+      render();
+    }
+    if (!REDUCED) {
+      var vis = visibleKeys();
+      for (var i = 0; i < vis.length; i++) { if (SC[vis[i]].update) { SC[vis[i]].update(now / 1000); } }
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+function setupZoom() {
+  makeStage();
+  var stops = $("stops");
+  LEVELS.forEach(function (L, i) {
+    var b = document.createElement("button");
+    b.className = "stop"; b.type = "button";
+    b.innerHTML = "<small>" + (i + 1) + "</small>" + L.name;
+    b.addEventListener("click", function () { goTo(i); });
+    stops.appendChild(b);
+  });
+  $("zRange").addEventListener("input", function (e) { state.anim = null; state.v = parseFloat(e.target.value); render(); });
+  $("zRange").addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight" || e.key === "ArrowUp") { e.preventDefault(); stepNext(); }
+    if (e.key === "ArrowLeft" || e.key === "ArrowDown") { e.preventDefault(); stepPrev(); }
+  });
+  $("zNext").addEventListener("click", stepNext);
+  $("zPrev").addEventListener("click", stepPrev);
+  var chips = document.querySelectorAll(".chip");
+  for (var i = 0; i < chips.length; i++) {
+    chips[i].addEventListener("click", function () {
+      var p = this.getAttribute("data-p");
+      for (var j = 0; j < chips.length; j++) { chips[j].setAttribute("aria-pressed", chips[j] === this ? "true" : "false"); }
+      state.path = p; state.panelKey = "";
+      document.documentElement.style.setProperty("--path", PATHS[p].color);
+      render();
+    });
+  }
+  $("labelMode").addEventListener("click", function () {
+    state.guess = !state.guess; state.revealed = {};
+    this.setAttribute("aria-pressed", state.guess ? "true" : "false");
+    this.textContent = state.guess ? "Montrer les étiquettes" : "Mode devinette";
+    paintAllLabels();
+  });
+  $("photoBtn").addEventListener("click", function () {
+    var ph = PHOTOS[state.panelKey]; if (!ph) { return; }
+    $("photoImg").src = ph.src; $("photoImg").alt = ph.title; $("photoTitle").textContent = ph.title; $("photoCap").textContent = ph.cap;
+    $("photoModal").hidden = false; $("photoClose").focus();
+  });
+  $("photoClose").addEventListener("click", function () { $("photoModal").hidden = true; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { $("photoModal").hidden = true; } });
+  $("photoModal").addEventListener("click", function (e) { if (e.target === this) { this.hidden = true; } });
+  document.addEventListener("keydown", function (e) {
+    if (activeView !== "zoom" || e.target.tagName === "INPUT") { return; }
+    if (e.key === "ArrowRight") { stepNext(); }
+    if (e.key === "ArrowLeft") { stepPrev(); }
+  });
+  render();
+}
+
+/* ==========================================================
+   ONGLETS
+   ========================================================== */
+function showView(v) {
+  activeView = v;
+  var tabs = document.querySelectorAll(".tab");
+  for (var i = 0; i < tabs.length; i++) {
+    var on = tabs[i].getAttribute("data-v") === v;
+    tabs[i].setAttribute("aria-selected", on ? "true" : "false");
+    $("v-" + tabs[i].getAttribute("data-v")).hidden = !on;
+  }
+  if (v === "zoom") { render(); }
+  if (v === "ordre" && !orderBuilt) { startRound(0); orderBuilt = true; }
+  if (v === "quiz" && !quizBuilt) { startQuiz(); quizBuilt = true; }
+  try { localStorage.setItem("grandZoomVue", v); } catch (e) { /* rien */ }
+}
+
+/* ==========================================================
+   1. LE DÉFI
+   ========================================================== */
+var picked = -1, revealed = false;
+function setupHook() {
+  var cs = document.querySelectorAll(".choice");
+  for (var i = 0; i < cs.length; i++) {
+    cs[i].addEventListener("click", function () {
+      if (revealed) { return; }
+      picked = +this.getAttribute("data-c");
+      for (var j = 0; j < cs.length; j++) { cs[j].setAttribute("aria-pressed", cs[j] === this ? "true" : "false"); }
+    });
+  }
+  drawDots(0);
+  $("reveal").addEventListener("click", function () {
+    if (revealed) { return; }
+    revealed = true; this.disabled = true;
+    for (var j = 0; j < cs.length; j++) {
+      cs[j].classList.toggle("right", j === 3);
+      cs[j].classList.toggle("dim", j !== 3);
+    }
+    $("verdict").textContent = picked === 3 ? "Bravo, la classe a visé juste!" : (picked < 0 ? "Voici la réponse." : "Beaucoup, beaucoup plus que ça!");
+    animateReveal();
+  });
+  $("goZoom").addEventListener("click", function () { showView("zoom"); window.scrollTo(0, 0); });
+}
+function drawDots(n) {
+  var cv = $("dots"), ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, 1000, 360);
+  var cols = 250, pitch = 4;
+  ctx.fillStyle = "#56338F";
+  for (var i = 0; i < n; i++) {
+    var c = i % cols, r = Math.floor(i / cols);
+    var tcol = c / cols;
+    ctx.fillStyle = tcol < 0.33 ? "#56338F" : (tcol < 0.66 ? "#7651BA" : "#9A7BD6");
+    ctx.fillRect(c * pitch + 0.5, r * pitch - 0.5 + 0.5 + 0, 2.6, 2.6);
+  }
+  if (n === 0) {
+    ctx.fillStyle = "#CDBFEA"; ctx.font = "800 120px 'Baloo 2', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("?", 500, 185);
+  }
+}
+function animateReveal() {
+  var total = 30000, start = performance.now(), dur = REDUCED ? 1 : 2600;
+  function step(now) {
+    var u = clamp((now - start) / dur, 0, 1), e = 1 - Math.pow(1 - u, 3);
+    var n = Math.round(total * e);
+    drawDots(n);
+    $("dotcount").textContent = nbsp(n) + " points sur 30 000";
+    $("bignum").textContent = nbsp(Math.round(30000000000000 * e / 1e9) * 1e9);
+    if (u < 1) { requestAnimationFrame(step); }
+    else {
+      $("bignum").textContent = nbsp(30000000000000);
+      $("bigsub").textContent = "cellules, environ. Autrement dit, 30 000 milliards!";
+      $("facts3").hidden = false; $("goZoom").hidden = false;
+      confetti();
+    }
+  }
+  requestAnimationFrame(step);
+}
+
+/* ==========================================================
+   3. REMETS EN ORDRE
+   ========================================================== */
+var ROUNDS = [
+  { title: "Les cinq niveaux", items: [{ t: "Cellule" }, { t: "Tissu" }, { t: "Organe" }, { t: "Système" }, { t: "Organisme" }] },
+  { title: "Le chemin du cœur", items: [{ t: "Une cellule musculaire du cœur", k: "c4" }, { t: "Le muscle du cœur", k: "c3" }, { t: "Le cœur", k: "c2" }, { t: "Le système circulatoire", k: "c1" }, { t: "Toi", k: "o0" }] },
+  { title: "Le chemin de l'air", items: [{ t: "Une cellule de l'alvéole", k: "r4" }, { t: "Le tissu des alvéoles", k: "r3" }, { t: "Les poumons", k: "r2" }, { t: "Le système respiratoire", k: "r1" }, { t: "Toi", k: "o0" }] },
+  { title: "Le chemin du dîner", items: [{ t: "Une cellule de l'intestin", k: "d4" }, { t: "Les villosités", k: "d3" }, { t: "L'intestin grêle", k: "d2" }, { t: "Le système digestif", k: "d1" }, { t: "Toi", k: "o0" }] }
+];
+var orderBuilt = false, ord = { r: 0, placed: [], cards: [] }, thumbCache = {};
+function thumb(k) {
+  if (thumbCache[k]) { return thumbCache[k]; }
+  var svg = E("svg", { viewBox: "0 0 1000 700", "class": "thumb", "aria-hidden": "true", preserveAspectRatio: "xMidYMid slice" });
+  E("rect", { width: 1000, height: 700, fill: "#FFFFFF" }, svg);
+  var g = E("g", {}, svg);
+  BUILD[k](g, false);
+  thumbCache[k] = svg;
+  return svg;
+}
+function startRound(r) {
+  ord.r = r; ord.placed = [null, null, null, null, null];
+  var R = ROUNDS[r];
+  $("oRound").textContent = "Manche " + (r + 1) + " sur " + ROUNDS.length;
+  $("oTitle").textContent = R.title;
+  $("oMsg").textContent = ""; $("oNext").hidden = true; $("oCheck").hidden = false;
+  var dots = $("oDots"); dots.innerHTML = "";
+  for (var i = 0; i < ROUNDS.length; i++) { var s = document.createElement("span"); s.className = "rdot" + (i < r ? " done" : (i === r ? " now" : "")); dots.appendChild(s); }
+  var slots = $("slots"); slots.innerHTML = "";
+  for (i = 0; i < 5; i++) {
+    var sl = document.createElement("div"); sl.className = "slot";
+    sl.innerHTML = "<span class=\"sn\">" + (i === 0 ? "1 · le plus petit" : (i === 4 ? "5 · le plus grand" : String(i + 1))) + "</span>";
+    slots.appendChild(sl);
+  }
+  var order;
+  do { order = shuffle([0, 1, 2, 3, 4]); } while (order.join("") === "01234");
+  ord.cards = [];
+  var pool = $("pool"); pool.innerHTML = "";
+  order.forEach(function (idx) {
+    var it = R.items[idx];
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "ocard" + (it.k ? "" : " word");
+    if (it.k) { b.appendChild(thumb(it.k)); }
+    var sp = document.createElement("span"); sp.textContent = it.t; b.appendChild(sp);
+    b._idx = idx; b._slot = -1;
+    b.addEventListener("click", function () { moveCard(b); });
+    ord.cards.push(b);
+    pool.appendChild(b);
+  });
+}
+function clearMarks() {
+  var sl = document.querySelectorAll(".slot");
+  for (var i = 0; i < sl.length; i++) { sl[i].classList.remove("ok", "no"); }
+  $("oMsg").textContent = "";
+}
+function moveCard(b) {
+  if (!$("oNext").hidden) { return; }
+  clearMarks();
+  var slots = document.querySelectorAll(".slot");
+  if (b._slot >= 0) {
+    ord.placed[b._slot] = null; b._slot = -1; $("pool").appendChild(b);
+  } else {
+    var free = ord.placed.indexOf(null);
+    if (free < 0) { return; }
+    ord.placed[free] = b; b._slot = free; slots[free].appendChild(b);
+  }
+}
+function setupOrder() {
+  $("oCheck").addEventListener("click", function () {
+    var slots = document.querySelectorAll(".slot"), good = 0, filled = 0;
+    for (var i = 0; i < 5; i++) {
+      slots[i].classList.remove("ok", "no");
+      var b = ord.placed[i];
+      if (!b) { continue; }
+      filled++;
+      void slots[i].offsetWidth;
+      if (b._idx === i) { good++; slots[i].classList.add("ok"); } else { slots[i].classList.add("no"); }
+    }
+    if (filled < 5) { $("oMsg").textContent = "Place toutes les cartes avant de vérifier."; return; }
+    if (good === 5) {
+      $("oMsg").textContent = ord.r < ROUNDS.length - 1 ? "Parfait! Chaque niveau est à sa place." : "Parfait! Les quatre manches sont réussies.";
+      $("oCheck").hidden = true; $("oNext").hidden = false;
+      $("oNext").textContent = ord.r < ROUNDS.length - 1 ? "Manche suivante" : "Recommencer du début";
+      confetti();
+    } else {
+      $("oMsg").textContent = good + (good > 1 ? " cartes sont bien placées" : " carte est bien placée") + ". Touche les cases rouges pour déplacer les autres.";
+    }
+  });
+  $("oReset").addEventListener("click", function () { startRound(ord.r); });
+  $("oNext").addEventListener("click", function () { startRound(ord.r < ROUNDS.length - 1 ? ord.r + 1 : 0); });
+}
+
+/* ==========================================================
+   4. QUI SUIS-JE
+   ========================================================== */
+var ITEMS = [
+  { t: "Le cœur", L: 2, e: "Le cœur est fait de plusieurs tissus (du muscle, des nerfs, des vaisseaux) qui travaillent ensemble pour pomper le sang." },
+  { t: "Un globule rouge", L: 4, e: "C'est une cellule du sang. Tu en as des dizaines de milliers de milliards!" },
+  { t: "Le système nerveux", L: 1, e: "Le cerveau, la moelle épinière et les nerfs travaillent en équipe pour transporter des messages." },
+  { t: "Le muscle du cœur, fait de cellules musculaires toutes pareilles", L: 3, e: "Des cellules semblables qui font le même travail côte à côte, c'est un tissu." },
+  { t: "Un chat", L: 0, e: "Un chat est un être vivant complet. C'est un organisme, comme toi." },
+  { t: "La peau", L: 2, e: "Surprise! La peau est un organe, et c'est même le plus grand de ton corps." },
+  { t: "Un érable", L: 0, e: "Les plantes aussi sont des organismes. Un érable est fait de milliards de cellules." },
+  { t: "Un neurone (une cellule nerveuse)", L: 4, e: "Le neurone est une cellule spécialisée qui transporte de petits messages électriques." },
+  { t: "Le système digestif", L: 1, e: "La bouche, l'estomac, les intestins et plusieurs autres organes y travaillent en équipe." },
+  { t: "La couche de cellules qui tapisse l'intérieur de l'intestin", L: 3, e: "Des cellules semblables, serrées côte à côte et qui font le même travail, forment un tissu." },
+  { t: "L'estomac", L: 2, e: "L'estomac est un organe du système digestif. Il brasse la nourriture et la mélange à des sucs." },
+  { t: "Un os de ta jambe (le fémur)", L: 2, e: "Un os est un organe vivant! Il contient du tissu osseux, de la moelle, des vaisseaux sanguins et des nerfs." }
+];
+var quizBuilt = false, qz = { list: [], i: 0, score: 0 };
+function startQuiz() {
+  qz.list = shuffle(ITEMS.slice()); qz.i = 0; qz.score = 0;
+  $("qBody").hidden = false; $("qEnd").hidden = true;
+  showQ();
+}
+function showQ() {
+  var it = qz.list[qz.i];
+  $("qProg").textContent = "Question " + (qz.i + 1) + " sur " + qz.list.length;
+  $("qScore").textContent = qz.score;
+  $("qItem").textContent = it.t;
+  $("qFeed").hidden = true; $("qNext").hidden = true;
+  var box = $("qBtns"); box.innerHTML = "";
+  [4, 3, 2, 1, 0].forEach(function (L) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "lvlbtn"; b.textContent = LEVELS[L].name;
+    b.style.setProperty("--b", LVLC[L]); b.style.setProperty("--f", LVLF[L]);
+    b._L = L;
+    b.addEventListener("click", function () { answerQ(b); });
+    box.appendChild(b);
+  });
+}
+function answerQ(b) {
+  var it = qz.list[qz.i], ok = b._L === it.L, bs = $("qBtns").children;
+  for (var i = 0; i < bs.length; i++) {
+    bs[i].disabled = true;
+    if (bs[i]._L === it.L) { bs[i].classList.add("is-right"); }
+    else if (bs[i] === b) { bs[i].classList.add("is-wrong"); }
+  }
+  if (ok) { qz.score++; }
+  $("qScore").textContent = qz.score;
+  var fb = $("qFeed");
+  fb.hidden = false; fb.className = "feedback " + (ok ? "ok" : "no");
+  fb.innerHTML = "<b>" + (ok ? "Exact!" : "Pas tout à fait. C'est " + LEVELS[it.L].art.toLowerCase() + ".") + "</b> " + it.e;
+  $("qNext").hidden = false;
+  $("qNext").textContent = qz.i < qz.list.length - 1 ? "Question suivante" : "Voir le résultat";
+  $("qNext").focus();
+}
+function setupQuiz() {
+  $("qNext").addEventListener("click", function () {
+    if (qz.i < qz.list.length - 1) { qz.i++; showQ(); return; }
+    $("qBody").hidden = true; $("qEnd").hidden = false;
+    $("qFinal").textContent = qz.score + " sur " + qz.list.length;
+    var r = qz.score / qz.list.length;
+    $("qFinalMsg").textContent = r >= 0.9 ? "Impressionnant! Les niveaux d'organisation n'ont plus de secrets pour vous." : (r >= 0.6 ? "Belle réussite. Retournez voir les pièges, comme la peau et le fémur, qui sont des organes." : "Retournons faire un tour dans le grand zoom, puis on réessaie.");
+    if (r >= 0.6) { confetti(); }
+  });
+  $("qAgain").addEventListener("click", startQuiz);
+}
+
+/* ==========================================================
+   5. L'ÉCOLE, UN CORPS?
+   ========================================================== */
+var ANA = [
+  { L: 4, t: "Un élève", m: "La plus petite unité. Chaque élève a son rôle, comme chaque cellule." },
+  { L: 3, t: "La classe", m: "Un groupe d'élèves semblables qui font le même travail en même temps." },
+  { L: 2, t: "L'école", m: "Plusieurs groupes différents (les classes, le secrétariat, la direction, la conciergerie) qui accomplissent ensemble une grande tâche : faire apprendre." },
+  { L: 1, t: "Le conseil scolaire", m: "Plusieurs écoles qui travaillent ensemble dans toute la région." },
+  { L: 0, t: "Toute l'éducation en Ontario", m: "L'ensemble complet, qui fonctionne grâce à chacune de ses parties." }
+];
+var LIMITS = [
+  "Un élève peut changer de classe. Une cellule du cœur, elle, ne deviendra jamais une cellule de l'intestin.",
+  "Les élèves décident de ce qu'ils font. Les cellules, elles, suivent les instructions rangées dans leur noyau.",
+  "Si un élève est absent, la classe continue sans problème. Si beaucoup de cellules du cœur s'arrêtent en même temps, tout le corps est en danger."
+];
+function setupSchool() {
+  var rows = $("anaRows");
+  ANA.forEach(function (a) {
+    var row = document.createElement("div"); row.className = "ana-row";
+    var lv = document.createElement("div"); lv.className = "ana-lvl"; lv.textContent = LEVELS[a.L].name;
+    lv.style.setProperty("--b", LVLC[a.L]); lv.style.setProperty("--f", LVLF[a.L]);
+    var cd = document.createElement("button"); cd.type = "button"; cd.className = "ana-card";
+    cd.innerHTML = "<span class=\"hid\">Touchez pour dévoiler</span>";
+    cd.addEventListener("click", function () {
+      if (cd.classList.contains("shown")) { return; }
+      cd.classList.add("shown");
+      cd.innerHTML = "<strong></strong><p></p>";
+      cd.querySelector("strong").textContent = a.t; cd.querySelector("p").textContent = a.m;
+    });
+    row.appendChild(lv); row.appendChild(cd); rows.appendChild(row);
+  });
+  var lim = $("limits");
+  LIMITS.forEach(function (txt, i) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "limit";
+    b.textContent = "Piste " + (i + 1) + " · touchez pour dévoiler";
+    b.addEventListener("click", function () { b.classList.add("shown"); b.textContent = txt; });
+    lim.appendChild(b);
+  });
+}
+
+/* ==========================================================
+   CONFETTIS
+   ========================================================== */
+function confetti() {
+  if (REDUCED) { return; }
+  var cv = $("confetti"), ctx = cv.getContext("2d"), dpr = window.devicePixelRatio || 1;
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  var cols = ["#D7263D", "#1E7BD8", "#E0801A", "#7651BA", "#FFC93C", "#27A395"], ps = [];
+  for (var i = 0; i < 160; i++) {
+    ps.push({ x: innerWidth / 2 + (Math.random() - 0.5) * 200, y: innerHeight * 0.35, vx: (Math.random() - 0.5) * 16, vy: -Math.random() * 14 - 4, w: 6 + Math.random() * 8, h: 4 + Math.random() * 6, a: Math.random() * 6, va: (Math.random() - 0.5) * 0.4, c: cols[i % cols.length] });
+  }
+  var start = performance.now();
+  function step(now) {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    for (var k = 0; k < ps.length; k++) {
+      var p = ps[k]; p.vy += 0.35; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.a += p.va;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+    }
+    if (now - start < 2600) { requestAnimationFrame(step); } else { ctx.clearRect(0, 0, innerWidth, innerHeight); }
+  }
+  requestAnimationFrame(step);
+}
+
+/* ==========================================================
+   DÉMARRAGE
+   ========================================================== */
+setupHook();
+setupZoom();
+setupOrder();
+setupQuiz();
+setupSchool();
+var tabs = document.querySelectorAll(".tab");
+for (var ti = 0; ti < tabs.length; ti++) { tabs[ti].addEventListener("click", function () { showView(this.getAttribute("data-v")); }); }
+var startView = "defi";
+try { var sv = localStorage.getItem("grandZoomVue"); if (sv && $("v-" + sv)) { startView = sv; } } catch (e) { /* rien */ }
+if (location.hash && $("v-" + location.hash.slice(1))) { startView = location.hash.slice(1); }
+showView(startView);
+requestAnimationFrame(frame);
+})();
+</script>

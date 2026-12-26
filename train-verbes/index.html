@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<title>Le Train des verbes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Univers : une ligne de chemin de fer. La locomotive = le sujet, les wagons = le verbe, les gares = les temps. Fond clair pour le TBI. */
+:root{
+  --fond:#edf2f5; --surface:#ffffff; --encre:#13212c; --encre-2:#3b4a57; --ligne:#c8d4dc;
+  --vert:#1f5c3d; --vert-pale:#dcebe2;
+  --sujet:#1a4f9e; --sujet-pale:#dbe6f6;
+  --aux:#6b2f7a; --aux-pale:#efe1f2;
+  --rad:#2f3e4c; --rad-pale:#e2e8ee;
+  --term:#f2a516; --term-encre:#2b1c00; --term-pale:#fdf0d2;
+  --rail:#6b5444; --traverse:#b39a83;
+  --zp:#ece5da; --zn:#dcebe2; --zf:#dde7f2;
+  --ok:#1d6b3a; --ok-pale:#dff0e5; --oups:#9b2c2c; --oups-pale:#f8e2e2;
+  --f-titre:"Baloo 2","Nunito",system-ui,sans-serif;
+  --f-texte:"Nunito",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+html{font-size:clamp(16px,1.46vw,28px)}
+body{margin:0;background:var(--fond);color:var(--encre);font-family:var(--f-texte);font-weight:600;line-height:1.45;overflow:hidden}
+::selection{background:var(--term);color:var(--term-encre)}
+:focus-visible{outline:4px solid var(--sujet);outline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:active{transform:translateY(2px)}
+b,strong{font-weight:900}
+.ico{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+.app{height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.barre{background:var(--vert);color:#fff;display:flex;flex-wrap:nowrap;align-items:center;gap:.4rem .8rem;padding-block:.3rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.marque{display:flex;align-items:center;gap:.45rem;font-family:var(--f-titre);font-weight:800;font-size:1.15rem;white-space:nowrap}
+.marque .loco-svg{width:2.3rem}
+.marque span{display:none}
+.marque .lc-c{fill:#fff}.marque .lc-f{fill:var(--vert)}.marque .lc-b,.marque .lc-r{fill:var(--term)}.marque .lc-h{fill:var(--vert)}
+.onglets{display:flex;align-items:center;gap:.25rem;overflow-x:auto;flex:1 1 auto;min-width:0;scrollbar-width:thin}
+.onglet{min-height:54px;padding:0 .45rem;border:0;border-radius:999px;background:transparent;color:#fff;font-weight:800;font-size:.66rem;white-space:nowrap}
+.onglet[aria-selected="true"]{background:#fff;color:var(--vert)}
+.sep{align-self:stretch;width:2px;background:rgba(255,255,255,.35);margin:.55rem .15rem;flex:none}
+.outils{display:flex;gap:.4rem;flex:none}
+#btn-plein span{display:none}
+.btn-barre{min-height:54px;display:inline-flex;align-items:center;gap:.35rem;padding:0 .75rem;border:2px solid rgba(255,255,255,.75);border-radius:14px;background:transparent;color:#fff;font-weight:800;font-size:.72rem;white-space:nowrap}
+body.grand .marque,body.grand .prog{display:none}
+
+.scenes{min-height:0;position:relative}
+.scene{height:100%;overflow:auto;display:flex;flex-direction:column;gap:.55rem;padding-block:.6rem .7rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.tete{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem 1.2rem}
+.titre{font-family:var(--f-titre);font-weight:800;font-size:1.8rem;line-height:1.1;margin:0;text-wrap:balance;color:var(--vert)}
+.consigne{margin:0;font-size:.9rem;color:var(--encre-2);max-width:62ch;text-wrap:pretty;flex:1 1 20ch}
+.sous{font-family:var(--f-titre);font-weight:800;font-size:1.05rem;margin:0 0 .4rem;color:var(--encre)}
+.panneau{background:var(--surface);border:2px solid var(--ligne);border-radius:18px;padding:.8rem 1rem;min-width:0}
+.deux-col{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:.8rem;align-items:start}
+.actions{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.btn{min-height:54px;display:inline-flex;align-items:center;gap:.4rem;padding:.2rem 1rem;border-radius:14px;border:3px solid var(--vert);background:var(--surface);color:var(--vert);font-weight:800;font-size:.82rem}
+.btn.plein{background:var(--vert);color:#fff}
+.rang-choix{display:flex;flex-wrap:wrap;gap:.35rem}
+.choix{min-height:54px;padding:0 .8rem;border-radius:12px;border:2px solid var(--ligne);background:var(--surface);font-weight:800;font-size:.78rem;color:var(--encre)}
+.choix[aria-pressed="true"]{border-color:var(--vert);background:var(--vert-pale);color:var(--vert);box-shadow:inset 0 0 0 2px var(--vert)}
+.controles{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem}
+.groupe{display:flex;flex-direction:column;gap:.2rem}
+.g-nom{font-size:.68rem;font-weight:900;color:var(--encre-2)}
+
+/* Couleurs grammaticales dans le texte */
+.c-suj{color:var(--sujet)}.c-aux{color:var(--aux)}.c-rad{color:var(--rad)}
+.c-term{background:var(--term);color:var(--term-encre);padding:0 .15em;border-radius:.15em}
+.v-aux{color:var(--aux);font-weight:900}
+.v-rad{font-weight:900}
+.v-term{background:var(--term);color:var(--term-encre);font-weight:900;border-radius:.12em;padding:0 .04em}
+.phrase{margin:0;font-size:1.3rem;font-weight:700;line-height:1.4;text-wrap:balance}
+.phrase.grande{font-size:1.55rem}
+.sj.on{color:var(--sujet);font-weight:900;text-decoration:underline;text-decoration-thickness:.1em;text-underline-offset:.16em}
+.mq.on{background:var(--vert-pale);color:var(--vert);font-weight:900;border-radius:.2em;padding:0 .15em}
+.trou{display:inline-block;min-width:4.5em;height:1em;border-bottom:.1em solid var(--encre);vertical-align:baseline}
+.inf{color:var(--encre-2);font-weight:800}
+.cible{font-weight:900;border-bottom:.1em dotted var(--encre);padding:0 .1em}
+
+/* Le train */
+.voie{position:relative;overflow-x:auto;overflow-y:hidden;padding:.75em .2em .25em;
+  background:linear-gradient(var(--rail),var(--rail)) 0 calc(100% - .17em)/100% .08em no-repeat,
+  repeating-linear-gradient(90deg,var(--traverse) 0 .42em,transparent .42em 1.2em) 0 100%/100% .17em no-repeat}
+.voie.g{font-size:2.45rem}.voie.m{font-size:1.65rem}.voie.p{font-size:1.2rem}
+.train{display:flex;align-items:flex-end;gap:.28em;width:max-content;margin:0 auto}
+.car{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:2.4em;padding:.28em .5em .5em;border-radius:.3em;font-family:var(--f-titre);font-weight:800;line-height:1;margin-bottom:.38em;box-shadow:0 .08em .16em rgba(19,33,44,.2)}
+.car .role{font-family:var(--f-texte);font-size:max(12px,.3em);font-weight:900;margin-bottom:.3em;white-space:nowrap;opacity:.95}
+.car .txt{white-space:nowrap}
+.roues{position:absolute;left:.35em;right:.35em;bottom:-.38em;display:flex;justify-content:space-between;pointer-events:none}
+.roues i{display:block;width:.4em;height:.4em;border-radius:50%;background:var(--rad);box-shadow:0 0 0 .06em var(--surface)}
+.car+.car::before{content:"";position:absolute;right:100%;bottom:.42em;width:.28em;height:.1em;background:var(--rad)}
+.car.espace{margin-left:.55em}
+.car.espace::before{width:.83em}
+.loco{background:var(--sujet);color:#fff;border-radius:.9em .3em .3em .3em;padding-left:.75em}
+.loco::after{content:"";position:absolute;top:-.34em;left:.45em;width:.34em;height:.38em;background:var(--sujet);border-radius:.06em .06em 0 0}
+.k-aux{background:var(--aux);color:#fff}
+.k-rad{background:var(--rad);color:#fff}
+.k-term{background:var(--term);color:var(--term-encre)}
+.car.vide{background:transparent;box-shadow:none;border:.06em dashed var(--encre-2);color:var(--encre-2);font-family:var(--f-texte);font-size:.42em;padding:.6em .8em;min-height:2.6em;margin-bottom:.9em}
+.car.vide::before{display:none}
+.car.touchable{cursor:pointer}
+.arrive{animation:arrive .55s cubic-bezier(.22,1,.36,1) both}
+@keyframes arrive{0%{transform:translateY(-1.1em) rotate(-5deg);opacity:0}100%{transform:none;opacity:1}}
+.lecture{margin:.3rem 0 0;text-align:center;font-family:var(--f-titre);font-weight:800;font-size:1.5rem}
+.lecture .l-suj{color:var(--sujet)}
+
+/* Ligne du temps */
+.ligne{position:relative;height:6.4rem;border-radius:16px;overflow:hidden;border:2px solid var(--ligne);background:var(--surface);flex:none}
+.zone{position:absolute;top:0;bottom:0;display:flex;justify-content:center;padding-top:.2rem;font-size:.66rem;font-weight:900;color:var(--encre-2)}
+.z-passe{left:0;width:40%;background:var(--zp)}.z-pres{left:40%;width:20%;background:var(--zn)}.z-fut{left:60%;width:40%;background:var(--zf)}
+.ligne .rails{position:absolute;left:0;right:0;bottom:.7rem;height:.55rem;
+  background:linear-gradient(var(--rail),var(--rail)) 0 0/100% 4px no-repeat,repeating-linear-gradient(90deg,var(--traverse) 0 .35rem,transparent .35rem 1rem) 0 0/100% 100% no-repeat}
+.station{position:absolute;bottom:1.25rem;transform:translateX(-50%);border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;z-index:1}
+.station:active{transform:translateX(-50%) translateY(2px)}
+.plaque{background:var(--surface);border:3px solid var(--encre);border-radius:10px;padding:.08rem .5rem;font-family:var(--f-titre);font-weight:800;font-size:.8rem;white-space:nowrap;line-height:1.35}
+.poteau{width:5px;height:2.5rem;background:var(--encre)}
+.station[aria-pressed="true"] .plaque{background:var(--vert);border-color:var(--vert);color:#fff}
+.station.bonne .plaque{background:var(--ok);border-color:var(--ok);color:#fff}
+.station.fausse .plaque{background:var(--oups-pale);border-color:var(--oups);color:var(--oups)}
+.ligne.figee .station{cursor:default}
+.mini-loco{position:absolute;bottom:1.22rem;width:3.4rem;transform:translateX(-50%);transition:left .9s cubic-bezier(.22,1,.36,1);pointer-events:none;z-index:2}
+.loco-svg{display:block;width:100%;height:auto}
+.lc-c{fill:var(--sujet)}.lc-f{fill:var(--sujet-pale)}.lc-b,.lc-r{fill:var(--rad)}.lc-h{fill:var(--surface)}
+.violet .lc-c{fill:var(--aux)}.violet .lc-f{fill:var(--aux-pale)}
+
+/* Intention */
+.intro{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1rem 1.4rem;align-items:start}
+.titre-xl{font-family:var(--f-titre);font-weight:800;font-size:3.2rem;line-height:1;margin:0;color:var(--vert)}
+.intention{font-size:1.2rem;font-weight:800;margin:.4rem 0 .6rem;max-width:32ch;text-wrap:balance}
+.verbes-jour{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.5rem}
+.mot-tag{font-family:var(--f-titre);font-weight:800;font-size:1.05rem;background:var(--rad-pale);color:var(--rad);padding:.02rem .55rem;border-radius:10px}
+.mot-tag.irr{background:var(--term-pale);color:var(--term-encre);font-size:.9rem}
+.arrets{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.45rem}
+.arrets li{display:grid;grid-template-columns:2.1rem 1fr;gap:.6rem;align-items:center}
+.num{width:2.1rem;height:2.1rem;border-radius:50%;background:var(--vert);color:#fff;display:grid;place-items:center;font-family:var(--f-titre);font-weight:800;font-size:1.05rem}
+.arrets .a-titre{font-family:var(--f-titre);font-weight:800;font-size:1rem;line-height:1.1;display:block}
+.arrets .a-txt{font-size:.78rem;color:var(--encre-2);display:block}
+.prog{margin-top:auto;font-size:.66rem;color:var(--encre-2);border-top:2px dashed var(--ligne);padding-top:.5rem;max-width:none;text-wrap:pretty}
+.prog p{margin:0 0 .3rem}
+.credit{font-weight:800;color:var(--vert)}
+
+/* Couper */
+.mot-geant{display:flex;justify-content:center;align-items:flex-start;font-family:var(--f-titre);font-weight:800;font-size:4.6rem;line-height:1.05;padding:.2em 0 .1em;min-height:1.9em}
+.m-pron{font-size:.5em;color:var(--sujet);padding-top:.48em;margin-right:.35em}
+.m-bloc{display:flex;flex-direction:column;align-items:center;transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.m-rad{color:var(--rad)}
+.m-fin{color:var(--rad);border-radius:.12em;padding:0 .04em;transition:transform .45s cubic-bezier(.22,1,.36,1),background .3s}
+.coupe .fin{transform:translateX(.35em)}
+.coupe .m-fin{transform:translateY(.12em) rotate(5deg);background:var(--term);color:var(--term-encre)}
+.etiq{font-family:var(--f-texte);font-size:max(13px,.17em);font-weight:900;color:var(--encre-2);visibility:hidden;margin-top:.35em;white-space:nowrap}
+.coupe .etiq{visibility:visible}
+.entaille{position:relative;width:0;align-self:stretch}
+.entaille::before{content:"";position:absolute;left:0;top:.08em;height:1.05em;border-left:.045em dashed var(--oups);opacity:0;transition:opacity .3s}
+.coupe .entaille::before{opacity:1}
+.entaille .ico{position:absolute;width:.42em;height:.42em;left:-.21em;top:-.3em;color:var(--oups);opacity:0}
+.coupe .entaille .ico{animation:ciseaux .8s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes ciseaux{0%{opacity:1;transform:rotate(90deg) translateX(0)}80%{opacity:1}100%{opacity:0;transform:rotate(90deg) translateX(1.3em)}}
+.fins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem 1.2rem}
+.rangee{display:flex;flex-direction:column;gap:.2rem}
+.rangee-nom{font-size:.72rem;font-weight:900;color:var(--encre-2)}
+.puce-fin{min-height:54px;padding:0 .55rem;border-radius:12px;border:2px solid var(--ligne);background:var(--surface);font-weight:800;font-size:.72rem}
+.puce-fin b{background:var(--term-pale);padding:0 .15em;border-radius:.15em}
+.puce-fin[aria-pressed="true"]{border-color:var(--term-encre);background:var(--term);}
+.puce-fin[aria-pressed="true"] b{background:transparent}
+.expl{margin:.5rem 0 0;font-size:.9rem;font-weight:800;color:var(--encre-2);min-height:1.4em}
+
+/* Sujet */
+.chaine{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.4rem .6rem;margin-bottom:.4rem}
+.maillon{display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.4rem .7rem;border-radius:14px;border:2px solid var(--ligne);background:var(--surface);transition:opacity .35s,transform .35s,border-color .35s}
+.maillon.eteint{opacity:.3}
+.maillon.allume{opacity:1;border-color:var(--sujet);transform:translateY(-2px)}
+.m-lbl{font-size:.66rem;font-weight:900;color:var(--encre-2)}
+.m-val{font-family:var(--f-titre);font-weight:800;font-size:1.2rem;line-height:1.1;color:var(--sujet)}
+.m-pers{font-size:.85rem;color:var(--encre)}
+.fleche{color:var(--encre-2);display:flex}
+.fleche .ico{width:1.4rem;height:1.4rem}
+.attente{margin:0;padding:1.2rem;text-align:center;color:var(--encre-2);font-weight:800}
+table.formes{width:100%;border-collapse:collapse;font-size:1rem}
+.formes th{text-align:right;padding:.08rem .6rem .08rem .2rem;color:var(--sujet);font-weight:900;white-space:nowrap;width:1%}
+.formes td{padding:.08rem .3rem;font-family:var(--f-titre);font-weight:700;font-size:1rem}
+.formes tr.actif{background:var(--vert-pale)}
+.formes tr.actif th{box-shadow:inset 6px 0 0 var(--vert)}
+.formes td.or{width:1%;color:var(--encre-2)}
+.note{margin:.4rem 0 0;font-size:.74rem;color:var(--encre-2);text-wrap:pretty}
+.note .ico{vertical-align:-.2em}
+
+/* Temps */
+.gare-nom{font-family:var(--f-titre);font-weight:800;font-size:1.4rem;margin:0;color:var(--vert);line-height:1.1}
+.quand{margin:.1rem 0 .4rem;font-size:.85rem;font-weight:800}
+.recette{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem;font-weight:800;font-size:.85rem;margin-bottom:.45rem}
+.r{padding:.05rem .45rem;border-radius:8px;font-family:var(--f-titre)}
+.r-aux{background:var(--aux);color:#fff}.r-rad{background:var(--rad);color:#fff}.r-term{background:var(--term);color:var(--term-encre)}
+.indices{margin:0 0 .4rem;font-size:.76rem;color:var(--encre-2)}
+.temps-gauche{display:flex;flex-direction:column;gap:.5rem}
+
+/* Modelage */
+.model{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,2fr);gap:.8rem;align-items:start}
+.arrets.suivi li{padding:.3rem .4rem;border-radius:12px;transition:background .3s}
+.arrets.suivi li.actif{background:var(--vert-pale)}
+.arrets.suivi li.avenir{opacity:.45}
+.arrets.suivi li.fait .num{background:var(--ok)}
+.res{display:block;font-family:var(--f-titre);font-weight:800;font-size:.85rem;color:var(--sujet)}
+.bulle{border-radius:16px;background:var(--rad-pale);padding:.6rem .9rem;margin:.6rem 0;min-height:4.2rem}
+.bulle .q{margin:0;font-weight:900;font-size:1.05rem}
+.bulle .r-txt{margin:.3rem 0 0;font-size:1rem;font-weight:700}
+.bulle .attendre{margin:.3rem 0 0;font-size:.85rem;font-style:italic;color:var(--encre-2)}
+.gare-tag{display:inline-flex;align-items:center;gap:.35rem;background:var(--vert);color:#fff;border-radius:10px;padding:.1rem .6rem;font-family:var(--f-titre);font-weight:800;font-size:.95rem}
+
+/* Jeux */
+.options{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;align-items:flex-end}
+.score{margin-left:auto;font-family:var(--f-titre);font-weight:800;font-size:1.05rem;font-variant-numeric:tabular-nums;color:var(--vert);white-space:nowrap}
+.bacs{display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;margin-top:.4rem}
+.bac{display:flex;flex-direction:column;gap:.2rem}
+.bac-nom{font-size:.68rem;font-weight:900;color:var(--encre-2)}
+.tuiles{display:flex;flex-wrap:wrap;gap:.35rem}
+.tuile{min-height:58px;min-width:3.2rem;padding:0 .7rem;border:0;border-radius:12px;font-family:var(--f-titre);font-weight:800;font-size:1.25rem;box-shadow:0 3px 0 rgba(19,33,44,.25)}
+.tuile.k-aux{background:var(--aux);color:#fff}.tuile.k-rad{background:var(--rad);color:#fff}.tuile.k-term{background:var(--term);color:var(--term-encre)}
+.retro{display:flex;align-items:center;gap:.5rem;min-height:2.6rem;padding:.35rem .8rem;border-radius:12px;font-weight:800;font-size:.95rem;margin-top:.5rem}
+.retro:empty{padding:0;min-height:0;margin:0}
+.retro.ok{background:var(--ok-pale);color:var(--ok)}
+.retro.oups{background:var(--oups-pale);color:var(--oups)}
+.retro.info{background:var(--sujet-pale);color:var(--sujet)}
+.course{display:flex;flex-direction:column;gap:.35rem}
+.couloir{display:grid;grid-template-columns:8.5rem 1fr 2.4rem;align-items:center;gap:.6rem;padding:.25rem .5rem;border-radius:12px;border:2px solid transparent}
+.couloir.tour{border-color:var(--vert);background:var(--vert-pale)}
+.eq-nom{font-family:var(--f-titre);font-weight:800;font-size:.95rem;line-height:1.1}
+.piste{position:relative;height:2.2rem;background:linear-gradient(var(--rail),var(--rail)) 0 calc(100% - .35rem)/100% 4px no-repeat,repeating-linear-gradient(90deg,var(--traverse) 0 .3rem,transparent .3rem .9rem) 0 100%/100% .35rem no-repeat}
+.piste .mini-loco{bottom:.42rem;width:2.8rem;transform:translateX(-50%)}
+.drapeau{position:absolute;right:0;bottom:.4rem;width:4px;height:2.1rem;background:var(--encre)}
+.drapeau::after{content:"";position:absolute;left:4px;top:0;width:1.1rem;height:.7rem;background:repeating-conic-gradient(var(--encre) 0 25%,var(--surface) 0 50%) 0 0/.35rem .35rem}
+.pts{font-family:var(--f-titre);font-weight:800;font-size:1.3rem;font-variant-numeric:tabular-nums;text-align:right}
+.corr{margin-top:.5rem}
+
+/* Aide-mémoire */
+.memo-wrap{overflow-x:auto}
+table.memo{border-collapse:separate;border-spacing:0;width:100%;min-width:42rem;background:var(--surface);border:2px solid var(--ligne);border-radius:16px;overflow:hidden}
+.memo th,.memo td{padding:.3rem .5rem;border-bottom:1px solid var(--ligne)}
+.memo thead th{background:var(--vert);color:#fff;font-family:var(--f-titre);font-weight:800;font-size:1rem;text-align:left}
+.memo thead tr.rec th{background:var(--vert-pale);color:var(--encre);font-family:var(--f-texte);font-size:.62rem;font-weight:800}
+.memo .r{white-space:nowrap;display:inline-block;margin:.08rem 0}
+.memo tbody th{color:var(--sujet);text-align:right;white-space:nowrap;font-weight:900}
+.memo td{font-family:var(--f-titre);font-weight:700;font-size:1.05rem;white-space:nowrap}
+.memo tbody tr:last-child th,.memo tbody tr:last-child td{border-bottom:0}
+
+/* Tirage */
+.tirage{position:fixed;inset:0;background:rgba(19,33,44,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:1rem}
+.tirage-carte{background:var(--surface);border-radius:24px;padding:1.4rem 2.4rem 1.6rem;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.tirage-carte p{margin:0;font-weight:800;color:var(--encre-2);font-size:.9rem}
+.tirage-nom{font-family:var(--f-titre);font-weight:800;font-size:4.5rem;line-height:1.1;color:var(--sujet)}
+.tirage-nom{overflow-wrap:anywhere}.centre{justify-content:center;margin-top:.8rem}
+.tirage-carte{max-width:min(38rem,100%);max-height:100%;overflow:auto}.tirage-carte label{display:block;font-weight:800;margin-bottom:.5rem}
+.tirage-carte textarea{width:100%;font:inherit;padding:.5rem .7rem;border:2px solid var(--ligne);border-radius:12px;margin-bottom:.5rem}
+@media(max-width:600px){.tirage-carte{padding:1rem}.tirage-nom{font-size:3rem}}
+#confettis{position:fixed;inset:0;pointer-events:none;z-index:60}
+
+@media (max-width:900px){
+  body{overflow:auto}
+  .barre{flex-wrap:wrap}
+  .onglets{flex:1 1 100%;order:3;max-width:100%}
+  .tete{flex-direction:column;align-items:flex-start}
+  .consigne{flex:none}
+  .deux-col,.intro,.model{grid-template-columns:minmax(0,1fr)}
+  .fins{grid-template-columns:minmax(0,1fr)}
+  .voie.g{font-size:1.7rem}
+  .mot-geant{font-size:3rem}
+  .plaque{white-space:normal;text-align:center;max-width:5.2em;font-size:.68rem;line-height:1.15}
+  .couloir{grid-template-columns:5.5rem 1fr 2rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* Verbes irréguliers */
+.sep-choix{align-self:stretch;width:2px;background:var(--ligne);margin:.3rem .35rem}
+.k-part,.k-inf{background:var(--rad);color:#fff}
+.k-irr{background:repeating-linear-gradient(135deg,var(--term) 0 .3em,#f7c35c .3em .6em);color:var(--term-encre)}
+.v-part,.v-inf{font-weight:900}
+.v-irr{font-weight:900;background:var(--term-pale);box-shadow:inset 0 -.14em 0 var(--term);border-radius:.1em;padding:0 .05em}
+.muet{color:var(--encre-2)}
+.formes tr.vide th,.formes tr.vide td{opacity:.35}
+.r-irr{background:repeating-linear-gradient(135deg,var(--term) 0 .3em,#f7c35c .3em .6em);color:var(--term-encre)}
+.tuile.k-part{background:var(--rad);color:#fff;box-shadow:inset 0 0 0 3px var(--term),0 3px 0 rgba(19,33,44,.25)}
+.tuile.k-inf{background:var(--rad);color:#fff}
+.tuile.k-irr{background:repeating-linear-gradient(135deg,var(--term) 0 .3em,#f7c35c .3em .6em);color:var(--term-encre)}
+.verbes .choix{font-size:.66rem;padding:0 .45rem}
+.large{flex-basis:100%}
+.ir-grille{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:.8rem;align-items:start}
+.billet{display:grid;grid-template-columns:2.6rem minmax(0,1fr);background:var(--surface);border:3px solid var(--vert);border-radius:18px;overflow:hidden}
+.talon{background:var(--vert);color:#fff;display:flex;align-items:center;justify-content:center}
+.talon span{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--f-titre);font-weight:800;font-size:.8rem;white-space:nowrap}
+.b-corps{padding:.6rem 1rem .7rem;border-left:4px dashed var(--ligne)}
+.b-titre{font-family:var(--f-titre);font-weight:800;font-size:2.3rem;line-height:1;margin:0;color:var(--vert)}
+.b-tags{display:flex;flex-wrap:wrap;gap:.35rem;margin:.35rem 0 .3rem}
+.b-tag{font-size:.68rem;font-weight:900;background:var(--aux-pale);color:var(--aux);border-radius:8px;padding:.05rem .45rem}
+.b-tag.t2{background:var(--rad-pale);color:var(--rad)}
+.b-ligne{display:grid;grid-template-columns:6.4rem minmax(0,1fr);gap:.6rem;padding:.35rem 0;border-top:1px solid var(--ligne);align-items:baseline}
+.b-nom{font-weight:900;font-size:.74rem;color:var(--vert)}
+.b-val{font-family:var(--f-titre);font-weight:700;font-size:1.05rem;line-height:1.45}
+.b-f{white-space:nowrap;margin-right:.55rem;display:inline-block}
+.b-p{color:var(--sujet);font-weight:800}
+.fl{color:var(--encre-2);margin:0 .3rem;font-weight:900}
+.fl.gros{font-size:1.6rem}
+.secret+.secret{border-top:1px solid var(--ligne);margin-top:.45rem;padding-top:.45rem}
+.sec-t{margin:0;font-family:var(--f-titre);font-weight:800;font-size:1rem;color:var(--vert)}
+.sec-txt{margin:.1rem 0 0;font-size:.76rem;color:var(--encre-2)}
+.duo{display:flex;align-items:center;gap:.2rem;flex-wrap:wrap}
+.duo .voie{flex:1 1 auto;min-width:0}
+@media (max-width:900px){ .ir-grille{grid-template-columns:minmax(0,1fr)} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="barre">
+    <div class="marque" id="marque"></div>
+    <nav class="onglets" id="onglets" aria-label="Parties de la leçon">
+      <button class="onglet" data-i="0" aria-selected="true">Intention</button>
+      <span class="sep"></span>
+      <button class="onglet" data-i="1">1 · Couper</button>
+      <button class="onglet" data-i="2">2 · Le sujet</button>
+      <button class="onglet" data-i="3">3 · Les temps</button>
+      <button class="onglet" data-i="4">4 · Irréguliers</button>
+      <button class="onglet" data-i="5">5 · Modelage</button>
+      <span class="sep"></span>
+      <button class="onglet" data-i="6">Assemble</button>
+      <button class="onglet" data-i="7">Quelle gare?</button>
+      <button class="onglet" data-i="8">Chef de gare</button>
+      <span class="sep"></span>
+      <button class="onglet" data-i="9">Aide-mémoire</button>
+    </nav>
+    <div class="outils">
+      <button class="btn-barre" id="btn-qui"></button>
+      <button class="btn-barre" id="btn-plein" title="Plein écran" aria-label="Plein écran"></button>
+    </div>
+  </header>
+
+  <main class="scenes">
+    <!-- 0 INTENTION -->
+    <section class="scene" id="s0">
+      <div class="intro">
+        <div>
+          <h1 class="titre-xl">Le Train des verbes</h1>
+          <p class="intention">Aujourd’hui, j’apprends à conjuguer des verbes en -er et des verbes irréguliers fréquents à cinq temps, en accordant chaque verbe avec son sujet.</p>
+          <div class="verbes-jour"><span class="mot-tag">parler</span><span class="mot-tag">donner</span><span class="mot-tag">penser</span><span class="mot-tag">trouver</span><span class="mot-tag">regarder</span><span class="mot-tag">aimer</span></div><div class="verbes-jour"><span class="mot-tag irr">être</span><span class="mot-tag irr">avoir</span><span class="mot-tag irr">faire</span><span class="mot-tag irr">dire</span><span class="mot-tag irr">pouvoir</span><span class="mot-tag irr">aller</span><span class="mot-tag irr">voir</span><span class="mot-tag irr">savoir</span><span class="mot-tag irr">venir</span><span class="mot-tag irr">devoir</span><span class="mot-tag irr">falloir</span><span class="mot-tag irr">prendre</span></div>
+          <div id="intro-train"></div>
+          <p class="phrase" id="intro-phrase"></p>
+          <p class="note">La <b class="c-suj">locomotive</b>, c’est le sujet : elle tire le train et commande. Les wagons forment le verbe : le <b class="c-aux">wagon auxiliaire</b>, le <b class="c-rad">radical</b> qui garde le sens, et la <b class="c-term">terminaison</b> qui change.</p>
+        </div>
+        <div class="panneau">
+          <h2 class="sous">Les cinq arrêts du conducteur</h2>
+          <ol class="arrets" id="intro-arrets"></ol>
+          <p class="note" style="margin-top:.6rem">Ce sont nos critères de réussite : à la fin, je peux faire les cinq arrêts tout seul.</p>
+        </div>
+      </div>
+      <div class="prog">
+        <p><b>Programme-cadre de français (2023), 5e année — Domaine B, attente B3 (libellé résumé) :</b> démontrer sa compréhension des notions de grammaire, dont la conjugaison et l’orthographe grammaticale, et les appliquer en lecture et en écriture. <b>Contenu d’apprentissage B3.2 (grammaire) :</b> utiliser ses connaissances de l’orthographe grammaticale et de la conjugaison des verbes pour comprendre des messages et communiquer clairement. Notions visées à l’annexe B (conjugaison, 5e année) : présent, imparfait, passé composé, futur proche et futur simple de l’indicatif des verbes réguliers comme aimer, repérage du radical et de la terminaison, étude des verbes fréquents (être, avoir, aller, faire, dire, voir, savoir, venir, prendre, devoir, etc.), accord du verbe avec un sujet simple ou un sujet formé de groupes du nom coordonnés.</p>
+        <p class="credit">Outil conçu par M. Rodrigue Oligny, EAO</p>
+      </div>
+    </section>
+
+    <!-- 1 COUPER -->
+    <section class="scene" id="s1" hidden>
+      <div class="tete"><h2 class="titre">Couper le verbe</h2><p class="consigne">Un verbe à l’infinitif a deux morceaux. Le <b class="c-rad">radical</b> garde le sens du verbe. La <b class="c-term">terminaison</b> change selon le sujet et le temps.</p></div>
+      <div class="rang-choix verbes" id="cp-verbes"></div>
+      <div class="panneau">
+        <div id="cp-mot"></div>
+        <div class="actions" style="justify-content:center"><button class="btn plein" id="cp-btn"></button></div>
+      </div>
+      <div class="panneau">
+        <h3 class="sous">Accroche une nouvelle terminaison au radical</h3>
+        <div class="fins" id="cp-fins"></div>
+        <p class="expl" id="cp-expl"></p>
+      </div>
+    </section>
+
+    <!-- 2 SUJET -->
+    <section class="scene" id="s2" hidden>
+      <div class="tete"><h2 class="titre">Le sujet commande</h2><p class="consigne">La locomotive tire les wagons. Le sujet décide de la terminaison du verbe : c’est l’accord du verbe avec son sujet.</p></div>
+      <div class="controles">
+        <div class="groupe"><span class="g-nom">Choisis un sujet</span><div class="rang-choix verbes" id="sj-types"></div></div>
+        <div class="groupe"><span class="g-nom">Temps</span><div class="rang-choix verbes" id="sj-temps"></div></div>
+        <div class="groupe large"><span class="g-nom">Verbe</span><div class="rang-choix verbes" id="sj-verbes"></div></div>
+      </div>
+      <div class="deux-col">
+        <div class="panneau">
+          <div class="chaine" id="sj-chaine"></div>
+          <div id="sj-train"></div>
+          <div class="actions" style="justify-content:center;margin-top:.4rem"><button class="btn" id="sj-rejouer"></button></div>
+        </div>
+        <div class="panneau">
+          <h3 class="sous">Les six personnes</h3>
+          <div id="sj-table"></div>
+          <p class="note" id="sj-son"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 TEMPS -->
+    <section class="scene" id="s3" hidden>
+      <div class="tete"><h2 class="titre">Les gares du temps</h2><p class="consigne">Le temps du verbe, c’est la gare où le train s’arrête. Touche une gare et regarde quels wagons changent.</p></div>
+      <div class="groupe"><span class="g-nom">Verbe</span><div class="rang-choix verbes" id="tp-verbes"></div></div>
+      <div id="tp-ligne"></div>
+      <div class="deux-col">
+        <div class="panneau temps-gauche">
+          <div class="controles">
+            <div class="groupe"><span class="g-nom">Sujet (touche encore pour changer de prénom)</span><div class="rang-choix" id="tp-pers"></div></div>
+          </div>
+          <div id="tp-train"></div>
+          <p class="phrase" id="tp-phrase"></p>
+        </div>
+        <div class="panneau" id="tp-info"></div>
+      </div>
+    </section>
+
+    <!-- 4 IRREGULIERS -->
+    <section class="scene" id="s4" hidden>
+      <div class="tete"><h2 class="titre">Les verbes irréguliers</h2><p class="consigne">Ces verbes changent de radical. Leur billet de train montre ce qu’il faut retenir, et trois secrets les rendent plus faciles.</p></div>
+      <div class="rang-choix verbes" id="ir-verbes"></div>
+      <div class="ir-grille"><div id="ir-billet"></div><div class="panneau" id="ir-secrets"></div></div>
+    </section>
+
+    <!-- 4 MODELAGE -->
+    <section class="scene" id="s5" hidden>
+      <div class="tete"><h2 class="titre">Je fais, nous faisons</h2><p class="consigne">On suit les cinq arrêts du conducteur pour conjuguer un verbe dans une vraie phrase.</p></div>
+      <div class="options">
+        <div class="groupe"><span class="g-nom">Qui fait le travail?</span><div class="rang-choix" id="md-modes"></div></div>
+        <div class="groupe"><span class="g-nom">Verbes</span><div class="rang-choix" id="md-banque"></div></div>
+        <div class="actions" style="margin-left:auto"><button class="btn" id="md-nouvelle"></button></div>
+      </div>
+      <div class="model">
+        <div class="panneau"><ol class="arrets suivi" id="md-arrets"></ol></div>
+        <div class="panneau">
+          <p class="phrase grande" id="md-phrase"></p>
+          <div style="margin-top:.4rem" id="md-gare"></div>
+          <div class="bulle" id="md-bulle"></div>
+          <div id="md-train"></div>
+          <div class="actions" style="margin-top:.5rem"><button class="btn plein" id="md-suivant"></button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 ASSEMBLE -->
+    <section class="scene" id="s6" hidden>
+      <div class="tete"><h2 class="titre">Assemble le verbe</h2><p class="consigne">Trouve le sujet et l’indice de temps, puis bâtis le train du verbe avec les bons morceaux. Touche un wagon pour le retirer.</p></div>
+      <div class="options">
+        <div class="groupe"><span class="g-nom">Niveau</span><div class="rang-choix" id="as-niveaux"></div></div>
+        <div class="groupe"><span class="g-nom">Façon de jouer</span><div class="rang-choix" id="as-modes"></div></div>
+        <div class="groupe"><span class="g-nom">Verbes</span><div class="rang-choix" id="as-banque"></div></div>
+        <div class="score" id="as-score"></div>
+      </div>
+      <div class="panneau course" id="as-course" hidden></div>
+      <div class="panneau">
+        <p class="phrase grande" id="as-phrase"></p>
+        <div style="margin-top:.35rem" id="as-gare"></div>
+        <div id="as-zone"></div>
+        <div class="bacs" id="as-bacs"></div>
+        <div class="retro" id="as-retro"></div>
+        <div class="actions" style="margin-top:.5rem">
+          <button class="btn plein" id="as-verifier"></button>
+          <button class="btn" id="as-retirer"></button>
+          <button class="btn" id="as-effacer"></button>
+          <button class="btn" id="as-reponse" hidden></button>
+          <button class="btn plein" id="as-suivante" hidden></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 QUELLE GARE -->
+    <section class="scene" id="s7" hidden>
+      <div class="tete"><h2 class="titre">Quelle gare?</h2><p class="consigne">Lis la phrase. Regarde bien le verbe, puis touche la gare de son temps.</p></div>
+      <div class="options">
+        <div class="groupe"><span class="g-nom">Niveau</span><div class="rang-choix" id="qg-niveaux"></div></div>
+        <div class="groupe"><span class="g-nom">Verbes</span><div class="rang-choix" id="qg-banque"></div></div>
+        <div class="score" id="qg-score"></div>
+      </div>
+      <div class="panneau">
+        <p class="phrase grande" id="qg-phrase"></p>
+      </div>
+      <div id="qg-ligne"></div>
+      <div class="retro" id="qg-retro"></div>
+      <div class="actions"><button class="btn plein" id="qg-suivante" hidden></button></div>
+    </section>
+
+    <!-- 7 CHEF DE GARE -->
+    <section class="scene" id="s8" hidden>
+      <div class="tete"><h2 class="titre">Le chef de gare</h2><p class="consigne">Le chef de gare inspecte chaque train. Le verbe souligné est-il bien accordé avec son sujet et bien conjugué au bon temps?</p></div>
+      <div class="options"><div class="groupe"><span class="g-nom">Verbes</span><div class="rang-choix" id="cg-banque"></div></div><div class="score" id="cg-score"></div></div>
+      <div class="panneau">
+        <p class="phrase grande" id="cg-phrase"></p>
+        <div class="actions" style="margin-top:.7rem" id="cg-choix">
+          <button class="btn plein" id="cg-ok"></button>
+          <button class="btn" id="cg-faux"></button>
+        </div>
+        <div class="retro" id="cg-retro"></div>
+        <div class="corr" id="cg-corr"></div>
+        <div class="actions" style="margin-top:.5rem">
+          <button class="btn" id="cg-reveler" hidden></button>
+          <button class="btn plein" id="cg-suivante" hidden></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 AIDE-MEMOIRE -->
+    <section class="scene" id="s9" hidden>
+      <div class="tete"><h2 class="titre">Aide-mémoire</h2><p class="consigne">Tous les temps, toutes les personnes. Les terminaisons sont en jaune, les auxiliaires en violet.</p></div>
+      <div class="rang-choix verbes" id="am-verbes"></div>
+      <div class="memo-wrap" id="am-table"></div>
+      <p class="note" id="am-astuce"></p>
+      <p class="note">Devant une voyelle, « je » devient « j’ » : j’ai parlé, j’irai. Les terminaisons de l’imparfait et du futur simple sont les mêmes pour tous les verbes. Au passé composé, aller et venir prennent l’auxiliaire être et le participe s’accorde avec le sujet. Les formes rayées en jaune sont à retenir par cœur.</p>
+    </section>
+  </main>
+</div>
+
+<canvas id="confettis"></canvas>
+<div class="tirage" id="tirage" hidden>
+  <div class="tirage-carte">
+    <div id="tirage-voir"><p>C’est au tour de…</p><div class="tirage-nom" id="tirage-nom"></div>
+      <div class="actions centre"><button class="btn plein" id="tirage-autre">Un autre élève</button><button class="btn" id="tirage-changer">Changer la liste</button><button class="btn" id="tirage-fermer">Fermer</button></div></div>
+    <div id="tirage-liste" hidden><label for="tirage-champ">Écris les prénoms de tes élèves, un par ligne.</label><textarea id="tirage-champ" rows="8"></textarea>
+      <p>La liste reste sur cet appareil. Elle n’est envoyée nulle part.</p>
+      <div class="actions centre"><button class="btn plein" id="tirage-garder">Garder et tirer un nom</button><button class="btn" id="tirage-annuler">Fermer</button></div></div>
+  </div>
+</div>
+
+<script>
+var SOURCE_HTML = document.documentElement.outerHTML;
+var ETAT0 = window.ETAT_INITIAL || {};
+
+/* ---------------- Données ---------------- */
+/* g : "m" (il), "f" (elle), "x" (il / elle, à préciser au besoin) */
+/* Prénoms inventés : ils servent aux phrases d’exemple. */
+var ELEVES = [
+  {n:"Malik",g:"m"},{n:"Félix",g:"m"},{n:"Rosalie",g:"f"},{n:"Alice",g:"f"},{n:"Hugo",g:"m"},{n:"Zoé",g:"f"},
+  {n:"Olivier",g:"m"},{n:"Mia",g:"f"},{n:"Samuel",g:"m"},{n:"Noah",g:"m"},{n:"Florence",g:"f"},{n:"Jade",g:"f"},
+  {n:"Simon",g:"m"},{n:"Juliette",g:"f"},{n:"Amir",g:"m"},{n:"Maëlle",g:"f"},{n:"Gabriel",g:"m"},{n:"Victor",g:"m"},
+  {n:"Naomi",g:"f"},{n:"Delphine",g:"f"},{n:"Aïcha",g:"f"},{n:"Antoine",g:"m"},{n:"Clara",g:"f"},{n:"William",g:"m"}
+];
+var AUX_AVOIR=["ai","as","a","avons","avez","ont"];
+var AUX_ETRE=["suis","es","est","sommes","êtes","sont"];
+var AUX_ALLER=["vais","vas","va","allons","allez","vont"];
+/* Verbes en -er : radical + terminaison. Verbes irréguliers : tableau du présent ([radical, terminaison] ou forme entière),
+   radical de l’imparfait, radical du futur, participe passé, auxiliaire. */
+var VERBES = [
+  {inf:"parler",g:"er",rad:"parl",compl:["à la directrice","au téléphone","du projet de sciences","doucement à la bibliothèque","avec Mme Lavoie"]},
+  {inf:"donner",g:"er",rad:"donn",compl:["un crayon à {autre}","des graines aux oiseaux","la bonne réponse","un coup de main à {autre}","des biscuits à toute la classe"]},
+  {inf:"penser",g:"er",rad:"pens",compl:["à la récréation","aux vacances de Noël","à la question de math","à {autre}","à un plan secret"]},
+  {inf:"trouver",g:"er",rad:"trouv",compl:["un trésor dans la cour","la réponse","un dollar sous le banc","le livre perdu","une solution"]},
+  {inf:"regarder",g:"er",rad:"regard",compl:["les étoiles","le match de hockey","le TBI","un film","les nuages par la fenêtre"]},
+  {inf:"aimer",g:"er",rad:"aim",compl:["les sciences","la pizza","le hockey","les livres de dragons","jouer au soccer"]},
+  {inf:"être",g:"irr",pres:["suis","es","est","sommes","êtes","sont"],imp:"ét",fs:"ser",part:"été",aux:"avoir",son:[1,2],
+   presFaux:["sui","est","es","somme","êtez","son"],partFaux:["êtu","est"],fsFaux:"êtr",
+   astuce:"Être est le verbe le plus irrégulier : toutes ses formes du présent sont à retenir.",
+   compl:["à la bibliothèque","dans la cour","en retard","au gymnase","en avance"]},
+  {inf:"avoir",g:"irr",pres:["ai","as","a",["av","ons"],["av","ez"],"ont"],imp:"av",fs:"aur",part:"eu",aux:"avoir",son:[1,2],
+   presFaux:["a","a","à","avont","avé","on"],partFaux:["avu","eut"],fsFaux:"avoir",
+   astuce:"Ai, as, a, ont : des formes à retenir. Le « a » d’avoir n’a jamais d’accent.",
+   compl:["un examen de math","une bonne idée","faim","un chien","un cours de natation"]},
+  {inf:"faire",g:"irr",pres:[["fai","s"],["fai","s"],["fai","t"],["fais","ons"],["fai","tes"],"font"],imp:"fais",fs:"fer",part:"fait",aux:"avoir",son:[0,1,2],
+   presFaux:["fait","fait","fais","faisont","faisez","faisent"],partFaux:["faisé","fais"],fsFaux:"fair",
+   astuce:"Attention aux formes à retenir : vous faites, ils font.",
+   compl:["un gâteau","une expérience de sciences","du vélo","une affiche","un bonhomme de neige"]},
+  {inf:"dire",g:"irr",pres:[["di","s"],["di","s"],["di","t"],["dis","ons"],["di","tes"],["dis","ent"]],imp:"dis",fs:"dir",part:"dit",aux:"avoir",son:[0,1,2],
+   presFaux:["dit","dit","dis","dison","disez","dient"],partFaux:["disé","dis"],fsFaux:null,
+   astuce:"Attention : on écrit « vous dites », jamais « vous disez ».",
+   compl:["la vérité","bonjour à {autre}","merci à la directrice","une blague","un secret à {autre}"]},
+  {inf:"pouvoir",g:"irr",pres:[["peu","x"],["peu","x"],["peu","t"],["pouv","ons"],["pouv","ez"],["peuv","ent"]],imp:"pouv",fs:"pourr",part:"pu",aux:"avoir",son:[0,1,2],
+   presFaux:["peut","peut","peux","peuvons","peuvez","pouvent"],partFaux:["pouvé","peu"],fsFaux:"pouvoir",
+   astuce:"Je peux, tu peux : on termine par x. Il peut : par t.",
+   compl:["jouer dehors","lire une histoire","aider {autre}","gagner la partie","répondre à la question"]},
+  {inf:"aller",g:"irr",pres:["vais","vas","va",["all","ons"],["all","ez"],"vont"],imp:"all",fs:"ir",part:"allé",aux:"être",son:[1,2],
+   presFaux:["va","va","vas","allont","aller","allent"],partFaux:["allu","va"],fsFaux:"aller",
+   astuce:"Je vais, tu vas, il va, ils vont : des formes à retenir.",
+   compl:["à la piscine","au parc","à la bibliothèque","chez {autre}","au gymnase"]},
+  {inf:"voir",g:"irr",pres:[["voi","s"],["voi","s"],["voi","t"],["voy","ons"],["voy","ez"],["voi","ent"]],imp:"voy",fs:"verr",part:"vu",aux:"avoir",son:[0,1,2,5],
+   presFaux:["voit","voit","vois","voions","voiez","voyent"],partFaux:["voyé","voi"],fsFaux:"voir",
+   astuce:"Nous voyons et vous voyez prennent un y. Ils voient prend un i.",
+   compl:["un orignal","les aurores boréales","un film","{autre} au parc","la mer"]},
+  {inf:"savoir",g:"irr",pres:[["sai","s"],["sai","s"],["sai","t"],["sav","ons"],["sav","ez"],["sav","ent"]],imp:"sav",fs:"saur",part:"su",aux:"avoir",son:[0,1,2],
+   presFaux:["sait","sait","sais","saivons","saivez","saivent"],partFaux:["savé","sai"],fsFaux:"savoir",
+   astuce:"Le radical change : je sais, mais nous savons.",
+   compl:["la réponse","nager","le secret","compter jusqu’à mille","la leçon par cœur"]},
+  {inf:"venir",g:"irr",pres:[["vien","s"],["vien","s"],["vien","t"],["ven","ons"],["ven","ez"],["vienn","ent"]],imp:"ven",fs:"viendr",part:"venu",aux:"être",son:[0,1,2],
+   presFaux:["vient","vient","viens","viennons","vienez","vienent"],partFaux:["venit","viendu"],fsFaux:"venir",
+   astuce:"Je viens, nous venons, ils viennent : avec ils, on double le n.",
+   compl:["à l’école à pied","chez {autre}","au spectacle","avec Mme Lavoie","à la fête"]},
+  {inf:"devoir",g:"irr",pres:[["doi","s"],["doi","s"],["doi","t"],["dev","ons"],["dev","ez"],["doiv","ent"]],imp:"dev",fs:"devr",part:"dû",aux:"avoir",son:[0,1,2],
+   presFaux:["doit","doit","dois","doivons","doivez","doient"],partFaux:["devé","du"],fsFaux:"devoir",
+   astuce:"Trois radicaux au présent : je dois, nous devons, ils doivent.",
+   compl:["ranger la classe","finir le projet","lire vingt minutes","aider {autre}","porter un casque"]},
+  {inf:"falloir",g:"irr",impers:true,pres:[null,null,["fau","t"],null,null,null],imp:"fall",fs:"faudr",part:"fallu",aux:"avoir",son:null,
+   presFaux:[null,null,"faux",null,null,null],partFaux:["fallé","faut"],fsFaux:"falloir",
+   astuce:"Falloir est impersonnel : on dit seulement « il faut ». Ce « il » ne remplace personne.",
+   compl:["partir tôt","ranger la classe","faire attention","écouter la consigne","attendre l’autobus"]},
+  {inf:"prendre",g:"irr",pres:[["pren","ds"],["pren","ds"],["pren","d"],["pren","ons"],["pren","ez"],["prenn","ent"]],imp:"pren",fs:"prendr",part:"pris",aux:"avoir",son:[0,1,2],
+   presFaux:["prend","prend","prends","prendons","prendez","prendent"],partFaux:["prendu","pri"],fsFaux:null,
+   astuce:"Je prends, il prend : on garde le d. Ils prennent : deux n.",
+   compl:["l’autobus","une photo","un crayon","le train","une collation"]}
+];
+var PERS = [
+  {pr:"je",nom:"1re personne du singulier"},
+  {pr:"tu",nom:"2e personne du singulier"},
+  {pr:"il / elle",nom:"3e personne du singulier"},
+  {pr:"nous",nom:"1re personne du pluriel"},
+  {pr:"vous",nom:"2e personne du pluriel"},
+  {pr:"ils / elles",nom:"3e personne du pluriel"}
+];
+var PRON_COURT = ["je","tu","il","nous","vous","ils"];
+var TEMPS = [
+  {id:"pres",nom:"Présent",pos:50,au:"Au présent",du:"du présent",le:"le présent",
+   term:["e","es","e","ons","ez","ent"],son:[0,1,2,5],
+   marq:["En ce moment","Maintenant","Aujourd’hui"],
+   quand:"ce qui se passe maintenant",
+   recette:"<span class='r r-rad'>radical</span> + <span class='r r-term'>e, es, e, ons, ez, ent</span>",
+   indice:"un seul mot, sans les terminaisons de l’imparfait ni le r du futur",
+   truc:"Avec « ils » et « elles », le -nt ne s’entend pas, mais il s’écrit toujours."},
+  {id:"imp",nom:"Imparfait",pos:10,au:"À l’imparfait",du:"de l’imparfait",le:"l’imparfait",
+   term:["ais","ais","ait","ions","iez","aient"],son:[0,1,2,5],
+   marq:["Autrefois, chaque jour","L’an dernier, tous les matins","Avant, chaque samedi","Quand il pleuvait"],
+   quand:"une habitude ou une description dans le passé",
+   recette:"<span class='r r-rad'>radical</span> + <span class='r r-term'>ais, ais, ait, ions, iez, aient</span>",
+   indice:"un seul mot qui finit par -ais, -ait, -ions, -iez ou -aient",
+   truc:"À l’imparfait, « nous » et « vous » gardent un i : -ions, -iez."},
+  {id:"pc",nom:"Passé composé",pos:30,au:"Au passé composé",du:"du passé composé",le:"le passé composé",
+   aux:AUX_AVOIR,son:null,
+   marq:["Hier","Ce matin","La semaine dernière","Hier soir"],
+   quand:"une action terminée, à un moment précis du passé",
+   recette:"<span class='r r-aux'>avoir au présent</span> + <span class='r r-rad'>radical</span> + <span class='r r-term'>é</span>",
+   indice:"l’auxiliaire avoir ou être, suivi d’un participe passé",
+   truc:"Truc du « mordu » : si tu peux dire « il a mordu », écris -é. Et « a » (avoir) n’a jamais d’accent."},
+  {id:"fp",nom:"Futur proche",pos:70,au:"Au futur proche",du:"du futur proche",le:"le futur proche",
+   aux:AUX_ALLER,son:null,
+   marq:["Dans deux minutes","Tout à l’heure","Dans un instant","Tout de suite après la cloche"],
+   quand:"une action qui va arriver très bientôt",
+   recette:"<span class='r r-aux'>aller au présent</span> + <span class='r r-rad'>radical</span> + <span class='r r-term'>er</span> (l’infinitif)",
+   indice:"le verbe aller suivi d’un verbe à l’infinitif",
+   truc:"Truc du « mordre » : si tu peux dire « il va mordre », écris l’infinitif."},
+  {id:"fs",nom:"Futur simple",pos:90,au:"Au futur simple",du:"du futur simple",le:"le futur simple",
+   term:["ai","as","a","ons","ez","ont"],son:[1,2],
+   marq:["Demain","L’été prochain","Dans dix ans","La semaine prochaine"],
+   quand:"une action qui arrivera plus tard",
+   recette:"<span class='r r-rad'>infinitif complet</span> + <span class='r r-term'>ai, as, a, ons, ez, ont</span>",
+   indice:"un radical avec un r qu’on entend, suivi de -ai, -as, -a, -ons, -ez ou -ont",
+   truc:"On entend tout l’infinitif avant la terminaison : parler… parlerai!"}
+];
+var ARRETS = [
+  {t:"Qui conduit?",x:"Je trouve le sujet et je le remplace par un pronom."},
+  {t:"Quelle gare?",x:"Je repère l’indice de temps : passé, présent ou futur."},
+  {t:"Je coupe",x:"Je trouve le radical et la recette du temps."},
+  {t:"J’accroche",x:"J’ajoute la bonne terminaison ou le bon auxiliaire."},
+  {t:"Je vérifie",x:"Je relis : le verbe va-t-il avec son sujet?"}
+];
+var SUJET_IMPERS={txt:"il",pron:"il",p:2,noms:[],genre:"m",impers:true};
+var BANQUE="tous";
+
+/* ---------------- Outils ---------------- */
+function $(id){ return document.getElementById(id); }
+function T_(id){ for(var i=0;i<TEMPS.length;i++){ if(TEMPS[i].id==id){ return TEMPS[i]; } } return TEMPS[0]; }
+function hasard(a){ return a[Math.floor(Math.random()*a.length)]; }
+function melanger(a){ var b=a.slice(); for(var i=b.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=b[i]; b[i]=b[j]; b[j]=t; } return b; }
+function maj(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+function voyelle(ch){ return "aeiouyéèêàh".indexOf(ch)>=0; }
+function formeTexte(f){ return typeof f=="string" ? f : f[0]+f[1]; }
+function indexVerbe(inf){ for(var i=0;i<VERBES.length;i++){ if(VERBES[i].inf==inf){ return i; } } return 0; }
+
+var ICO = {
+  plein:"M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
+  quitter:"M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5",
+  nouveau:"M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5",
+  jouer:"M7 5l12 7-12 7z",
+  suivant:"M5 12h14M13 6l6 6-6 6",
+  verifier:"M4 12.5l5 5L20 6.5",
+  attention:"M12 8v5M12 16.5v.5M10.3 3.9L2.5 18a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z",
+  oeil:"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
+  effacer:"M6 6l12 12M18 6L6 18",
+  retour:"M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3",
+  personne:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
+  ciseaux:"M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.1 7.9L20 18M8.1 16.1L20 6",
+  oreille:"M7 10a5 5 0 0 1 10 0c0 3-2 4-3 5.5S13 20 10.5 20M10 10a2 2 0 0 1 4 0"
+};
+function ico(n){ return "<svg class='ico' viewBox='0 0 24 24' aria-hidden='true'><path d='"+ICO[n]+"'/></svg>"; }
+function locoSVG(cls){
+  return "<svg class='loco-svg "+(cls||"")+"' viewBox='0 0 96 60' aria-hidden='true'>"+
+    "<rect class='lc-c' x='30' y='22' width='58' height='22' rx='9'/>"+
+    "<rect class='lc-c' x='8' y='6' width='30' height='38' rx='4'/>"+
+    "<rect class='lc-f' x='14' y='12' width='18' height='12' rx='2'/>"+
+    "<rect class='lc-c' x='70' y='8' width='10' height='16' rx='2'/>"+
+    "<rect class='lc-b' x='4' y='41' width='88' height='6' rx='3'/>"+
+    "<circle class='lc-r' cx='20' cy='50' r='9'/><circle class='lc-r' cx='47' cy='50' r='9'/><circle class='lc-r' cx='74' cy='50' r='9'/>"+
+    "<circle class='lc-h' cx='20' cy='50' r='3'/><circle class='lc-h' cx='47' cy='50' r='3'/><circle class='lc-h' cx='74' cy='50' r='3'/></svg>";
+}
+function chips(el, items, actif, cle){
+  var h="";
+  for(var i=0;i<items.length;i++){
+    if(items[i].sep){ h+="<span class='sep-choix'></span>"; continue; }
+    h+="<button class='choix' data-"+cle+"='"+items[i].v+"' aria-pressed='"+(String(items[i].v)==String(actif))+"'>"+items[i].t+"</button>";
+  }
+  el.innerHTML=h;
+}
+function marquer(el, cle, val){
+  var bs=el.querySelectorAll("[data-"+cle+"]");
+  for(var i=0;i<bs.length;i++){ bs[i].setAttribute("aria-pressed", String(bs[i].getAttribute("data-"+cle)==String(val))); }
+}
+function cible(e, cle){ var b=e.target.closest("[data-"+cle+"]"); return b ? b.getAttribute("data-"+cle) : null; }
+function bouton(id, icone, texte){ $(id).innerHTML=(icone?ico(icone):"")+"<span>"+texte+"</span>"; }
+function retro(el, type, html){
+  el.className="retro"+(type?" "+type:"");
+  if(!html){ el.innerHTML=""; return; }
+  var ic = type=="ok" ? "verifier" : (type=="oups" ? "attention" : "oeil");
+  el.innerHTML=ico(ic)+"<span>"+html+"</span>";
+}
+var VERB_ITEMS=[], ER_ITEMS=[], IRR_ITEMS=[];
+(function(){
+  var i;
+  for(i=0;i<VERBES.length;i++){ if(VERBES[i].g=="er"){ VERB_ITEMS.push({v:i,t:VERBES[i].inf}); ER_ITEMS.push({v:i,t:VERBES[i].inf}); } }
+  VERB_ITEMS.push({sep:true});
+  for(i=0;i<VERBES.length;i++){ if(VERBES[i].g!="er"){ VERB_ITEMS.push({v:i,t:VERBES[i].inf}); IRR_ITEMS.push({v:i,t:VERBES[i].inf}); } }
+})();
+var TEMPS_ITEMS=[]; for(var ti=0;ti<TEMPS.length;ti++){ TEMPS_ITEMS.push({v:TEMPS[ti].id,t:TEMPS[ti].nom}); }
+var BANQUE_ITEMS=[{v:"er",t:"Verbes en -er"},{v:"irr",t:"Verbes irréguliers"},{v:"tous",t:"Tous les verbes"}];
+
+/* ---------------- Conjugaison ---------------- */
+function accord(s, p){
+  var g = s && s.genre ? s.genre : "x";
+  if(p<3){
+    if(g=="m"){ return {aff:"",ok:[""]}; }
+    if(g=="f"){ return {aff:"e",ok:["e"]}; }
+    return {aff:"(e)",ok:["","e"]};
+  }
+  if(g=="m"){ return {aff:"s",ok:["s"]}; }
+  if(g=="f"){ return {aff:"es",ok:["es"]}; }
+  return {aff:"(e)s",ok:["s","es"]};
+}
+function conj(v, t, p, s){
+  var T=T_(t), segs, acc=null;
+  if(v.impers && p!=2){ return {segs:[],mot:"—",accepte:[],vide:true}; }
+  if(v.g=="er"){
+    if(t=="pres" || t=="imp"){ segs=[{k:"rad",x:v.rad,l:"radical"},{k:"term",x:T.term[p],l:"terminaison"}]; }
+    else if(t=="fs"){ segs=[{k:"rad",x:v.inf,l:"infinitif"},{k:"term",x:T.term[p],l:"terminaison"}]; }
+    else if(t=="pc"){ segs=[{k:"aux",x:AUX_AVOIR[p],l:"avoir"},{k:"rad",x:v.rad,l:"radical"},{k:"term",x:"é",l:"participe"}]; }
+    else { segs=[{k:"aux",x:AUX_ALLER[p],l:"aller"},{k:"rad",x:v.rad,l:"radical"},{k:"term",x:"er",l:"infinitif"}]; }
+  } else if(t=="pres"){
+    var f=v.pres[p];
+    segs = typeof f=="string" ? [{k:"irr",x:f,l:"forme à retenir"}] : [{k:"rad",x:f[0],l:"radical"},{k:"term",x:f[1],l:"terminaison"}];
+  } else if(t=="imp"){ segs=[{k:"rad",x:v.imp,l:"radical"},{k:"term",x:T.term[p],l:"terminaison"}]; }
+  else if(t=="fs"){ segs=[{k:"rad",x:v.fs,l:"radical du futur"},{k:"term",x:T.term[p],l:"terminaison"}]; }
+  else if(t=="pc"){
+    var A = v.aux=="être" ? AUX_ETRE : AUX_AVOIR;
+    segs=[{k:"aux",x:A[p],l:v.aux},{k:"part",x:v.part,l:"participe"}];
+    if(v.aux=="être"){ acc=accord(s,p); if(acc.aff){ segs.push({k:"term",x:acc.aff,l:"accord"}); } }
+  } else { segs=[{k:"aux",x:AUX_ALLER[p],l:"aller"},{k:"inf",x:v.inf,l:"infinitif"}]; }
+  var mot=assembler(segs), accepte=[mot];
+  if(acc){
+    var base=assembler(acc.aff ? segs.slice(0,segs.length-1) : segs);
+    accepte=[];
+    for(var i=0;i<acc.ok.length;i++){ accepte.push(base+acc.ok[i]); }
+  }
+  return {segs:segs, mot:mot, accepte:accepte};
+}
+function assembler(segs){
+  var s="", prev=null;
+  for(var i=0;i<segs.length;i++){
+    var g=segs[i];
+    if(g.k=="aux"){ if(s){ s+=" "; } s+=g.x; }
+    else { if(prev=="aux"){ s+=" "; } s+=g.x; }
+    prev=g.k;
+  }
+  return s;
+}
+function verbeHTML(segs){
+  if(!segs.length){ return "<span class='muet'>—</span>"; }
+  var h="", prev=null;
+  for(var i=0;i<segs.length;i++){
+    var g=segs[i], sp="";
+    if(g.k=="aux"){ if(h){ sp=" "; } } else if(prev=="aux"){ sp=" "; }
+    h+=sp+"<span class='v-"+g.k+"'>"+g.x+"</span>";
+    prev=g.k;
+  }
+  return h;
+}
+function sonDe(v, t){
+  if(v.impers){ return null; }
+  if(t=="pres" && v.g!="er"){ return v.son; }
+  return T_(t).son;
+}
+function trucDe(v, t){
+  var T=T_(t);
+  if(v.g=="er"){ return T.truc; }
+  if(t=="pres"){ return v.astuce; }
+  if(t=="imp"){
+    if(v.inf=="être"){ return "Être est l’exception : son radical d’imparfait est « ét » (j’étais)."; }
+    if(v.impers){ return "Falloir à l’imparfait : il fallait."; }
+    return "Truc : je prends le radical de « nous » au présent (nous "+formeTexte(v.pres[3])+") et j’ajoute la terminaison de l’imparfait.";
+  }
+  if(t=="pc"){
+    if(v.aux=="être"){ return "« "+v.inf+" » prend l’auxiliaire être. Le participe s’accorde avec le sujet : e pour le féminin, s pour le pluriel."; }
+    return "Le participe passé de « "+v.inf+" » est à retenir : « "+v.part+" ».";
+  }
+  if(t=="fs"){ return "Le radical du futur de « "+v.inf+" » est « "+v.fs+" ». Les terminaisons ne changent pas : -ai, -as, -a, -ons, -ez, -ont."; }
+  return T.truc;
+}
+function recetteDe(v, t){
+  var T=T_(t);
+  if(v.g=="er"){ return T.recette; }
+  if(t=="pres"){ return "<span class='r r-rad'>radical qui change</span> + <span class='r r-term'>terminaison</span> ou <span class='r r-irr'>forme à retenir</span>"; }
+  if(t=="imp"){ return "<span class='r r-rad'>radical : "+v.imp+"</span> + <span class='r r-term'>ais, ais, ait, ions, iez, aient</span>"; }
+  if(t=="pc"){ return "<span class='r r-aux'>"+v.aux+" au présent</span> + <span class='r r-rad'>participe : "+v.part+"</span>"+(v.aux=="être"?" + <span class='r r-term'>accord</span>":""); }
+  if(t=="fp"){ return "<span class='r r-aux'>aller au présent</span> + <span class='r r-rad'>infinitif : "+v.inf+"</span>"; }
+  return "<span class='r r-rad'>radical du futur : "+v.fs+"</span> + <span class='r r-term'>ai, as, a, ons, ez, ont</span>";
+}
+
+/* ---------------- Sujets et phrases ---------------- */
+var paquet=[];
+function prochainEleve(exclus){
+  exclus=exclus||[];
+  for(var essai=0;essai<80;essai++){
+    if(!paquet.length){ paquet=melanger(ELEVES); }
+    var e=paquet.pop();
+    if(exclus.indexOf(e.n)<0){ return e; }
+  }
+  return ELEVES[0];
+}
+function pronomDe(e){ return e.g=="m" ? "il" : (e.g=="f" ? "elle" : "il / elle"); }
+function sujet(p, force){
+  var e;
+  if(p==0){ return {txt:"je",pron:"je",p:0,noms:[],genre:"x"}; }
+  if(p==1){ return {txt:"tu",pron:"tu",p:1,noms:[],genre:"x"}; }
+  if(p==2){ e=prochainEleve(); return {txt:e.n,pron:pronomDe(e),p:2,noms:[e.n],genre:e.g}; }
+  if(p==3){ if(force || Math.random()<0.6){ e=prochainEleve(); return {txt:e.n+" et moi",pron:"nous",p:3,noms:[e.n],genre:(e.g=="m"?"m":"x")}; } return {txt:"nous",pron:"nous",p:3,noms:[],genre:"x"}; }
+  if(p==4){ if(force || Math.random()<0.6){ e=prochainEleve(); return {txt:"toi et "+e.n,pron:"vous",p:4,noms:[e.n],genre:(e.g=="m"?"m":"x")}; } return {txt:"vous",pron:"vous",p:4,noms:[],genre:"x"}; }
+  var a=prochainEleve(), b=prochainEleve([a.n]);
+  var g=(a.g=="f" && b.g=="f") ? "f" : ((a.g=="m" || b.g=="m") ? "m" : "x");
+  var pr= g=="f" ? "elles" : (g=="m" ? "ils" : "ils / elles");
+  return {txt:a.n+" et "+b.n,pron:pr,p:5,noms:[a.n,b.n],genre:g};
+}
+function complement(v, noms){
+  var c=hasard(v.compl);
+  if(c.indexOf("{autre}")>=0){ c=c.split("{autre}").join(prochainEleve(noms).n); }
+  return c;
+}
+function phraseObj(v, t, s, comp){
+  return {v:v,t:t,s:s,c:conj(v,t,s.p,s),marq:hasard(T_(t).marq),comp:comp||complement(v,s.noms)};
+}
+function verbeHasard(){
+  var l=[];
+  for(var i=0;i<VERBES.length;i++){
+    var g=VERBES[i].g;
+    if(BANQUE=="tous" || (BANQUE=="er" && g=="er") || (BANQUE=="irr" && g!="er")){ l.push(VERBES[i]); }
+  }
+  return hasard(l);
+}
+function phraseHasard(){
+  var v=verbeHasard(), t=hasard(TEMPS).id;
+  var s = v.impers ? SUJET_IMPERS : sujet(Math.floor(Math.random()*6));
+  return phraseObj(v,t,s);
+}
+/* o : mode "couleur" | "trou" | "cible", marq (bool), verbe (cible), sjOn, mqOn */
+function rendrePhrase(ph, o){
+  var avecMarq = o.marq!==false;
+  var mot = o.mode=="cible" ? o.verbe : ph.c.mot;
+  var elide = ph.s.txt=="je" && o.mode!="trou" && voyelle(mot.charAt(0));
+  var suj = elide ? "j’" : ph.s.txt;
+  var debut="";
+  if(avecMarq){ debut="<span class='mq"+(o.mqOn?" on":"")+"'>"+ph.marq+"</span>, "; }
+  else { suj=maj(suj); }
+  var vb;
+  if(o.mode=="trou"){ vb="<span class='trou'></span> <span class='inf'>("+ph.v.inf+")</span>"; }
+  else if(o.mode=="cible"){ vb="<span class='cible'>"+o.verbe+"</span>"; }
+  else { vb=verbeHTML(ph.c.segs); }
+  return debut+"<span class='sj"+(o.sjOn?" on":"")+"'>"+suj+"</span>"+(elide?"":" ")+vb+" "+ph.comp+".";
+}
+function trainHTML(loco, segs, taille, anims, extra){
+  var h="<div class='voie "+(taille||"g")+"'><div class='train'>";
+  h+="<div class='car loco'><span class='role'>sujet</span><span class='txt'>"+loco+"</span><span class='roues'><i></i><i></i></span></div>";
+  var prev=null;
+  for(var i=0;i<segs.length;i++){
+    var g=segs[i];
+    var esp = prev=="aux" ? " espace" : "";
+    var an = (anims===true || (anims && anims[i])) ? " arrive" : "";
+    h+="<div class='car k-"+g.k+esp+an+(extra && extra.touchable?" touchable":"")+"' data-i='"+i+"'><span class='role'>"+g.l+"</span><span class='txt'>"+g.x+"</span><span class='roues'><i></i><i></i></span></div>";
+    prev=g.k;
+  }
+  if(extra && extra.vide){ h+="<div class='car vide'>"+extra.vide+"</div>"; }
+  return h+"</div></div>";
+}
+function diffAnims(ancien, nouveau){
+  var a=[];
+  for(var i=0;i<nouveau.length;i++){
+    a.push(!ancien || ancien.length!=nouveau.length || !ancien[i] || ancien[i].x!=nouveau[i].x || ancien[i].k!=nouveau[i].k);
+  }
+  return a;
+}
+function ligneHTML(id){
+  var h="<div class='ligne' id='"+id+"'><div class='zone z-passe'>Avant : le passé</div><div class='zone z-pres'>Maintenant</div><div class='zone z-fut'>Après : le futur</div><div class='rails'></div>";
+  var ordre=["imp","pc","pres","fp","fs"];
+  for(var i=0;i<ordre.length;i++){
+    var T=T_(ordre[i]);
+    h+="<button class='station' data-t='"+T.id+"' style='left:"+T.pos+"%' aria-pressed='false'><span class='plaque'>"+T.nom+"</span><span class='poteau'></span></button>";
+  }
+  return h+"<div class='mini-loco' style='left:50%'>"+locoSVG()+"</div></div>";
+}
+function placerLoco(ligne, t, pos){
+  ligne.querySelector(".mini-loco").style.left=(pos!=null ? pos : T_(t).pos)+"%";
+  var st=ligne.querySelectorAll(".station");
+  for(var i=0;i<st.length;i++){ st[i].setAttribute("aria-pressed", String(st[i].getAttribute("data-t")==t)); }
+}
+function pronAff(p, mot, v){
+  if(v && v.impers){ return "il"; }
+  return (p==0 && voyelle(mot.charAt(0))) ? "j’" : PERS[p].pr;
+}
+function tableFormes(v, t, pActif){
+  var son=sonDe(v,t), h="<table class='formes'><tbody>";
+  for(var p=0;p<6;p++){
+    var c=conj(v,t,p);
+    var pr = c.vide ? PERS[p].pr : pronAff(p,c.mot,v);
+    h+="<tr"+(p==pActif?" class='actif'":"")+(c.vide?" class='vide'":"")+"><th scope='row'>"+pr+"</th><td>"+verbeHTML(c.segs)+"</td><td class='or'>"+(son && son.indexOf(p)>=0 ? ico("oreille") : "")+"</td></tr>";
+  }
+  return h+"</tbody></table>";
+}
+function noteSon(v, t){
+  var son=sonDe(v,t), h="";
+  if(son){
+    var f=[];
+    for(var i=0;i<son.length;i++){ f.push(conj(v,t,son[i]).mot); }
+    h=ico("oreille")+" <b>"+f.join(", ")+"</b> : même son à l’oreille. C’est le sujet qui choisit la terminaison, pas l’oreille. ";
+  }
+  if(v.impers && t!="pres"){ h+=v.astuce+" "; }
+  return h+trucDe(v,t);
+}
+
+/* ---------------- Banque de verbes (jeux) ---------------- */
+var rappelsBanque=[];
+function initBanque(id, rappel){
+  var el=$(id);
+  chips(el,BANQUE_ITEMS,BANQUE,"b");
+  el.classList.add("banque");
+  rappelsBanque.push({el:el,f:rappel});
+  el.onclick=function(e){
+    var b=cible(e,"b"); if(b===null){ return; }
+    BANQUE=b;
+    for(var i=0;i<rappelsBanque.length;i++){ marquer(rappelsBanque[i].el,"b",b); }
+    rappel();
+  };
+}
+
+/* ---------------- Navigation ---------------- */
+var ongletActif=0, NB_SCENES=10;
+function montrer(i){
+  ongletActif=i;
+  for(var k=0;k<NB_SCENES;k++){ $("s"+k).hidden = (k!=i); }
+  var bs=$("onglets").querySelectorAll(".onglet");
+  for(var j=0;j<bs.length;j++){ bs[j].setAttribute("aria-selected", String(+bs[j].getAttribute("data-i")==i)); }
+  var actif=$("onglets").querySelector("[aria-selected='true']");
+  if(actif && actif.scrollIntoView){ try{ actif.scrollIntoView({block:"nearest",inline:"nearest"}); }catch(e){} }
+}
+$("onglets").onclick=function(e){ var i=cible(e,"i"); if(i!==null){ montrer(+i); } };
+
+/* ---------------- 0. Intention ---------------- */
+function initIntention(){
+  $("marque").innerHTML=locoSVG()+"<span>Le Train des verbes</span>";
+  var v=VERBES[indexVerbe("regarder")], c=conj(v,"pc",2);
+  $("intro-train").innerHTML=trainHTML("Alice",c.segs,"m",false);
+  $("intro-phrase").innerHTML="<span class='mq on'>Hier</span>, <span class='sj on'>Alice</span> "+verbeHTML(c.segs)+" les étoiles.";
+  var h="";
+  for(var i=0;i<ARRETS.length;i++){ h+="<li><span class='num'>"+(i+1)+"</span><span><span class='a-titre'>"+ARRETS[i].t+"</span><span class='a-txt'>"+ARRETS[i].x+"</span></span></li>"; }
+  $("intro-arrets").innerHTML=h;
+}
+
+/* ---------------- 1. Couper (verbes en -er) ---------------- */
+var cp={v:0,coupe:false,choix:null};
+function initCouper(){
+  chips($("cp-verbes"),ER_ITEMS,0,"v");
+  $("cp-verbes").onclick=function(e){ var v=cible(e,"v"); if(v===null){ return; } cp.v=+v; cp.coupe=false; cp.choix=null; marquer($("cp-verbes"),"v",v); rendreCouper(false); };
+  var lignes=[["pres","Présent"],["imp","Imparfait"],["fs","Futur simple (sur l’infinitif complet)"]];
+  var h="";
+  for(var r=0;r<lignes.length;r++){
+    var T=T_(lignes[r][0]);
+    h+="<div class='rangee'><span class='rangee-nom'>"+lignes[r][1]+"</span><div class='rang-choix'>";
+    for(var p=0;p<6;p++){ h+="<button class='puce-fin' data-f='"+T.id+"-"+p+"' aria-pressed='false'>"+PRON_COURT[p]+" <b>-"+T.term[p]+"</b></button>"; }
+    h+="</div></div>";
+  }
+  h+="<div class='rangee'><span class='rangee-nom'>Passé composé (participe passé)</span><div class='rang-choix'><button class='puce-fin' data-f='part-2' aria-pressed='false'>il a … <b>-é</b></button></div></div>";
+  $("cp-fins").innerHTML=h;
+  $("cp-fins").onclick=function(e){
+    var f=cible(e,"f"); if(f===null){ return; }
+    var bits=f.split("-"); cp.choix={t:bits[0],p:+bits[1]}; cp.coupe=true;
+    rendreCouper(true);
+  };
+  $("cp-btn").onclick=function(){ cp.coupe=!cp.coupe; if(!cp.coupe){ cp.choix=null; } rendreCouper(false); };
+  rendreCouper(false);
+}
+function rendreCouper(animer){
+  var v=VERBES[cp.v], rad=v.rad, fin="er", pron="", lr="radical : le sens du verbe", lf="terminaison de l’infinitif", expl="";
+  if(cp.choix){
+    var c=cp.choix;
+    if(c.t=="part"){ fin="é"; pron="il a"; lf="participe passé"; expl="Passé composé : l’auxiliaire avoir, puis le radical avec -é. Il a "+v.rad+"é."; }
+    else {
+      var T=T_(c.t); fin=T.term[c.p]; pron=PRON_COURT[c.p]; lf="terminaison "+T.du;
+      if(c.p==0 && voyelle(rad.charAt(0))){ pron="j’"; }
+      if(c.t=="fs"){ rad=v.inf; lr="l’infinitif au complet"; }
+      expl=T.nom+" : on l’utilise pour "+T.quand+".";
+    }
+  } else if(cp.coupe){ expl="Le radical « "+v.rad+" » ne bouge pas. Choisis une terminaison pour fabriquer une forme du verbe."; }
+  $("cp-mot").innerHTML="<div class='mot-geant"+(cp.coupe?" coupe":"")+"'>"+(pron?"<span class='m-pron'>"+pron+"</span>":"")+
+    "<span class='m-bloc'><span class='m-rad'>"+rad+"</span><span class='etiq'>"+lr+"</span></span>"+
+    "<span class='entaille'>"+(cp.coupe && !cp.choix ? ico("ciseaux") : "")+"</span>"+
+    "<span class='m-bloc fin'><span class='m-fin"+(animer?" arrive":"")+"'>"+fin+"</span><span class='etiq'>"+lf+"</span></span></div>";
+  bouton("cp-btn", cp.coupe?"retour":"ciseaux", cp.coupe?"Recoller le verbe":"Couper le verbe");
+  var bs=$("cp-fins").querySelectorAll(".puce-fin");
+  for(var i=0;i<bs.length;i++){ bs[i].setAttribute("aria-pressed", String(cp.choix!=null && bs[i].getAttribute("data-f")==cp.choix.t+"-"+cp.choix.p)); }
+  $("cp-expl").textContent = expl || "Appuie sur « Couper le verbe » pour séparer le radical de la terminaison.";
+}
+
+/* ---------------- 2. Le sujet commande ---------------- */
+var sj={v:0,t:"pres",s:null,minuteries:[]};
+var TYPES_SUJET=[{v:"moi",t:"Moi"},{v:"toi",t:"Toi"},{v:"un",t:"Un élève"},{v:"unmoi",t:"Un élève et moi"},{v:"toiun",t:"Toi et un élève"},{v:"deux",t:"Deux élèves"}];
+function sujetType(type){
+  if(type=="moi"){ return sujet(0); }
+  if(type=="toi"){ return sujet(1); }
+  if(type=="un"){ return sujet(2); }
+  if(type=="unmoi"){ return sujet(3,true); }
+  if(type=="toiun"){ return sujet(4,true); }
+  return sujet(5);
+}
+function initSujet(){
+  chips($("sj-types"),TYPES_SUJET,"deux","type");
+  chips($("sj-verbes"),VERB_ITEMS,0,"v");
+  chips($("sj-temps"),TEMPS_ITEMS,"pres","t");
+  $("sj-types").onclick=function(e){ var t=cible(e,"type"); if(t===null){ return; } marquer($("sj-types"),"type",t); sj.s=sujetType(t); jouerAccord(); };
+  $("sj-verbes").onclick=function(e){ var v=cible(e,"v"); if(v===null){ return; } sj.v=+v; marquer($("sj-verbes"),"v",v); jouerAccord(); };
+  $("sj-temps").onclick=function(e){ var t=cible(e,"t"); if(t===null){ return; } sj.t=t; marquer($("sj-temps"),"t",t); jouerAccord(); };
+  bouton("sj-rejouer","jouer","Rejouer l’accord");
+  $("sj-rejouer").onclick=jouerAccord;
+  sj.s=sujetType("deux");
+  jouerAccord();
+}
+function jouerAccord(){
+  for(var i=0;i<sj.minuteries.length;i++){ clearTimeout(sj.minuteries[i]); }
+  sj.minuteries=[];
+  var v=VERBES[sj.v], s = v.impers ? SUJET_IMPERS : sj.s, c=conj(v,sj.t,s.p,s), fl="<span class='fleche'>"+ico("suivant")+"</span>";
+  var lbl2 = s.impers ? "Pronom impersonnel" : (s.txt==s.pron ? "C’est déjà un pronom" : "Je le remplace par");
+  $("sj-chaine").innerHTML=
+    "<div class='maillon eteint' id='sj-m1'><span class='m-lbl'>Le sujet</span><span class='m-val'>"+maj(s.txt)+"</span></div>"+fl+
+    "<div class='maillon eteint' id='sj-m2'><span class='m-lbl'>"+lbl2+"</span><span class='m-val'>"+s.pron+"</span></div>"+fl+
+    "<div class='maillon eteint' id='sj-m3'><span class='m-lbl'>C’est la</span><span class='m-val m-pers'>"+PERS[s.p].nom+"</span></div>";
+  $("sj-train").innerHTML="<p class='attente'>"+(v.impers?"Avec « falloir », le sujet est toujours « il ». ":"")+"Le train arrive en gare…</p>";
+  $("sj-table").innerHTML=tableFormes(v,sj.t,-1);
+  $("sj-son").innerHTML=noteSon(v,sj.t);
+  var etapes=[
+    function(){ $("sj-m1").className="maillon allume"; },
+    function(){ $("sj-m2").className="maillon allume"; },
+    function(){ $("sj-m3").className="maillon allume"; },
+    function(){
+      var pa=(s.p==0 && voyelle(c.mot.charAt(0))) ? "j’" : s.pron;
+      $("sj-train").innerHTML=trainHTML(s.pron,c.segs,"g",true)+"<p class='lecture'><span class='l-suj'>"+pa+"</span>"+(pa=="j’"?"":" ")+verbeHTML(c.segs)+"</p>";
+      $("sj-table").innerHTML=tableFormes(v,sj.t,s.p);
+    }
+  ];
+  for(var k=0;k<etapes.length;k++){ sj.minuteries.push(setTimeout(etapes[k], 150+k*700)); }
+}
+
+/* ---------------- 3. Les gares du temps ---------------- */
+var tp={v:0,t:"pres",p:2,s:null,comp:"",dernier:null};
+var PERS_ITEMS=[{v:0,t:"je"},{v:1,t:"tu"},{v:2,t:"il / elle"},{v:3,t:"nous"},{v:4,t:"vous"},{v:5,t:"ils / elles"}];
+function initTemps(){
+  $("tp-ligne").innerHTML=ligneHTML("tp-l");
+  chips($("tp-verbes"),VERB_ITEMS,0,"v");
+  chips($("tp-pers"),PERS_ITEMS,2,"p");
+  $("tp-l").onclick=function(e){ var t=cible(e,"t"); if(t===null){ return; } tp.t=t; rendreTemps(); };
+  $("tp-verbes").onclick=function(e){ var v=cible(e,"v"); if(v===null){ return; } tp.v=+v; marquer($("tp-verbes"),"v",v); tp.comp=complement(VERBES[tp.v],tp.s.noms); rendreTemps(); };
+  $("tp-pers").onclick=function(e){ var p=cible(e,"p"); if(p===null){ return; } tp.p=+p; marquer($("tp-pers"),"p",p); tp.s=sujet(tp.p); tp.comp=complement(VERBES[tp.v],tp.s.noms); rendreTemps(); };
+  tp.s=sujet(2); tp.comp=complement(VERBES[0],tp.s.noms);
+  rendreTemps();
+}
+function rendreTemps(){
+  var v=VERBES[tp.v], T=T_(tp.t), s = v.impers ? SUJET_IMPERS : tp.s, ph=phraseObj(v,tp.t,s,tp.comp);
+  var anims=diffAnims(tp.dernier, ph.c.segs); tp.dernier=ph.c.segs;
+  placerLoco($("tp-l"), tp.t);
+  $("tp-train").innerHTML=trainHTML(maj(s.txt), ph.c.segs, (s.txt.length+ph.c.mot.length>14 ? "m" : "g"), anims);
+  $("tp-phrase").innerHTML=rendrePhrase(ph,{mode:"couleur",sjOn:true,mqOn:true});
+  $("tp-info").innerHTML="<h3 class='gare-nom'>"+T.nom+"</h3><p class='quand'>On l’utilise pour "+T.quand+".</p><div class='recette'>"+recetteDe(v,tp.t)+"</div>"+
+    "<p class='indices'><b>Mots-indices :</b> "+T.marq.join(" · ")+"</p>"+tableFormes(v,tp.t,s.p)+"<p class='note'>"+noteSon(v,tp.t)+"</p>";
+}
+
+/* ---------------- 4. Les verbes irréguliers ---------------- */
+var ir={v:indexVerbe("être")};
+function initIrreg(){
+  chips($("ir-verbes"),IRR_ITEMS,ir.v,"v");
+  $("ir-verbes").onclick=function(e){ var v=cible(e,"v"); if(v===null){ return; } ir.v=+v; marquer($("ir-verbes"),"v",v); rendreIrreg(); };
+  rendreIrreg();
+}
+function formeAvecPron(v, t, p, s){
+  var c=conj(v,t,p,s), pr = s && s.txt ? s.txt : pronAff(p,c.mot,v);
+  if(!s && p==2 && !v.impers){ pr="il"; }
+  if(!s && p==5){ pr="ils"; }
+  var elide = pr=="j’";
+  return "<span class='b-f'><span class='b-p'>"+pr+"</span>"+(elide?"":" ")+verbeHTML(c.segs)+"</span>";
+}
+function ligneBillet(nom, val){ return "<div class='b-ligne'><span class='b-nom'>"+nom+"</span><span class='b-val'>"+val+"</span></div>"; }
+function rendreIrreg(){
+  var v=VERBES[ir.v], i, fl="<span class='fl'>→</span>";
+  var pres=[];
+  for(i=0;i<6;i++){ if(!conj(v,"pres",i).vide){ pres.push(formeAvecPron(v,"pres",i)); } }
+  var imp, fs, pc, fp;
+  if(v.impers){
+    imp=formeAvecPron(v,"imp",2); fs="radical « "+v.fs+" »"+fl+formeAvecPron(v,"fs",2);
+  } else {
+    imp = v.inf=="être" ? "radical spécial « ét »"+fl+formeAvecPron(v,"imp",0) : "nous "+formeTexte(v.pres[3])+fl+"radical « "+v.imp+" »"+fl+formeAvecPron(v,"imp",0);
+    fs="radical « "+v.fs+" »"+fl+formeAvecPron(v,"fs",0);
+  }
+  if(v.aux=="être"){
+    pc=formeAvecPron(v,"pc",2,{txt:"Hugo",genre:"m"})+" "+formeAvecPron(v,"pc",2,{txt:"Alice",genre:"f"})+" "+formeAvecPron(v,"pc",5,{txt:"elles",genre:"f"});
+  } else { pc=formeAvecPron(v,"pc",2); }
+  fp=formeAvecPron(v,"fp",2);
+  $("ir-billet").innerHTML="<div class='billet'><div class='talon'><span>Billet du verbe</span></div><div class='b-corps'>"+
+    "<h3 class='b-titre'>"+v.inf+"</h3><div class='b-tags'><span class='b-tag'>auxiliaire "+v.aux+"</span>"+(v.impers?"<span class='b-tag'>impersonnel : il</span>":"")+"<span class='b-tag t2'>participe « "+v.part+" »</span></div>"+
+    ligneBillet("Présent",pres.join(" "))+ligneBillet("Imparfait",imp)+ligneBillet("Passé composé",pc)+ligneBillet("Futur proche",fp)+ligneBillet("Futur simple",fs)+
+    "<p class='note'>"+v.astuce+"</p></div></div>";
+  var p0 = v.impers ? 2 : 0, loco0 = v.impers ? "il" : "je";
+  var s1;
+  if(v.impers){ s1="<p class='sec-txt'>Falloir n’a pas de « nous ». À l’imparfait, on dit simplement : il fallait.</p>"+trainHTML("il",conj(v,"imp",2).segs,"p",true); }
+  else if(v.inf=="être"){ s1="<p class='sec-txt'>Être est l’exception : son radical d’imparfait est « ét ». Les terminaisons, elles, sont les mêmes que pour tous les verbes.</p>"+trainHTML("je",conj(v,"imp",0).segs,"p",true); }
+  else { s1="<p class='sec-txt'>Je prends « nous » au présent, j’enlève -ons, et j’ajoute la terminaison de l’imparfait.</p><div class='duo'>"+trainHTML("nous",conj(v,"pres",3).segs,"p",false)+"<span class='fl gros'>→</span>"+trainHTML("je",conj(v,"imp",0).segs,"p",true)+"</div>"; }
+  var s2="<p class='sec-txt'>Le radical du futur est spécial, mais les terminaisons sont les mêmes que pour parler : -ai, -as, -a, -ons, -ez, -ont.</p>"+trainHTML(loco0,conj(v,"fs",p0).segs,"p",true);
+  var s3;
+  if(v.aux=="être"){ s3="<p class='sec-txt'>« "+v.inf+" » prend l’auxiliaire être : le participe s’accorde avec le sujet.</p>"+trainHTML("Alice",conj(v,"pc",2,{genre:"f"}).segs,"p",true); }
+  else { s3="<p class='sec-txt'>Le participe passé est à retenir : « "+v.part+" ». L’auxiliaire est avoir.</p>"+trainHTML(v.impers?"il":"Hugo",conj(v,"pc",2,{genre:"m"}).segs,"p",true); }
+  $("ir-secrets").innerHTML="<div class='secret'><h4 class='sec-t'>Secret 1 · L’imparfait</h4>"+s1+"</div><div class='secret'><h4 class='sec-t'>Secret 2 · Le futur simple</h4>"+s2+"</div><div class='secret'><h4 class='sec-t'>Secret 3 · Le passé composé</h4>"+s3+"</div>";
+}
+
+/* ---------------- 5. Modelage ---------------- */
+var md={ph:null,etape:0,mode:"je",revele:false};
+function initModelage(){
+  chips($("md-modes"),[{v:"je",t:"Je fais (l’enseignant)"},{v:"nous",t:"Nous faisons (la classe)"}],"je","m");
+  $("md-modes").onclick=function(e){ var m=cible(e,"m"); if(m===null){ return; } md.mode=m; marquer($("md-modes"),"m",m); md.etape=0; md.revele=false; rendreModelage(false); };
+  initBanque("md-banque", nouvelleModelage);
+  bouton("md-nouvelle","nouveau","Nouvelle phrase");
+  $("md-nouvelle").onclick=nouvelleModelage;
+  $("md-suivant").onclick=function(){
+    if(md.etape>=5 && (md.mode=="je" || md.revele)){ nouvelleModelage(); return; }
+    if(md.mode=="nous" && md.etape>0 && !md.revele){ md.revele=true; }
+    else { md.etape++; md.revele=false; }
+    rendreModelage(true);
+  };
+  nouvelleModelage();
+}
+function nouvelleModelage(){ md.ph=phraseHasard(); md.etape=0; md.revele=false; rendreModelage(false); }
+function phraseAccord(aff){
+  if(aff==""){ return "masculin singulier, je n’ajoute rien"; }
+  if(aff=="e"){ return "féminin singulier, j’ajoute e"; }
+  if(aff=="s"){ return "masculin pluriel, j’ajoute s"; }
+  if(aff=="es"){ return "féminin pluriel, j’ajoute es"; }
+  if(aff=="(e)"){ return "j’ajoute e seulement si c’est une fille"; }
+  return "c’est pluriel, j’ajoute s, et aussi e si ce sont seulement des filles";
+}
+function texteEtape(n, ph){
+  var T=T_(ph.t), s=ph.s, v=ph.v, c=ph.c, pron=s.pron, aux=c.segs[0].x, elide=(s.p==0 && voyelle(c.mot.charAt(0)));
+  var term=c.segs[c.segs.length-1].x, irr=(v.g!="er");
+  if(n==1){
+    if(s.impers){ return {q:"Qui est-ce qui fait l’action de « "+v.inf+" »?", r:"Avec le verbe « falloir », le sujet est toujours « il ». C’est un il impersonnel : il ne remplace personne. C’est la 3e personne du singulier."}; }
+    return {q:"Qui est-ce qui fait l’action de « "+v.inf+" »?",
+    r: s.txt==pron ? "C’est « "+s.txt+" ». C’est déjà un pronom : la "+PERS[s.p].nom+"." : "C’est « "+s.txt+" ». Je le remplace par « "+pron+" » : la "+PERS[s.p].nom+"."};
+  }
+  if(n==2){ return {q:"Quel mot de la phrase me dit quand l’action se passe?",
+    r:"L’indice « "+ph.marq+" » parle de "+T.quand+". Je m’arrête à la gare "+T.du+"."}; }
+  if(n==3){
+    var r3;
+    if(!irr){
+      if(ph.t=="pres" || ph.t=="imp"){ r3="Je coupe : "+v.rad+" | er. Je garde le radical « "+v.rad+" » et j’ajouterai une terminaison "+T.du+"."; }
+      else if(ph.t=="fs"){ r3="Au futur simple, je garde l’infinitif au complet : « "+v.inf+" ». J’ajouterai une terminaison du futur."; }
+      else if(ph.t=="pc"){ r3="Au passé composé, il faut deux mots : l’auxiliaire avoir au présent, puis le participe passé (radical + é)."; }
+      else { r3="Au futur proche, il faut deux mots : le verbe aller au présent, puis le verbe à l’infinitif."; }
+    } else {
+      if(ph.t=="pres"){ r3="« "+v.inf+" » est un verbe irrégulier : au présent, son radical change selon la personne. Je pense à son billet."; }
+      else if(ph.t=="imp"){ r3 = v.inf=="être" ? "À l’imparfait, être a un radical spécial : « ét »." : (v.impers ? "À l’imparfait, falloir devient « fall » + ait." : "À l’imparfait, je pars de « nous » au présent : nous "+formeTexte(v.pres[3])+". Le radical est « "+v.imp+" ». J’ajouterai une terminaison de l’imparfait."); }
+      else if(ph.t=="fs"){ r3 = v.fs==v.inf.slice(0,-1) ? "Au futur simple, j’enlève le e final de l’infinitif : « "+v.fs+" ». J’ajouterai une terminaison du futur." : "Au futur simple, « "+v.inf+" » a un radical spécial : « "+v.fs+" ». J’ajouterai une terminaison du futur."; }
+      else if(ph.t=="pc"){ r3 = v.aux=="être" ? "« "+v.inf+" » est un verbe de mouvement : au passé composé, il prend l’auxiliaire être, puis le participe « "+v.part+" », qui s’accorde avec le sujet." : "Au passé composé : l’auxiliaire avoir au présent, puis le participe passé de « "+v.inf+" », à retenir : « "+v.part+" »."; }
+      else { r3="Au futur proche, il faut deux mots : le verbe aller au présent, puis le verbe à l’infinitif."; }
+    }
+    return {q:"Quelle est la recette "+T.du+" pour ce verbe?", r:r3};
+  }
+  if(n==4){
+    var r4;
+    if(ph.t=="pc"){
+      if(!irr){ r4="Avec « "+pron+" », avoir devient « "+aux+" ». Le participe : "+v.rad+" + é = "+v.rad+"é. J’écris « "+c.mot+" »."; }
+      else if(v.aux=="être"){ r4="Avec « "+pron+" », être devient « "+aux+" ». Le participe s’accorde avec le sujet : "+phraseAccord(accord(s,s.p).aff)+". J’écris « "+c.mot+" »."; }
+      else { r4="Avec « "+pron+" », avoir devient « "+aux+" ». J’ajoute le participe « "+v.part+" ». J’écris « "+c.mot+" »."; }
+      if(elide){ r4+=" Devant une voyelle, je devient j’ : j’"+c.mot+"."; }
+    }
+    else if(ph.t=="fp"){ r4="Avec « "+pron+" », aller devient « "+aux+" ». Le verbe reste à l’infinitif : « "+c.mot+" »."; }
+    else if(c.segs[0].k=="irr"){ r4="Avec « "+pron+" », « "+v.inf+" » s’écrit « "+c.mot+" ». C’est une forme à retenir."; }
+    else if(irr && ph.t=="pres"){ r4="Avec « "+pron+" », j’accroche la terminaison -"+term+" au radical « "+c.segs[0].x+" » : « "+c.mot+" »."; }
+    else { r4="Avec « "+pron+" », la terminaison est -"+term+". J’écris « "+c.mot+" »."; }
+    return {q:"Quel wagon dois-je accrocher avec « "+pron+" »?", r:r4};
+  }
+  return {q:"Je relis toute la phrase. Le verbe va-t-il avec son sujet?",
+    r:"Oui. Le sujet « "+s.txt+" » commande la terminaison, et le temps est bien "+T.le+". "+((ph.t=="pc" || ph.t=="fp") ? trucDe(v,ph.t) : "")};
+}
+function resumeEtape(n, ph){
+  var T=T_(ph.t), v=ph.v, irr=(v.g!="er");
+  if(n==1){ return ph.s.pron+" · "+["1re pers. sing.","2e pers. sing.","3e pers. sing.","1re pers. plur.","2e pers. plur.","3e pers. plur."][ph.s.p]; }
+  if(n==2){ return T.nom; }
+  if(n==3){
+    if(ph.t=="fp"){ return "aller + "+v.inf; }
+    if(ph.t=="pc"){ return (irr?v.aux:"avoir")+" + "+(irr?v.part:v.rad+"é"); }
+    if(!irr){ return (ph.t=="fs" ? v.inf : v.rad)+" + …"; }
+    if(ph.t=="pres"){ return "radical qui change"; }
+    return (ph.t=="fs" ? v.fs : v.imp)+" + …";
+  }
+  if(n==4){ return ph.c.mot; }
+  return "Relu";
+}
+function rendreModelage(animer){
+  var ph=md.ph, n=md.etape, montre=(md.mode=="je" || md.revele);
+  var h="";
+  for(var i=1;i<=5;i++){
+    var etat = i<n || (i==n && montre) ? "fait" : (i==n ? "actif" : "avenir");
+    if(i==n && etat=="fait"){ etat+=" actif"; }
+    h+="<li class='"+etat+"'><span class='num'>"+i+"</span><span><span class='a-titre'>"+ARRETS[i-1].t+"</span>"+((i<n || (i==n && montre))?"<span class='res'>"+resumeEtape(i,ph)+"</span>":"<span class='a-txt'>"+ARRETS[i-1].x+"</span>")+"</span></li>";
+  }
+  $("md-arrets").innerHTML=h;
+  var fin = n==5 && montre;
+  $("md-phrase").innerHTML=rendrePhrase(ph,{mode:fin?"couleur":"trou",sjOn:(n>1 || (n==1 && montre)),mqOn:(n>2 || (n==2 && montre))});
+  $("md-gare").innerHTML = (n>2 || (n==2 && montre)) ? "<span class='gare-tag'>Gare : "+T_(ph.t).nom+"</span>" : "";
+  if(n==0){
+    $("md-bulle").innerHTML="<p class='q'>Lisons la phrase ensemble. Quel verbe faut-il conjuguer?</p><p class='r-txt'>Le verbe entre parenthèses : « "+ph.v.inf+" ». On va le conjuguer en suivant les cinq arrêts.</p>";
+  } else {
+    var te=texteEtape(n,ph);
+    $("md-bulle").innerHTML="<p class='q'>"+te.q+"</p>"+(montre?"<p class='r-txt'>"+te.r+"</p>":"<p class='attendre'>Réfléchissez en équipe, puis révélez la réponse.</p>");
+  }
+  if(n>=4 && (n>4 || montre)){
+    $("md-train").innerHTML=trainHTML(ph.s.pron, ph.c.segs, "m", (animer && n==4));
+  } else { $("md-train").innerHTML=""; }
+  if(n>=5 && montre){ bouton("md-suivant","nouveau","Nouvelle phrase"); }
+  else if(md.mode=="nous" && n>0 && !md.revele){ bouton("md-suivant","oeil","Révéler la réponse"); }
+  else { bouton("md-suivant","suivant", n==0 ? "Premier arrêt" : "Arrêt suivant"); }
+}
+
+/* ---------------- 6. Assemble le verbe ---------------- */
+var as={ph:null,tuiles:null,bati:[],essais:0,niveau:"1",mode:"solo",score:0,total:0,fini:false,compte:false,eq:{a:0,b:0},tour:"a",but:8,gagne:false};
+var EQUIPES={a:"Équipe Vapeur",b:"Équipe Éclair"};
+function initAssemble(){
+  chips($("as-niveaux"),[{v:"1",t:"Gare affichée"},{v:"2",t:"Indice seulement"}],"1","n");
+  chips($("as-modes"),[{v:"solo",t:"Toute la classe"},{v:"equipes",t:"Course des équipes"}],"solo","m");
+  initBanque("as-banque", nouvelleAssemble);
+  $("as-niveaux").onclick=function(e){ var n=cible(e,"n"); if(n===null){ return; } as.niveau=n; marquer($("as-niveaux"),"n",n); rendreAssemble(); };
+  $("as-modes").onclick=function(e){ var m=cible(e,"m"); if(m===null){ return; } as.mode=m; marquer($("as-modes"),"m",m); as.eq={a:0,b:0}; as.tour="a"; as.gagne=false; as.score=0; as.total=0; nouvelleAssemble(); };
+  $("as-bacs").onclick=function(e){
+    var b=e.target.closest(".tuile"); if(!b || as.fini){ return; }
+    as.bati.push({k:b.getAttribute("data-k"),x:b.getAttribute("data-x")});
+    rendreZone(true);
+  };
+  $("as-zone").onclick=function(e){
+    var c=e.target.closest(".car[data-i]"); if(!c || as.fini){ return; }
+    as.bati.splice(+c.getAttribute("data-i"),1); rendreZone(false);
+  };
+  bouton("as-verifier","verifier","Vérifier mon train");
+  bouton("as-retirer","retour","Retirer le dernier wagon");
+  bouton("as-effacer","effacer","Tout effacer");
+  bouton("as-reponse","oeil","Voir la réponse");
+  $("as-verifier").onclick=verifierAssemble;
+  $("as-retirer").onclick=function(){ if(as.fini){ return; } as.bati.pop(); rendreZone(false); };
+  $("as-effacer").onclick=function(){ if(as.fini){ return; } as.bati=[]; rendreZone(false); };
+  $("as-reponse").onclick=function(){
+    montrerReponse();
+    as.fini=true; retro($("as-retro"),"info","Voici la bonne réponse : « "+as.ph.c.mot+" ». On la relit ensemble.");
+    rendreAssemble();
+  };
+  $("as-suivante").onclick=function(){
+    if(as.mode=="equipes"){
+      if(as.gagne){ as.eq={a:0,b:0}; as.tour="a"; as.gagne=false; }
+      else { as.tour = as.tour=="a" ? "b" : "a"; }
+    }
+    nouvelleAssemble();
+  };
+  nouvelleAssemble();
+}
+function montrerReponse(){
+  as.bati=[]; var sg=as.ph.c.segs;
+  for(var i=0;i<sg.length;i++){ as.bati.push({k:sg[i].k,x:sg[i].x}); }
+}
+function genTuiles(ph){
+  var v=ph.v, t=ph.t, p=ph.s.p, segs=ph.c.segs, i, q;
+  var aux=[], mid=[], bonsT=[], autresT=[];
+  function add(liste,k,x){ if(x==null || x===""){ return; } for(var j=0;j<liste.length;j++){ if(liste[j].x==x){ return; } } liste.push({k:k,x:x}); }
+  if(segs[0].k=="aux"){
+    var bon=segs[0].x, L = t=="fp" ? AUX_ALLER : (v.aux=="être" ? AUX_ETRE : AUX_AVOIR);
+    add(aux,"aux",bon);
+    do{ q=Math.floor(Math.random()*6); }while(q==p || L[q]==bon);
+    add(aux,"aux",L[q]);
+    if(t=="pc"){ add(aux,"aux", L==AUX_ETRE ? AUX_AVOIR[p] : AUX_ETRE[p]); } else { add(aux,"aux",AUX_AVOIR[p]); }
+  } else { add(aux,"aux",AUX_AVOIR[p]); add(aux,"aux",AUX_ALLER[p]); }
+  for(i=0;i<segs.length;i++){ if(segs[i].k!="aux" && segs[i].k!="term"){ add(mid,segs[i].k,segs[i].x); } }
+  var nbBons=mid.length, pool=[];
+  if(v.g=="er"){ pool=[{k:"rad",x:v.rad},{k:"inf",x:v.inf}]; }
+  else {
+    for(i=0;i<6;i++){ var f=v.pres[i]; if(f==null){ continue; } if(typeof f=="string"){ pool.push({k:"irr",x:f}); } else { pool.push({k:"rad",x:f[0]}); } }
+    pool.push({k:"rad",x:v.imp}); pool.push({k:"rad",x:v.fs}); pool.push({k:"inf",x:v.inf});
+    if(t=="pc"){ pool.push({k:"part",x:v.partFaux[1]}); } else { pool.push({k:"part",x:v.part}); }
+    if(t=="pc"){ add(mid,"part",v.partFaux[0]); }
+  }
+  if(t=="fp"){ add(mid,"inf",v.inf); }
+  pool=melanger(pool);
+  for(i=0;i<pool.length && mid.length<nbBons+4;i++){ add(mid,pool[i].k,pool[i].x); }
+  var bx="";
+  function ajoute(x){ if(x!=bx){ add(autresT,"term",x); } }
+  if(t=="pc" && v.aux=="être"){
+    add(bonsT,"term","e"); add(bonsT,"term","s"); add(bonsT,"term","es"); add(autresT,"term","é");
+  } else {
+    for(i=0;i<segs.length;i++){ if(segs[i].k=="term"){ add(bonsT,"term",segs[i].x); } }
+    bx = bonsT.length ? bonsT[0].x : "";
+    if(t=="imp" || t=="fs" || (v.g=="er" && t=="pres")){
+      var T=T_(t), ap=[]; for(i=0;i<6;i++){ if(i!=p){ ap.push(T.term[i]); } }
+      ap=melanger(ap); ajoute(ap[0]); ajoute(ap[1]);
+      var ids=["pres","imp","fs"]; for(i=0;i<ids.length;i++){ if(ids[i]!=t){ ajoute(T_(ids[i]).term[p]); } }
+      ajoute("é"); ajoute("er");
+    } else if(t=="pres"){
+      var P=melanger(["s","x","t","d","ds","ons","ez","ent","tes","e"]); for(i=0;i<P.length;i++){ ajoute(P[i]); }
+    } else { ajoute("é"); ajoute("er"); ajoute("s"); ajoute("t"); }
+  }
+  var term=melanger(bonsT.concat(melanger(autresT).slice(0,Math.max(0,6-bonsT.length))));
+  return {aux:melanger(aux), mid:melanger(mid), term:term};
+}
+function nouvelleAssemble(){
+  as.ph=phraseHasard(); as.tuiles=genTuiles(as.ph); as.bati=[]; as.essais=0; as.fini=false; as.compte=false;
+  retro($("as-retro"),"","");
+  rendreAssemble();
+}
+function batiSegs(){
+  var s=[], v=as.ph.v, prev=null;
+  var L={aux:"auxiliaire",rad:"radical",irr:"forme",part:"participe",inf:"infinitif"};
+  for(var i=0;i<as.bati.length;i++){
+    var b=as.bati[i], l;
+    if(b.k=="term"){ l = prev=="part" ? "accord" : "terminaison"; }
+    else if(b.k=="rad" && b.x==v.inf){ l="infinitif"; }
+    else { l=L[b.k]; }
+    s.push({k:b.k,x:b.x,l:l}); prev=b.k;
+  }
+  return s;
+}
+function rendreZone(animDernier){
+  var segs=batiSegs(), anims=[];
+  for(var i=0;i<segs.length;i++){ anims.push(animDernier && i==segs.length-1); }
+  $("as-zone").innerHTML=trainHTML(maj(as.ph.s.txt), segs, "m", anims, {touchable:!as.fini, vide: segs.length ? "" : "Touche les morceaux pour bâtir le verbe"});
+}
+function rendreAssemble(){
+  var ph=as.ph, T=T_(ph.t);
+  $("as-phrase").innerHTML=rendrePhrase(ph,{mode:as.fini?"couleur":"trou",mqOn:true});
+  $("as-gare").innerHTML = (as.niveau=="1" || as.fini) ? "<span class='gare-tag'>Gare : "+T.nom+"</span>" : "";
+  rendreZone(false);
+  function tuiles(liste){ var h=""; for(var i=0;i<liste.length;i++){ h+="<button class='tuile k-"+liste[i].k+"' data-k='"+liste[i].k+"' data-x='"+liste[i].x+"'>"+liste[i].x+"</button>"; } return h; }
+  $("as-bacs").innerHTML="<div class='bac'><span class='bac-nom'>Auxiliaires</span><div class='tuiles'>"+tuiles(as.tuiles.aux)+"</div></div>"+
+    "<div class='bac'><span class='bac-nom'>Radicaux, participes et formes</span><div class='tuiles'>"+tuiles(as.tuiles.mid)+"</div></div>"+
+    "<div class='bac'><span class='bac-nom'>Terminaisons et accords</span><div class='tuiles'>"+tuiles(as.tuiles.term)+"</div></div>";
+  $("as-bacs").hidden=as.fini;
+  $("as-verifier").hidden=as.fini; $("as-retirer").hidden=as.fini; $("as-effacer").hidden=as.fini;
+  $("as-reponse").hidden = as.fini || as.essais<2;
+  $("as-suivante").hidden = !as.fini;
+  bouton("as-suivante","suivant", as.gagne ? "Nouvelle course" : (as.mode=="equipes" ? "Au tour de l’autre équipe" : "Phrase suivante"));
+  if(as.mode=="equipes"){
+    $("as-course").hidden=false;
+    var h="", cles=["a","b"];
+    for(var i=0;i<2;i++){
+      var k=cles[i];
+      h+="<div class='couloir"+(as.tour==k && !as.gagne?" tour":"")+"'><span class='eq-nom'>"+EQUIPES[k]+"</span><div class='piste'><div class='mini-loco' style='left:"+(4+as.eq[k]/as.but*88)+"%'>"+locoSVG(k=="b"?"violet":"")+"</div><span class='drapeau'></span></div><span class='pts'>"+as.eq[k]+"</span></div>";
+    }
+    $("as-course").innerHTML=h;
+    $("as-score").textContent="Au tour de : "+EQUIPES[as.tour];
+  } else {
+    $("as-course").hidden=true;
+    $("as-score").textContent="Trains réussis : "+as.score+" / "+as.total;
+  }
+}
+function auMin(T){ return T.au.charAt(0).toLowerCase()+T.au.slice(1); }
+function diagnostic(){
+  var ph=as.ph, T=T_(ph.t), p=ph.s.p, v=ph.v, pron=ph.s.pron, segs=ph.c.segs;
+  var auxT=[], reste=[], i;
+  for(i=0;i<as.bati.length;i++){ if(as.bati[i].k=="aux"){ auxT.push(as.bati[i]); } else { reste.push(as.bati[i]); } }
+  var r=assembler(reste), msgTerm="Regarde la terminaison : elle doit aller avec « "+pron+" » "+auMin(T)+".";
+  if(segs[0].k=="aux"){
+    var bon=segs[0].x, nom=segs[0].l;
+    if(!auxT.length){ return T.au+", il faut d’abord le wagon auxiliaire : le verbe "+nom+"."; }
+    if(auxT.length>1){ return "Un seul wagon auxiliaire suffit."; }
+    var a=auxT[0].x;
+    if(a!=bon){
+      var liste = nom=="être" ? AUX_ETRE : (nom=="aller" ? AUX_ALLER : AUX_AVOIR);
+      if(liste.indexOf(a)>=0){ return "Bon auxiliaire! Vérifie sa personne : il doit aller avec « "+pron+" »."; }
+      if(ph.t=="pc" && nom=="être"){ return "« "+v.inf+" » est un verbe de mouvement : au passé composé, il prend l’auxiliaire être."; }
+      return T.au+", l’auxiliaire est le verbe « "+nom+" ».";
+    }
+    if(ph.t=="pc"){
+      if(v.g=="er"){ if(r==v.inf){ return "Après avoir, on écrit le participe en -é, pas l’infinitif. Truc : « "+a+" mordu »."; } return "L’auxiliaire est bon. Le participe, c’est le radical + é."; }
+      if(v.aux=="être" && r.indexOf(v.part)==0){ return "Bon participe! Avec l’auxiliaire être, il s’accorde avec « "+pron+" » : e pour le féminin, s pour le pluriel."; }
+      return "L’auxiliaire est bon. Le participe passé de « "+v.inf+" » est à retenir : pense à son billet.";
+    }
+    if(r!=v.inf){ return "Après aller, le verbe reste à l’infinitif, comme dans le dictionnaire. Truc : « "+a+" mordre »."; }
+    return "Vérifie le deuxième mot du verbe.";
+  }
+  if(auxT.length){ return T.au+", le verbe est un seul mot : pas de wagon auxiliaire."; }
+  if(v.g=="er"){
+    if(ph.t=="fs" && r.indexOf(v.inf)!=0){ return "Au futur simple, on garde l’infinitif au complet avant la terminaison."; }
+    if(ph.t!="fs" && r.indexOf(v.inf)==0){ return T.au+", on coupe le -er : on garde seulement le radical « "+v.rad+" »."; }
+    return msgTerm;
+  }
+  if(ph.t=="fs"){
+    if(r.indexOf(v.fs)==0){ return msgTerm; }
+    if(v.fs!=v.inf && r.indexOf(v.inf)==0){ return "Au futur simple, « "+v.inf+" » n’utilise pas son infinitif : il a un radical spécial. Pense à son billet."; }
+    return "Vérifie le radical du futur de « "+v.inf+" ».";
+  }
+  if(ph.t=="imp"){
+    if(r.indexOf(v.imp)==0){ return msgTerm; }
+    if(v.inf=="être"){ return "Être a un radical spécial à l’imparfait : « ét »."; }
+    if(v.impers){ return "À l’imparfait, falloir garde le radical « fall »."; }
+    return "À l’imparfait, prends le radical de « nous » au présent : nous "+formeTexte(v.pres[3])+".";
+  }
+  return "Au présent, « "+v.inf+" » est irrégulier. Vérifie le radical et la terminaison qui vont avec « "+pron+" ».";
+}
+function verifierAssemble(){
+  if(as.fini){ return; }
+  if(!as.bati.length){ retro($("as-retro"),"oups","Touche d’abord les morceaux pour bâtir le verbe."); return; }
+  var rep=assembler(as.bati);
+  if(!as.compte){ as.total++; as.compte=true; }
+  if(as.ph.c.accepte.indexOf(rep)>=0){
+    as.fini=true; as.score++;
+    var msg="Bravo! « "+rep+" » va avec « "+as.ph.s.pron+" » "+auMin(T_(as.ph.t))+".";
+    if(as.mode=="equipes"){
+      as.eq[as.tour]++;
+      if(as.eq[as.tour]>=as.but){ as.gagne=true; msg=EQUIPES[as.tour]+" arrive au terminus! Bravo à toute l’équipe."; confettis(); }
+      else { msg+=" Le train de l’"+EQUIPES[as.tour].charAt(0).toLowerCase()+EQUIPES[as.tour].slice(1)+" avance."; }
+    } else if(as.score%10==0){ confettis(); msg+=" Dix trains réussis!"; }
+    retro($("as-retro"),"ok",msg);
+  } else {
+    as.essais++;
+    var d=diagnostic();
+    if(as.mode=="equipes" && as.essais>=2){
+      as.fini=true; montrerReponse();
+      d+=" La bonne réponse était « "+as.ph.c.mot+" ».";
+    } else if(as.essais>=2){ d+=" Tu peux aussi voir la réponse."; }
+    retro($("as-retro"),"oups","Presque! "+d);
+  }
+  rendreAssemble();
+}
+
+/* ---------------- 7. Quelle gare? ---------------- */
+var qg={ph:null,sans:false,score:0,total:0,serie:0,rep:false};
+function initGare(){
+  chips($("qg-niveaux"),[{v:"avec",t:"Avec l’indice de temps"},{v:"sans",t:"Sans indice : le verbe seul"}],"avec","n");
+  initBanque("qg-banque", nouvelleGare);
+  $("qg-niveaux").onclick=function(e){ var n=cible(e,"n"); if(n===null){ return; } qg.sans=(n=="sans"); marquer($("qg-niveaux"),"n",n); nouvelleGare(); };
+  $("qg-ligne").innerHTML=ligneHTML("qg-l");
+  $("qg-l").onclick=function(e){ var t=cible(e,"t"); if(t===null){ return; } repondreGare(t); };
+  bouton("qg-suivante","suivant","Phrase suivante");
+  $("qg-suivante").onclick=nouvelleGare;
+  nouvelleGare();
+}
+function nouvelleGare(){
+  qg.ph=phraseHasard(); qg.rep=false;
+  $("qg-phrase").innerHTML=rendrePhrase(qg.ph,{mode:"couleur",marq:!qg.sans});
+  var l=$("qg-l"); l.classList.remove("figee");
+  var st=l.querySelectorAll(".station"); for(var i=0;i<st.length;i++){ st[i].classList.remove("bonne"); st[i].classList.remove("fausse"); }
+  placerLoco(l,"",2);
+  retro($("qg-retro"),"","");
+  $("qg-suivante").hidden=true;
+  scoreGare();
+}
+function scoreGare(){ $("qg-score").textContent="Bonnes gares : "+qg.score+" / "+qg.total+"   ·   Série : "+qg.serie; }
+function repondreGare(t){
+  if(qg.rep){ return; }
+  qg.rep=true; qg.total++;
+  var l=$("qg-l"), bonne=qg.ph.t, T=T_(bonne);
+  placerLoco(l,t); l.classList.add("figee");
+  l.querySelector("[data-t='"+bonne+"']").classList.add("bonne");
+  if(t==bonne){
+    qg.score++; qg.serie++;
+    retro($("qg-retro"),"ok","Oui! C’est "+T.le+" : "+T.indice+"."+(qg.sans?"":" L’indice « "+qg.ph.marq+" » le confirme."));
+    if(qg.serie==10){ confettis(); }
+  } else {
+    qg.serie=0;
+    l.querySelector("[data-t='"+t+"']").classList.add("fausse");
+    retro($("qg-retro"),"oups","Pas cette gare-là. Regarde le verbe : "+T.indice+". C’est donc "+T.le+".");
+  }
+  $("qg-suivante").hidden=false;
+  scoreGare();
+}
+
+/* ---------------- 8. Chef de gare ---------------- */
+var cg={ph:null,err:null,rep:false,score:0,total:0};
+function fautif(v, t, p, s){
+  var o=[], T=T_(t), pr=v.impers ? "il" : PERS[p].pr, c=conj(v,t,p,s);
+  var r = v.g=="er" ? v.rad : v.imp, inf=v.inf, fut = v.g=="er" ? v.inf : v.fs;
+  if(t=="pres"){
+    if(v.g=="er"){
+      if(p==0){ o.push({f:r+"es",e:"Avec « je », la terminaison du présent est -e, sans s."}); }
+      if(p==1){ o.push({f:r+"e",e:"Avec « tu », la terminaison du présent est -es : il manque le s."}); }
+      if(p==2){ o.push({f:r+"es",e:"Avec « il » ou « elle », la terminaison du présent est -e, sans s."}); }
+      if(p==3){ o.push({f:r+"ont",e:"Avec « nous », la terminaison du présent est -ons."}); }
+      if(p==4){ o.push({f:inf,e:"Avec « vous », la terminaison est -ez. « "+inf+" », c’est l’infinitif."}); }
+      if(p==5){ o.push({f:r+"e",e:"Avec « ils » ou « elles », la terminaison est -ent. Le nt ne s’entend pas, mais il s’écrit."}); }
+    } else if(v.presFaux[p]){ o.push({f:v.presFaux[p],e:"Avec « "+pr+" », on écrit « "+c.mot+" ». "+v.astuce}); }
+  }
+  if(t=="imp"){
+    if(p==0 || p==1){ o.push({f:r+"ait",e:"Avec « "+pr+" », l’imparfait finit par -ais."}); }
+    if(p==2){ o.push({f:r+"ais",e:"Avec « il » ou « elle », l’imparfait finit par -ait."}); }
+    if(p==3){ o.push({f:r+"ons",e:"Avec « nous » à l’imparfait, on écrit -ions. La terminaison -ons, c’est le présent."}); }
+    if(p==4){ o.push({f:r+"ez",e:"Avec « vous » à l’imparfait, on écrit -iez. La terminaison -ez, c’est le présent."}); }
+    if(p==5){ o.push({f:r+"ait",e:"Avec « ils » ou « elles », l’imparfait finit par -aient."}); }
+  }
+  if(t=="pc"){
+    if(v.g=="er"){
+      o.push({f:AUX_AVOIR[p]+" "+inf,e:"Après l’auxiliaire avoir, on écrit le participe en -é. Truc : on dirait « "+AUX_AVOIR[p]+" mordu », donc -é."});
+      if(p==2){ o.push({f:"à "+r+"é",e:"« a » est le verbe avoir : il s’écrit sans accent. Truc : on peut le remplacer par « avait »."}); }
+      if(p==5){ o.push({f:"a "+r+"é",e:"Avec « ils » ou « elles », avoir devient « ont »."}); }
+      if(p==3){ o.push({f:"ont "+r+"é",e:"Avec « nous », avoir devient « avons »."}); }
+    } else {
+      var A = v.aux=="être" ? AUX_ETRE : AUX_AVOIR;
+      o.push({f:A[p]+" "+v.partFaux[0],e:"Le participe passé de « "+inf+" » est « "+v.part+" ». C’est une forme à retenir."});
+      if(v.aux=="être"){
+        o.push({f:AUX_AVOIR[p]+" "+v.part,e:"« "+inf+" » se conjugue avec l’auxiliaire être au passé composé."});
+        var acc=accord(s,p);
+        if(acc.aff && acc.ok.length==1){ o.push({f:A[p]+" "+v.part,e:"Avec l’auxiliaire être, le participe s’accorde avec le sujet : on ajoute « "+acc.aff+" »."}); }
+      } else {
+        if(p==2){ o.push({f:"à "+v.part,e:"« a » est le verbe avoir : il s’écrit sans accent."}); }
+        if(p==5){ o.push({f:"a "+v.part,e:"Avec « ils » ou « elles », avoir devient « ont »."}); }
+      }
+    }
+  }
+  if(t=="fp"){
+    o.push({f:AUX_ALLER[p]+" "+(v.g=="er" ? v.rad+"é" : v.part),e:"Après le verbe aller, le verbe reste à l’infinitif : « "+inf+" ». Truc : on dirait « "+AUX_ALLER[p]+" mordre »."});
+    if(p==0){ o.push({f:"va "+inf,e:"Avec « je », aller devient « vais »."}); }
+    if(p==3){ o.push({f:"vont "+inf,e:"Avec « nous », aller devient « allons »."}); }
+    if(p==5){ o.push({f:"va "+inf,e:"Avec « ils » ou « elles », aller devient « vont »."}); }
+  }
+  if(t=="fs"){
+    if(v.g!="er" && v.fsFaux){ o.push({f:v.fsFaux+T.term[p],e:"Au futur simple, « "+inf+" » a un radical spécial : « "+v.fs+" »."}); }
+    if(p==0){ o.push({f:fut+"a",e:"Avec « je », le futur simple finit par -ai."}); }
+    if(p==1){ o.push({f:fut+"a",e:"Avec « tu », le futur simple finit par -as : il manque le s."}); }
+    if(p==2){ o.push({f:fut+"as",e:"Avec « il » ou « elle », le futur simple finit par -a, sans s."}); }
+    if(p==3){ o.push({f:fut+"ont",e:"Avec « nous », le futur simple finit par -ons."}); }
+    if(p==4 && v.g=="er"){ o.push({f:r+"ez",e:"Au futur simple, on garde tout l’infinitif avant la terminaison : "+inf+"ez."}); }
+    if(p==4){ o.push({f:fut+"ai",e:"Avec « vous », le futur simple finit par -ez."}); }
+    if(p==5){ o.push({f:fut+"ons",e:"Avec « ils » ou « elles », le futur simple finit par -ont."}); }
+  }
+  var bons=[]; for(var i=0;i<o.length;i++){ if(c.accepte.indexOf(o[i].f)<0){ bons.push(o[i]); } }
+  return bons.length ? hasard(bons) : null;
+}
+function initChef(){
+  bouton("cg-ok","verifier","Bien accordé");
+  bouton("cg-faux","attention","À corriger");
+  bouton("cg-reveler","oeil","Révéler la correction");
+  bouton("cg-suivante","suivant","Train suivant");
+  initBanque("cg-banque", nouvelleChef);
+  $("cg-ok").onclick=function(){ repondreChef(false); };
+  $("cg-faux").onclick=function(){ repondreChef(true); };
+  $("cg-reveler").onclick=revelerChef;
+  $("cg-suivante").onclick=nouvelleChef;
+  nouvelleChef();
+}
+function nouvelleChef(){
+  var ph=phraseHasard();
+  cg.ph=ph; cg.err = Math.random()<0.65 ? fautif(ph.v,ph.t,ph.s.p,ph.s) : null; cg.rep=false;
+  $("cg-phrase").innerHTML=rendrePhrase(ph,{mode:"cible",verbe:(cg.err?cg.err.f:ph.c.mot)});
+  $("cg-choix").hidden=false;
+  retro($("cg-retro"),"",""); $("cg-corr").innerHTML="";
+  $("cg-reveler").hidden=true; $("cg-suivante").hidden=true;
+  $("cg-score").textContent="Inspections réussies : "+cg.score+" / "+cg.total;
+}
+function repondreChef(ditErreur){
+  if(cg.rep){ return; }
+  cg.rep=true; cg.total++;
+  var T=T_(cg.ph.t), pron=cg.ph.s.pron, bon=(ditErreur==!!cg.err);
+  if(bon){ cg.score++; }
+  if(cg.err){
+    retro($("cg-retro"), bon?"ok":"oups", bon ? "Bien vu, chef! Dites la correction à voix haute, puis révélez-la." : "Attention, une erreur se cache dans ce train. Cherchez-la, puis révélez la correction.");
+    $("cg-reveler").hidden=false;
+  } else {
+    retro($("cg-retro"), bon?"ok":"oups", (bon?"Exact! ":"Ce train est en règle. ")+T.au+", avec « "+pron+" », on écrit « "+cg.ph.c.mot+" ».");
+    $("cg-suivante").hidden=false;
+  }
+  $("cg-choix").hidden=true;
+  $("cg-score").textContent="Inspections réussies : "+cg.score+" / "+cg.total;
+}
+function revelerChef(){
+  $("cg-corr").innerHTML="<p class='phrase'>"+rendrePhrase(cg.ph,{mode:"couleur",sjOn:true})+"</p><p class='note'>"+cg.err.e+"</p>";
+  $("cg-reveler").hidden=true; $("cg-suivante").hidden=false;
+}
+
+/* ---------------- 9. Aide-mémoire ---------------- */
+var am={v:0};
+function initMemo(){
+  chips($("am-verbes"),VERB_ITEMS,0,"v");
+  $("am-verbes").onclick=function(e){ var v=cible(e,"v"); if(v===null){ return; } am.v=+v; marquer($("am-verbes"),"v",v); rendreMemo(); };
+  rendreMemo();
+}
+function rendreMemo(){
+  var v=VERBES[am.v], h="<table class='memo'><thead><tr><th></th>", i, p;
+  for(i=0;i<TEMPS.length;i++){ h+="<th scope='col'>"+TEMPS[i].nom+"</th>"; }
+  h+="</tr><tr class='rec'><th></th>";
+  for(i=0;i<TEMPS.length;i++){ h+="<th>"+recetteDe(v,TEMPS[i].id)+"</th>"; }
+  h+="</tr></thead><tbody>";
+  for(p=0;p<6;p++){
+    h+="<tr><th scope='row'>"+(v.impers ? (p==2?"il":PERS[p].pr) : (p==0?"je / j’":PERS[p].pr))+"</th>";
+    for(i=0;i<TEMPS.length;i++){ h+="<td>"+verbeHTML(conj(v,TEMPS[i].id,p).segs)+"</td>"; }
+    h+="</tr>";
+  }
+  $("am-table").innerHTML=h+"</tbody></table>";
+  $("am-astuce").innerHTML = v.g=="er" ? "" : "<b>Billet de « "+v.inf+" » :</b> "+v.astuce;
+}
+
+/* ---------------- Qui répond? ----------------
+   L’enseignant écrit ses prénoms : ils restent dans son navigateur et ne sont jamais envoyés. */
+var CLE_NOMS="declic-train-verbes-prenoms", mesNoms=[], paquetRep=[];
+try{ mesNoms=JSON.parse(localStorage.getItem(CLE_NOMS))||[]; }catch(e){ mesNoms=[]; }
+function tirer(){
+  if(!paquetRep.length){ paquetRep=melanger(mesNoms); }
+  var t=$("tirage-nom");
+  t.textContent=paquetRep.pop(); t.className="tirage-nom"; void t.offsetWidth; t.className="tirage-nom arrive";
+}
+function ouvrirTirage(liste){
+  $("tirage-voir").hidden=liste; $("tirage-liste").hidden=!liste; $("tirage").hidden=false;
+  if(liste){ $("tirage-champ").value=mesNoms.join("\n"); $("tirage-champ").focus(); } else { tirer(); }
+}
+$("btn-qui").innerHTML=ico("personne")+"<span>Qui répond?</span>";
+$("btn-qui").onclick=function(){ ouvrirTirage(!mesNoms.length); };
+$("tirage-autre").onclick=tirer;
+$("tirage-changer").onclick=function(){ ouvrirTirage(true); };
+$("tirage-fermer").onclick=$("tirage-annuler").onclick=function(){ $("tirage").hidden=true; };
+$("tirage").onclick=function(e){ if(e.target===this){ this.hidden=true; } };
+$("tirage-garder").onclick=function(){
+  mesNoms=$("tirage-champ").value.split(/[\n,;]+/).map(function(x){ return x.trim(); }).filter(Boolean); paquetRep=[];
+  try{ if(mesNoms.length){ localStorage.setItem(CLE_NOMS,JSON.stringify(mesNoms)); } else { localStorage.removeItem(CLE_NOMS); } }catch(e){}
+  if(mesNoms.length){ ouvrirTirage(false); } else { $("tirage").hidden=true; }
+};
+
+/* ---------------- Confettis ---------------- */
+function confettis(){
+  try{ if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches){ return; } }catch(e){}
+  var cv=$("confettis"), ctx=cv.getContext("2d");
+  var W=cv.width=window.innerWidth, H=cv.height=window.innerHeight;
+  var cols=["#1a4f9e","#6b2f7a","#f2a516","#1f5c3d","#2f3e4c"], parts=[];
+  for(var i=0;i<170;i++){
+    parts.push({x:W/2+(Math.random()-0.5)*W*0.35,y:H*0.4,vx:(Math.random()-0.5)*18,vy:-Math.random()*17-5,r:Math.random()*6.3,vr:(Math.random()-0.5)*0.3,w:9+Math.random()*9,h:6+Math.random()*6,c:hasard(cols)});
+  }
+  var debut=null;
+  function pas(ts){
+    if(debut===null){ debut=ts; }
+    ctx.clearRect(0,0,W,H);
+    for(var k=0;k<parts.length;k++){
+      var q=parts[k];
+      q.vy+=0.45; q.vx*=0.99; q.x+=q.vx; q.y+=q.vy; q.r+=q.vr;
+      ctx.save(); ctx.translate(q.x,q.y); ctx.rotate(q.r); ctx.fillStyle=q.c; ctx.fillRect(-q.w/2,-q.h/2,q.w,q.h); ctx.restore();
+    }
+    if(ts-debut<3200){ requestAnimationFrame(pas); } else { ctx.clearRect(0,0,W,H); }
+  }
+  requestAnimationFrame(pas);
+}
+
+/* ---------------- Plein écran (compatible Google Sites) ---------------- */
+function enPlein(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function majPlein(){
+  var actif = enPlein() || document.body.classList.contains("grand");
+  $("btn-plein").innerHTML=ico(actif?"quitter":"plein")+"<span>"+(actif?"Quitter":"Plein écran")+"</span>";
+}
+function copieAvecEtat(){
+  var balise="scr"+"ipt";
+  var inj="<"+balise+">window.ETAT_INITIAL="+JSON.stringify({onglet:ongletActif})+";<"+"/"+balise+">";
+  var src=SOURCE_HTML, i=src.indexOf("<head>");
+  if(i>=0){ src=src.slice(0,i+6)+inj+src.slice(i+6); } else { src=inj+src; }
+  return "<!doctype html>"+src;
+}
+function planB(){
+  var dansCadre=false;
+  try{ dansCadre = window.self!==window.top; }catch(e){ dansCadre=true; }
+  if(dansCadre){
+    var w=null;
+    try{
+      var blob=new Blob([copieAvecEtat()],{type:"text/html;charset=utf-8"});
+      w=window.open(URL.createObjectURL(blob),"_blank");
+    }catch(e){ w=null; }
+    if(w){ return; }
+  }
+  document.body.classList.add("grand"); majPlein();
+}
+$("btn-plein").onclick=function(){
+  var d=document, el=d.documentElement;
+  if(enPlein()){ var sortir=d.exitFullscreen||d.webkitExitFullscreen; if(sortir){ sortir.call(d); } return; }
+  if(d.body.classList.contains("grand")){ d.body.classList.remove("grand"); majPlein(); return; }
+  var req=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(!req){ planB(); return; }
+  var res=null;
+  try{ res=req.call(el); }catch(e){ planB(); return; }
+  if(res && res.then){ res.then(function(){ majPlein(); },function(){ planB(); }); }
+  else { setTimeout(function(){ if(!enPlein()){ planB(); } },350); }
+};
+document.addEventListener("fullscreenchange",majPlein);
+document.addEventListener("webkitfullscreenchange",majPlein);
+
+/* ---------------- Démarrage ---------------- */
+initIntention(); initCouper(); initSujet(); initTemps(); initIrreg(); initModelage(); initAssemble(); initGare(); initChef(); initMemo();
+majPlein();
+if(ETAT0 && typeof ETAT0.onglet=="number"){ montrer(ETAT0.onglet); }
+</script>
+</body>
+</html>

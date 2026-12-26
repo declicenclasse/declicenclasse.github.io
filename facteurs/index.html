@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Facteurs chevauchants</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --papier: #F6F4EE;
+    --grille: rgba(28, 42, 74, 0.05);
+    --carte: #FFFFFF;
+    --encre: #1C2A4A;
+    --trait: #C9D4EC;
+    --texte-discret: #47536B;
+    --texte-fantome: #3B4A66;
+    --accent: #D9480F;
+    --rouge: #DC2626;
+    --bleu: #2563EB;
+    --vert: #16A34A;
+    --rouge-encre: #991B1B;
+    --bleu-encre: #1E40AF;
+    --vert-encre: #166534;
+    --ok: #14532D;
+    --erreur: #991B1B;
+    --info: #7A4E00;
+    --aide-fond: #FDEBE0;
+    --aide-trait: #F0B98C;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { color-scheme: light; }
+  body {
+    margin: 0;
+    color: var(--encre);
+    font-family: "Nunito", system-ui, -apple-system, sans-serif;
+    background-color: var(--papier);
+    background-image: linear-gradient(var(--grille) 1px, transparent 1px),
+                      linear-gradient(90deg, var(--grille) 1px, transparent 1px);
+    background-size: 32px 32px;
+    -webkit-text-size-adjust: 100%;
+    touch-action: manipulation;
+  }
+  button { font-family: inherit; }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .entete {
+    background: var(--encre);
+    color: #FFFFFF;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .marque { display: flex; align-items: center; gap: 14px; }
+  .logo {
+    width: 48px; height: 48px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 13px;
+    display: flex; align-items: center; justify-content: center;
+    flex: 0 0 auto;
+  }
+  .entete h1 {
+    margin: 0;
+    font-family: "Fredoka", "Nunito", sans-serif;
+    font-weight: 600;
+    font-size: 1.55rem;
+    letter-spacing: 0.2px;
+  }
+  .entete p {
+    margin: 3px 0 0;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: #C9D4EC;
+  }
+
+  .aire {
+    display: grid;
+    grid-template-columns: 315px minmax(0, 1fr);
+    gap: 16px;
+    max-width: 1180px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 16px;
+  }
+  .col-gauche { display: flex; flex-direction: column; gap: 14px; }
+  .col-droite { display: flex; flex-direction: column; align-items: center; }
+
+  .carte {
+    background: var(--carte);
+    border: 2px solid var(--trait);
+    border-radius: 18px;
+    padding: 16px;
+  }
+  .carte h2 {
+    margin: 0 0 10px;
+    font-family: "Fredoka", "Nunito", sans-serif;
+    font-weight: 600;
+    font-size: 1.05rem;
+  }
+
+  #liste-niveaux { display: flex; flex-direction: column; gap: 8px; }
+  .btn-niveau {
+    min-height: 54px;
+    text-align: left;
+    border: 2px solid var(--trait);
+    border-radius: 14px;
+    background: #FFFFFF;
+    padding: 8px 12px;
+    cursor: pointer;
+  }
+  .btn-niveau .nom {
+    display: block;
+    font-family: "Fredoka", "Nunito", sans-serif;
+    font-weight: 600;
+    font-size: 0.98rem;
+    color: var(--encre);
+  }
+  .btn-niveau .desc {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--texte-discret);
+  }
+  .btn-niveau.actif {
+    border-color: var(--encre);
+    background: #EDF1F8;
+    box-shadow: 0 3px 0 rgba(28, 42, 74, 0.25);
+  }
+
+  .etapes { margin: 0; padding: 0; list-style: none; }
+  .etapes li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 8px 0;
+    font-size: 0.92rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .etapes .num {
+    flex: 0 0 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #EDF1F8;
+    border: 2px solid var(--trait);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Fredoka", "Nunito", sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+
+  .btn {
+    min-height: 54px;
+    border: none;
+    border-radius: 14px;
+    font-family: "Fredoka", "Nunito", sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 0 18px;
+  }
+  .btn-glace {
+    background: #FFFFFF;
+    color: var(--encre);
+    border: 2px solid var(--texte-discret);
+    box-shadow: 0 3px 0 rgba(28, 42, 74, 0.2);
+  }
+  .btn-glace:active { transform: translateY(3px); box-shadow: none; }
+  .btn-plein {
+    background: var(--accent);
+    color: #FFFFFF;
+    box-shadow: 0 4px 0 #A3360B;
+  }
+  .btn-plein:active { transform: translateY(4px); box-shadow: none; }
+  #b-indice { width: 100%; margin-top: 12px; }
+
+  .boite-aide {
+    margin-top: 10px;
+    background: var(--aide-fond);
+    border: 2px solid var(--aide-trait);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+
+  details.ens summary {
+    cursor: pointer;
+    font-family: "Fredoka", "Nunito", sans-serif;
+    font-weight: 600;
+    font-size: 1.05rem;
+  }
+  details.ens p {
+    margin: 10px 0 0;
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  .scene {
+    position: relative;
+    width: min(430px, 100%, 62vh);
+    aspect-ratio: 1 / 1;
+    margin: 0 auto;
+  }
+  .venn { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .c-r { fill: rgba(220, 38, 38, 0.10); stroke: var(--rouge); stroke-width: 4; }
+  .c-b { fill: rgba(37, 99, 235, 0.10); stroke: var(--bleu); stroke-width: 4; }
+  .c-v { fill: rgba(22, 163, 74, 0.10); stroke: var(--vert); stroke-width: 4; }
+
+  .etiquette {
+    position: absolute;
+    width: 42%;
+    text-align: center;
+    font-family: "Fredoka", "Nunito", sans-serif;
+    font-weight: 600;
+    font-size: clamp(0.72rem, 2.3vw, 0.9rem);
+    line-height: 1.2;
+    background: rgba(255, 255, 255, 0.92);
+    border: 2px solid;
+    border-radius: 10px;
+    padding: 4px 6px;
+  }
+  #etiquette-0 { top: 1%; left: 0; }
+  #etiquette-1 { top: 1%; right: 0; }
+  #etiquette-2 { bottom: 1%; left: 29%; }
+  .et-r { color: var(--rouge-encre); border-color: #ECA9A9; }
+  .et-b { color: var(--bleu-encre); border-color: #A9BBE7; }
+  .et-v { color: var(--vert-encre); border-color: #A5CDB0; }
+
+  .hors {
+    position: absolute;
+    bottom: 1%; left: 1%;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--encre);
+    background: rgba(255, 255, 255, 0.92);
+    border: 2px solid var(--trait);
+    border-radius: 9px;
+    padding: 4px 7px;
+  }
+
+  .zones { position: absolute; inset: 0; }
+  .zone {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 54px;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Fredoka", "Nunito", sans-serif;
+    font-weight: 600;
+    font-size: 1.3rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--encre);
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.55);
+    border: 2px dashed rgba(28, 42, 74, 0.5);
+  }
+  .zone.pleine {
+    background: #FFFFFF;
+    border: 3px solid var(--encre);
+    box-shadow: 0 3px 0 rgba(28, 42, 74, 0.3);
+  }
+  .zone.ok { background: var(--ok); border: 3px solid #0B3D1F; color: #FFFFFF; }
+  .zone.ko { background: var(--erreur); border: 3px solid #6B0F0F; color: #FFFFFF; }
+
+  @keyframes apparait {
+    0%   { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
+    70%  { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  }
+  .zone.apparait { animation: apparait 0.28s ease-out; }
+
+  @keyframes tremble {
+    10%, 90% { transform: translate(calc(-50% - 2px), -50%); }
+    20%, 80% { transform: translate(calc(-50% + 4px), -50%); }
+    30%, 50%, 70% { transform: translate(calc(-50% - 6px), -50%); }
+    40%, 60% { transform: translate(calc(-50% + 6px), -50%); }
+    100% { transform: translate(-50%, -50%); }
+  }
+  .zone.ko { animation: tremble 0.5s both; }
+
+  .actions {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    max-width: 520px;
+    margin: 14px auto 0;
+  }
+  .actions .btn { flex: 1; }
+  #b-verifier { flex: 1.6; }
+
+  .banque {
+    width: 100%;
+    max-width: 520px;
+    margin: 14px auto 0;
+    background: #EDF1F8;
+    border: 2px solid var(--trait);
+    border-radius: 18px;
+    padding: 12px 14px;
+  }
+  .titre-banque {
+    margin: 0 0 8px;
+    text-align: center;
+    font-family: "Fredoka", "Nunito", sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .tuiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    min-height: 58px;
+  }
+  .tuile {
+    width: 58px;
+    height: 58px;
+    border-radius: 14px;
+    background: #FFFFFF;
+    border: 2px solid var(--texte-discret);
+    box-shadow: 0 4px 0 rgba(28, 42, 74, 0.18);
+    font-family: "Fredoka", "Nunito", sans-serif;
+    font-weight: 600;
+    font-size: 1.35rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--encre);
+    cursor: pointer;
+  }
+  .tuile:active { transform: translateY(4px); box-shadow: none; }
+  .tuile.choisie {
+    background: var(--encre);
+    border-color: var(--encre);
+    color: #FFFFFF;
+    transform: translateY(-3px);
+    box-shadow: 0 5px 0 rgba(28, 42, 74, 0.3);
+  }
+  .tuile-fantome {
+    margin: auto;
+    color: var(--texte-fantome);
+    font-style: italic;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  #message {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.92);
+    opacity: 0;
+    transition: transform 0.25s, opacity 0.25s;
+    background: var(--encre);
+    color: #FFFFFF;
+    border-radius: 14px;
+    padding: 14px 20px;
+    font-family: "Fredoka", "Nunito", sans-serif;
+    font-weight: 600;
+    font-size: 1.02rem;
+    text-align: center;
+    max-width: min(560px, 92%);
+    z-index: 60;
+    pointer-events: none;
+  }
+  #message.visible { opacity: 1; transform: translateX(-50%) scale(1); }
+  #message.ok { background: var(--ok); }
+  #message.info { background: var(--info); }
+  #message.erreur { background: var(--erreur); }
+
+  .voile {
+    position: fixed;
+    inset: 0;
+    background: rgba(28, 42, 74, 0.68);
+    z-index: 70;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .carte-success {
+    background: #FFFFFF;
+    border-radius: 22px;
+    max-width: 400px;
+    width: 100%;
+    padding: 26px;
+    text-align: center;
+    transform: scale(0.6);
+    opacity: 0;
+    transition: transform 0.3s, opacity 0.3s;
+  }
+  .carte-success.ouverte { transform: scale(1); opacity: 1; }
+  .carte-success h2 {
+    margin: 8px 0 6px;
+    font-family: "Fredoka", "Nunito", sans-serif;
+    font-weight: 600;
+    font-size: 1.8rem;
+    color: var(--ok);
+  }
+  .carte-success p { margin: 0 0 18px; font-weight: 700; }
+  #b-suivant { width: 100%; min-height: 56px; }
+
+  #confettis { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 65; }
+
+  footer {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 4px 16px 12px;
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--texte-discret);
+  }
+
+  body.grand .entete p,
+  body.grand footer,
+  body.grand .ens { display: none; }
+
+  @media (max-width: 959px) {
+    .aire { grid-template-columns: 1fr; }
+    #liste-niveaux { flex-direction: row; flex-wrap: wrap; }
+    .btn-niveau { flex: 1 1 45%; }
+    .btn-niveau .desc { display: none; }
+    .scene { width: min(420px, 92vw, 62vh); }
+    .zone { width: 48px; }
+  }
+  @media (min-width: 960px) and (max-height: 940px) { .scene { width: min(400px, 100%, 50vh); } .zone { width: 48px; } .hors { left: -13%; } #zone-h { left: 5% !important; } }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="entete">
+  <div class="marque">
+    <div class="logo" aria-hidden="true">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8">
+        <circle cx="9" cy="10" r="5.6"/>
+        <circle cx="15" cy="10" r="5.6"/>
+        <circle cx="12" cy="15" r="5.6"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Facteurs chevauchants</h1>
+      <p>Multiples et facteurs à trier dans un diagramme de Venn · 4e à 6e année</p>
+    </div>
+  </div>
+  <button id="plein" class="btn btn-glace" type="button">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/>
+    </svg>
+    <span id="plein-txt">Plein écran</span>
+  </button>
+</header>
+
+<main class="aire">
+  <aside class="col-gauche">
+    <section class="carte">
+      <h2>Niveaux</h2>
+      <div id="liste-niveaux"></div>
+    </section>
+
+    <section class="carte">
+      <h2>Comment jouer</h2>
+      <ol class="etapes">
+        <li><span class="num">1</span><span>Touche un nombre dans la banque.</span></li>
+        <li><span class="num">2</span><span>Touche la zone du diagramme où il appartient.</span></li>
+        <li><span class="num">3</span><span>Dans une zone croisée, il doit respecter toutes les règles qui se croisent.</span></li>
+        <li><span class="num">4</span><span>Touche un nombre déjà placé pour le renvoyer dans la banque.</span></li>
+      </ol>
+      <button id="b-indice" class="btn btn-glace" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9.5 18h5"/><path d="M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.9 10.6c.6.5.9 1.4.9 2.4h6c0-1 .3-1.9.9-2.4A6 6 0 0 0 12 3z"/>
+        </svg>
+        Indice
+      </button>
+      <div id="boite-aide" class="boite-aide" hidden></div>
+    </section>
+
+    <details class="carte ens">
+      <summary>Pour l'enseignant</summary>
+      <p>Cet outil travaille la relation multiplicative : reconnaître les multiples et les facteurs d'un nombre, puis trier les nombres selon plusieurs règles à la fois à l'aide d'un diagramme de Venn. Lien avec le programme-cadre de mathématiques de l'Ontario (2020), domaine B, Nombres : 5e année, B2.1 (relations entre les opérations, dont la relation multiplicative et de divisibilité) et B2.2 (faits de multiplication et de division jusqu'à 12 × 12, socle pour reconnaître les multiples et les facteurs) ; 6e année, B2.2 (critères de divisibilité par 2, 3, 4, 5, 6, 8, 9 et 10). Après une vérification, les nombres mal placés retournent dans la banque et une aide ciblée nomme la règle à revoir, sans donner la réponse.</p>
+    </details>
+  </aside>
+
+  <section class="col-droite">
+    <div class="scene">
+      <svg class="venn" viewBox="0 0 400 400" aria-hidden="true">
+        <circle cx="150" cy="150" r="120" class="c-r"/>
+        <circle cx="250" cy="150" r="120" class="c-b"/>
+        <circle cx="200" cy="236" r="120" class="c-v"/>
+      </svg>
+      <div id="etiquette-0" class="etiquette et-r">Règle 1</div>
+      <div id="etiquette-1" class="etiquette et-b">Règle 2</div>
+      <div id="etiquette-2" class="etiquette et-v">Règle 3</div>
+      <div class="hors">Aucune des trois règles</div>
+      <div id="zones" class="zones"></div>
+    </div>
+
+    <div class="actions">
+      <button id="b-vider" class="btn btn-glace" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/>
+        </svg>
+        Vider le diagramme
+      </button>
+      <button id="b-verifier" class="btn btn-plein" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 12.5l5 5L20 6.5"/>
+        </svg>
+        Vérifier
+      </button>
+    </div>
+
+    <div class="banque">
+      <h2 class="titre-banque">Nombres à placer</h2>
+      <div id="banque-tuiles" class="tuiles"></div>
+    </div>
+  </section>
+</main>
+
+<footer>Outil conçu par M. Rodrigue Oligny, EAO</footer>
+
+<div id="message" role="status" aria-live="polite"></div>
+
+<div id="voile" class="voile" hidden>
+  <div id="carte-success" class="carte-success">
+    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#D9480F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.2 9.4l6.1-.8z"/>
+    </svg>
+    <h2>Bravo !</h2>
+    <p>Chaque nombre respecte les règles de sa zone.</p>
+    <button id="b-suivant" class="btn btn-plein" type="button">Niveau suivant</button>
+  </div>
+</div>
+
+<canvas id="confettis"></canvas>
+
+<script>
+var SOURCE = "";
+try { SOURCE = "<!doctype html>\n" + document.documentElement.outerHTML; } catch (e) {}
+
+function $(id) { return document.getElementById(id); }
+
+function reduit() {
+  try {
+    if (window.matchMedia) { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  } catch (e) {}
+  return false;
+}
+
+function melanger(t) {
+  var i, j, tmp;
+  for (i = t.length - 1; i > 0; i--) {
+    j = Math.floor(Math.random() * (i + 1));
+    tmp = t[i]; t[i] = t[j]; t[j] = tmp;
+  }
+  return t;
+}
+
+var NIVEAUX = [
+  {
+    nom: "Niveau 1 · Échauffement",
+    desc: "Multiples de 2 et de 5, facteurs de 20.",
+    etiquettes: ["Multiples de 2", "Multiples de 5", "Facteurs de 20"],
+    phrases: ["un multiple de 2", "un multiple de 5", "un facteur de 20"],
+    regles: [
+      function (n) { return n % 2 === 0; },
+      function (n) { return n % 5 === 0; },
+      function (n) { return 20 % n === 0; }
+    ],
+    sac: [14, 35, 1, 30, 4, 5, 20, 7],
+    aide: "Un multiple est dans la table de multiplication : 10 et 15 sont des multiples de 5. Un facteur divise exactement la cible : 4 est un facteur de 20."
+  },
+  {
+    nom: "Niveau 2 · Attention aux croisements",
+    desc: "Multiples de 5 et de 4, facteurs de 40.",
+    etiquettes: ["Multiples de 5", "Multiples de 4", "Facteurs de 40"],
+    phrases: ["un multiple de 5", "un multiple de 4", "un facteur de 40"],
+    regles: [
+      function (n) { return n % 5 === 0; },
+      function (n) { return n % 4 === 0; },
+      function (n) { return 40 % n === 0; }
+    ],
+    sac: [25, 28, 2, 60, 10, 8, 40, 9],
+    aide: "Cherche le nombre qui est à la fois multiple de 4, multiple de 5 et facteur de 40 : il va au centre du diagramme."
+  },
+  {
+    nom: "Niveau 3 · Experts des tables",
+    desc: "Multiples de 3 et de 4, facteurs de 24.",
+    etiquettes: ["Multiples de 3", "Multiples de 4", "Facteurs de 24"],
+    phrases: ["un multiple de 3", "un multiple de 4", "un facteur de 24"],
+    regles: [
+      function (n) { return n % 3 === 0; },
+      function (n) { return n % 4 === 0; },
+      function (n) { return 24 % n === 0; }
+    ],
+    sac: [21, 20, 1, 36, 6, 8, 12, 5],
+    aide: "Multiple de 3 : additionne les chiffres du nombre, si la somme est divisible par 3, c'en est un. Multiple de 4 : regarde ses deux derniers chiffres."
+  },
+  {
+    nom: "Niveau 4 · Maîtres des règles",
+    desc: "Multiples de 6 et de 9, facteurs de 90.",
+    etiquettes: ["Multiples de 6", "Multiples de 9", "Facteurs de 90"],
+    phrases: ["un multiple de 6", "un multiple de 9", "un facteur de 90"],
+    regles: [
+      function (n) { return n % 6 === 0; },
+      function (n) { return n % 9 === 0; },
+      function (n) { return 90 % n === 0; }
+    ],
+    sac: [12, 27, 5, 36, 6, 45, 18, 7],
+    aide: "Divisibilité par 6 : le nombre doit être pair et divisible par 3. Divisibilité par 9 : additionne ses chiffres."
+  }
+];
+
+var ZONES = [
+  { id: "a", region: [1, 0, 0], top: "32.5%", left: "22.5%" },
+  { id: "b", region: [0, 1, 0], top: "32.5%", left: "77.5%" },
+  { id: "c", region: [0, 0, 1], top: "75%", left: "50%" },
+  { id: "d", region: [1, 0, 1], top: "52.5%", left: "32.5%" },
+  { id: "e", region: [0, 1, 1], top: "52.5%", left: "67.5%" },
+  { id: "f", region: [1, 1, 0], top: "22.5%", left: "50%" },
+  { id: "g", region: [1, 1, 1], top: "43.75%", left: "50%" },
+  { id: "h", region: [0, 0, 0], top: "85%", left: "12.5%" }
+];
+
+var etat = { niveau: 0, sac: [], cases: {}, choisi: null, jeton: 0 };
+var msgJeton = 0;
+
+function chargerNiveau(i) {
+  var N, j;
+  etat.niveau = i;
+  N = NIVEAUX[i];
+  etat.sac = melanger(N.sac.slice(0));
+  etat.cases = {};
+  for (j = 0; j < ZONES.length; j++) { etat.cases[ZONES[j].id] = null; }
+  etat.choisi = null;
+  etat.jeton++;
+  $("boite-aide").hidden = true;
+  construireListe();
+  for (j = 0; j < 3; j++) { $("etiquette-" + j).textContent = N.etiquettes[j]; }
+  construireZones();
+  majZones();
+  majBanque();
+}
+
+function construireListe() {
+  var c, i, b;
+  c = $("liste-niveaux");
+  c.innerHTML = "";
+  for (i = 0; i < NIVEAUX.length; i++) {
+    b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn-niveau" + (i === etat.niveau ? " actif" : "");
+    b.setAttribute("aria-pressed", i === etat.niveau ? "true" : "false");
+    b.innerHTML = '<span class="nom">' + NIVEAUX[i].nom + '</span><span class="desc">' + NIVEAUX[i].desc + "</span>";
+    b.addEventListener("click", (function (k) { return function () { chargerNiveau(k); }; })(i));
+    c.appendChild(b);
+  }
+}
+
+function construireZones() {
+  var c, i, el;
+  c = $("zones");
+  c.innerHTML = "";
+  for (i = 0; i < ZONES.length; i++) {
+    el = document.createElement("div");
+    el.id = "zone-" + ZONES[i].id;
+    el.className = "zone";
+    el.setAttribute("aria-label", "Case du diagramme");
+    el.addEventListener("click", (function (k) { return function () { clicZone(ZONES[k].id); }; })(i));
+    c.appendChild(el);
+  }
+}
+
+function majZones(animeId) {
+  var i, z, el, v;
+  for (i = 0; i < ZONES.length; i++) {
+    z = ZONES[i];
+    el = $("zone-" + z.id);
+    el.style.top = z.top;
+    el.style.left = z.left;
+    v = etat.cases[z.id];
+    if (v !== null) {
+      el.textContent = "" + v;
+      el.className = "zone pleine" + (z.id === animeId ? " apparait" : "");
+    } else {
+      el.textContent = "";
+      el.className = "zone";
+    }
+  }
+}
+
+function majBanque() {
+  var c, i, b, f;
+  c = $("banque-tuiles");
+  c.innerHTML = "";
+  if (etat.sac.length === 0) {
+    f = document.createElement("div");
+    f.className = "tuile-fantome";
+    f.textContent = "Tous les nombres sont placés !";
+    c.appendChild(f);
+    return;
+  }
+  for (i = 0; i < etat.sac.length; i++) {
+    b = document.createElement("button");
+    b.type = "button";
+    b.className = "tuile" + (etat.sac[i] === etat.choisi ? " choisie" : "");
+    b.textContent = "" + etat.sac[i];
+    b.setAttribute("aria-pressed", etat.sac[i] === etat.choisi ? "true" : "false");
+    b.addEventListener("click", (function (v) { return function () { clicTuile(v); }; })(etat.sac[i]));
+    c.appendChild(b);
+  }
+}
+
+function retirerDuSac(n) {
+  var i, r = [];
+  for (i = 0; i < etat.sac.length; i++) {
+    if (etat.sac[i] !== n) { r.push(etat.sac[i]); }
+  }
+  etat.sac = r;
+}
+
+function clicTuile(n) {
+  etat.choisi = (etat.choisi === n) ? null : n;
+  majBanque();
+}
+
+function clicZone(id) {
+  var cur = etat.cases[id], anime = null;
+  etat.jeton++;
+  if (cur !== null) {
+    if (etat.choisi !== null) {
+      etat.cases[id] = etat.choisi;
+      retirerDuSac(etat.choisi);
+      etat.sac.push(cur);
+      anime = id;
+    } else {
+      etat.cases[id] = null;
+      etat.sac.push(cur);
+    }
+  } else {
+    if (etat.choisi !== null) {
+      etat.cases[id] = etat.choisi;
+      retirerDuSac(etat.choisi);
+      anime = id;
+    }
+  }
+  etat.choisi = null;
+  majZones(anime);
+  majBanque();
+}
+
+function toutVider() {
+  var i;
+  etat.jeton++;
+  for (i = 0; i < ZONES.length; i++) {
+    if (etat.cases[ZONES[i].id] !== null) {
+      etat.sac.push(etat.cases[ZONES[i].id]);
+      etat.cases[ZONES[i].id] = null;
+    }
+  }
+  etat.choisi = null;
+  majZones();
+  majBanque();
+}
+
+function verifier() {
+  var N = NIVEAUX[etat.niveau];
+  var i, z, v, el, faux = [], pleines = 0, j;
+  for (i = 0; i < ZONES.length; i++) {
+    if (etat.cases[ZONES[i].id] !== null) { pleines++; }
+  }
+  if (pleines < ZONES.length) {
+    montrerMessage("Place d'abord tous les nombres dans le diagramme.", "info");
+    return;
+  }
+  etat.jeton++;
+  j = etat.jeton;
+  for (i = 0; i < ZONES.length; i++) {
+    z = ZONES[i];
+    v = etat.cases[z.id];
+    el = $("zone-" + z.id);
+    var a = [!!N.regles[0](v), !!N.regles[1](v), !!N.regles[2](v)];
+    if (a[0] === !!z.region[0] && a[1] === !!z.region[1] && a[2] === !!z.region[2]) {
+      el.className = "zone pleine ok";
+    } else {
+      el.className = "zone pleine ko";
+      faux.push({ id: z.id, val: v, attendu: z.region, actuel: a });
+    }
+  }
+  if (faux.length === 0) {
+    montrerMessage("Parfait ! Chaque nombre respecte les règles de sa zone.", "ok");
+    confettis();
+    setTimeout(function () { if (etat.jeton === j) { ouvrirSucces(); } }, 700);
+  } else {
+    var txt = faux.length === 1 ? "1 nombre est mal placé." : faux.length + " nombres sont mal placés.";
+    montrerMessage(txt + " Ils retournent dans la banque.", "erreur");
+    montrerAide(phraseAide(faux[0]));
+    setTimeout(function () {
+      var k;
+      if (etat.jeton !== j) { return; }
+      for (k = 0; k < faux.length; k++) {
+        if (etat.cases[faux[k].id] === faux[k].val) {
+          etat.sac.push(faux[k].val);
+          etat.cases[faux[k].id] = null;
+        }
+      }
+      majZones();
+      majBanque();
+    }, 1400);
+  }
+}
+
+function phraseAide(f) {
+  var N = NIVEAUX[etat.niveau], i;
+  for (i = 0; i < 3; i++) {
+    if (!!f.attendu[i] !== f.actuel[i]) {
+      if (f.attendu[i]) { return "Pense au " + f.val + " : il n'est pas " + N.phrases[i] + "."; }
+      return "Pense au " + f.val + " : il est quand même " + N.phrases[i] + ".";
+    }
+  }
+  return "";
+}
+
+function montrerAide(t) {
+  var b = $("boite-aide");
+  b.textContent = t;
+  b.hidden = false;
+}
+
+function montrerMessage(t, type) {
+  var el = $("message"), monJeton;
+  msgJeton++;
+  monJeton = msgJeton;
+  el.textContent = t;
+  el.className = type + " visible";
+  setTimeout(function () {
+    if (msgJeton === monJeton) { el.className = ""; }
+  }, 3400);
+}
+
+function ouvrirSucces() {
+  var dernier = etat.niveau === NIVEAUX.length - 1;
+  $("b-suivant").textContent = dernier ? "Rejouer depuis le début" : "Niveau suivant";
+  $("voile").hidden = false;
+  setTimeout(function () { $("carte-success").classList.add("ouverte"); }, 20);
+}
+
+function fermerSucces() {
+  $("carte-success").classList.remove("ouverte");
+  setTimeout(function () {
+    $("voile").hidden = true;
+    if (etat.niveau === NIVEAUX.length - 1) { chargerNiveau(0); } else { chargerNiveau(etat.niveau + 1); }
+  }, 300);
+}
+
+function confettis() {
+  if (reduit()) { return; }
+  var cv = $("confettis"), ctx = null, raf, couleurs = ["#D9480F", "#1C2A4A", "#DC2626", "#2563EB", "#16A34A"];
+  var parts = [], i, debut, duree = 3000;
+  try { if (cv.getContext) { ctx = cv.getContext("2d"); } } catch (e) { ctx = null; }
+  if (!ctx) { return; }
+  raf = window.requestAnimationFrame;
+  if (!raf) { return; }
+  cv.width = window.innerWidth;
+  cv.height = window.innerHeight;
+  for (i = 0; i < 130; i++) {
+    parts.push({
+      x: Math.random() * cv.width,
+      y: -30 - Math.random() * cv.height * 0.5,
+      w: 7 + Math.random() * 7,
+      h: 4 + Math.random() * 5,
+      c: couleurs[Math.floor(Math.random() * couleurs.length)],
+      vx: (Math.random() - 0.5) * 2.2,
+      vy: 2 + Math.random() * 3.2,
+      a: Math.random() * Math.PI
+    });
+  }
+  debut = Date.now();
+  (function boucle() {
+    var t = Date.now() - debut, i, p;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    for (i = 0; i < parts.length; i++) {
+      p = parts[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.a += 0.08;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.a);
+      ctx.fillStyle = p.c;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    }
+    if (t < duree) { raf(boucle); } else { ctx.clearRect(0, 0, cv.width, cv.height); }
+  })();
+}
+
+var bPlein = $("plein");
+function estPlein() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement) || document.body.classList.contains("grand");
+}
+function majPlein() {
+  $("plein-txt").textContent = estPlein() ? "Quitter" : "Plein écran";
+}
+function etatJson() {
+  var r = "{}";
+  try { r = JSON.stringify({ n: etat.niveau, c: etat.cases, s: etat.sac }); } catch (e) {}
+  return r;
+}
+function secours() {
+  var dansCadre = false, html, url, w = null;
+  try { dansCadre = window.self !== window.top; } catch (e) { dansCadre = true; }
+  if (dansCadre && SOURCE && window.Blob && window.URL) {
+    html = SOURCE.replace("<head>", "<head><script>window.ETAT_INITIAL = " + etatJson() + ";<\/script>");
+    try { url = URL.createObjectURL(new Blob([html], { type: "text/html" })); w = window.open(url, "_blank"); } catch (e) { w = null; }
+    if (w) { return; }
+  }
+  document.body.classList.add("grand");
+  majPlein();
+}
+bPlein.addEventListener("click", function () {
+  var de = document.documentElement, req, sortie, res;
+  if (document.fullscreenElement || document.webkitFullscreenElement) {
+    sortie = document.exitFullscreen || document.webkitExitFullscreen;
+    if (sortie) { sortie.call(document); }
+    return;
+  }
+  if (document.body.classList.contains("grand")) {
+    document.body.classList.remove("grand");
+    majPlein();
+    return;
+  }
+  req = de.requestFullscreen || de.webkitRequestFullscreen;
+  if (!req) { secours(); return; }
+  try {
+    res = req.call(de);
+    if (res && res.then) { res.then(null, secours); }
+  } catch (e) { secours(); }
+});
+document.addEventListener("fullscreenchange", majPlein);
+document.addEventListener("webkitfullscreenchange", majPlein);
+majPlein();
+
+$("b-indice").addEventListener("click", function () { montrerAide(NIVEAUX[etat.niveau].aide); });
+$("b-vider").addEventListener("click", toutVider);
+$("b-verifier").addEventListener("click", verifier);
+$("b-suivant").addEventListener("click", fermerSucces);
+
+(function init() {
+  var e = window.ETAT_INITIAL;
+  if (e && typeof e.n === "number") {
+    chargerNiveau(Math.max(0, Math.min(e.n, NIVEAUX.length - 1)));
+    if (e.c) { etat.cases = e.c; }
+    if (e.s && e.s.length) { etat.sac = e.s; }
+    etat.choisi = null;
+    majZones();
+    majBanque();
+  } else {
+    chargerNiveau(0);
+  }
+})();
+</script>
+</body>
+</html>

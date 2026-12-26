@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Quartier, Mon Choix — Citoyenneté active en Ontario</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --rouge:    #e63946;
+            --bleu:     #457b9d;
+            --bleu-f:   #1d3557;
+            --vert:     #2d6a4f;
+            --vert-cl:  #d8f3dc;
+            --jaune:    #ffd166;
+            --orange:   #f4a261;
+            --fond:     #f4f7fb;
+            --blanc:    #ffffff;
+            --gris:     #8d99ae;
+            --gris-cl:  #edf2f4;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--fond);
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        /* ===== EN-TÊTE ===== */
+        #entete {
+            background: linear-gradient(135deg, var(--bleu-f) 0%, var(--bleu) 100%);
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            box-shadow: 0 4px 16px rgba(0,0,0,.25);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        #entete h1 {
+            font-family: 'Baloo 2', cursive;
+            font-size: 1.3rem;
+            line-height: 1.1;
+        }
+        #entete h1 small {
+            display: block;
+            font-family: 'Nunito', sans-serif;
+            font-size: .7rem;
+            font-weight: 600;
+            opacity: .75;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+        }
+        #badge-curriculum {
+            background: rgba(255,255,255,.18);
+            border: 1px solid rgba(255,255,255,.35);
+            border-radius: 20px;
+            font-size: .65rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+
+        /* ===== BARRE DE PROGRESSION MOIS ===== */
+        #barre-mois {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .dot-mois {
+            width: 14px; height: 14px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.25);
+            border: 2px solid rgba(255,255,255,.4);
+            transition: background .3s, border-color .3s;
+        }
+        .dot-mois.fait { background: var(--jaune); border-color: var(--jaune); }
+        .dot-mois.actif { background: white; border-color: white; transform: scale(1.25); }
+
+        /* ===== JAUGES ===== */
+        #jauges {
+            display: flex;
+            gap: 8px;
+            padding: 10px 16px;
+            background: var(--blanc);
+            border-bottom: 2px solid var(--gris-cl);
+            flex-wrap: wrap;
+        }
+        .jauge-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 130px;
+        }
+        .jauge-label {
+            font-size: .65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            color: var(--gris);
+            white-space: nowrap;
+        }
+        .jauge-bar-wrap {
+            flex: 1;
+            height: 12px;
+            background: var(--gris-cl);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+        .jauge-bar {
+            height: 100%;
+            border-radius: 99px;
+            transition: width .5s ease;
+        }
+        .jauge-val {
+            font-size: .75rem;
+            font-weight: 800;
+            min-width: 36px;
+            text-align: right;
+        }
+        #bar-argent { background: linear-gradient(90deg, #2ecc71, #27ae60); }
+        #bar-fierte { background: linear-gradient(90deg, #f7c948, #f4a261); }
+        #bar-env    { background: linear-gradient(90deg, #56ab2f, #a8e063); }
+
+        /* ===== CONTENU PRINCIPAL ===== */
+        #main {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 18px 14px 60px;
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 18px;
+        }
+        @media (max-width: 680px) {
+            #main { grid-template-columns: 1fr; }
+        }
+
+        /* ===== PANNEAU PROF ===== */
+        #panneau-prof {
+            position: sticky;
+            top: 86px;
+            height: fit-content;
+        }
+        .carte-prof {
+            background: var(--blanc);
+            border-radius: 20px;
+            padding: 16px;
+            box-shadow: 0 4px 18px rgba(0,0,0,.09);
+        }
+        .prof-avatar {
+            width: 64px; height: 64px;
+            background: var(--jaune);
+            border-radius: 50%;
+            font-size: 2rem;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,.15);
+        }
+        .prof-nom {
+            font-family: 'Baloo 2', cursive;
+            font-size: 1rem;
+            color: var(--bleu-f);
+            text-align: center;
+            margin-bottom: 2px;
+        }
+        .prof-titre {
+            font-size: .6rem;
+            text-align: center;
+            color: var(--gris);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            margin-bottom: 12px;
+        }
+        .bulle-prof {
+            background: #f0f7ff;
+            border: 1.5px solid #c9dff5;
+            border-radius: 14px;
+            border-top-left-radius: 4px;
+            padding: 12px 14px;
+            font-size: .82rem;
+            color: var(--bleu-f);
+            line-height: 1.55;
+            font-style: italic;
+            min-height: 70px;
+            transition: all .3s;
+        }
+
+        /* Connexion curriculum */
+        .lien-curriculum {
+            margin-top: 12px;
+            background: #fff8e6;
+            border: 1.5px solid var(--jaune);
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: .72rem;
+            color: #7a5000;
+            line-height: 1.5;
+        }
+        .lien-curriculum strong {
+            display: block;
+            font-size: .65rem;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            color: #c07800;
+            margin-bottom: 3px;
+        }
+
+        /* Lexique */
+        .mot-du-scenario {
+            margin-top: 12px;
+            background: var(--vert-cl);
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: .72rem;
+            color: var(--vert);
+            line-height: 1.5;
+        }
+        .mot-du-scenario strong {
+            display: block;
+            font-size: .65rem;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            color: var(--vert);
+            margin-bottom: 3px;
+        }
+        .mot-vedette {
+            font-size: 1rem;
+            font-weight: 900;
+            color: var(--vert);
+        }
+
+        /* ===== CARTE SCÉNARIO ===== */
+        #carte-scenario {
+            background: var(--blanc);
+            border-radius: 24px;
+            box-shadow: 0 6px 28px rgba(0,0,0,.10);
+            overflow: hidden;
+        }
+        #scenario-header {
+            padding: 20px 22px 16px;
+            border-bottom: 2px solid var(--gris-cl);
+        }
+        .tag-theme {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 99px;
+            font-size: .65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-bottom: 10px;
+        }
+        #scenario-title {
+            font-family: 'Baloo 2', cursive;
+            font-size: 1.5rem;
+            color: var(--bleu-f);
+            line-height: 1.2;
+            margin-bottom: 6px;
+        }
+        #scenario-lieu {
+            font-size: .72rem;
+            color: var(--gris);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 10px;
+        }
+        #scenario-desc {
+            font-size: .9rem;
+            color: #444;
+            line-height: 1.65;
+        }
+        #scenario-desc strong {
+            color: var(--bleu-f);
+        }
+
+        /* Contexte réel */
+        .contexte-reel {
+            margin: 12px 0 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            background: #eef4fb;
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: .75rem;
+            color: #3a4a6b;
+            line-height: 1.5;
+        }
+        .contexte-reel .icon-ctx { font-size: 1.2rem; flex-shrink: 0; }
+
+        /* Choix */
+        #choix-container {
+            padding: 16px 22px 22px;
+        }
+        #choix-container h3 {
+            font-size: .7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--gris);
+            margin-bottom: 12px;
+        }
+        .carte-choix {
+            background: var(--gris-cl);
+            border: 2.5px solid transparent;
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all .2s;
+            display: grid;
+            grid-template-columns: 52px 1fr auto;
+            gap: 12px;
+            align-items: center;
+        }
+        .carte-choix:hover {
+            border-color: var(--bleu);
+            background: #e8f1fb;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(69,123,157,.2);
+        }
+        .choix-icon {
+            width: 48px; height: 48px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.6rem;
+            background: white;
+            box-shadow: 0 2px 6px rgba(0,0,0,.1);
+            flex-shrink: 0;
+        }
+        .choix-texte h4 {
+            font-size: .9rem;
+            font-weight: 800;
+            color: var(--bleu-f);
+            margin-bottom: 3px;
+        }
+        .choix-texte p {
+            font-size: .72rem;
+            color: var(--gris);
+            line-height: 1.4;
+        }
+        .choix-impacts {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            align-items: flex-end;
+            flex-shrink: 0;
+        }
+        .impact-pill {
+            font-size: .62rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 99px;
+            white-space: nowrap;
+        }
+        .impact-pos { background: #d1fae5; color: #065f46; }
+        .impact-neg { background: #fee2e2; color: #7f1d1d; }
+        .impact-neut { background: #e5e7eb; color: #374151; }
+
+        /* ===== MODAL RÉSULTAT ===== */
+        #modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(29,53,87,.55);
+            backdrop-filter: blur(4px);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        #modal-overlay.visible { display: flex; }
+        #modal-boite {
+            background: white;
+            border-radius: 28px;
+            padding: 28px 24px 24px;
+            max-width: 440px;
+            width: 100%;
+            box-shadow: 0 16px 48px rgba(0,0,0,.25);
+            animation: popIn .3s cubic-bezier(.175,.885,.32,1.275);
+        }
+        @keyframes popIn {
+            from { transform: scale(.85) translateY(20px); opacity: 0; }
+            to   { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        #modal-icon { font-size: 3.5rem; text-align: center; margin-bottom: 10px; }
+        #modal-titre {
+            font-family: 'Baloo 2', cursive;
+            font-size: 1.5rem;
+            color: var(--bleu-f);
+            text-align: center;
+            margin-bottom: 8px;
+        }
+        #modal-feedback {
+            font-size: .88rem;
+            color: #444;
+            text-align: center;
+            line-height: 1.65;
+            margin-bottom: 16px;
+        }
+        /* Impacts visuels dans la modal */
+        #modal-impacts {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .impact-visu {
+            display: flex; flex-direction: column; align-items: center;
+            background: var(--gris-cl);
+            border-radius: 12px;
+            padding: 8px 14px;
+            gap: 4px;
+        }
+        .impact-visu .iv-label { font-size: .6rem; font-weight: 800; text-transform: uppercase; letter-spacing:.05em; color: var(--gris); }
+        .impact-visu .iv-val { font-size: 1.1rem; font-weight: 900; }
+
+        /* Question réflexion */
+        #modal-reflexion {
+            background: #f0f7ff;
+            border: 1.5px solid #c9dff5;
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: .78rem;
+            color: var(--bleu-f);
+            line-height: 1.55;
+            margin-bottom: 18px;
+        }
+        #modal-reflexion strong {
+            display: block;
+            font-size: .65rem;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            margin-bottom: 4px;
+            color: var(--bleu);
+        }
+
+        #btn-continuer {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--bleu) 0%, var(--bleu-f) 100%);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 18px rgba(29,53,87,.3);
+            transition: transform .15s, box-shadow .15s;
+        }
+        #btn-continuer:hover { transform: translateY(-1px); box-shadow: 0 6px 22px rgba(29,53,87,.4); }
+
+        /* ===== ÉCRAN FIN ===== */
+        #ecran-fin {
+            display: none;
+            background: var(--blanc);
+            border-radius: 24px;
+            box-shadow: 0 6px 28px rgba(0,0,0,.10);
+            padding: 30px 24px;
+            text-align: center;
+        }
+        #ecran-fin h2 {
+            font-family: 'Baloo 2', cursive;
+            font-size: 1.8rem;
+            color: var(--bleu-f);
+            margin-bottom: 8px;
+        }
+        .grille-bilan {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .case-bilan {
+            border-radius: 14px;
+            padding: 14px 8px;
+        }
+        .case-bilan p:first-child { font-size: .6rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+        .case-bilan p:last-child  { font-size: 1.3rem; font-weight: 900; }
+        .note-bilan {
+            background: var(--jaune);
+            color: var(--bleu-f);
+            border-radius: 20px;
+            padding: 14px 20px;
+            font-size: 1.1rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+        }
+        .competences-bilan {
+            background: #f8f9fa;
+            border-radius: 14px;
+            padding: 14px 16px;
+            font-size: .8rem;
+            color: #444;
+            text-align: left;
+            margin-bottom: 20px;
+            line-height: 1.7;
+        }
+        .competences-bilan strong { display: block; font-size: .65rem; text-transform: uppercase; letter-spacing: .05em; color: var(--gris); margin-bottom: 6px; }
+        #btn-recommencer {
+            padding: 14px 32px;
+            background: linear-gradient(135deg, var(--rouge) 0%, #c0392b 100%);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 18px rgba(200,50,50,.3);
+        }
+
+        /* Confettis */
+        .confetti { position: fixed; top: -10px; pointer-events: none; z-index: 999; border-radius: 2px; }
+    @media (max-width: 600px) { #jauges { flex-direction: column; align-items: stretch; flex-wrap: nowrap; } .jauge-item { width: 100%; min-width: 0; } .jauge-label { flex: 0 1 42%; white-space: normal; } }
+</style>
+</head>
+<body>
+
+<!-- EN-TÊTE -->
+<div id="entete">
+    <div>
+        <h1>Mon Quartier, Mon Choix 🍁
+            <small>Citoyenneté active — Études sociales, 5e année, Ontario</small>
+        </h1>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+        <div id="badge-curriculum">Attentes B1 · B2 · C2 — Curriculum Ontario</div>
+        <div id="barre-mois"></div>
+    </div>
+</div>
+
+<!-- JAUGES -->
+<div id="jauges">
+    <div class="jauge-item">
+        <span style="font-size:1.2rem">💵</span>
+        <span class="jauge-label">Budget</span>
+        <div class="jauge-bar-wrap"><div class="jauge-bar" id="bar-argent" style="width:60%"></div></div>
+        <span class="jauge-val" id="val-argent" style="color:#27ae60">60 000 $</span>
+    </div>
+    <div class="jauge-item">
+        <span style="font-size:1.2rem">😊</span>
+        <span class="jauge-label">Fierté communautaire</span>
+        <div class="jauge-bar-wrap"><div class="jauge-bar" id="bar-fierte" style="width:50%"></div></div>
+        <span class="jauge-val" id="val-fierte" style="color:#f4a261">50 %</span>
+    </div>
+    <div class="jauge-item">
+        <span style="font-size:1.2rem">🌿</span>
+        <span class="jauge-label">Environnement</span>
+        <div class="jauge-bar-wrap"><div class="jauge-bar" id="bar-env" style="width:50%"></div></div>
+        <span class="jauge-val" id="val-env" style="color:#2d6a4f">50 %</span>
+    </div>
+</div>
+
+<!-- CONTENU PRINCIPAL -->
+<div id="main">
+
+    <!-- PANNEAU PROF -->
+    <aside id="panneau-prof">
+        <div class="carte-prof">
+            <div class="prof-avatar">🧑‍🏫</div>
+            <div class="prof-nom">Mme / M. Tremblay</div>
+            <div class="prof-titre">Conseiller·ère municipal·e</div>
+            <div class="bulle-prof" id="bulle-prof">
+                Bienvenue ! Tu es maintenant membre du conseil municipal de Casselman, en Ontario. À toi de prendre des décisions pour rendre notre communauté meilleure !
+            </div>
+        </div>
+
+        <div class="lien-curriculum" id="lien-curriculum">
+            <strong>📚 Lien au curriculum</strong>
+            <span id="texte-curriculum">En faisant des choix pour la communauté, tu pratiques les compétences d'un citoyen actif.</span>
+        </div>
+
+        <div class="mot-du-scenario" id="mot-du-scenario">
+            <strong>📖 Mot clé</strong>
+            <span class="mot-vedette" id="mot-vedette">Gouvernement municipal</span><br>
+            <span id="def-mot">Le gouvernement municipal gère les services locaux : parcs, routes, bibliothèques, eau et collecte des ordures.</span>
+        </div>
+    </aside>
+
+    <!-- ZONE SCÉNARIO -->
+    <div>
+        <div id="carte-scenario">
+            <div id="scenario-header">
+                <div class="tag-theme" id="tag-theme">Thème</div>
+                <h2 id="scenario-title">Titre du scénario</h2>
+                <div id="scenario-lieu">📍 <span id="texte-lieu">Casselman, Ontario · situation inventée</span></div>
+                <p id="scenario-desc">Description du scénario.</p>
+                <div class="contexte-reel" id="contexte-reel">
+                    <span class="icon-ctx">💡</span>
+                    <span id="texte-contexte">Contexte réel canadien.</span>
+                </div>
+            </div>
+            <div id="choix-container">
+                <h3>💬 Que décides-tu ?</h3>
+                <div id="liste-choix"></div>
+            </div>
+        </div>
+
+        <div id="ecran-fin">
+            <div style="font-size:4rem;margin-bottom:14px;">🏅</div>
+            <h2>Fin de ton mandat !</h2>
+            <p style="color:var(--gris);font-size:.9rem;margin-bottom:4px;">Voici le bilan de tes décisions citoyennes :</p>
+            <div class="grille-bilan">
+                <div class="case-bilan" style="background:#d1fae5">
+                    <p style="color:#065f46">Budget restant</p>
+                    <p style="color:#065f46" id="fin-argent">—</p>
+                </div>
+                <div class="case-bilan" style="background:#fef3c7">
+                    <p style="color:#92400e">Fierté communautaire</p>
+                    <p style="color:#92400e" id="fin-fierte">—</p>
+                </div>
+                <div class="case-bilan" style="background:var(--vert-cl)">
+                    <p style="color:var(--vert)">Environnement</p>
+                    <p style="color:var(--vert)" id="fin-env">—</p>
+                </div>
+            </div>
+            <div class="note-bilan" id="note-bilan">Tu es un·e citoyen·ne actif·ve !</div>
+            <div class="competences-bilan">
+                <strong>🎓 Compétences démontrées (curriculum Ontario)</strong>
+                ✔ Comprendre le rôle du gouvernement municipal (B2)<br>
+                ✔ Identifier des enjeux et proposer des solutions (B1)<br>
+                ✔ Réfléchir aux droits et responsabilités citoyens (C2)<br>
+                ✔ Considérer différents points de vue dans une décision
+            </div>
+            <button id="btn-recommencer" onclick="reinitialiser()">🔄 Recommencer</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL RÉSULTAT -->
+<div id="modal-overlay">
+    <div id="modal-boite">
+        <div id="modal-icon">🏛️</div>
+        <div id="modal-titre">Résultat de ta décision</div>
+        <div id="modal-feedback"></div>
+        <div id="modal-impacts"></div>
+        <div id="modal-reflexion">
+            <strong>🤔 Question de réflexion</strong>
+            <span id="texte-reflexion"></span>
+        </div>
+        <button id="btn-continuer" onclick="tourSuivant()">Continuer →</button>
+    </div>
+</div>
+
+<script>
+// =====================================================
+// DONNÉES DES SCÉNARIOS — Ontario, 5e année
+// =====================================================
+var scenarios = [
+    {
+        titre: "La bibliothèque municipale est en danger",
+        lieu: "Casselman, Ontario · situation inventée",
+        theme: "Services municipaux",
+        themeColor: "#3a86ff",
+        themeBg: "#e8f0ff",
+        curriculum: "Attente B2.1 : Identifier les services offerts par le gouvernement local et leur rôle dans la communauté.",
+        mot: "Bibliothèque publique",
+        def: "Service municipal gratuit où tous les citoyens peuvent emprunter des livres, utiliser Internet et participer à des activités culturelles.",
+        desc: "La bibliothèque de Casselman a besoin de réparations importantes. Ses heures d'ouverture ont été réduites, et de nombreuses familles, surtout francophones, n'ont plus accès à des livres en français. Que fait le conseil ?",
+        contexte: "Au Canada, les bibliothèques municipales sont financées par les taxes locales. Elles sont essentielles dans les communautés francophones en situation minoritaire pour préserver la langue et la culture.",
+        conseil: "Les bibliothèques aident à préserver la langue française en Ontario — c'est plus qu'un bâtiment, c'est un droit culturel !",
+        reflexion: "Qui dans la communauté bénéficie le plus d'une bibliothèque bien financée ? Pense aux familles, aux personnes âgées, aux nouveaux arrivants…",
+        icone: "📚",
+        choix: [
+            {
+                icone: "🔨",
+                texte: "Rénover la bibliothèque et ajouter une section jeunesse en français",
+                explication: "Réparer le bâtiment et y ajouter une section avec des livres en français pour les enfants.",
+                impacts: { argent: -15000, fierte: 22, env: 2 },
+                feedback: "Excellent ! La communauté est ravie. Des familles qui ne venaient plus reviennent maintenant. Le maire de Toronto a même félicité la ville pour ses efforts en francophonie !",
+            },
+            {
+                icone: "💻",
+                texte: "Créer une bibliothèque numérique seulement",
+                explication: "Fermer l'édifice et offrir uniquement des livres en ligne pour économiser.",
+                impacts: { argent: -3000, fierte: -5, env: 5 },
+                feedback: "Beaucoup de résidents sont déçus. Les personnes âgées et celles sans connexion Internet n'ont plus accès aux ressources. La langue française perd un espace important.",
+            }
+        ]
+    },
+    {
+        titre: "Une nouvelle piste cyclable ou un stationnement ?",
+        lieu: "Casselman, Ontario · situation inventée",
+        theme: "Transport et environnement",
+        themeColor: "#2d6a4f",
+        themeBg: "#d8f3dc",
+        curriculum: "Attente B1.2 : Analyser comment les décisions gouvernementales affectent la qualité de vie et l'environnement.",
+        mot: "Développement durable",
+        def: "Façon de se développer qui répond aux besoins d'aujourd'hui sans nuire aux générations futures, en protégeant l'environnement.",
+        desc: "Le centre-ville de Casselman est congestionné. Des parents se plaignent que leurs enfants ne peuvent pas aller à l'école à vélo en sécurité. Une entreprise demande au conseil la permission de construire un grand stationnement payant à la place.",
+        contexte: "En Ontario, les municipalités doivent équilibrer les besoins des voitures et des piétons. Des villes comme Ottawa et London ont investi dans des pistes cyclables et ont vu les embouteillages diminuer.",
+        conseil: "Attention ! Certaines décisions coûtent peu d'argent aujourd'hui mais ont de grands effets sur l'environnement à long terme.",
+        reflexion: "Quels groupes de personnes sont favorables à la piste cyclable ? Qui préfère le stationnement ? Pourquoi est-ce difficile de contenter tout le monde ?",
+        icone: "🚲",
+        choix: [
+            {
+                icone: "🚲",
+                texte: "Construire une piste cyclable sécurisée jusqu'à l'école",
+                explication: "Créer un chemin protégé pour les vélos sur 2 km, avec des feux de signalisation adaptés.",
+                impacts: { argent: -8000, fierte: 18, env: 20 },
+                feedback: "Super initiative ! L'air est plus pur, les embouteillages ont diminué et 40 % des élèves viennent maintenant à vélo. La ville reçoit une subvention provinciale pour les villes vertes !",
+            },
+            {
+                icone: "🅿️",
+                texte: "Autoriser la construction du stationnement payant",
+                explication: "L'entreprise paie une partie des coûts, mais le stationnement attire encore plus de voitures.",
+                impacts: { argent: 5000, fierte: -8, env: -18 },
+                feedback: "Le trafic a empiré et la pollution a augmenté près de l'école. Des parents sont en colère. Parfois, un gain d'argent à court terme cause des problèmes plus coûteux à long terme.",
+            }
+        ]
+    },
+    {
+        titre: "Les Premières Nations demandent d'être consultées",
+        lieu: "Territoire traditionnel anishinaabe, Ontario",
+        theme: "Droits et réconciliation",
+        themeColor: "#7b2d8b",
+        themeBg: "#f3e8ff",
+        curriculum: "Attente C2.2 : Expliquer l'importance de la réconciliation et des droits des peuples autochtones au Canada.",
+        mot: "Consultation et réconciliation",
+        def: "La réconciliation, c'est réparer les torts du passé entre les gouvernements canadiens et les peuples autochtones, en les écoutant et en respectant leurs droits.",
+        desc: "La ville veut construire un nouveau centre sportif sur un terrain en bordure de la rivière. Mais des membres de la Première Nation Anishinaabe locale indiquent que ce terrain a une importance spirituelle et qu'ils n'ont pas été consultés. Que fait le conseil ?",
+        contexte: "La Constitution canadienne et la Déclaration des Nations Unies sur les droits des peuples autochtones (DNUDPA) exigent que les gouvernements consultent les communautés autochtones avant tout projet sur leurs territoires traditionnels.",
+        conseil: "Le gouvernement du Canada a des obligations légales envers les peuples autochtones. Les ignorer peut entraîner des problèmes judiciaires coûteux.",
+        reflexion: "Pourquoi est-il important d'écouter les communautés autochtones avant de prendre des décisions ? Que signifie 'consulter' vraiment ?",
+        icone: "🤝",
+        choix: [
+            {
+                icone: "🤝",
+                texte: "Tenir une réunion de consultation et chercher un terrain alternatif",
+                explication: "Inviter la Première Nation à la table pour décider ensemble d'un meilleur emplacement.",
+                impacts: { argent: -2000, fierte: 20, env: 10 },
+                feedback: "Magnifique exemple de réconciliation ! La communauté anishinaabe et la ville trouvent ensemble un meilleur emplacement. La confiance est renforcée, et le centre sportif sera inauguré l'an prochain.",
+            },
+            {
+                icone: "🏗️",
+                texte: "Continuer le projet comme prévu sans consultation",
+                explication: "Le conseil pense que le projet est trop important pour être retardé.",
+                impacts: { argent: -20000, fierte: -25, env: -10 },
+                feedback: "La ville est poursuivie en justice. Le tribunal ordonne d'arrêter les travaux. Le projet coûte le double à cause des délais. On apprend que la consultation est une obligation légale, pas un choix.",
+            }
+        ]
+    },
+    {
+        titre: "La collecte des ordures ménagères",
+        lieu: "Casselman, Ontario · situation inventée",
+        theme: "Gestion des déchets",
+        themeColor: "#e76f51",
+        themeBg: "#ffe8df",
+        curriculum: "Attente B2.3 : Décrire les responsabilités des citoyens envers leur communauté et l'environnement.",
+        mot: "Tri sélectif",
+        def: "Séparer ses déchets en catégories (organique, recyclage, ordures) pour que chaque type soit traité de la meilleure façon possible.",
+        desc: "Casselman produit de plus en plus de déchets. Le site d'enfouissement (dépotoir) sera plein dans 5 ans. Certains citoyens ne trient pas leurs déchets correctement. Que faire ?",
+        contexte: "En Ontario, les municipalités gèrent leurs propres programmes de recyclage. La province a adopté la Loi sur les ressources en vue de la réduction des déchets pour encourager la responsabilité des producteurs.",
+        conseil: "Changer les habitudes des gens prend du temps. L'éducation est souvent plus efficace que les amendes !",
+        reflexion: "Quelle est la responsabilité de chaque citoyen face aux déchets ? Comment la ville peut-elle aider les gens à mieux trier ?",
+        icone: "♻️",
+        choix: [
+            {
+                icone: "🏫",
+                texte: "Lancer un programme d'éducation dans les écoles et distribuer des bacs",
+                explication: "Enseigner le tri aux élèves et donner de nouveaux bacs colorés à chaque famille.",
+                impacts: { argent: -6000, fierte: 12, env: 22 },
+                feedback: "Les enfants deviennent des ambassadeurs du tri dans leur famille ! En un an, les déchets envoyés au site d'enfouissement ont diminué de 30 %. La ville économisera de l'argent à long terme.",
+            },
+            {
+                icone: "💸",
+                texte: "Imposer des amendes pour mauvais tri",
+                explication: "Punir les citoyens qui ne séparent pas correctement leurs déchets.",
+                impacts: { argent: 3000, fierte: -15, env: 5 },
+                feedback: "Les citoyens sont mécontents. Certains se sentent injustement punis car ils ne comprenaient pas les règles. Les amendes rapportent peu et créent des tensions dans la communauté.",
+            }
+        ]
+    },
+    {
+        titre: "Le terrain de jeux est dangereux",
+        lieu: "Casselman, Ontario · situation inventée",
+        theme: "Espaces publics",
+        themeColor: "#f7b731",
+        themeBg: "#fff8e0",
+        curriculum: "Attente B1.3 : Identifier comment les citoyens peuvent participer aux décisions qui touchent leur communauté.",
+        mot: "Espace public",
+        def: "Un endroit appartenant à la collectivité, accessible gratuitement à tous les citoyens, comme un parc, une bibliothèque ou une rue.",
+        desc: "Des parents ont signé une pétition : le seul terrain de jeux du quartier est vieux et dangereux. Des enfants se sont blessés. Mais la ville a peu d'argent cette année. Comment répondre à cette demande citoyenne ?",
+        contexte: "En Ontario, les citoyens peuvent influencer les décisions locales en signant des pétitions, en assistant aux réunions du conseil ou en contactant leur conseiller·ère municipal·e.",
+        conseil: "Rappelle-toi : les taxes que les citoyens paient servent à financer les services comme les parcs. Écouter les pétitions, c'est faire de la démocratie !",
+        reflexion: "Comment les citoyens peuvent-ils faire entendre leur voix dans une démocratie ? La pétition est-elle un outil efficace ? Pourquoi ?",
+        icone: "🛝",
+        choix: [
+            {
+                icone: "🛝",
+                texte: "Rénover le terrain de jeux avec l'aide de bénévoles",
+                explication: "Organiser une fin de semaine de travaux communautaires avec les familles du quartier.",
+                impacts: { argent: -5000, fierte: 25, env: 3 },
+                feedback: "Formidable ! 80 familles participent. Le terrain est rénové en deux jours. Le projet renforce le sentiment d'appartenance et montre que la démocratie participative fonctionne !",
+            },
+            {
+                icone: "⏳",
+                texte: "Remettre le projet à l'année prochaine faute de budget",
+                explication: "Promettre de s'en occuper l'an prochain, sans solution immédiate.",
+                impacts: { argent: 0, fierte: -18, env: 0 },
+                feedback: "Les parents sont très déçus. La confiance envers le conseil diminue. Un enfant se blesse à nouveau. On réalise que retarder une décision peut aussi avoir des conséquences graves.",
+            }
+        ]
+    },
+    {
+        titre: "Accueillir une famille réfugiée",
+        lieu: "Casselman, Ontario · situation inventée",
+        theme: "Diversité et inclusion",
+        themeColor: "#e63946",
+        themeBg: "#ffe8ea",
+        curriculum: "Attente C2.3 : Expliquer l'importance des droits de la personne et l'inclusion dans une société démocratique.",
+        mot: "Réfugié·e",
+        def: "Une personne qui a dû fuir son pays à cause d'une guerre, d'une persécution ou d'une catastrophe, et qui cherche protection dans un autre pays.",
+        desc: "Une famille réfugiée de cinq personnes arrive à Casselman. Ils ne parlent pas encore français ni anglais. La ville doit décider comment les accueillir et les aider à s'intégrer.",
+        contexte: "Le Canada accueille chaque année des milliers de réfugiés. En Ontario, les municipalités jouent un rôle important dans l'intégration en offrant des services comme des cours de langue et du logement abordable.",
+        conseil: "L'inclusion, c'est un droit de la personne. En tant que membre du conseil, tu dois traiter tous les résidents avec dignité et équité.",
+        reflexion: "Quels défis cette famille doit-elle surmonter à son arrivée ? Quel rôle la communauté peut-elle jouer pour les aider ?",
+        icone: "🌍",
+        choix: [
+            {
+                icone: "🏠",
+                texte: "Offrir un logement temporaire et des cours de langue gratuits",
+                explication: "Aider la famille à s'établir avec un hébergement et des ressources d'apprentissage.",
+                impacts: { argent: -10000, fierte: 20, env: 0 },
+                feedback: "La famille s'intègre progressivement. Les enfants vont à l'école et apprennent le français rapidement. La communauté est fière de son accueil chaleureux. C'est ce que signifie 'être canadien'.",
+            },
+            {
+                icone: "🚫",
+                texte: "Diriger la famille vers les services provinciaux seulement",
+                explication: "Dire qu'il ne revient pas à la ville de s'occuper de l'intégration des réfugiés.",
+                impacts: { argent: 0, fierte: -15, env: 0 },
+                feedback: "La famille se retrouve sans aide locale et peine à s'intégrer. Des résidents critiquent le manque de solidarité du conseil. On réalise que la compassion et l'entraide sont aussi des valeurs civiques.",
+            }
+        ]
+    }
+];
+
+// =====================================================
+// ÉTAT DU JEU
+// =====================================================
+var etat = {
+    argent: 60000,
+    fierte: 50,
+    env: 50,
+    tour: 0
+};
+
+var ARGENT_MAX = 100000;
+
+// =====================================================
+// FONCTIONS UTILITAIRES
+// =====================================================
+function clamp(val, min, max) {
+    return Math.min(max, Math.max(min, val));
+}
+
+function formaterArgent(n) {
+    return n.toLocaleString('fr-CA') + ' $';
+}
+
+function couleurArgent(n) {
+    if (n < 10000) return '#e63946';
+    if (n < 25000) return '#f4a261';
+    return '#27ae60';
+}
+
+function mettreAJourJauges() {
+    var pctArgent = Math.round((etat.argent / ARGENT_MAX) * 100);
+    document.getElementById('bar-argent').style.width = clamp(pctArgent, 0, 100) + '%';
+    document.getElementById('val-argent').innerText = formaterArgent(etat.argent);
+    document.getElementById('val-argent').style.color = couleurArgent(etat.argent);
+
+    document.getElementById('bar-fierte').style.width = etat.fierte + '%';
+    document.getElementById('val-fierte').innerText = etat.fierte + ' %';
+    document.getElementById('val-fierte').style.color = etat.fierte < 30 ? '#e63946' : '#f4a261';
+
+    document.getElementById('bar-env').style.width = etat.env + '%';
+    document.getElementById('val-env').innerText = etat.env + ' %';
+    document.getElementById('val-env').style.color = etat.env < 30 ? '#e63946' : '#2d6a4f';
+}
+
+function mettreAJourPointsMois() {
+    var container = document.getElementById('barre-mois');
+    container.innerHTML = '';
+    for (var i = 0; i < scenarios.length; i++) {
+        var dot = document.createElement('div');
+        dot.className = 'dot-mois';
+        if (i < etat.tour) dot.classList.add('fait');
+        else if (i === etat.tour) dot.classList.add('actif');
+        container.appendChild(dot);
+    }
+}
+
+// =====================================================
+// CHARGEMENT D'UN SCÉNARIO
+// =====================================================
+function chargerScenario() {
+    if (etat.tour >= scenarios.length) {
+        afficherFin();
+        return;
+    }
+
+    var s = scenarios[etat.tour];
+
+    // Header scénario
+    var tag = document.getElementById('tag-theme');
+    tag.innerText = s.theme;
+    tag.style.background = s.themeBg;
+    tag.style.color = s.themeColor;
+
+    document.getElementById('scenario-title').innerText = s.titre;
+    document.getElementById('texte-lieu').innerText = s.lieu;
+    document.getElementById('scenario-desc').innerText = s.desc;
+    document.getElementById('texte-contexte').innerText = s.contexte;
+
+    // Panneau prof
+    document.getElementById('bulle-prof').innerText = s.conseil;
+    document.getElementById('texte-curriculum').innerText = s.curriculum;
+    document.getElementById('mot-vedette').innerText = s.mot;
+    document.getElementById('def-mot').innerText = s.def;
+
+    // Choix
+    var container = document.getElementById('liste-choix');
+    container.innerHTML = '';
+    s.choix.forEach(function(c) {
+        var div = document.createElement('div');
+        div.className = 'carte-choix';
+        div.onclick = function() { faireLChoix(c, s); };
+
+        var impactHTML = '';
+        if (c.impacts.argent !== 0) {
+            var cls = c.impacts.argent > 0 ? 'impact-pos' : 'impact-neg';
+            var prefixe = c.impacts.argent > 0 ? '+' : '';
+            impactHTML += '<span class="impact-pill ' + cls + '">💵 ' + prefixe + formaterArgent(c.impacts.argent) + '</span>';
+        }
+        if (c.impacts.fierte !== 0) {
+            var cls2 = c.impacts.fierte > 0 ? 'impact-pos' : 'impact-neg';
+            var prefixe2 = c.impacts.fierte > 0 ? '+' : '';
+            impactHTML += '<span class="impact-pill ' + cls2 + '">😊 ' + prefixe2 + c.impacts.fierte + '%</span>';
+        }
+        if (c.impacts.env !== 0) {
+            var cls3 = c.impacts.env > 0 ? 'impact-pos' : 'impact-neg';
+            var prefixe3 = c.impacts.env > 0 ? '+' : '';
+            impactHTML += '<span class="impact-pill ' + cls3 + '">🌿 ' + prefixe3 + c.impacts.env + '%</span>';
+        }
+
+        div.innerHTML =
+            '<div class="choix-icon">' + c.icone + '</div>' +
+            '<div class="choix-texte">' +
+                '<h4>' + c.texte + '</h4>' +
+                '<p>' + c.explication + '</p>' +
+            '</div>' +
+            '<div class="choix-impacts">' + impactHTML + '</div>';
+
+        container.appendChild(div);
+    });
+
+    mettreAJourPointsMois();
+    mettreAJourJauges();
+}
+
+// =====================================================
+// FAIRE UN CHOIX
+// =====================================================
+function faireLChoix(c, s) {
+    etat.argent += c.impacts.argent;
+    etat.fierte = clamp(etat.fierte + c.impacts.fierte, 0, 100);
+    etat.env    = clamp(etat.env + c.impacts.env, 0, 100);
+
+    mettreAJourJauges();
+
+    // Remplir la modal
+    document.getElementById('modal-icon').innerText = c.icone;
+    document.getElementById('modal-titre').innerText = s.titre;
+    document.getElementById('modal-feedback').innerText = c.feedback;
+
+    // Impacts visuels
+    var impacts = '';
+
+    var clsArg = c.impacts.argent >= 0 ? '#065f46' : '#7f1d1d';
+    var bgArg  = c.impacts.argent >= 0 ? '#d1fae5' : '#fee2e2';
+    var prefArg = c.impacts.argent > 0 ? '+' : '';
+    impacts += '<div class="impact-visu" style="background:' + bgArg + '">' +
+        '<span class="iv-label">Budget</span>' +
+        '<span class="iv-val" style="color:' + clsArg + '">' + prefArg + formaterArgent(c.impacts.argent) + '</span>' +
+        '</div>';
+
+    var clsFi = c.impacts.fierte >= 0 ? '#92400e' : '#7f1d1d';
+    var bgFi  = c.impacts.fierte >= 0 ? '#fef3c7' : '#fee2e2';
+    var prefFi = c.impacts.fierte > 0 ? '+' : '';
+    impacts += '<div class="impact-visu" style="background:' + bgFi + '">' +
+        '<span class="iv-label">Fierté</span>' +
+        '<span class="iv-val" style="color:' + clsFi + '">' + prefFi + c.impacts.fierte + '%</span>' +
+        '</div>';
+
+    var clsEn = c.impacts.env >= 0 ? '#065f46' : '#7f1d1d';
+    var bgEn  = c.impacts.env >= 0 ? '#d8f3dc' : '#fee2e2';
+    var prefEn = c.impacts.env > 0 ? '+' : '';
+    impacts += '<div class="impact-visu" style="background:' + bgEn + '">' +
+        '<span class="iv-label">Environnement</span>' +
+        '<span class="iv-val" style="color:' + clsEn + '">' + prefEn + c.impacts.env + '%</span>' +
+        '</div>';
+
+    document.getElementById('modal-impacts').innerHTML = impacts;
+    document.getElementById('texte-reflexion').innerText = s.reflexion;
+
+    document.getElementById('modal-overlay').classList.add('visible');
+}
+
+// =====================================================
+// TOUR SUIVANT
+// =====================================================
+function tourSuivant() {
+    document.getElementById('modal-overlay').classList.remove('visible');
+    etat.tour++;
+    chargerScenario();
+}
+
+// =====================================================
+// AFFICHER FIN
+// =====================================================
+function afficherFin() {
+    document.getElementById('carte-scenario').style.display = 'none';
+    document.getElementById('ecran-fin').style.display = 'block';
+
+    document.getElementById('fin-argent').innerText = formaterArgent(etat.argent);
+    document.getElementById('fin-fierte').innerText = etat.fierte + ' %';
+    document.getElementById('fin-env').innerText = etat.env + ' %';
+
+    var score = Math.round((etat.fierte + etat.env + (etat.argent / 1000)) / 3);
+    var msg = '';
+    if (etat.fierte >= 70 && etat.env >= 60) {
+        msg = '🌟 Tu es un·e citoyen·ne exemplaire ! Ta communauté est épanouie et l\'environnement est respecté.';
+    } else if (etat.fierte >= 50 || etat.env >= 50) {
+        msg = '👍 Bon travail ! Tu as fait de bonnes décisions. Certains aspects peuvent encore s\'améliorer.';
+    } else {
+        msg = '💪 Gouverner, c\'est difficile ! Les prochaines élections approchent. Tu as beaucoup appris cette année !';
+    }
+    document.getElementById('note-bilan').innerText = msg;
+
+    lancerConfettis();
+}
+
+// =====================================================
+// REINITIALISER
+// =====================================================
+function reinitialiser() {
+    etat = { argent: 60000, fierte: 50, env: 50, tour: 0 };
+    document.getElementById('carte-scenario').style.display = '';
+    document.getElementById('ecran-fin').style.display = 'none';
+    chargerScenario();
+}
+
+// =====================================================
+// CONFETTIS
+// =====================================================
+function lancerConfettis() {
+    var couleurs = ['#e63946','#457b9d','#ffd166','#2d6a4f','#f4a261','#a8dadc'];
+    for (var i = 0; i < 60; i++) {
+        (function(idx) {
+            setTimeout(function() {
+                var el = document.createElement('div');
+                el.className = 'confetti';
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.width = (Math.random() * 8 + 6) + 'px';
+                el.style.height = (Math.random() * 6 + 4) + 'px';
+                el.style.background = couleurs[Math.floor(Math.random() * couleurs.length)];
+                el.style.opacity = 1;
+                document.body.appendChild(el);
+
+                var posY = -10;
+                var velY = Math.random() * 2 + 1.5;
+                var velX = (Math.random() - 0.5) * 3;
+                var rot  = 0;
+                var rotV = (Math.random() - 0.5) * 8;
+
+                function animer() {
+                    posY += velY;
+                    velX *= 0.99;
+                    rot  += rotV;
+                    el.style.top  = posY + 'px';
+                    el.style.left = (parseFloat(el.style.left) + velX) + 'px';
+                    el.style.transform = 'rotate(' + rot + 'deg)';
+                    if (posY < window.innerHeight) {
+                        requestAnimationFrame(animer);
+                    } else {
+                        el.remove();
+                    }
+                }
+                requestAnimationFrame(animer);
+            }, idx * 60);
+        })(i);
+    }
+}
+
+// =====================================================
+// DÉMARRAGE
+// =====================================================
+window.onload = function() {
+    chargerScenario();
+};
+</script>
+</body>
+</html>

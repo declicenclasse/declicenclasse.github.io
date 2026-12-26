@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>L'Estimateur d'angles — Mathématiques 5e année</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+    --encre:    #1c2a4a;
+    --rouge:    #d9480f;
+    --rouge-f:  #fff4ef;
+    --dragon:   #6d3fb5;
+    --dragon-f: #f3eefa;
+    --vert:     #1f8a4c;
+    --vert-f:   #e2f5ea;
+    --jaune:    #b45309;
+    --jaune-f:  #fff9e6;
+    --bleu:     #1c5d99;
+    --bleu-f:   #eaf2fb;
+    --gris:     #52657a;
+    --trait:    #d3dce8;
+    --fond:     #f4f7fb;
+    --carte:    #ffffff;
+}
+html { color-scheme: light; }
+body {
+    font-family: "Nunito", "Segoe UI", sans-serif;
+    background: var(--fond);
+    color: var(--encre);
+    margin: 0;
+    padding: 18px;
+    min-height: 100vh;
+    overflow-x: hidden;
+    font-size: 17px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+button { font-family: inherit; }
+button:focus-visible, input:focus-visible {
+    outline: 3px solid var(--rouge);
+    outline-offset: 2px;
+}
+input, .tabnum, .chiffre { font-variant-numeric: tabular-nums; }
+
+.app { max-width: 1400px; margin: 0 auto; }
+
+/* ── EN-TÊTE ── */
+.tete {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 16px;
+}
+.tete h1 {
+    font-family: "Fredoka One", "Nunito", sans-serif;
+    font-size: 1.7rem;
+    display: flex; align-items: center; gap: 12px;
+}
+.tete h1 .ic { width: 1.5em; height: 1.5em; flex-shrink: 0; }
+.tete h1 small {
+    display: block;
+    font-family: "Nunito", sans-serif;
+    font-size: .68rem; font-weight: 800;
+    color: var(--gris); text-transform: uppercase; letter-spacing: .08em;
+}
+.tete-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.badge-curriculum {
+    background: var(--carte);
+    border: 2px solid var(--trait);
+    border-radius: 22px;
+    padding: 10px 16px;
+    font-size: .72rem; font-weight: 800;
+    letter-spacing: .06em; text-transform: uppercase;
+    color: var(--gris);
+}
+.compteurs { display: flex; gap: 8px; }
+.compteur {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--carte);
+    border: 2px solid var(--trait);
+    border-radius: 14px;
+    padding: 8px 14px;
+    font-size: .82rem; font-weight: 900;
+    color: var(--gris);
+}
+.compteur .ic { width: 1.4em; height: 1.4em; flex-shrink: 0; }
+.ligne-boutons { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.compteur .chiffre {
+    font-family: "Fredoka One", sans-serif;
+    font-size: 1.15rem;
+    color: var(--rouge);
+}
+body.mode-dragon .compteur .chiffre { color: var(--dragon); }
+
+/* ── GRILLE ── */
+.grille {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 18px;
+    align-items: start;
+}
+@media (max-width: 959px) { .grille { grid-template-columns: 1fr; } }
+
+/* ── PANNEAU JEU ── */
+.jeu {
+    background: var(--carte);
+    border-radius: 22px;
+    border: 5px solid var(--rouge);
+    box-shadow: 0 5px 0 rgba(28,42,74,.14);
+    padding: 22px;
+    text-align: center;
+    transition: border-color .3s;
+}
+body.mode-dragon .jeu { border-color: var(--dragon); }
+
+.selecteur-mode { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.btn-mode {
+    display: inline-flex; align-items: center; gap: 10px;
+    min-height: 54px;
+    padding: 8px 22px;
+    border-radius: 99px;
+    border: 3px solid var(--trait);
+    background: var(--fond);
+    color: var(--gris);
+    font-size: .95rem; font-weight: 800;
+    cursor: pointer;
+    transition: all .2s;
+}
+.btn-mode .ic { width: 1.3em; height: 1.3em; }
+.btn-mode.actif-ninja { border-color: var(--rouge); background: var(--rouge-f); color: var(--rouge); }
+.btn-mode.actif-dragon { border-color: var(--dragon); background: var(--dragon-f); color: var(--dragon); }
+
+.jeu h2 {
+    font-family: "Fredoka One", sans-serif;
+    font-size: 1.45rem;
+    color: var(--rouge);
+}
+body.mode-dragon .jeu h2 { color: var(--dragon); }
+.jeu .consigne { color: var(--gris); margin: 6px 0 16px; font-size: .95rem; line-height: 1.5; }
+
+.zone-svg {
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto 16px;
+    background: var(--fond);
+    border: 3px dashed var(--trait);
+    border-radius: 16px;
+    overflow: hidden;
+}
+#zoneDessin { display: block; width: 100%; height: auto; }
+
+/* ── CONTRÔLES ── */
+.controles {
+    background: var(--jaune-f);
+    border: 2.5px solid #f1c40f;
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 14px;
+}
+.ligne-saisie {
+    display: flex; align-items: center; justify-content: center;
+    gap: 12px; flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+.libelle-saisie { font-size: 1rem; font-weight: 900; color: var(--jaune); }
+#estimation {
+    min-height: 54px;
+    width: 130px;
+    padding: 8px 10px;
+    font-size: 1.4rem;
+    font-weight: 900;
+    text-align: center;
+    color: var(--encre);
+    border: 3px solid var(--jaune);
+    border-radius: 14px;
+    background: white;
+    outline: none;
+}
+#estimation:focus { border-color: var(--rouge); }
+.unite { font-weight: 900; color: var(--gris); }
+
+.btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 54px;
+    padding: 10px 22px;
+    border: none;
+    border-radius: 14px;
+    font-size: .95rem; font-weight: 800;
+    cursor: pointer;
+    transition: transform .12s;
+    box-shadow: 0 3px 0 rgba(28,42,74,.2);
+    color: white;
+}
+.btn:active { transform: translateY(3px); box-shadow: none; }
+.btn[disabled] { opacity: .45; cursor: default; }
+.btn .ic { width: 1.2em; height: 1.2em; }
+.btn-vert { background: var(--vert); }
+.btn-rouge { background: var(--rouge); }
+.btn-bleu { background: var(--bleu); }
+
+/* ── MESSAGE ── */
+#message {
+    min-height: 96px;
+    border-radius: 16px;
+    padding: 16px 18px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px;
+    font-weight: 800;
+    color: var(--gris);
+    background: var(--fond);
+    border: 3px solid var(--trait);
+}
+#message .verdict {
+    font-family: "Fredoka One", sans-serif;
+    font-size: 1.3rem;
+}
+#message .detail { font-size: .92rem; font-weight: 700; line-height: 1.5; color: var(--gris); }
+#message.niveau-1 { background: var(--vert-f); border-color: var(--vert); }
+#message.niveau-1 .verdict { color: var(--vert); }
+#message.niveau-2 { background: var(--jaune-f); border-color: #f1c40f; }
+#message.niveau-2 .verdict { color: var(--jaune); }
+#message.niveau-3 { background: var(--rouge-f); border-color: var(--rouge); }
+#message.niveau-3 .verdict { color: var(--rouge); }
+
+/* ── DOJO ── */
+.dojo {
+    background: var(--carte);
+    border-radius: 22px;
+    border: 3px solid var(--trait);
+    box-shadow: 0 4px 0 rgba(28,42,74,.08);
+    padding: 20px;
+    display: flex; flex-direction: column; gap: 10px;
+}
+.dojo h3 {
+    font-family: "Fredoka One", sans-serif;
+    font-size: 1.15rem;
+    color: var(--encre);
+    border-bottom: 3px solid var(--trait);
+    padding-bottom: 10px;
+}
+.astuce-dojo {
+    background: var(--bleu-f);
+    border: 2px solid #93c5fd;
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: .85rem;
+    font-weight: 700;
+    color: var(--bleu);
+    line-height: 1.5;
+}
+.type-angle {
+    display: flex; align-items: center; gap: 12px;
+    border-radius: 14px;
+    padding: 10px 12px;
+    border-left: 6px solid var(--bleu);
+    background: var(--bleu-f);
+    font-size: .88rem;
+    line-height: 1.45;
+}
+.type-angle .mini-ic { flex-shrink: 0; width: 56px; height: 56px; }
+.type-angle strong { color: var(--encre); }
+.type-angle.t-aigu { border-left-color: #2b8a3e; background: #e9f7ee; }
+.type-angle.t-droit { border-left-color: #1e5fa8; background: #eaf2fb; }
+.type-angle.t-obtus { border-left-color: #c2255c; background: #fdf0f5; }
+.type-angle.t-plat, .type-angle.t-rentrant, .type-angle.t-plein, .type-angle.t-nul {
+    border-left-color: #865e0f; background: #fff8e1;
+}
+.expert-seul { display: none; }
+body.mode-dragon .expert-seul { display: flex; }
+
+/* ── ENSEIGNANT + PIED ── */
+#pour-enseignant {
+    background: var(--carte);
+    border-radius: 18px;
+    padding: 4px 20px;
+    margin-top: 18px;
+    box-shadow: 0 4px 0 rgba(28,42,74,.08);
+    font-size: .88rem;
+    color: #33415c;
+}
+#pour-enseignant summary {
+    cursor: pointer; padding: 14px 0;
+    font-weight: 800; color: var(--encre);
+    min-height: 54px; display: flex; align-items: center;
+}
+#pour-enseignant ul { margin: 0 0 14px 22px; line-height: 1.7; }
+footer {
+    text-align: center;
+    color: var(--gris);
+    font-size: .75rem;
+    font-weight: 700;
+    padding: 16px 10px 24px;
+}
+.ic { vertical-align: -.18em; }
+/* Repli « grand écran » (plein écran bloqué par Google Sites) */
+body.grand .badge-curriculum,
+body.grand #pour-enseignant,
+body.grand footer,
+body.grand .tete h1 small { display: none; }
+body.grand .app { max-width: none; }
+body.grand { padding: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Bibliothèque d'icônes SVG (trait unique) -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-ninja" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M32 6 L38 26 L58 32 L38 38 L32 58 L26 38 L6 32 L26 26 Z"/>
+            <circle cx="32" cy="32" r="7"/>
+        </g>
+    </symbol>
+    <symbol id="i-dragon" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M34 6 C 28 16, 46 20, 42 32 C 40 40, 46 44, 46 50 A 10 10 0 0 1 26 50 C 26 40, 32 36, 28 28 C 24 20, 32 14, 34 6 Z"/>
+            <path d="M40 50 C 44 54, 52 54, 56 50"/>
+        </g>
+    </symbol>
+    <symbol id="i-oeil" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M6 32 C 14 18, 50 18, 58 32 C 50 46, 14 46, 6 32 Z"/>
+            <circle cx="32" cy="32" r="8"/>
+        </g>
+    </symbol>
+    <symbol id="i-coche" viewBox="0 0 64 64">
+        <path d="M12 34 L 24 46 L 52 18" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-rotation" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M52 32 A 20 20 0 1 1 32 12"/>
+            <path d="M32 4 L 42 12 L 32 20"/>
+        </g>
+    </symbol>
+    <symbol id="i-rapporteur" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M8 44 A 24 24 0 0 1 56 44 Z"/>
+            <path d="M32 44 L 32 24"/>
+            <path d="M20 44 L 14 52"/>
+            <path d="M44 44 L 50 52"/>
+        </g>
+    </symbol>
+    <symbol id="i-flamme" viewBox="0 0 64 64">
+        <path d="M34 6 C 26 18, 44 22, 40 34 C 38 42, 30 42, 28 36 C 24 44, 30 52, 38 52 C 48 52, 52 44, 52 36 C 52 22, 40 16, 34 6 Z"
+              fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-couronne" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M8 46 L 12 18 L 24 32 L 32 14 L 40 32 L 52 18 L 56 46 Z"/>
+        </g>
+    </symbol>
+</svg>
+
+<div class="app">
+
+    <!-- EN-TÊTE -->
+    <div class="tete">
+        <h1>
+            <svg class="ic" aria-hidden="true"><use href="#i-ninja"/></svg>
+            <span>L'Estimateur d'angles
+                <small>Mathématiques — 5e année · Sens de l'espace (E) · Ontario</small>
+            </span>
+        </h1>
+        <div class="tete-actions">
+            <div class="compteurs">
+                <div class="compteur" title="Angles réussis d'affilée">
+                    <svg class="ic" aria-hidden="true"><use href="#i-flamme"/></svg>
+                    Série : <span class="chiffre" id="serie-val">0</span>
+                </div>
+                <div class="compteur" title="Meilleure série">
+                    <svg class="ic" aria-hidden="true"><use href="#i-couronne"/></svg>
+                    Record : <span class="chiffre" id="record-val">0</span>
+                </div>
+            </div>
+            <button class="btn btn-bleu" id="plein" style="box-shadow:none">Plein écran</button>
+            <div class="badge-curriculum">E2.4 — Curriculum Ontario</div>
+        </div>
+    </div>
+
+    <div class="grille">
+
+        <!-- PANNEAU JEU -->
+        <div class="jeu">
+            <div class="selecteur-mode">
+                <button id="btnModeNinja" class="btn-mode actif-ninja" onclick="setMode('ninja')">
+                    <svg class="ic" aria-hidden="true"><use href="#i-ninja"/></svg>
+                    Mode Ninja — jusqu'à 180°
+                </button>
+                <button id="btnModeDragon" class="btn-mode" onclick="setMode('dragon')">
+                    <svg class="ic" aria-hidden="true"><use href="#i-dragon"/></svg>
+                    Mode Dragon — jusqu'à 360°
+                </button>
+            </div>
+
+            <h2 id="titre-mode">Le Dojo Ninja</h2>
+            <p class="consigne">
+                Observe l'angle tracé par le trait rouge. Attention : il change de position à
+                chaque tour ! Sans rapporteur, devine sa mesure à l'aide de tes angles repères !
+            </p>
+
+            <div class="zone-svg">
+                <svg id="zoneDessin" viewBox="0 0 440 440" role="img" aria-label="Angle à estimer">
+                    <!-- Le rapporteur (révélé après vérification) : il pivote
+                         pour aligner son zéro sur le bras de référence de l'angle. -->
+                    <g id="rapporteur" opacity="0" style="transition: opacity .6s ease;">
+                        <path id="fondRapporteur" d="M 50 220 A 170 170 0 0 1 390 220 Z"
+                              fill="#eaf2fb" stroke="#1c5d99" stroke-width="2" opacity="0.85"/>
+                        <g id="lignesRapporteur"></g>
+                    </g>
+
+                    <!-- Croix des angles repères (indices) : générée en JS,
+                         elle pivote avec l'angle pour rester alignée sur ses repères. -->
+                    <g id="groupeIndices" opacity="0" style="transition: opacity .3s ease;"></g>
+
+                    <!-- Secteur coloré de l'angle -->
+                    <path id="arcAngle" d="" fill="rgba(217,72,15,0.16)" stroke="#d9480f" stroke-width="3"/>
+                    <!-- Trait de base (référence) et trait mobile -->
+                    <line id="ligneBase" x1="220" y1="220" x2="375" y2="220" stroke="#1c2a4a" stroke-width="7" stroke-linecap="round"/>
+                    <line id="ligneMobile" x1="220" y1="220" x2="375" y2="220" stroke="#d9480f" stroke-width="7" stroke-linecap="round"/>
+                    <circle cx="220" cy="220" r="8" fill="#1c2a4a"/>
+                </svg>
+            </div>
+
+            <div class="controles">
+                <div class="ligne-saisie">
+                    <label class="libelle-saisie" for="estimation">Ton estimation :</label>
+                    <input type="text" id="estimation" inputmode="numeric" placeholder="Ex. : 45"
+                           aria-label="Ton estimation en degrés"
+                           oninput="chiffresSeuls(this)" onkeydown="if(event.key==='Enter'){verifierAngle();}">
+                    <span class="unite">degrés (°)</span>
+                </div>
+                <div class="ligne-boutons">
+                    <button class="btn btn-bleu" id="btnIndice" onclick="afficherIndice()">
+                        <svg class="ic" aria-hidden="true"><use href="#i-oeil"/></svg>
+                        Angles repères
+                    </button>
+                    <button class="btn btn-vert" id="btnVerifier" onclick="verifierAngle()">
+                        <svg class="ic" aria-hidden="true"><use href="#i-coche"/></svg>
+                        Vérifier
+                    </button>
+                    <button class="btn btn-rouge" id="btnNouveau" onclick="nouvelAngle()">
+                        <svg class="ic" aria-hidden="true"><use href="#i-rotation"/></svg>
+                        Nouvel angle
+                    </button>
+                </div>
+            </div>
+
+            <div id="message" role="status" aria-live="polite">
+                Choisis ton mode et c'est parti !
+            </div>
+        </div>
+
+        <!-- DOJO DES SAVOIRS -->
+        <div class="dojo">
+            <h3><svg class="ic" aria-hidden="true" style="width:1.2em;height:1.2em"><use href="#i-rapporteur"/></svg> Le Dojo des savoirs</h3>
+
+            <div class="astuce-dojo">
+                Compare toujours l'angle avec l'angle droit (90°) ou l'angle plat (180°) :
+                c'est la technique des angles repères.
+            </div>
+
+            <div class="astuce-dojo">
+                L'angle change de position à chaque tour ! Fais-le pivoter dans ta tête :
+                seule l'ouverture entre les deux traits compte, jamais sa position.
+            </div>
+
+            <div class="type-angle t-nul">
+                <span class="mini-ic" data-deg="0"></span>
+                <span><strong>Nul (0°)</strong><br>Les deux traits sont superposés.</span>
+            </div>
+            <div class="type-angle t-aigu">
+                <span class="mini-ic" data-deg="40"></span>
+                <span><strong>Aigu (moins de 90°)</strong><br>Plus petit qu'un angle droit. Pointu !</span>
+            </div>
+            <div class="type-angle t-droit">
+                <span class="mini-ic" data-deg="90"></span>
+                <span><strong>Droit (90°)</strong><br>Un quart de tour. Le coin parfait d'un carré.</span>
+            </div>
+            <div class="type-angle t-obtus">
+                <span class="mini-ic" data-deg="135"></span>
+                <span><strong>Obtus (entre 90° et 180°)</strong><br>Plus ouvert qu'un angle droit, mais pas plat.</span>
+            </div>
+            <div class="type-angle t-plat expert-seul">
+                <span class="mini-ic" data-deg="180"></span>
+                <span><strong>Plat (180°)</strong><br>Un demi-tour : une ligne droite parfaite.</span>
+            </div>
+            <div class="type-angle t-rentrant expert-seul">
+                <span class="mini-ic" data-deg="250"></span>
+                <span><strong>Rentrant (entre 180° et 360°)</strong><br>Plus grand qu'un angle plat !</span>
+            </div>
+            <div class="type-angle t-plein expert-seul">
+                <span class="mini-ic" data-deg="360"></span>
+                <span><strong>Plein (360°)</strong><br>Un tour complet : on revient au point de départ.</span>
+            </div>
+
+            <div class="astuce-dojo expert-seul">
+                Un angle rentrant, c'est 360° moins l'angle de l'autre côté !
+            </div>
+        </div>
+    </div>
+
+    <!-- POUR L'ENSEIGNANT -->
+    <details id="pour-enseignant">
+        <summary>Pour l'enseignant</summary>
+        <p style="margin-bottom:10px"><strong>Attente visée :</strong> E2 (Sens de l'espace) —
+            <strong>E2.4</strong> : expliquer le fonctionnement d'un rapporteur d'angles et l'utiliser
+            pour mesurer et construire des angles jusqu'à 180°, et se servir d'angles repères
+            pour estimer la taille d'autres angles.</p>
+        <ul>
+            <li><strong>Positions variées :</strong> chaque angle est tracé dans une orientation
+                aléatoire (le bras de référence peut pointer dans n'importe quelle direction, par
+                pas de 5°). L'élève ne peut plus se fier à la position : il doit estimer l'ouverture
+                entre les deux bras. La croix des angles repères pivote avec l'angle, et le
+                rapporteur s'aligne automatiquement sur le bras de référence à la vérification
+                (les chiffres restent droits pour la lisibilité au TBI). Cela modélise aussi le
+                bon geste : aligner le zéro du rapporteur sur un bras de l'angle.</li>
+            <li><strong>Déroulement :</strong> l'élève estime d'abord sans outil. Le bouton
+                « Angles repères » affiche les croix à 90° (et 180°/270° en mode Dragon);
+                la vérification révèle ensuite le rapporteur pour valider visuellement.</li>
+            <li><strong>Mode Ninja (0–180°)</strong> correspond à l'attente E2.4 de la 5e année.
+                Le <strong>Mode Dragon (0–360°)</strong> est un enrichissement qui introduit les
+                angles rentrants et l'angle plein.</li>
+            <li><strong>Rétroaction :</strong> tolérance « parfaite » de ±2°, « excellente » de ±5°
+                (±8° en Dragon), « bonne » de ±15° (±20° en Dragon). La série de flammes compte les
+                réussites consécutives dans la tolérance « excellente ».</li>
+            <li><strong>Vocabulaire à installer :</strong> aigu, droit, obtus, plat, rentrant, plein,
+                sommet, angle repère, orientation.</li>
+        </ul>
+    </details>
+
+    <footer>Outil conçu par M. Rodrigue Oligny, EAO</footer>
+</div>
+
+<script>
+// Capture de la source AVANT toute modification du DOM (plein écran de secours)
+var SOURCE = "";
+try { SOURCE = "<!doctype html>\n" + document.documentElement.outerHTML; } catch (e) {}
+
+function $(id) { return document.getElementById(id); }
+
+// =====================================================
+// ÉTAT GLOBAL
+// =====================================================
+var etat = {
+    modeExpert: false,
+    angleActuel: 90,
+    rotation: 0,     // orientation du bras de référence (0° = vers la droite)
+    serie: 0,
+    record: 0
+};
+
+// Géométrie du dessin principal (viewBox 440 × 440)
+var CX = 220, CY = 220;
+var R_LIGNE = 155;   // longueur des traits de l'angle
+var R_ARC = 58;      // rayon du secteur coloré
+var R_PROT = 170;    // rayon du rapporteur
+
+// =====================================================
+// UTILITAIRES
+// =====================================================
+function chiffresSeuls(inp) {
+    inp.value = inp.value.replace(/[^0-9]/g, "").slice(0, 3);
+}
+
+function pointAngle(deg, r) {
+    var rad = deg * Math.PI / 180;
+    return { x: CX + r * Math.cos(rad), y: CY - r * Math.sin(rad) };
+}
+
+function svgNum(n) {
+    return Math.round(n * 100) / 100;
+}
+
+// Distance angulaire entre deux orientations (0 à 180)
+function distAngulaire(a, b) {
+    var d = Math.abs(a - b) % 360;
+    return d > 180 ? 360 - d : d;
+}
+
+// =====================================================
+// MODES
+// =====================================================
+function setMode(mode, angleConserve) {
+    etat.modeExpert = (mode === "dragon");
+    if (etat.modeExpert) {
+        document.body.classList.add("mode-dragon");
+        $("btnModeDragon").classList.add("actif-dragon");
+        $("btnModeNinja").classList.remove("actif-ninja");
+        $("titre-mode").innerText = "Le Dojo Dragon";
+    } else {
+        document.body.classList.remove("mode-dragon");
+        $("btnModeNinja").classList.add("actif-ninja");
+        $("btnModeDragon").classList.remove("actif-dragon");
+        $("titre-mode").innerText = "Le Dojo Ninja";
+    }
+    dessinerRapporteur();
+    dessinerIndices();
+    if (typeof angleConserve === "number") {
+        etat.angleActuel = angleConserve;
+        placerAngle(angleConserve);
+        reinitialiserSaisie();
+    } else {
+        nouvelAngle();
+    }
+}
+
+// =====================================================
+// NOUVEL ANGLE (mesure aléatoire + orientation aléatoire)
+// =====================================================
+function nouvelAngle() {
+    var maxAngle = etat.modeExpert ? 360 : 180;
+    var c = Math.random();
+    var angle;
+    if (c < 0.10) {
+        angle = 90;
+    } else if (c < 0.15) {
+        angle = 45;
+    } else if (c < 0.20) {
+        angle = 135;
+    } else if (c < 0.23 && etat.modeExpert) {
+        angle = 180;
+    } else if (c < 0.26 && etat.modeExpert) {
+        angle = 270;
+    } else if (c < 0.28 && etat.modeExpert) {
+        angle = 360;
+    } else {
+        angle = 15 + Math.floor(Math.random() * (maxAngle - 14));
+    }
+    etat.angleActuel = angle;
+
+    // NOUVEAU : orientation aléatoire de tout l'angle, par pas de 5°,
+    // différente de la précédente (au moins 45° d'écart) pour que
+    // deux angles consécutifs ne se ressemblent jamais.
+    var rot, essais = 0;
+    do {
+        rot = Math.floor(Math.random() * 72) * 5;
+        essais++;
+    } while (essais < 10 && distAngulaire(rot, etat.rotation) < 45);
+    etat.rotation = rot;
+
+    placerAngle(angle);
+    dessinerIndices();
+    dessinerRapporteur();
+    reinitialiserSaisie();
+    var msg = $("message");
+    msg.className = "";
+    msg.innerHTML = etat.modeExpert
+        ? "Nouvel angle dragon ! Jusqu'où s'ouvre-t-il ?"
+        : "Nouvel angle ninja ! Sers-toi de tes repères.";
+}
+
+// =====================================================
+// PLACEMENT DE L'ANGLE (dans son orientation actuelle)
+// =====================================================
+function placerAngle(angle) {
+    var pBase = pointAngle(etat.rotation, R_LIGNE);
+    $("ligneBase").setAttribute("x2", svgNum(pBase.x));
+    $("ligneBase").setAttribute("y2", svgNum(pBase.y));
+
+    var pMob = pointAngle(etat.rotation + angle, R_LIGNE);
+    $("ligneMobile").setAttribute("x2", svgNum(pMob.x));
+    $("ligneMobile").setAttribute("y2", svgNum(pMob.y));
+
+    var dArc;
+    if (angle === 360) {
+        dArc = "M " + CX + " " + CY +
+               " L " + (CX + R_ARC) + " " + CY +
+               " A " + R_ARC + " " + R_ARC + " 0 1 0 " + (CX - R_ARC) + " " + CY +
+               " A " + R_ARC + " " + R_ARC + " 0 1 0 " + (CX + R_ARC) + " " + CY + " Z";
+    } else if (angle === 0) {
+        var p0 = pointAngle(etat.rotation, R_ARC);
+        dArc = "M " + CX + " " + CY + " L " + svgNum(p0.x) + " " + svgNum(p0.y) + " Z";
+    } else {
+        var pDep = pointAngle(etat.rotation, R_ARC);
+        var pA = pointAngle(etat.rotation + angle, R_ARC);
+        var grandArc = angle > 180 ? 1 : 0;
+        dArc = "M " + svgNum(pDep.x) + " " + svgNum(pDep.y) +
+               " A " + R_ARC + " " + R_ARC + " 0 " + grandArc + " 0 " + svgNum(pA.x) + " " + svgNum(pA.y) +
+               " L " + CX + " " + CY + " Z";
+    }
+    $("arcAngle").setAttribute("d", dArc);
+}
+
+function reinitialiserSaisie() {
+    $("rapporteur").style.opacity = "0";
+    $("groupeIndices").style.opacity = "0";
+    var input = $("estimation");
+    input.value = "";
+    input.disabled = false;
+    input.focus();
+    $("btnVerifier").disabled = false;
+    $("btnIndice").disabled = false;
+}
+
+// =====================================================
+// INDICES (croix des repères, alignée sur l'angle)
+// =====================================================
+function afficherIndice() {
+    $("groupeIndices").style.opacity = "1";
+    $("btnIndice").disabled = true;
+}
+
+function dessinerIndices() {
+    var s = "";
+    var rep = [90, 180, 270];
+    for (var k = 0; k < rep.length; k++) {
+        var dir = etat.rotation + rep[k];
+        var pFin = pointAngle(dir, 148);
+        var pTxt = pointAngle(dir, 182);
+        var cls = (rep[k] === 90) ? "" : " class='expert-seul'";
+        s += "<g" + cls + ">" +
+             "<line x1='" + CX + "' y1='" + CY +
+             "' x2='" + svgNum(pFin.x) + "' y2='" + svgNum(pFin.y) +
+             "' stroke='#865e0f' stroke-width='3' stroke-dasharray='8,7'/>" +
+             "<text x='" + svgNum(pTxt.x) + "' y='" + svgNum(pTxt.y) +
+             "' fill='#865e0f' font-weight='800' font-size='15' text-anchor='middle'" +
+             " dominant-baseline='middle'>" + rep[k] + "°</text></g>";
+    }
+    $("groupeIndices").innerHTML = s;
+}
+
+// =====================================================
+// RAPPORTEUR (pivote pour aligner son zéro sur le bras
+// de référence ; les chiffres restent droits)
+// =====================================================
+function dessinerRapporteur() {
+    // Rotation du disque : le zéro du rapporteur suit le bras de référence
+    $("rapporteur").setAttribute("transform",
+        "rotate(" + (-etat.rotation) + " " + CX + " " + CY + ")");
+
+    var fond = $("fondRapporteur");
+    if (etat.modeExpert) {
+        fond.setAttribute("d",
+            "M " + (CX + R_PROT) + " " + CY +
+            " A " + R_PROT + " " + R_PROT + " 0 1 1 " + (CX - R_PROT) + " " + CY +
+            " A " + R_PROT + " " + R_PROT + " 0 1 1 " + (CX + R_PROT) + " " + CY);
+    } else {
+        fond.setAttribute("d",
+            "M " + (CX - R_PROT) + " " + CY +
+            " A " + R_PROT + " " + R_PROT + " 0 0 1 " + (CX + R_PROT) + " " + CY + " Z");
+    }
+
+    var l = "";
+    var maxDeg = etat.modeExpert ? 350 : 180; // 360 = même position que 0 : évité
+    for (var i = 0; i <= maxDeg; i += 10) {
+        var r1 = (i % 90 === 0) ? 138 : (i % 45 === 0) ? 148 : 158;
+        var p1 = pointAngle(i, r1);
+        var p2 = pointAngle(i, R_PROT);
+        var epaisseur = (i % 90 === 0) ? 3 : 1.5;
+        var couleur = (i % 90 === 0) ? "#c1170c" : "#1c5d99";
+        l += "<line x1='" + svgNum(p1.x) + "' y1='" + svgNum(p1.y) +
+             "' x2='" + svgNum(p2.x) + "' y2='" + svgNum(p2.y) +
+             "' stroke='" + couleur + "' stroke-width='" + epaisseur + "' />";
+
+        if (i % 90 === 0) {
+            // Contre-rotation : le chiffre reste droit à l'écran
+            var tx = svgNum(p1.x), ty = svgNum(p1.y + 5);
+            l += "<text x='" + tx + "' y='" + ty +
+                 "' transform='rotate(" + etat.rotation + " " + tx + " " + ty + ")'" +
+                 " font-size='15' font-family='Nunito, sans-serif' font-weight='800'" +
+                 " fill='#c1170c' text-anchor='middle'>" + i + "°</text>";
+        }
+    }
+    // Étiquettes obliques (45°, 135° — et 225°, 315° en mode Dragon) :
+    // pas sur la boucle des graduations (pas de 10), d'où une passe dédiée.
+    var maxLab = etat.modeExpert ? 315 : 180;
+    for (var a = 45; a <= maxLab; a += 90) {
+        var pO = pointAngle(a, 126);
+        var ox = svgNum(pO.x), oy = svgNum(pO.y + 5);
+        l += "<text x='" + ox + "' y='" + oy +
+             "' transform='rotate(" + etat.rotation + " " + ox + " " + oy + ")'" +
+             " font-size='12' font-family='Nunito, sans-serif' font-weight='800'" +
+             " fill='#52657a' text-anchor='middle'>" + a + "°</text>";
+    }
+    $("lignesRapporteur").innerHTML = l;
+}
+
+// =====================================================
+// TYPES D'ANGLES
+// =====================================================
+function getTypeAngle(angle) {
+    if (angle === 0)   return { nom: "nul",     explication: "Les deux traits sont superposés (0°)." };
+    if (angle < 90)    return { nom: "aigu",    explication: "Plus fermé qu'un angle droit (moins de 90°)." };
+    if (angle === 90)  return { nom: "droit",   explication: "Un quart de tour parfait (90°)." };
+    if (angle < 180)   return { nom: "obtus",   explication: "Plus ouvert qu'un angle droit, mais pas plat (entre 90° et 180°)." };
+    if (angle === 180) return { nom: "plat",    explication: "Un demi-tour : une ligne droite parfaite (180°)." };
+    if (angle < 360)   return { nom: "rentrant", explication: "Il dépasse le demi-tour et creuse l'espace (entre 180° et 360°)." };
+    if (angle === 360) return { nom: "plein",   explication: "Un tour complet : le retour au point de départ (360°)." };
+    return { nom: "inconnu", explication: "" };
+}
+
+// =====================================================
+// VÉRIFICATION
+// =====================================================
+function verifierAngle() {
+    var saisie = $("estimation").value;
+    var msg = $("message");
+
+    if (saisie === "") {
+        msg.className = "niveau-3";
+        msg.innerHTML = "<div class='verdict'>Oups !</div>" +
+                        "<div class='detail'>Écris un nombre de degrés, puis vérifie.</div>";
+        return;
+    }
+
+    var estimation = parseInt(saisie, 10);
+    var maxAdmis = etat.modeExpert ? 360 : 180;
+    if (isNaN(estimation) || estimation < 0 || estimation > maxAdmis) {
+        msg.className = "niveau-3";
+        msg.innerHTML = "<div class='verdict'>Oups !</div>" +
+                        "<div class='detail'>Choisis un nombre entre 0 et " + maxAdmis + ".</div>";
+        return;
+    }
+
+    var difference = Math.abs(etat.angleActuel - estimation);
+    var typeInfo = getTypeAngle(etat.angleActuel);
+
+    // Révéler les outils de mesure
+    $("rapporteur").style.opacity = "1";
+    $("groupeIndices").style.opacity = "0.35";
+    $("estimation").disabled = true;
+    $("btnVerifier").disabled = true;
+
+    var seuilParfait = 2;
+    var seuilBien = etat.modeExpert ? 8 : 5;
+    var seuilMoyen = etat.modeExpert ? 20 : 15;
+
+    var niveau, titre;
+    if (difference <= seuilParfait) {
+        niveau = 1;
+        titre = etat.modeExpert ? "Précision de dragon !" : "Maître ninja !";
+        etat.serie++;
+        if (etat.serie > etat.record) etat.record = etat.serie;
+    } else if (difference <= seuilBien) {
+        niveau = 1;
+        titre = "Excellent !";
+        etat.serie++;
+        if (etat.serie > etat.record) etat.record = etat.serie;
+    } else if (difference <= seuilMoyen) {
+        niveau = 2;
+        titre = "Bon essai !";
+        etat.serie = 0;
+    } else {
+        niveau = 3;
+        titre = "Regarde le rapporteur !";
+        etat.serie = 0;
+    }
+    majCompteurs();
+
+    var direction = "";
+    if (difference > seuilParfait) {
+        direction = estimation > etat.angleActuel
+            ? "Tu as visé " + difference + "° trop haut."
+            : "Tu as visé " + difference + "° trop bas.";
+    }
+
+    msg.className = "niveau-" + niveau;
+    msg.innerHTML =
+        "<div class='verdict'>" + titre + " L'angle était de " + etat.angleActuel + "°.</div>" +
+        "<div class='detail'>C'est un angle <strong>" + typeInfo.nom + "</strong>. " +
+        typeInfo.explication + (direction ? " " + direction : "") + "</div>";
+}
+
+function majCompteurs() {
+    $("serie-val").innerText = etat.serie;
+    $("record-val").innerText = etat.record;
+}
+
+// =====================================================
+// MINI-ICÔNES DU DOJO (petits angles dessinés en SVG)
+// =====================================================
+function dessinerMiniIcones() {
+    var cible = document.querySelectorAll(".mini-ic");
+    for (var i = 0; i < cible.length; i++) {
+        var deg = parseInt(cible[i].getAttribute("data-deg"), 10) || 0;
+        cible[i].innerHTML = svgIconeAngle(deg);
+    }
+}
+
+function svgIconeAngle(deg) {
+    // Mini-icône 56 × 56 : centre (28, 34), trait 22, arc 11
+    var cx = 28, cy = 34, rL = 22, rA = 11;
+    var rad = deg * Math.PI / 180;
+    var px = cx + rL * Math.cos(rad);
+    var py = cy - rL * Math.sin(rad);
+    var s = "<svg viewBox='0 0 56 56' aria-hidden='true'>";
+    s += "<line x1='" + cx + "' y1='" + cy + "' x2='" + (cx + rL) + "' y2='" + cy +
+         "' stroke='#1c2a4a' stroke-width='3' stroke-linecap='round'/>";
+    if (deg > 0) {
+        s += "<line x1='" + cx + "' y1='" + cy + "' x2='" + svgNum(px) + "' y2='" + svgNum(py) +
+             "' stroke='#d9480f' stroke-width='3' stroke-linecap='round'/>";
+    }
+    if (deg === 360) {
+        s += "<circle cx='" + cx + "' cy='" + cy + "' r='" + rA +
+             "' fill='rgba(217,72,15,0.16)' stroke='#d9480f' stroke-width='2'/>";
+    } else if (deg === 0) {
+        s += "<circle cx='" + (cx + rA) + "' cy='" + cy + "' r='4' fill='#d9480f'/>";
+    } else {
+        var ax = cx + rA * Math.cos(rad);
+        var ay = cy - rA * Math.sin(rad);
+        var grand = deg > 180 ? 1 : 0;
+        s += "<path d='M " + (cx + rA) + " " + cy +
+             " A " + rA + " " + rA + " 0 " + grand + " 0 " + svgNum(ax) + " " + svgNum(ay) +
+             " L " + cx + " " + cy + " Z' fill='rgba(217,72,15,0.16)' stroke='#d9480f' stroke-width='2'/>";
+    }
+    s += "<circle cx='" + cx + "' cy='" + cy + "' r='2.5' fill='#1c2a4a'/>";
+    s += "</svg>";
+    return s;
+}
+
+// =====================================================
+// PLEIN ÉCRAN (motif Google Sites : API → onglet → repli CSS)
+// =====================================================
+var bPlein = $("plein");
+function estPlein() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement) ||
+           document.body.classList.contains("grand");
+}
+function majPlein() {
+    bPlein.innerText = estPlein() ? "Quitter" : "Plein écran";
+}
+function secours() {
+    var dansCadre = false, html, url, w = null;
+    try { dansCadre = window.self !== window.top; } catch (e) { dansCadre = true; }
+    if (dansCadre && SOURCE && window.Blob && window.URL) {
+        var data = {
+            modeExpert: etat.modeExpert,
+            angleActuel: etat.angleActuel,
+            rotation: etat.rotation,
+            serie: etat.serie,
+            record: etat.record
+        };
+        html = SOURCE.replace("<head>",
+            "<head><script>window.ETAT_INITIAL = " + JSON.stringify(data) + ";</" + "script>");
+        try {
+            url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+            w = window.open(url, "_blank");
+        } catch (e) { w = null; }
+        if (w) return;
+    }
+    document.body.classList.add("grand");
+    majPlein();
+}
+if (bPlein) {
+    bPlein.addEventListener("click", function () {
+        var de = document.documentElement;
+        var req = de.requestFullscreen || de.webkitRequestFullscreen;
+        var sortie, res;
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+            sortie = document.exitFullscreen || document.webkitExitFullscreen;
+            sortie.call(document);
+            return;
+        }
+        if (document.body.classList.contains("grand")) {
+            document.body.classList.remove("grand");
+            majPlein();
+            return;
+        }
+        if (!req) { secours(); return; }
+        try {
+            res = req.call(de);
+            if (res && res.then) { res.then(null, secours); }
+        } catch (e) { secours(); }
+    });
+    document.addEventListener("fullscreenchange", majPlein);
+    document.addEventListener("webkitfullscreenchange", majPlein);
+}
+
+// =====================================================
+// INITIALISATION
+// =====================================================
+window.onload = function () {
+    dessinerMiniIcones();
+    var mode = "ninja";
+    var angleConserve;
+    if (window.ETAT_INITIAL) {
+        etat.serie = window.ETAT_INITIAL.serie || 0;
+        etat.record = window.ETAT_INITIAL.record || 0;
+        if (window.ETAT_INITIAL.modeExpert) mode = "dragon";
+        if (typeof window.ETAT_INITIAL.angleActuel === "number") {
+            angleConserve = window.ETAT_INITIAL.angleActuel;
+        }
+        if (typeof window.ETAT_INITIAL.rotation === "number") {
+            etat.rotation = window.ETAT_INITIAL.rotation;
+        }
+    }
+    setMode(mode, angleConserve);
+    majCompteurs();
+};
+
+</script>
+</body>
+</html>

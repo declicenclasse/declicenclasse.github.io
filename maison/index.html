@@ -1,0 +1,624 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La maison écoénergétique · Sciences 5e · Domaine E</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<style>
+:root{
+  --paper:oklch(0.975 0.012 150);
+  --white:oklch(0.996 0.003 150);
+  --ink:oklch(0.27 0.06 175);
+  --ink2:oklch(0.42 0.05 175);
+  --line:oklch(0.87 0.02 160);
+  --ok:#1f7a4a;
+  --warn:#9a5b00;
+  --bad:#b3261e;
+  --heat:#c2410c;
+  --mark:oklch(0.88 0.15 90);
+  --soft:oklch(0.95 0.035 165);
+}
+*{box-sizing:border-box}
+html{font-size:clamp(15px,1.02vw,21px)}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:Nunito,sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden}
+::selection{background:var(--mark)}
+button{font-family:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:4px solid var(--mark);outline-offset:3px}
+input[type=range]{accent-color:var(--ink)}
+.disp{font-family:"Baloo 2",sans-serif;font-weight:800}
+
+#top{display:flex;align-items:center;gap:1rem;padding:.5rem 1.2rem;border-bottom:3px solid var(--ink);background:var(--white)}
+#top h1{margin:0;font:800 1.7rem/1 "Baloo 2",sans-serif;white-space:nowrap}
+#top .att{margin:0;font-size:.8rem;font-weight:700;color:var(--ink2);line-height:1.35;flex:1;min-width:0}
+#top .att b{color:var(--ink)}
+nav{display:flex;gap:.35rem;padding:.5rem 1.2rem 0;border-bottom:2px solid var(--line);overflow-x:auto;white-space:nowrap}
+.tab{min-height:54px;padding:0 1.1rem;border:2px solid transparent;border-bottom:none;border-radius:12px 12px 0 0;background:none;font-weight:900;font-size:1rem;cursor:pointer;color:var(--ink2);display:inline-flex;align-items:center;gap:.45rem}
+.tab[aria-selected=true]{background:var(--paper);border-color:var(--line);color:var(--ink);position:relative;top:2px}
+.tab .n{font-variant-numeric:tabular-nums;background:var(--ink);color:var(--white);border-radius:99px;padding:.05rem .5rem;font-size:.8rem}
+main{flex:1;overflow:auto}
+.panel{display:none;max-width:1760px;margin:0 auto;padding:.9rem 1.2rem 1.2rem}
+.panel.on{display:block}
+.b{min-height:54px;padding:0 1rem;border-radius:12px;border:2px solid var(--ink);background:var(--white);font-weight:800;font-size:1rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.5rem}
+.b:active{transform:translateY(2px)}
+.b svg{width:1.4rem;height:1.4rem}
+.b.main{background:var(--ink);color:var(--white)}
+
+/* laboratoire */
+.lab{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.95fr) minmax(300px,.9fr);gap:1.2rem;align-items:start}
+.scene{position:relative;background:var(--white);border:2px solid var(--line);border-radius:16px;overflow:hidden}
+#house{display:block;width:100%;height:auto}
+#house .room{cursor:pointer}
+.hint{margin:.5rem .2rem 0;font-weight:800;color:var(--ink2);font-size:.95rem}
+#toast{position:absolute;left:50%;top:.7rem;transform:translateX(-50%);background:var(--ok);color:#fff;font-weight:900;font-size:1.05rem;padding:.55rem 1.1rem;border-radius:12px;opacity:0;visibility:hidden;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.m{background:var(--white);border:2px solid var(--line);border-radius:14px;padding:.55rem .75rem}
+.m .k{font-weight:900;font-size:.9rem;color:var(--ink2)}
+.m .v{font:800 2.1rem/1.05 "Baloo 2",sans-serif;font-variant-numeric:tabular-nums}
+.m .u{font-weight:800;font-size:.85rem;color:var(--ink2)}
+.m.big{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+.m.big .v{font-size:3rem}
+.cbar{height:12px;border-radius:99px;background:oklch(0.92 0.01 160);margin-top:.35rem;overflow:hidden}
+#cfill{height:100%;width:100%;border-radius:99px;background:var(--ok)}
+h3.t{font:800 1.3rem/1.1 "Baloo 2",sans-serif;margin:1rem 0 .4rem}
+.post{display:grid;grid-template-columns:8.5rem 1fr 4.8rem;gap:.5rem;align-items:center;margin:.3rem 0;font-weight:800;font-size:.95rem}
+.post .track{height:22px;background:oklch(0.93 0.01 160);border-radius:6px;overflow:hidden}
+.post .fill{height:100%;width:0;border-radius:6px}
+.post .n{text-align:right;font-variant-numeric:tabular-nums}
+.post.sol .fill{background:#e0a312}
+#msg{margin:.9rem 0 0;padding:.7rem .9rem;border-radius:12px;background:var(--soft);font-weight:800;line-height:1.45;font-size:1.02rem;text-wrap:pretty}
+
+.ctl h4{margin:.8rem 0 .35rem;font:800 1.15rem/1.1 "Baloo 2",sans-serif}
+.ctl h4:first-child{margin-top:0}
+.ctl h4 span{font:700 .8rem Nunito,sans-serif;color:var(--ink2);margin-left:.3rem}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.opt{min-height:56px;border:2px solid var(--line);background:var(--white);border-radius:12px;font-weight:800;font-size:.95rem;cursor:pointer;display:flex;align-items:center;gap:.5rem;padding:.3rem .6rem;text-align:left;line-height:1.15}
+.opt svg{width:1.6rem;height:1.6rem;flex:none}
+.opt[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);background:var(--soft)}
+.opt:active{transform:translateY(2px)}
+.g3 .opt{flex-direction:column;justify-content:center;text-align:center;gap:.15rem;padding:.35rem .2rem}
+.therm{display:flex;align-items:center;gap:.5rem}
+.therm input{flex:1;height:54px}
+#tv{font:800 2rem/1 "Baloo 2",sans-serif;font-variant-numeric:tabular-nums;min-width:4.8rem;text-align:right}
+.b.step{min-width:54px;padding:0;font-size:1.4rem}
+.note{font-size:.82rem;font-weight:700;color:var(--ink2);margin:.8rem 0 0;line-height:1.4}
+
+/* défis */
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1.6rem;align-items:start}
+h2.sec{font:800 1.7rem/1.1 "Baloo 2",sans-serif;margin:.2rem 0 .6rem}
+.defi{display:grid;grid-template-columns:3rem 1fr;gap:.2rem .9rem;padding:.85rem 0;border-top:2px solid var(--line)}
+.defi:first-child{border-top:none}
+.defi .ck{grid-row:span 2;width:2.6rem;height:2.6rem;border-radius:50%;border:3px solid var(--line);display:flex;align-items:center;justify-content:center}
+.defi .ck svg{width:1.5rem;height:1.5rem;opacity:0}
+.defi.ok .ck{background:var(--ok);border-color:var(--ok)}
+.defi.ok .ck svg{opacity:1}
+.defi h4{margin:0;font:800 1.25rem/1.2 "Baloo 2",sans-serif}
+.defi.ok h4{color:var(--ok)}
+.defi p{margin:0;font-weight:700;line-height:1.45;color:var(--ink2);text-wrap:pretty}
+.prose p{font-weight:700;line-height:1.55;margin:0 0 .8rem;text-wrap:pretty}
+
+/* mots */
+.voc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 2.2rem}
+.mot{display:grid;grid-template-columns:5.5rem 1fr;gap:1rem;align-items:center;padding:.8rem 0;border-top:2px solid var(--line)}
+.mot svg{width:5.5rem;height:4rem}
+.mot b{font:800 1.25rem "Baloo 2",sans-serif;display:block}
+.mot p{margin:0;font-weight:700;line-height:1.45;text-wrap:pretty}
+
+/* quiz */
+.quiz{max-width:54rem;margin:0 auto}
+.qhead{display:flex;justify-content:space-between;font-weight:900;color:var(--ink2);font-variant-numeric:tabular-nums}
+#qq{font:800 1.6rem/1.3 "Baloo 2",sans-serif;margin:.6rem 0 1rem;text-wrap:balance}
+#qopts{display:grid;gap:.6rem}
+.qo{min-height:58px;text-align:left;padding:.6rem 1rem;border:2px solid var(--line);border-radius:12px;background:var(--white);font-weight:800;font-size:1.08rem;cursor:pointer;line-height:1.3}
+.qo.good{border-color:var(--ok);background:oklch(0.94 0.05 150)}
+.qo.bad{border-color:var(--bad);background:oklch(0.95 0.04 25)}
+#qfb{margin:1rem 0;font-weight:800;line-height:1.5;font-size:1.05rem;text-wrap:pretty}
+#qfb b{display:block;font:800 1.25rem "Baloo 2",sans-serif}
+
+.foot{text-align:center;font-size:.85rem;font-weight:700;color:var(--ink2);padding:.4rem;border-top:2px solid var(--line);background:var(--white)}
+#conf{position:fixed;inset:0;pointer-events:none;width:100%;height:100%;z-index:50}
+body.grand{position:fixed;inset:0;z-index:9999}
+
+@media (max-width:1250px){
+  .lab{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+  .lab .ctl{grid-column:1/-1}
+  .ctl .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 1.2rem}
+}
+@media (max-width:900px){
+  .lab{grid-template-columns:1fr}
+  .two{grid-template-columns:1fr}
+  #top{flex-wrap:wrap}
+  #top h1{white-space:normal;flex:1}
+  #top .att{flex-basis:100%;order:3}
+}
+@media (max-width:640px){
+  html{font-size:15px}
+  .panel{padding:.6rem}
+  #top .att{font-size:.72rem}
+  #fullLbl{display:none}
+  .ctl .cols{grid-template-columns:1fr}
+  .voc{grid-template-columns:1fr}
+  .post{grid-template-columns:7rem 1fr 4.2rem;font-size:.85rem}
+  .m.big .v{font-size:2.4rem}
+  #toast{font-size:.9rem;white-space:normal;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header id="top">
+  <h1>La maison écoénergétique</h1>
+  <p class="att"><b>Attentes E1 et E2</b> · Évaluer les effets de l’utilisation de l’énergie sur la société et l’environnement, et proposer des options pour la conserver. <b>Contenus E1.2, E2.4, E2.5 et E2.6</b> · Analyser l’incidence de diverses technologies sur la consommation d’énergie&nbsp;; reconnaître l’énergie qui se dissipe sous forme de chaleur&nbsp;; distinguer les sources renouvelables et non renouvelables&nbsp;; expliquer comment les combustibles fossiles changent l’atmosphère.</p>
+  <button class="b" id="bFull"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="fullLbl">Plein écran</span></button>
+</header>
+<nav role="tablist">
+  <button class="tab" role="tab" data-p="pLab" aria-selected="true">La maison</button>
+  <button class="tab" role="tab" data-p="pDef" aria-selected="false">Défis <span class="n" id="nDef">0/5</span></button>
+  <button class="tab" role="tab" data-p="pVoc" aria-selected="false">Les mots de l’énergie</button>
+  <button class="tab" role="tab" data-p="pQuiz" aria-selected="false">Je vérifie</button>
+</nav>
+<main>
+<section class="panel on" id="pLab">
+  <div class="lab">
+    <div>
+      <div class="scene">
+        <svg id="house" viewBox="0 12 800 508" aria-label="La maison, vue en coupe">
+          <defs>
+            <radialGradient id="glow"><stop offset="0" stop-color="#ffe27a" stop-opacity=".95"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient>
+            <clipPath id="roofClip"><path d="M196 232L420 96L644 232z"/></clipPath>
+          </defs>
+          <rect id="sky" width="800" height="560" fill="#e3edf5"/>
+          <g id="snow"></g>
+          <g id="sun"><circle cx="704" cy="78" r="38" fill="#f2b630"/></g>
+          <path id="ground" d="M0 470H800V560H0z" fill="#e9eef3"/>
+          <path id="groundLine" d="M0 470H800" stroke="#b9c4cf" stroke-width="4"/>
+          <!-- extérieur -->
+          <g id="outT"><rect x="24" y="24" width="168" height="56" rx="12" fill="#fff" stroke="#24524c" stroke-width="3"/><text x="108" y="47" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="17" fill="#3d6a63">Dehors</text><text id="outTxt" x="108" y="71" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="23" fill="#24524c">−10 °C</text></g>
+          <!-- cheminée et fumée -->
+          <g id="chimney"><rect x="540" y="126" width="34" height="62" fill="#8d5a46" stroke="#24524c" stroke-width="3"/>
+            <g id="smoke"><circle class="pf" cx="557" cy="112" r="11" fill="#9aa3ab"/><circle class="pf" cx="557" cy="112" r="11" fill="#9aa3ab"/><circle class="pf" cx="557" cy="112" r="11" fill="#9aa3ab"/></g></g>
+          <!-- thermopompe -->
+          <g id="hp"><rect x="92" y="396" width="104" height="74" rx="6" fill="#dfe5ea" stroke="#24524c" stroke-width="3"/><circle cx="130" cy="433" r="24" fill="#fff" stroke="#24524c" stroke-width="3"/><g id="fan"><path d="M130 433l0-20M130 433l17 10M130 433l-17 10" stroke="#24524c" stroke-width="4" stroke-linecap="round"/></g><path d="M166 412h20M166 426h20M166 440h20M166 454h20" stroke="#24524c" stroke-width="3"/><text x="144" y="490" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="15" fill="#24524c">thermopompe</text></g>
+          <!-- toit -->
+          <path d="M196 232L420 96L644 232z" fill="#9b3b2f" stroke="#24524c" stroke-width="4" stroke-linejoin="round"/>
+          <g clip-path="url(#roofClip)"><rect id="insul" x="196" y="200" width="448" height="32" fill="#f4b7c4"/><path id="insulW" d="M196 216q14-14 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0" fill="none" stroke="#d17d92" stroke-width="3"/></g>
+          <text x="420" y="186" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="17" fill="#fbe9e4">grenier</text>
+          <g id="panels"><path d="M462 148L548 200L520 214L434 162z" fill="#1d3557" stroke="#9cc3e6" stroke-width="2"/><path d="M448 155L534 207M477 140L463 169M505 157L491 186" stroke="#9cc3e6" stroke-width="2"/></g>
+          <!-- murs et pièces -->
+          <rect x="216" y="232" width="408" height="238" fill="#f1ebe0" stroke="#24524c" stroke-width="6"/>
+          <g class="room" data-r="bed"><rect class="rf" x="222" y="238" width="195" height="110" fill="#d9dde3"/><circle class="gl" cx="320" cy="262" r="60" fill="url(#glow)" opacity="0"/><text x="236" y="262" font-family="Nunito, sans-serif" font-weight="900" font-size="18" fill="#24524c">Chambre</text><circle class="bulb" cx="320" cy="250" r="8" fill="#9aa3ab" stroke="#24524c" stroke-width="2"/><path d="M240 340v-30h80v30M240 322h80" fill="#7fa7c9" stroke="#24524c" stroke-width="3"/></g>
+          <g class="room" data-r="bath"><rect class="rf" x="423" y="238" width="195" height="110" fill="#d9dde3"/><circle class="gl" cx="520" cy="262" r="60" fill="url(#glow)" opacity="0"/><text x="436" y="262" font-family="Nunito, sans-serif" font-weight="900" font-size="18" fill="#24524c">Salle de bain</text><circle class="bulb" cx="560" cy="250" r="8" fill="#9aa3ab" stroke="#24524c" stroke-width="2"/><path d="M466 296h26M479 296v-14h-16" fill="none" stroke="#24524c" stroke-width="3" stroke-linecap="round"/><g id="drops"><path d="M470 304v8M478 304v10M486 304v8M474 318v8M482 318v8" stroke="#4f8fc7" stroke-width="3" stroke-linecap="round"/></g><path d="M456 342h50" stroke="#24524c" stroke-width="3"/></g>
+          <g class="room" data-r="living"><rect class="rf" x="222" y="354" width="195" height="110" fill="#d9dde3"/><circle class="gl" cx="320" cy="378" r="60" fill="url(#glow)" opacity="0"/><text x="236" y="378" font-family="Nunito, sans-serif" font-weight="900" font-size="18" fill="#24524c">Salon</text><circle class="bulb" cx="380" cy="366" r="8" fill="#9aa3ab" stroke="#24524c" stroke-width="2"/><path d="M244 456v-30q0-8 8-8h64q8 0 8 8v30M244 440h80" fill="#c97b54" stroke="#24524c" stroke-width="3"/><g id="tvset"><rect x="352" y="412" width="44" height="30" rx="3" fill="#2b3440"/><circle id="tvled" cx="392" cy="447" r="3" fill="#e5484d"/></g></g>
+          <g class="room" data-r="kitchen"><rect class="rf" x="423" y="354" width="195" height="110" fill="#d9dde3"/><circle class="gl" cx="520" cy="378" r="60" fill="url(#glow)" opacity="0"/><text x="436" y="378" font-family="Nunito, sans-serif" font-weight="900" font-size="18" fill="#24524c">Cuisine</text><circle class="bulb" cx="480" cy="366" r="8" fill="#9aa3ab" stroke="#24524c" stroke-width="2"/><rect id="fridge" x="560" y="388" width="44" height="72" rx="4" fill="#eef1f4" stroke="#24524c" stroke-width="3"/><path d="M560 414h44M568 396v10M568 422v12" stroke="#24524c" stroke-width="3"/><text id="fridgeTag" x="582" y="446" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13" fill="#1f7a4a">ÉCO</text><g id="dryer"><rect x="500" y="416" width="44" height="44" rx="4" fill="#eef1f4" stroke="#24524c" stroke-width="3"/><circle cx="522" cy="440" r="12" fill="#cfd8df" stroke="#24524c" stroke-width="3"/></g></g>
+          <path d="M216 351H624M420 232V470" stroke="#24524c" stroke-width="5"/>
+          <!-- fenêtres -->
+          <g id="win"><rect class="w" x="207" y="270" width="18" height="52" fill="#cfe6f6" stroke="#24524c" stroke-width="3"/><rect class="w" x="615" y="270" width="18" height="52" fill="#cfe6f6" stroke="#24524c" stroke-width="3"/><rect class="w" x="207" y="386" width="18" height="52" fill="#cfe6f6" stroke="#24524c" stroke-width="3"/><rect class="w" x="615" y="386" width="18" height="52" fill="#cfe6f6" stroke="#24524c" stroke-width="3"/>
+            <g id="win2" stroke="#24524c" stroke-width="2.5"><path d="M216 270v52M624 270v52M216 386v52M624 386v52"/></g></g>
+          <!-- corde à linge -->
+          <g id="line"><path d="M654 330V470M780 330V470" stroke="#6b4a33" stroke-width="5"/><path d="M654 338Q717 352 780 338" fill="none" stroke="#6b4a33" stroke-width="2.5"/><path d="M668 342h24v26h-24z" fill="#4f8fc7"/><path d="M704 346h28l-4 32h-20z" fill="#c2410c"/><path d="M744 344h22v22h-22z" fill="#e0a312"/></g>
+          <!-- pertes de chaleur -->
+          <g id="lossRoof" fill="none" stroke="#c2410c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></g>
+          <g id="lossWin" fill="none" stroke="#c2410c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></g>
+          <g><rect x="24" y="90" width="168" height="56" rx="12" fill="#fff" stroke="#24524c" stroke-width="3"/><text x="108" y="113" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="16" fill="#3d6a63">Dedans</text><text id="inTxt" x="108" y="137" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="23" fill="#24524c">22 °C</text></g>
+        </svg>
+        <div id="toast"></div>
+      </div>
+      <p class="hint">Touche une pièce pour allumer ou éteindre sa lumière. Les flèches orange montrent la chaleur qui s’échappe.</p>
+    </div>
+
+    <div>
+      <div class="meters">
+        <div class="m big"><div><div class="k">Facture du mois</div><div class="v" id="vCost">0 $</div></div><div class="u" id="vSeason">Mois d’hiver</div></div>
+        <div class="m"><div class="k">Énergie achetée</div><div class="v" id="vKwh">0</div><div class="u">kWh par mois</div></div>
+        <div class="m"><div class="k">Gaz à effet de serre</div><div class="v" id="vCo2">0</div><div class="u">kg de CO₂ par mois</div></div>
+        <div class="m big" style="display:block"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="k">Confort des habitants</span><span class="disp" id="vComf" style="font-size:1.3rem">Excellent</span></div><div class="cbar"><div id="cfill"></div></div></div>
+      </div>
+      <h3 class="t">Où va l’énergie de la maison&nbsp;?</h3>
+      <div id="posts"></div>
+      <p id="msg"></p>
+    </div>
+
+    <div class="ctl">
+      <div class="cols">
+      <div>
+        <h4>La saison</h4>
+        <div class="g3" id="gSeason">
+          <button class="opt" data-v="hiver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v20M3.5 7l17 10M3.5 17l17-10M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>Hiver</button>
+          <button class="opt" data-v="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 6-14 15-14 0 9-6 15-14 15z"/><path d="M5 19l8-8"/></svg>Automne</button>
+          <button class="opt" data-v="ete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>Été</button>
+        </div>
+        <h4>Le thermostat</h4>
+        <div class="therm"><button class="b step" id="tDown" aria-label="Baisser de 1 degré">−</button><input type="range" id="tIn" min="15" max="25" step="1" value="22" aria-label="Température du thermostat"><button class="b step" id="tUp" aria-label="Monter de 1 degré">+</button><span id="tv">22 °C</span></div>
+        <h4>Le chauffage</h4>
+        <div class="g2" id="gHeat">
+          <button class="opt" data-v="gaz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 0 2 1 3 2 3 0-3-1-5 1-8z"/></svg>Fournaise au gaz</button>
+          <button class="opt" data-v="pac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="3.5"/><path d="M15 9h3M15 12h3M15 15h3"/></svg>Thermopompe</button>
+        </div>
+      </div>
+      <div>
+        <h4>Nos habitudes <span>gratuites</span></h4>
+        <div class="g2" id="gHab">
+          <button class="opt" data-k="douche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V9a5 5 0 0 1 10 0"/><path d="M10 9h8"/><path d="M12 13v1M15 13v1M18 13v1M13 17v1M16 17v1M19 17v1"/></svg>Douches courtes</button>
+          <button class="opt" data-k="corde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h20"/><path d="M8 5l-4 3 2 2 1-1v10h10V9l1 1 2-2-4-3"/></svg>Sécher dehors</button>
+          <button class="opt" data-k="veille"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v5M15 3v5"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v4"/></svg>Débrancher la veille</button>
+        </div>
+        <h4>Les rénovations <span>coûtent à l’achat</span></h4>
+        <div class="g2" id="gRen">
+          <button class="opt" data-k="toit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-8 9 8"/><path d="M6 10v10h12V10"/><path d="M8 12q2-2 4 0t4 0"/></svg>Isoler le toit</button>
+          <button class="opt" data-k="fen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1"/><rect x="7" y="7" width="10" height="10"/><path d="M12 7v10M7 12h10"/></svg>Fenêtres doubles</button>
+          <button class="opt" data-k="del"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>Ampoules DEL</button>
+          <button class="opt" data-k="frigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M6 10h12M9 5v2M9 13v3"/></svg>Frigo éco</button>
+          <button class="opt" data-k="solaire" style="grid-column:1/-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15l3-9h12l3 9z"/><path d="M8.5 6L7 15M15.5 6L17 15M4.5 10.5h15M12 15v5M8 20h8"/></svg>Panneaux solaires sur le toit</button>
+        </div>
+      </div>
+      </div>
+      <p class="note">Les montants sont des estimations pour une maison de l’Ontario (électricité à environ 0,13&nbsp;$ le kWh, gaz naturel à environ 0,06&nbsp;$ le kWh, frais de base de 30&nbsp;$). Ils servent à comparer les choix, pas à prédire une vraie facture.</p>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="pDef">
+  <div class="two">
+    <div>
+      <h2 class="sec">Cinq défis pour la famille</h2>
+      <div id="defis"></div>
+    </div>
+    <div class="prose">
+      <h2 class="sec">Ce qu’un bon ingénieur remarque</h2>
+      <p>En hiver, regarde le graphique «&nbsp;Où va l’énergie&nbsp;». Le chauffage prend presque toute la place. Les lumières, elles, ne font qu’une toute petite barre. Pour économiser beaucoup, il faut donc d’abord garder la chaleur dans la maison.</p>
+      <p>La chaleur qui sort par le toit et les fenêtres ne disparaît pas&nbsp;: elle s’en va dehors. L’énergie ne peut être ni créée ni détruite, elle passe d’un endroit ou d’une forme à une autre. Isoler, c’est ralentir ce passage.</p>
+      <p>Une facture plus basse ne veut pas toujours dire moins de pollution. Compare la fournaise au gaz et la thermopompe en regardant le compteur de CO₂&nbsp;: le gaz naturel est un combustible fossile qui produit du dioxyde de carbone en brûlant.</p>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="pVoc">
+  <div class="voc">
+    <div class="mot"><svg viewBox="0 0 88 64"><path d="M14 48c0-12 8-14 8-26 6 6 10 12 10 26" fill="none" stroke="#c2410c" stroke-width="4" stroke-linecap="round"/><path d="M44 50h34M70 42l8 8-8 8" fill="none" stroke="#24524c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Énergie thermique</b><p>L’énergie de la chaleur. Elle passe toujours d’un endroit chaud vers un endroit plus froid, comme de la maison vers l’extérieur en hiver.</p></div></div>
+    <div class="mot"><svg viewBox="0 0 88 64"><path d="M8 32L44 6l36 26" fill="none" stroke="#24524c" stroke-width="4" stroke-linejoin="round"/><path d="M18 28q6-8 12 0t12 0 12 0 12 0" fill="none" stroke="#d17d92" stroke-width="5"/><rect x="16" y="32" width="56" height="28" fill="none" stroke="#24524c" stroke-width="4"/></svg><div><b>Isolation</b><p>Un matériau qui ralentit le passage de la chaleur. La laine isolante dans le grenier garde la chaleur dans la maison en hiver.</p></div></div>
+    <div class="mot"><svg viewBox="0 0 88 64"><path d="M10 40h22M24 32l8 8-8 8" fill="none" stroke="#24524c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="36" y="22" width="18" height="36" rx="3" fill="#e0a312"/><path d="M56 30h22M56 48h22" stroke="#c2410c" stroke-width="4" stroke-linecap="round"/></svg><div><b>Énergie dissipée</b><p>Quand un appareil transforme l’énergie, une partie s’échappe sous forme de chaleur, de lumière ou de son. Une ampoule incandescente transforme environ 90&nbsp;% de son énergie en chaleur&nbsp;!</p></div></div>
+    <div class="mot"><svg viewBox="0 0 88 64"><circle cx="24" cy="30" r="12" fill="#f2b630"/><path d="M50 52c6-20 18-30 30-34-4 14-14 28-30 34z" fill="#1f7a4a"/></svg><div><b>Source renouvelable</b><p>Une source d’énergie qui se renouvelle sans s’épuiser&nbsp;: le soleil, le vent, l’eau qui coule. Les panneaux solaires transforment la lumière du soleil en électricité.</p></div></div>
+    <div class="mot"><svg viewBox="0 0 88 64"><path d="M8 56h72" stroke="#24524c" stroke-width="4"/><path d="M20 56V30h16v26M44 56V22h16v34" fill="#5f5b55"/><path d="M28 24c2-6 8-6 6-14M52 16c2-6 8-6 6-12" fill="none" stroke="#9aa3ab" stroke-width="4" stroke-linecap="round"/></svg><div><b>Combustible fossile</b><p>Le pétrole, le charbon et le gaz naturel se sont formés sous la terre pendant des millions d’années. Ils sont non renouvelables&nbsp;: une fois brûlés, ils ne reviennent pas.</p></div></div>
+    <div class="mot"><svg viewBox="0 0 88 64"><circle cx="44" cy="40" r="22" fill="#cfe6f6"/><text x="44" y="47" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="20" fill="#24524c">CO₂</text><path d="M20 14q8-8 16 0t16 0 16 0" fill="none" stroke="#c2410c" stroke-width="4"/></svg><div><b>Gaz à effet de serre</b><p>Des gaz comme le dioxyde de carbone (CO₂) retiennent la chaleur autour de la Terre. Brûler des combustibles fossiles en ajoute dans l’atmosphère, ce qui contribue aux changements climatiques.</p></div></div>
+    <div class="mot"><svg viewBox="0 0 88 64"><rect x="12" y="10" width="64" height="44" rx="6" fill="none" stroke="#24524c" stroke-width="4"/><text x="44" y="40" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="20" fill="#24524c">kWh</text></svg><div><b>Kilowattheure (kWh)</b><p>L’unité qui mesure une quantité d’énergie. Un grille-pain qui fonctionne pendant une heure utilise environ un kilowattheure.</p></div></div>
+    <div class="mot"><svg viewBox="0 0 88 64"><rect x="10" y="14" width="40" height="40" rx="4" fill="none" stroke="#24524c" stroke-width="4"/><circle cx="30" cy="34" r="11" fill="none" stroke="#24524c" stroke-width="4"/><path d="M58 22h22M58 34h22M58 46h22" stroke="#c2410c" stroke-width="4" stroke-linecap="round"/></svg><div><b>Thermopompe</b><p>Un appareil électrique qui déplace la chaleur de l’air extérieur vers l’intérieur, même quand il fait froid. Elle donne plus de chaleur qu’elle ne consomme d’électricité.</p></div></div>
+  </div>
+</section>
+
+<section class="panel" id="pQuiz">
+  <div class="quiz">
+    <div class="qhead"><span id="qn"></span><span id="qs"></span></div>
+    <div id="qq"></div>
+    <div id="qopts"></div>
+    <div id="qfb"></div>
+    <div class="row"><button class="b main" id="qnext" style="display:none">Question suivante</button></div>
+  </div>
+</section>
+</main>
+<div class="foot">Outil conçu par M. Rodrigue Oligny, EAO</div>
+<canvas id="conf"></canvas>
+
+<script>
+var SOURCE = "<!DOCTYPE html>" + document.documentElement.outerHTML;
+if (!window.gsap){
+  window.gsap = {
+    to:function(t, v){
+      var list = typeof t === "string" ? document.querySelectorAll(t) : (t && t.length !== undefined && !t.nodeType ? t : [t]), k, i, e;
+      for (i = 0; i < list.length; i++){
+        e = list[i]; if (!e) continue;
+        for (k in v){
+          if (k === "duration" || k === "ease" || k === "delay" || k === "onUpdate" || k === "onComplete" || k === "repeat" || k === "yoyo" || k === "stagger") continue;
+          if (e.nodeType === 1){
+            if (k === "opacity") e.style.opacity = v[k];
+            else if (k === "autoAlpha"){ e.style.opacity = v[k]; e.style.visibility = v[k] > 0 ? "visible" : "hidden"; }
+            else if (k === "width") e.style.width = v[k];
+            else if (k === "backgroundColor") e.style.backgroundColor = v[k];
+            else if (k === "fill") e.setAttribute("fill", v[k]);
+          } else if (typeof v[k] === "number") e[k] = v[k];
+        }
+      }
+      if (v.onUpdate) v.onUpdate();
+      if (v.onComplete) v.onComplete();
+      return { kill:function(){} };
+    },
+    fromTo:function(t, a, b){ return window.gsap.to(t, b); },
+    set:function(t, v){ return window.gsap.to(t, v); },
+    killTweensOf:function(){}
+  };
+}
+function $(id){ return document.getElementById(id); }
+function qa(s){ return document.querySelectorAll(s); }
+var NB = String.fromCharCode(160), SVGNS = "http://www.w3.org/2000/svg";
+function fmt(n){ var s = String(Math.round(Math.abs(n))), o = ""; while (s.length > 3){ o = NB + s.slice(-3) + o; s = s.slice(0, -3); } return (n < 0 ? "−" : "") + s + o; }
+function clamp(v, a, b){ return v < a ? a : v > b ? b : v; }
+
+/* ---------- modèle énergétique ---------- */
+var SAISONS = { hiver:{ nom:"Mois d’hiver", tout:-10, sol:120 }, mi:{ nom:"Mois d’automne", tout:8, sol:300 }, ete:{ nom:"Mois d’été", tout:24, sol:450 } };
+var PRIX_ELEC = 0.13, PRIX_GAZ = 0.06, BASE = 30, CO2_GAZ = 0.19, CO2_ELEC = 0.03;
+function etatInitial(){ return { saison:"hiver", tin:22, chauf:"gaz", douche:false, corde:false, veille:false, toit:false, fen:false, del:false, frigo:false, solaire:false, lum:{ bed:false, bath:false, living:true, kitchen:true } }; }
+var S = etatInitial();
+function calc(s){
+  var sa = SAISONS[s.saison], ecart = Math.max(0, s.tin - sa.tout);
+  var pToit = (s.toit ? 6 : 18) * ecart, pFen = (s.fen ? 9 : 22) * ecart, pMur = 20 * ecart;
+  var besoin = pToit + pFen + pMur;
+  var cop = 2.2 + (sa.tout + 10) * 0.04;
+  var chGaz = s.chauf === "gaz" ? besoin / 0.95 : 0, chElec = s.chauf === "pac" ? besoin / cop : 0;
+  var nLum = 0, r; for (r in s.lum) if (s.lum[r]) nLum++;
+  var lum = nLum * (s.del ? 1.35 : 9);
+  var eau = s.douche ? 200 : 350, frigo = s.frigo ? 35 : 120, sech = s.corde ? 0 : 75, veille = s.veille ? 10 : 40;
+  var elec = chElec + lum + eau + frigo + sech + veille;
+  var sol = s.solaire ? sa.sol : 0;
+  var elecAchat = Math.max(0, elec - sol), surplus = Math.max(0, sol - elec);
+  var cout = Math.max(BASE, BASE + chGaz * PRIX_GAZ + elecAchat * PRIX_ELEC - surplus * PRIX_ELEC * 0.5);
+  var co2 = chGaz * CO2_GAZ + elecAchat * CO2_ELEC;
+  var conf = 100;
+  if (ecart > 0){
+    if (s.tin < 20) conf -= (20 - s.tin) * 15;
+    if (s.tin > 22) conf -= (s.tin - 22) * 8;
+    if (!s.fen && sa.tout < 5) conf -= 10;
+  }
+  conf = clamp(conf, 0, 100);
+  return { besoin:besoin, pToit:pToit, pFen:pFen, pMur:pMur, ecart:ecart, chauffage:chGaz + chElec, chGaz:chGaz, chElec:chElec, lum:lum, nLum:nLum, eau:eau, frigo:frigo, sech:sech, veille:veille, elec:elec, sol:sol, kwh:chGaz + elecAchat, cout:cout, co2:co2, conf:conf, cop:cop };
+}
+var INIT = calc(etatInitial());
+
+/* ---------- maison (SVG) ---------- */
+var house = $("house");
+function el(tag, at, parent){ var e = document.createElementNS(SVGNS, tag), k; for (k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; }
+var FLECHES_TOIT = [], FLECHES_FEN = [];
+(function(){
+  var gR = $("lossRoof"), gW = $("lossWin"), i;
+  [[262, 186, -0.55], [330, 146, -0.55], [510, 146, 0.55], [578, 186, 0.55]].forEach(function(p){
+    var g = el("g", {}, gR); el("path", { d:"M0 0q-6-10 0-20t0-20 0-20", transform:"translate(" + p[0] + " " + p[1] + ") rotate(" + (p[2] * 57) + ")" }, g);
+    el("path", { d:"M-7 -52l7-10 7 10", transform:"translate(" + p[0] + " " + p[1] + ") rotate(" + (p[2] * 57) + ")" }, g);
+    FLECHES_TOIT.push(g);
+  });
+  [[200, 296, -1], [640, 296, 1], [200, 412, -1], [640, 412, 1]].forEach(function(p){
+    var g = el("g", {}, gW); var x = p[0], y = p[1], d = p[2];
+    el("path", { d:"M" + x + " " + y + "q" + (d * 10) + "-6 " + (d * 20) + " 0t" + (d * 20) + " 0" }, g);
+    el("path", { d:"M" + (x + d * 34) + " " + (y - 7) + "l" + (d * 9) + " 7-" + (d * 9) + " 7" }, g);
+    FLECHES_FEN.push(g);
+  });
+  var sn = $("snow");
+  for (i = 0; i < 28; i++){ el("circle", { cx:(i * 97) % 800, cy:-10, r:2.5 + (i % 3), fill:"#fff", stroke:"#c9d6e2", "stroke-width":1 }, sn); }
+})();
+var anims = [];
+function lancerAmbiance(){
+  var reduit = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduit || !gsap.timeline) return;
+  FLECHES_TOIT.forEach(function(g, i){ var ang = i < 2 ? -1 : 1; anims.push(gsap.fromTo(g, { x:0, y:0, opacity:0 }, { x:ang * 18, y:-22, opacity:1, duration:1.6, repeat:-1, delay:i * .4, ease:"sine.out", yoyo:false })); });
+  FLECHES_FEN.forEach(function(g, i){ var d = i % 2 === 0 ? -1 : 1; anims.push(gsap.fromTo(g, { x:0, opacity:0 }, { x:d * 26, opacity:1, duration:1.5, repeat:-1, delay:i * .35, ease:"sine.out" })); });
+  var pf = qa("#smoke .pf");
+  for (var k = 0; k < pf.length; k++) anims.push(gsap.fromTo(pf[k], { y:0, x:0, scale:.6, opacity:.9, transformOrigin:"50% 50%" }, { y:-70, x:18, scale:1.8, opacity:0, duration:2.6, repeat:-1, delay:k * .85, ease:"sine.out" }));
+  var fl = qa("#snow circle");
+  for (k = 0; k < fl.length; k++) anims.push(gsap.fromTo(fl[k], { y:-20 }, { y:500 + (k % 4) * 15, x:(k % 2 ? 20 : -20), duration:6 + (k % 5), repeat:-1, delay:-(k * .37), ease:"none" }));
+  anims.push(gsap.to("#fan", { rotation:360, svgOrigin:"130 433", duration:1.2, repeat:-1, ease:"none" }));
+  anims.push(gsap.fromTo("#drops", { y:-4, opacity:.3 }, { y:6, opacity:1, duration:.5, repeat:-1, ease:"none" }));
+}
+function vis(id, on){ var e = $(id); e.style.display = on ? "" : "none"; }
+function majMaison(R){
+  var sa = SAISONS[S.saison];
+  gsap.to("#sky", { fill:S.saison === "hiver" ? "#e3edf5" : S.saison === "mi" ? "#e9eef0" : "#dcefff", duration:.6 });
+  gsap.to("#ground", { fill:S.saison === "hiver" ? "#f4f7fa" : S.saison === "mi" ? "#b79a63" : "#8fbf6a", duration:.6 });
+  vis("snow", S.saison === "hiver");
+  gsap.to("#sun", { opacity:S.saison === "ete" ? 1 : S.saison === "mi" ? .7 : .45, duration:.6 });
+  $("outTxt").textContent = (sa.tout < 0 ? "−" : "") + Math.abs(sa.tout) + " °C";
+  $("inTxt").textContent = R.ecart > 0 ? S.tin + " °C" : sa.tout + " °C";
+  vis("insul", S.toit); vis("insulW", S.toit);
+  vis("panels", S.solaire);
+  vis("win2", S.fen);
+  vis("line", S.corde); vis("dryer", !S.corde);
+  vis("tvled", !S.veille);
+  vis("fridgeTag", S.frigo);
+  vis("drops", true); $("drops").style.opacity = S.douche ? ".35" : "";
+  vis("hp", S.chauf === "pac"); vis("smoke", S.chauf === "gaz" && R.chauffage > 0);
+  var fT = R.ecart > 0 ? clamp(R.pToit / 576, 0.25, 1) : 0, fW = R.ecart > 0 ? clamp(R.pFen / 704, 0.25, 1) : 0;
+  $("lossRoof").style.display = fT > 0 ? "" : "none"; $("lossWin").style.display = fW > 0 ? "" : "none";
+  $("lossRoof").setAttribute("stroke-width", (3 + fT * 4).toFixed(1)); $("lossWin").setAttribute("stroke-width", (3 + fW * 4).toFixed(1));
+  FLECHES_TOIT.forEach(function(g, i){ g.style.visibility = i < Math.round(fT * 4) ? "" : "hidden"; });
+  FLECHES_FEN.forEach(function(g, i){ g.style.visibility = (S.fen && i % 2 === 1) ? "hidden" : ""; });
+  var rooms = qa("#house .room"), i;
+  for (i = 0; i < rooms.length; i++){
+    var r = rooms[i].getAttribute("data-r"), on = S.lum[r];
+    gsap.to(rooms[i].querySelector(".rf"), { fill:on ? "#fff3c4" : "#d9dde3", duration:.3 });
+    gsap.to(rooms[i].querySelector(".gl"), { opacity:on ? 1 : 0, duration:.3 });
+    rooms[i].querySelector(".bulb").setAttribute("fill", on ? "#ffd23f" : "#9aa3ab");
+  }
+}
+
+/* ---------- compteurs ---------- */
+var AFF = { cout:0, kwh:0, co2:0 };
+var POSTES = [["chauffage", "Chauffage", "#c2410c"], ["eau", "Eau chaude", "#2f6fb5"], ["frigo", "Réfrigérateur", "#24806f"], ["sech", "Sécheuse", "#7a5cbf"], ["veille", "Appareils en veille", "#5f6b78"], ["lum", "Éclairage", "#c58a00"]];
+(function(){
+  var h = "", i;
+  for (i = 0; i < POSTES.length; i++) h += "<div class='post'><span>" + POSTES[i][1] + "</span><div class='track'><div class='fill' id='f_" + POSTES[i][0] + "' style='background:" + POSTES[i][2] + "'></div></div><span class='n' id='n_" + POSTES[i][0] + "'>0</span></div>";
+  h += "<div class='post sol' id='rowSol'><span>Produit par le soleil</span><div class='track'><div class='fill' id='f_sol'></div></div><span class='n' id='n_sol'>0</span></div>";
+  $("posts").innerHTML = h;
+})();
+function majCompteurs(R){
+  gsap.to(AFF, { cout:R.cout, kwh:R.kwh, co2:R.co2, duration:.6, ease:"power2.out", onUpdate:function(){
+    $("vCost").textContent = fmt(AFF.cout) + NB + "$"; $("vKwh").textContent = fmt(AFF.kwh); $("vCo2").textContent = fmt(AFF.co2);
+  } });
+  $("vSeason").textContent = SAISONS[S.saison].nom;
+  var lab = R.conf >= 85 ? ["Excellent", "#1f7a4a"] : R.conf >= 70 ? ["Bon", "#1f7a4a"] : R.conf >= 50 ? ["Acceptable", "#9a5b00"] : ["Il fait trop froid", "#b3261e"];
+  $("vComf").textContent = lab[0]; $("vComf").style.color = lab[1];
+  gsap.to("#cfill", { width:R.conf + "%", backgroundColor:lab[1], duration:.5 });
+  var MAX = 2100, i;
+  for (i = 0; i < POSTES.length; i++){
+    var v = R[POSTES[i][0]];
+    gsap.to("#f_" + POSTES[i][0], { width:Math.max(v > 0 ? 0.6 : 0, v / MAX * 100) + "%", duration:.5, ease:"power2.out" });
+    $("n_" + POSTES[i][0]).textContent = fmt(v) + " kWh";
+  }
+  $("rowSol").style.display = S.solaire ? "" : "none";
+  gsap.to("#f_sol", { width:(R.sol / MAX * 100) + "%", duration:.5 });
+  $("n_sol").textContent = fmt(R.sol) + " kWh";
+}
+function message(R){
+  var m;
+  if (S.saison === "ete") m = S.solaire ? (R.sol >= R.elec ? "En été, tes panneaux produisent plus d’électricité que la maison en utilise. Le surplus est envoyé dans le réseau électrique." : "En été, le chauffage est arrêté. Tes panneaux produisent une partie de l’électricité de la maison.") : "En été, le chauffage est arrêté&nbsp;: il ne reste que l’eau chaude, les appareils et l’éclairage. Le soleil est fort. Que pourrais-tu installer sur le toit&nbsp;?";
+  else if (!S.toit && !S.fen && S.saison === "hiver") m = "Regarde le graphique&nbsp;: le chauffage utilise beaucoup plus d’énergie que tout le reste. La chaleur s’échappe par le toit et par les fenêtres. Que pourrais-tu améliorer en premier&nbsp;?";
+  else if (R.conf < 60) m = "Tu économises de l’énergie, mais les habitants ont froid. Une bonne solution garde la maison confortable.";
+  else if (S.chauf === "gaz" && R.co2 > 120) m = "La fournaise brûle du gaz naturel, un combustible fossile. Elle rejette du CO₂ dans l’atmosphère chaque fois qu’elle chauffe. Essaie la thermopompe et compare le compteur de CO₂.";
+  else if (R.nLum > 0 && !S.del) m = "Une ampoule incandescente transforme environ 90&nbsp;% de son énergie en chaleur au lieu de lumière. Une ampoule DEL donne la même lumière avec environ six fois moins d’énergie.";
+  else if (!S.douche || !S.corde) m = "Après le chauffage, c’est l’eau chaude qui utilise le plus d’énergie. Des douches plus courtes et une corde à linge ne coûtent rien.";
+  else m = "Ta maison est économe. Compare maintenant les saisons&nbsp;: le même choix n’a pas le même effet en hiver et en été.";
+  $("msg").innerHTML = m;
+}
+function maj(){
+  var R = calc(S);
+  majMaison(R); majCompteurs(R); message(R);
+  $("tv").textContent = S.tin + " °C"; $("tIn").value = S.tin;
+  [["gSeason", S.saison], ["gHeat", S.chauf]].forEach(function(g){ var bs = $(g[0]).querySelectorAll(".opt"), i; for (i = 0; i < bs.length; i++) bs[i].setAttribute("aria-pressed", bs[i].getAttribute("data-v") === g[1] ? "true" : "false"); });
+  var ks = qa("[data-k]"), i; for (i = 0; i < ks.length; i++) ks[i].setAttribute("aria-pressed", S[ks[i].getAttribute("data-k")] ? "true" : "false");
+  verifierDefis(R);
+}
+
+/* ---------- contrôles ---------- */
+(function(){
+  var bs = $("gSeason").querySelectorAll(".opt"), i;
+  for (i = 0; i < bs.length; i++) bs[i].onclick = function(){ S.saison = this.getAttribute("data-v"); maj(); };
+  bs = $("gHeat").querySelectorAll(".opt");
+  for (i = 0; i < bs.length; i++) bs[i].onclick = function(){ S.chauf = this.getAttribute("data-v"); maj(); };
+  bs = qa("[data-k]");
+  for (i = 0; i < bs.length; i++) bs[i].onclick = function(){ var k = this.getAttribute("data-k"); S[k] = !S[k]; maj(); };
+  var rooms = qa("#house .room");
+  for (i = 0; i < rooms.length; i++) rooms[i].addEventListener("click", function(){ var r = this.getAttribute("data-r"); S.lum[r] = !S.lum[r]; maj(); });
+})();
+$("tIn").oninput = function(){ S.tin = parseInt(this.value, 10); maj(); };
+$("tUp").onclick = function(){ S.tin = Math.min(25, S.tin + 1); maj(); };
+$("tDown").onclick = function(){ S.tin = Math.max(15, S.tin - 1); maj(); };
+
+/* ---------- défis ---------- */
+var DEFIS = [
+  { t:"Une facture d’hiver raisonnable", p:"En hiver, fais descendre la facture à 150&nbsp;$ ou moins, sans que le confort descende sous «&nbsp;Bon&nbsp;».", ok:function(R){ return S.saison === "hiver" && R.cout <= 150 && R.conf >= 70; } },
+  { t:"La moitié de l’énergie", p:"En hiver, garde la maison confortable («&nbsp;Bon&nbsp;» ou mieux) en achetant moins de la moitié de l’énergie du départ (" + fmt(INIT.kwh / 2) + "&nbsp;kWh ou moins).", ok:function(R){ return S.saison === "hiver" && R.kwh <= INIT.kwh / 2 && R.conf >= 70; } },
+  { t:"Un hiver presque sans fumée", p:"En hiver, fais descendre les gaz à effet de serre à 60&nbsp;kg de CO₂ ou moins, avec un confort «&nbsp;Bon&nbsp;» ou mieux. Quel choix de chauffage change tout&nbsp;?", ok:function(R){ return S.saison === "hiver" && R.co2 <= 60 && R.conf >= 70; } },
+  { t:"Une maison qui produit", p:"En été, fais en sorte que la maison produise au moins autant d’électricité qu’elle en utilise.", ok:function(R){ return S.saison === "ete" && R.sol > 0 && R.sol >= R.elec; } },
+  { t:"Économiser sans rien acheter", p:"En hiver, avec la fournaise au gaz et sans aucune rénovation, fais baisser la facture d’au moins 40&nbsp;$ par rapport au départ (" + fmt(INIT.cout) + "&nbsp;$), avec un confort au moins «&nbsp;Acceptable&nbsp;».", ok:function(R){ return S.saison === "hiver" && S.chauf === "gaz" && !S.toit && !S.fen && !S.del && !S.frigo && !S.solaire && R.cout <= INIT.cout - 40 && R.conf >= 50; } }
+];
+var FAITS = [false, false, false, false, false];
+function rendreDefis(){
+  var h = "", i, n = 0;
+  for (i = 0; i < DEFIS.length; i++){
+    if (FAITS[i]) n++;
+    h += "<div class='defi" + (FAITS[i] ? " ok" : "") + "'><div class='ck'><svg viewBox='0 0 24 24' fill='none' stroke='#fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12l5 5 9-10'/></svg></div><h4>" + (i + 1) + ". " + DEFIS[i].t + (FAITS[i] ? " · réussi" : "") + "</h4><p>" + DEFIS[i].p + "</p></div>";
+  }
+  $("defis").innerHTML = h; $("nDef").textContent = n + "/5";
+}
+function verifierDefis(R){
+  for (var i = 0; i < DEFIS.length; i++){
+    if (!FAITS[i] && DEFIS[i].ok(R)){ FAITS[i] = true; rendreDefis(); toast("Défi réussi : " + DEFIS[i].t); confettis(); }
+  }
+}
+var toastT = null;
+function toast(txt){
+  var t = $("toast"); t.textContent = txt;
+  gsap.fromTo(t, { autoAlpha:0, y:-12 }, { autoAlpha:1, y:0, duration:.3, ease:"power2.out" });
+  clearTimeout(toastT); toastT = setTimeout(function(){ gsap.to(t, { autoAlpha:0, duration:.4 }); }, 3200);
+}
+
+/* ---------- confettis ---------- */
+var cf = $("conf"), cg = cf.getContext("2d"), parts = [], cfOn = false;
+function confettis(){
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  cf.width = window.innerWidth; cf.height = window.innerHeight;
+  var cols = ["#1f7a4a", "#c2410c", "#e0a312", "#2f6fb5", "#24524c"], i;
+  for (i = 0; i < 140; i++) parts.push({ x:cf.width / 2 + (Math.random() - .5) * 200, y:cf.height * .35, vx:(Math.random() - .5) * 16, vy:-Math.random() * 15 - 4, r:Math.random() * 6, c:cols[i % 5], s:6 + Math.random() * 6, life:0 });
+  if (!cfOn){ cfOn = true; requestAnimationFrame(cfLoop); }
+}
+function cfLoop(){
+  cg.clearRect(0, 0, cf.width, cf.height);
+  for (var i = parts.length - 1; i >= 0; i--){
+    var p = parts[i]; p.vy += .45; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += .15; p.life++;
+    cg.save(); cg.translate(p.x, p.y); cg.rotate(p.r); cg.fillStyle = p.c; cg.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cg.restore();
+    if (p.y > cf.height + 20 || p.life > 240) parts.splice(i, 1);
+  }
+  if (parts.length) requestAnimationFrame(cfLoop); else { cfOn = false; cg.clearRect(0, 0, cf.width, cf.height); }
+}
+
+/* ---------- quiz ---------- */
+var QUIZ = [
+  { q:"En hiver, dans la maison du laboratoire, quel poste utilise le plus d’énergie&nbsp;?", o:["Le chauffage", "L’éclairage", "Le réfrigérateur"], r:0, e:"Le chauffage dépasse de loin tous les autres postes en hiver. Éteindre une lumière, c’est bien, mais garder la chaleur dans la maison fait une bien plus grande différence." },
+  { q:"Une ampoule incandescente devient très chaude. Qu’arrive-t-il à la plus grande partie de son énergie&nbsp;?", o:["Elle se transforme en chaleur au lieu de lumière", "Elle disparaît complètement", "Elle retourne dans les fils électriques"], r:0, e:"Environ 90&nbsp;% de l’énergie se dissipe en chaleur. Une ampoule DEL produit la même lumière avec beaucoup moins d’énergie, parce qu’elle en perd moins en chaleur." },
+  { q:"En hiver, la chaleur qui sort par une vieille fenêtre…", o:["s’en va dehors&nbsp;: elle n’est ni créée ni détruite", "disparaît pour toujours", "se transforme en froid"], r:0, e:"L’énergie ne peut être ni créée ni détruite. La chaleur passe simplement de la maison chaude vers l’extérieur froid. Une fenêtre double ralentit ce passage." },
+  { q:"Laquelle de ces sources d’énergie est renouvelable&nbsp;?", o:["La lumière du soleil", "Le gaz naturel", "Le charbon"], r:0, e:"Le soleil brille chaque jour, il ne s’épuise pas. Le gaz naturel et le charbon sont des combustibles fossiles&nbsp;: ils mettent des millions d’années à se former." },
+  { q:"Pourquoi la fournaise au gaz fait-elle monter le compteur de CO₂&nbsp;?", o:["Elle brûle un combustible fossile, ce qui produit du dioxyde de carbone", "Elle utilise trop d’électricité", "Elle refroidit l’air de la maison"], r:0, e:"En brûlant, le gaz naturel rejette du CO₂, un gaz à effet de serre qui contribue aux changements climatiques. En Ontario, l’électricité vient surtout de sources qui en rejettent peu." },
+  { q:"Comment une thermopompe chauffe-t-elle la maison&nbsp;?", o:["Elle déplace la chaleur de l’air extérieur vers l’intérieur", "Elle brûle du bois", "Elle fabrique de la chaleur à partir de rien"], r:0, e:"Même l’air froid contient un peu d’énergie thermique. La thermopompe utilise de l’électricité pour la déplacer à l’intérieur. Elle donne ainsi plus de chaleur qu’elle ne consomme d’électricité." },
+  { q:"Pourquoi les panneaux solaires produisent-ils plus en été qu’en hiver&nbsp;?", o:["Les journées sont plus longues et le soleil est plus haut", "Il fait plus chaud dans les fils", "La neige produit de l’électricité"], r:0, e:"En été, le soleil brille plus longtemps et plus directement. En hiver, les journées sont courtes et la neige peut couvrir les panneaux." },
+  { q:"Laquelle de ces actions est une habitude gratuite qui économise de l’énergie&nbsp;?", o:["Baisser le thermostat d’un ou deux degrés la nuit", "Installer des panneaux solaires", "Changer toutes les fenêtres"], r:0, e:"Baisser le thermostat ne coûte rien et réduit la différence de température entre l’intérieur et l’extérieur, donc les pertes de chaleur. Les rénovations aident aussi, mais elles coûtent cher à l’achat." }
+];
+var qi = 0, qsc = 0;
+function melanger(n){ var a = [], i, j, t; for (i = 0; i < n; i++) a.push(i); for (i = n - 1; i > 0; i--){ j = Math.floor(Math.random() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function poserQuestion(){
+  var Q = QUIZ[qi], ord = melanger(Q.o.length), h = "", k;
+  $("qn").textContent = "Question " + (qi + 1) + " sur " + QUIZ.length;
+  $("qs").innerHTML = "Bonnes réponses&nbsp;: " + qsc;
+  $("qq").innerHTML = Q.q; $("qfb").innerHTML = ""; $("qnext").style.display = "none";
+  for (k = 0; k < ord.length; k++) h += "<button class='qo' data-i='" + ord[k] + "'>" + Q.o[ord[k]] + "</button>";
+  $("qopts").innerHTML = h;
+  var bs = $("qopts").querySelectorAll(".qo");
+  for (k = 0; k < bs.length; k++) bs[k].onclick = repondre;
+  gsap.fromTo("#qq", { opacity:0, y:8 }, { opacity:1, y:0, duration:.3 });
+}
+function repondre(){
+  var Q = QUIZ[qi], i = parseInt(this.getAttribute("data-i"), 10), bs = $("qopts").querySelectorAll(".qo"), k, bon = i === Q.r;
+  for (k = 0; k < bs.length; k++){ bs[k].disabled = true; if (parseInt(bs[k].getAttribute("data-i"), 10) === Q.r) bs[k].classList.add("good"); }
+  if (!bon) this.classList.add("bad"); else qsc++;
+  $("qs").innerHTML = "Bonnes réponses&nbsp;: " + qsc;
+  $("qfb").innerHTML = "<b style='color:" + (bon ? "var(--ok)" : "var(--warn)") + "'>" + (bon ? "Exactement." : "Pas tout à fait.") + "</b>" + Q.e;
+  $("qnext").textContent = qi < QUIZ.length - 1 ? "Question suivante" : "Voir mon résultat";
+  $("qnext").style.display = "";
+}
+$("qnext").onclick = function(){
+  if (this.getAttribute("data-fin")){ this.removeAttribute("data-fin"); qi = 0; qsc = 0; poserQuestion(); return; }
+  if (qi < QUIZ.length - 1){ qi++; poserQuestion(); return; }
+  $("qq").innerHTML = "Résultat&nbsp;: " + qsc + " sur " + QUIZ.length;
+  $("qopts").innerHTML = "";
+  $("qfb").innerHTML = qsc >= 7 ? "Tu comprends comment une maison utilise et conserve l’énergie." : qsc >= 5 ? "Bon travail. Retourne dans la maison pour vérifier les questions manquées." : "Retourne dans la maison, observe le graphique de l’énergie, puis réessaie.";
+  if (qsc >= 7) confettis();
+  this.textContent = "Recommencer"; this.setAttribute("data-fin", "1");
+};
+
+/* ---------- onglets ---------- */
+(function(){
+  var ts = qa(".tab"), i;
+  for (i = 0; i < ts.length; i++) ts[i].onclick = function(){
+    var k, p = this.getAttribute("data-p");
+    for (k = 0; k < ts.length; k++) ts[k].setAttribute("aria-selected", ts[k] === this ? "true" : "false");
+    var ps = qa(".panel"); for (k = 0; k < ps.length; k++) ps[k].classList.toggle("on", ps[k].id === p);
+    gsap.fromTo("#" + p, { opacity:0 }, { opacity:1, duration:.25 });
+  };
+})();
+
+/* ---------- plein écran compatible Google Sites ---------- */
+function enPE(){ return document.fullscreenElement || document.webkitFullscreenElement; }
+function majFull(){ $("fullLbl").textContent = (enPE() || document.body.classList.contains("grand")) ? "Quitter" : "Plein écran"; }
+function modeGrand(){ document.body.classList.toggle("grand"); majFull(); }
+function ouvrirOnglet(){
+  if (window.self === window.top){ modeGrand(); return; }
+  var balise = "scr" + "ipt";
+  var inj = "<" + balise + ">window.__ETAT__=" + JSON.stringify({ s:S, faits:FAITS }) + ";<" + "/" + balise + ">";
+  var url = URL.createObjectURL(new Blob([SOURCE.replace("<head>", "<head>" + inj)], { type:"text/html;charset=utf-8" }));
+  var w = null; try { w = window.open(url, "_blank"); } catch (e) { w = null; }
+  if (!w) modeGrand();
+}
+$("bFull").onclick = function(){
+  if (document.body.classList.contains("grand")){ modeGrand(); return; }
+  if (enPE()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  var d = document.documentElement, req = d.requestFullscreen || d.webkitRequestFullscreen, p = null;
+  if (!req){ ouvrirOnglet(); return; }
+  try { p = req.call(d); } catch (e) { ouvrirOnglet(); return; }
+  if (p && p.then) p.then(majFull, function(){ ouvrirOnglet(); });
+};
+document.addEventListener("fullscreenchange", majFull);
+document.addEventListener("webkitfullscreenchange", majFull);
+
+/* ---------- départ ---------- */
+if (window.__ETAT__){ S = window.__ETAT__.s; FAITS = window.__ETAT__.faits; }
+rendreDefis(); poserQuestion(); lancerAmbiance(); maj();
+</script>
+</body>
+</html>

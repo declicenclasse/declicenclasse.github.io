@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le cœur en action</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --ink:#1B2A41; --muted:#56667E; --paper:#F7F2F3; --card:#FFFFFF; --line:#E3D6D9; --soft:#F3E9EB;
+  --acc:#C8233A; --acc-soft:#FBE3E7; --acc-deep:#8E1027;
+  --blue:#2F63C8; --blue-soft:#E2EBFB;
+  --gold:#FFC93C; --q:#FFF4CF; --ok:#1C9A61; --ok-soft:#E3F5EC; --bad:#D2433B; --bad-soft:#FCE9E7;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{font-size:clamp(16px, 0.55vw + 11px, 20px)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:1580px;margin:0 auto;padding-inline:20px;padding-block:16px 48px;display:flex;flex-direction:column;gap:16px}
+button,input{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+p{margin:0}
+
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.kicker{margin:0 0 4px;font-weight:700;font-size:.85rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.brand h1{margin:0;font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:clamp(2.1rem,3.4vw,3.2rem);line-height:.95;letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+.brand h1 svg{width:1.05em;height:1.05em;flex:none}
+nav.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{min-height:54px;padding:6px 18px 6px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:800;cursor:pointer;display:flex;align-items:center;gap:10px}
+.tab .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--soft);font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.85rem;font-weight:600}
+.tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tab[aria-selected="true"] .n{background:#33445E;color:#fff}
+
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px}
+.eyebrow-plain{margin:0 0 6px;font-weight:800;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h2.display{font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:clamp(1.7rem,2.4vw,2.4rem);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+.lead{font-size:1.05rem;max-width:64ch}
+.big-btn{min-height:60px;padding:0 22px;border-radius:16px;border:2px solid var(--ink);background:var(--ink);color:#fff;font-weight:800;font-size:1.05rem;display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}
+.big-btn.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+.big-btn.red{background:var(--acc);border-color:var(--acc)}
+.big-btn:disabled{opacity:.35;cursor:default}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:54px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:800;cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--acc);background:var(--acc-soft);color:var(--acc-deep)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:16px;align-items:start}
+.two>*,.lab-grid>*{min-width:0}
+@media (max-width:1020px){.two{grid-template-columns:1fr}}
+.stage-card{background:var(--card);border:2px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+svg.stage{display:block;width:100%;height:auto;aspect-ratio:1000/700;max-height:calc(100vh - 250px);min-height:250px;background:#fff;user-select:none;-webkit-user-select:none}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.panel h2{font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:clamp(1.6rem,2.1vw,2.2rem);line-height:1.02;margin:0;text-wrap:balance}
+.question{background:var(--q);border-radius:14px;padding:14px 16px}
+.question span{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;font-weight:800;color:#7A5A00}
+.question p{margin-top:4px;font-weight:800;font-size:1.05rem}
+.fact{border-top:2px solid var(--soft);padding-top:12px;font-weight:600;color:var(--muted)}
+.fact b{color:var(--ink)}
+.code{display:flex;flex-wrap:wrap;gap:8px 16px;font-weight:700;font-size:.92rem;color:var(--muted)}
+.code i{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:6px}
+
+.labtxt{font-family:"Nunito",sans-serif;font-weight:800;font-size:22px;fill:#1B2A41}
+.smtxt{font-family:"Nunito",sans-serif;font-weight:800;font-size:18px;fill:#1B2A41}
+.monotxt{font-family:"IBM Plex Mono",monospace;font-weight:600;fill:#1B2A41}
+.bigword{font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:64px}
+.beat{transform-box:fill-box;transform-origin:50% 60%;animation:beat .9s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.045)}24%{transform:scale(.995)}36%{transform:scale(1.02)}52%{transform:scale(1)}}
+.pulse-ring{transform-box:fill-box;transform-origin:center;animation:ring 1.6s ease-out infinite}
+@keyframes ring{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.8);opacity:0}}
+.cav{transform-box:fill-box;transform-origin:50% 50%}
+
+/* 1. Défi */
+.hook{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:16px;align-items:start}
+.hook>*{min-width:0}
+@media (max-width:1020px){.hook{grid-template-columns:1fr}}
+.metro{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);gap:18px;align-items:center}
+@media (max-width:700px){.metro{grid-template-columns:1fr}}
+.metro svg{width:100%;height:auto;max-height:420px}
+.count{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;font-size:clamp(2.6rem,5vw,4.2rem);line-height:1;color:var(--acc)}
+.count small{display:block;font-family:"Nunito",sans-serif;font-size:1rem;color:var(--muted);font-weight:800;margin-top:6px}
+.msg{font-weight:800;font-size:1.1rem;min-height:3em}
+.calc{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-weight:700;font-size:1.05rem}
+.calc input{width:96px;min-height:54px;border-radius:12px;border:2px solid var(--line);padding:4px 10px;font-weight:800;font-size:1.3rem;text-align:center;font-family:"IBM Plex Mono",monospace}
+.bigres{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;font-size:clamp(1.6rem,3vw,2.6rem);color:var(--acc-deep);line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.facts3{display:grid;grid-template-columns:1fr;gap:12px}
+.fcard{background:var(--soft);border-radius:16px;padding:14px 16px;font-weight:600}
+.fcard strong{display:block;font-family:"Baloo 2","Nunito",sans-serif;font-size:1.5rem;line-height:1.05;color:var(--acc-deep);margin-bottom:4px}
+
+/* 2. Dans le cœur */
+.phases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ph{border-radius:12px;background:var(--soft);padding:8px 6px;font-weight:800;font-size:.78rem;text-align:center;line-height:1.15;color:var(--muted)}
+.ph b{display:block;font-family:"IBM Plex Mono",monospace;font-size:.8rem}
+.ph.on{background:var(--acc);color:#fff}
+.explain{font-weight:600;min-height:6em}
+.foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;border-top:2px solid var(--soft)}
+
+/* 3. Circuit */
+.state{align-self:flex-start;padding:6px 14px;border-radius:999px;font-weight:800;font-size:.9rem}
+.state.red{background:var(--acc-soft);color:var(--acc-deep)}
+.state.blue{background:var(--blue-soft);color:#1D4396}
+.key{background:var(--soft);border-radius:14px;padding:12px 16px;font-weight:700}
+.key b{color:var(--acc-deep)}
+.nav{display:flex;flex-wrap:wrap;gap:10px}
+
+/* 4. Pouls */
+.lab-grid{display:grid;grid-template-columns:minmax(300px,440px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1100px){.lab-grid{grid-template-columns:1fr}}
+.where{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.where figure{margin:0;background:var(--soft);border-radius:16px;padding:10px;text-align:center;font-weight:700;font-size:.95rem}
+.where svg{width:100%;height:auto}
+.timer{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:16px}
+.timer svg.ring{width:min(250px,70vw);height:auto;aspect-ratio:1}
+.timer .seg{justify-content:center}
+.tnote{font-weight:700;text-align:center;color:var(--muted);min-height:3em;max-width:38ch}
+.pred{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--q);border-radius:14px;padding:12px 14px;font-weight:700}
+.pred input{width:90px;min-height:50px;border-radius:12px;border:2px solid var(--line);padding:4px 10px;font-weight:800;font-size:1.2rem;text-align:center;background:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+@media (max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--soft);border-radius:14px;padding:10px 14px}
+.stat span{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;font-weight:800;color:var(--muted)}
+.stat b{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:1.6rem;font-weight:600}
+.stat small{display:block;font-weight:700;color:var(--muted)}
+.link2{background:var(--blue-soft);border-radius:14px;padding:12px 16px;font-weight:700;margin-bottom:12px}
+.chartbox{overflow-x:auto}
+#chart{display:block;width:100%;min-width:560px;height:auto}
+.axis{font-family:"IBM Plex Mono",monospace;font-size:15px;fill:#56667E}
+.xlab{font-family:"Nunito",sans-serif;font-weight:800;font-size:15px;fill:#1B2A41}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-weight:700;font-size:.95rem;margin-top:6px}
+.legend i{display:inline-block;width:18px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.example{background:var(--q);border-radius:12px;padding:10px 14px;font-weight:700;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.tablewrap{overflow-x:auto;margin-top:14px}
+table.data{border-collapse:collapse;width:100%;min-width:600px}
+table.data th{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:2px solid var(--line)}
+table.data td{padding:4px 8px;border-bottom:1px solid var(--soft)}
+table.data input{width:100%;min-height:46px;border-radius:10px;border:2px solid var(--line);padding:4px 10px;font-weight:700;background:#fff}
+table.data input[type=number]{max-width:100px;text-align:center;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:1.1rem}
+.rm{min-width:46px;min-height:46px;border-radius:10px;border:2px solid var(--line);background:#fff;cursor:pointer;font-weight:800}
+.tactions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+
+/* 5. Mission */
+.path{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:16px}
+@media (max-width:900px){.path{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.slot{min-height:104px;border:3px dashed var(--line);border-radius:16px;background:#FCFAFA;padding:8px;display:flex;flex-direction:column;gap:6px}
+.slot .sn{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.8rem;color:var(--muted)}
+.slot.start{border-style:solid;border-color:var(--blue);background:var(--blue-soft)}
+.slot.ok{border-style:solid;border-color:var(--ok);background:var(--ok-soft)}
+.slot.no{border-style:solid;border-color:var(--bad);background:var(--bad-soft);animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pool{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px;min-height:70px}
+.ocard{min-height:58px;padding:8px 14px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:800;cursor:pointer;line-height:1.15}
+.slot .ocard{width:100%;text-align:left}
+.startcard{font-weight:800;line-height:1.2}
+.o-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px}
+.o-msg{text-align:center;font-weight:800;font-size:1.1rem;min-height:1.6em;margin-top:12px}
+.riddle{max-width:1000px;margin:0 auto}
+.qtop{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-weight:800;color:var(--muted)}
+.qtop b{font-family:"IBM Plex Mono",monospace;color:var(--ink)}
+.qitem{font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:clamp(1.6rem,3vw,2.6rem);line-height:1.1;text-align:center;margin:24px auto;max-width:30ch;text-wrap:balance}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:600px){.opts{grid-template-columns:1fr}}
+.opt{min-height:70px;border-radius:16px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:1.15rem;cursor:pointer}
+.opt:disabled{cursor:default;opacity:.45}
+.opt.is-right{opacity:1;border-color:var(--ok);background:var(--ok-soft)}
+.opt.is-wrong{opacity:1;border-color:var(--bad);background:var(--bad-soft)}
+.feedback{margin:18px auto 0;border-radius:16px;padding:14px 18px;font-weight:600;font-size:1.05rem}
+.feedback.ok{background:var(--ok-soft)}.feedback.no{background:var(--bad-soft)}
+.exit{background:var(--q);border:none}
+.exit p{font-weight:800;font-size:1.2rem}
+
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.prive{margin-top:10px;font-weight:700;color:var(--muted)}
+
+/* Suite de la série */
+.serie{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;border-top:2px solid var(--line);padding-top:18px}
+.serie a{min-height:54px;display:inline-flex;align-items:center;padding:6px 20px;border-radius:14px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-weight:800;text-decoration:none}
+.serie a:active{transform:translateY(2px)}.serie a:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+.serie p{margin:0 0 0 auto;font-weight:700;color:var(--muted)}
+@media (max-width:600px){.serie p{margin-left:0}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="gHeart" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#E8586C"/><stop offset=".55" stop-color="#C8233A"/><stop offset="1" stop-color="#8A152C"/></radialGradient>
+    <radialGradient id="gMuscle" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#D9485E"/><stop offset="1" stop-color="#9E1A31"/></radialGradient>
+    <linearGradient id="gLungCap" x1="0" x2="1"><stop offset="0" stop-color="#2F63C8"/><stop offset="1" stop-color="#D7263D"/></linearGradient>
+    <linearGradient id="gBodyCap" x1="0" x2="1"><stop offset="0" stop-color="#2F63C8"/><stop offset="1" stop-color="#D7263D"/></linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0 L0 0 0 40" fill="none" stroke="#F4EDEF" stroke-width="2"/></pattern>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <p class="kicker">Sciences · 5e année · Les systèmes du corps humain · Leçon 3</p>
+      <h1><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42 C10 32 4 24 6 15 C8 7 18 5 24 13 C30 5 40 7 42 15 C44 24 38 32 24 42 Z" fill="#C8233A"/><path d="M4 26 H14 L18 18 L24 34 L28 24 H44" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Le cœur en action</h1>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Étapes de la leçon">
+      <button class="tab" role="tab" id="t-defi" data-v="defi" aria-selected="true"><span class="n">1</span>Le défi du poing</button>
+      <button class="tab" role="tab" id="t-coeur" data-v="coeur" aria-selected="false"><span class="n">2</span>Dans le cœur</button>
+      <button class="tab" role="tab" id="t-circuit" data-v="circuit" aria-selected="false"><span class="n">3</span>Le grand circuit</button>
+      <button class="tab" role="tab" id="t-pouls" data-v="pouls" aria-selected="false"><span class="n">4</span>Prends ton pouls</button>
+      <button class="tab" role="tab" id="t-mission" data-v="mission" aria-selected="false"><span class="n">5</span>Mission globule</button>
+    </nav>
+  </header>
+
+  <!-- 1. DÉFI -->
+  <section id="v-defi" class="view" role="tabpanel" aria-labelledby="t-defi">
+    <div class="hook">
+      <div class="card">
+        <p class="eyebrow-plain">Défi de départ</p>
+        <h2 class="display">Serre ton poing au rythme du cœur pendant une minute</h2>
+        <p class="lead">Ton poing a à peu près la taille de ton cœur. Chaque fois que le cœur de l'écran bat, serre fort, puis relâche. On verra qui tient le coup!</p>
+        <div class="metro" style="margin-top:14px">
+          <svg id="hookHeart" viewBox="0 0 600 560" aria-hidden="true"></svg>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="count"><span id="hBeats">0</span><small>battements serrés</small></div>
+            <div class="count" style="color:var(--ink)"><span id="hLeft">60</span><small>secondes restantes</small></div>
+            <div class="seg">
+              <button class="big-btn red" id="hStart">Démarrer</button>
+              <button class="chip" id="hSound" aria-pressed="true">Son</button>
+            </div>
+          </div>
+        </div>
+        <p class="msg" id="hMsg" aria-live="polite" style="margin-top:12px"></p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <p class="eyebrow-plain">Calcule</p>
+          <div class="calc"><label for="age">J'ai</label><input type="number" id="age" min="1" max="100" value="10" inputmode="numeric"><span>ans. Mon cœur a déjà battu environ</span></div>
+          <p class="bigres" id="ageRes" style="margin-top:10px"></p>
+          <p style="margin-top:10px;font-weight:700;color:var(--muted)">Depuis que cette page est ouverte, ton cœur a battu environ <b id="live" style="color:var(--ink);font-family:'IBM Plex Mono',monospace">0</b> fois.</p>
+        </div>
+        <div class="facts3">
+          <div class="fcard"><strong>Pas vraiment à gauche!</strong>Ton cœur est presque au centre de ta poitrine, entre les deux poumons. Sa pointe est tournée vers la gauche, c'est pour ça qu'on le sent battre de ce côté.</div>
+          <div class="fcard"><strong>7 000 litres par jour</strong>Chez un adulte, le cœur pompe environ 7 000 litres de sang par jour. Ça remplirait plus de trente baignoires!</div>
+          <div class="fcard"><strong>Il se repose aussi</strong>Entre deux battements, le cœur se relâche. Au repos, il passe environ les deux tiers de son temps à se reposer et à se remplir.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. DANS LE CŒUR -->
+  <section id="v-coeur" class="view" role="tabpanel" aria-labelledby="t-coeur" hidden>
+    <div class="two">
+      <div class="stage-card">
+        <svg class="stage" id="s2" viewBox="0 0 1000 700" role="img" aria-label="Coupe du cœur montrant les quatre chambres, les valvules et le sang qui circule"></svg>
+        <div class="foot">
+          <div class="code"><span><i style="background:#2F63C8"></i>Sang pauvre en oxygène</span><span><i style="background:#D7263D"></i>Sang riche en oxygène</span><span><i style="background:#FFF3C4;border:2px solid #B8952A"></i>Valvules</span></div>
+        </div>
+      </div>
+      <aside class="panel">
+        <div class="phases" id="phases">
+          <div class="ph"><b>1</b>Oreillettes</div><div class="ph"><b>2</b>POUM</div><div class="ph"><b>3</b>Éjection</div><div class="ph"><b>4</b>TAC</div>
+        </div>
+        <h2 id="phTitle"></h2>
+        <p class="explain" id="phText" aria-live="polite"></p>
+        <div class="seg">
+          <button class="chip" id="cPlay" aria-pressed="false">Pause</button>
+          <button class="chip cspeed" data-s="lent" aria-pressed="true">Au ralenti</button>
+          <button class="chip cspeed" data-s="vrai" aria-pressed="false">Vrai rythme</button>
+          <button class="chip cspeed" data-s="pas" aria-pressed="false">Pas à pas</button>
+        </div>
+        <div class="seg">
+          <button class="big-btn red" id="cStep" hidden>Phase suivante</button>
+          <button class="chip" id="cSound" aria-pressed="false">Son</button>
+          <button class="chip" id="cLabels" aria-pressed="true">Étiquettes</button>
+        </div>
+        <div class="question"><span>Question pour la classe</span><p>Compare l'épaisseur des parois des deux ventricules. Pourquoi celle de gauche serait-elle plus épaisse?</p></div>
+        <p class="fact"><b>Rappel :</b> la partie gauche du cœur est à TA droite quand tu regardes le schéma, comme quand tu regardes quelqu'un en face. Et le vrai sang est toujours rouge : le bleu n'est qu'un code.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 3. CIRCUIT -->
+  <section id="v-circuit" class="view" role="tabpanel" aria-labelledby="t-circuit" hidden>
+    <div class="two">
+      <div class="stage-card">
+        <svg class="stage" id="s3" viewBox="0 0 1000 700" role="img" aria-label="Le double circuit du sang : vers les poumons et vers le corps"></svg>
+        <div class="foot">
+          <div class="code"><span><i style="background:#2F63C8"></i>Pauvre en oxygène</span><span><i style="background:#D7263D"></i>Riche en oxygène</span></div>
+        </div>
+      </div>
+      <aside class="panel" aria-live="polite">
+        <span class="eyebrow-plain" id="gNum" style="margin:0"></span>
+        <h2 id="gTitle"></h2>
+        <span class="state" id="gState"></span>
+        <p id="gText" style="font-weight:600"></p>
+        <div class="nav">
+          <button class="big-btn ghost" id="gPrev">Précédent</button>
+          <button class="big-btn red" id="gNext">Suivant</button>
+          <button class="chip" id="gAuto" aria-pressed="false">Tour automatique</button>
+        </div>
+        <div class="key"><b>Artère</b> : vaisseau qui part du cœur. <b>Veine</b> : vaisseau qui revient au cœur. Peu importe s'il transporte du sang riche ou pauvre en oxygène!</div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 4. POULS -->
+  <section id="v-pouls" class="view" role="tabpanel" aria-labelledby="t-pouls" hidden>
+    <div class="lab-grid">
+      <div class="card">
+        <p class="eyebrow-plain">Trouver son pouls</p>
+        <h2 class="display">Chaque battement fait une petite vague dans tes artères</h2>
+        <p>Pose le bout de ton index et de ton majeur au bon endroit, sans appuyer trop fort. N'utilise pas ton pouce : il a son propre pouls et il te mélangerait!</p>
+        <div class="where">
+          <figure><svg id="wrist" viewBox="0 0 220 200" aria-hidden="true"></svg><figcaption>Au poignet, du côté du pouce</figcaption></figure>
+          <figure><svg id="neck" viewBox="0 0 220 200" aria-hidden="true"></svg><figcaption>Dans le cou, à côté de la trachée</figcaption></figure>
+        </div>
+        <div class="timer">
+          <div class="seg" role="group" aria-label="Minuterie">
+            <button class="chip tmode" data-m="c15" aria-pressed="true">Compter 15 s</button>
+            <button class="chip tmode" data-m="c30" aria-pressed="false">Compter 30 s</button>
+            <button class="chip tmode" data-m="jump" aria-pressed="false">Sauter 1 min</button>
+            <button class="chip tmode" data-m="wait" aria-pressed="false">Repos 2 min</button>
+          </div>
+          <svg class="ring" viewBox="0 0 260 260" aria-label="Minuterie">
+            <circle cx="130" cy="130" r="112" fill="#fff" stroke="#FBE3E7" stroke-width="18"/>
+            <circle id="tRing" cx="130" cy="130" r="112" fill="none" stroke="#C8233A" stroke-width="18" stroke-linecap="round" stroke-dasharray="703.7" stroke-dashoffset="0" transform="rotate(-90 130 130)"/>
+            <text id="tNum" x="130" y="150" text-anchor="middle" class="monotxt" style="font-size:64px">15</text>
+            <text id="tLab" x="130" y="190" text-anchor="middle" class="smtxt" style="fill:#56667E">secondes</text>
+          </svg>
+          <div class="seg" style="justify-content:center">
+            <button class="big-btn red" id="tStart">Démarrer</button>
+            <button class="big-btn ghost" id="tReset">Remettre à zéro</button>
+          </div>
+          <p class="tnote" id="tNote"></p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="example" id="exBanner"><span>Ce sont des données d'exemple. Effacez-les pour entrer celles de la classe.</span><button class="big-btn ghost" id="exClear" style="min-height:50px">Effacer l'exemple</button></div>
+        <div class="pred"><label for="predIn">Notre prédiction : après une minute de sauts, notre pouls moyen sera de</label><input type="number" id="predIn" min="0" max="250" inputmode="numeric"><span>battements par minute.</span></div>
+        <div class="stats" id="stats"></div>
+        <p class="link2" id="link2" hidden></p>
+        <div class="chartbox"><svg id="chart" viewBox="0 0 1000 420" role="img" aria-label="Diagramme à bandes triples du pouls"></svg></div>
+        <div class="legend"><span><i style="background:#F6B7C1"></i>Au repos</span><span><i style="background:#B01E35"></i>Après une minute de sauts</span><span><i style="background:#EE7788"></i>Après 2 minutes de repos</span><span><i style="background:none;border-top:3px dashed #1B2A41;height:0;border-radius:0"></i>Notre prédiction</span></div>
+        <div class="tablewrap">
+          <table class="data">
+            <thead><tr><th style="width:44px">#</th><th>Prénom (facultatif)</th><th>Au repos</th><th>Après les sauts</th><th>Après 2 min</th><th></th></tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <p class="prive">Les mesures restent sur cet appareil. Un numéro suffit : le prénom n’est pas nécessaire.</p>
+        <div class="tactions">
+          <button class="big-btn red" id="addRow">Ajouter un élève</button>
+          <button class="big-btn ghost" id="clearAll">Tout effacer</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. MISSION -->
+  <section id="v-mission" class="view" role="tabpanel" aria-labelledby="t-mission" hidden>
+    <div class="card">
+      <p class="eyebrow-plain">Mission globule</p>
+      <h2 class="display">Remets le trajet du sang dans l'ordre</h2>
+      <p class="lead">Le départ est donné. Touche les cartes dans l'ordre du voyage pour remplir les cases. Touche une carte placée pour la retirer.</p>
+      <div class="path" id="path"></div>
+      <div class="pool" id="pool"></div>
+      <p class="o-msg" id="oMsg" aria-live="polite"></p>
+      <div class="o-actions">
+        <button class="big-btn ghost" id="oReset">Recommencer</button>
+        <button class="big-btn red" id="oCheck">Vérifier</button>
+      </div>
+    </div>
+    <div class="card riddle" style="margin-top:16px">
+      <div class="qtop"><span id="rProg"></span><span>Bonnes réponses : <b id="rScore">0</b></span></div>
+      <div id="rBody">
+        <p class="qitem" id="rItem"></p>
+        <div class="opts" id="rOpts"></div>
+        <div class="feedback" id="rFeed" hidden></div>
+        <div class="o-actions"><button class="big-btn" id="rNext" hidden>Devinette suivante</button></div>
+      </div>
+      <div id="rEnd" hidden style="text-align:center">
+        <p class="eyebrow-plain" style="margin-top:18px">Résultat de la classe</p>
+        <p class="qitem" id="rFinal" style="margin-top:4px"></p>
+        <button class="big-btn" id="rAgain">Rejouer</button>
+      </div>
+    </div>
+    <div class="card exit" style="margin-top:16px">
+      <p class="eyebrow-plain" style="color:#7A5A00">Billet de sortie</p>
+      <p>Pourquoi le cœur a-t-il besoin de valvules? Explique ce qui arriverait au sang s'il n'y en avait pas.</p>
+    </div>
+  </section>
+  <nav class="serie" aria-label="Les autres leçons sur le corps humain"><a href="../zoom/">Leçon 1 : Le grand zoom</a><a href="../respiration/">Leçon 2 : Une bouffée d’air</a><p>Outil conçu par M. Rodrigue Oligny, EAO</p></nav>
+</div>
+<canvas id="confetti"></canvas>
+
+<script>
+(function () {
+"use strict";
+var NS = "http://www.w3.org/2000/svg", INK = "#1B2A41";
+var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var RED = "#D7263D", BLUE = "#2F63C8";
+function E(tag, a, p) { var n = document.createElementNS(NS, tag); if (a) { for (var k in a) { if (Object.prototype.hasOwnProperty.call(a, k)) { n.setAttribute(k, a[k]); } } } if (p) { p.appendChild(n); } return n; }
+function P(d, a, p) { a = a || {}; a.d = d; return E("path", a, p); }
+function T(x, y, txt, cls, p, extra) { var a = { x: x, y: y, "class": cls || "labtxt" }; if (extra) { for (var k in extra) { a[k] = extra[k]; } } var t = E("text", a, p); t.textContent = txt; return t; }
+function $(id) { return document.getElementById(id); }
+function clamp(x, a, b) { return x < a ? a : (x > b ? b : x); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function sstep(a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+function r1(x) { return Math.round(x * 10) / 10; }
+function rng(seed) { var s = seed % 2147483647; if (s <= 0) { s += 2147483646; } return function () { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; }; }
+function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function nbsp(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+function fmt1(x) { return String(Math.round(x * 10) / 10).replace(".", ","); }
+function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* rien */ } }
+function load(k) { try { var s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+function tube(g, d, w, fill, stroke) {
+  P(d, { fill: "none", stroke: stroke, "stroke-width": w + 8, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+  return P(d, { fill: "none", stroke: fill, "stroke-width": w, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+}
+function label(g, a, t, txt) {
+  var lg = E("g", { "class": "lab" }, g);
+  E("line", { x1: a[0], y1: a[1], x2: t[0], y2: t[1], stroke: INK, "stroke-width": 3 }, lg);
+  E("circle", { cx: a[0], cy: a[1], r: 7, fill: "#fff", stroke: INK, "stroke-width": 3 }, lg);
+  var w = Math.round(txt.length * 12 + 32);
+  E("rect", { x: t[0] - w / 2, y: t[1] - 21, width: w, height: 42, rx: 21, fill: "#fff", stroke: INK, "stroke-width": 3 }, lg);
+  T(t[0], t[1] + 8, txt, "labtxt", lg, { "text-anchor": "middle" });
+  return lg;
+}
+function polyLen(pts) { var c = [0]; for (var i = 1; i < pts.length; i++) { c.push(c[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); } return c; }
+function along(pts, cum, u) {
+  var d = clamp(u, 0, 1) * cum[cum.length - 1], lo = 0, hi = cum.length - 1;
+  while (hi - lo > 1) { var m = (lo + hi) >> 1; if (cum[m] < d) { lo = m; } else { hi = m; } }
+  var f = (d - cum[lo]) / ((cum[hi] - cum[lo]) || 1);
+  return [lerp(pts[lo][0], pts[hi][0], f), lerp(pts[lo][1], pts[hi][1], f)];
+}
+var audio = null;
+function thump(freq, dur, vol) {
+  try {
+    if (!audio) { audio = new (window.AudioContext || window.webkitAudioContext)(); }
+    var o = audio.createOscillator(), g = audio.createGain(), t0 = audio.currentTime;
+    o.type = "sine"; o.frequency.setValueAtTime(freq, t0); o.frequency.exponentialRampToValueAtTime(freq * 0.6, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || 0.5, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(audio.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+  } catch (e) { /* son indisponible */ }
+}
+
+/* Cœur (extérieur) partagé avec les leçons 1 et 2 */
+function buildHeart(g, noBeat) {
+  var grp = E("g", noBeat ? {} : { "class": "beat" }, g);
+  var BL = "#3A63C9", BLD = "#23408F", RD = "#D93A4E", RDD = "#8E1027";
+  P("M700,232 L768,214", { stroke: RDD, "stroke-width": 26, "stroke-linecap": "round", fill: "none" }, grp);
+  P("M700,232 L768,214", { stroke: "#C8233A", "stroke-width": 18, "stroke-linecap": "round", fill: "none" }, grp);
+  P("M702,268 L770,280", { stroke: RDD, "stroke-width": 26, "stroke-linecap": "round", fill: "none" }, grp);
+  P("M702,268 L770,280", { stroke: "#C8233A", "stroke-width": 18, "stroke-linecap": "round", fill: "none" }, grp);
+  tube(grp, "M588,194 C540,178 472,178 424,188", 26, "#4A74D6", BLD);
+  tube(grp, "M532,106 L522,40", 20, RD, RDD); tube(grp, "M565,96 L566,32", 20, RD, RDD); tube(grp, "M598,99 L612,40", 20, RD, RDD);
+  tube(grp, "M505,300 C490,210 490,124 560,99 C626,78 656,124 652,205", 58, RD, RDD);
+  tube(grp, "M392,236 L386,64", 46, BL, BLD);
+  P("M590,205 C640,185 700,200 705,245 C710,285 670,305 625,300 C600,298 585,270 590,205 Z", { fill: "#B01E35", stroke: RDD, "stroke-width": 5 }, grp);
+  tube(grp, "M556,312 C560,256 574,214 592,190", 50, "#4A74D6", BLD);
+  tube(grp, "M590,192 C640,174 690,164 742,170", 28, "#4A74D6", BLD);
+  P("M350,215 C320,245 322,320 380,330 C425,338 455,300 450,255 C446,215 395,195 350,215 Z", { fill: "#B3243B", stroke: RDD, "stroke-width": 5 }, grp);
+  P("M395,285 C340,320 335,420 385,495 C425,555 490,605 548,628 C590,590 660,520 678,430 C695,345 655,280 600,272 C540,262 450,262 395,285 Z", { fill: "url(#gHeart)", stroke: RDD, "stroke-width": 6 }, grp);
+  P("M548,272 C538,380 546,500 548,622", { fill: "none", stroke: "#8C1328", "stroke-width": 6, "stroke-linecap": "round" }, grp);
+  P("M542,350 C505,372 468,410 440,462", { fill: "none", stroke: "#8C1328", "stroke-width": 4, "stroke-linecap": "round" }, grp);
+  P("M545,440 C580,462 612,492 634,522", { fill: "none", stroke: "#8C1328", "stroke-width": 4, "stroke-linecap": "round" }, grp);
+  E("ellipse", { cx: 445, cy: 360, rx: 36, ry: 74, fill: "#FFFFFF", opacity: 0.16, transform: "rotate(-24 445 360)" }, grp);
+  return grp;
+}
+
+/* ==========================================================
+   1. LE DÉFI DU POING
+   ========================================================== */
+var H1 = { running: false, left: 60, beats: 0, bpm: 80, phase: 0, sound: true, openT: null };
+function setup1() {
+  var s = $("hookHeart");
+  E("circle", { cx: 300, cy: 290, r: 240, fill: "#FBE3E7" }, s);
+  H1.ring = E("circle", { cx: 300, cy: 290, r: 240, fill: "none", stroke: "#C8233A", "stroke-width": 6, opacity: 0 }, s);
+  H1.g = E("g", { transform: "translate(300,290)" }, s);
+  H1.inner = E("g", {}, H1.g);
+  buildHeart(E("g", { transform: "scale(0.72) translate(-540,-340)" }, H1.inner), true);
+  $("hStart").addEventListener("click", function () {
+    if (H1.running) { H1.running = false; this.textContent = "Reprendre"; return; }
+    if (H1.left <= 0) { H1.left = 60; H1.beats = 0; $("hMsg").textContent = ""; }
+    H1.running = true; this.textContent = "Pause"; H1.phase = 0.999;
+    if (audio && audio.state === "suspended") { audio.resume(); }
+  });
+  $("hSound").addEventListener("click", function () { H1.sound = !H1.sound; this.setAttribute("aria-pressed", H1.sound ? "true" : "false"); });
+  function upd() { var a = Math.max(0, +$("age").value || 0); $("ageRes").textContent = a ? nbsp(Math.round(a * 365.25 * 100000 / 1e6)) + " millions de fois!" : "–"; }
+  $("age").addEventListener("input", upd); upd();
+}
+function tick1(dt, now) {
+  if (H1.openT === null) { H1.openT = now; }
+  $("live").textContent = nbsp(Math.floor((now - H1.openT) / 1000 * 85 / 60));
+  var sc = 1;
+  if (H1.running) {
+    H1.left = Math.max(0, H1.left - dt);
+    H1.phase += dt * H1.bpm / 60;
+    if (H1.phase >= 1) { H1.phase -= 1; H1.beats++; if (H1.sound) { thump(70, 0.16, 0.6); } }
+    var p = H1.phase; sc = 1 + 0.09 * Math.max(0, 1 - p / 0.18) * (p < 0.18 ? 1 : 0) + (p < 0.05 ? -0.03 : 0);
+    H1.ring.setAttribute("opacity", r1(Math.max(0, 1 - p * 3) * 100) / 100);
+    if (H1.left <= 0) {
+      H1.running = false; $("hStart").textContent = "Recommencer"; confetti();
+      $("hMsg").textContent = "Tu as serré " + H1.beats + " fois en une minute. Ton cœur, lui, fait ça toute la journée, toute la nuit, toute ta vie, sans jamais prendre de vacances. Tes muscles de la main sont-ils fatigués?";
+    }
+  } else { H1.ring.setAttribute("opacity", 0); }
+  H1.inner.setAttribute("transform", "scale(" + r1(sc * 1000) / 1000 + ")");
+  $("hBeats").textContent = H1.beats;
+  $("hLeft").textContent = Math.ceil(H1.left);
+}
+
+/* ==========================================================
+   2. DANS LE CŒUR (coupe animée)
+   ========================================================== */
+var C2 = { f: 0, running: true, mode: "lent", sound: false, labels: true, stepTarget: null, lastPhase: -1, pop: null, popT: 0 };
+var CYCLE = { lent: 5, vrai: 0.85, pas: 5 };
+var PH = [
+  { a: 0, b: 0.15, t: "Les oreillettes se contractent", x: "Les deux oreillettes se serrent et poussent le sang vers le bas. Les valvules entre les oreillettes et les ventricules sont ouvertes, comme des portes battantes : le sang remplit les ventricules." },
+  { a: 0.15, b: 0.22, t: "POUM! Les ventricules se serrent", x: "Les ventricules commencent à se contracter très fort. Les valvules du bas se referment d'un coup pour empêcher le sang de remonter dans les oreillettes. Ce claquement est le premier bruit du cœur." },
+  { a: 0.22, b: 0.55, t: "Le sang est éjecté", x: "Les valvules des artères s'ouvrent. Le ventricule droit envoie le sang pauvre en oxygène vers les poumons par l'artère pulmonaire. Le ventricule gauche envoie le sang riche en oxygène dans tout le corps par l'aorte." },
+  { a: 0.55, b: 1, t: "TAC! Le cœur se relâche", x: "Les valvules des artères se referment pour que le sang ne redescende pas : c'est le deuxième bruit. Pendant que le cœur se repose, le sang des veines remplit de nouveau les oreillettes et coule vers les ventricules." }
+];
+function phaseOf(f) { for (var i = 0; i < PH.length; i++) { if (f >= PH[i].a && f < PH[i].b) { return i; } } return 3; }
+function avOpen(f) { return f < 0.15 || f >= 0.6; }
+function slOpen(f) { return f >= 0.22 && f < 0.55; }
+var R2 = {};
+function leaflet(g, x, y) {
+  var grp = E("g", { transform: "translate(" + x + "," + y + ")" }, g);
+  var o = E("line", { x1: 0, y1: 0, x2: 0, y2: 0, stroke: "#B8952A", "stroke-width": 13, "stroke-linecap": "round" }, grp);
+  var i = E("line", { x1: 0, y1: 0, x2: 0, y2: 0, stroke: "#FFF3C4", "stroke-width": 8, "stroke-linecap": "round" }, grp);
+  return { o: o, i: i };
+}
+function setLeaf(L, len, angDeg) {
+  var a = angDeg * Math.PI / 180, x = r1(Math.cos(a) * len), y = r1(Math.sin(a) * len);
+  L.o.setAttribute("x2", x); L.o.setAttribute("y2", y); L.i.setAttribute("x2", x); L.i.setAttribute("y2", y);
+}
+function setup2() {
+  var s = $("s2");
+  E("rect", { width: 1000, height: 700, fill: "#fff" }, s); E("rect", { width: 1000, height: 700, fill: "url(#grid)" }, s);
+  var back = E("g", {}, s);
+  tube(back, "M690,85 C740,110 765,160 770,240", 44, "#D93A4E", "#8E1027");
+  tube(back, "M468,168 C400,138 300,128 140,128", 34, "#4A74D6", "#23408F");
+  tube(back, "M472,168 C560,152 700,142 870,138", 34, "#4A74D6", "#23408F");
+  R2.heart = E("g", { "class": "cav" }, s);
+  P("M240,250 C240,200 300,188 360,192 L640,192 C700,188 760,200 760,250 C765,320 770,380 762,440 C748,540 660,620 560,672 C525,690 490,688 460,672 C360,620 262,545 242,445 C232,380 236,310 240,250 Z", { fill: "url(#gMuscle)", stroke: "#7A1026", "stroke-width": 6 }, R2.heart);
+  var inflow = E("g", {}, s);
+  tube(inflow, "M330,6 L330,238", 46, "#4A74D6", "#23408F");
+  tube(inflow, "M150,700 C160,560 190,420 272,338", 46, "#4A74D6", "#23408F");
+  tube(inflow, "M905,258 L732,262", 30, "#D93A4E", "#8E1027");
+  tube(inflow, "M905,320 L730,322", 30, "#D93A4E", "#8E1027");
+  var cav = E("g", {}, s);
+  E("rect", { x: 300, y: 350, width: 110, height: 44, fill: "#C9D7F5" }, cav);
+  E("rect", { x: 590, y: 350, width: 110, height: 44, fill: "#F8C5CD" }, cav);
+  R2.RA = P("M262,258 C266,222 312,212 372,214 C418,216 438,240 438,290 C438,325 432,346 420,356 L278,356 C264,330 259,292 262,258 Z", { fill: "#C9D7F5", stroke: "#7A1026", "stroke-width": 3, "class": "cav" }, cav);
+  R2.LA = P("M738,258 C734,222 688,212 628,214 C582,216 562,240 562,290 C562,325 568,346 580,356 L722,356 C736,330 741,292 738,258 Z", { fill: "#F8C5CD", stroke: "#7A1026", "stroke-width": 3, "class": "cav" }, cav);
+  R2.RV = P("M268,388 L470,388 C476,450 474,530 460,600 C400,585 330,545 295,490 C275,455 266,420 268,388 Z", { fill: "#C9D7F5", stroke: "#7A1026", "stroke-width": 3, "class": "cav" }, cav);
+  R2.LV = P("M530,388 L706,388 C716,440 708,500 680,545 C645,598 590,625 548,630 C532,560 526,470 530,388 Z", { fill: "#F8C5CD", stroke: "#7A1026", "stroke-width": 3, "class": "cav" }, cav);
+  R2.RA.style.transformOrigin = "50% 40%"; R2.LA.style.transformOrigin = "50% 40%";
+  R2.RV.style.transformOrigin = "50% 20%"; R2.LV.style.transformOrigin = "50% 20%";
+  var out = E("g", {}, s);
+  tube(out, "M575,92 L565,22", 18, "#D93A4E", "#8E1027"); tube(out, "M615,76 L617,12", 18, "#D93A4E", "#8E1027"); tube(out, "M652,76 L668,14", 18, "#D93A4E", "#8E1027");
+  tube(out, "M448,400 C452,320 458,240 468,160", 44, "#4A74D6", "#23408F");
+  tube(out, "M552,400 C546,300 540,200 548,140 C560,80 620,62 690,85", 48, "#D93A4E", "#8E1027");
+  var vg = E("g", {}, s);
+  R2.tri = [leaflet(vg, 302, 372), leaflet(vg, 408, 372)];
+  R2.mit = [leaflet(vg, 592, 372), leaflet(vg, 698, 372)];
+  R2.pul = [leaflet(vg, 430, 336), leaflet(vg, 474, 336)];
+  R2.aor = [leaflet(vg, 526, 336), leaflet(vg, 572, 336)];
+  // particules
+  var R = rng(9);
+  function rp(x0, x1, y0, y1) { return [x0 + R() * (x1 - x0), y0 + R() * (y1 - y0)]; }
+  function routeRight() {
+    var ra = rp(290, 415, 245, 335), rv = rp(300, 440, 410, 520);
+    var A = R() < 0.5 ? [[330, 20], [330, 200], ra] : [[160, 660], [185, 460], [240, 370], ra];
+    var B = [ra, [355, 372], rv];
+    var C1 = [rv, [448, 400], [451, 336]];
+    var C2r = R() < 0.5 ? [[451, 336], [462, 220], [468, 168], [380, 136], [150, 128]] : [[451, 336], [462, 220], [470, 168], [600, 148], [860, 138]];
+    return [A, B, C1, C2r];
+  }
+  function routeLeft() {
+    var la = rp(588, 715, 245, 335), lv = rp(560, 670, 410, 560);
+    var A = R() < 0.5 ? [[900, 258], [740, 262], la] : [[900, 320], [738, 322], la];
+    var B = [la, [645, 372], lv];
+    var C1 = [lv, [552, 400], [549, 336]];
+    var C2r = R() < 0.5 ? [[549, 336], [542, 200], [552, 120], [572, 92], [566, 22]] : [[549, 336], [542, 200], [552, 130], [610, 78], [690, 86]];
+    return [A, B, C1, C2r];
+  }
+  R2.parts = [];
+  var pg = E("g", {}, s);
+  for (var i = 0; i < 40; i++) {
+    var right = i % 2 === 0;
+    var el = E("circle", { r: 8, fill: right ? BLUE : RED, stroke: "#fff", "stroke-width": 2.5 }, pg);
+    var pt = { el: el, right: right, gen: right ? routeRight : routeLeft };
+    pt.route = pt.gen(); pt.cum = pt.route.map(polyLen); pt.seg = Math.floor(R() * 3); pt.u = R();
+    R2.parts.push(pt);
+  }
+  R2.labels = E("g", {}, s);
+  label(R2.labels, [330, 90], [150, 60], "Veine cave supérieure");
+  label(R2.labels, [462, 250], [150, 185], "Artère pulmonaire");
+  label(R2.labels, [340, 290], [130, 300], "Oreillette droite");
+  label(R2.labels, [380, 470], [130, 450], "Ventricule droit");
+  label(R2.labels, [176, 600], [140, 640], "Veine cave inférieure");
+  label(R2.labels, [640, 76], [860, 50], "Aorte");
+  label(R2.labels, [820, 258], [870, 205], "Veines pulmonaires");
+  label(R2.labels, [660, 300], [870, 390], "Oreillette gauche");
+  label(R2.labels, [620, 500], [870, 500], "Ventricule gauche");
+  label(R2.labels, [500, 560], [700, 655], "Cloison");
+  R2.pop = T(870, 610, "", "bigword", s, { "text-anchor": "middle", fill: RED, opacity: 0 });
+  // contrôles
+  $("cPlay").addEventListener("click", function () {
+    if (C2.mode === "pas") { return; }
+    C2.running = !C2.running; this.textContent = C2.running ? "Pause" : "Lecture"; this.setAttribute("aria-pressed", C2.running ? "false" : "true");
+  });
+  var sp = document.querySelectorAll(".cspeed");
+  for (i = 0; i < sp.length; i++) {
+    sp[i].addEventListener("click", function () {
+      for (var j = 0; j < sp.length; j++) { sp[j].setAttribute("aria-pressed", sp[j] === this ? "true" : "false"); }
+      C2.mode = this.getAttribute("data-s");
+      $("cStep").hidden = C2.mode !== "pas";
+      if (C2.mode === "pas") { C2.running = false; C2.f = 0; C2.stepTarget = null; $("cPlay").textContent = "Pause"; }
+      else { C2.running = true; $("cPlay").textContent = "Pause"; $("cPlay").setAttribute("aria-pressed", "false"); }
+      C2.lastPhase = phaseOf(C2.f); showPhase(C2.lastPhase);
+    });
+  }
+  $("cStep").addEventListener("click", function () {
+    var p = phaseOf(C2.f);
+    C2.stepTarget = PH[p].b >= 1 ? 1 : PH[p].b; C2.running = true;
+  });
+  $("cSound").addEventListener("click", function () { C2.sound = !C2.sound; this.setAttribute("aria-pressed", C2.sound ? "true" : "false"); if (C2.sound) { thump(60, 0.05, 0.001); } });
+  $("cLabels").addEventListener("click", function () { C2.labels = !C2.labels; this.setAttribute("aria-pressed", C2.labels ? "true" : "false"); R2.labels.setAttribute("display", C2.labels ? "" : "none"); });
+  showPhase(0); draw2(0);
+}
+function showPhase(p) {
+  var ps = document.querySelectorAll(".ph");
+  for (var i = 0; i < ps.length; i++) { ps[i].classList.toggle("on", i === p); }
+  $("phTitle").textContent = PH[p].t; $("phText").textContent = PH[p].x;
+}
+function draw2(dt) {
+  var f = C2.f;
+  var aS = 1 - 0.1 * Math.sin(clamp(f / 0.15, 0, 1) * Math.PI);
+  var vS = 1 - 0.14 * Math.sin(clamp((f - 0.15) / 0.42, 0, 1) * Math.PI);
+  R2.RA.style.transform = "scale(" + r1(aS * 1000) / 1000 + ")"; R2.LA.style.transform = R2.RA.style.transform;
+  R2.RV.style.transform = "scale(" + r1(vS * 1000) / 1000 + ")"; R2.LV.style.transform = R2.RV.style.transform;
+  R2.heart.style.transform = "scale(" + r1((1 - 0.02 * (1 - vS) / 0.14) * 1000) / 1000 + ")";
+  var av = avOpen(f) ? 1 : 0, sl = slOpen(f) ? 1 : 0;
+  C2.avA = lerp(C2.avA === undefined ? av : C2.avA, av, Math.min(1, dt * 18 + (dt === 0 ? 1 : 0)));
+  C2.slA = lerp(C2.slA === undefined ? sl : C2.slA, sl, Math.min(1, dt * 18 + (dt === 0 ? 1 : 0)));
+  var avAng = lerp(0, 78, C2.avA), slAng = lerp(0, 80, C2.slA);
+  setLeaf(R2.tri[0], 52, avAng); setLeaf(R2.tri[1], 52, 180 - avAng);
+  setLeaf(R2.mit[0], 52, avAng); setLeaf(R2.mit[1], 52, 180 - avAng);
+  setLeaf(R2.pul[0], 22, -slAng); setLeaf(R2.pul[1], 22, 180 + slAng);
+  setLeaf(R2.aor[0], 22, -slAng); setLeaf(R2.aor[1], 22, 180 + slAng);
+}
+var DUR = [0.6, 0.38, 0.18, 0.4];
+function tick2(dt) {
+  var T_ = CYCLE[C2.mode], df = 0;
+  if (C2.running) {
+    df = dt / T_;
+    if (C2.stepTarget !== null) {
+      if (C2.f + df >= C2.stepTarget) { df = C2.stepTarget - C2.f; C2.running = false; C2.stepTarget = null; }
+    }
+  }
+  var prev = C2.f;
+  C2.f += df; if (C2.f >= 1) { C2.f -= 1; }
+  var f = C2.f;
+  if (df > 0) {
+    if (prev < 0.16 && f >= 0.16) { popWord("POUM!"); }
+    if (prev < 0.56 && f >= 0.56) { popWord("TAC!"); }
+  }
+  if (!(C2.mode === "pas" && !C2.running)) { var p = phaseOf(f); if (p !== C2.lastPhase) { C2.lastPhase = p; showPhase(p); } }
+  for (var i = 0; i < R2.parts.length; i++) {
+    var q = R2.parts[i], allow = [true, avOpen(f), slOpen(f), true];
+    if (df > 0 && allow[q.seg]) { q.u += df / DUR[q.seg]; }
+    if (q.u >= 1) {
+      if (q.seg === 3) { q.route = q.gen(); q.cum = q.route.map(polyLen); q.seg = 0; q.u = 0; }
+      else if (q.seg === 2 || allow[q.seg + 1]) { q.seg++; q.u = 0; }
+      else { q.u = 1; }
+    }
+    var pt = along(q.route[q.seg], q.cum[q.seg], q.u);
+    q.el.setAttribute("cx", r1(pt[0])); q.el.setAttribute("cy", r1(pt[1]));
+    q.el.setAttribute("opacity", q.seg === 3 ? r1((1 - sstep(0.75, 1, q.u)) * 100) / 100 : (q.seg === 0 ? r1(sstep(0, 0.15, q.u) * 100) / 100 : 1));
+  }
+  draw2(dt);
+  if (C2.popT > 0) {
+    C2.popT = Math.max(0, C2.popT - dt);
+    var k = C2.popT / 0.7;
+    R2.pop.setAttribute("opacity", r1(Math.min(1, k * 2) * 100) / 100);
+    R2.pop.setAttribute("font-size", r1(64 + (1 - k) * 18));
+  }
+}
+function popWord(w) {
+  R2.pop.textContent = w; R2.pop.setAttribute("fill", w === "POUM!" ? "#8E1027" : "#C8233A"); C2.popT = CYCLE[C2.mode] < 1 ? 0.3 : 0.7;
+  if (C2.sound) { if (w === "POUM!") { thump(55, 0.14, 0.7); } else { thump(85, 0.1, 0.5); } }
+}
+
+/* ==========================================================
+   3. LE GRAND CIRCUIT
+   ========================================================== */
+var ROUTE3 = [
+  [435, 320, 0], [435, 405, 1], [380, 420, -1], [300, 420, -1], [300, 270, 2], [300, 120, -1], [330, 120, -1],
+  [390, 104, -1], [440, 136, -1], [500, 104, 3], [560, 136, -1], [610, 104, -1], [670, 120, -1],
+  [700, 120, -1], [700, 220, 4], [700, 320, -1], [620, 320, -1], [565, 320, 5], [565, 405, 6], [620, 420, -1], [760, 420, -1], [760, 520, 7], [760, 610, -1], [780, 610, -1],
+  [720, 590, -1], [640, 630, -1], [560, 590, -1], [500, 610, 8], [440, 630, -1], [360, 590, -1], [280, 630, -1], [220, 610, -1],
+  [240, 610, -1], [240, 460, 9], [240, 320, -1], [380, 320, -1], [435, 320, -1]
+];
+var STOPS3 = [
+  { t: "L'oreillette droite", s: "blue", x: "Je suis Globule, un globule rouge. Je reviens de mon grand tour du corps. J'ai donné presque tout mon oxygène aux cellules et je transporte maintenant leur dioxyde de carbone. J'entre dans l'oreillette droite, la salle d'attente du cœur." },
+  { t: "Le ventricule droit", s: "blue", x: "Une valvule s'ouvre et je descends dans le ventricule droit. Il se contracte... POUM! La valvule se referme derrière moi, et me voilà propulsé vers la sortie." },
+  { t: "L'artère pulmonaire", s: "blue", x: "Je file dans l'artère pulmonaire. C'est bien une artère, puisqu'elle part du cœur, même si je suis pauvre en oxygène. Direction : les poumons, tout près." },
+  { t: "Les poumons", s: "change", x: "Dans les minuscules capillaires autour des alvéoles, je laisse partir le dioxyde de carbone et j'attrape de l'oxygène. Tu te souviens de la leçon 2? C'est ici que tout se passe. Je deviens riche en oxygène!" },
+  { t: "Les veines pulmonaires", s: "red", x: "Chargé d'oxygène, je repars vers le cœur par les veines pulmonaires. Ce sont des veines, puisqu'elles reviennent au cœur." },
+  { t: "L'oreillette gauche", s: "red", x: "J'entre dans l'oreillette gauche. Une petite pause avant la grande aventure." },
+  { t: "Le ventricule gauche", s: "red", x: "Me voici dans le ventricule gauche, la chambre la plus forte du cœur. Sa paroi est la plus épaisse parce qu'il doit me pousser jusqu'au bout de tes orteils et jusqu'en haut de ta tête!" },
+  { t: "L'aorte", s: "red", x: "Je fonce dans l'aorte, la plus grosse artère du corps. Elle se divise en artères de plus en plus petites, comme les branches d'un arbre." },
+  { t: "Les organes du corps", s: "change", x: "Dans les capillaires de tes muscles, de ton cerveau et de ton estomac, je donne mon oxygène aux cellules. Elles me confient leur dioxyde de carbone. Dans l'intestin, le sang ramasse aussi les nutriments de ton dîner." },
+  { t: "Les veines caves", s: "blue", x: "Pauvre en oxygène, je remonte vers le cœur par les veines. Elles se rejoignent dans deux grosses veines, les veines caves. Et le voyage recommence, environ une fois par minute!" }
+];
+var G3 = { stop: 0, d: 0, target: 0, auto: false, wait: 0 };
+var R3 = {};
+function setup3() {
+  var s = $("s3");
+  E("rect", { width: 1000, height: 700, fill: "#fff" }, s); E("rect", { width: 1000, height: 700, fill: "url(#grid)" }, s);
+  // poumons
+  var lg = E("g", {}, s);
+  P("M330,40 C290,40 262,90 262,140 C262,190 300,200 340,196 C380,192 420,180 450,178 L450,60 C430,44 380,38 330,40 Z", { fill: "#DCE8F7", stroke: "#3F6FB5", "stroke-width": 4 }, lg);
+  P("M670,40 C710,40 738,90 738,140 C738,190 700,200 660,196 C620,192 580,180 550,178 L550,60 C570,44 620,38 670,40 Z", { fill: "#DCE8F7", stroke: "#3F6FB5", "stroke-width": 4 }, lg);
+  T(500, 30, "Les poumons", "smtxt", s, { "text-anchor": "middle", style: "fill:#3F6FB5" });
+  // corps
+  var bg = E("g", {}, s);
+  E("rect", { x: 200, y: 540, width: 600, height: 150, rx: 26, fill: "#FBF1EE", stroke: "#D9B3AA", "stroke-width": 4 }, bg);
+  T(500, 690 - 10, "Le corps : cerveau, muscles, estomac, intestins...", "smtxt", bg, { "text-anchor": "middle", style: "fill:#8A5A50" });
+  // cerveau, muscle, estomac (icônes)
+  var ic = E("g", { transform: "translate(300,575)" }, bg);
+  P("M0,20 C-4,0 14,-12 30,-6 C42,-16 64,-10 64,6 C78,10 76,34 60,36 C54,48 30,48 24,40 C8,44 -6,34 0,20 Z", { fill: "#F2B8C6", stroke: "#B8687A", "stroke-width": 3 }, ic);
+  var ic2 = E("g", { transform: "translate(640,575)" }, bg);
+  P("M0,10 C20,-6 50,-4 58,18 C64,36 40,48 22,42 C8,38 -6,26 0,10 Z", { fill: "#F0B27F", stroke: "#B8703A", "stroke-width": 3 }, ic2);
+  var ic3 = E("g", { transform: "translate(470,570)" }, bg);
+  E("ellipse", { cx: 30, cy: 20, rx: 34, ry: 16, fill: "#E57A8C", stroke: "#9E2140", "stroke-width": 3 }, ic3);
+  // cœur schématique
+  var hg = E("g", {}, s);
+  P("M500,470 C430,440 360,400 360,330 C360,285 395,268 430,272 C460,275 490,290 500,300 C510,290 540,275 570,272 C605,268 640,285 640,330 C640,400 570,440 500,470 Z", { fill: "#F3DDE1", stroke: "#9E1A31", "stroke-width": 5 }, hg);
+  E("rect", { x: 385, y: 290, width: 100, height: 56, rx: 14, fill: "#C9D7F5", stroke: "#9E1A31", "stroke-width": 3 }, hg);
+  E("rect", { x: 385, y: 356, width: 100, height: 76, rx: 18, fill: "#C9D7F5", stroke: "#9E1A31", "stroke-width": 3 }, hg);
+  E("rect", { x: 515, y: 290, width: 100, height: 56, rx: 14, fill: "#F8C5CD", stroke: "#9E1A31", "stroke-width": 3 }, hg);
+  E("rect", { x: 515, y: 356, width: 100, height: 76, rx: 18, fill: "#F8C5CD", stroke: "#9E1A31", "stroke-width": 7 }, hg);
+  T(435, 312, "OD", "smtxt", hg, { "text-anchor": "middle" }); T(435, 386, "VD", "smtxt", hg, { "text-anchor": "middle" });
+  T(565, 312, "OG", "smtxt", hg, { "text-anchor": "middle" }); T(565, 386, "VG", "smtxt", hg, { "text-anchor": "middle" });
+  // vaisseaux
+  var vs = E("g", {}, s);
+  function vessel(pts, col) { var d = "M" + pts.map(function (p) { return p[0] + "," + p[1]; }).join(" L"); P(d, { fill: "none", stroke: col, "stroke-width": 16, "stroke-linejoin": "round", "stroke-linecap": "round", opacity: 0.9 }, vs); return d; }
+  vessel([[385, 420], [300, 420], [300, 120], [330, 120]], BLUE);
+  vessel([[670, 120], [700, 120], [700, 320], [615, 320]], RED);
+  vessel([[615, 420], [760, 420], [760, 610], [780, 610]], RED);
+  vessel([[220, 610], [240, 610], [240, 320], [385, 320]], BLUE);
+  P("M330,120 L390,104 L440,136 L500,104 L560,136 L610,104 L670,120", { fill: "none", stroke: "url(#gLungCap)", "stroke-width": 9, "stroke-linejoin": "round" }, vs);
+  P("M780,610 L720,590 L640,630 L560,590 L500,610 L440,630 L360,590 L280,630 L220,610", { fill: "none", stroke: "url(#gBodyCap)", "stroke-width": 9, "stroke-linejoin": "round" }, vs);
+  function chev(x, y, ang, col) { P("M-9,-9 L3,0 L-9,9", { fill: "none", stroke: "#fff", "stroke-width": 4, "stroke-linecap": "round", "stroke-linejoin": "round", transform: "translate(" + x + "," + y + ") rotate(" + ang + ")" }, vs); }
+  chev(300, 350, -90); chev(300, 200, -90); chev(700, 180, 90); chev(700, 280, 90); chev(700 - 30, 320, 180);
+  chev(700, 420, 0); chev(760, 480, 90); chev(760, 560, 90); chev(240, 530, -90); chev(240, 400, -90); chev(330, 320, 0);
+  T(170, 270, "Petite circulation", "smtxt", s, { "text-anchor": "middle", style: "fill:#56667E" });
+  T(170, 292, "(cœur → poumons → cœur)", "smtxt", s, { "text-anchor": "middle", style: "fill:#56667E;font-size:15px" });
+  T(870, 470, "Grande circulation", "smtxt", s, { "text-anchor": "middle", style: "fill:#56667E" });
+  T(870, 492, "(cœur → corps → cœur)", "smtxt", s, { "text-anchor": "middle", style: "fill:#56667E;font-size:15px" });
+  // Globule
+  R3.pts = ROUTE3.map(function (p) { return [p[0], p[1]]; });
+  R3.cum = polyLen(R3.pts);
+  R3.stopD = []; ROUTE3.forEach(function (p, i) { if (p[2] >= 0) { R3.stopD[p[2]] = R3.cum[i]; } });
+  R3.lungA = R3.cum[6]; R3.lungB = R3.cum[12]; R3.bodyA = R3.cum[23]; R3.bodyB = R3.cum[31];
+  R3.ring = E("circle", { r: 34, fill: "none", stroke: "#FFC93C", "stroke-width": 6, "class": "pulse-ring" }, s);
+  R3.glob = E("g", {}, s);
+  R3.body = E("circle", { r: 24, fill: BLUE, stroke: "#fff", "stroke-width": 4 }, R3.glob);
+  E("circle", { r: 11, fill: "#000", opacity: 0.12 }, R3.glob);
+  E("circle", { cx: -8, cy: -5, r: 5, fill: "#fff" }, R3.glob); E("circle", { cx: 8, cy: -5, r: 5, fill: "#fff" }, R3.glob);
+  E("circle", { cx: -7, cy: -4, r: 2.4, fill: INK }, R3.glob); E("circle", { cx: 9, cy: -4, r: 2.4, fill: INK }, R3.glob);
+  P("M-7,7 Q0,13 7,7", { fill: "none", stroke: "#fff", "stroke-width": 3, "stroke-linecap": "round" }, R3.glob);
+  G3.d = R3.stopD[0]; G3.target = G3.d;
+  $("gNext").addEventListener("click", function () { G3.auto = false; syncAuto(); goStop3((G3.stop + 1) % 10); });
+  $("gPrev").addEventListener("click", function () { G3.auto = false; syncAuto(); goStop3((G3.stop + 9) % 10, true); });
+  $("gAuto").addEventListener("click", function () { G3.auto = !G3.auto; syncAuto(); if (G3.auto) { G3.wait = 0; } });
+  showStop3(); place3();
+}
+function syncAuto() { $("gAuto").setAttribute("aria-pressed", G3.auto ? "true" : "false"); $("gAuto").textContent = G3.auto ? "Arrêter le tour" : "Tour automatique"; }
+function goStop3(k, back) {
+  var total = R3.cum[R3.cum.length - 1];
+  G3.stop = k; var t = R3.stopD[k];
+  if (back) { G3.d = t; G3.target = t; }
+  else { if (t < G3.d - 1) { t += total; } G3.target = t; }
+  if (REDUCED) { G3.d = G3.target; }
+  showStop3();
+}
+function colorAt(d) {
+  var total = R3.cum[R3.cum.length - 1]; d = ((d % total) + total) % total;
+  if (d < R3.lungA) { return 0; }
+  if (d < R3.lungB) { return (d - R3.lungA) / (R3.lungB - R3.lungA); }
+  if (d < R3.bodyA) { return 1; }
+  if (d < R3.bodyB) { return 1 - (d - R3.bodyA) / (R3.bodyB - R3.bodyA); }
+  return 0;
+}
+function mix(t) { var a = [47, 99, 200], b = [215, 38, 61]; return "rgb(" + Math.round(lerp(a[0], b[0], t)) + "," + Math.round(lerp(a[1], b[1], t)) + "," + Math.round(lerp(a[2], b[2], t)) + ")"; }
+function showStop3() {
+  var st = STOPS3[G3.stop];
+  $("gNum").textContent = "Arrêt " + (G3.stop + 1) + " sur 10";
+  $("gTitle").textContent = st.t; $("gText").textContent = st.x;
+  var g = $("gState");
+  if (st.s === "blue") { g.className = "state blue"; g.textContent = "Pauvre en oxygène"; }
+  else if (st.s === "red") { g.className = "state red"; g.textContent = "Riche en oxygène"; }
+  else { g.className = "state " + (G3.stop === 3 ? "red" : "blue"); g.textContent = G3.stop === 3 ? "Je me recharge en oxygène" : "Je donne mon oxygène"; }
+}
+function place3() {
+  var total = R3.cum[R3.cum.length - 1], d = ((G3.d % total) + total) % total;
+  var p = along(R3.pts, R3.cum, d / total);
+  R3.glob.setAttribute("transform", "translate(" + r1(p[0]) + "," + r1(p[1]) + ")");
+  R3.body.setAttribute("fill", mix(colorAt(d)));
+  var sp = along(R3.pts, R3.cum, R3.stopD[G3.stop] / total);
+  R3.ring.setAttribute("cx", r1(sp[0])); R3.ring.setAttribute("cy", r1(sp[1]));
+}
+function tick3(dt) {
+  var total = R3.cum[R3.cum.length - 1];
+  if (G3.target - G3.d > 0.5) { G3.d = Math.min(G3.target, G3.d + dt * 130); }
+  else if (G3.auto) { G3.wait += dt; if (G3.wait > 3.2) { G3.wait = 0; goStop3((G3.stop + 1) % 10); } }
+  if (G3.d >= total && G3.target >= total) { G3.d -= total; G3.target -= total; }
+  place3();
+}
+
+/* ==========================================================
+   4. PRENDS TON POULS
+   ========================================================== */
+var KEY = "coeur-pouls-donnees";
+var EXAMPLE = { example: true, pred: 130, rows: [["", 84, 132, 96], ["", 92, 144, 104], ["", 78, 126, 88], ["", 88, 150, 110], ["", 96, 138, 102], ["", 80, 124, 90], ["", 86, 140, 98], ["", 90, 136, 100]] };
+var D = load(KEY) || JSON.parse(JSON.stringify(EXAMPLE));
+var TM = { mode: "c15", total: 15, left: 15, running: false };
+var NOTES = {
+  c15: "Compte les battements pendant 15 secondes, puis multiplie par 4 pour obtenir les battements par minute.",
+  c30: "Compte les battements pendant 30 secondes, puis multiplie par 2.",
+  jump: "Sauts sur place pendant une minute! Dès la fin, mesure ton pouls tout de suite.",
+  wait: "Assis, calmement, pendant deux minutes. Ensuite, mesure ton pouls une dernière fois."
+};
+function save4() { store(KEY, D); }
+function avg(col) { var s = 0, n = 0; D.rows.forEach(function (r) { if (r[col] > 0) { s += +r[col]; n++; } }); return n ? s / n : null; }
+function markReal() { if (D.example) { D.example = false; $("exBanner").hidden = true; } }
+function renderTable() {
+  var tb = $("tbody"); tb.innerHTML = "";
+  D.rows.forEach(function (r, i) {
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td style=\"font-family:'IBM Plex Mono',monospace;font-weight:600\">" + (i + 1) + "</td><td><input type=\"text\" aria-label=\"Prénom\"></td><td><input type=\"number\" min=\"0\" max=\"250\" inputmode=\"numeric\" aria-label=\"Au repos\"></td><td><input type=\"number\" min=\"0\" max=\"250\" inputmode=\"numeric\" aria-label=\"Après les sauts\"></td><td><input type=\"number\" min=\"0\" max=\"250\" inputmode=\"numeric\" aria-label=\"Après 2 minutes\"></td><td><button class=\"rm\" aria-label=\"Retirer\">×</button></td>";
+    tb.appendChild(tr);
+    var ins = tr.querySelectorAll("input");
+    ins[0].value = r[0] || ""; for (var k = 1; k <= 3; k++) { ins[k].value = r[k] || ""; }
+    function upd() { r[0] = ins[0].value; for (var k = 1; k <= 3; k++) { r[k] = ins[k].value === "" ? 0 : Math.max(0, +ins[k].value); } markReal(); save4(); refresh4(); }
+    for (k = 0; k < 4; k++) { ins[k].addEventListener("input", upd); }
+    tr.querySelector(".rm").addEventListener("click", function () { D.rows.splice(i, 1); markReal(); save4(); renderTable(); });
+  });
+  refresh4();
+}
+function refresh4() {
+  var a1 = avg(1), a2 = avg(2), a3 = avg(3), pred = D.pred > 0 ? D.pred : null;
+  $("stats").innerHTML =
+    "<div class=\"stat\"><span>Pouls au repos</span><b>" + (a1 ? fmt1(a1) : "–") + "</b><small>battements par minute</small></div>" +
+    "<div class=\"stat\"><span>Après les sauts</span><b>" + (a2 ? fmt1(a2) : "–") + "</b><small>" + (a1 && a2 ? "×" + fmt1(a2 / a1) + " par rapport au repos" : "battements par minute") + "</small></div>" +
+    "<div class=\"stat\"><span>Après 2 min</span><b>" + (a3 ? fmt1(a3) : "–") + "</b><small>" + (a1 && a2 && a3 ? "revenu à " + Math.round((a2 - a3) / Math.max(1, a2 - a1) * 100) + " % du chemin" : "récupération") + "</small></div>" +
+    "<div class=\"stat\"><span>Notre prédiction</span><b>" + (pred || "–") + "</b><small>" + (pred && a2 ? (Math.abs(pred - a2) <= 5 ? "tout près!" : (pred < a2 ? "trop basse de " + fmt1(a2 - pred) : "trop haute de " + fmt1(pred - a2))) : "à comparer") + "</small></div>";
+  var l2 = load("bouffee-air-donnees"), el = $("link2");
+  if (l2 && !l2.example && l2.rows && a1 && a2) {
+    var rs = 0, es = 0, n1 = 0, n2 = 0;
+    l2.rows.forEach(function (r) { if (r[1] > 0) { rs += +r[1]; n1++; } if (r[2] > 0) { es += +r[2]; n2++; } });
+    if (n1 && n2) { el.hidden = false; el.textContent = "Lien avec la leçon 2 : après l'effort, notre respiration avait été multipliée par " + fmt1((es / n2) / (rs / n1)) + ". Notre pouls, lui, a été multiplié par " + fmt1(a2 / a1) + ". Le cœur et les poumons accélèrent ensemble!"; }
+    else { el.hidden = true; }
+  } else { el.hidden = true; }
+  drawChart();
+}
+function drawChart() {
+  var s = $("chart"); while (s.firstChild) { s.removeChild(s.firstChild); }
+  var rows = D.rows, n = rows.length, maxV = 60;
+  rows.forEach(function (r) { maxV = Math.max(maxV, +r[1] || 0, +r[2] || 0, +r[3] || 0); }); if (D.pred > 0) { maxV = Math.max(maxV, D.pred); }
+  var step = maxV > 120 ? 40 : 20, top = Math.ceil(maxV / step) * step;
+  var X0 = 70, X1 = 985, Y0 = 350, Y1 = 20, H = Y0 - Y1;
+  function y(v) { return Y0 - v / top * H; }
+  for (var g = 0; g <= top; g += step) { E("line", { x1: X0, x2: X1, y1: r1(y(g)), y2: r1(y(g)), stroke: g === 0 ? INK : "#EFE6E8", "stroke-width": g === 0 ? 2 : 1.5 }, s); T(X0 - 10, r1(y(g) + 5), String(g), "axis", s, { "text-anchor": "end" }); }
+  var gw = (X1 - X0) / (n + 1), bw = Math.min(24, gw * 0.28), cols = ["#F6B7C1", "#B01E35", "#EE7788"];
+  function bars(cx, vals, stroke) {
+    for (var k = 0; k < 3; k++) { var v = vals[k]; if (v > 0) { E("rect", { x: r1(cx - 1.5 * bw + k * bw), y: r1(y(v)), width: r1(bw - 2), height: r1(Y0 - y(v)), rx: 3, fill: cols[k], stroke: stroke ? INK : "none", "stroke-width": 2 }, s); } }
+  }
+  rows.forEach(function (r, i) {
+    var cx = X0 + gw * (i + 0.5); bars(cx, [r[1], r[2], r[3]], false);
+    var nm = (r[0] || "").trim() || String(i + 1); if (nm.length > 8) { nm = nm.slice(0, 7) + "."; }
+    var tx = T(r1(cx), 374, nm, "xlab", s, { "text-anchor": n > 14 ? "end" : "middle" });
+    if (n > 14) { tx.setAttribute("transform", "rotate(-45 " + r1(cx) + " 374)"); }
+  });
+  var cx = X0 + gw * (n + 0.5);
+  E("rect", { x: r1(cx - gw / 2 + 4), y: Y1, width: r1(gw - 8), height: H, rx: 10, fill: "#FFF4CF" }, s);
+  bars(cx, [avg(1) || 0, avg(2) || 0, avg(3) || 0], true);
+  T(r1(cx), 374, "Moyenne", "xlab", s, { "text-anchor": n > 14 ? "end" : "middle", transform: n > 14 ? "rotate(-45 " + r1(cx) + " 374)" : "" });
+  if (D.pred > 0) {
+    E("line", { x1: X0, x2: X1, y1: r1(y(D.pred)), y2: r1(y(D.pred)), stroke: INK, "stroke-width": 3, "stroke-dasharray": "10 8" }, s);
+    var lb = E("g", {}, s); E("rect", { x: X0 + 6, y: r1(y(D.pred) - 30), width: 118, height: 26, rx: 13, fill: "#fff", stroke: INK, "stroke-width": 2 }, lb); T(X0 + 65, r1(y(D.pred) - 12), "Prédiction", "xlab", lb, { "text-anchor": "middle" });
+  }
+  T(16, 190, "Battements par minute", "axis", s, { transform: "rotate(-90 16 190)", "text-anchor": "middle" });
+}
+function drawWhere() {
+  var w = $("wrist"), sk = { fill: "#F1D2C2", stroke: "#8A5A48", "stroke-width": 4 };
+  P("M72,200 L80,120 L150,120 L158,200 Z", sk, w);
+  E("rect", { x: 152, y: 44, width: 22, height: 70, rx: 11, transform: "rotate(-42 163 108)", fill: sk.fill, stroke: sk.stroke, "stroke-width": 4 }, w);
+  [[70, 16], [92, 6], [114, 10], [136, 22]].forEach(function (f) { E("rect", { x: f[0], y: f[1], width: 20, height: 70, rx: 10, fill: sk.fill, stroke: sk.stroke, "stroke-width": 4 }, w); });
+  E("rect", { x: 66, y: 56, width: 96, height: 72, rx: 26, fill: sk.fill, stroke: sk.stroke, "stroke-width": 4 }, w);
+  P("M84,132 C104,138 128,138 146,132", { fill: "none", stroke: "#D9A48E", "stroke-width": 3 }, w);
+  E("circle", { cx: 138, cy: 152, r: 18, fill: "none", stroke: "#C8233A", "stroke-width": 4, "class": "pulse-ring" }, w);
+  E("circle", { cx: 138, cy: 152, r: 9, fill: "#C8233A" }, w);
+  T(214, 58, "pouce", "smtxt", w, { "text-anchor": "end", style: "font-size:15px;fill:#8A5A48" });
+  var n = $("neck");
+  P("M60,200 L70,130 C60,110 50,80 60,50 C70,20 110,6 140,16 C170,26 180,60 172,90 C166,112 150,120 146,132 L150,200 Z", { fill: "#F1D2C2", stroke: "#8A5A48", "stroke-width": 4 }, n);
+  P("M112,130 L112,200", { stroke: "#D9A48E", "stroke-width": 10, "stroke-linecap": "round" }, n);
+  E("circle", { cx: 135, cy: 150, r: 18, fill: "none", stroke: "#C8233A", "stroke-width": 4, "class": "pulse-ring" }, n);
+  E("circle", { cx: 135, cy: 150, r: 9, fill: "#C8233A" }, n);
+  T(100, 190, "trachée", "smtxt", n, { "text-anchor": "end", style: "font-size:15px;fill:#8A5A48" });
+}
+function setup4() {
+  drawWhere();
+  $("exBanner").hidden = !D.example;
+  $("predIn").value = D.pred || "";
+  $("predIn").addEventListener("input", function () { D.pred = +this.value || 0; markReal(); save4(); refresh4(); });
+  function blank() { D = { example: false, pred: 0, rows: [] }; for (var i = 0; i < 24; i++) { D.rows.push(["", 0, 0, 0]); } $("predIn").value = ""; $("exBanner").hidden = true; save4(); renderTable(); }
+  $("exClear").addEventListener("click", blank);
+  $("addRow").addEventListener("click", function () { D.rows.push(["", 0, 0, 0]); markReal(); save4(); renderTable(); });
+  var armed = null;
+  $("clearAll").addEventListener("click", function () {
+    var b = this;
+    if (!armed) { b.textContent = "Toucher encore pour confirmer"; armed = setTimeout(function () { b.textContent = "Tout effacer"; armed = null; }, 3000); return; }
+    clearTimeout(armed); armed = null; b.textContent = "Tout effacer"; blank();
+  });
+  renderTable();
+  var ms = document.querySelectorAll(".tmode");
+  for (var i = 0; i < ms.length; i++) {
+    ms[i].addEventListener("click", function () {
+      for (var j = 0; j < ms.length; j++) { ms[j].setAttribute("aria-pressed", ms[j] === this ? "true" : "false"); }
+      TM.mode = this.getAttribute("data-m"); resetTimer();
+    });
+  }
+  $("tStart").addEventListener("click", function () { if (TM.left <= 0) { resetTimer(); } TM.running = !TM.running; this.textContent = TM.running ? "Pause" : "Reprendre"; if (TM.running) { thump(660, 0.08, 0.25); } });
+  $("tReset").addEventListener("click", resetTimer);
+  resetTimer();
+}
+function resetTimer() {
+  TM.total = { c15: 15, c30: 30, jump: 60, wait: 120 }[TM.mode]; TM.left = TM.total; TM.running = false;
+  $("tStart").textContent = "Démarrer"; $("tNote").textContent = NOTES[TM.mode]; drawTimer();
+}
+function drawTimer() {
+  var sec = Math.ceil(TM.left);
+  $("tNum").textContent = sec > 60 ? Math.floor(sec / 60) + ":" + ("0" + (sec % 60)).slice(-2) : sec;
+  $("tLab").textContent = sec > 60 ? "minutes" : (sec > 1 ? "secondes" : "seconde");
+  $("tRing").setAttribute("stroke-dashoffset", r1(703.7 * (1 - TM.left / TM.total)));
+}
+function tick4(dt) {
+  if (!TM.running) { return; }
+  var before = Math.ceil(TM.left);
+  TM.left = Math.max(0, TM.left - dt);
+  var after = Math.ceil(TM.left);
+  if (after !== before && after <= 3 && after > 0) { thump(520, 0.08, 0.2); }
+  if (TM.left <= 0) { TM.running = false; $("tStart").textContent = "Recommencer"; thump(880, 0.5, 0.3); confetti(); }
+  drawTimer();
+}
+
+/* ==========================================================
+   5. MISSION GLOBULE
+   ========================================================== */
+var ORDER = ["L'oreillette droite", "Le ventricule droit", "L'artère pulmonaire", "Les poumons", "Les veines pulmonaires", "L'oreillette gauche", "Le ventricule gauche", "L'aorte", "Les organes du corps"];
+var OM = { placed: [], cards: [] };
+function startOrder() {
+  OM.placed = [null, null, null, null, null, null, null, null, null];
+  var path = $("path"); path.innerHTML = "";
+  var st = document.createElement("div"); st.className = "slot start";
+  st.innerHTML = "<span class=\"sn\">Départ</span><span class=\"startcard\">Les veines caves ramènent le sang au cœur</span>";
+  path.appendChild(st);
+  for (var i = 0; i < 9; i++) { var sl = document.createElement("div"); sl.className = "slot"; sl.innerHTML = "<span class=\"sn\">" + (i + 1) + "</span>"; path.appendChild(sl); }
+  var order; do { order = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]); } while (order.join("") === "012345678");
+  var pool = $("pool"); pool.innerHTML = ""; OM.cards = [];
+  order.forEach(function (idx) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "ocard"; b.textContent = ORDER[idx]; b._idx = idx; b._slot = -1;
+    b.addEventListener("click", function () { moveCard(b); });
+    OM.cards.push(b); pool.appendChild(b);
+  });
+  $("oMsg").textContent = "";
+}
+function slots() { return Array.prototype.slice.call(document.querySelectorAll("#path .slot:not(.start)")); }
+function moveCard(b) {
+  var sl = slots(); sl.forEach(function (x) { x.classList.remove("ok", "no"); }); $("oMsg").textContent = "";
+  if (b._slot >= 0) { OM.placed[b._slot] = null; b._slot = -1; $("pool").appendChild(b); return; }
+  var free = OM.placed.indexOf(null); if (free < 0) { return; }
+  OM.placed[free] = b; b._slot = free; sl[free].appendChild(b);
+}
+var RID = [
+  { q: "Je suis le mur de muscle qui sépare le cœur droit du cœur gauche.", o: ["La cloison", "L'aorte", "La valvule", "L'oreillette"], a: 0, e: "La cloison empêche le sang pauvre en oxygène de se mélanger au sang riche en oxygène." },
+  { q: "Je m'ouvre dans un seul sens pour empêcher le sang de reculer.", o: ["Le capillaire", "La valvule", "Le ventricule", "La veine cave"], a: 1, e: "Les valvules sont comme des portes battantes qui ne s'ouvrent que dans un sens. Quand elles se ferment, on entend POUM-TAC." },
+  { q: "Je suis la plus grosse artère du corps et je pars du ventricule gauche.", o: ["L'artère pulmonaire", "La veine cave", "L'aorte", "La trachée"], a: 2, e: "L'aorte transporte le sang riche en oxygène vers tout le corps." },
+  { q: "Je suis la chambre du cœur qui a la paroi la plus épaisse.", o: ["L'oreillette droite", "Le ventricule droit", "L'oreillette gauche", "Le ventricule gauche"], a: 3, e: "Le ventricule gauche doit pousser le sang jusqu'aux orteils et jusqu'au cerveau. Il a besoin de beaucoup de muscle!" },
+  { q: "Je transporte du sang pauvre en oxygène, et pourtant, je suis une artère!", o: ["L'artère pulmonaire", "L'aorte", "Les veines pulmonaires", "Le capillaire"], a: 0, e: "Une artère part du cœur. L'artère pulmonaire emmène le sang pauvre en oxygène du cœur vers les poumons." },
+  { q: "Je reçois le sang tout frais qui revient des poumons.", o: ["Le ventricule droit", "L'oreillette gauche", "L'oreillette droite", "L'aorte"], a: 1, e: "Les veines pulmonaires se jettent dans l'oreillette gauche." },
+  { q: "Je suis un vaisseau si fin que les globules rouges y passent un à la fois.", o: ["L'aorte", "La veine cave", "Le capillaire", "La bronche"], a: 2, e: "C'est dans les capillaires que l'oxygène et le dioxyde de carbone s'échangent avec les cellules." }
+];
+var RZ = { list: [], i: 0, score: 0 };
+function startRid() { RZ.list = shuffle(RID.slice()); RZ.i = 0; RZ.score = 0; $("rBody").hidden = false; $("rEnd").hidden = true; showRid(); }
+function showRid() {
+  var it = RZ.list[RZ.i];
+  $("rProg").textContent = "Devinette " + (RZ.i + 1) + " sur " + RZ.list.length; $("rScore").textContent = RZ.score;
+  $("rItem").textContent = "« " + it.q + " » Qui suis-je?";
+  $("rFeed").hidden = true; $("rNext").hidden = true;
+  var box = $("rOpts"); box.innerHTML = "";
+  it.o.forEach(function (txt, k) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.textContent = txt;
+    b.addEventListener("click", function () {
+      var ok = k === it.a, bs = box.children;
+      for (var j = 0; j < bs.length; j++) { bs[j].disabled = true; if (j === it.a) { bs[j].classList.add("is-right"); } else if (j === k) { bs[j].classList.add("is-wrong"); } }
+      if (ok) { RZ.score++; } $("rScore").textContent = RZ.score;
+      var fb = $("rFeed"); fb.hidden = false; fb.className = "feedback " + (ok ? "ok" : "no");
+      fb.innerHTML = "<b>" + (ok ? "Exact! " : "Pas tout à fait. ") + "</b>" + it.e;
+      $("rNext").hidden = false; $("rNext").textContent = RZ.i < RZ.list.length - 1 ? "Devinette suivante" : "Voir le résultat"; $("rNext").focus();
+    });
+    box.appendChild(b);
+  });
+}
+function setup5() {
+  startOrder();
+  $("oReset").addEventListener("click", startOrder);
+  $("oCheck").addEventListener("click", function () {
+    var sl = slots(), good = 0, filled = 0;
+    for (var i = 0; i < 9; i++) {
+      sl[i].classList.remove("ok", "no"); var b = OM.placed[i]; if (!b) { continue; } filled++; void sl[i].offsetWidth;
+      if (b._idx === i) { good++; sl[i].classList.add("ok"); } else { sl[i].classList.add("no"); }
+    }
+    if (filled < 9) { $("oMsg").textContent = "Place toutes les cartes avant de vérifier."; return; }
+    if (good === 9) { $("oMsg").textContent = "Mission accomplie! Globule a fait le tour complet."; confetti(); }
+    else { $("oMsg").textContent = good + (good > 1 ? " cartes sont bien placées" : " carte est bien placée") + ". Touche les cases rouges pour corriger."; }
+  });
+  $("rNext").addEventListener("click", function () {
+    if (RZ.i < RZ.list.length - 1) { RZ.i++; showRid(); return; }
+    $("rBody").hidden = true; $("rEnd").hidden = false; $("rFinal").textContent = RZ.score + " sur " + RZ.list.length; if (RZ.score >= 5) { confetti(); }
+  });
+  $("rAgain").addEventListener("click", startRid);
+  startRid();
+}
+
+/* ==========================================================
+   CONFETTIS, ONGLETS, BOUCLE
+   ========================================================== */
+function confetti() {
+  if (REDUCED) { return; }
+  var cv = $("confetti"), ctx = cv.getContext("2d"), dpr = window.devicePixelRatio || 1;
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  var cols = ["#C8233A", "#8E1027", "#2F63C8", "#FFC93C", "#F6B7C1", "#27A395"], ps = [];
+  for (var i = 0; i < 150; i++) { ps.push({ x: innerWidth / 2 + (Math.random() - 0.5) * 200, y: innerHeight * 0.35, vx: (Math.random() - 0.5) * 16, vy: -Math.random() * 14 - 4, w: 6 + Math.random() * 8, h: 4 + Math.random() * 6, a: Math.random() * 6, va: (Math.random() - 0.5) * 0.4, c: cols[i % cols.length] }); }
+  var start = performance.now();
+  function step(now) {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    for (var k = 0; k < ps.length; k++) { var p = ps[k]; p.vy += 0.35; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.a += p.va; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore(); }
+    if (now - start < 2600) { requestAnimationFrame(step); } else { ctx.clearRect(0, 0, innerWidth, innerHeight); }
+  }
+  requestAnimationFrame(step);
+}
+var view = "defi";
+function showView(v) {
+  view = v;
+  var tabs = document.querySelectorAll(".tab");
+  for (var i = 0; i < tabs.length; i++) { var on = tabs[i].getAttribute("data-v") === v; tabs[i].setAttribute("aria-selected", on ? "true" : "false"); $("v-" + tabs[i].getAttribute("data-v")).hidden = !on; }
+  if (v === "pouls") { refresh4(); }
+  try { localStorage.setItem("coeurVue", v); } catch (e) { /* rien */ }
+}
+setup1(); setup2(); setup3(); setup4(); setup5();
+var tabs = document.querySelectorAll(".tab");
+for (var ti = 0; ti < tabs.length; ti++) { tabs[ti].addEventListener("click", function () { showView(this.getAttribute("data-v")); }); }
+var sv = "defi";
+try { var st = localStorage.getItem("coeurVue"); if (st && $("v-" + st)) { sv = st; } } catch (e) { /* rien */ }
+if (location.hash && $("v-" + location.hash.slice(1))) { sv = location.hash.slice(1); }
+showView(sv);
+var last = null;
+function frame(now) {
+  var dt = last === null ? 0 : Math.min(0.1, (now - last) / 1000); last = now;
+  tick1(dt, now);
+  if (view === "coeur") { tick2(REDUCED ? 0 : dt); }
+  if (view === "circuit") { tick3(dt); }
+  tick4(dt);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

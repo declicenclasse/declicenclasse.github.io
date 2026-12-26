@@ -1,0 +1,984 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le banc d’essai des ponts · Sciences 5e · D2.1 à D2.3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<style>
+:root{
+  --paper:oklch(0.972 0.012 230);
+  --white:oklch(0.996 0.003 230);
+  --ink:oklch(0.24 0.045 250);
+  --ink2:oklch(0.4 0.04 250);
+  --line:oklch(0.86 0.02 240);
+  --comp:#1f5fbf;
+  --tens:#c0392b;
+  --ok:#23784a;
+  --warn:#a85f00;
+  --bad:#b3261e;
+  --mark:oklch(0.87 0.15 85);
+  --acc:#d8811c;
+}
+*{box-sizing:border-box}
+html{font-size:clamp(15px,1.04vw,21px)}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:Nunito,sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden}
+::selection{background:var(--mark)}
+button{font-family:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:4px solid var(--mark);outline-offset:3px}
+input[type=range]{accent-color:var(--ink)}
+
+#top{display:flex;align-items:center;gap:1rem;padding:.55rem 1.2rem;border-bottom:3px solid var(--ink);background:var(--white)}
+#top h1{margin:0;font:800 1.5rem/1.05 "Bricolage Grotesque",sans-serif;white-space:nowrap}
+#top .att{margin:0;font-size:.8rem;font-weight:700;color:var(--ink2);line-height:1.35;flex:1;min-width:0}
+#top .att b{color:var(--ink)}
+nav{display:flex;gap:.35rem;padding:.5rem 1.2rem 0;border-bottom:2px solid var(--line);overflow-x:auto;white-space:nowrap}
+.tab{min-height:54px;padding:0 1.1rem;border:2px solid transparent;border-bottom:none;border-radius:12px 12px 0 0;background:none;font-weight:900;font-size:1rem;cursor:pointer;color:var(--ink2);display:inline-flex;align-items:center;gap:.45rem}
+.tab[aria-selected=true]{background:var(--paper);border-color:var(--line);color:var(--ink);position:relative;top:2px}
+.tab .n{font-variant-numeric:tabular-nums;background:var(--ink);color:var(--white);border-radius:99px;padding:.05rem .5rem;font-size:.8rem}
+
+main{flex:1;overflow:auto}
+.panel{display:none;max-width:1720px;margin:0 auto;padding:.9rem 1.3rem 1.2rem}
+.panel.on{display:block}
+
+.b{min-height:54px;padding:0 1rem;border-radius:12px;border:2px solid var(--ink);background:var(--white);font-weight:800;font-size:1rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;line-height:1.15}
+.b:active{transform:translateY(2px)}
+.b svg{width:1.4rem;height:1.4rem;flex:none}
+.b.main{background:var(--ink);color:var(--white)}
+.b[disabled]{opacity:.45;cursor:default}
+
+/* ---------- laboratoire ---------- */
+.lab{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(320px,1fr);gap:1.3rem;align-items:start}
+.stage{position:relative;background:var(--white);border:2px solid var(--line);border-radius:16px;overflow:hidden}
+#cv{display:block;width:100%;height:auto;aspect-ratio:1000/560;touch-action:none;cursor:pointer}
+#bilan{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding:.8rem;pointer-events:none;opacity:0;visibility:hidden}
+#bilan .box{pointer-events:auto;max-width:40rem;display:grid;grid-template-columns:1fr auto;gap:.2rem 1rem;align-items:end;background:var(--white);border:3px solid var(--bad);border-radius:16px;padding:1.1rem 1.3rem;box-shadow:0 10px 30px rgba(20,30,60,.18)}
+#bilan h2{grid-column:1/-1;margin:0;font:800 1.6rem/1.1 "Bricolage Grotesque",sans-serif;color:var(--bad)}
+#bilan p{margin:0;font-weight:800;font-size:1rem;line-height:1.45;text-wrap:pretty}
+#toast{position:absolute;left:50%;top:.8rem;transform:translateX(-50%);background:var(--ok);color:#fff;font-weight:900;font-size:1.05rem;padding:.6rem 1.1rem;border-radius:12px;opacity:0;visibility:hidden;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.under{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.2rem;margin-top:.7rem}
+#info{flex:1 1 22rem;margin:0;font-weight:800;font-size:1.08rem;line-height:1.4;min-height:3rem;text-wrap:pretty}
+.leg{display:flex;gap:1rem;font-weight:900;font-size:.95rem;flex-wrap:wrap}
+.leg span{display:inline-flex;align-items:center;gap:.4rem}
+.leg svg{width:3.2rem;height:1.2rem}
+.sw{display:inline-flex;align-items:center;gap:.5rem}
+.b.tog[aria-pressed=true]{background:var(--ink);color:var(--white)}
+
+.ctl h3{margin:.9rem 0 .4rem;font:800 1.15rem/1.1 "Bricolage Grotesque",sans-serif}
+.ctl h3:first-child{margin-top:0}
+#posBox h3{margin-top:1rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}
+.opt{min-height:58px;border:2px solid var(--line);background:var(--white);border-radius:12px;font-weight:800;font-size:.98rem;cursor:pointer;display:flex;align-items:center;gap:.55rem;padding:.35rem .6rem;text-align:left;line-height:1.15}
+.opt svg{width:3.2rem;height:1.7rem;flex:none}
+.opt[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);background:oklch(0.95 0.03 240)}
+.opt:active{transform:translateY(2px)}
+.grid4 .opt{flex-direction:column;justify-content:center;gap:.25rem;text-align:center;padding:.35rem .2rem;font-size:.92rem}
+.chip{width:1.8rem;height:.9rem;border-radius:4px;display:block}
+.wbig{display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap}
+#wv{font:800 2.8rem/1 "Bricolage Grotesque",sans-serif;font-variant-numeric:tabular-nums}
+#kn{font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums}
+.rng{width:100%;height:54px;margin:.2rem 0}
+.row{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
+.b.step{min-width:4.6rem;font-variant-numeric:tabular-nums}
+.gauge{margin-top:.9rem;background:var(--white);border:2px solid var(--line);border-radius:14px;padding:.6rem .8rem}
+.gauge .t{display:flex;justify-content:space-between;align-items:baseline;font-weight:900}
+#gst{font:800 1.3rem "Bricolage Grotesque",sans-serif}
+#gpc{font-variant-numeric:tabular-nums;font-size:1.3rem}
+.bar{height:16px;border-radius:99px;background:oklch(0.92 0.01 240);margin-top:.45rem;overflow:hidden;position:relative}
+#gfill{height:100%;width:0;border-radius:99px;background:var(--ok)}
+.bar i{position:absolute;top:0;bottom:0;width:2px;background:var(--white)}
+
+/* ---------- défis ---------- */
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1.6rem;align-items:start}
+h2.sec{font:800 1.6rem/1.1 "Bricolage Grotesque",sans-serif;margin:.2rem 0 .7rem}
+.defi{display:grid;grid-template-columns:3rem 1fr;gap:.2rem .9rem;padding:.9rem 0;border-top:2px solid var(--line)}
+.defi:first-of-type{border-top:none}
+.defi .ck{grid-row:span 2;width:2.6rem;height:2.6rem;border-radius:50%;border:3px solid var(--line);display:flex;align-items:center;justify-content:center}
+.defi .ck svg{width:1.5rem;height:1.5rem;opacity:0}
+.defi.ok .ck{background:var(--ok);border-color:var(--ok)}
+.defi.ok .ck svg{opacity:1}
+.defi h4{margin:0;font:800 1.2rem/1.2 "Bricolage Grotesque",sans-serif}
+.defi p{margin:0;font-weight:700;line-height:1.45;color:var(--ink2);text-wrap:pretty}
+.defi.ok h4{color:var(--ok)}
+table.j{width:100%;border-collapse:collapse;background:var(--white);border:2px solid var(--line);border-radius:14px;overflow:hidden;font-variant-numeric:tabular-nums}
+.j th,.j td{padding:.5rem .6rem;text-align:left;border-top:2px solid var(--line);font-weight:700}
+.j thead th{border-top:none;background:var(--paper);font-weight:900}
+.j td.res-ok{color:var(--ok);font-weight:900}
+.j td.res-bad{color:var(--bad);font-weight:900}
+.vide{padding:1.2rem;text-align:center;color:var(--ink2);font-weight:800}
+
+/* ---------- vocabulaire ---------- */
+.voc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 2.2rem}
+.voc h3{grid-column:1/-1;font:800 1.4rem "Bricolage Grotesque",sans-serif;margin:1rem 0 .2rem}
+.mot{display:grid;grid-template-columns:7.5rem 1fr;gap:1rem;align-items:center;padding:.8rem 0;border-top:2px solid var(--line)}
+.mot svg{width:7.5rem;height:4.6rem}
+.mot b{font:800 1.2rem "Bricolage Grotesque",sans-serif;display:block;margin-bottom:.15rem}
+.mot p{margin:0;font-weight:700;line-height:1.45;text-wrap:pretty}
+
+/* ---------- quiz ---------- */
+.quiz{max-width:54rem;margin:0 auto}
+.qhead{display:flex;justify-content:space-between;font-weight:900;color:var(--ink2);font-variant-numeric:tabular-nums}
+#qq{font:800 1.55rem/1.3 "Bricolage Grotesque",sans-serif;margin:.6rem 0 1rem;text-wrap:balance}
+#qopts{display:grid;gap:.6rem}
+.qo{min-height:58px;text-align:left;padding:.6rem 1rem;border:2px solid var(--line);border-radius:12px;background:var(--white);font-weight:800;font-size:1.08rem;cursor:pointer;line-height:1.3}
+.qo:active{transform:translateY(2px)}
+.qo.good{border-color:var(--ok);background:oklch(0.94 0.05 150)}
+.qo.bad{border-color:var(--bad);background:oklch(0.95 0.04 25)}
+.qo[disabled]{cursor:default}
+#qfb{margin:1rem 0;font-weight:800;line-height:1.5;font-size:1.05rem;min-height:2rem;text-wrap:pretty}
+#qfb b{display:block;font:800 1.2rem "Bricolage Grotesque",sans-serif}
+
+.foot{text-align:center;font-size:.85rem;font-weight:700;color:var(--ink2);padding:.4rem;border-top:2px solid var(--line);background:var(--white)}
+#conf{position:fixed;inset:0;pointer-events:none;width:100%;height:100%;z-index:50}
+body.grand{position:fixed;inset:0;z-index:9999}
+
+@media (max-width:1100px){
+  .lab{grid-template-columns:1fr}
+  .two{grid-template-columns:1fr}
+  #top{flex-wrap:wrap}
+  #top h1{white-space:normal;flex:1}
+  #top .att{flex-basis:100%;order:3}
+}
+@media (max-width:700px){
+  html{font-size:15px}
+  .panel{padding:.6rem}
+  .voc{grid-template-columns:1fr}
+  .mot{grid-template-columns:5.5rem 1fr}
+  .mot svg{width:5.5rem;height:3.6rem}
+  #fullLbl{display:none}
+  #top .att{font-size:.72rem}
+  #wv{font-size:2.2rem}
+  .grid4{grid-template-columns:1fr 1fr}
+  .grid4 .opt{flex-direction:row;justify-content:flex-start;text-align:left;padding:.35rem .6rem}
+  .j th,.j td{padding:.4rem .35rem;font-size:.85rem}
+  #info{font-size:1rem}
+  #toast{font-size:.9rem;white-space:normal;text-align:center}
+  #bilan{padding:.4rem}
+  #bilan .box{padding:.5rem .7rem;grid-template-columns:1fr;gap:.3rem}
+  #bilan h2{font-size:1.15rem}
+  #bilan p{display:none}
+  #bilan .b{min-height:48px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header id="top">
+  <h1>Le banc d’essai des ponts</h1>
+  <p class="att"><b>Attente D2</b> · Démontrer sa compréhension des forces agissant sur les structures ainsi que de la résistance de diverses structures à ces forces. <b>Contenus D2.1, D2.2 et D2.3</b> · Indiquer des forces internes et des forces externes agissant sur une structure et décrire leurs effets&nbsp;; déterminer des caractéristiques structurelles et des choix de matériaux qui permettent de résister à ces forces.</p>
+  <button class="b" id="bFull"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="fullLbl">Plein écran</span></button>
+</header>
+<nav role="tablist">
+  <button class="tab" role="tab" data-p="pLab" aria-selected="true">Le laboratoire</button>
+  <button class="tab" role="tab" data-p="pDef" aria-selected="false">Défis et journal <span class="n" id="nDef">0/5</span></button>
+  <button class="tab" role="tab" data-p="pVoc" aria-selected="false">Les mots des forces</button>
+  <button class="tab" role="tab" data-p="pQuiz" aria-selected="false">Je vérifie</button>
+</nav>
+<main>
+<section class="panel on" id="pLab">
+  <div class="lab">
+    <div>
+      <div class="stage">
+        <canvas id="cv" width="1000" height="560" aria-label="Le pont, la rivière et la charge"></canvas>
+        <div id="toast"></div>
+        <div id="bilan"><div class="box"><h2>Le pont a cédé</h2><p id="bilanTxt"></p><button class="b main" id="bRebuild"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reconstruire le pont</button></div></div>
+      </div>
+      <div class="under">
+        <p id="info"></p>
+        <div class="leg">
+          <span style="color:var(--comp)"><svg viewBox="0 0 64 24"><line x1="14" y1="12" x2="50" y2="12" stroke="#1f5fbf" stroke-width="8" stroke-linecap="round"/><path d="M2 12h8M6 7l5 5-5 5M62 12h-8M58 7l-5 5 5 5" fill="none" stroke="#1f5fbf" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Compression (écrasée)</span>
+          <span style="color:var(--tens)"><svg viewBox="0 0 64 24"><line x1="14" y1="12" x2="50" y2="12" stroke="#c0392b" stroke-width="8" stroke-linecap="round"/><path d="M11 12H2M6 7l-5 5 5 5M53 12h9M58 7l5 5-5 5" fill="none" stroke="#c0392b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Tension (étirée)</span>
+        </div>
+      </div>
+      <div class="row" style="margin-top:.6rem">
+        <button class="b tog" id="bExt" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v14M7 12l5 5 5-5M4 21h16"/></svg>Montrer les forces externes</button>
+        <button class="b" id="bNote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6M9 8h3"/></svg>Noter ce test dans le journal</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <h3>1. Le pont</h3>
+      <div class="grid2" id="gType">
+        <button class="opt" data-v="poutre"><svg viewBox="0 0 64 32"><rect x="4" y="12" width="56" height="7" rx="1.5" fill="currentColor"/><path d="M8 19l-4 8h8zM56 19l-4 8h8z" fill="currentColor" opacity=".55"/></svg>Poutre simple</button>
+        <button class="opt" data-v="rect"><svg viewBox="0 0 64 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 24h56M4 8h56M4 8v16M18 8v16M32 8v16M46 8v16M60 8v16"/></svg>Treillis sans diagonales</button>
+        <button class="opt" data-v="tri"><svg viewBox="0 0 64 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 24h56M4 8h56M4 8v16M18 8v16M32 8v16M46 8v16M60 8v16M4 24L18 8M32 24L18 8M32 24L46 8M60 24L46 8"/></svg>Treillis triangulé</button>
+        <button class="opt" data-v="arc"><svg viewBox="0 0 64 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 8h60"/><path d="M4 28Q32 -6 60 28"/><path d="M14 8v8M24 8v-1M40 8v-1M50 8v8"/></svg>Pont en arc</button>
+      </div>
+      <h3>2. Le matériau</h3>
+      <div class="grid4" id="gMat">
+        <button class="opt" data-v="bois"><span class="chip" style="background:#9a6332"></span>Bois</button>
+        <button class="opt" data-v="acier"><span class="chip" style="background:#5b6b80"></span>Acier</button>
+        <button class="opt" data-v="beton"><span class="chip" style="background:#8e8982"></span>Béton</button>
+        <button class="opt" data-v="plast"><span class="chip" style="background:#d99a1e"></span>Plastique</button>
+      </div>
+      <h3>3. La charge</h3>
+      <div class="grid2" id="gLoad">
+        <button class="opt" data-v="camion"><svg viewBox="0 0 64 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M6 8h30v14H6zM36 13h12l6 6v3H36z"/><circle cx="16" cy="25" r="3.5" fill="currentColor"/><circle cx="46" cy="25" r="3.5" fill="currentColor"/></svg>Un camion</button>
+        <button class="opt" data-v="rep"><svg viewBox="0 0 64 32" fill="currentColor"><rect x="4" y="14" width="11" height="9" rx="1"/><rect x="19" y="14" width="11" height="9" rx="1"/><rect x="34" y="14" width="11" height="9" rx="1"/><rect x="49" y="14" width="11" height="9" rx="1"/><rect x="2" y="24" width="60" height="3"/></svg>Charge répartie</button>
+      </div>
+      <div class="wbig" style="margin-top:.7rem"><span id="wv">0 kg</span><span id="kn">≈ 0 kN</span></div>
+      <input type="range" class="rng" id="w" min="0" max="40000" step="250" value="0" aria-label="Masse de la charge en kilogrammes">
+      <div class="row">
+        <button class="b step" data-d="-1000">−1 000</button>
+        <button class="b step" data-d="-250">−250</button>
+        <button class="b step" data-d="250">+250</button>
+        <button class="b step" data-d="1000">+1 000</button>
+      </div>
+      <div id="posBox">
+        <h3>4. Où est le camion&nbsp;?</h3>
+        <input type="range" class="rng" id="pos" min="215" max="785" step="1" value="500" aria-label="Position du camion sur le pont">
+        <div class="row">
+          <button class="b" id="bRoll"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg><span id="rollLbl">Faire traverser le camion</span></button>
+          <button class="b" id="bMid">Au milieu</button>
+        </div>
+      </div>
+      <div class="gauge">
+        <div class="t"><span id="gst">Solide</span><span id="gpc">0&nbsp;%</span></div>
+        <div class="bar"><div id="gfill"></div><i style="left:60%"></i><i style="left:85%"></i></div>
+        <div style="font-weight:700;font-size:.9rem;color:var(--ink2);margin-top:.35rem">Effort de la pièce la plus sollicitée, par rapport à sa limite</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="pDef">
+  <div class="two">
+    <div>
+      <h2 class="sec">Cinq défis d’ingénieur</h2>
+      <div id="defis"></div>
+    </div>
+    <div>
+      <h2 class="sec">Mon journal d’essais</h2>
+      <table class="j"><thead><tr><th>#</th><th>Pont</th><th>Matériau</th><th>Charge</th><th>Résultat</th></tr></thead><tbody id="jb"></tbody></table>
+      <div class="row" style="margin-top:.7rem"><button class="b" id="bClear">Vider le journal</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="pVoc">
+  <div class="voc">
+    <h3>Les forces internes&nbsp;: ce que la structure ressent à l’intérieur</h3>
+    <div class="mot"><svg viewBox="0 0 120 70"><rect x="30" y="26" width="60" height="18" rx="3" fill="#1f5fbf" opacity=".85"/><path d="M4 35h20M17 27l8 8-8 8M116 35H96M103 27l-8 8 8 8" fill="none" stroke="#1f2a44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Compression</b><p>Deux forces poussent vers l’intérieur et écrasent la pièce, comme quand on presse une éponge entre ses mains. Le dessus d’une poutre chargée et l’arc d’un pont sont comprimés.</p></div></div>
+    <div class="mot"><svg viewBox="0 0 120 70"><rect x="30" y="26" width="60" height="18" rx="3" fill="#c0392b" opacity=".85"/><path d="M24 35H4M11 27l-8 8 8 8M96 35h20M109 27l8 8-8 8" fill="none" stroke="#1f2a44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Tension</b><p>Deux forces tirent vers l’extérieur et étirent la pièce, comme un élastique qu’on tire. Le dessous d’une poutre chargée et les câbles d’un pont suspendu sont en tension.</p></div></div>
+    <div class="mot"><svg viewBox="0 0 120 70"><rect x="14" y="20" width="44" height="24" rx="3" fill="#8e8982"/><rect x="62" y="28" width="44" height="24" rx="3" fill="#8e8982"/><path d="M36 6v12M30 12l6 6 6-6M84 64V54M78 58l6-6 6 6" fill="none" stroke="#1f2a44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Cisaillement</b><p>Deux forces poussent dans des sens opposés, côte à côte, et font glisser une partie de la pièce par rapport à l’autre, comme des ciseaux qui coupent un papier.</p></div></div>
+    <div class="mot"><svg viewBox="0 0 120 70" fill="none" stroke="#1f2a44" stroke-width="4" stroke-linecap="round"><rect x="20" y="27" width="80" height="16" rx="3" fill="#9a6332" stroke="none"/><path d="M10 20a14 14 0 0 1 0 30"/><path d="M6 47l4 4 4-4"/><path d="M110 50a14 14 0 0 1 0-30"/><path d="M106 23l4-4 4 4"/></svg><div><b>Torsion</b><p>La pièce est tordue sur elle-même, comme quand on essore une serviette mouillée. Le vent peut tordre le tablier d’un long pont.</p></div></div>
+    <h3>Les forces externes&nbsp;: ce qui agit sur la structure de l’extérieur</h3>
+    <div class="mot"><svg viewBox="0 0 120 70"><rect x="8" y="50" width="104" height="8" fill="#5b6b80"/><rect x="34" y="20" width="40" height="24" rx="3" fill="#d8811c"/><rect x="74" y="30" width="16" height="14" rx="2" fill="#d8811c"/><circle cx="46" cy="46" r="5" fill="#1f2a44"/><circle cx="82" cy="46" r="5" fill="#1f2a44"/><path d="M60 2v14M54 10l6 6 6-6" fill="none" stroke="#1f2a44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>La charge</b><p>Le poids de ce que le pont porte&nbsp;: des camions, des gens, de la neige. On l’appelle parfois la charge vive. Le poids du pont lui-même s’appelle le poids propre.</p></div></div>
+    <div class="mot"><svg viewBox="0 0 120 70" fill="none" stroke="#1f2a44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 58h80"/><path d="M28 58l8-14 8 14z" fill="#23784a" stroke="none"/><path d="M76 58l8-14 8 14z" fill="#23784a" stroke="none"/><path d="M20 26h80" stroke="#5b6b80" stroke-width="8"/><path d="M36 40V30M31 35l5-5 5 5M84 40V30M79 35l5-5 5 5" stroke="#23784a"/></svg><div><b>Les appuis</b><p>Les appuis (les culées, les piliers) repoussent le pont vers le haut. Si le camion est au milieu, chaque appui soutient la moitié de la charge.</p></div></div>
+    <div class="mot"><svg viewBox="0 0 120 70" fill="none" stroke="#1f2a44" stroke-width="4" stroke-linecap="round"><path d="M6 18c18-8 30 8 48 0M6 34c18-8 30 8 48 0M6 50c18-8 30 8 48 0"/><path d="M70 10v50M100 10v50M70 22h30M70 46h30" stroke="#5b6b80" stroke-width="5"/></svg><div><b>Le vent et l’eau</b><p>Le vent pousse sur les côtés d’un pont, et le courant d’une rivière pousse sur ses piliers. Ce sont des forces qui viennent de phénomènes naturels.</p></div></div>
+    <div class="mot"><svg viewBox="0 0 120 70" fill="none" stroke="#1f2a44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 56h112"/><path d="M14 56l6-10 8 6 8-14 8 10 8-6 8 12 8-8 8 10 8-6 8 8 8-4" stroke="#b3261e"/><rect x="44" y="12" width="32" height="26" fill="#8e8982" stroke="none" transform="rotate(-8 60 25)"/></svg><div><b>Les tremblements de terre</b><p>Le sol bouge d’un côté à l’autre et secoue la structure. Les ingénieurs ajoutent des contreventements (des diagonales) et des appuis qui absorbent les secousses.</p></div></div>
+    <h3>Les mots des ingénieurs</h3>
+    <div class="mot"><svg viewBox="0 0 120 70" fill="none" stroke="#1f2a44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 60L34 14 58 60z" stroke="#23784a"/><path d="M68 60h40V20H68z" stroke="#b3261e" stroke-dasharray="6 5"/><path d="M68 60h40L96 20H56z" stroke="#b3261e"/></svg><div><b>Triangulation</b><p>On ajoute des diagonales pour former des triangles. Si ses trois côtés gardent leur longueur, un triangle ne peut pas changer de forme. Un rectangle, lui, peut s’écraser en losange.</p></div></div>
+    <div class="mot"><svg viewBox="0 0 120 70" fill="none" stroke="#5b6b80" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 52h108M6 20h108M6 20v32M33 20v32M60 20v32M87 20v32M114 20v32M6 52L33 20M60 52L33 20M60 52L87 20M114 52L87 20"/></svg><div><b>Treillis</b><p>Une structure faite de pièces droites reliées entre elles. Les membrures du haut et du bas sont reliées par des montants et des diagonales.</p></div></div>
+    <div class="mot"><svg viewBox="0 0 120 70"><path d="M0 70V30h22v40z" fill="#8e8982"/><path d="M120 70V30H98v40z" fill="#8e8982"/><path d="M22 66Q60 0 98 66" fill="none" stroke="#1f5fbf" stroke-width="7"/><path d="M8 50H-2M108 50h12" stroke="#23784a" stroke-width="4"/></svg><div><b>Arc et culée</b><p>L’arc transforme la charge en compression et pousse vers l’extérieur sur ses deux bouts. Les culées, de gros blocs solides, retiennent cette poussée.</p></div></div>
+    <div class="mot"><svg viewBox="0 0 120 70"><rect x="8" y="22" width="104" height="10" fill="#9a6332"/><path d="M8 48Q60 70 112 48" fill="none" stroke="#9a6332" stroke-width="10"/><path d="M60 34v24" stroke="#1f2a44" stroke-width="3" stroke-dasharray="4 4"/></svg><div><b>Flèche</b><p>De combien le pont s’affaisse sous la charge. Une petite flèche est normale&nbsp;; une grande flèche annonce que la structure arrive à sa limite.</p></div></div>
+  </div>
+</section>
+
+<section class="panel" id="pQuiz">
+  <div class="quiz">
+    <div class="qhead"><span id="qn">Question 1 sur 8</span><span id="qs">Bonnes réponses&nbsp;: 0</span></div>
+    <div id="qq"></div>
+    <div id="qopts"></div>
+    <div id="qfb"></div>
+    <div class="row"><button class="b main" id="qnext" style="display:none">Question suivante</button></div>
+  </div>
+</section>
+</main>
+<div class="foot">Outil conçu par M. Rodrigue Oligny, EAO</div>
+<canvas id="conf"></canvas>
+
+<script>
+var SOURCE = "<!DOCTYPE html>" + document.documentElement.outerHTML;
+if (!window.gsap){
+  window.gsap = {
+    to:function(t, v){
+      var list = typeof t === "string" ? document.querySelectorAll(t) : [t], k, i, e;
+      for (i = 0; i < list.length; i++){
+        e = list[i]; if (!e) continue;
+        for (k in v){
+          if (k === "duration" || k === "ease" || k === "delay" || k === "onUpdate" || k === "onComplete") continue;
+          if (e.nodeType === 1){
+            if (k === "opacity") e.style.opacity = v[k];
+            else if (k === "autoAlpha"){ e.style.opacity = v[k]; e.style.visibility = v[k] > 0 ? "visible" : "hidden"; }
+            else if (k === "width") e.style.width = v[k];
+            else if (k === "backgroundColor") e.style.backgroundColor = v[k];
+          } else if (typeof v[k] === "number") e[k] = v[k];
+        }
+      }
+      if (v.onUpdate) v.onUpdate();
+      if (v.onComplete) v.onComplete();
+      return { kill:function(){} };
+    },
+    fromTo:function(t, a, b){ return window.gsap.to(t, b); },
+    killTweensOf:function(){}
+  };
+}
+function $(id){ return document.getElementById(id); }
+function qa(s){ return document.querySelectorAll(s); }
+var NB = String.fromCharCode(160);
+function fmt(n){ var s = String(Math.round(Math.abs(n))), o = ""; while (s.length > 3){ o = NB + s.slice(-3) + o; s = s.slice(0, -3); } return (n < 0 ? "−" : "") + s + o; }
+function clamp(v, a, b){ return v < a ? a : v > b ? b : v; }
+
+/* ---------- données ---------- */
+var MATS = {
+  bois:  { nom:"Bois",      T:90,  C:70,  col:"#9a6332", dark:"#6b4220", flex:1.2 },
+  acier: { nom:"Acier",     T:300, C:260, col:"#5b6b80", dark:"#3b4758", flex:.6 },
+  beton: { nom:"Béton",     T:12,  C:220, col:"#8e8982", dark:"#5f5b55", flex:.45 },
+  plast: { nom:"Plastique", T:20,  C:16,  col:"#d99a1e", dark:"#9a6a0c", flex:2 }
+};
+var TYPES = { poutre:"Poutre simple", rect:"Treillis sans diagonales", tri:"Treillis triangulé", arc:"Pont en arc" };
+var X0 = 200, X1 = 800, SPAN = 600, DECK = 300, H = 120;
+var NODES = [[0,0],[150,0],[300,0],[450,0],[600,0],[0,120],[150,120],[300,120],[450,120],[600,120]];
+var MEMB = [[0,1],[1,2],[2,3],[3,4],[5,6],[6,7],[7,8],[8,9],[0,5],[1,6],[2,7],[3,8],[4,9],[0,6],[2,6],[2,8],[4,8]];
+function nomMembre(j){ return j < 4 ? "la membrure du bas" : j < 8 ? "la membrure du haut" : j < 13 ? "un montant" : "une diagonale"; }
+var ARC_Y0 = 440, ARC_F = 128;
+function arcY(x){ var u = (x - 500) / 300; return ARC_Y0 - ARC_F * (1 - u * u); }
+var POSTS = [275, 350, 425, 500, 575, 650, 725];
+
+var S = { type:"tri", mat:"bois", load:"camion", w:0, dw:0, pos:500, ext:false, broken:false, brk:{ th:0, drop:0, fl:0, rip:0 }, fail:null, xf:500, sel:null, rolling:null };
+var R = null;   /* dernier résultat d’analyse */
+
+/* ---------- calcul des forces ---------- */
+function chargesNoeuds(P, load, pos){
+  var L = [0,0,0,0,0], a, k, t;
+  if (load === "rep"){ L = [P/8, P/4, P/4, P/4, P/8]; return L; }
+  a = clamp(pos - X0, 0, SPAN); k = Math.min(3, Math.floor(a / 150)); t = (a - 150 * k) / 150;
+  L[k] += P * (1 - t); L[k + 1] += P * t; return L;
+}
+function resoudreTreillis(L){
+  var n = NODES.length, m = MEMB.length, U = m + 3, A = [], b = [], i, j, k, p, mx, tmp, f, x = [];
+  for (i = 0; i < 2 * n; i++){ A.push([]); for (j = 0; j < U; j++) A[i].push(0); b.push(0); }
+  for (j = 0; j < m; j++){
+    var a = MEMB[j][0], c = MEMB[j][1], dx = NODES[c][0] - NODES[a][0], dy = NODES[c][1] - NODES[a][1], l = Math.sqrt(dx * dx + dy * dy);
+    A[2*a][j] += dx / l; A[2*a+1][j] += dy / l; A[2*c][j] -= dx / l; A[2*c+1][j] -= dy / l;
+  }
+  A[0][m] = 1; A[1][m+1] = 1; A[9][m+2] = 1;
+  for (i = 0; i < 5; i++) b[2*i+1] = L[i];
+  for (k = 0; k < U; k++){
+    p = k; mx = 0;
+    for (i = k; i < 2 * n; i++){ if (Math.abs(A[i][k]) > mx){ mx = Math.abs(A[i][k]); p = i; } }
+    tmp = A[k]; A[k] = A[p]; A[p] = tmp; tmp = b[k]; b[k] = b[p]; b[p] = tmp;
+    for (i = 0; i < 2 * n; i++){
+      if (i === k) continue; f = A[i][k] / A[k][k]; if (f === 0) continue;
+      for (j = k; j < U; j++) A[i][j] -= f * A[k][j];
+      b[i] -= f * b[k];
+    }
+  }
+  for (k = 0; k < U; k++) x.push(b[k] / A[k][k]);
+  return x;
+}
+function momentPoutre(P, load, pos){
+  /* renvoie une fonction M(a), a de 0 à SPAN, en kN·unité */
+  if (load === "rep"){ var w = P / SPAN; return function(a){ return w * a * (SPAN - a) / 2; }; }
+  var c = clamp(pos - X0, 0, SPAN), Ra = P * (SPAN - c) / SPAN;
+  return function(a){ return a < c ? Ra * a : Ra * a - P * (a - c); };
+}
+function reactions(P, load, pos){
+  if (load === "rep") return [P / 2, P / 2];
+  var c = clamp(pos - X0, 0, SPAN); return [P * (SPAN - c) / SPAN, P * c / SPAN];
+}
+function analyse(type, mk, load, pos, kg){
+  var M = MATS[mk], P = kg * 9.8 / 1000, out = { P:P, items:[], util:0, worst:null, re:reactions(P, load, pos), thrust:0 }, i, j, u, f, it;
+  function add(it){ out.items.push(it); if (it.u > out.util){ out.util = it.u; out.worst = it; } }
+  if (type === "tri" || type === "rect"){
+    var L = chargesNoeuds(P, load, pos);
+    if (type === "tri"){
+      var x = resoudreTreillis(L);
+      for (j = 0; j < MEMB.length; j++){
+        f = Math.abs(x[j]) < 1e-9 ? 0 : x[j];
+        u = f >= 0 ? f / M.T : -f / M.C;
+        add({ id:j, kind:"m", a:MEMB[j][0], b:MEMB[j][1], f:f, u:u, nom:nomMembre(j) });
+      }
+    } else {
+      var Mf = momentPoutre(P, load, pos), V;
+      for (j = 0; j < 13; j++){
+        if (j < 8){ var p = j % 4, mm = Mf(75 + 150 * p) / H; f = j < 4 ? mm : -mm; }
+        else { var xa = NODES[MEMB[j][0]][0]; V = Math.abs(Mf(Math.min(SPAN, xa + 1)) - Mf(Math.max(0, xa - 1))) / 2; f = -V * 0.6; }
+        u = (f >= 0 ? f / M.T : -f / M.C) * 3;
+        add({ id:j, kind:"m", a:MEMB[j][0], b:MEMB[j][1], f:f, u:u, nom:nomMembre(j) });
+      }
+    }
+  } else if (type === "poutre"){
+    var Mb = momentPoutre(P, load, pos), mx = 0, xm = 300, a;
+    for (a = 0; a <= SPAN; a += 5){ var v = Math.abs(Mb(a)); if (v > mx){ mx = v; xm = a; } }
+    out.M = Mb; out.xm = X0 + xm;
+    add({ id:"haut", kind:"face", f:-mx / 30, u:mx / (30 * M.C), nom:"le dessus de la poutre" });
+    add({ id:"bas", kind:"face", f:mx / 30, u:mx / (30 * M.T), nom:"le dessous de la poutre" });
+  } else {
+    var c = clamp(pos - X0, 0, SPAN), N, off, H0;
+    if (load === "rep"){ N = 0.707 * P; H0 = P * SPAN / (8 * ARC_F); }
+    else {
+      off = Math.abs(c - 300) / 300;
+      N = P * 1.118 * (1 + 0.7 * Math.sin(Math.PI * off)) * (1 - 0.5 * off * off * off);
+      H0 = P * Math.min(c, SPAN - c) / (2 * ARC_F);
+    }
+    out.thrust = H0;
+    add({ id:"arc", kind:"arc", f:-N, u:N / (1.5 * M.C), nom:"l’arc" });
+    var Lp = load === "rep" ? null : c + X0;
+    for (i = 0; i < POSTS.length; i++){
+      var share = load === "rep" ? P / 8 : Math.max(0, 1 - Math.abs(POSTS[i] - Lp) / 150) * P * 0.5;
+      add({ id:"p" + i, kind:"post", x:POSTS[i], f:-share, u:share / (3 * M.C), nom:"un poteau" });
+    }
+  }
+  return out;
+}
+
+/* ---------- géométrie déformée ---------- */
+function D(x, y){
+  var a = clamp(x - X0, 0, SPAN), u = Math.min(1, R ? R.util : 0), M = MATS[S.mat];
+  var base = { poutre:24, rect:14, tri:9, arc:5 }[S.type] * M.flex * u;
+  var sh = Math.sin(Math.PI * a / SPAN);
+  if (S.load === "camion" && S.type !== "arc"){ var c = clamp(S.pos - X0, 1, SPAN - 1); sh = a < c ? a / c : (SPAN - a) / (SPAN - c); sh = 0.5 * sh + 0.5 * Math.sin(Math.PI * a / SPAN) * sh * 1.3; }
+  if (x > X0 && x < X1) y += base * sh;
+  if (S.type === "rect" && y < DECK - 60 && x >= X0 - 1 && x <= X1 + 1){
+    x += u * 26 + S.brk.fl * 50; y += S.brk.fl * 104;
+  }
+  var th = S.brk.th * (S.type === "rect" ? 0.32 : 0.58);
+  if (th > 0 && x >= X0 - 2 && x <= X1 + 2){
+    var px, py, ang;
+    if (x < S.xf){ px = X0; py = S.type === "arc" && y > DECK + 20 ? ARC_Y0 : DECK; ang = th * (S.xf - X0 < 150 ? 1.5 : 1); }
+    else { px = X1; py = S.type === "arc" && y > DECK + 20 ? ARC_Y0 : DECK; ang = -th * (X1 - S.xf < 150 ? 1.5 : 1); }
+    var dx = x - px, dy = y - py, co = Math.cos(ang), si = Math.sin(ang);
+    x = px + dx * co - dy * si; y = py + dx * si + dy * co;
+    if (y > 482) y = 482 + (y - 482) * 0.15;
+  }
+  return [x, y];
+}
+
+/* ---------- dessin ---------- */
+var cv = $("cv"), ctx = cv.getContext("2d"), scene = document.createElement("canvas"), sceneKey = "", SC = 1;
+function taille(){
+  var w = cv.clientWidth || 1000, dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(w * dpr); cv.height = Math.round(w * 0.56 * dpr); SC = cv.width / 1000; sceneKey = "";
+}
+function dessinerDecor(){
+  scene.width = cv.width; scene.height = cv.height;
+  var g = scene.getContext("2d"); g.setTransform(SC, 0, 0, SC, 0, 0);
+  g.fillStyle = "#eef5fb"; g.fillRect(0, 0, 1000, 560);
+  g.fillStyle = "#dde9f3";
+  g.beginPath(); g.moveTo(0, 250); g.lineTo(90, 205); g.lineTo(160, 232); g.lineTo(260, 190); g.lineTo(360, 228); g.lineTo(470, 196); g.lineTo(590, 236); g.lineTo(700, 200); g.lineTo(820, 232); g.lineTo(920, 206); g.lineTo(1000, 226); g.lineTo(1000, 330); g.lineTo(0, 330); g.fill();
+  g.fillStyle = "#c9d6c2"; g.beginPath(); g.moveTo(0, 330); g.lineTo(1000, 330); g.lineTo(1000, 470); g.lineTo(0, 470); g.fill();
+  g.fillStyle = "#b4c4ab"; g.beginPath(); g.moveTo(0, 420); g.quadraticCurveTo(500, 380, 1000, 420); g.lineTo(1000, 470); g.lineTo(0, 470); g.fill();
+  g.fillStyle = "#4f8fc7"; g.fillRect(0, 466, 1000, 94);
+  g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 3; g.lineCap = "round";
+  var i;
+  for (i = 0; i < 9; i++){ var wx = 250 + i * 62 + (i % 2) * 20, wy = 488 + (i % 3) * 20; g.beginPath(); g.moveTo(wx, wy); g.quadraticCurveTo(wx + 12, wy - 5, wx + 24, wy); g.stroke(); }
+  g.fillStyle = "#7aa35a";
+  g.beginPath(); g.moveTo(0, 320); g.lineTo(196, 320); g.lineTo(206, 470); g.lineTo(0, 470); g.fill();
+  g.beginPath(); g.moveTo(1000, 320); g.lineTo(804, 320); g.lineTo(794, 470); g.lineTo(1000, 470); g.fill();
+  g.fillStyle = "#8b6d4c";
+  g.beginPath(); g.moveTo(0, 334); g.lineTo(197, 334); g.lineTo(206, 470); g.lineTo(0, 470); g.fill();
+  g.beginPath(); g.moveTo(1000, 334); g.lineTo(803, 334); g.lineTo(794, 470); g.lineTo(1000, 470); g.fill();
+  g.fillStyle = "#a9a39a"; g.strokeStyle = "#7d776f"; g.lineWidth = 2;
+  if (S.type === "arc"){
+    [[150, 206], [794, 850]].forEach(function(r){
+      g.beginPath(); g.rect(r[0], 300, r[1] - r[0], 170); g.fill(); g.stroke();
+      for (var yy = 320; yy < 470; yy += 22){ g.beginPath(); g.moveTo(r[0], yy); g.lineTo(r[1], yy); g.stroke(); }
+    });
+  } else {
+    [[176, 224], [776, 824]].forEach(function(r){ g.beginPath(); g.rect(r[0], 306, r[1] - r[0], 16); g.fill(); g.stroke(); });
+  }
+}
+function trait(p, q, w, col, alpha){
+  ctx.globalAlpha = alpha === undefined ? 1 : alpha; ctx.strokeStyle = col; ctx.lineWidth = w;
+  ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); ctx.globalAlpha = 1;
+}
+function couleurForce(f){ return f >= 0 ? "#c0392b" : "#1f5fbf"; }
+function intens(u){ return u < 0.004 ? 0 : clamp(0.38 + u * 1.1, 0, 1); }
+function membrePos(j){ var n = NODES[j]; return D(X0 + n[0], DECK - n[1]); }
+
+function dessinerPont(){
+  var M = MATS[S.mat], i, it;
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  if (S.type === "tri" || S.type === "rect"){
+    for (i = 0; i < R.items.length; i++){
+      it = R.items[i];
+      if (S.broken && S.fail && it.id === S.fail.id && S.brk.th > 0.05) continue;
+      var p = membrePos(it.a), q = membrePos(it.b), wd = it.id < 8 ? 15 : 11;
+      trait(p, q, wd + 4, M.dark);
+      trait(p, q, wd, M.col);
+      if (R.P > 0.05 && !S.broken) trait(p, q, wd - 3, couleurForce(it.f), intens(it.u));
+      if (S.sel === it.id && !S.broken){ ctx.setLineDash([7, 7]); trait(p, q, wd + 14, "#1f2a44", .55); ctx.setLineDash([]); }
+    }
+    for (i = 0; i < 10; i++){
+      if (S.type === "rect" && false) continue;
+      var n = membrePos(i); ctx.fillStyle = "#f4f1ea"; ctx.strokeStyle = "#1f2a44"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(n[0], n[1], 5.5, 0, 7); ctx.fill(); ctx.stroke();
+    }
+  } else if (S.type === "poutre"){
+    var top = DECK - 26, steps = 60, k;
+    for (k = 0; k < steps; k++){
+      var x0 = X0 - 14 + (SPAN + 28) * k / steps, x1 = X0 - 14 + (SPAN + 28) * (k + 1) / steps;
+      if (S.broken && S.brk.th > 0.05 && Math.abs((x0 + x1) / 2 - S.xf) < 6) continue;
+      var a0 = D(x0, top), a1 = D(x1, top), b0 = D(x0, DECK), b1 = D(x1, DECK), m0 = D(x0, DECK - 13), m1 = D(x1, DECK - 13);
+      ctx.fillStyle = M.col;
+      ctx.beginPath(); ctx.moveTo(a0[0], a0[1]); ctx.lineTo(a1[0], a1[1]); ctx.lineTo(b1[0], b1[1]); ctx.lineTo(b0[0], b0[1]); ctx.closePath(); ctx.fill();
+      if (R.P > 0.05 && !S.broken){
+        var mv = Math.abs(R.M(clamp((x0 + x1) / 2 - X0, 0, SPAN))) / 30;
+        ctx.globalAlpha = intens(mv / M.C) * 0.95; ctx.fillStyle = "#1f5fbf";
+        ctx.beginPath(); ctx.moveTo(a0[0], a0[1]); ctx.lineTo(a1[0], a1[1]); ctx.lineTo(m1[0], m1[1]); ctx.lineTo(m0[0], m0[1]); ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = intens(mv / M.T) * 0.95; ctx.fillStyle = "#c0392b";
+        ctx.beginPath(); ctx.moveTo(m0[0], m0[1]); ctx.lineTo(m1[0], m1[1]); ctx.lineTo(b1[0], b1[1]); ctx.lineTo(b0[0], b0[1]); ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
+    var e0 = D(X0 - 14, top), e1 = D(X0 - 14, DECK);
+    ctx.strokeStyle = M.dark; ctx.lineWidth = 3; ctx.beginPath();
+    for (k = 0; k <= steps; k++){ var xx = X0 - 14 + (SPAN + 28) * k / steps; if (S.broken && S.brk.th > 0.05 && Math.abs(xx - S.xf) < 8){ ctx.stroke(); ctx.beginPath(); continue; } var pp = D(xx, top); if (k === 0 || (S.broken && S.brk.th > 0.05 && Math.abs(xx - S.xf) < 14)) ctx.moveTo(pp[0], pp[1]); else ctx.lineTo(pp[0], pp[1]); }
+    ctx.stroke(); ctx.beginPath();
+    for (k = 0; k <= steps; k++){ var x2 = X0 - 14 + (SPAN + 28) * k / steps; if (S.broken && S.brk.th > 0.05 && Math.abs(x2 - S.xf) < 8){ ctx.stroke(); ctx.beginPath(); continue; } var q2 = D(x2, DECK); if (k === 0 || (S.broken && S.brk.th > 0.05 && Math.abs(x2 - S.xf) < 14)) ctx.moveTo(q2[0], q2[1]); else ctx.lineTo(q2[0], q2[1]); }
+    ctx.stroke();
+    if ((S.sel === "haut" || S.sel === "bas") && !S.broken){
+      var yy = S.sel === "haut" ? DECK - 20 : DECK - 6; ctx.setLineDash([7, 7]);
+      trait(D(X0, yy), D(X1, yy), 4, "#1f2a44", .7); ctx.setLineDash([]);
+    }
+  } else {
+    /* arc */
+    var pts = [], k2, xa;
+    for (k2 = 0; k2 <= 48; k2++){ xa = X0 + SPAN * k2 / 48; pts.push([xa, arcY(xa)]); }
+    var arcIt = R.items[0], inA = intens(arcIt.u);
+    for (i = 0; i < POSTS.length; i++){
+      var pi = R.items[i + 1], pa = D(POSTS[i], arcY(POSTS[i]) - 6), pb = D(POSTS[i], DECK + 10);
+      if (arcY(POSTS[i]) - DECK < 24) continue;
+      trait(pa, pb, 13, M.dark); trait(pa, pb, 9, M.col);
+      if (R.P > 0.05 && !S.broken) trait(pa, pb, 5, "#1f5fbf", intens(pi.u));
+      if (S.sel === pi.id && !S.broken){ ctx.setLineDash([7, 7]); trait(pa, pb, 22, "#1f2a44", .55); ctx.setLineDash([]); }
+    }
+    [[24, M.dark, 1], [18, M.col, 1]].forEach(function(st){
+      ctx.strokeStyle = st[1]; ctx.lineWidth = st[0]; ctx.beginPath();
+      for (k2 = 0; k2 < pts.length; k2++){
+        if (S.broken && S.brk.th > 0.05 && Math.abs(pts[k2][0] - S.xf) < 7){ ctx.stroke(); ctx.beginPath(); continue; }
+        var d = D(pts[k2][0], pts[k2][1]); if (k2 === 0 || (S.broken && S.brk.th > 0.05 && Math.abs(pts[k2][0] - S.xf) < 20)) ctx.moveTo(d[0], d[1]); else ctx.lineTo(d[0], d[1]);
+      }
+      ctx.stroke();
+    });
+    if (R.P > 0.05 && !S.broken){
+      ctx.strokeStyle = "#1f5fbf"; ctx.globalAlpha = inA; ctx.lineWidth = 10; ctx.beginPath();
+      for (k2 = 0; k2 < pts.length; k2++){ var d2 = D(pts[k2][0], pts[k2][1]); if (k2 === 0) ctx.moveTo(d2[0], d2[1]); else ctx.lineTo(d2[0], d2[1]); }
+      ctx.stroke(); ctx.globalAlpha = 1;
+    }
+    if (S.sel === "arc" && !S.broken){
+      ctx.setLineDash([7, 7]); ctx.strokeStyle = "rgba(31,42,68,.6)"; ctx.lineWidth = 34; ctx.beginPath();
+      for (k2 = 0; k2 < pts.length; k2++){ var d3 = D(pts[k2][0], pts[k2][1]); if (k2 === 0) ctx.moveTo(d3[0], d3[1]); else ctx.lineTo(d3[0], d3[1]); }
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+    /* tablier */
+    var steps2 = 40;
+    for (k2 = 0; k2 < steps2; k2++){
+      var t0 = X0 - 40 + (SPAN + 80) * k2 / steps2, t1 = X0 - 40 + (SPAN + 80) * (k2 + 1) / steps2;
+      if (S.broken && S.brk.th > 0.05 && Math.abs((t0 + t1) / 2 - S.xf) < 10) continue;
+      var c0 = D(t0, DECK - 2), c1 = D(t1, DECK - 2), c2 = D(t1, DECK + 12), c3 = D(t0, DECK + 12);
+      ctx.fillStyle = M.col; ctx.strokeStyle = M.dark; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(c0[0], c0[1]); ctx.lineTo(c1[0], c1[1]); ctx.lineTo(c2[0], c2[1]); ctx.lineTo(c3[0], c3[1]); ctx.closePath(); ctx.fill();
+    }
+  }
+}
+
+function roundRect(x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath(); }
+function deckTop(){ return S.type === "poutre" ? DECK - 26 : S.type === "arc" ? DECK - 2 : DECK - 8; }
+function pastille(txt, x, y, col){
+  ctx.font = "900 17px Nunito, sans-serif"; var w = ctx.measureText(txt).width + 18;
+  ctx.fillStyle = "rgba(255,255,255,.93)"; roundRect(x - w / 2, y - 14, w, 27, 8); ctx.fill();
+  ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = col; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(txt, x, y + 1);
+}
+function dessinerCharge(){
+  var top = deckTop(), kgTxt = fmt(S.dw) + " kg";
+  if (S.load === "camion"){
+    var base = D(S.pos, top), ang = 0, by = base[1], bx = base[0];
+    var l = D(S.pos - 30, top), r = D(S.pos + 30, top); ang = Math.atan2(r[1] - l[1], r[0] - l[0]);
+    if (S.broken){ by = by + (470 - by) * S.brk.drop; ang = ang + S.brk.drop * (S.pos < S.xf ? 0.5 : -0.5); }
+    ctx.save(); ctx.translate(bx, by); ctx.rotate(ang);
+    var sc = 1.05 + Math.min(1, S.w / 40000) * 0.3; ctx.scale(sc, sc);
+    ctx.fillStyle = "#d8811c"; ctx.strokeStyle = "#1f2a44"; ctx.lineWidth = 3;
+    roundRect(-46, -58, 62, 44, 4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#f0a24a"; roundRect(18, -44, 28, 30, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#cfe6f6"; roundRect(28, -40, 14, 11, 2); ctx.fill();
+    ctx.fillStyle = "#1f2a44";
+    [-30, 0, 32].forEach(function(wx){ ctx.beginPath(); ctx.arc(wx, -8, 8, 0, 7); ctx.fill(); });
+    ctx.fillStyle = "#e9e6df"; [-30, 0, 32].forEach(function(wx){ ctx.beginPath(); ctx.arc(wx, -8, 3, 0, 7); ctx.fill(); });
+    ctx.restore();
+    if (!S.broken || S.brk.drop < 0.2) pastille(kgTxt, bx, by - 70 * sc - 4, "#1f2a44");
+  } else {
+    var i, n = 7;
+    for (i = 0; i < n; i++){
+      var cx = X0 + 50 + i * (SPAN - 100) / (n - 1), p = D(cx, top), q = D(cx + 20, top), a2 = Math.atan2(q[1] - p[1], q[0] - p[0]), yb = p[1];
+      if (S.broken) yb = yb + (470 - yb) * S.brk.drop * (Math.abs(cx - S.xf) < 220 ? 1 : 0.15);
+      ctx.save(); ctx.translate(p[0], yb); ctx.rotate(a2);
+      var hh = 14 + Math.min(1, S.w / 40000) * 22;
+      ctx.fillStyle = "#b9b3a8"; ctx.strokeStyle = "#1f2a44"; ctx.lineWidth = 2.5;
+      roundRect(-24, -hh, 48, hh, 3); ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+    if (!S.broken) pastille(kgTxt + " répartis", 500, (S.type === "tri" || S.type === "rect") ? D(500, DECK - H)[1] - 30 : D(500, top)[1] - 64, "#1f2a44");
+  }
+}
+function fleche(x1, y1, x2, y2, col, w){
+  var a = Math.atan2(y2 - y1, x2 - x1), h = 14;
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = w || 6; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - Math.cos(a) * h * 0.8, y2 - Math.sin(a) * h * 0.8); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - Math.cos(a - .5) * h * 1.4, y2 - Math.sin(a - .5) * h * 1.4); ctx.lineTo(x2 - Math.cos(a + .5) * h * 1.4, y2 - Math.sin(a + .5) * h * 1.4); ctx.closePath(); ctx.fill();
+}
+function dessinerExternes(){
+  if (!S.ext || S.broken || R.P < 0.05) return;
+  var top = deckTop(), Pm = 40000 * 9.8 / 1000, len, i;
+  var ORA = "#b85c00", VERT = "#23784a";
+  if (S.load === "camion"){
+    var p = D(S.pos, top); len = 40 + 70 * R.P / Pm;
+    fleche(p[0] + 56, p[1] - 44 - len, p[0] + 56, p[1] - 6, ORA, 7);
+    pastille("Charge " + fmt(R.P) + " kN", p[0] + 56, p[1] - 58 - len, ORA);
+  } else {
+    for (i = 0; i < 5; i++){ var xx = X0 + 75 + i * 112.5, q = D(xx, top); len = 22 + 30 * R.P / Pm; fleche(xx, q[1] - 46 - len, xx, q[1] - 40, ORA, 5); }
+    pastille("Charge " + fmt(R.P) + " kN", 500, (S.type === "tri" || S.type === "rect") ? D(500, DECK - H)[1] - 64 : D(500, top)[1] - 124, ORA);
+  }
+  var yA = S.type === "arc" ? 470 : 322;
+  [0, 1].forEach(function(s){
+    var x = s ? X1 : X0, Rv = R.re[s], L = 16 + 70 * Rv / Pm, xs = S.type === "arc" ? (s ? 822 : 178) : x;
+    if (S.type === "arc"){
+      fleche(xs, 470 + L + 30, xs, 474, VERT, 7);
+      pastille("Appui " + fmt(Rv) + " kN", xs, 470 + L + 44 > 548 ? 548 : 470 + L + 44, VERT);
+    } else {
+      fleche(x, yA + L + 26, x, yA + 2, VERT, 7);
+      pastille("Appui " + fmt(Rv) + " kN", x, Math.min(548, yA + L + 44), VERT);
+    }
+  });
+  if (S.type === "arc" && R.thrust > 0.05){
+    var tl = 20 + 60 * R.thrust / Pm;
+    fleche(232, 420, 232 - 26 - tl, 420, "#6a3fa0", 7);
+    fleche(768, 420, 768 + 26 + tl, 420, "#6a3fa0", 7);
+    pastille("Poussée " + fmt(R.thrust) + " kN", 300, 392, "#6a3fa0");
+    pastille("Poussée " + fmt(R.thrust) + " kN", 700, 392, "#6a3fa0");
+  }
+}
+function dessinerRemous(){
+  if (S.brk.rip <= 0) return;
+  var r = S.brk.rip; ctx.strokeStyle = "rgba(255,255,255," + (0.9 * (1 - r)).toFixed(3) + ")"; ctx.lineWidth = 4;
+  [0, .25].forEach(function(dl){ var rr = clamp(r - dl, 0, 1); if (rr <= 0) return; ctx.beginPath(); ctx.ellipse(S.xf, 474, 30 + rr * 150, 6 + rr * 16, 0, 0, 7); ctx.stroke(); });
+}
+function dessiner(){
+  if (sceneKey !== S.type + cv.width){ dessinerDecor(); sceneKey = S.type + cv.width; }
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(scene, 0, 0);
+  ctx.setTransform(SC, 0, 0, SC, 0, 0);
+  dessinerPont(); dessinerCharge(); dessinerExternes(); dessinerRemous();
+}
+
+/* ---------- interface ---------- */
+function etat(u){ return u < 0.6 ? ["Solide", "var(--ok)"] : u < 0.85 ? ["Attention", "var(--warn)"] : u <= 1 ? ["Critique", "var(--bad)"] : ["Rupture", "var(--bad)"]; }
+var lastPc = -1;
+function majJauge(){
+  var u = S.broken ? 1 : R.util, pc = Math.round(Math.min(u, 1) * 100), e = etat(S.broken ? 2 : u);
+  if (pc !== lastPc){ lastPc = pc; $("gpc").textContent = (S.broken ? "100" : pc) + NB + "%"; gsap.to("#gfill", { width:Math.min(100, pc) + "%", backgroundColor:e[1].indexOf("ok") > 0 ? "#23784a" : e[1].indexOf("warn") > 0 ? "#a85f00" : "#b3261e", duration:.25 }); }
+  $("gst").textContent = e[0]; $("gst").style.color = e[1];
+}
+function mode(it){ return it.f > 0.01 ? "étirée (tension)" : it.f < -0.01 ? "comprimée (compression)" : "sans effort"; }
+function itemPar(id){ for (var i = 0; i < R.items.length; i++) if (R.items[i].id === id) return R.items[i]; return null; }
+function texteInfo(){
+  if (S.broken) return (window.matchMedia && window.matchMedia("(max-width:700px)").matches) ? S.msgTxt : "Le pont a cédé. Change un réglage ou reconstruis-le pour un nouvel essai.";
+  if (R.P < 0.05) return "Ajoute une charge, puis touche une pièce du pont pour savoir ce qu’elle subit.";
+  var it = S.sel !== null ? itemPar(S.sel) : null;
+  if (it){
+    var nm = it.nom.charAt(0).toUpperCase() + it.nom.slice(1);
+    if (Math.abs(it.f) < 0.05) return nm + " ne travaille presque pas quand la charge est à cet endroit. Déplace le camion pour voir.";
+    return nm + " est " + mode(it) + " par une force de " + fmt(Math.abs(it.f)) + " kN, soit " + Math.round(it.u * 100) + NB + "% de ce qu’elle peut supporter.";
+  }
+  var w = R.worst;
+  if (S.type === "rect" && R.util > 0.25) return "Les rectangles commencent à pencher et à se déformer en losanges. La pièce la plus sollicitée est " + w.nom + ", " + mode(w) + ".";
+  return "La pièce la plus sollicitée est " + w.nom + ", " + mode(w) + " à " + Math.round(w.u * 100) + NB + "% de sa limite. Touche une pièce pour l’examiner.";
+}
+function majPoids(){
+  $("wv").textContent = fmt(S.w) + " kg";
+  $("kn").textContent = "≈ " + fmt(S.w * 9.8 / 1000) + " kN";
+  $("w").value = S.w;
+}
+function majBoutons(){
+  [["gType", S.type], ["gMat", S.mat], ["gLoad", S.load]].forEach(function(g){
+    var bs = $(g[0]).querySelectorAll(".opt"), i; for (i = 0; i < bs.length; i++) bs[i].setAttribute("aria-pressed", bs[i].getAttribute("data-v") === g[1] ? "true" : "false");
+  });
+  $("posBox").style.display = S.load === "camion" ? "" : "none";
+  $("pos").value = Math.round(S.pos);
+}
+function reconstruire(garderPoids){
+  arreterRoule();
+  gsap.killTweensOf(S.brk);
+  S.broken = false; S.fail = null; S.brk.th = 0; S.brk.drop = 0; S.brk.fl = 0; S.brk.rip = 0; S.dw = 0;
+  if (!garderPoids) S.w = 0;
+  gsap.to("#bilan", { autoAlpha:0, duration:.2 });
+  majPoids();
+}
+function choisir(groupe, v){
+  if (groupe === "type"){ S.type = v; S.sel = null; sceneKey = ""; }
+  if (groupe === "mat") S.mat = v;
+  if (groupe === "load"){ S.load = v; S.sel = null; arreterRoule(); }
+  if (S.broken) reconstruire(true); else S.dw = 0;
+  majBoutons();
+}
+(function(){
+  [["gType", "type"], ["gMat", "mat"], ["gLoad", "load"]].forEach(function(g){
+    var bs = $(g[0]).querySelectorAll(".opt"), i;
+    for (i = 0; i < bs.length; i++) bs[i].onclick = function(){ choisir(g[1], this.getAttribute("data-v")); };
+  });
+  var st = qa("[data-d]"), k;
+  for (k = 0; k < st.length; k++) st[k].onclick = function(){ if (S.broken) return; S.w = clamp(S.w + parseInt(this.getAttribute("data-d"), 10), 0, 40000); majPoids(); };
+})();
+$("w").oninput = function(){ if (S.broken) { this.value = S.w; return; } S.w = parseInt(this.value, 10); majPoids(); };
+$("pos").oninput = function(){ arreterRoule(); S.pos = parseInt(this.value, 10); };
+$("bMid").onclick = function(){ arreterRoule(); if (!S.broken) gsap.to(S, { pos:500, duration:.6, ease:"power2.inOut", onUpdate:function(){ $("pos").value = Math.round(S.pos); } }); };
+$("bExt").onclick = function(){ S.ext = !S.ext; this.setAttribute("aria-pressed", S.ext ? "true" : "false"); };
+$("bRebuild").onclick = function(){ reconstruire(false); };
+
+/* faire traverser */
+function arreterRoule(){ if (S.rolling){ S.rolling.kill(); S.rolling = null; } $("rollLbl").textContent = "Faire traverser le camion"; }
+$("bRoll").onclick = function(){
+  if (S.rolling){ arreterRoule(); return; }
+  if (S.broken) return;
+  S.pos = 215; $("rollLbl").textContent = "Arrêter";
+  var poids = S.w;
+  S.rolling = gsap.to(S, { pos:785, duration:7, ease:"none", onUpdate:function(){ $("pos").value = Math.round(S.pos); }, onComplete:function(){
+    S.rolling = null; $("rollLbl").textContent = "Faire traverser le camion";
+    if (!S.broken && poids >= 15000 && maxSurTrajet(poids) < 1) reussir(2);
+  } });
+};
+function maxSurTrajet(kg){ var m = 0, p; for (p = 215; p <= 785; p += 5){ var r = analyse(S.type, S.mat, "camion", p, kg); if (r.util > m) m = r.util; } return m; }
+
+/* toucher et glisser sur le pont */
+var drag = false;
+function monde(ev){ var r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) * 1000 / r.width, (ev.clientY - r.top) * 560 / r.height]; }
+function distSeg(p, a, b){ var dx = b[0] - a[0], dy = b[1] - a[1], t = clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1); var x = a[0] + t * dx - p[0], y = a[1] + t * dy - p[1]; return Math.sqrt(x * x + y * y); }
+function choisirPiece(p){
+  var best = null, bd = 26, i, it, d;
+  if (S.type === "tri" || S.type === "rect"){
+    for (i = 0; i < R.items.length; i++){ it = R.items[i]; d = distSeg(p, membrePos(it.a), membrePos(it.b)); if (d < bd){ bd = d; best = it.id; } }
+  } else if (S.type === "poutre"){
+    var c = D(p[0], DECK - 13);
+    if (p[0] > X0 - 14 && p[0] < X1 + 14 && Math.abs(p[1] - c[1]) < 30) best = p[1] < c[1] ? "haut" : "bas";
+  } else {
+    for (i = 0; i < POSTS.length; i++){ d = distSeg(p, D(POSTS[i], arcY(POSTS[i])), D(POSTS[i], DECK + 10)); if (d < bd){ bd = d; best = "p" + i; } }
+    if (p[0] > X0 && p[0] < X1){ var ay = D(p[0], arcY(p[0])); if (Math.abs(p[1] - ay[1]) < 24) best = "arc"; }
+  }
+  S.sel = best === S.sel ? null : best;
+}
+cv.addEventListener("pointerdown", function(ev){
+  if (S.broken) return;
+  var p = monde(ev), t = D(S.pos, deckTop());
+  if (S.load === "camion" && Math.abs(p[0] - t[0]) < 55 && p[1] > t[1] - 85 && p[1] < t[1] + 12){
+    drag = true; arreterRoule(); cv.setPointerCapture(ev.pointerId); return;
+  }
+  choisirPiece(p);
+});
+cv.addEventListener("pointermove", function(ev){ if (!drag) return; S.pos = clamp(monde(ev)[0], 215, 785); $("pos").value = Math.round(S.pos); });
+function finDrag(){ drag = false; }
+cv.addEventListener("pointerup", finDrag); cv.addEventListener("pointercancel", finDrag);
+
+/* ---------- rupture ---------- */
+var flags = { betonPoutre:false, rectCasse:null };
+function rompre(){
+  S.broken = true; arreterRoule(); S.sel = null;
+  var w = R.worst, M = MATS[S.mat];
+  S.fail = w;
+  if (S.type === "tri" || S.type === "rect"){ S.xf = X0 + (NODES[w.a][0] + NODES[w.b][0]) / 2; if (S.xf <= X0 + 5 || S.xf >= X1 - 5) S.xf = S.load === "camion" ? S.pos : 500; }
+  else if (S.type === "poutre") S.xf = R.xm;
+  else S.xf = S.load === "camion" ? clamp(S.pos, 260, 740) : 500;
+  if (S.type === "poutre" && S.mat === "beton") flags.betonPoutre = true;
+  if (S.type === "rect") flags.rectCasse = { mat:S.mat, w:S.w };
+  var msg;
+  if (S.type === "rect") msg = "Sans diagonales, les rectangles se sont penchés et écrasés en losanges. Ajoute des triangles pour rigidifier la structure.";
+  else {
+    var tension = w.f > 0;
+    msg = "C’est " + w.nom + " qui a lâché&nbsp;: elle était trop " + (tension ? "étirée (tension)" : "comprimée (compression)") + ". ";
+    if (S.mat === "beton" && tension) msg += "Le béton résiste très bien quand on l’écrase, mais très mal quand on l’étire.";
+    else if (S.mat === "plast") msg += "Le plastique est léger, mais il n’est pas assez résistant pour un vrai pont.";
+    else if (S.type === "poutre") msg += "Une poutre seule plie beaucoup. Une forme comme le treillis ou l’arc répartit mieux les forces.";
+    else if (S.type === "arc" && S.load === "camion" && Math.abs(S.pos - 500) > 60) msg += "Un arc supporte mieux une charge au centre ou bien répartie que sur un côté.";
+    else msg += "Essaie un matériau plus résistant ou une autre forme de pont.";
+  }
+  $("bilanTxt").innerHTML = msg;
+  S.msgTxt = $("bilanTxt").textContent;
+  noter(true);
+  gsap.to(S.brk, { fl:S.type === "rect" ? 1 : 0, duration:.7, ease:"power2.in" });
+  gsap.to(S.brk, { th:1, duration:1.2, delay:S.type === "rect" ? .5 : 0, ease:"power3.in" });
+  gsap.to(S.brk, { drop:1, duration:.9, delay:S.type === "rect" ? .9 : .45, ease:"power2.in" });
+  gsap.to(S.brk, { rip:1, duration:1.4, delay:S.type === "rect" ? 1.6 : 1.2, ease:"power1.out" });
+  gsap.fromTo("#bilan", { autoAlpha:0 }, { autoAlpha:1, duration:.35, delay:1.5 });
+}
+
+/* ---------- journal ---------- */
+var JOURNAL = [];
+function noter(auto){
+  if (!auto && (S.broken || S.w <= 0)) { toast(S.broken ? "Le pont est déjà noté dans le journal." : "Ajoute d’abord une charge.", "#1f2a44"); return; }
+  var u = auto ? 1.01 : R.util;
+  JOURNAL.push({ t:TYPES[S.type], m:MATS[S.mat].nom, c:fmt(S.w) + " kg" + (S.load === "rep" ? " répartis" : ""), ok:!auto, pc:Math.round(Math.min(u, 1) * 100) });
+  rendreJournal();
+  if (!auto) toast("Essai noté dans le journal (" + JOURNAL.length + ")", "#1f2a44");
+}
+function rendreJournal(){
+  var h = "", i;
+  if (!JOURNAL.length){ $("jb").innerHTML = "<tr><td colspan='5' class='vide'>Aucun essai pour l’instant. Dans le laboratoire, appuie sur « Noter ce test ».</td></tr>"; return; }
+  for (i = 0; i < JOURNAL.length; i++){
+    var e = JOURNAL[i];
+    h += "<tr><td>" + (i + 1) + "</td><td>" + e.t + "</td><td>" + e.m + "</td><td>" + e.c + "</td><td class='" + (e.ok ? "res-ok" : "res-bad") + "'>" + (e.ok ? "Tient (" + e.pc + NB + "%)" : "A cédé") + "</td></tr>";
+  }
+  $("jb").innerHTML = h;
+}
+$("bNote").onclick = function(){ noter(false); };
+$("bClear").onclick = function(){ JOURNAL = []; rendreJournal(); };
+
+/* ---------- défis ---------- */
+var DEFIS = [
+  { t:"Le pont de bois", p:"Construis un pont en bois qui porte au moins 5 000 kg sans céder." },
+  { t:"Le mystère du béton", p:"Fais d’abord céder une poutre simple en béton. Ensuite, trouve une forme de pont en béton qui porte 20 000 kg. Pourquoi une forme fonctionne et l’autre pas&nbsp;?" },
+  { t:"La grande traversée", p:"Choisis un pont et un matériau, mets au moins 15 000 kg dans le camion, puis fais-le traverser d’un bout à l’autre sans que le pont cède." },
+  { t:"Même en plastique", p:"Trouve le pont en plastique qui porte au moins 1 500 kg." },
+  { t:"La force des triangles", p:"Fais céder le treillis sans diagonales. Ensuite, avec le même matériau, montre que le treillis triangulé porte au moins la même charge." }
+];
+var FAITS = [false, false, false, false, false];
+function rendreDefis(){
+  var h = "", i, n = 0;
+  for (i = 0; i < DEFIS.length; i++){
+    if (FAITS[i]) n++;
+    h += "<div class='defi" + (FAITS[i] ? " ok" : "") + "'><div class='ck'><svg viewBox='0 0 24 24' fill='none' stroke='#fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12l5 5 9-10'/></svg></div><h4>" + (i + 1) + ". " + DEFIS[i].t + (FAITS[i] ? " · réussi" : "") + "</h4><p>" + DEFIS[i].p + "</p></div>";
+  }
+  $("defis").innerHTML = h; $("nDef").textContent = n + "/5";
+}
+function reussir(i){
+  if (FAITS[i]) return; FAITS[i] = true; rendreDefis();
+  toast("Défi réussi : " + DEFIS[i].t, "#23784a"); confettis();
+}
+function verifierDefis(){
+  if (S.broken || S.w <= 0 || Math.abs(S.dw - S.w) > S.w * 0.01 + 5 || R.util >= 1) return;
+  if (S.mat === "bois" && S.w >= 5000) reussir(0);
+  if (S.mat === "beton" && S.w >= 20000 && flags.betonPoutre) reussir(1);
+  if (S.mat === "plast" && S.w >= 1500) reussir(3);
+  if (S.type === "tri" && flags.rectCasse && flags.rectCasse.mat === S.mat && S.w >= flags.rectCasse.w) reussir(4);
+}
+var toastT = null;
+function toast(txt, col){
+  var t = $("toast"); t.textContent = txt; t.style.background = col;
+  gsap.fromTo(t, { autoAlpha:0, y:-12 }, { autoAlpha:1, y:0, duration:.3, ease:"power2.out" });
+  clearTimeout(toastT); toastT = setTimeout(function(){ gsap.to(t, { autoAlpha:0, duration:.4 }); }, 3200);
+}
+
+/* ---------- confettis (moment fort) ---------- */
+var cf = $("conf"), cg = cf.getContext("2d"), parts = [], cfOn = false;
+function confettis(){
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  cf.width = window.innerWidth; cf.height = window.innerHeight;
+  var cols = ["#1f5fbf", "#c0392b", "#d8811c", "#23784a", "#f2c230"], i;
+  for (i = 0; i < 140; i++) parts.push({ x:cf.width / 2 + (Math.random() - .5) * 200, y:cf.height * .35, vx:(Math.random() - .5) * 16, vy:-Math.random() * 15 - 4, r:Math.random() * 6, c:cols[i % 5], s:6 + Math.random() * 6, life:0 });
+  if (!cfOn){ cfOn = true; requestAnimationFrame(cfLoop); }
+}
+function cfLoop(){
+  cg.clearRect(0, 0, cf.width, cf.height);
+  for (var i = parts.length - 1; i >= 0; i--){
+    var p = parts[i]; p.vy += .45; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += .15; p.life++;
+    cg.save(); cg.translate(p.x, p.y); cg.rotate(p.r); cg.fillStyle = p.c; cg.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cg.restore();
+    if (p.y > cf.height + 20 || p.life > 240) parts.splice(i, 1);
+  }
+  if (parts.length) requestAnimationFrame(cfLoop); else { cfOn = false; cg.clearRect(0, 0, cf.width, cf.height); }
+}
+
+/* ---------- quiz ---------- */
+var QUIZ = [
+  { q:"Un camion est au milieu d’une poutre simple. Quelle partie de la poutre est comprimée&nbsp;?", o:["Le dessus de la poutre", "Le dessous de la poutre", "Aucune partie"], r:0, e:"Quand la poutre plie, le dessus se raccourcit&nbsp;: il est écrasé (compression). Le dessous s’allonge&nbsp;: il est étiré (tension)." },
+  { q:"Pourquoi la poutre en béton cède-t-elle sous une petite charge, alors que l’arc en béton est très solide&nbsp;?", o:["Le béton résiste bien à la compression, mais mal à la tension", "Le béton est plus lourd dans une poutre", "L’arc contient plus de béton que la poutre"], r:0, e:"Le dessous d’une poutre est étiré, et le béton se fissure quand on l’étire. Dans un arc, presque tout est comprimé&nbsp;: c’est le point fort du béton. C’est pour ça qu’on ajoute des tiges d’acier dans le béton armé." },
+  { q:"Laquelle de ces forces est une force externe pour un pont&nbsp;?", o:["Le vent qui souffle sur le côté du pont", "La compression dans la membrure du haut", "La tension dans une diagonale"], r:0, e:"Le vent vient de l’extérieur de la structure&nbsp;: c’est une force externe. La compression et la tension se produisent à l’intérieur des pièces&nbsp;: ce sont des forces internes." },
+  { q:"Le camion de 10 000 kg est exactement au milieu du pont. Que font les deux appuis&nbsp;?", o:["Chacun pousse vers le haut avec la moitié de la charge", "Ils tirent le pont vers le bas", "Seul l’appui le plus proche travaille"], r:0, e:"Les appuis repoussent le pont vers le haut. Si la charge est au centre, elle se partage également&nbsp;: chaque appui soutient la moitié. Active « Montrer les forces externes » pour le voir." },
+  { q:"Qu’arrive-t-il au treillis sans diagonales quand on augmente la charge&nbsp;?", o:["Ses rectangles se penchent et s’écrasent en losanges", "Il devient plus solide", "Il ne bouge pas du tout"], r:0, e:"Un rectangle peut changer de forme même si ses côtés gardent leur longueur. Une diagonale le coupe en deux triangles, et un triangle ne peut pas se déformer ainsi." },
+  { q:"Dans un pont en arc, pourquoi a-t-on besoin de culées très solides aux deux bouts&nbsp;?", o:["Parce que l’arc pousse vers l’extérieur sur ses deux bouts", "Parce que l’arc tire les culées vers le centre", "Pour décorer le pont"], r:0, e:"Sous la charge, l’arc veut s’aplatir et s’écarter. Il pousse donc vers l’extérieur sur ses appuis. Les culées retiennent cette poussée." },
+  { q:"Dans le laboratoire, où le camion met-il le treillis triangulé le plus à l’épreuve&nbsp;?", o:["Vers le milieu du pont", "Tout près d’un appui", "Partout pareil"], r:0, e:"Près d’un appui, la charge descend presque directement dans l’appui. Vers le milieu, les pièces doivent porter la charge sur une plus grande distance&nbsp;: elles travaillent beaucoup plus." },
+  { q:"Dans une région où il y a beaucoup de vent et de tremblements de terre, quel choix aide un pont à résister&nbsp;?", o:["Ajouter des diagonales pour former des triangles et choisir un matériau qui résiste à la tension et à la compression, comme l’acier", "Enlever les diagonales pour que le pont soit plus léger", "Construire le pont en plastique pour qu’il plie"], r:0, e:"Les triangles empêchent la structure de se déformer quand elle est poussée de côté, et l’acier résiste bien autant quand on l’étire que quand on l’écrase." }
+];
+var qi = 0, qsc = 0, qOrd = [];
+function melanger(n){ var a = [], i, j, t; for (i = 0; i < n; i++) a.push(i); for (i = n - 1; i > 0; i--){ j = Math.floor(Math.random() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function poserQuestion(){
+  var Q = QUIZ[qi], ord = melanger(Q.o.length), h = "", k;
+  $("qn").textContent = "Question " + (qi + 1) + " sur " + QUIZ.length;
+  $("qs").innerHTML = "Bonnes réponses&nbsp;: " + qsc;
+  $("qq").innerHTML = Q.q; $("qfb").innerHTML = ""; $("qnext").style.display = "none";
+  for (k = 0; k < ord.length; k++) h += "<button class='qo' data-i='" + ord[k] + "'>" + Q.o[ord[k]] + "</button>";
+  $("qopts").innerHTML = h;
+  var bs = $("qopts").querySelectorAll(".qo");
+  for (k = 0; k < bs.length; k++) bs[k].onclick = repondre;
+  gsap.fromTo("#qq", { opacity:0, y:8 }, { opacity:1, y:0, duration:.3 });
+}
+function repondre(){
+  var Q = QUIZ[qi], i = parseInt(this.getAttribute("data-i"), 10), bs = $("qopts").querySelectorAll(".qo"), k, bon = i === Q.r;
+  for (k = 0; k < bs.length; k++){ bs[k].disabled = true; if (parseInt(bs[k].getAttribute("data-i"), 10) === Q.r) bs[k].classList.add("good"); }
+  if (!bon) this.classList.add("bad"); else qsc++;
+  $("qs").innerHTML = "Bonnes réponses&nbsp;: " + qsc;
+  $("qfb").innerHTML = "<b style='color:" + (bon ? "var(--ok)" : "var(--warn)") + "'>" + (bon ? "Exactement." : "Pas tout à fait.") + "</b>" + Q.e;
+  $("qnext").textContent = qi < QUIZ.length - 1 ? "Question suivante" : "Voir mon résultat";
+  $("qnext").style.display = "";
+}
+$("qnext").onclick = function(){
+  if (this.getAttribute("data-fin")){ this.removeAttribute("data-fin"); qi = 0; qsc = 0; poserQuestion(); return; }
+  if (qi < QUIZ.length - 1){ qi++; poserQuestion(); return; }
+  $("qq").innerHTML = "Résultat&nbsp;: " + qsc + " sur " + QUIZ.length;
+  $("qopts").innerHTML = "";
+  $("qfb").innerHTML = qsc >= 7 ? "Tu sais lire les forces dans une structure comme un ingénieur." : qsc >= 5 ? "Bon travail. Retourne au laboratoire pour vérifier les questions manquées." : "Retourne au laboratoire, observe les couleurs des pièces, puis réessaie.";
+  if (qsc >= 7) confettis();
+  this.textContent = "Recommencer"; this.setAttribute("data-fin", "1");
+};
+
+/* ---------- onglets ---------- */
+(function(){
+  var ts = qa(".tab"), i;
+  for (i = 0; i < ts.length; i++) ts[i].onclick = function(){
+    var k, p = this.getAttribute("data-p");
+    for (k = 0; k < ts.length; k++) ts[k].setAttribute("aria-selected", ts[k] === this ? "true" : "false");
+    var ps = qa(".panel"); for (k = 0; k < ps.length; k++) ps[k].classList.toggle("on", ps[k].id === p);
+    gsap.fromTo("#" + p, { opacity:0 }, { opacity:1, duration:.25 });
+    if (p === "pLab") taille();
+  };
+})();
+
+/* ---------- boucle ---------- */
+function boucle(){
+  if (!S.broken) S.dw += (S.w - S.dw) * 0.12;
+  if (Math.abs(S.w - S.dw) < 1) S.dw = S.w;
+  R = analyse(S.type, S.mat, S.load, S.pos, S.broken ? (S.dw) : S.dw);
+  if (!S.broken && R.util > 1) rompre();
+  if ($("pLab").classList.contains("on")){ dessiner(); }
+  majJauge();
+  var tx = texteInfo(); if ($("info").textContent !== tx) $("info").textContent = tx;
+  verifierDefis();
+  requestAnimationFrame(boucle);
+}
+
+/* ---------- plein écran compatible Google Sites ---------- */
+function enPE(){ return document.fullscreenElement || document.webkitFullscreenElement; }
+function majFull(){ $("fullLbl").textContent = (enPE() || document.body.classList.contains("grand")) ? "Quitter" : "Plein écran"; setTimeout(taille, 120); }
+function modeGrand(){ document.body.classList.toggle("grand"); majFull(); }
+function ouvrirOnglet(){
+  if (window.self === window.top){ modeGrand(); return; }
+  var balise = "scr" + "ipt";
+  var inj = "<" + balise + ">window.__ETAT__=" + JSON.stringify({ type:S.type, mat:S.mat, load:S.load, w:S.broken ? 0 : S.w, pos:S.pos, ext:S.ext, faits:FAITS, journal:JOURNAL, flags:flags }) + ";<" + "/" + balise + ">";
+  var url = URL.createObjectURL(new Blob([SOURCE.replace("<head>", "<head>" + inj)], { type:"text/html;charset=utf-8" }));
+  var w = null; try { w = window.open(url, "_blank"); } catch (e) { w = null; }
+  if (!w) modeGrand();
+}
+$("bFull").onclick = function(){
+  if (document.body.classList.contains("grand")){ modeGrand(); return; }
+  if (enPE()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  var d = document.documentElement, req = d.requestFullscreen || d.webkitRequestFullscreen, p = null;
+  if (!req){ ouvrirOnglet(); return; }
+  try { p = req.call(d); } catch (e) { ouvrirOnglet(); return; }
+  if (p && p.then) p.then(majFull, function(){ ouvrirOnglet(); });
+};
+document.addEventListener("fullscreenchange", majFull);
+document.addEventListener("webkitfullscreenchange", majFull);
+window.addEventListener("resize", taille);
+
+/* ---------- départ ---------- */
+if (window.__ETAT__){
+  var E = window.__ETAT__;
+  S.type = E.type; S.mat = E.mat; S.load = E.load; S.w = E.w; S.pos = E.pos; S.ext = E.ext;
+  FAITS = E.faits; JOURNAL = E.journal; flags = E.flags;
+  $("bExt").setAttribute("aria-pressed", S.ext ? "true" : "false");
+}
+majBoutons(); majPoids(); rendreDefis(); rendreJournal(); poserQuestion(); taille();
+R = analyse(S.type, S.mat, S.load, S.pos, 0);
+requestAnimationFrame(boucle);
+</script>
+</body>
+</html>

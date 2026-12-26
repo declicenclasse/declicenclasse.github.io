@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La machine à fonctions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --papier: #FAF6EE;
+  --grille: #F0EADD;
+  --carte: #FFFFFF;
+  --encre: #1C2A4A;
+  --encre-doux: #4A5670;
+  --trait: #D9D2C2;
+  --accent: #D9480F;
+  --accent-texte: #9A3412;
+  --accent-pale: #FDEEE3;
+  --tuteur: #0B7285;
+  --tuteur-pale: #E6F4F6;
+  --or: #8A6207;
+  --or-pale: #FFF6DC;
+  --reussite: #1F6B30;
+  --erreur: #B3261E;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background-color: var(--papier);
+  background-image: linear-gradient(var(--grille) 1px, transparent 1px),
+                    linear-gradient(90deg, var(--grille) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: var(--encre);
+  font-family: "Nunito", sans-serif;
+  font-size: 16px;
+  overflow-x: hidden;
+}
+[hidden] { display: none !important; }
+button { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 2px;
+}
+.app {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 16px 16px 8px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+/* ---------- Barre du haut ---------- */
+.barre {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  background: var(--carte); border: 2px solid var(--trait);
+  border-radius: 18px; padding: 12px 16px;
+}
+.logo { width: 44px; height: 44px; flex: none; }
+.titre h1 {
+  font-family: "Fredoka", sans-serif; font-weight: 700;
+  font-size: 1.65rem; margin: 0; line-height: 1.1;
+}
+.titre p { margin: 3px 0 0; color: var(--encre-doux); font-weight: 700; font-size: 0.95rem; }
+.actions { margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; }
+/* ---------- Boutons ---------- */
+.btn {
+  min-height: 54px; border-radius: 14px; border: none; cursor: pointer;
+  font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 1.05rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 8px 16px;
+}
+.btn svg { width: 22px; height: 22px; flex: none; }
+.btn-plein { background: var(--encre); color: #FFFFFF; box-shadow: 0 3px 0 #0F1A33; }
+.btn-plein:active { transform: translateY(3px); box-shadow: none; }
+.btn-ghost { background: var(--carte); border: 2px solid var(--trait); color: var(--encre); box-shadow: 0 3px 0 var(--trait); }
+.btn-ghost:active { transform: translateY(3px); box-shadow: none; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn:disabled:active { transform: none; }
+/* ---------- Niveaux et jetons ---------- */
+.barre-niveaux { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.diff-btn {
+  min-height: 54px; border-radius: 14px; cursor: pointer;
+  font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 1rem;
+  background: var(--carte); border: 2px solid var(--encre); color: var(--encre);
+  box-shadow: 0 3px 0 var(--trait); padding: 8px 18px;
+}
+.diff-btn[aria-pressed="true"] { background: var(--encre); color: #FFFFFF; box-shadow: 0 3px 0 #0F1A33; }
+.diff-btn:active { transform: translateY(3px); box-shadow: none; }
+.rangs { margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--carte); border: 2px solid var(--trait);
+  border-radius: 999px; padding: 6px 14px;
+  font-weight: 800; font-variant-numeric: tabular-nums; min-height: 42px;
+}
+.chip svg { width: 18px; height: 18px; }
+/* ---------- Grille principale ---------- */
+.grille { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; align-items: start; }
+.carte {
+  background: var(--carte); border: 2px solid var(--trait);
+  border-radius: 18px; padding: 18px 20px;
+}
+.carte h2 {
+  font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 1.25rem;
+  margin: 0 0 10px; display: flex; align-items: center; gap: 10px;
+}
+.carte h2 svg { width: 24px; height: 24px; }
+/* ---------- Machine ---------- */
+.machine-svg { width: 100%; height: auto; display: block; }
+.engrenage { transform-box: fill-box; transform-origin: center; }
+.machine-svg.tourne .engrenage { animation: rotation 0.9s linear infinite; }
+.machine-svg.tourne .sens-inverse { animation-direction: reverse; }
+@keyframes rotation { to { transform: rotate(360deg); } }
+.ligne-entree {
+  display: flex; align-items: center; justify-content: center;
+  gap: 12px; flex-wrap: wrap; margin: 12px 0 10px;
+}
+.etiquette { font-weight: 900; font-size: 1.05rem; }
+input.grand {
+  width: 140px; text-align: center;
+  font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 1.7rem;
+  padding: 8px 6px; border: 3px solid var(--encre); border-radius: 14px;
+  background: #FFFFFF; color: var(--encre);
+  font-variant-numeric: tabular-nums;
+}
+input.grand::-webkit-outer-spin-button,
+input.grand::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.pave { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 14px; }
+.touche {
+  min-height: 54px; font-family: "Fredoka", sans-serif; font-weight: 600;
+  font-size: 1.3rem; background: #FFFFFF; border: 2px solid var(--trait);
+  border-radius: 14px; box-shadow: 0 3px 0 var(--trait);
+  cursor: pointer; color: var(--encre);
+}
+.touche:active { transform: translateY(3px); box-shadow: none; }
+.btn-action {
+  width: 100%; min-height: 58px;
+  background: var(--encre); color: #FFFFFF;
+  font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 1.2rem;
+  border: none; border-radius: 14px; box-shadow: 0 4px 0 #0F1A33;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.btn-action:active { transform: translateY(4px); box-shadow: none; }
+.btn-action svg { width: 24px; height: 24px; }
+.note {
+  min-height: 26px; text-align: center; font-weight: 800;
+  color: var(--encre-doux); margin: 10px 0 0; font-variant-numeric: tabular-nums;
+}
+/* ---------- Tableau ---------- */
+.defile { max-height: 340px; overflow: auto; border: 2px solid var(--trait); border-radius: 12px; }
+table { width: 100%; border-collapse: collapse; text-align: center; }
+th {
+  font-family: "Fredoka", sans-serif; font-weight: 600;
+  background: #F4EFE3; padding: 10px 8px;
+  border-bottom: 2px solid var(--trait);
+  position: sticky; top: 0;
+}
+td {
+  padding: 10px 8px; border-bottom: 1px solid #EFE9DA;
+  font-weight: 800; font-variant-numeric: tabular-nums; font-size: 1.15rem;
+}
+td:last-child { color: var(--accent-texte); }
+.nouvelle-ligne td { animation: surligne 1.4s ease-out; }
+@keyframes surligne { 0% { background: var(--or-pale); } 100% { background: transparent; } }
+#msgTableauVide { text-align: center; color: #8A8474; font-weight: 700; margin: 16px 0; }
+/* ---------- Zone de devinette ---------- */
+.devinette { background: var(--or-pale); border-color: #E4C465; }
+.consigne { margin: 4px 0 6px; font-weight: 800; color: var(--encre-doux); }
+.expert {
+  margin: 0 0 6px; font-weight: 800; color: var(--or);
+  background: #FFFFFF; border: 2px dashed #E4C465;
+  border-radius: 10px; padding: 8px 12px;
+}
+.rangee-regles {
+  display: flex; align-items: center; justify-content: center;
+  gap: 14px; flex-wrap: wrap; margin: 10px 0 4px;
+}
+.bloc-regle {
+  display: flex; align-items: center; gap: 10px;
+  background: #FFFFFF; border: 2px solid #E4C465;
+  border-radius: 14px; padding: 10px 12px;
+}
+select, input.petit {
+  padding: 10px 6px; border: 2px solid var(--encre); border-radius: 10px;
+  font-family: "Nunito", sans-serif; font-weight: 800; font-size: 1.05rem;
+  background: #FFFFFF; text-align: center;
+}
+input.petit {
+  width: 86px; font-family: "Fredoka", sans-serif; font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+.connecteur { font-family: "Fredoka", sans-serif; font-weight: 700; color: var(--or); font-size: 1.15rem; }
+.btn-verif { background: var(--reussite); color: #FFFFFF; box-shadow: 0 4px 0 #14501F; }
+.btn-verif:active { transform: translateY(4px); box-shadow: none; }
+.btn-astuce { background: #FFFFFF; border: 2px solid var(--tuteur); color: var(--tuteur); box-shadow: 0 3px 0 #085A69; }
+.btn-astuce:active { transform: translateY(3px); box-shadow: none; }
+.btn-langue { background: #FFFFFF; border: 2px solid var(--encre); color: var(--encre); box-shadow: 0 3px 0 var(--trait); }
+.btn-langue:active { transform: translateY(3px); box-shadow: none; }
+#messageRegle {
+  text-align: center; font-weight: 900; font-size: 1.15rem;
+  min-height: 56px; margin: 12px 0 4px;
+  display: flex; align-items: center; justify-content: center;
+}
+#messageRegle.neutre { color: var(--encre-doux); }
+#messageRegle.reussite { color: var(--reussite); }
+#messageRegle.erreur { color: var(--erreur); }
+.secousse { animation: secoue 0.4s; }
+@keyframes secoue {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+.actions-deux { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
+.zone-astuce {
+  margin: 12px 0 0; padding: 14px 16px;
+  background: var(--tuteur-pale); border-left: 6px solid var(--tuteur);
+  border-radius: 10px; color: #085A69; font-weight: 700;
+  text-align: left; font-size: 1.02rem;
+}
+/* ---------- Graphique ---------- */
+.graph-cadre { background: #FFFFFF; border: 2px solid var(--trait); border-radius: 14px; padding: 10px; }
+#graphique { width: 100%; height: auto; display: block; }
+.legende {
+  text-align: center; font-weight: 800; color: var(--encre-doux);
+  margin: 10px 0 0; font-variant-numeric: tabular-nums; min-height: 24px;
+}
+/* ---------- Divers ---------- */
+.btn-nouvelle {
+  align-self: center; min-height: 58px;
+  background: var(--tuteur); color: #FFFFFF;
+  box-shadow: 0 4px 0 #085A69; padding: 8px 28px;
+  font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 1.15rem;
+  border: none; border-radius: 14px; cursor: pointer;
+  display: flex; gap: 10px; align-items: center;
+}
+.btn-nouvelle:active { transform: translateY(4px); box-shadow: none; }
+.btn-nouvelle svg { width: 22px; height: 22px; }
+details.enseignant {
+  background: #EDF1F8; border: 2px solid var(--trait);
+  border-left: 6px solid var(--encre);
+  border-radius: 14px; padding: 14px 18px; color: var(--encre);
+}
+details.enseignant summary {
+  font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 1.1rem; cursor: pointer;
+}
+details.enseignant p { line-height: 1.55; font-weight: 600; margin: 10px 0 0; }
+footer {
+  text-align: center; color: #8A8474; font-weight: 700;
+  font-size: 0.92rem; padding-bottom: 8px;
+}
+#confettis { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 30; }
+/* ---------- Plein écran (repli CSS) ---------- */
+body.grand .titre p, body.grand footer, body.grand details { display: none; }
+body.grand .app { max-width: none; }
+/* ---------- Médias ---------- */
+@media (min-width: 961px) {
+  body { overflow: hidden; }
+  .app { height: 100vh; overflow-y: auto; }
+}
+@media (max-width: 1100px) {
+  .grille { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .titre h1 { font-size: 1.35rem; }
+  .actions { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<canvas id="confettis" hidden></canvas>
+
+<div class="app">
+
+  <header class="barre">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+      <g transform="translate(24,24)">
+        <circle r="16" fill="#E6F4F6" stroke="#0B7285" stroke-width="3"/>
+        <circle r="5" fill="#D9480F"/>
+        <g stroke="#0B7285" stroke-width="4" stroke-linecap="round">
+          <line x1="0" y1="-20" x2="0" y2="-27"/>
+          <line x1="0" y1="20" x2="0" y2="27"/>
+          <line x1="-20" y1="0" x2="-27" y2="0"/>
+          <line x1="20" y1="0" x2="27" y2="0"/>
+          <line x1="-14" y1="-14" x2="-19" y2="-19"/>
+          <line x1="14" y1="14" x2="19" y2="19"/>
+          <line x1="-14" y1="14" x2="-19" y2="19"/>
+          <line x1="14" y1="-14" x2="19" y2="-19"/>
+        </g>
+      </g>
+    </svg>
+    <div class="titre">
+      <h1>La machine à fonctions</h1>
+      <p>Tape un nombre, observe la sortie, devine la règle secrète !</p>
+    </div>
+    <div class="actions">
+      <button id="btnSon" class="btn btn-ghost" aria-pressed="true" aria-label="Activer ou couper le son">
+        <svg id="iconeSonOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg id="iconeSonOff" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 9l6 6"/><path d="M22 9l-6 6"/></svg>
+      </button>
+      <button id="plein" class="btn btn-plein">Plein écran</button>
+    </div>
+  </header>
+
+  <div class="barre-niveaux">
+    <button class="diff-btn" id="btnNiveau1" aria-pressed="true">1 règle</button>
+    <button class="diff-btn" id="btnNiveau2" aria-pressed="false">2 règles (expert)</button>
+    <div class="rangs">
+      <div class="chip" title="Rang du détective">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span id="texteRang">Apprenti</span>
+      </div>
+      <div class="chip" title="Nombre d'essais sur cette machine">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h13l-3 4 3 4H5"/></svg>
+        Essais : <span id="texteEssais">0</span>
+      </div>
+      <div class="chip" title="Machines résolues">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/></svg>
+        Résolues : <span id="texteScore">0</span>
+      </div>
+    </div>
+  </div>
+
+  <main class="grille">
+
+    <section class="carte">
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/><path d="M4.9 4.9l2.1 2.1"/><path d="M17 17l2.1 2.1"/><path d="M19.1 4.9 17 7"/><path d="M7 17l-2.1 2.1"/></svg>
+        La machine
+      </h2>
+      <svg id="machineSvg" class="machine-svg" viewBox="0 0 420 250" role="img" aria-label="Machine à fonctions">
+        <defs>
+          <g id="roue">
+            <circle r="16" fill="#E6F4F6" stroke="#0B7285" stroke-width="3"/>
+            <circle r="5" fill="#0B7285"/>
+            <g stroke="#0B7285" stroke-width="5" stroke-linecap="round">
+              <line x1="0" y1="-20" x2="0" y2="-27"/>
+              <line x1="0" y1="20" x2="0" y2="27"/>
+              <line x1="-20" y1="0" x2="-27" y2="0"/>
+              <line x1="20" y1="0" x2="27" y2="0"/>
+              <line x1="-14" y1="-14" x2="-19" y2="-19"/>
+              <line x1="14" y1="14" x2="19" y2="19"/>
+              <line x1="-14" y1="14" x2="-19" y2="19"/>
+              <line x1="14" y1="-14" x2="19" y2="-19"/>
+            </g>
+          </g>
+        </defs>
+        <text x="66" y="86" text-anchor="middle" font-size="13" font-weight="800" fill="#7A7466" font-family="Nunito, sans-serif">entrée (x)</text>
+        <rect x="16" y="94" width="100" height="54" rx="12" fill="#FFFFFF" stroke="#1C2A4A" stroke-width="3"/>
+        <text id="ticketEntree" x="66" y="130" text-anchor="middle" font-size="28" font-weight="600" fill="#1C2A4A" font-family="Fredoka, sans-serif">?</text>
+        <line x1="124" y1="121" x2="150" y2="121" stroke="#1C2A4A" stroke-width="3"/>
+        <path d="M150 114 L164 121 L150 128 Z" fill="#1C2A4A"/>
+        <rect x="170" y="56" width="240" height="150" rx="22" fill="#FFFFFF" stroke="#1C2A4A" stroke-width="3"/>
+        <line x1="390" y1="56" x2="390" y2="36" stroke="#1C2A4A" stroke-width="3"/>
+        <circle cx="390" cy="30" r="6" fill="#D9480F"/>
+        <text x="352" y="86" text-anchor="middle" font-size="13" font-weight="800" fill="#7A7466" font-family="Nunito, sans-serif">sortie (y)</text>
+        <rect x="308" y="94" width="88" height="58" rx="12" fill="#FDEEE3" stroke="#D9480F" stroke-width="3"/>
+        <text id="fenetreSortie" x="352" y="132" text-anchor="middle" font-size="27" font-weight="600" fill="#9A3412" font-family="Fredoka, sans-serif">?</text>
+        <g transform="translate(240,160)"><g class="engrenage"><use href="#roue"/></g></g>
+        <g transform="translate(288,132) scale(0.72)"><g class="engrenage sens-inverse"><use href="#roue"/></g></g>
+        <rect x="196" y="204" width="30" height="13" rx="6" fill="#C9C2B2"/>
+        <rect x="286" y="204" width="30" height="13" rx="6" fill="#C9C2B2"/>
+      </svg>
+
+      <div class="ligne-entree">
+        <label class="etiquette" for="entree">Entrée (x)</label>
+        <input type="number" id="entree" class="grand" inputmode="numeric" placeholder="?" autocomplete="off">
+      </div>
+
+      <div class="pave" id="pave">
+        <button type="button" class="touche" data-t="7">7</button>
+        <button type="button" class="touche" data-t="8">8</button>
+        <button type="button" class="touche" data-t="9">9</button>
+        <button type="button" class="touche" data-t="4">4</button>
+        <button type="button" class="touche" data-t="5">5</button>
+        <button type="button" class="touche" data-t="6">6</button>
+        <button type="button" class="touche" data-t="1">1</button>
+        <button type="button" class="touche" data-t="2">2</button>
+        <button type="button" class="touche" data-t="3">3</button>
+        <button type="button" class="touche" data-t="effacer">C</button>
+        <button type="button" class="touche" data-t="0">0</button>
+        <button type="button" class="touche" data-t="retour">&#9003;</button>
+      </div>
+
+      <button id="btnTransformer" class="btn-action">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v14"/><path d="M6 11l6 6 6-6"/><path d="M5 21h14"/></svg>
+        Transformer
+      </button>
+      <p id="noteEntree" class="note" aria-live="polite"></p>
+    </section>
+
+    <section class="carte">
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M9 10v10"/></svg>
+        Tableau de valeurs
+      </h2>
+      <div class="defile">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:50%">Entrée (x)</th>
+              <th style="width:50%">Sortie (y)</th>
+            </tr>
+          </thead>
+          <tbody id="corpsTableau"></tbody>
+        </table>
+      </div>
+      <p id="msgTableauVide">Le tableau est vide. Teste un nombre !</p>
+    </section>
+
+  </main>
+
+  <section class="carte devinette">
+    <h2>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      Devine la règle secrète
+    </h2>
+    <p class="consigne">Je pense que la machine fait…</p>
+    <p id="noteExpert" class="expert" hidden>Niveau expert : la machine multiplie d'abord, puis elle additionne ou soustrait.</p>
+
+    <div class="rangee-regles">
+      <div class="bloc-regle">
+        <select id="op1" aria-label="Opération de la règle 1">
+          <option value="+">Additionner (+)</option>
+          <option value="-">Soustraire (−)</option>
+          <option value="*">Multiplier (×)</option>
+        </select>
+        <input type="number" inputmode="numeric" class="petit" id="num1" placeholder="?" aria-label="Nombre de la règle 1" autocomplete="off">
+      </div>
+
+      <span id="connecteurRegle" class="connecteur" hidden>puis</span>
+
+      <div class="bloc-regle" id="blocRegle2" hidden>
+        <select id="op2" aria-label="Opération de la règle 2">
+          <option value="+">Additionner (+)</option>
+          <option value="-">Soustraire (−)</option>
+        </select>
+        <input type="number" inputmode="numeric" class="petit" id="num2" placeholder="?" aria-label="Nombre de la règle 2" autocomplete="off">
+      </div>
+
+      <button id="btnVerifier" class="btn btn-verif">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        Vérifier
+      </button>
+    </div>
+
+    <div id="messageRegle" class="neutre" aria-live="polite"></div>
+
+    <div class="actions-deux">
+      <button id="btnAstuce" class="btn btn-astuce">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 1 3.7 10.7c-.6.5-.7 1-.7 1.3H9c0-.3-.1-.8-.7-1.3A6 6 0 0 1 12 3z"/></svg>
+        Astuce
+      </button>
+      <button id="btnLangue" class="btn btn-langue" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg>
+        Donner ma langue au chat
+      </button>
+    </div>
+
+    <div id="zoneAstuce" class="zone-astuce" hidden aria-live="polite"></div>
+  </section>
+
+  <section class="carte" id="zoneGraphique" hidden>
+    <h2>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-7"/></svg>
+      Représentation graphique
+    </h2>
+    <p class="consigne" style="text-align:center; font-size:0.92rem;">Chaque paire (entrée, sortie) devient un point (x, y).</p>
+    <div class="graph-cadre">
+      <svg id="graphique" viewBox="0 0 760 430" role="img" aria-label="Graphique des points entrée et sortie"></svg>
+    </div>
+    <p id="legendePoint" class="legende" aria-live="polite"></p>
+  </section>
+
+  <button id="btnNouvelle" class="btn-nouvelle">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+    Nouvelle machine
+  </button>
+
+  <details class="enseignant">
+    <summary>Pour l'enseignant</summary>
+    <p><strong>Curriculum de l'Ontario, Mathématiques (2020), Domaine C : Algèbre.</strong> <strong>C1.2</strong> : déterminer des règles de régularité et les utiliser pour prolonger des suites, faire des prédictions et trouver des valeurs manquantes dans une table de valeurs. <strong>C2.2</strong> : évaluer des expressions algébriques avec des valeurs numériques. La représentation graphique d'une relation à partir d'une table de valeurs approfondit ce travail (notamment en 6e année).</p>
+    <p><strong>Animation suggérée :</strong> demander d'abord aux élèves de prédire la sortie avant d'appuyer sur « Transformer », puis de tester 0, 1 et 2 pour découvrir la règle. Le nombre 0 révèle la règle d'addition ou de soustraction ; l'écart entre deux sorties consécutives révèle le multiplicateur. Après chaque réussite, la machine affiche la règle en notation mathématique (y = a × x + b).</p>
+    <p><strong>Vocabulaire à installer :</strong> entrée, sortie, règle, table de valeurs, prédiction, expression algébrique, variable.</p>
+  </details>
+
+  <footer>Outil conçu par M. Rodrigue Oligny, EAO</footer>
+</div>
+
+<script>
+var SOURCE = "";
+try { SOURCE = "<!doctype html>\n" + document.documentElement.outerHTML; } catch (e) { SOURCE = ""; }
+
+function $(id) { return document.getElementById(id); }
+
+var etat = {
+  niveau: 1,
+  score: 0,
+  essais: 0,
+  resolu: false,
+  astuces: 0,
+  son: true,
+  historique: [],
+  donnees: [],
+  regle1: { op: "+", val: 0 },
+  regle2: { op: "+", val: 0 }
+};
+var enCours = false;
+var jeton = 0;
+var dernierPoint = null;
+var ciblePave = "entree";
+var ctxAudio = null;
+var particules = [];
+var confettisFin = 0;
+var confettisRaf = null;
+
+/* ---------- Plein écran (3 étapes : API, nouvel onglet, grand écran) ---------- */
+function estPlein() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement) || document.body.classList.contains("grand");
+}
+function majPlein() {
+  $("plein").textContent = estPlein() ? "Quitter" : "Plein écran";
+}
+function etatExport() {
+  return {
+    niveau: etat.niveau,
+    score: etat.score,
+    essais: etat.essais,
+    resolu: etat.resolu,
+    son: etat.son,
+    regle1: { op: etat.regle1.op, val: etat.regle1.val },
+    regle2: { op: etat.regle2.op, val: etat.regle2.val },
+    historique: etat.historique.slice(0),
+    donnees: etat.donnees.slice(0)
+  };
+}
+function secours() {
+  var dansCadre = false, html = "", url = "", w = null;
+  try { dansCadre = window.self !== window.top; } catch (e) { dansCadre = true; }
+  if (dansCadre && SOURCE && window.Blob && window.URL) {
+    html = SOURCE.replace(/<script>window\.ETAT_INITIAL =[\s\S]*?<\/script>/, "");
+    html = html.replace("<head>", "<head><script>window.ETAT_INITIAL = " + JSON.stringify(etatExport()) + ";<\/script>");
+    try {
+      url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+      w = window.open(url, "_blank");
+    } catch (e) { w = null; }
+    if (w) { return; }
+  }
+  document.body.classList.add("grand");
+  majPlein();
+}
+function demanderPleinEcran() {
+  var de = document.documentElement, req = de.requestFullscreen || de.webkitRequestFullscreen, sortie, res;
+  if (document.fullscreenElement || document.webkitFullscreenElement) {
+    sortie = document.exitFullscreen || document.webkitExitFullscreen;
+    if (sortie) { sortie.call(document); }
+    return;
+  }
+  if (document.body.classList.contains("grand")) {
+    document.body.classList.remove("grand");
+    majPlein();
+    return;
+  }
+  if (!req) { secours(); return; }
+  try {
+    res = req.call(de);
+    if (res && res.then) { res.then(null, secours); }
+  } catch (e) { secours(); }
+}
+
+/* ---------- Sons (Web Audio, aucun fichier externe) ---------- */
+function bip(freq, duree, delai, type) {
+  if (!etat.son) { return; }
+  try {
+    if (!ctxAudio) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) { return; }
+      ctxAudio = new AC();
+    }
+    var t = ctxAudio.currentTime + (delai || 0);
+    var osc = ctxAudio.createOscillator();
+    var gain = ctxAudio.createGain();
+    osc.type = type || "triangle";
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.22, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+    osc.connect(gain);
+    gain.connect(ctxAudio.destination);
+    osc.start(t);
+    osc.stop(t + duree + 0.05);
+  } catch (e) {}
+}
+function sonTic() { bip(520, 0.08); bip(700, 0.08, 0.09); }
+function sonResultat() { bip(880, 0.12); }
+function sonRate() { bip(190, 0.2, 0, "sawtooth"); }
+function sonVictoire() { bip(523, 0.14); bip(659, 0.14, 0.13); bip(784, 0.14, 0.26); bip(1047, 0.3, 0.39); }
+function basculerSon() {
+  etat.son = !etat.son;
+  majSon();
+  if (etat.son) { sonTic(); }
+}
+function majSon() {
+  $("btnSon").setAttribute("aria-pressed", etat.son ? "true" : "false");
+  $("iconeSonOn").style.display = etat.son ? "inline" : "none";
+  $("iconeSonOff").style.display = etat.son ? "none" : "inline";
+}
+
+/* ---------- Confettis (seul grand moment d'animation, à la réussite) ---------- */
+function lancerConfettis() {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { return; }
+  var cv = $("confettis"), i, couleurs = ["#D9480F", "#0B7285", "#1C2A4A", "#E4A11B", "#2B8A3E"];
+  cv.removeAttribute("hidden");
+  cv.width = window.innerWidth;
+  cv.height = window.innerHeight;
+  particules = [];
+  for (i = 0; i < 130; i++) {
+    particules.push({
+      x: Math.random() * cv.width,
+      y: -20 - Math.random() * cv.height * 0.5,
+      w: 6 + Math.random() * 6,
+      h: 8 + Math.random() * 8,
+      vx: -1.5 + Math.random() * 3,
+      vy: 2 + Math.random() * 3.5,
+      r: Math.random() * Math.PI,
+      vr: -0.12 + Math.random() * 0.24,
+      c: couleurs[i % couleurs.length]
+    });
+  }
+  confettisFin = Date.now() + 2600;
+  if (!confettisRaf) { confettisRaf = requestAnimationFrame(animerConfettis); }
+}
+function animerConfettis() {
+  var cv = $("confettis"), ctx = cv.getContext("2d"), i, p;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  for (i = 0; i < particules.length; i++) {
+    p = particules[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.r += p.vr;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.r);
+    ctx.fillStyle = p.c;
+    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    ctx.restore();
+  }
+  if (Date.now() < confettisFin) {
+    confettisRaf = requestAnimationFrame(animerConfettis);
+  } else {
+    particules = [];
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    cv.setAttribute("hidden", "");
+    confettisRaf = null;
+  }
+}
+
+/* ---------- Règles de la machine ---------- */
+function genererRegle() {
+  var operateurs = ["+", "-", "*"];
+  var op = operateurs[Math.floor(Math.random() * operateurs.length)];
+  if (op === "*") {
+    etat.regle1 = { op: "*", val: Math.floor(Math.random() * 8) + 2 };
+  } else if (op === "+") {
+    etat.regle1 = { op: "+", val: Math.floor(Math.random() * 15) + 1 };
+  } else {
+    etat.regle1 = { op: "-", val: Math.floor(Math.random() * 15) + 1 };
+  }
+  if (etat.niveau === 2) {
+    etat.regle1 = { op: "*", val: Math.floor(Math.random() * 4) + 2 };
+    etat.regle2 = { op: Math.random() < 0.5 ? "+" : "-", val: Math.floor(Math.random() * 10) + 1 };
+  }
+}
+function appliquerOperation(valeur, op, num) {
+  if (op === "+") { return valeur + num; }
+  if (op === "-") { return valeur - num; }
+  if (op === "*") { return valeur * num; }
+  return valeur;
+}
+function calculerSortie(x) {
+  var y = appliquerOperation(x, etat.regle1.op, etat.regle1.val);
+  if (etat.niveau === 2) { y = appliquerOperation(y, etat.regle2.op, etat.regle2.val); }
+  return y;
+}
+function testerEquivalence(uOp1, uNum1, uOp2, uNum2) {
+  var essaisX = [-3, -1, 0, 1, 2, 3, 5, 7, 10, 12], i, x, rm, rj;
+  for (i = 0; i < essaisX.length; i++) {
+    x = essaisX[i];
+    rm = appliquerOperation(x, etat.regle1.op, etat.regle1.val);
+    rj = appliquerOperation(x, uOp1, uNum1);
+    if (etat.niveau === 2) {
+      rm = appliquerOperation(rm, etat.regle2.op, etat.regle2.val);
+      rj = appliquerOperation(rj, uOp2, uNum2);
+    }
+    if (rm !== rj) { return false; }
+  }
+  return true;
+}
+function motOp(op) {
+  if (op === "+") { return "additionner "; }
+  if (op === "-") { return "soustraire "; }
+  return "multiplier par ";
+}
+function phraseMachine() {
+  if (etat.niveau === 1) {
+    return motOp(etat.regle1.op) + etat.regle1.val;
+  }
+  return "multiplier par " + etat.regle1.val + ", puis " + motOp(etat.regle2.op) + etat.regle2.val;
+}
+function expressionAlgebrique() {
+  var txt = "";
+  if (etat.niveau === 1) {
+    if (etat.regle1.op === "*") { txt = "y = " + etat.regle1.val + " × x"; }
+    else if (etat.regle1.op === "+") { txt = "y = x + " + etat.regle1.val; }
+    else { txt = "y = x − " + etat.regle1.val; }
+  } else {
+    txt = "y = " + etat.regle1.val + " × x";
+    if (etat.regle2.op === "+") { txt = txt + " + " + etat.regle2.val; }
+    else { txt = txt + " − " + etat.regle2.val; }
+  }
+  return txt;
+}
+
+/* ---------- Score et rangs ---------- */
+function rang(s) {
+  if (s >= 10) { return "Maître de la machine"; }
+  if (s >= 6) { return "As du raisonnement"; }
+  if (s >= 3) { return "Détective confirmé"; }
+  if (s >= 1) { return "Détective en herbe"; }
+  return "Apprenti";
+}
+function majScore() {
+  $("texteScore").textContent = String(etat.score);
+  $("texteRang").textContent = rang(etat.score);
+}
+function majEssais() {
+  $("texteEssais").textContent = String(etat.essais);
+}
+
+/* ---------- Niveaux ---------- */
+function appliquerNiveau(n) {
+  $("btnNiveau1").setAttribute("aria-pressed", n === 1 ? "true" : "false");
+  $("btnNiveau2").setAttribute("aria-pressed", n === 2 ? "true" : "false");
+  if (n === 2) {
+    $("blocRegle2").removeAttribute("hidden");
+    $("connecteurRegle").removeAttribute("hidden");
+    $("noteExpert").removeAttribute("hidden");
+  } else {
+    $("blocRegle2").setAttribute("hidden", "");
+    $("connecteurRegle").setAttribute("hidden", "");
+    $("noteExpert").setAttribute("hidden", "");
+  }
+}
+function changerNiveau(n) {
+  etat.niveau = n;
+  appliquerNiveau(n);
+  nouvellePartie();
+}
+
+/* ---------- Partie ---------- */
+function nouvellePartie() {
+  jeton++;
+  genererRegle();
+  etat.historique = [];
+  etat.donnees = [];
+  etat.essais = 0;
+  etat.resolu = false;
+  etat.astuces = 0;
+  dernierPoint = null;
+  enCours = false;
+  $("corpsTableau").innerHTML = "";
+  $("msgTableauVide").removeAttribute("hidden");
+  $("zoneGraphique").setAttribute("hidden", "");
+  $("ticketEntree").textContent = "?";
+  $("fenetreSortie").textContent = "?";
+  $("machineSvg").classList.remove("tourne");
+  $("entree").value = "";
+  $("num1").value = "";
+  $("num2").value = "";
+  $("noteEntree").textContent = "";
+  $("zoneAstuce").setAttribute("hidden", "");
+  $("zoneAstuce").textContent = "";
+  $("legendePoint").textContent = "";
+  $("btnLangue").setAttribute("hidden", "");
+  $("btnVerifier").disabled = false;
+  var msg = $("messageRegle");
+  msg.textContent = "La machine est prête. À toi de jouer !";
+  msg.className = "neutre";
+  majEssais();
+  try { $("entree").focus(); } catch (e) {}
+}
+function noteMachine(t) {
+  $("noteEntree").textContent = t;
+}
+
+/* ---------- Transformer ---------- */
+function nombreDepuis(t) {
+  if (t === null || t === undefined) { return NaN; }
+  return parseFloat(String(t).replace(",", ".").trim());
+}
+function majTicket() {
+  var v = $("entree").value;
+  $("ticketEntree").textContent = v === "" ? "?" : v;
+}
+function transformer() {
+  if (enCours) { return; }
+  var brut = $("entree").value;
+  if (String(brut).trim() === "") {
+    noteMachine("Écris d'abord un nombre dans l'entrée.");
+    return;
+  }
+  var x = nombreDepuis(brut);
+  if (isNaN(x)) {
+    noteMachine("Je n'ai pas reconnu ce nombre. Essaie encore.");
+    return;
+  }
+  if (x !== Math.round(x)) {
+    noteMachine("Choisis un nombre entier (sans virgule).");
+    return;
+  }
+  if (x < -30 || x > 30) {
+    noteMachine("Choisis un nombre entre −30 et 30.");
+    return;
+  }
+  var y = calculerSortie(x);
+  enCours = true;
+  var monJeton = jeton;
+  $("machineSvg").classList.add("tourne");
+  $("fenetreSortie").textContent = "···";
+  sonTic();
+  setTimeout(function () {
+    if (monJeton !== jeton) { return; }
+    $("machineSvg").classList.remove("tourne");
+    $("fenetreSortie").textContent = String(y);
+    sonResultat();
+    if (etat.historique.indexOf(x) === -1) {
+      etat.historique.push(x);
+      etat.donnees.push({ x: x, y: y });
+      dernierPoint = { x: x, y: y };
+      ajouterPoint();
+      noteMachine(x + " devient " + y + " !");
+    } else {
+      noteMachine(x + " donne encore " + y + ". Ce nombre est déjà dans le tableau.");
+    }
+    $("entree").value = "";
+    $("ticketEntree").textContent = "?";
+    try { $("entree").focus(); } catch (e) {}
+    enCours = false;
+  }, 700);
+}
+function ajouterPoint() {
+  etat.donnees.sort(function (a, b) { return a.x - b.x; });
+  rafraichirTableau();
+  $("zoneGraphique").removeAttribute("hidden");
+  dessinerGraphique();
+}
+function rafraichirTableau() {
+  var html = "", i, p;
+  for (i = 0; i < etat.donnees.length; i++) {
+    p = etat.donnees[i];
+    html = html + "<tr";
+    if (dernierPoint && p.x === dernierPoint.x && p.y === dernierPoint.y) {
+      html = html + " class=\"nouvelle-ligne\"";
+    }
+    html = html + "><td>" + p.x + "</td><td>" + p.y + "</td></tr>";
+  }
+  $("corpsTableau").innerHTML = html;
+  if (etat.donnees.length > 0) {
+    $("msgTableauVide").setAttribute("hidden", "");
+  } else {
+    $("msgTableauVide").removeAttribute("hidden");
+  }
+}
+
+/* ---------- Graphique SVG (aucune dépendance externe) ---------- */
+function arrondi(n) { return Math.round(n * 10) / 10; }
+function choisirPas(etendue) {
+  var candidats = [1, 2, 5, 10, 20, 25, 50, 100, 200], i;
+  for (i = 0; i < candidats.length; i++) {
+    if (etendue / candidats[i] <= 12) { return candidats[i]; }
+  }
+  return 500;
+}
+function dessinerGraphique() {
+  var L = 760, H = 430, M = 48, i, p;
+  var xs = [0], ys = [0];
+  for (i = 0; i < etat.donnees.length; i++) {
+    xs.push(etat.donnees[i].x);
+    ys.push(etat.donnees[i].y);
+  }
+  var xmin = Math.min.apply(null, xs), xmax = Math.max.apply(null, xs);
+  var ymin = Math.min.apply(null, ys), ymax = Math.max.apply(null, ys);
+  var pasX = choisirPas(xmax - xmin), pasY = choisirPas(ymax - ymin);
+  xmin = Math.floor(xmin / pasX) * pasX - pasX;
+  xmax = Math.ceil(xmax / pasX) * pasX + pasX;
+  ymin = Math.floor(ymin / pasY) * pasY - pasY;
+  ymax = Math.ceil(ymax / pasY) * pasY + pasY;
+  function X(x) { return M + (x - xmin) * (L - 2 * M) / (xmax - xmin); }
+  function Y(y) { return H - M - (y - ymin) * (H - 2 * M) / (ymax - ymin); }
+  var s = "<defs><clipPath id=\"clipZone\"><rect x=\"" + M + "\" y=\"" + M + "\" width=\"" + (L - 2 * M) + "\" height=\"" + (H - 2 * M) + "\"/></clipPath></defs>";
+  s = s + "<rect x=\"" + M + "\" y=\"" + M + "\" width=\"" + (L - 2 * M) + "\" height=\"" + (H - 2 * M) + "\" fill=\"#FFFFFF\"/>";
+  var gx, gy;
+  for (gx = xmin + pasX; gx < xmax; gx += pasX) {
+    s = s + "<line x1=\"" + arrondi(X(gx)) + "\" y1=\"" + M + "\" x2=\"" + arrondi(X(gx)) + "\" y2=\"" + (H - M) + "\" stroke=\"#EFE8D8\" stroke-width=\"1\"/>";
+  }
+  for (gy = ymin + pasY; gy < ymax; gy += pasY) {
+    s = s + "<line x1=\"" + M + "\" y1=\"" + arrondi(Y(gy)) + "\" x2=\"" + (L - M) + "\" y2=\"" + arrondi(Y(gy)) + "\" stroke=\"#EFE8D8\" stroke-width=\"1\"/>";
+  }
+  s = s + "<line x1=\"" + M + "\" y1=\"" + arrondi(Y(0)) + "\" x2=\"" + (L - M) + "\" y2=\"" + arrondi(Y(0)) + "\" stroke=\"#1C2A4A\" stroke-width=\"2\"/>";
+  s = s + "<line x1=\"" + arrondi(X(0)) + "\" y1=\"" + M + "\" x2=\"" + arrondi(X(0)) + "\" y2=\"" + (H - M) + "\" stroke=\"#1C2A4A\" stroke-width=\"2\"/>";
+  var ly = Math.min(Math.max(arrondi(Y(0)) + 17, M + 13), H - 6);
+  for (gx = xmin; gx <= xmax; gx += pasX) {
+    s = s + "<text x=\"" + arrondi(X(gx)) + "\" y=\"" + ly + "\" text-anchor=\"middle\" font-size=\"13\" fill=\"#7A7466\" font-family=\"Nunito, sans-serif\">" + gx + "</text>";
+  }
+  var ancreY = X(0) > M + 42;
+  for (gy = ymin; gy <= ymax; gy += pasY) {
+    if (gy !== 0) {
+      if (ancreY) {
+        s = s + "<text x=\"" + arrondi(X(0) - 7) + "\" y=\"" + (arrondi(Y(gy)) + 4) + "\" text-anchor=\"end\" font-size=\"13\" fill=\"#7A7466\" font-family=\"Nunito, sans-serif\">" + gy + "</text>";
+      } else {
+        s = s + "<text x=\"" + arrondi(X(0) + 7) + "\" y=\"" + (arrondi(Y(gy)) + 4) + "\" text-anchor=\"start\" font-size=\"13\" fill=\"#7A7466\" font-family=\"Nunito, sans-serif\">" + gy + "</text>";
+      }
+    }
+  }
+  var p1 = null, p2 = null;
+  for (i = 0; i < etat.donnees.length; i++) {
+    p = etat.donnees[i];
+    if (!p1) { p1 = p; }
+    else if (p.x !== p1.x) { p2 = p; break; }
+  }
+  if (p1 && p2) {
+    var m = (p2.y - p1.y) / (p2.x - p1.x);
+    var k = p1.y - m * p1.x;
+    s = s + "<line x1=\"" + arrondi(X(xmin)) + "\" y1=\"" + arrondi(Y(m * xmin + k)) + "\" x2=\"" + arrondi(X(xmax)) + "\" y2=\"" + arrondi(Y(m * xmax + k)) + "\" stroke=\"#D9480F\" stroke-width=\"2.5\" stroke-dasharray=\"7 6\" opacity=\"0.8\" clip-path=\"url(#clipZone)\"/>";
+  }
+  for (i = 0; i < etat.donnees.length; i++) {
+    p = etat.donnees[i];
+    var estDernier = !!dernierPoint && p.x === dernierPoint.x && p.y === dernierPoint.y;
+    s = s + "<circle cx=\"" + arrondi(X(p.x)) + "\" cy=\"" + arrondi(Y(p.y)) + "\" r=\"" + (estDernier ? 8 : 6.5) + "\" fill=\"#D9480F\" stroke=\"#FFFFFF\" stroke-width=\"2\"/>";
+  }
+  if (dernierPoint) {
+    var etx = arrondi(X(dernierPoint.x));
+    var ety = arrondi(Y(dernierPoint.y)) - 14;
+    if (ety < M + 12) { ety = arrondi(Y(dernierPoint.y)) + 24; }
+    etx = Math.max(M + 34, Math.min(L - M - 34, etx));
+    s = s + "<text x=\"" + etx + "\" y=\"" + ety + "\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"800\" fill=\"#9A3412\" font-family=\"Nunito, sans-serif\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"4\">(" + dernierPoint.x + " ; " + dernierPoint.y + ")</text>";
+  }
+  s = s + "<text x=\"" + (L - M) + "\" y=\"" + Math.max(ly - 17, M + 12) + "\" text-anchor=\"end\" font-size=\"15\" font-weight=\"800\" fill=\"#1C2A4A\" font-family=\"Fredoka, sans-serif\">x</text>";
+  s = s + "<text x=\"" + Math.min(arrondi(X(0)) + 5, M + 10) + "\" y=\"" + (M - 12) + "\" font-size=\"15\" font-weight=\"800\" fill=\"#1C2A4A\" font-family=\"Fredoka, sans-serif\">y</text>";
+  $("graphique").innerHTML = s;
+  var leg = "";
+  if (dernierPoint) {
+    leg = "Dernier point : (" + dernierPoint.x + " ; " + dernierPoint.y + ")";
+    if (etat.donnees.length >= 2) { leg = leg + " — tous les points sont alignés !"; }
+  }
+  $("legendePoint").textContent = leg;
+}
+
+/* ---------- Astuces progressives ---------- */
+function afficherAstuce(prof) {
+  var t = "";
+  if (prof <= 1) {
+    t = "Teste des nombres qui se suivent : 0, puis 1, puis 2. Compare les sorties dans le tableau !";
+  } else if (prof === 2) {
+    if (etat.niveau === 1) {
+      if (etat.regle1.op === "*") {
+        t = "Regarde le graphique : la ligne monte-t-elle très vite ? Pense à la multiplication. Et que donne la machine quand tu entres 1 ?";
+      } else {
+        t = "Compare l'entrée et la sortie : la différence entre les deux reste-t-elle toujours la même ? Pense addition ou soustraction.";
+      }
+    } else {
+      t = "Entre 0 dans la machine : la sortie obtenue est l'indice de la règle 2 ! Puis entre 1 et regarde l'écart avec 0 : c'est le multiplicateur.";
+    }
+  } else {
+    if (etat.niveau === 1) {
+      if (etat.regle1.op === "*") {
+        t = "Cette machine multiplie ! La sortie quand tu entres 1 est exactement le multiplicateur.";
+      } else {
+        t = "Cette machine additionne ou soustrait toujours le même nombre. La sortie quand tu entres 0 révèle ce nombre !";
+      }
+    } else {
+      t = "La machine multiplie d'abord, puis additionne ou soustrait. Sortie pour 0 = règle 2. Sortie pour 1 moins sortie pour 0 = multiplicateur.";
+    }
+  }
+  $("zoneAstuce").textContent = t;
+  $("zoneAstuce").removeAttribute("hidden");
+}
+function afficherAstuceBouton() {
+  etat.astuces = Math.min(etat.astuces + 1, 3);
+  afficherAstuce(etat.astuces);
+}
+
+/* ---------- Vérification ---------- */
+function secouer(el) {
+  el.classList.remove("secousse");
+  void el.offsetWidth;
+  el.classList.add("secousse");
+  setTimeout(function () { el.classList.remove("secousse"); }, 450);
+}
+function verifierRegle() {
+  if (etat.resolu) { return; }
+  var msg = $("messageRegle");
+  var uOp1 = $("op1").value;
+  var uNum1 = nombreDepuis($("num1").value);
+  if (isNaN(uNum1)) {
+    msg.textContent = "N'oublie pas le nombre de la règle 1 !";
+    msg.className = "erreur";
+    sonRate();
+    return;
+  }
+  var uOp2 = "+", uNum2 = 0;
+  if (etat.niveau === 2) {
+    uOp2 = $("op2").value;
+    uNum2 = nombreDepuis($("num2").value);
+    if (isNaN(uNum2)) {
+      msg.textContent = "N'oublie pas le nombre de la règle 2 !";
+      msg.className = "erreur";
+      sonRate();
+      return;
+    }
+  }
+  if (testerEquivalence(uOp1, uNum1, uOp2, uNum2)) {
+    etat.resolu = true;
+    etat.score++;
+    majScore();
+    msg.textContent = "Bravo ! La machine fait bien : " + phraseMachine() + ". En langage mathématique : " + expressionAlgebrique() + ".";
+    msg.className = "reussite";
+    $("btnVerifier").disabled = true;
+    $("zoneAstuce").setAttribute("hidden", "");
+    $("btnLangue").setAttribute("hidden", "");
+    lancerConfettis();
+    sonVictoire();
+  } else {
+    etat.essais++;
+    majEssais();
+    msg.textContent = "Ce n'est pas encore la bonne règle. Réessaie !";
+    msg.className = "erreur";
+    secouer(msg);
+    sonRate();
+    if (etat.essais >= 3) { $("btnLangue").removeAttribute("hidden"); }
+    afficherAstuce(Math.min(etat.essais, 3));
+  }
+}
+function donnerLangue() {
+  etat.resolu = true;
+  var msg = $("messageRegle");
+  msg.textContent = "D'accord ! Cette machine fait : " + phraseMachine() + ". En langage mathématique : " + expressionAlgebrique() + ".";
+  msg.className = "neutre";
+  $("btnVerifier").disabled = true;
+  $("btnLangue").setAttribute("hidden", "");
+  $("zoneAstuce").setAttribute("hidden", "");
+}
+
+/* ---------- Clavier tactile ---------- */
+function gererPave(t) {
+  var el = $(ciblePave);
+  if (!el) { return; }
+  if (t === "retour") {
+    el.value = String(el.value).slice(0, -1);
+  } else if (t === "effacer") {
+    el.value = "";
+  } else {
+    el.value = String(el.value) + t;
+  }
+  if (ciblePave === "entree") { majTicket(); }
+}
+
+/* ---------- Branchement des événements ---------- */
+function creerTouche(t) {
+  return function () { gererPave(t); };
+}
+function brancherEvenements() {
+  $("btnNiveau1").addEventListener("click", function () { changerNiveau(1); });
+  $("btnNiveau2").addEventListener("click", function () { changerNiveau(2); });
+  $("btnTransformer").addEventListener("click", transformer);
+  $("btnVerifier").addEventListener("click", verifierRegle);
+  $("btnAstuce").addEventListener("click", afficherAstuceBouton);
+  $("btnLangue").addEventListener("click", donnerLangue);
+  $("btnNouvelle").addEventListener("click", nouvellePartie);
+  $("entree").addEventListener("keydown", function (e) {
+    if (e && e.key === "Enter") { e.preventDefault(); transformer(); }
+  });
+  $("entree").addEventListener("focus", function () { ciblePave = "entree"; });
+  $("entree").addEventListener("input", majTicket);
+  $("num1").addEventListener("keydown", function (e) {
+    if (e && e.key === "Enter") { e.preventDefault(); verifierRegle(); }
+  });
+  $("num1").addEventListener("focus", function () { ciblePave = "num1"; });
+  $("num2").addEventListener("keydown", function (e) {
+    if (e && e.key === "Enter") { e.preventDefault(); verifierRegle(); }
+  });
+  $("num2").addEventListener("focus", function () { ciblePave = "num2"; });
+  var touches = document.querySelectorAll(".touche"), i;
+  for (i = 0; i < touches.length; i++) {
+    touches[i].addEventListener("click", creerTouche(touches[i].getAttribute("data-t")));
+  }
+  $("btnSon").addEventListener("click", basculerSon);
+  $("plein").addEventListener("click", demanderPleinEcran);
+  document.addEventListener("fullscreenchange", majPlein);
+  document.addEventListener("webkitfullscreenchange", majPlein);
+}
+
+/* ---------- Démarrage (avec reprise d'état si ouverture via nouvel onglet) ---------- */
+function init() {
+  brancherEvenements();
+  var sauve = null;
+  try { sauve = window.ETAT_INITIAL || null; } catch (e) { sauve = null; }
+  if (sauve && sauve.regle1) {
+    etat.niveau = sauve.niveau === 2 ? 2 : 1;
+    etat.score = sauve.score || 0;
+    etat.essais = sauve.essais || 0;
+    etat.resolu = !!sauve.resolu;
+    etat.son = sauve.son !== false;
+    etat.regle1 = { op: sauve.regle1.op, val: sauve.regle1.val };
+    etat.regle2 = { op: sauve.regle2 && sauve.regle2.op ? sauve.regle2.op : "+",
+                     val: sauve.regle2 && typeof sauve.regle2.val === "number" ? sauve.regle2.val : 0 };
+    etat.historique = sauve.historique || [];
+    etat.donnees = sauve.donnees || [];
+    if (etat.donnees.length > 0) {
+      dernierPoint = { x: etat.donnees[etat.donnees.length - 1].x, y: etat.donnees[etat.donnees.length - 1].y };
+    }
+    appliquerNiveau(etat.niveau);
+    majSon();
+    majScore();
+    majEssais();
+    rafraichirTableau();
+    if (etat.donnees.length > 0) {
+      $("zoneGraphique").removeAttribute("hidden");
+      dessinerGraphique();
+    }
+    var msg = $("messageRegle");
+    if (etat.resolu) {
+      msg.textContent = "Trouvé ! La machine fait : " + phraseMachine() + ". En langage mathématique : " + expressionAlgebrique() + ".";
+      msg.className = "reussite";
+      $("btnVerifier").disabled = true;
+    } else {
+      msg.textContent = "La machine est prête. À toi de jouer !";
+      msg.className = "neutre";
+    }
+    if (etat.essais >= 3 && !etat.resolu) { $("btnLangue").removeAttribute("hidden"); }
+  } else {
+    nouvellePartie();
+  }
+}
+init();
+</script>
+</body>
+</html>

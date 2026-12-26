@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Studio de Poésie Magnétique</title>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --det-bg: #fef08a; --det-border: #d97706; --det-text: #78350f;
+            --noun-bg: #bfdbfe; --noun-border: #2563eb; --noun-text: #1e3a8a;
+            --verb-bg: #fecaca; --verb-border: #dc2626; --verb-text: #7f1d1d;
+            --adj-bg: #bbf7d0; --adj-border: #16a34a; --adj-text: #14532d;
+            --adv-bg: #f3e8ff; --adv-border: #9333ea; --adv-text: #4c1d95;
+            --pron-bg: #ffedd5; --pron-border: #ea580c; --pron-text: #7c2d12;
+            --prep-bg: #cffafe; --prep-border: #0891b2; --prep-text: #164e63;
+            --poet-bg: #fce7f3; --poet-border: #db2777; --poet-text: #831843;
+            --conn-bg: #e5e7eb; --conn-border: #6b7280; --conn-text: #1f2937;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: #dde6f0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        /* ── HEADER ── */
+        header {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            padding: 6px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,.2);
+            flex-shrink: 0;
+            z-index: 20;
+        }
+        header h1 { font-family: 'Baloo 2', cursive; font-size: 1.15rem; font-weight: 800; line-height: 1.1; }
+        header p  { font-size: 0.68rem; color: #c4b5fd; margin-top: 1px; }
+        .header-btns { display: flex; gap: 6px; align-items: center; }
+        .btn-header {
+            background: rgba(255,255,255,.18);
+            border: 1px solid rgba(255,255,255,.3);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background .15s;
+            white-space: nowrap;
+        }
+        .btn-header:hover { background: rgba(255,255,255,.3); }
+        .btn-header.accent { background: #f59e0b; border-color: #d97706; color: #1c1917; }
+        .btn-header.accent:hover { background: #fbbf24; }
+
+        /* ── MAIN LAYOUT ── */
+        .main-area {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* ── ACCORD PANEL (sidebar) ── */
+        #accord-panel {
+            width: 200px;
+            background: #fff;
+            border-right: 2px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            overflow: hidden;
+            transition: width .25s ease;
+        }
+        #accord-panel.collapsed { width: 32px; }
+
+        .panel-toggle {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .panel-inner {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        #accord-panel.collapsed .panel-inner { display: none; }
+
+        .panel-title {
+            font-family: 'Baloo 2', cursive;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #4f46e5;
+            text-align: center;
+            line-height: 1.2;
+        }
+        .panel-sub {
+            font-size: 0.62rem;
+            color: #64748b;
+            text-align: center;
+        }
+
+        .accord-section { border-top: 1px solid #e2e8f0; padding-top: 6px; }
+        .accord-label { font-size: 0.65rem; font-weight: 700; color: #475569; margin-bottom: 4px; text-transform: uppercase; letter-spacing: .04em; }
+
+        .accord-select {
+            width: 100%;
+            padding: 4px 6px;
+            font-size: 0.72rem;
+            font-family: 'Nunito', sans-serif;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 6px;
+            background: white;
+            color: #1e293b;
+            cursor: pointer;
+        }
+
+        .accord-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            margin-top: 4px;
+        }
+        .accord-cell {
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 4px;
+            text-align: center;
+        }
+        .accord-cell-label {
+            font-size: 0.58rem;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+        .accord-chip {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin: 1px;
+            transition: transform .1s, box-shadow .1s;
+            user-select: none;
+        }
+        .accord-chip:hover { transform: scale(1.05); }
+        .accord-chip.det  { background: var(--det-bg); border: 1.5px solid var(--det-border); color: var(--det-text); }
+        .accord-chip.noun { background: var(--noun-bg); border: 1.5px solid var(--noun-border); color: var(--noun-text); }
+        .accord-chip.adj  { background: var(--adj-bg); border: 1.5px solid var(--adj-border); color: var(--adj-text); }
+
+        .btn-accord {
+            width: 100%;
+            padding: 6px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity .15s;
+        }
+        .btn-accord:hover { opacity: .85; }
+
+        /* ── FRIDGE CANVAS ── */
+        #fridge-canvas {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            background-color: #f0f4f8;
+            background-image:
+                linear-gradient(rgba(148,163,184,.25) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148,163,184,.25) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+
+        /* ── FEEDBACK TOAST ── */
+        #feedback-toast {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,.15);
+            opacity: 0;
+            transition: opacity .3s;
+            pointer-events: none;
+            z-index: 30;
+            white-space: nowrap;
+            border: 2px solid;
+        }
+
+        /* ── BOTTOM BANK ── */
+        #bank-area {
+            flex-shrink: 0;
+            background: #fff;
+            border-top: 2px solid #e2e8f0;
+            box-shadow: 0 -3px 10px rgba(0,0,0,.08);
+            display: flex;
+            flex-direction: column;
+            height: 28vh;
+            min-height: 160px;
+            max-height: 220px;
+            z-index: 10;
+        }
+
+        /* Category filter bar */
+        #cat-bar {
+            display: flex;
+            gap: 4px;
+            padding: 5px 8px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            overflow-x: auto;
+            flex-shrink: 0;
+            align-items: center;
+            scrollbar-width: none;
+        }
+        #cat-bar::-webkit-scrollbar { display: none; }
+
+        .cat-label { font-size: 0.6rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: .05em; margin-right: 2px; white-space: nowrap; }
+
+        .cat-btn {
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 2px solid;
+            transition: opacity .15s, transform .1s;
+            white-space: nowrap;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+        .cat-btn.off { opacity: .35; transform: scale(.92); }
+        .cat-btn[data-cat="det"]  { background: var(--det-bg); border-color: var(--det-border); color: var(--det-text); }
+        .cat-btn[data-cat="noun"] { background: var(--noun-bg); border-color: var(--noun-border); color: var(--noun-text); }
+        .cat-btn[data-cat="verb"] { background: var(--verb-bg); border-color: var(--verb-border); color: var(--verb-text); }
+        .cat-btn[data-cat="adj"]  { background: var(--adj-bg); border-color: var(--adj-border); color: var(--adj-text); }
+        .cat-btn[data-cat="adv"]  { background: var(--adv-bg); border-color: var(--adv-border); color: var(--adv-text); }
+        .cat-btn[data-cat="pron"] { background: var(--pron-bg); border-color: var(--pron-border); color: var(--pron-text); }
+        .cat-btn[data-cat="prep"] { background: var(--prep-bg); border-color: var(--prep-border); color: var(--prep-text); }
+        .cat-btn[data-cat="poet"] { background: var(--poet-bg); border-color: var(--poet-border); color: var(--poet-text); }
+        .cat-btn[data-cat="conn"] { background: var(--conn-bg); border-color: var(--conn-border); color: var(--conn-text); }
+
+        #word-bank {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 5px 8px;
+            display: flex;
+            flex-wrap: wrap;
+            align-content: flex-start;
+            gap: 4px;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
+        }
+
+        /* ── MAGNETS ── */
+        .magnet {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: grab;
+            user-select: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+            border: 2px solid transparent;
+            transition: transform .1s, box-shadow .1s;
+            touch-action: none;
+            white-space: nowrap;
+            line-height: 1.3;
+        }
+        .magnet:active, .magnet.dragging {
+            cursor: grabbing;
+            transform: scale(1.08) rotate(-2deg);
+            box-shadow: 0 8px 16px rgba(0,0,0,.2);
+            z-index: 50;
+        }
+        .magnet.det  { background: var(--det-bg); border-color: var(--det-border); color: var(--det-text); }
+        .magnet.noun { background: var(--noun-bg); border-color: var(--noun-border); color: var(--noun-text); }
+        .magnet.verb { background: var(--verb-bg); border-color: var(--verb-border); color: var(--verb-text); }
+        .magnet.adj  { background: var(--adj-bg); border-color: var(--adj-border); color: var(--adj-text); }
+        .magnet.adv  { background: var(--adv-bg); border-color: var(--adv-border); color: var(--adv-text); }
+        .magnet.pron { background: var(--pron-bg); border-color: var(--pron-border); color: var(--pron-text); }
+        .magnet.prep { background: var(--prep-bg); border-color: var(--prep-border); color: var(--prep-text); }
+        .magnet.poet { background: var(--poet-bg); border-color: var(--poet-border); color: var(--poet-text); }
+        .magnet.conn { background: var(--conn-bg); border-color: var(--conn-border); color: var(--conn-text); }
+
+        /* Badge genre/nombre */
+        .magnet-badge {
+            font-size: 0.52rem;
+            font-weight: 800;
+            opacity: .7;
+            letter-spacing: -.02em;
+        }
+
+        /* Animations */
+        @keyframes repel {
+            0%   { transform: translateX(0) rotate(0deg); }
+            20%  { transform: translateX(18px) rotate(6deg); }
+            45%  { transform: translateX(-8px) rotate(-4deg); }
+            70%  { transform: translateX(12px) rotate(3deg); }
+            100% { transform: translateX(0) rotate(0deg); }
+        }
+        .repelled { animation: repel .45s ease-out forwards; pointer-events: none; }
+
+        @keyframes snapSuccess {
+            0%   { transform: scale(1); }
+            40%  { transform: scale(1.12); }
+            100% { transform: scale(1); }
+        }
+        .snapped { animation: snapSuccess .25s ease-out; }
+
+        /* ── MENU CONTEXTUEL (changement de nombre) ── */
+        #ctx-menu {
+            position: fixed;
+            background: white;
+            border: 2px solid #4f46e5;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,.18);
+            z-index: 200;
+            overflow: hidden;
+            min-width: 170px;
+            display: none;
+        }
+        #ctx-menu.visible { display: block; }
+
+        .ctx-title {
+            font-family: 'Baloo 2', cursive;
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: #4f46e5;
+            padding: 5px 12px 3px;
+            background: #eef2ff;
+            border-bottom: 1px solid #e0e7ff;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .ctx-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 10px;
+            border-bottom: 1px solid #f1f5f9;
+            cursor: pointer;
+            transition: background .12s;
+            font-size: 0.78rem;
+        }
+        .ctx-row:last-child { border-bottom: none; }
+        .ctx-row:hover { background: #f8fafc; }
+        .ctx-row.active { background: #eef2ff; font-weight: 700; }
+        .ctx-tag {
+            font-size: 0.62rem;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-weight: 700;
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+        .ctx-tag.sing { background: #dbeafe; color: #1e3a8a; }
+        .ctx-tag.plur { background: #fce7f3; color: #831843; }
+        .ctx-close {
+            width: 100%;
+            padding: 4px;
+            background: #f1f5f9;
+            border: none;
+            font-size: 0.68rem;
+            color: #94a3b8;
+            cursor: pointer;
+            font-family: 'Nunito', sans-serif;
+        }
+        .ctx-close:hover { background: #e2e8f0; }
+
+        /* Indicateur visuel sur les aimants noun/verb : petit bouton nombre */
+        .magnet.noun .num-indicator,
+        .magnet.verb .num-indicator,
+        .magnet.poet .num-indicator {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            font-size: 0.52rem;
+            font-weight: 800;
+            background: rgba(0,0,0,.12);
+            color: inherit;
+            cursor: pointer;
+            margin-left: 1px;
+            flex-shrink: 0;
+        }
+        .magnet .num-indicator:hover { background: rgba(0,0,0,.22); }
+
+        /* Drop zone hint */
+        #fridge-hint {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 1;
+        }
+        #fridge-hint p {
+            font-family: 'Baloo 2', cursive;
+            font-size: 1rem;
+            color: #94a3b8;
+            text-align: center;
+            padding: 12px 24px;
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+    <div>
+        <h1>🧲 Studio de Poésie Magnétique</h1>
+        <p>Glisse les mots • Clique sur ① pour changer le nombre ou conjuguer • Attention aux accords !</p>
+    </div>
+    <div class="header-btns">
+        <button class="btn-header accent" onclick="togglePanel()">🪄 Accords</button>
+        <button class="btn-header" onclick="clearCanvas()">🗑️ Tout ranger</button>
+    </div>
+</header>
+
+<!-- MAIN -->
+<div class="main-area">
+
+    <!-- PANNEAU ACCORDS -->
+    <div id="accord-panel">
+        <button class="panel-toggle" onclick="togglePanel()" title="Masquer/afficher">◀</button>
+        <div class="panel-inner">
+            <div class="panel-title">🪄 Boîte à accords</div>
+            <div class="panel-sub">Choisis un nom → reçois ses formes accordées !</div>
+
+            <div class="accord-section">
+                <div class="accord-label">Nom de base</div>
+                <select id="accord-noun-select" class="accord-select">
+                    <option value="">— choisir —</option>
+                </select>
+            </div>
+
+            <div class="accord-section">
+                <div class="accord-label">Formes disponibles</div>
+                <div class="accord-grid" id="accord-forms">
+                    <div class="accord-cell">
+                        <div class="accord-cell-label">Masc. sing.</div>
+                        <div id="af-ms">—</div>
+                    </div>
+                    <div class="accord-cell">
+                        <div class="accord-cell-label">Fém. sing.</div>
+                        <div id="af-fs">—</div>
+                    </div>
+                    <div class="accord-cell">
+                        <div class="accord-cell-label">Masc. plur.</div>
+                        <div id="af-mp">—</div>
+                    </div>
+                    <div class="accord-cell">
+                        <div class="accord-cell-label">Fém. plur.</div>
+                        <div id="af-fp">—</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accord-section">
+                <div class="accord-label">Adjectif à accorder</div>
+                <select id="accord-adj-select" class="accord-select">
+                    <option value="">— choisir —</option>
+                </select>
+                <div id="accord-adj-forms" style="margin-top:5px;display:flex;flex-wrap:wrap;gap:3px;"></div>
+            </div>
+
+            <div class="accord-section">
+                <div class="accord-label">Déterminant</div>
+                <div id="accord-det-chips" style="display:flex;flex-wrap:wrap;gap:3px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FRIGO -->
+    <div id="fridge-canvas">
+        <div id="feedback-toast">Message</div>
+        <div id="fridge-hint"><p>Fais glisser des mots ici<br>pour créer ta poésie ✨</p></div>
+    </div>
+</div>
+
+<!-- MENU CONTEXTUEL NOMBRE -->
+<div id="ctx-menu">
+    <div class="ctx-title">🔄 Changer le nombre</div>
+    <div id="ctx-rows"></div>
+    <button class="ctx-close" onclick="closeCtxMenu()">✕ fermer</button>
+</div>
+
+<!-- BANQUE -->
+<div id="bank-area">
+    <div id="cat-bar">
+        <span class="cat-label">Afficher :</span>
+        <button class="cat-btn" data-cat="det"  onclick="toggleCat('det')">📘 Déterminants</button>
+        <button class="cat-btn" data-cat="noun" onclick="toggleCat('noun')">📗 Noms</button>
+        <button class="cat-btn" data-cat="verb" onclick="toggleCat('verb')">📕 Verbes</button>
+        <button class="cat-btn" data-cat="adj"  onclick="toggleCat('adj')">📙 Adjectifs</button>
+        <button class="cat-btn" data-cat="adv"  onclick="toggleCat('adv')">🟣 Adverbes</button>
+        <button class="cat-btn" data-cat="pron" onclick="toggleCat('pron')">🟠 Pronoms</button>
+        <button class="cat-btn" data-cat="prep" onclick="toggleCat('prep')">🔵 Prépositions</button>
+        <button class="cat-btn" data-cat="poet" onclick="toggleCat('poet')">🌸 Poétiques</button>
+        <button class="cat-btn" data-cat="conn" onclick="toggleCat('conn')">⚪ Liaisons</button>
+    </div>
+    <div id="word-bank"></div>
+</div>
+
+<script>
+// ── VOCABULAIRE ──────────────────────────────────────────────────────────────
+// type: det | noun | verb | adj | adv | pron | prep | poet | conn
+// gen: m | f | b   /   num: s | p | b
+var vocabulary = [
+    // Déterminants
+    { id:'d1',  text:'le',   type:'det', gen:'m', num:'s' },
+    { id:'d2',  text:'la',   type:'det', gen:'f', num:'s' },
+    { id:'d3',  text:'les',  type:'det', gen:'b', num:'p' },
+    { id:'d4',  text:'un',   type:'det', gen:'m', num:'s' },
+    { id:'d5',  text:'une',  type:'det', gen:'f', num:'s' },
+    { id:'d6',  text:'des',  type:'det', gen:'b', num:'p' },
+    { id:'d7',  text:'mon',  type:'det', gen:'m', num:'s' },
+    { id:'d8',  text:'ma',   type:'det', gen:'f', num:'s' },
+    { id:'d9',  text:'mes',  type:'det', gen:'b', num:'p' },
+    { id:'d10', text:'ce',   type:'det', gen:'m', num:'s' },
+    { id:'d11', text:'cette',type:'det', gen:'f', num:'s' },
+    { id:'d12', text:'ces',  type:'det', gen:'b', num:'p' },
+    { id:'d13', text:'son',  type:'det', gen:'m', num:'s' },
+    { id:'d14', text:'sa',   type:'det', gen:'f', num:'s' },
+
+    // Noms — chaque nom a ses deux formes (s et p) avec un champ 'root' commun
+    { id:'n1',  text:'chat',     type:'noun', gen:'m', num:'s', root:'chat' },
+    { id:'n1p', text:'chats',    type:'noun', gen:'m', num:'p', root:'chat' },
+    { id:'n2',  text:'chien',    type:'noun', gen:'m', num:'s', root:'chien' },
+    { id:'n2p', text:'chiens',   type:'noun', gen:'m', num:'p', root:'chien' },
+    { id:'n3',  text:'fille',    type:'noun', gen:'f', num:'s', root:'fille' },
+    { id:'n3p', text:'filles',   type:'noun', gen:'f', num:'p', root:'fille' },
+    { id:'n4',  text:'garçon',   type:'noun', gen:'m', num:'s', root:'garcon' },
+    { id:'n4p', text:'garçons',  type:'noun', gen:'m', num:'p', root:'garcon' },
+    { id:'n5',  text:'pomme',    type:'noun', gen:'f', num:'s', root:'pomme' },
+    { id:'n5p', text:'pommes',   type:'noun', gen:'f', num:'p', root:'pomme' },
+    { id:'n6',  text:'soleil',   type:'noun', gen:'m', num:'s', root:'soleil' },
+    { id:'n6p', text:'soleils',  type:'noun', gen:'m', num:'p', root:'soleil' },
+    { id:'n7',  text:'lune',     type:'noun', gen:'f', num:'s', root:'lune' },
+    { id:'n7p', text:'lunes',    type:'noun', gen:'f', num:'p', root:'lune' },
+    { id:'n8',  text:'monstre',  type:'noun', gen:'m', num:'s', root:'monstre' },
+    { id:'n8p', text:'monstres', type:'noun', gen:'m', num:'p', root:'monstre' },
+    { id:'n9',  text:'étoile',   type:'noun', gen:'f', num:'s', root:'etoile' },
+    { id:'n9p', text:'étoiles',  type:'noun', gen:'f', num:'p', root:'etoile' },
+    { id:'n10', text:'maison',   type:'noun', gen:'f', num:'s', root:'maison' },
+    { id:'n10p',text:'maisons',  type:'noun', gen:'f', num:'p', root:'maison' },
+    { id:'n11', text:'oiseau',   type:'noun', gen:'m', num:'s', root:'oiseau' },
+    { id:'n11p',text:'oiseaux',  type:'noun', gen:'m', num:'p', root:'oiseau' },
+    { id:'n12', text:'forêt',    type:'noun', gen:'f', num:'s', root:'foret' },
+    { id:'n12p',text:'forêts',   type:'noun', gen:'f', num:'p', root:'foret' },
+    { id:'n13', text:'rêve',     type:'noun', gen:'m', num:'s', root:'reve' },
+    { id:'n13p',text:'rêves',    type:'noun', gen:'m', num:'p', root:'reve' },
+    { id:'n14', text:'nuit',     type:'noun', gen:'f', num:'s', root:'nuit' },
+    { id:'n14p',text:'nuits',    type:'noun', gen:'f', num:'p', root:'nuit' },
+    { id:'n15', text:'vent',     type:'noun', gen:'m', num:'s', root:'vent' },
+    { id:'n15p',text:'vents',    type:'noun', gen:'m', num:'p', root:'vent' },
+    { id:'n16', text:'mer',      type:'noun', gen:'f', num:'s', root:'mer' },
+    { id:'n16p',text:'mers',     type:'noun', gen:'f', num:'p', root:'mer' },
+    { id:'n17', text:'ciel',     type:'noun', gen:'m', num:'s', root:'ciel' },
+    { id:'n17p',text:'cieux',    type:'noun', gen:'m', num:'p', root:'ciel' },
+    { id:'n18', text:'fleur',    type:'noun', gen:'f', num:'s', root:'fleur' },
+    { id:'n18p',text:'fleurs',   type:'noun', gen:'f', num:'p', root:'fleur' },
+    { id:'n19', text:'ami',      type:'noun', gen:'m', num:'s', root:'ami' },
+    { id:'n19p',text:'amis',     type:'noun', gen:'m', num:'p', root:'ami' },
+    { id:'n20', text:'amie',     type:'noun', gen:'f', num:'s', root:'amief' },
+    { id:'n20p',text:'amies',    type:'noun', gen:'f', num:'p', root:'amief' },
+
+    // Verbes — forme de base (3e pers. sing.) dans la banque ; conjugaison complète dans conjugations{}
+    { id:'v1',  text:'mange',    type:'verb', gen:'b', num:'s', root:'manger',   pers:'3s' },
+    { id:'v2',  text:'court',    type:'verb', gen:'b', num:'s', root:'courir',   pers:'3s' },
+    { id:'v3',  text:'regarde',  type:'verb', gen:'b', num:'s', root:'regarder', pers:'3s' },
+    { id:'v4',  text:'dort',     type:'verb', gen:'b', num:'s', root:'dormir',   pers:'3s' },
+    { id:'v5',  text:'danse',    type:'verb', gen:'b', num:'s', root:'danser',   pers:'3s' },
+    { id:'v6',  text:'chante',   type:'verb', gen:'b', num:'s', root:'chanter',  pers:'3s' },
+    { id:'v7',  text:'est',      type:'verb', gen:'b', num:'s', root:'etre',     pers:'3s' },
+    { id:'v8',  text:'aime',     type:'verb', gen:'b', num:'s', root:'aimer',    pers:'3s' },
+    { id:'v9',  text:'joue',     type:'verb', gen:'b', num:'s', root:'jouer',    pers:'3s' },
+    { id:'v10', text:'vole',     type:'verb', gen:'b', num:'s', root:'voler',    pers:'3s' },
+    { id:'v11', text:'brille',   type:'verb', gen:'b', num:'s', root:'briller',  pers:'3s' },
+    { id:'v12', text:'murmure',  type:'verb', gen:'b', num:'s', root:'murmurer', pers:'3s' },
+    { id:'v13', text:'tombe',    type:'verb', gen:'b', num:'s', root:'tomber',   pers:'3s' },
+    { id:'v14', text:'rêve',     type:'verb', gen:'b', num:'s', root:'rever',    pers:'3s' },
+    { id:'v15', text:'glisse',   type:'verb', gen:'b', num:'s', root:'glisser',  pers:'3s' },
+
+    // Adjectifs (formes variées pour accords)
+    { id:'a1', text:'grand',      type:'adj', gen:'m', num:'s' },
+    { id:'a2', text:'grande',     type:'adj', gen:'f', num:'s' },
+    { id:'a3', text:'grands',     type:'adj', gen:'m', num:'p' },
+    { id:'a4', text:'grandes',    type:'adj', gen:'f', num:'p' },
+    { id:'a5', text:'petit',      type:'adj', gen:'m', num:'s' },
+    { id:'a6', text:'petite',     type:'adj', gen:'f', num:'s' },
+    { id:'a7', text:'petits',     type:'adj', gen:'m', num:'p' },
+    { id:'a8', text:'petites',    type:'adj', gen:'f', num:'p' },
+    { id:'a9', text:'rouge',      type:'adj', gen:'b', num:'s' },
+    { id:'a10',text:'rouges',     type:'adj', gen:'b', num:'p' },
+    { id:'a11',text:'magique',    type:'adj', gen:'b', num:'s' },
+    { id:'a12',text:'magiques',   type:'adj', gen:'b', num:'p' },
+    { id:'a13',text:'heureux',    type:'adj', gen:'m', num:'s' },
+    { id:'a14',text:'heureuse',   type:'adj', gen:'f', num:'s' },
+    { id:'a15',text:'heureux',    type:'adj', gen:'m', num:'p' },
+    { id:'a16',text:'heureuses',  type:'adj', gen:'f', num:'p' },
+    { id:'a17',text:'bleu',       type:'adj', gen:'m', num:'s' },
+    { id:'a18',text:'bleue',      type:'adj', gen:'f', num:'s' },
+    { id:'a19',text:'bleus',      type:'adj', gen:'m', num:'p' },
+    { id:'a20',text:'bleues',     type:'adj', gen:'f', num:'p' },
+    { id:'a21',text:'sombre',     type:'adj', gen:'b', num:'s' },
+    { id:'a22',text:'sombres',    type:'adj', gen:'b', num:'p' },
+    { id:'a23',text:'doux',       type:'adj', gen:'m', num:'s' },
+    { id:'a24',text:'douce',      type:'adj', gen:'f', num:'s' },
+    { id:'a25',text:'doux',       type:'adj', gen:'m', num:'p' },
+    { id:'a26',text:'douces',     type:'adj', gen:'f', num:'p' },
+    { id:'a27',text:'brillant',   type:'adj', gen:'m', num:'s' },
+    { id:'a28',text:'brillante',  type:'adj', gen:'f', num:'s' },
+    { id:'a29',text:'brillants',  type:'adj', gen:'m', num:'p' },
+    { id:'a30',text:'brillantes', type:'adj', gen:'f', num:'p' },
+
+    // Adverbes
+    { id:'av1', text:'doucement',   type:'adv', gen:'b', num:'b' },
+    { id:'av2', text:'vite',        type:'adv', gen:'b', num:'b' },
+    { id:'av3', text:'toujours',    type:'adv', gen:'b', num:'b' },
+    { id:'av4', text:'jamais',      type:'adv', gen:'b', num:'b' },
+    { id:'av5', text:'souvent',     type:'adv', gen:'b', num:'b' },
+    { id:'av6', text:'très',        type:'adv', gen:'b', num:'b' },
+    { id:'av7', text:'encore',      type:'adv', gen:'b', num:'b' },
+    { id:'av8', text:'lentement',   type:'adv', gen:'b', num:'b' },
+    { id:'av9', text:'silencieusement', type:'adv', gen:'b', num:'b' },
+    { id:'av10',text:'soudain',     type:'adv', gen:'b', num:'b' },
+
+    // Pronoms
+    { id:'pr1', text:'je',   type:'pron', gen:'b', num:'s' },
+    { id:'pr2', text:'tu',   type:'pron', gen:'b', num:'s' },
+    { id:'pr3', text:'il',   type:'pron', gen:'m', num:'s' },
+    { id:'pr4', text:'elle', type:'pron', gen:'f', num:'s' },
+    { id:'pr5', text:'nous', type:'pron', gen:'b', num:'p' },
+    { id:'pr6', text:'vous', type:'pron', gen:'b', num:'p' },
+    { id:'pr7', text:'ils',  type:'pron', gen:'m', num:'p' },
+    { id:'pr8', text:'elles',type:'pron', gen:'f', num:'p' },
+    { id:'pr9', text:'on',   type:'pron', gen:'b', num:'s' },
+
+    // Prépositions
+    { id:'pp1', text:'dans',  type:'prep', gen:'b', num:'b' },
+    { id:'pp2', text:'sur',   type:'prep', gen:'b', num:'b' },
+    { id:'pp3', text:'sous',  type:'prep', gen:'b', num:'b' },
+    { id:'pp4', text:'avec',  type:'prep', gen:'b', num:'b' },
+    { id:'pp5', text:'vers',  type:'prep', gen:'b', num:'b' },
+    { id:'pp6', text:'pour',  type:'prep', gen:'b', num:'b' },
+    { id:'pp7', text:'sans',  type:'prep', gen:'b', num:'b' },
+    { id:'pp8', text:'entre', type:'prep', gen:'b', num:'b' },
+    { id:'pp9', text:'derrière',type:'prep',gen:'b',num:'b' },
+    { id:'pp10',text:'loin de',type:'prep',gen:'b',num:'b' },
+
+    // Mots poétiques — avec formes plurielles
+    { id:'po1',  text:'silence',    type:'poet', gen:'m', num:'s', root:'silence' },
+    { id:'po1p', text:'silences',   type:'poet', gen:'m', num:'p', root:'silence' },
+    { id:'po2',  text:'lumière',    type:'poet', gen:'f', num:'s', root:'lumiere' },
+    { id:'po2p', text:'lumières',   type:'poet', gen:'f', num:'p', root:'lumiere' },
+    { id:'po3',  text:'ombre',      type:'poet', gen:'f', num:'s', root:'ombre' },
+    { id:'po3p', text:'ombres',     type:'poet', gen:'f', num:'p', root:'ombre' },
+    { id:'po4',  text:'murmure',    type:'poet', gen:'m', num:'s', root:'murmurep' },
+    { id:'po4p', text:'murmures',   type:'poet', gen:'m', num:'p', root:'murmurep' },
+    { id:'po5',  text:'mystère',    type:'poet', gen:'m', num:'s', root:'mystere' },
+    { id:'po5p', text:'mystères',   type:'poet', gen:'m', num:'p', root:'mystere' },
+    { id:'po6',  text:'infini',     type:'poet', gen:'m', num:'s', root:'infini' },
+    { id:'po6p', text:'infinis',    type:'poet', gen:'m', num:'p', root:'infini' },
+    { id:'po7',  text:'frisson',    type:'poet', gen:'m', num:'s', root:'frisson' },
+    { id:'po7p', text:'frissons',   type:'poet', gen:'m', num:'p', root:'frisson' },
+    { id:'po8',  text:'larme',      type:'poet', gen:'f', num:'s', root:'larme' },
+    { id:'po8p', text:'larmes',     type:'poet', gen:'f', num:'p', root:'larme' },
+    { id:'po9',  text:'aurore',     type:'poet', gen:'f', num:'s', root:'aurore' },
+    { id:'po9p', text:'aurores',    type:'poet', gen:'f', num:'p', root:'aurore' },
+    { id:'po10', text:'horizon',    type:'poet', gen:'m', num:'s', root:'horizon' },
+    { id:'po10p',text:'horizons',   type:'poet', gen:'m', num:'p', root:'horizon' },
+    { id:'po11', text:'éternité',   type:'poet', gen:'f', num:'s', root:'eternite' },
+    { id:'po11p',text:'éternités',  type:'poet', gen:'f', num:'p', root:'eternite' },
+    { id:'po12', text:'crépuscule', type:'poet', gen:'m', num:'s', root:'crepuscule' },
+    { id:'po12p',text:'crépuscules',type:'poet', gen:'m', num:'p', root:'crepuscule' },
+
+    // Liaisons
+    { id:'c1', text:'et',   type:'conn', gen:'b', num:'b' },
+    { id:'c2', text:'ou',   type:'conn', gen:'b', num:'b' },
+    { id:'c3', text:'mais', type:'conn', gen:'b', num:'b' },
+    { id:'c4', text:'car',  type:'conn', gen:'b', num:'b' },
+    { id:'c5', text:'donc', type:'conn', gen:'b', num:'b' },
+    { id:'c6', text:'ni',   type:'conn', gen:'b', num:'b' },
+    { id:'c7', text:'or',   type:'conn', gen:'b', num:'b' },
+    { id:'c8', text:'...',  type:'conn', gen:'b', num:'b' },
+    { id:'c9', text:'!',    type:'conn', gen:'b', num:'b' },
+    { id:'c10',text:'?',    type:'conn', gen:'b', num:'b' }
+];
+
+// ── TABLE DE CONJUGAISON (présent de l'indicatif) ────────────────────────────
+// Clé = root du verbe. Valeur = tableau de 6 formes [1s,2s,3s,1p,2p,3p]
+var conjugations = {
+    'manger':   { label:'manger',   formes:['mange',    'manges',    'mange',    'mangeons',    'mangez',    'mangent']   },
+    'courir':   { label:'courir',   formes:['cours',    'cours',     'court',    'courons',     'courez',    'courent']   },
+    'regarder': { label:'regarder', formes:['regarde',  'regardes',  'regarde',  'regardons',   'regardez',  'regardent'] },
+    'dormir':   { label:'dormir',   formes:['dors',     'dors',      'dort',     'dormons',     'dormez',    'dorment']   },
+    'danser':   { label:'danser',   formes:['danse',    'danses',    'danse',    'dansons',     'dansez',    'dansent']   },
+    'chanter':  { label:'chanter',  formes:['chante',   'chantes',   'chante',   'chantons',    'chantez',   'chantent']  },
+    'etre':     { label:'être',     formes:['suis',     'es',        'est',      'sommes',      'êtes',      'sont']      },
+    'aimer':    { label:'aimer',    formes:['aime',     'aimes',     'aime',     'aimons',      'aimez',     'aiment']    },
+    'jouer':    { label:'jouer',    formes:['joue',     'joues',     'joue',     'jouons',      'jouez',     'jouent']    },
+    'voler':    { label:'voler',    formes:['vole',     'voles',     'vole',     'volons',      'volez',     'volent']    },
+    'briller':  { label:'briller',  formes:['brille',   'brilles',   'brille',   'brillons',    'brillez',   'brillent']  },
+    'murmurer': { label:'murmurer', formes:['murmure',  'murmures',  'murmure',  'murmurons',   'murmurez',  'murmurent'] },
+    'tomber':   { label:'tomber',   formes:['tombe',    'tombes',    'tombe',    'tombons',     'tombez',    'tombent']   },
+    'rever':    { label:'rêver',    formes:['rêve',     'rêves',     'rêve',     'rêvons',      'rêvez',     'rêvent']    },
+    'glisser':  { label:'glisser',  formes:['glisse',   'glisses',   'glisse',   'glissons',    'glissez',   'glissent']  }
+};
+
+var PRONOMS = ['je', 'tu', 'il/elle', 'nous', 'vous', 'ils/elles'];
+var PERS_KEYS = ['1s','2s','3s','1p','2p','3p'];
+var NUM_PAR_PERS = { '1s':'s','2s':'s','3s':'s','1p':'p','2p':'p','3p':'p' };
+
+// ── ÉTAT ────────────────────────────────────────────────────────────────────
+var activeMagnet = null;
+var startX = 0, startY = 0;
+var initialLeft = 0, initialTop = 0;
+var isPointerDown = false;
+var activeCats = { det:true, noun:true, verb:true, adj:true, adv:false, pron:false, prep:false, poet:false, conn:true };
+
+var bankContainer = document.getElementById('word-bank');
+var fridgeCanvas  = document.getElementById('fridge-canvas');
+var feedbackToast = document.getElementById('feedback-toast');
+var fridgeHint    = document.getElementById('fridge-hint');
+
+var badgeMap = {
+    ms:'m.s', fs:'f.s', mp:'m.p', fp:'f.p',
+    bs:'—s',  bp:'—p', bb:''
+};
+
+function makeBadge(gen, num) {
+    var key = (gen==='b'?'b':gen) + (num==='b'?'b':num);
+    return badgeMap[key] || '';
+}
+
+// ── BANQUE ──────────────────────────────────────────────────────────────────
+function initBank() {
+    bankContainer.innerHTML = '';
+    // Mettre à jour l'état des boutons de catégorie
+    var btns = document.querySelectorAll('.cat-btn');
+    for (var i=0; i<btns.length; i++) {
+        var cat = btns[i].dataset.cat;
+        if (!activeCats[cat]) btns[i].classList.add('off');
+        else btns[i].classList.remove('off');
+    }
+    // Créer les aimants pour les catégories actives
+    // Pour les mots avec root (noms/verbes/poétiques) : n'afficher que le singulier dans la banque
+    var shownRoots = {};
+    for (var j=0; j<vocabulary.length; j++) {
+        var word = vocabulary[j];
+        if (!activeCats[word.type]) continue;
+        // Si le mot a un root, n'afficher que la forme singulière
+        if (word.root) {
+            if (word.num !== 's') continue; // ignorer les pluriels dans la banque
+            if (shownRoots[word.root]) continue; // déduplique (ex: amie/amies même root)
+            shownRoots[word.root] = true;
+        }
+        bankContainer.appendChild(createMagnet(word));
+    }
+    populateAccordPanel();
+}
+
+function toggleCat(cat) {
+    activeCats[cat] = !activeCats[cat];
+    // Renvoyer les aimants de cette catégorie si présents sur le frigo
+    var onFridge = fridgeCanvas.querySelectorAll('.magnet');
+    for (var i=0; i<onFridge.length; i++) {
+        if (onFridge[i].dataset.type === cat) {
+            returnToBank(onFridge[i]);
+        }
+    }
+    initBank();
+}
+
+function createMagnet(word) {
+    var m = document.createElement('div');
+    m.className = 'magnet ' + word.type;
+    m.dataset.id   = word.id;
+    m.dataset.type = word.type;
+    m.dataset.gen  = word.gen;
+    m.dataset.num  = word.num;
+    m.dataset.root = word.root || '';
+    if (word.pers) m.dataset.pers = word.pers;
+
+    var isVerb  = (word.type === 'verb') && word.root;
+    var isNoun  = (word.type === 'noun' || word.type === 'poet') && word.root;
+    var canSwitch = isVerb || isNoun;
+
+    // Badge : pour les verbes affiche la personne, pour les noms genre/nombre
+    var badge = '';
+    if (isVerb) {
+        badge = word.pers === '3s' ? '3ᵉs' : (word.pers || '3ᵉs');
+    } else {
+        badge = makeBadge(word.gen, word.num);
+    }
+
+    var numIcon = (word.num === 'p' || (word.pers && word.pers.indexOf('p') !== -1)) ? '②' : '①';
+    // Pour les verbes : l'icône indique sing (1-2-3) ou plur (4-5-6)
+    if (isVerb && word.pers) {
+        numIcon = (word.pers === '1p' || word.pers === '2p' || word.pers === '3p') ? '②' : '①';
+    }
+
+    var tooltipTxt = isVerb ? 'Conjuguer (clic droit / appui long)' : 'Changer le nombre (clic droit / appui long)';
+
+    if (canSwitch) {
+        m.innerHTML = '<span class="magnet-text">' + word.text + '</span>'
+            + (badge ? '<span class="magnet-badge">'+badge+'</span>' : '')
+            + '<span class="num-indicator" title="'+tooltipTxt+'">'+numIcon+'</span>';
+        m.querySelector('.num-indicator').addEventListener('pointerdown', function(e) {
+            e.stopPropagation();
+            e.preventDefault();
+            openCtxMenu(m, e.clientX, e.clientY);
+        });
+    } else {
+        m.innerHTML = '<span class="magnet-text">' + word.text + '</span>'
+            + (badge ? '<span class="magnet-badge">'+badge+'</span>' : '');
+    }
+
+    m.addEventListener('pointerdown', handlePointerDown);
+    m.addEventListener('contextmenu', function(e) {
+        if (m.parentElement === fridgeCanvas && canSwitch) {
+            e.preventDefault();
+            openCtxMenu(m, e.clientX, e.clientY);
+        }
+    });
+    if (canSwitch) setupLongPress(m);
+    return m;
+}
+
+// ── PANNEAU ACCORDS ──────────────────────────────────────────────────────────
+function populateAccordPanel() {
+    // Sélect noms
+    var nounSel = document.getElementById('accord-noun-select');
+    nounSel.innerHTML = '<option value="">— choisir —</option>';
+    var nouns = vocabulary.filter(function(w){ return w.type==='noun'; });
+    // déduplique par texte racine (prendre le singulier de préférence)
+    var seen = {};
+    nouns.forEach(function(n){
+        var base = n.num==='s' ? n.text : null;
+        if (base && !seen[base]) {
+            seen[base] = n;
+            var opt = document.createElement('option');
+            opt.value = n.id;
+            opt.textContent = n.text + ' (' + (n.gen==='m'?'masc.':'fém.') + ')';
+            nounSel.appendChild(opt);
+        }
+    });
+    nounSel.onchange = updateAccordForms;
+
+    // Sélect adjectifs
+    var adjSel = document.getElementById('accord-adj-select');
+    adjSel.innerHTML = '<option value="">— choisir —</option>';
+    var adjRoots = {};
+    vocabulary.filter(function(w){ return w.type==='adj'; }).forEach(function(a){
+        // On regroupe par une clé "racine" (les 4 premiers chars)
+        var rootKey = a.text.substring(0,4);
+        if (!adjRoots[rootKey]) adjRoots[rootKey] = [];
+        adjRoots[rootKey].push(a);
+    });
+    Object.keys(adjRoots).forEach(function(k){
+        var forms = adjRoots[k];
+        var base  = forms.find(function(f){ return f.gen==='m'&&f.num==='s'; }) || forms[0];
+        var opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = base.text + '…';
+        adjSel.appendChild(opt);
+    });
+    adjSel.onchange = function() { updateAdjForms(adjRoots[adjSel.value]); };
+
+    // Chips déterminants
+    var detDiv = document.getElementById('accord-det-chips');
+    detDiv.innerHTML = '';
+    vocabulary.filter(function(w){ return w.type==='det'; }).forEach(function(d){
+        var chip = document.createElement('span');
+        chip.className = 'accord-chip det';
+        chip.textContent = d.text;
+        chip.title = 'Ajouter "'+d.text+'" sur le frigo';
+        chip.onclick = function(){ spawnOnFridge(d); };
+        detDiv.appendChild(chip);
+    });
+}
+
+function updateAccordForms() {
+    var nounSel = document.getElementById('accord-noun-select');
+    var id = nounSel.value;
+    if (!id) {
+        ['ms','fs','mp','fp'].forEach(function(k){ document.getElementById('af-'+k).innerHTML = '—'; });
+        return;
+    }
+    var base = vocabulary.find(function(w){ return w.id===id; });
+    if (!base) return;
+
+    // Chercher les formes proches (même base de texte tronqué)
+    var root = base.text.replace(/(s|es|x)$/, '');
+    var forms = vocabulary.filter(function(w){ return w.type==='noun' && w.text.indexOf(root)===0; });
+
+    function renderForm(elId, gen, num) {
+        var el = document.getElementById('af-'+elId);
+        var f  = forms.find(function(w){ return (w.gen===gen||w.gen==='b') && w.num===num; });
+        el.innerHTML = '';
+        if (f) {
+            var chip = document.createElement('span');
+            chip.className = 'accord-chip noun';
+            chip.textContent = f.text;
+            chip.title = 'Placer sur le frigo';
+            chip.onclick = function(){ spawnOnFridge(f); };
+            el.appendChild(chip);
+        } else { el.textContent = '—'; }
+    }
+    renderForm('ms','m','s');
+    renderForm('fs','f','s');
+    renderForm('mp','m','p');
+    renderForm('fp','f','p');
+}
+
+function updateAdjForms(forms) {
+    var div = document.getElementById('accord-adj-forms');
+    div.innerHTML = '';
+    if (!forms) return;
+    forms.forEach(function(a){
+        var chip = document.createElement('span');
+        chip.className = 'accord-chip adj';
+        var lbl = a.text + ' (' + (a.gen==='b'?'—':a.gen==='m'?'m':'f') + '.' + a.num + ')';
+        chip.textContent = lbl;
+        chip.title = 'Placer sur le frigo';
+        chip.onclick = function(){ spawnOnFridge(a); };
+        div.appendChild(chip);
+    });
+}
+
+function spawnOnFridge(word) {
+    var fridgeRect = fridgeCanvas.getBoundingClientRect();
+    var m = createMagnet(word);
+    m.style.position = 'absolute';
+    // Placer au centre-haut du frigo avec un léger décalage aléatoire
+    m.style.left = (fridgeRect.width/2 - 60 + Math.random()*80) + 'px';
+    m.style.top  = (20 + Math.random()*40) + 'px';
+    m.style.margin = '0';
+    fridgeCanvas.appendChild(m);
+    fridgeHint.style.display = 'none';
+    m.classList.add('snapped');
+    setTimeout(function(){ m.classList.remove('snapped'); }, 300);
+}
+
+// ── DRAG & DROP ──────────────────────────────────────────────────────────────
+function handlePointerDown(e) {
+    if (e.target.classList.contains('repelled')) return;
+    isPointerDown = true;
+    activeMagnet = e.target.closest('.magnet');
+    if (!activeMagnet) return;
+    e.preventDefault();
+
+    if (activeMagnet.parentElement === bankContainer) {
+        var rect = activeMagnet.getBoundingClientRect();
+        var fridgeRect = fridgeCanvas.getBoundingClientRect();
+        initialLeft = rect.left - fridgeRect.left;
+        initialTop  = rect.top  - fridgeRect.top;
+        activeMagnet.style.position = 'absolute';
+        activeMagnet.style.left   = initialLeft + 'px';
+        activeMagnet.style.top    = initialTop  + 'px';
+        activeMagnet.style.margin = '0';
+        fridgeCanvas.appendChild(activeMagnet);
+        fridgeHint.style.display = 'none';
+    } else {
+        initialLeft = parseFloat(activeMagnet.style.left) || 0;
+        initialTop  = parseFloat(activeMagnet.style.top)  || 0;
+    }
+
+    startX = e.clientX;
+    startY = e.clientY;
+    activeMagnet.classList.add('dragging');
+    activeMagnet.style.zIndex = 50;
+
+    document.addEventListener('pointermove', handlePointerMove, { passive:false });
+    document.addEventListener('pointerup',   handlePointerUp);
+    document.addEventListener('pointercancel',handlePointerUp);
+}
+
+function handlePointerMove(e) {
+    if (!isPointerDown || !activeMagnet) return;
+    e.preventDefault();
+    var dx = e.clientX - startX;
+    var dy = e.clientY - startY;
+    activeMagnet.style.left = (initialLeft + dx) + 'px';
+    activeMagnet.style.top  = (initialTop  + dy) + 'px';
+}
+
+function handlePointerUp(e) {
+    if (!isPointerDown || !activeMagnet) return;
+    isPointerDown = false;
+    activeMagnet.classList.remove('dragging');
+    activeMagnet.style.zIndex = '';
+
+    var fridgeRect  = fridgeCanvas.getBoundingClientRect();
+    var magnetRect  = activeMagnet.getBoundingClientRect();
+
+    if (magnetRect.top > fridgeRect.bottom - 10) {
+        returnToBank(activeMagnet);
+    } else {
+        checkGrammarCollision(activeMagnet);
+    }
+
+    document.removeEventListener('pointermove',  handlePointerMove);
+    document.removeEventListener('pointerup',    handlePointerUp);
+    document.removeEventListener('pointercancel',handlePointerUp);
+    activeMagnet = null;
+}
+
+function returnToBank(magnet) {
+    magnet.style.position = 'relative';
+    magnet.style.left = 'auto';
+    magnet.style.top  = 'auto';
+    magnet.style.margin = '0';
+    bankContainer.appendChild(magnet);
+    // Afficher hint si vide
+    if (fridgeCanvas.querySelectorAll('.magnet').length === 0) {
+        fridgeHint.style.display = 'flex';
+    }
+}
+
+// ── VÉRIFICATION D'ACCORD ────────────────────────────────────────────────────
+function checkGrammarCollision(movedMagnet) {
+    var magnetsOnFridge = Array.from(fridgeCanvas.querySelectorAll('.magnet'));
+    var rectA = movedMagnet.getBoundingClientRect();
+
+    var nearestLeft = null;
+    var bestDist = Infinity;
+
+    magnetsOnFridge.forEach(function(magnetB) {
+        if (magnetB === movedMagnet) return;
+        var rectB = magnetB.getBoundingClientRect();
+        var sameLine = Math.abs(rectA.top - rectB.top) < 35;
+        var isLeft   = rectB.right <= rectA.left + 25;
+        var dist     = rectA.left - rectB.right;
+        var isClose  = dist > -25 && dist < 50;
+        if (sameLine && isLeft && isClose && dist < bestDist) {
+            bestDist = dist;
+            nearestLeft = magnetB;
+        }
+    });
+
+    if (!nearestLeft) return;
+
+    var type1 = nearestLeft.dataset.type;
+    var type2 = movedMagnet.dataset.type;
+    var gen1  = nearestLeft.dataset.gen;
+    var num1  = nearestLeft.dataset.num;
+    var gen2  = movedMagnet.dataset.gen;
+    var num2  = movedMagnet.dataset.num;
+
+    var hasError = false;
+    var errorMsg = '';
+
+    if (type1==='det' && type2==='noun') {
+        if (!checkAgreement(gen1,gen2,num1,num2)) {
+            hasError = true;
+            errorMsg = '⚠️ Le déterminant ne s\'accorde pas avec le nom (genre ou nombre).';
+        }
+    }
+    if ((type1==='noun'||type1==='det') && type2==='adj') {
+        var refGen = nearestLeft.dataset.gen;
+        var refNum = nearestLeft.dataset.num;
+        if (!checkAgreement(refGen,gen2,refNum,num2)) {
+            hasError = true;
+            errorMsg = '⚠️ L\'adjectif doit s\'accorder avec le nom (genre/nombre).';
+        }
+    }
+    if (type1==='adj' && type2==='noun') {
+        if (!checkAgreement(gen1,gen2,num1,num2)) {
+            hasError = true;
+            errorMsg = '⚠️ Attention à l\'accord entre l\'adjectif et le nom.';
+        }
+    }
+
+    if (hasError) {
+        showFeedback(errorMsg, 'error');
+        movedMagnet.style.top = nearestLeft.style.top;
+        movedMagnet.classList.add('repelled');
+        setTimeout(function() {
+            movedMagnet.classList.remove('repelled');
+        }, 450);
+    } else {
+        // Snap propre
+        var fridgeRect = fridgeCanvas.getBoundingClientRect();
+        var nlRect     = nearestLeft.getBoundingClientRect();
+        var newLeft    = (nlRect.right - fridgeRect.left) + 6;
+        movedMagnet.style.top  = nearestLeft.style.top;
+        movedMagnet.style.left = newLeft + 'px';
+        movedMagnet.classList.add('snapped');
+        setTimeout(function(){ movedMagnet.classList.remove('snapped'); }, 250);
+
+        // Message positif aléatoire
+        var msgs = ['✅ Parfait ! L\'accord est correct.', '🌟 Bravo, bel accord !', '✨ Super, c\'est bien accordé !'];
+        showFeedback(msgs[Math.floor(Math.random()*msgs.length)], 'success');
+    }
+}
+
+function checkAgreement(g1, g2, n1, n2) {
+    var gOk = (g1===g2)||(g1==='b')||(g2==='b');
+    var nOk = (n1===n2)||(n1==='b')||(n2==='b');
+    return gOk && nOk;
+}
+
+// ── FEEDBACK ─────────────────────────────────────────────────────────────────
+var feedbackTimer = null;
+function showFeedback(text, type) {
+    feedbackToast.textContent = text;
+    if (type==='error') {
+        feedbackToast.style.background = '#fff1f2';
+        feedbackToast.style.borderColor = '#f87171';
+        feedbackToast.style.color = '#991b1b';
+    } else {
+        feedbackToast.style.background = '#f0fdf4';
+        feedbackToast.style.borderColor = '#4ade80';
+        feedbackToast.style.color = '#166534';
+    }
+    feedbackToast.style.opacity = '1';
+    if (feedbackTimer) clearTimeout(feedbackTimer);
+    feedbackTimer = setTimeout(function(){
+        feedbackToast.style.opacity = '0';
+    }, 3000);
+}
+
+// ── ACTIONS GLOBALES ─────────────────────────────────────────────────────────
+function clearCanvas() {
+    var onFridge = Array.from(fridgeCanvas.querySelectorAll('.magnet'));
+    onFridge.forEach(function(m){ returnToBank(m); });
+    fridgeHint.style.display = 'flex';
+}
+
+var panelOpen = true;
+function togglePanel() {
+    var panel = document.getElementById('accord-panel');
+    panelOpen = !panelOpen;
+    if (panelOpen) {
+        panel.classList.remove('collapsed');
+        panel.querySelector('.panel-toggle').textContent = '◀';
+    } else {
+        panel.classList.add('collapsed');
+        panel.querySelector('.panel-toggle').textContent = '▶';
+    }
+}
+
+// ── MENU CONTEXTUEL (nombre des noms / conjugaison des verbes) ────────────────
+var ctxMenu      = document.getElementById('ctx-menu');
+var ctxRows      = document.getElementById('ctx-rows');
+var ctxTarget    = null;
+var longPressTimer = null;
+
+function openCtxMenu(magnet, x, y) {
+    ctxTarget = magnet;
+    var root  = magnet.dataset.root;
+    var type  = magnet.dataset.type;
+    if (!root) return;
+
+    ctxRows.innerHTML = '';
+
+    if (type === 'verb') {
+        // ── MODE CONJUGAISON ──────────────────────────────────────────────
+        var conj = conjugations[root];
+        if (!conj) return;
+
+        var title = ctxMenu.querySelector('.ctx-title');
+        title.innerHTML = '🔀 Conjuguer <em style="font-weight:400;color:#6366f1">' + conj.label + '</em>';
+
+        // Deux sections : Singulier / Pluriel
+        var sections = [
+            { label:'Singulier', indices:[0,1,2] },
+            { label:'Pluriel',   indices:[3,4,5] }
+        ];
+
+        sections.forEach(function(sec) {
+            // En-tête de section
+            var sep = document.createElement('div');
+            sep.style.cssText = 'padding:3px 10px 1px;font-size:0.6rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;background:#f8fafc;border-bottom:1px solid #f1f5f9;';
+            sep.textContent = sec.label;
+            ctxRows.appendChild(sep);
+
+            sec.indices.forEach(function(i) {
+                var persKey  = PERS_KEYS[i];
+                var forme    = conj.formes[i];
+                var pronom   = PRONOMS[i];
+                var isCurrent = (magnet.dataset.pers === persKey);
+
+                var row = document.createElement('div');
+                row.className = 'ctx-row' + (isCurrent ? ' active' : '');
+
+                var pronSpan = document.createElement('span');
+                pronSpan.style.cssText = 'color:#94a3b8;font-size:0.72rem;min-width:54px;display:inline-block;';
+                pronSpan.textContent = pronom;
+
+                var formeSpan = document.createElement('span');
+                formeSpan.style.cssText = 'font-weight:700;font-size:0.82rem;';
+                formeSpan.textContent = forme;
+
+                row.appendChild(pronSpan);
+                row.appendChild(formeSpan);
+
+                if (isCurrent) {
+                    var check = document.createElement('span');
+                    check.style.cssText = 'margin-left:auto;color:#4f46e5;font-size:0.8rem;';
+                    check.textContent = '✓';
+                    row.appendChild(check);
+                }
+
+                (function(pk, f, pi) {
+                    row.addEventListener('pointerdown', function(e) {
+                        e.stopPropagation();
+                        applyVerbChange(ctxTarget, pk, f, pi);
+                        closeCtxMenu();
+                    });
+                })(persKey, forme, i);
+
+                ctxRows.appendChild(row);
+            });
+        });
+
+    } else {
+        // ── MODE NOMBRE (noms / mots poétiques) ──────────────────────────
+        var title2 = ctxMenu.querySelector('.ctx-title');
+        title2.innerHTML = '🔄 Changer le nombre';
+
+        var forms = vocabulary.filter(function(w) { return w.root === root; });
+        if (forms.length < 2) return;
+
+        forms.forEach(function(form) {
+            var isCurrent = (form.num === magnet.dataset.num);
+            var row = document.createElement('div');
+            row.className = 'ctx-row' + (isCurrent ? ' active' : '');
+
+            var tag = document.createElement('span');
+            tag.className = 'ctx-tag ' + (form.num === 's' ? 'sing' : 'plur');
+            tag.textContent = form.num === 's' ? 'sing.' : 'plur.';
+
+            var label = document.createElement('span');
+            label.style.cssText = 'font-weight:700;font-size:0.82rem;margin-left:4px;';
+            label.textContent = form.text;
+
+            row.appendChild(tag);
+            row.appendChild(label);
+
+            if (isCurrent) {
+                var check = document.createElement('span');
+                check.style.cssText = 'margin-left:auto;color:#4f46e5;';
+                check.textContent = '✓';
+                row.appendChild(check);
+            }
+
+            (function(f) {
+                row.addEventListener('pointerdown', function(e) {
+                    e.stopPropagation();
+                    applyNounChange(ctxTarget, f);
+                    closeCtxMenu();
+                });
+            })(form);
+            ctxRows.appendChild(row);
+        });
+    }
+
+    // Positionner le menu
+    ctxMenu.classList.add('visible');
+    var menuW = 200;
+    var menuH = ctxRows.children.length * 30 + 80;
+    var finalX = (x + menuW > window.innerWidth)  ? x - menuW : x;
+    var finalY = (y + menuH > window.innerHeight) ? y - menuH : y;
+    ctxMenu.style.left = Math.max(4, finalX) + 'px';
+    ctxMenu.style.top  = Math.max(4, finalY) + 'px';
+}
+
+function closeCtxMenu() {
+    ctxMenu.classList.remove('visible');
+    ctxTarget = null;
+}
+
+document.addEventListener('pointerdown', function(e) {
+    if (!ctxMenu.contains(e.target)) closeCtxMenu();
+});
+
+// Appliquer un changement de conjugaison sur un aimant verbe
+function applyVerbChange(magnet, persKey, forme, persIndex) {
+    magnet.dataset.pers = persKey;
+    magnet.dataset.num  = NUM_PAR_PERS[persKey];
+
+    var textEl = magnet.querySelector('.magnet-text');
+    if (textEl) textEl.textContent = forme;
+
+    // Mettre à jour le badge : affiche la personne
+    var persLabels = ['1ʳᵉs','2ᵉs','3ᵉs','1ʳᵉp','2ᵉp','3ᵉp'];
+    var badgeEl = magnet.querySelector('.magnet-badge');
+    if (badgeEl) badgeEl.textContent = persLabels[persIndex];
+
+    // Mettre à jour l'icône num-indicator
+    var numEl = magnet.querySelector('.num-indicator');
+    if (numEl) numEl.textContent = persIndex < 3 ? '①' : '②';
+
+    magnet.classList.add('snapped');
+    setTimeout(function(){ magnet.classList.remove('snapped'); }, 250);
+
+    showFeedback('🔀 ' + PRONOMS[persIndex] + ' ' + forme, 'success');
+}
+
+// Appliquer un changement de nombre sur un aimant nom/poétique
+function applyNounChange(magnet, newForm) {
+    magnet.dataset.id  = newForm.id;
+    magnet.dataset.num = newForm.num;
+
+    var badge   = makeBadge(newForm.gen, newForm.num);
+    var numIcon = newForm.num === 's' ? '①' : '②';
+
+    var textEl = magnet.querySelector('.magnet-text');
+    if (textEl) textEl.textContent = newForm.text;
+
+    var badgeEl = magnet.querySelector('.magnet-badge');
+    if (badge) {
+        if (badgeEl) { badgeEl.textContent = badge; }
+        else {
+            var b = document.createElement('span');
+            b.className = 'magnet-badge';
+            b.textContent = badge;
+            magnet.insertBefore(b, magnet.querySelector('.num-indicator'));
+        }
+    } else if (badgeEl) { badgeEl.textContent = ''; }
+
+    var numEl = magnet.querySelector('.num-indicator');
+    if (numEl) numEl.textContent = numIcon;
+
+    magnet.classList.add('snapped');
+    setTimeout(function(){ magnet.classList.remove('snapped'); }, 250);
+
+    var msg = newForm.num === 's' ? '① Singulier : ' + newForm.text : '② Pluriel : ' + newForm.text;
+    showFeedback(msg, 'success');
+}
+
+// Appui long (tactile)
+function setupLongPress(magnet) {
+    magnet.addEventListener('pointerdown', function(e) {
+        if (magnet.parentElement !== fridgeCanvas) return;
+        if (!magnet.dataset.root) return;
+        longPressTimer = setTimeout(function() {
+            openCtxMenu(magnet, e.clientX, e.clientY);
+        }, 600);
+    });
+    magnet.addEventListener('pointermove', function() { clearTimeout(longPressTimer); });
+    magnet.addEventListener('pointerup',   function() { clearTimeout(longPressTimer); });
+}
+
+// ── DÉMARRAGE ────────────────────────────────────────────────────────────────
+initBank();
+</script>
+</body>
+</html>

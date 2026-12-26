@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le Détecteur de Fractions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --papier: #F0F6FB;
+  --carte: #FFFFFF;
+  --encre: #1E293B;
+  --marine: #312E81;
+  --indigo: #4338CA;
+  --indigo-pale: #E0E7FF;
+  --pos: #15803D;
+  --pos-texte: #166534;
+  --pos-pale: #F0FDF4;
+  --neg: #B91C1C;
+  --neg-texte: #991B1B;
+  --neg-pale: #FEF2F2;
+  --jaune: #B87D00;
+  --bleu-trait: #1C2A4A;
+  --gris: #475569;
+  --gris-clair: #64748B;
+  --trait: #E2E8F0;
+  color-scheme: light;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background-color: var(--papier);
+  background-image: repeating-linear-gradient(45deg, transparent, transparent 22px, rgba(67, 56, 202, 0.045) 22px, rgba(67, 56, 202, 0.045) 24px);
+  color: var(--encre);
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+[hidden] { display: none !important; }
+button { font-family: inherit; }
+button:focus-visible { outline: 4px solid #FFC83D; outline-offset: 2px; }
+button:disabled { cursor: default; }
+
+.app {
+  background: var(--carte);
+  border-radius: 28px;
+  border: 4px solid var(--indigo-pale);
+  box-shadow: 0 14px 40px rgba(49, 46, 129, 0.12);
+  width: min(1060px, 100%);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- En-tête ---- */
+header {
+  background: var(--marine);
+  color: #ffffff;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.titre {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: 24px;
+}
+.titre svg { flex: none; color: #C7D2FE; }
+.titre-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pastille-score {
+  background: rgba(255, 255, 255, 0.14);
+  border: 2px solid rgba(199, 210, 254, 0.5);
+  border-radius: 13px;
+  padding: 4px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.pastille-score .etiq { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #C7D2FE; }
+.pastille-score .val { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 22px; color: #ffffff; }
+.btn-clair {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 54px;
+  padding: 6px 14px;
+  border-radius: 13px;
+  border: 3px solid rgba(199, 210, 254, 0.6);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+}
+.btn-clair:active { transform: translateY(3px); box-shadow: 0 0 0 rgba(0, 0, 0, 0.25); }
+.btn-clair svg { flex: none; }
+
+/* ---- Corps ---- */
+.corps {
+  display: flex;
+  gap: 22px;
+  padding: 20px;
+  align-items: flex-start;
+}
+.panneau {
+  width: 300px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.carte-bloc {
+  background: var(--carte);
+  border: 3px solid var(--indigo-pale);
+  border-radius: 20px;
+  padding: 16px;
+}
+.carte-bloc .entete {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--gris-clair);
+  margin-bottom: 10px;
+}
+.zone-cible {
+  background: var(--indigo-pale);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.grande-frac {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: 56px;
+  line-height: 1.05;
+  color: var(--marine);
+  font-variant-numeric: tabular-nums;
+}
+.grande-frac .barre { width: 90px; height: 6px; background: var(--indigo); border-radius: 3px; margin: 8px 0; }
+.bandeau-objectif {
+  background: #ffffff;
+  border: 2px solid var(--indigo-pale);
+  border-radius: 13px;
+  padding: 10px 14px;
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--encre);
+  text-align: center;
+}
+.bandeau-objectif .nb { color: var(--indigo); font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 700; }
+
+.prog-textes { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.prog-textes .t { font-weight: 800; color: var(--encre); font-size: 15px; }
+#progression-texte { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 19px; color: var(--gris); font-variant-numeric: tabular-nums; }
+#progression-texte.fini { color: var(--pos-texte); }
+.piste { background: #EEF2F7; border: 2px solid var(--trait); border-radius: 99px; height: 18px; overflow: hidden; margin-bottom: 12px; }
+#barre { background: var(--pos); height: 100%; width: 0%; border-radius: 99px; transition: width 0.4s ease-out; }
+#feedback {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--gris);
+  background: #EEF2F7;
+  border-radius: 12px;
+  padding: 8px 10px;
+  font-variant-numeric: tabular-nums;
+}
+#feedback.bon { background: var(--pos-pale); color: var(--pos-texte); border: 2px solid #BBF7D0; }
+#feedback.mauvais { background: var(--neg-pale); color: var(--neg-texte); border: 2px solid #FECACA; }
+
+#btn-defi {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 20px;
+  border: 4px solid #166534;
+  border-radius: 15px;
+  background: var(--pos);
+  color: #ffffff;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: 19px;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #166534;
+}
+#btn-defi:active { transform: translateY(5px); box-shadow: 0 0 0 #166534; }
+#btn-defi svg { flex: none; }
+
+/* ---- Grille de jeu ---- */
+#grille {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.carte {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background: #ffffff;
+  border: 4px solid var(--trait);
+  border-radius: 22px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  overflow: hidden;
+  animation: popCarte 0.35s ease-out backwards;
+  transition: none;
+  touch-action: manipulation;
+}
+.carte:active { transform: scale(0.95); }
+.carte svg, .carte .frac-num { width: 82%; height: 82%; }
+.carte.trouvee {
+  border-color: var(--pos);
+  background: var(--pos-pale);
+}
+.badge-check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 38px;
+  height: 38px;
+  background: #ffffff;
+  border: 3px solid var(--pos);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--pos-texte);
+  animation: popCarte 0.3s ease-out;
+}
+.carte.erreur {
+  border-color: var(--neg);
+  background: var(--neg-pale);
+  animation: secousse 0.4s;
+}
+.frac-num {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  color: var(--jaune);
+  font-size: 52px;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.frac-num .barre { width: 64px; height: 6px; background: var(--jaune); border-radius: 3px; margin: 6px 0; }
+
+@keyframes popCarte {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.05); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes secousse {
+  10%, 90% { transform: translateX(-3px); }
+  20%, 80% { transform: translateX(5px); }
+  30%, 50%, 70% { transform: translateX(-8px); }
+  40%, 60% { transform: translateX(8px); }
+}
+
+/* ---- Confettis ---- */
+#confettis {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 30;
+  pointer-events: none;
+  display: none;
+}
+
+/* ---- Modale enseignant ---- */
+#modale-ens {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(49, 46, 129, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+.modale-carte {
+  background: #ffffff;
+  border-radius: 22px;
+  border: 4px solid var(--indigo);
+  padding: 26px 30px;
+  width: min(680px, 94vw);
+  max-height: 86vh;
+  overflow-y: auto;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
+}
+.modale-carte h2 {
+  font-family: 'Fredoka', sans-serif;
+  color: var(--marine);
+  font-size: 26px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.modale-carte h2 svg { flex: none; color: var(--indigo); }
+.modale-carte h3 {
+  font-family: 'Fredoka', sans-serif;
+  color: var(--indigo);
+  font-size: 17px;
+  margin: 16px 0 6px;
+}
+.modale-carte p, .modale-carte li { font-size: 15px; line-height: 1.55; color: var(--encre); }
+.modale-carte ul { padding-left: 22px; margin: 6px 0; }
+.modale-carte .credit { margin-top: 16px; font-weight: 800; color: var(--gris); font-size: 13px; text-align: right; }
+#btn-fermer-modale {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 54px;
+  padding: 8px 20px;
+  margin-top: 18px;
+  border-radius: 14px;
+  border: 3px solid var(--indigo-pale);
+  background: #ffffff;
+  color: var(--marine);
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--indigo-pale);
+}
+#btn-fermer-modale:active { transform: translateY(3px); box-shadow: 0 0 0 var(--indigo-pale); }
+
+footer {
+  background: #ffffff;
+  border-top: 2px solid var(--trait);
+  padding: 5px 18px;
+  text-align: right;
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--gris-clair);
+}
+
+/* ---- Mode grand écran (repli du plein écran) ---- */
+body.grand { padding: 8px; }
+body.grand .app { width: 100%; max-width: none; border-radius: 16px; }
+body.grand footer, body.grand #btn-ens { display: none; }
+body.grand header { position: relative; }
+
+@media (max-width: 900px) {
+  .corps { flex-direction: column; }
+  .panneau { width: 100%; flex-direction: row; flex-wrap: wrap; }
+  .panneau .carte-bloc { flex: 1 1 260px; }
+  .panneau #btn-defi { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .carte, .badge-check { animation: none; }
+  .carte.erreur { animation: none; }
+  #barre { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <h1 class="titre">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M10.5 7.5v6"/><path d="M7.5 10.5h6"/></svg>
+      Le Détecteur de Fractions
+    </h1>
+    <div class="titre-actions">
+      <div class="pastille-score">
+        <span class="etiq">Score</span>
+        <span class="val" id="score">0</span>
+      </div>
+      <button type="button" id="btn-ens" class="btn-clair">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h7a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h7z"/></svg>
+        <span>Pour l'enseignant</span>
+      </button>
+      <button type="button" id="plein" class="btn-clair" aria-label="Plein écran">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M15 4h5v5"/><path d="M20 15v5h-5"/><path d="M9 20H4v-5"/></svg>
+        <span>Plein écran</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="corps">
+    <div class="panneau">
+      <div class="carte-bloc">
+        <div class="entete">Cible à trouver</div>
+        <div class="zone-cible">
+          <div class="grande-frac">
+            <span id="cible-num">1</span>
+            <div class="barre"></div>
+            <span id="cible-den">2</span>
+          </div>
+        </div>
+        <div class="bandeau-objectif">Trouve les <span class="nb" id="cible-total">4</span> équivalents !</div>
+      </div>
+
+      <div class="carte-bloc">
+        <div class="entete">Progression</div>
+        <div class="prog-textes">
+          <span class="t">Cartes trouvées</span>
+          <span id="progression-texte">0 / 4</span>
+        </div>
+        <div class="piste"><div id="barre"></div></div>
+        <div id="feedback" aria-live="polite">Observe bien les portions : trouve les fractions équivalentes à la cible !</div>
+      </div>
+
+      <button type="button" id="btn-defi" hidden>
+        <span>Nouveau défi</span>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+
+    <div id="grille"></div>
+  </div>
+
+  <footer>Outil conçu par M. Rodrigue Oligny, EAO</footer>
+</div>
+
+<canvas id="confettis" width="1000" height="600" aria-hidden="true"></canvas>
+
+<div id="modale-ens" role="dialog" aria-modal="true" aria-label="Pour l'enseignant" hidden>
+  <div class="modale-carte">
+    <h2>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h7a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h7z"/></svg>
+      Pour l'enseignant
+    </h2>
+    <p>Un jeu rapide pour automatiser la reconnaissance des fractions équivalentes, seul ou au TBI.</p>
+    <h3>Fonctionnement</h3>
+    <ul>
+      <li>Une fraction cible s'affiche en grand. Parmi les 9 cartes du plateau, 4 ou 5 montrent une fraction équivalente (multipliée en haut et en bas par le même nombre).</li>
+      <li>Les autres cartes sont des leurres : des fractions proches, mais aux proportions différentes.</li>
+      <li>Une bonne carte vaut 10 points, une erreur en retire 2, et chaque niveau complété rapporte 50 points de bonus.</li>
+    </ul>
+    <h3>Les quatre représentations</h3>
+    <p>La même quantité apparaît en tarte, en barre, en ensemble de points ou à l'écrit : l'élève apprend à reconnaître la proportion au-delà de la forme.</p>
+    <h3>Vocabulaire à installer</h3>
+    <p>Fraction équivalente, numérateur, dénominateur, proportion.</p>
+    <h3>Lien avec le curriculum</h3>
+    <p>Curriculum de l'Ontario (2020), Mathématiques, 5e année, domaine B : Nombres - reconnaître des fractions équivalentes à l'aide de représentations variées et expliquer son raisonnement.</p>
+    <p class="credit">Outil conçu par M. Rodrigue Oligny, EAO</p>
+    <button type="button" id="btn-fermer-modale">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+      <span>Fermer</span>
+    </button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var SOURCE = "";
+  try { SOURCE = "<!doctype html>\n" + document.documentElement.outerHTML; } catch (e) {}
+
+  var MOUVEMENT_REDUIT = false;
+  try {
+    if (window.matchMedia) {
+      MOUVEMENT_REDUIT = !!(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    }
+  } catch (e) { MOUVEMENT_REDUIT = false; }
+
+  function $(id) { return document.getElementById(id); }
+
+  /* ---- État du jeu ---- */
+  var CIBLES = [
+    { n: 1, d: 2 }, { n: 1, d: 3 }, { n: 1, d: 4 },
+    { n: 3, d: 4 }, { n: 2, d: 3 }, { n: 2, d: 5 },
+    { n: 3, d: 5 }, { n: 1, d: 5 }
+  ];
+  var TYPES = ["tarte", "barre", "ensemble", "nombre"];
+  var MESSAGES_POSITIFS = [
+    "Exact ! Les deux fractions montrent la même quantité.",
+    "Bien vu ! C'est équivalent.",
+    "Super ! Même proportion, autres nombres.",
+    "Oui ! Une autre équivalence trouvée."
+  ];
+  var MESSAGES_ERREURS = [
+    "Presque ! Les parts ne montrent pas la même quantité.",
+    "Oups ! Cette proportion est différente."
+  ];
+
+  var cible = { n: 1, d: 2 };
+  var total = 4;
+  var trouve = 0;
+  var score = 0;
+  var cartes = [];
+  var termine = false;
+  var indiceMessage = 0;
+  var timerErreur = null;
+  var grille = $("grille");
+
+  /* ---- Utilitaires ---- */
+  function melanger(arr) {
+    var i, j, tmp;
+    for (i = arr.length - 1; i > 0; i--) {
+      j = Math.floor(Math.random() * (i + 1));
+      tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+    return arr;
+  }
+  function equivalents(n1, d1, n2, d2) {
+    return n1 * d2 === n2 * d1;
+  }
+
+  /* ---- Représentations SVG ---- */
+  function svgTarte(n, d) {
+    var s = "<svg viewBox='0 0 100 100' role='img'>";
+    var i, debut, fin, gdArc, x1, y1, x2, y2, rempli;
+    s += "<circle cx='50' cy='50' r='45' fill='#EEF2F7' stroke='#94A3B8' stroke-width='3'/>";
+    for (i = 0; i < d; i++) {
+      debut = (i * 2 * Math.PI / d) - Math.PI / 2;
+      fin = ((i + 1) * 2 * Math.PI / d) - Math.PI / 2;
+      gdArc = (2 * Math.PI / d) > Math.PI ? 1 : 0;
+      x1 = 50 + 45 * Math.cos(debut);
+      y1 = 50 + 45 * Math.sin(debut);
+      x2 = 50 + 45 * Math.cos(fin);
+      y2 = 50 + 45 * Math.sin(fin);
+      rempli = i < n ? "#3B6FD9" : "transparent";
+      s += "<path d='M 50 50 L " + x1 + " " + y1 + " A 45 45 0 " + gdArc + " 1 " + x2 + " " + y2 + " Z'"
+          + " fill='" + rempli + "' stroke='#1C2A4A' stroke-width='2' stroke-linejoin='round'/>";
+    }
+    return s + "</svg>";
+  }
+
+  function svgBarre(n, d) {
+    var s = "<svg viewBox='0 0 100 100' role='img'>";
+    var largeur = 90, hauteur = 48, gx = 5, gy = 26;
+    var seg = largeur / d;
+    var i, x;
+    s += "<rect x='" + gx + "' y='" + gy + "' width='" + largeur + "' height='" + hauteur + "' rx='4' fill='#EEF2F7' stroke='#94A3B8' stroke-width='3'/>";
+    for (i = 0; i < d; i++) {
+      x = gx + i * seg;
+      if (i < n) {
+        s += "<rect x='" + x + "' y='" + gy + "' width='" + seg + "' height='" + hauteur + "' fill='#2B8A3E'/>";
+      }
+      if (i > 0) {
+        s += "<line x1='" + x + "' y1='" + gy + "' x2='" + x + "' y2='" + (gy + hauteur) + "' stroke='#1C2A4A' stroke-width='2'/>";
+      }
+    }
+    s += "<rect x='" + gx + "' y='" + gy + "' width='" + largeur + "' height='" + hauteur + "' rx='4' fill='none' stroke='#1C2A4A' stroke-width='3'/>";
+    return s + "</svg>";
+  }
+
+  function svgEnsemble(n, d) {
+    var s = "<svg viewBox='0 0 100 100' role='img'>";
+    var cols = Math.ceil(Math.sqrt(d));
+    var rangs = Math.ceil(d / cols);
+    var pasX = 80 / cols, pasY = 80 / rangs;
+    var departX = 10 + pasX / 2, departY = 10 + pasY / 2;
+    var r = Math.min(pasX, pasY) * 0.36;
+    var hauteurGrille = rangs * pasY;
+    var decalY = (80 - hauteurGrille) / 2;
+    var i, col, rang, cx, cy, rempli, trait;
+    for (i = 0; i < d; i++) {
+      col = i % cols;
+      rang = Math.floor(i / cols);
+      cx = departX + col * pasX;
+      cy = departY + rang * pasY + decalY;
+      rempli = i < n ? "#8C4FD1" : "#E2E8F0";
+      trait = i < n ? "#5B21B6" : "#94A3B8";
+      s += "<circle cx='" + cx + "' cy='" + cy + "' r='" + r + "' fill='" + rempli + "' stroke='" + trait + "' stroke-width='2'/>";
+    }
+    return s + "</svg>";
+  }
+
+  function htmlNombre(n, d) {
+    return "<div class='frac-num'><span>" + n + "</span><div class='barre'></div><span>" + d + "</span></div>";
+  }
+
+  function contenuCarte(carte) {
+    if (carte.type === "tarte") { return svgTarte(carte.n, carte.d); }
+    if (carte.type === "barre") { return svgBarre(carte.n, carte.d); }
+    if (carte.type === "ensemble") { return svgEnsemble(carte.n, carte.d); }
+    return htmlNombre(carte.n, carte.d);
+  }
+
+  function badgeCheck() {
+    var b = document.createElement("div");
+    b.className = "badge-check";
+    b.innerHTML = "<svg width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M5 13l4 4 10-10'/></svg>";
+    return b;
+  }
+
+  /* ---- Génération d'un niveau ---- */
+  function genererNiveau() {
+    cible = CIBLES[Math.floor(Math.random() * CIBLES.length)];
+    var demandes = 4 + (Math.random() < 0.5 ? 0 : 1);
+    var multsValides = [];
+    var m;
+    for (m = 1; m <= 12; m++) {
+      if (cible.d * m <= 24) { multsValides.push(m); }
+    }
+    total = Math.min(demandes, multsValides.length);
+    trouve = 0;
+    termine = false;
+    cartes = [];
+
+    var utilise = {};
+    var choisis = melanger(multsValides.slice(0)).slice(0, total);
+    var i, num, den;
+    for (i = 0; i < total; i++) {
+      num = cible.n * choisis[i];
+      den = cible.d * choisis[i];
+      cartes.push({ n: num, d: den, ok: true, trouvee: false, type: "" });
+      utilise[num + "/" + den] = true;
+    }
+
+    var essais = 0;
+    while (cartes.length < 9 && essais < 400) {
+      essais++;
+      den = 2 + Math.floor(Math.random() * 11);
+      num = 1 + Math.floor(Math.random() * (den - 1));
+      if (utilise[num + "/" + den]) { continue; }
+      if (equivalents(num, den, cible.n, cible.d)) { continue; }
+      cartes.push({ n: num, d: den, ok: false, trouvee: false, type: "" });
+      utilise[num + "/" + den] = true;
+    }
+
+    melanger(cartes);
+    var tourne = melanger(TYPES.slice(0));
+    for (i = 0; i < cartes.length; i++) {
+      cartes[i].type = tourne[i % 4];
+    }
+
+    afficherNiveau();
+  }
+
+  function afficherNiveau() {
+    $("cible-num").textContent = String(cible.n);
+    $("cible-den").textContent = String(cible.d);
+    $("cible-total").textContent = String(total);
+    $("btn-defi").hidden = true;
+    grille.innerHTML = "";
+    var i, el;
+    for (i = 0; i < cartes.length; i++) {
+      el = document.createElement("button");
+      el.type = "button";
+      el.className = "carte";
+      el.style.animationDelay = (i * 0.04) + "s";
+      el.setAttribute("data-n", String(cartes[i].n));
+      el.setAttribute("data-d", String(cartes[i].d));
+      el.setAttribute("data-ok", cartes[i].ok ? "1" : "0");
+      el.setAttribute("data-type", cartes[i].type);
+      el.setAttribute("aria-label", "Fraction : " + cartes[i].n + " sur " + cartes[i].d);
+      el.innerHTML = contenuCarte(cartes[i]);
+      if (cartes[i].trouvee) {
+        el.classList.add("trouvee");
+        el.disabled = true;
+        el.appendChild(badgeCheck());
+      }
+      ecouterCarte(el, cartes[i]);
+      grille.appendChild(el);
+    }
+    majProgression();
+  }
+
+  function ecouterCarte(el, carte) {
+    el.addEventListener("click", function () {
+      gererClic(el, carte);
+    });
+  }
+
+  /* ---- Logique du jeu ---- */
+  function gererClic(el, carte) {
+    if (termine || carte.trouvee) { return; }
+
+    if (carte.ok) {
+      carte.trouvee = true;
+      el.classList.add("trouvee");
+      el.disabled = true;
+      el.appendChild(badgeCheck());
+      trouve++;
+      score += 10;
+      dire(MESSAGES_POSITIFS[indiceMessage % MESSAGES_POSITIFS.length], "bon");
+      indiceMessage++;
+      majProgression();
+      if (trouve >= total) { victoire(); }
+    } else {
+      el.classList.remove("erreur");
+      void el.offsetWidth;
+      el.classList.add("erreur");
+      score = Math.max(0, score - 2);
+      dire(MESSAGES_ERREURS[indiceMessage % MESSAGES_ERREURS.length], "mauvais");
+      indiceMessage++;
+      if (timerErreur) { clearTimeout(timerErreur); }
+      timerErreur = setTimeout(function () {
+        el.classList.remove("erreur");
+      }, 450);
+    }
+    $("score").textContent = String(score);
+  }
+
+  function dire(texte, humeur) {
+    var fb = $("feedback");
+    fb.textContent = texte;
+    fb.className = humeur === "bon" ? "bon" : (humeur === "mauvais" ? "mauvais" : "");
+  }
+
+  function majProgression() {
+    var pt = $("progression-texte");
+    pt.textContent = trouve + " / " + total;
+    pt.classList.remove("fini");
+    var pct = total > 0 ? (trouve / total) * 100 : 0;
+    $("barre").style.width = pct + "%";
+  }
+
+  function victoire() {
+    termine = true;
+    score += 50;
+    $("score").textContent = String(score);
+    var pt = $("progression-texte");
+    pt.classList.add("fini");
+    dire("Niveau complété ! Tu as trouvé toutes les équivalences. Bravo !", "bon");
+    $("btn-defi").hidden = false;
+    lancerConfettis();
+  }
+
+  /* ---- Confettis ---- */
+  var canvasConf = $("confettis");
+  var ctxConf = null;
+  try { ctxConf = canvasConf.getContext("2d"); } catch (e) { ctxConf = null; }
+
+  function lancerConfettis() {
+    if (MOUVEMENT_REDUIT || !ctxConf) { return; }
+    var couleurs = ["#4338CA", "#3B6FD9", "#2B8A3E", "#8C4FD1", "#B87D00", "#F59E0B"];
+    var particules = [];
+    var i, p;
+    for (i = 0; i < 90; i++) {
+      particules.push({
+        x: Math.random() * 1000,
+        y: -20 - Math.random() * 260,
+        vx: (Math.random() - 0.5) * 3,
+        vy: 2 + Math.random() * 3.5,
+        t: 6 + Math.random() * 6,
+        c: couleurs[Math.floor(Math.random() * couleurs.length)]
+      });
+    }
+    canvasConf.style.display = "block";
+    var image = 0;
+    var dessiner = function () {
+      var k, vivantes = [];
+      image++;
+      ctxConf.clearRect(0, 0, 1000, 600);
+      for (k = 0; k < particules.length; k++) {
+        p = particules[k];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.06;
+        if (p.y < 640) {
+          vivantes.push(p);
+          ctxConf.fillStyle = p.c;
+          ctxConf.fillRect(p.x, p.y, p.t, p.t * 0.6);
+        }
+      }
+      particules = vivantes;
+      if (image < 240 && particules.length > 0) {
+        requestAnimationFrame(dessiner);
+      } else {
+        ctxConf.clearRect(0, 0, 1000, 600);
+        canvasConf.style.display = "none";
+      }
+    };
+    requestAnimationFrame(dessiner);
+  }
+
+  /* ---- Modale enseignant ---- */
+  $("btn-ens").addEventListener("click", function () {
+    $("modale-ens").hidden = false;
+  });
+  $("btn-fermer-modale").addEventListener("click", function () {
+    $("modale-ens").hidden = true;
+  });
+  $("modale-ens").addEventListener("click", function (ev) {
+    if (ev && ev.target && ev.target.id === "modale-ens") {
+      $("modale-ens").hidden = true;
+    }
+  });
+
+  $("btn-defi").addEventListener("click", genererNiveau);
+
+  /* ---- Plein écran (motif à trois étages) ---- */
+  var bPlein = $("plein");
+
+  function estPlein() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement) || document.body.classList.contains("grand");
+  }
+  function majPlein() {
+    var s = bPlein.querySelector("span");
+    if (s) { s.textContent = estPlein() ? "Quitter" : "Plein écran"; }
+  }
+
+  function etatPourOnglet() {
+    var copie = [];
+    var i;
+    for (i = 0; i < cartes.length; i++) {
+      copie.push({ n: cartes[i].n, d: cartes[i].d, type: cartes[i].type, ok: cartes[i].ok, trouvee: cartes[i].trouvee });
+    }
+    return JSON.stringify({
+      score: score,
+      cible: { n: cible.n, d: cible.d },
+      total: total,
+      trouve: trouve,
+      termine: termine,
+      cartes: copie
+    });
+  }
+
+  function secours() {
+    var dansCadre = false, html, url, w = null;
+    try { dansCadre = window.self !== window.top; } catch (e) { dansCadre = true; }
+    if (dansCadre && SOURCE && window.Blob && window.URL) {
+      html = SOURCE.replace("<head>", "<head><script>window.ETAT_INITIAL = " + etatPourOnglet().replace(/</g, "\\u003c") + ";<\/script>");
+      try {
+        url = window.URL.createObjectURL(new window.Blob([html], { type: "text/html" }));
+        w = window.open(url, "_blank");
+      } catch (e) { w = null; }
+      if (w) { return; }
+    }
+    document.body.classList.add("grand");
+    majPlein();
+  }
+
+  function basculerPlein() {
+    var de = document.documentElement;
+    var req = de.requestFullscreen || de.webkitRequestFullscreen;
+    var sortie, res;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      sortie = document.exitFullscreen || document.webkitExitFullscreen;
+      if (sortie) { sortie.call(document); }
+      return;
+    }
+    if (document.body.classList.contains("grand")) {
+      document.body.classList.remove("grand");
+      majPlein();
+      return;
+    }
+    if (!req) { secours(); return; }
+    try {
+      res = req.call(de);
+      if (res && res.then) { res.then(null, secours); }
+    } catch (e) { secours(); }
+  }
+
+  bPlein.addEventListener("click", basculerPlein);
+  document.addEventListener("fullscreenchange", majPlein);
+  document.addEventListener("webkitfullscreenchange", majPlein);
+
+  /* ---- Restauration de l'état (nouvel onglet plein écran) ---- */
+  var depart = null;
+  try { depart = window.ETAT_INITIAL || null; } catch (e) { depart = null; }
+
+  function etatValide(e) {
+    var i, c, typesOk;
+    if (!e || typeof e !== "object") { return false; }
+    if (!e.cible || typeof e.cible.n !== "number" || typeof e.cible.d !== "number") { return false; }
+    if (e.cible.n < 1 || e.cible.d < 2 || e.cible.n >= e.cible.d) { return false; }
+    if (e.cible.d > 24) { return false; }
+    if (typeof e.score !== "number" || e.score < 0 || e.score % 1 !== 0) { return false; }
+    if (typeof e.total !== "number" || typeof e.trouve !== "number") { return false; }
+    if (!e.cartes || e.cartes.length < 4 || e.cartes.length > 12) { return false; }
+    typesOk = { tarte: 1, barre: 1, ensemble: 1, nombre: 1 };
+    var nbOk = 0, nbTrouvees = 0;
+    for (i = 0; i < e.cartes.length; i++) {
+      c = e.cartes[i];
+      if (!c || typeof c.n !== "number" || typeof c.d !== "number") { return false; }
+      if (c.n < 1 || c.d < 2 || c.n >= c.d || c.d > 24) { return false; }
+      if (!typesOk[c.type]) { return false; }
+      if (c.ok !== true && c.ok !== false) { return false; }
+      if (c.ok) { nbOk++; }
+      if (c.trouvee === true) { nbTrouvees++; }
+      if (c.trouvee !== true && c.trouvee !== false) { return false; }
+    }
+    if (nbOk !== e.total) { return false; }
+    if (nbTrouvees !== e.trouve) { return false; }
+    for (i = 0; i < e.cartes.length; i++) {
+      if (e.cartes[i].ok && !equivalents(e.cartes[i].n, e.cartes[i].d, e.cible.n, e.cible.d)) { return false; }
+    }
+    return true;
+  }
+
+  if (depart && etatValide(depart)) {
+    score = depart.score;
+    cible = { n: depart.cible.n, d: depart.cible.d };
+    total = depart.total;
+    trouve = depart.trouve;
+    cartes = [];
+    var j, c2;
+    for (j = 0; j < depart.cartes.length; j++) {
+      c2 = depart.cartes[j];
+      cartes.push({ n: c2.n, d: c2.d, type: c2.type, ok: c2.ok, trouvee: c2.trouvee === true });
+    }
+    $("score").textContent = String(score);
+    afficherNiveau();
+    if (trouve >= total && total > 0) {
+      termine = true;
+      $("btn-defi").hidden = false;
+      $("progression-texte").classList.add("fini");
+    }
+  } else {
+    genererNiveau();
+  }
+})();
+</script>
+</body>
+</html>

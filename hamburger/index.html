@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le Bâtisseur Hamburger</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:ital,wght@0,400;0,700;0,800;1,400&display=swap">
+<style>
+/* Le hamburger : quatre phrases mélangées à replacer — le pain du haut ouvre, le pain du bas conclut. Fond clair unique, pensé pour le TBI. */
+:root{
+  --fond:#fbf4ea; --papier:#ffffff; --encre:#17233b; --doux:#414d68; --trait:#e3d8c8; --creux:#f3ead9;
+  --accent:#d9480f; --soleil:#ffc93c; --reussi:#15803d; --erreur:#b01c1c;
+  --pain:#a3570f; --salade:#15803d; --viande:#8c3a2b;
+  --titre:"Fredoka","Nunito","Trebuchet MS",sans-serif;
+  --texte:"Nunito","Trebuchet MS",Verdana,sans-serif;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0}
+body{background:var(--fond);color:var(--encre);font-family:var(--texte);font-size:19px;line-height:1.6;padding-block:22px 48px;padding-inline:16px;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+::focus-visible{outline:3px solid var(--encre);outline-offset:2px}
+[hidden]{display:none!important}
+[disabled]{opacity:.45;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.app{max-width:1160px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+
+/* En-tête : logo hamburger + titre + bouton plein écran */
+.tete{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.tete .logo{flex:0 0 auto}
+.tete h1{font-family:var(--titre);font-weight:700;font-size:clamp(1.9rem,4.6vw,2.9rem);line-height:1.1}
+.tete h1 span{display:inline-block;background:linear-gradient(transparent 62%,var(--soleil) 62%);padding:0 .12em}
+.tete p{color:var(--doux);flex:1 1 260px;min-width:220px}
+#plein{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;min-height:54px;border:2px solid var(--trait);background:var(--papier);border-radius:14px;padding:8px 16px;font-weight:800;font-size:1rem}
+#plein svg{width:20px;height:20px}
+
+/* Plein écran (mode grand écran de secours) */
+body.grand .app{max-width:none}
+body.grand .tete p,body.grand .pied,body.grand .pour{display:none}
+body.grand .carte .txt{font-size:1.25rem}
+
+/* Accueil : consignes courtes + deux modes */
+.accueil{background:var(--papier);border:2px solid var(--trait);border-radius:24px;padding:24px 26px;display:flex;flex-direction:column;gap:18px}
+.consignes h2{font-family:var(--titre);font-weight:600;font-size:1.35rem;margin-bottom:8px}
+.consignes ol{padding-left:24px;display:grid;gap:6px;font-size:1.08rem}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.mode{min-height:96px;background:var(--papier);border:2px solid var(--trait);border-bottom-width:6px;border-radius:18px;padding:14px 18px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.mode:hover{border-color:var(--accent)}
+.mode:active{transform:translateY(3px);border-bottom-width:3px}
+.mode b{font-family:var(--titre);font-weight:600;font-size:1.3rem;color:var(--accent)}
+.mode span{color:var(--doux);font-size:1.02rem}
+.accueil .avis{color:var(--doux);font-size:1rem}
+
+/* Barre de progression + pointage */
+.jeu{display:flex;flex-direction:column;gap:18px}
+.barre{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.rail{flex:1;min-width:180px;height:16px;background:var(--creux);border-radius:99px;overflow:hidden}
+.rail-bande{height:100%;width:0%;background:repeating-linear-gradient(90deg,var(--accent) 0 14px,#b83e0c 14px 16px);border-radius:99px;transition:width .5s cubic-bezier(.2,1.4,.4,1)}
+.barre b{font-family:var(--titre);font-weight:600;font-variant-numeric:tabular-nums;font-size:1.15rem}
+.pastille{background:var(--papier);border:2px solid var(--trait);border-radius:99px;padding:4px 14px;font-weight:800;font-size:.95rem;font-variant-numeric:tabular-nums}
+
+/* Le comptoir : ingrédients mélangés à gauche, hamburger en construction à droite */
+.planches{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.col{border:2px solid;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px}
+#col-pool{border-color:var(--trait);border-style:dashed;background:var(--creux)}
+#col-burger{border-color:var(--pain);background:#fff6e8}
+.col-titre{display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--titre);font-weight:600;font-size:1.2rem}
+.col-titre svg{width:30px;height:30px}
+.zone{display:flex;flex-direction:column;gap:10px;min-height:110px}
+.zone:empty::after{content:"Toutes les phrases sont dans ton hamburger !";color:var(--reussi);font-size:.95rem;font-weight:700;text-align:center;padding:16px 8px;border:2px dashed var(--trait);border-radius:12px}
+#burger-zone:empty::after{content:"Ton hamburger est vide : ajoute des phrases !";color:var(--doux)}
+
+/* Cartes de phrases */
+.carte{background:var(--papier);border:2px solid var(--trait);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;animation:arrive .3s cubic-bezier(.34,1.4,.64,1) both}
+@keyframes arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.carte .layer{flex:0 0 auto;width:36px;display:flex;align-items:center;justify-content:center}
+.carte .layer svg{width:32px;height:32px}
+.carte .layer.q{font-family:var(--titre);font-weight:700;font-size:1.5rem;color:var(--doux)}
+.carte .txt{flex:1;font-weight:700;font-size:1.02rem;line-height:1.45}
+.carte.intrus{border-color:var(--erreur);border-width:3px}
+.carte.bon{border-color:var(--reussi);border-width:3px;background:#f0f9f3}
+.role{position:absolute}
+.mv{flex:0 0 auto;min-width:54px;min-height:54px;border:0;border-radius:12px;color:#fff;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(23,35,59,.25)}
+.mv:active{transform:translateY(3px);box-shadow:none}
+.mv svg{width:24px;height:24px}
+.mv.bas{background:var(--reussi)}
+.mv.haut{background:var(--erreur)}
+.badge{align-self:flex-start;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 10px;border-radius:99px;border:1.5px solid}
+.carte{position:relative}
+.badge.pi{color:var(--pain);border-color:var(--pain);background:#fdf1e3}
+.badge.pd{color:var(--salade);border-color:var(--salade);background:#e8f5ec}
+.badge.pc{color:var(--viande);border-color:var(--viande);background:#f7e9e5}
+.wrap-badge{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+
+/* Actions et retours */
+.actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.btn{min-height:54px;border:2px solid var(--trait);background:var(--papier);border-radius:14px;padding:8px 22px;font-weight:800;font-size:1.1rem}
+.btn.va{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.va:active{transform:scale(.97)}
+.retour{min-height:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-weight:800;font-size:1.12rem;text-align:center}
+.retour svg{width:24px;height:24px}
+.retour .ligne{display:flex;align-items:center;gap:10px}
+.retour.ok{color:var(--reussi)}
+.retour.non{color:var(--erreur)}
+.paragraphe{background:var(--papier);border:2px dashed var(--accent);border-radius:14px;padding:14px 18px;color:var(--encre);font-weight:700;font-size:1.05rem;display:grid;gap:8px;max-width:75ch}
+.paragraphe b{font-family:var(--titre);font-weight:600;color:var(--accent)}
+.paragraphe p{line-height:1.7}
+.ph{border-bottom:3px solid;padding-bottom:1px}
+.ph.pi{border-color:var(--pain)}
+.ph.pd{border-color:var(--salade)}
+.ph.pc{border-color:var(--viande)}
+.legende{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem}
+
+/* Écran de fin */
+.fin{background:var(--papier);border:2px solid var(--trait);border-radius:24px;padding:26px;display:flex;flex-direction:column;gap:18px;text-align:center}
+.fin h2{font-family:var(--titre);font-weight:700;font-size:1.9rem}
+.fin .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.stat{background:var(--creux);border-radius:16px;padding:14px}
+.stat b{display:block;font-family:var(--titre);font-size:1.7rem;font-variant-numeric:tabular-nums}
+.stat span{color:var(--doux);font-weight:700}
+
+/* Bloc enseignant + crédit */
+.pour{border:2px solid var(--trait);border-radius:18px;background:var(--papier);padding:4px 20px}
+.pour summary{cursor:pointer;font-family:var(--titre);font-weight:600;padding:12px 0}
+.pour div{padding-bottom:16px;display:grid;gap:8px;font-size:.98rem}
+.pied{text-align:center;color:var(--doux);font-size:.95rem}
+
+@media(max-width:959px){
+  .planches{grid-template-columns:1fr}
+  .tete{flex-direction:column;align-items:flex-start}
+}
+#confettis{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="tete">
+    <svg class="logo" width="64" height="52" viewBox="0 0 64 52" aria-hidden="true">
+      <g fill="none" stroke="var(--encre)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 22c0-9 6-13 22-13s22 4 22 13"/>
+        <path d="M10 22h44"/>
+        <path d="M8 30q4-7 8 0t8 0t8 0t8 0t8 0t8 0" opacity=".8"/>
+        <rect x="12" y="34" width="40" height="8" rx="4"/>
+        <path d="M10 48h44"/>
+        <path d="M10 48c0 3 3 4 6 4h32c3 0 6-1 6-4"/>
+      </g>
+    </svg>
+    <div>
+      <h1>Le Bâtisseur <span>Hamburger</span></h1>
+      <p>Quatre phrases mélangées, un paragraphe à reconstruire : ouverture, idées, conclusion !</p>
+    </div>
+    <button id="plein" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+      <span id="plein-lib">Plein écran</span>
+    </button>
+  </header>
+
+  <section class="accueil" id="accueil">
+    <div class="consignes">
+      <h2>Comment bâtir ton paragraphe</h2>
+      <ol>
+        <li>Lis les quatre phrases dans <strong>Ingrédients mélangés</strong>.</li>
+        <li>Construis ton hamburger : le pain du haut (introduction) en premier, les idées au milieu, le pain du bas (conclusion) en dernier.</li>
+        <li>La flèche verte ajoute une phrase, la flèche rouge la renvoie aux ingrédients.</li>
+        <li>Vérifie : quand l'ordre est parfait, ton paragraphe complet s'affiche !</li>
+      </ol>
+    </div>
+    <div class="modes">
+      <button class="mode" id="m-ordre" type="button"><b>Dans l'ordre</b><span>Les 51 paragraphes, du premier au dernier.</span></button>
+      <button class="mode" id="m-melange" type="button"><b>Mélangés</b><span>Les 51 paragraphes, dans un ordre surprise à chaque partie.</span></button>
+    </div>
+    <p class="avis">Un bon paragraphe commence par une phrase d'introduction, se développe avec des idées enchaînées, puis se termine par une conclusion.</p>
+  </section>
+
+  <section class="jeu" id="jeu" hidden>
+    <div class="barre">
+      <div class="rail"><div class="rail-bande" id="rail"></div></div>
+      <b id="compteur">1 / 51</b>
+      <span class="pastille" id="p-premier">Premier coup : 0 / 51</span>
+      <span class="pastille" id="p-serie">Série : 0</span>
+    </div>
+
+    <div class="planches">
+      <div class="col" id="col-pool">
+        <div class="col-titre">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 9.5h7M7 13h10M7 16.5h5"/></svg>
+          Ingrédients mélangés
+        </div>
+        <div class="zone" id="pool-zone"></div>
+      </div>
+      <div class="col" id="col-burger">
+        <div class="col-titre" style="color:var(--pain)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10c0-5 3-7 8-7s8 2 8 7"/><path d="M4 10h16"/><path d="M3 13q2-4 4.5 0t4.5 0t4.5 0t4.5 0" opacity=".7"/><rect x="5" y="15" width="14" height="4" rx="2"/><path d="M4 21h16"/></svg>
+          Mon hamburger
+        </div>
+        <div class="zone" id="burger-zone"></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn va" id="btn-verifier" type="button">Vérifier mon hamburger</button>
+      <button class="btn" id="btn-reset" type="button">Recommencer ce paragraphe</button>
+      <button class="btn va" id="suivant" type="button" hidden>Paragraphe suivant</button>
+    </div>
+    <p class="retour" id="retour" aria-live="polite"></p>
+  </section>
+
+  <section class="fin" id="fin" hidden>
+    <h2>Le comptoir est terminé !</h2>
+    <div class="stats">
+      <div class="stat"><b id="fin-premier">0 / 51</b><span>Paragraphes réussis du premier coup</span></div>
+      <div class="stat"><b id="fin-erreurs">0</b><span>Vérifications à reprendre</span></div>
+      <div class="stat"><b id="fin-meilleure">0</b><span>Meilleure série</span></div>
+    </div>
+    <div class="actions">
+      <button class="btn va" id="re-mel" type="button">Rejouer mélangés</button>
+      <button class="btn" id="re-ordre" type="button">Rejouer dans l'ordre</button>
+      <button class="btn" id="re-accueil" type="button">Retour au départ</button>
+    </div>
+  </section>
+
+  <details class="pour">
+    <summary>Pour l'enseignant</summary>
+    <div>
+      <p>Un paragraphe bien construit suit une <strong>structure</strong> : une phrase d'introduction qui annonce le sujet, des phrases de développement qui l'expliquent avec des liens logiques, puis une phrase de conclusion qui résume ou referme l'idée. L'élève reconstruit ici cette structure phrase par phrase.</p>
+      <p>Les badges sur chaque couche nomment le rôle attendu (introduction, développement, conclusion) : le vocabulaire structural s'affiche pendant la manipulation. Après une erreur, seules les phrases mal placées sont soulignées en rouge — à l'élève de justifier pourquoi elles ne vont pas là.</p>
+      <p>À la réussite, le <strong>paragraphe complet</strong> s'affiche en texte suivi avec le rôle de chaque phrase souligné : on peut le lire à voix haute au TBI pour entendre les enchaînements (« D'abord… De plus… C'est pourquoi… »).</p>
+      <p>Suggestion d'usage : en modelage, observer les mots indices (d'abord, ensuite, c'est pourquoi); en pratique guidée, justifier chaque placement; en autonomie, viser les réussites du premier coup.</p>
+      <p>Lien avec le curriculum de l'Ontario — Français : organisation des textes; phrase d'introduction et de conclusion; cohérence entre les phrases.</p>
+    </div>
+  </details>
+
+  <footer class="pied">Outil conçu par M. Rodrigue Oligny, EAO</footer>
+</div>
+<canvas id="confettis" hidden></canvas>
+
+<script>
+var SOURCE=""; /* Capture de la page AVANT toute modification du DOM (pour le repli plein écran). */
+try{SOURCE="<!doctype html>\n"+document.documentElement.outerHTML;}catch(e){}
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function hasard(a){return a[Math.floor(Math.random()*a.length)];}
+function brasser(a){var i,j,t;for(i=a.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+/* Les paragraphes : quatre phrases chacune, dans le bon ordre (intro, dev, dev, conclusion) */
+var PARAGRAPHES=[
+["Les chiens font de merveilleux animaux de compagnie.","D'abord, ils sont toujours heureux de nous voir quand on rentre à la maison.","De plus, ils adorent jouer à la balle et courir avec nous dans le parc.","C'est pour toutes ces raisons que le chien est le meilleur ami de l'humain."],
+["L'automne est une saison magnifique remplie de couleurs.","Les feuilles des arbres deviennent rouges, jaunes et orange.","Ensuite, le vent souffle doucement et fait tomber ces belles feuilles sur le sol.","C'est pourquoi j'adore me promener dans la forêt pendant cette période de l'année."],
+["Boire beaucoup d'eau est très important pour notre santé.","Elle permet à notre corps et à notre cerveau de bien fonctionner toute la journée.","Quand il fait très chaud dehors, l'eau nous aide aussi à nous rafraîchir.","Il ne faut donc jamais oublier d'avoir une gourde avec soi à l'école."],
+["La pomme est un fruit délicieux et très pratique pour les collations.","Elle est facile à transporter dans une boîte à lunch sans s'écraser.","De plus, elle croque sous la dent et est remplie de bonnes vitamines.","C'est vraiment le fruit parfait pour calmer une petite faim."],
+["Il faut être prudent quand on fait du vélo sur la rue.","Premièrement, il est obligatoire de porter un casque pour protéger sa tête.","Il faut aussi regarder des deux côtés avant de traverser une intersection.","En respectant ces règles de sécurité, on évite beaucoup d'accidents."],
+["Les abeilles sont des insectes essentiels pour notre planète.","Elles se promènent de fleur en fleur pour récolter le nectar et le pollen.","Ce travail permet aux plantes de faire pousser des fruits et des légumes.","Nous devons donc protéger ces petites travailleuses pour avoir de la nourriture."],
+["Apprendre à jouer d'un instrument de musique est une belle expérience.","Cela nous permet de développer notre créativité en inventant des mélodies.","Ça demande aussi beaucoup de pratique et nous apprend la patience.","Au final, la fierté de jouer une vraie chanson vaut tous ces efforts."],
+["Faire ses devoirs tout de suite après l'école est une excellente habitude.","La matière apprise dans la journée est encore bien fraîche dans notre mémoire.","Ensuite, on a toute la soirée de libre pour jouer et se détendre sans stresser.","C'est la meilleure méthode pour réussir ses études tout en s'amusant."],
+["Les arbres sont comme les poumons de la Terre.","Ils absorbent les mauvais gaz qui polluent l'air que nous respirons.","En échange, leurs feuilles fabriquent de l'oxygène propre pour tous les êtres vivants.","C'est pour cela qu'il est si important de planter des arbres et d'en prendre soin."],
+["Le soccer est un sport d'équipe très amusant à pratiquer.","Il nous fait courir sur un grand terrain, ce qui est excellent pour la santé.","De plus, il nous apprend à faire des passes et à collaborer avec nos amis.","C'est pourquoi ce sport est l'un des plus populaires au monde."],
+["Dormir suffisamment est le secret pour passer une bonne journée.","La nuit, notre cerveau en profite pour classer tout ce qu'on a appris.","Notre corps se repose aussi pour reprendre des forces et de l'énergie.","Une bonne nuit de sommeil est donc magique pour notre humeur et notre santé."],
+["La bibliothèque est un endroit merveilleux pour les curieux.","On y trouve des milliers de livres remplis d'aventures et de découvertes.","C'est aussi un endroit très calme, parfait pour se concentrer ou rêver.","Chaque visite est une chance de voyager sans même quitter sa chaise."],
+["Se laver les mains souvent est le meilleur bouclier contre les microbes.","En jouant, nos mains touchent beaucoup d'objets et ramassent des microbes invisibles.","Le savon et l'eau réussissent à les déloger et à les faire glisser dans le lavabo.","Ainsi, on évite d'attraper le rhume ou de le donner à nos amis."],
+["Les dinosaures sont des créatures fascinantes qui ont vécu il y a très longtemps.","Certains étaient de gentils géants qui mangeaient seulement des feuilles d'arbres.","D'autres étaient de redoutables chasseurs avec des dents très pointues.","Même s'ils ont disparu, on peut encore apprendre sur eux grâce aux os fossilisés."],
+["Cuisiner en famille est une activité vraiment spéciale.","On peut mélanger les ingrédients ensemble et goûter la préparation.","La maison se remplit rapidement d'une odeur délicieuse qui donne faim.","Le meilleur moment reste bien sûr de déguster le repas tous ensemble à la table."],
+["Le chocolat est l'une des gourmandises préférées des enfants du monde entier.","Il est fabriqué à partir des fèves de cacao qui poussent dans les pays chauds.","Les chocolatiers les transforment ensuite en tablettes, en truffes ou en bonbons.","C'est un vrai trésor sucré qu'il vaut mieux déguster avec modération !"],
+["La neige est un phénomène naturel fascinant qui transforme les paysages.","Elle se forme dans les nuages très froids, quand la vapeur d'eau se change en cristaux de glace.","Chaque flocon est unique et forme des cristaux aux formes très compliquées.","C'est pourquoi la neige nous émerveille à chaque hiver, comme si c'était la première fois."],
+["Les chats sont des animaux très indépendants et mystérieux.","Ils peuvent dormir jusqu'à seize heures par jour pour recharger leur énergie.","Quand ils ronronnent, c'est souvent pour montrer qu'ils se sentent bien et en sécurité.","Ces petits félins sauvages dans l'âme font pourtant d'adorables compagnons à la maison."],
+["Le recyclage est un geste simple qui aide vraiment notre planète.","En triant nos déchets, on évite que des matières utiles finissent dans les décharges.","Le plastique, le verre et le papier peuvent être transformés en nouveaux objets.","Chaque geste compte donc pour préserver la Terre pour les générations futures."],
+["Les volcans sont parmi les forces les plus impressionnantes de la nature.","Ils se forment quand des roches en fusion, appelées magma, remontent des profondeurs de la Terre.","Lorsqu'ils entrent en éruption, ils crachent de la lave brûlante et de la cendre.","Même dangereux, ils créent de nouvelles îles et des sols très fertiles pour l'agriculture."],
+["Lire des livres chaque soir avant de dormir est une habitude fantastique.","Cela permet de calmer l'esprit et de se préparer doucement au sommeil.","De plus, chaque livre nous fait voyager dans des univers nouveaux et nous enrichit.","C'est donc une routine bien plus bénéfique que de regarder un écran avant de fermer les yeux."],
+["Les fourmis sont de véritables championnes du travail d'équipe.","Chaque fourmi a un rôle précis dans la colonie : ouvrière, soldat ou reine.","Ensemble, elles construisent des tunnels complexes et rapportent de la nourriture au nid.","Ces minuscules insectes nous prouvent que l'union fait vraiment la force."],
+["Le printemps est la saison du renouveau et de la vie qui revient.","Les fleurs sortent de terre, les oiseaux chantent et les arbres se couvrent de bourgeons.","Les journées s'allongent et la chaleur du soleil réchauffe enfin nos visages.","C'est vraiment la saison la plus joyeuse de l'année pour profiter du plein air."],
+["Les océans couvrent plus des deux tiers de la surface de notre planète.","Ils abritent des millions d'espèces, des plus petits poissons aux immenses baleines bleues.","Les courants marins régulent aussi la température de la Terre comme un grand climatiseur naturel.","Prendre soin des océans est donc essentiel pour protéger toute la vie sur Terre."],
+["Jouer aux jeux de société en famille est une activité très enrichissante.","Ces jeux nous apprennent à suivre des règles, à attendre notre tour et à accepter de perdre.","Ils développent aussi notre réflexion, notre mémoire et notre sens de la stratégie.","C'est une belle façon de passer du temps ensemble en riant et en apprenant."],
+["Les étoiles sont des boules de gaz brillantes situées à des distances inimaginables.","Elles brillent parce qu'elles transforment de l'hydrogène en leur centre depuis des milliards d'années.","Notre soleil est lui-même une étoile, mais plutôt petite comparée à d'autres.","Observer le ciel étoilé la nuit nous rappelle à quel point l'univers est immense et mystérieux."],
+["Manger des légumes tous les jours est la clé d'une bonne santé.","Ils sont remplis de vitamines et de minéraux qui aident notre corps à se défendre contre les maladies.","Certains légumes, comme les carottes, aident même nos yeux à rester en santé grâce au bêta-carotène.","Varier les couleurs dans son assiette est donc la meilleure recette pour rester en forme."],
+["La pluie joue un rôle très important dans le cycle de l'eau sur Terre.","Elle tombe des nuages, s'infiltre dans le sol et alimente les rivières et les nappes souterraines.","Sans elle, les plantes ne pourraient pas pousser et les animaux mourraient de soif.","La pluie, même si elle nous oblige à sortir nos parapluies, est un cadeau précieux pour la nature."],
+["Les musées sont des endroits incroyables pour apprendre en s'amusant.","On y trouve des objets anciens, des peintures célèbres et des découvertes scientifiques.","Chaque salle est comme une porte ouverte vers une autre époque ou un autre pays.","Visiter un musée, c'est s'offrir une aventure culturelle inoubliable sans quitter sa ville."],
+["L'amitié est l'une des choses les plus précieuses dans la vie.","Un vrai ami est quelqu'un sur qui on peut toujours compter quand on est triste ou en difficulté.","Il nous fait rire, partage nos jeux et nous accepte tels qu'on est.","C'est pourquoi il faut chérir ses amis et prendre soin de ces liens si spéciaux."],
+["Les papillons sont parmi les insectes les plus beaux et les plus fascinants.","Ils commencent leur vie sous forme de chenille avant de se transformer à l'intérieur d'une chrysalide.","Cette métamorphose incroyable dure plusieurs semaines avant que le papillon en sorte.","Ce cycle de vie nous rappelle que les plus belles choses demandent du temps et de la patience."],
+["Prendre soin de l'environnement est la responsabilité de chacun d'entre nous.","En éteignant les lumières inutiles, on réduit la consommation d'électricité.","En ramassant nos déchets, on protège les animaux qui pourraient les avaler.","Ces petits gestes, répétés chaque jour, peuvent vraiment changer les choses pour notre planète."],
+["Les robots sont de plus en plus présents dans notre vie quotidienne.","Certains aident les chirurgiens à faire des opérations avec une grande précision.","D'autres fabriquent des voitures dans les usines ou explorent le fond des océans.","Cette technologie fascinante ouvre des portes que les humains n'auraient jamais pu franchir seuls."],
+["La musique a le pouvoir de changer notre humeur en quelques secondes.","Une chanson joyeuse peut nous donner envie de danser même quand on est fatigué.","Une mélodie douce peut nous aider à nous calmer après une journée stressante.","C'est pourquoi la musique est présente dans toutes les cultures et dans toutes les civilisations."],
+["Les baleines sont les plus grands animaux qui aient jamais existé sur Terre.","Une baleine bleue peut mesurer jusqu'à trente mètres, soit plus que deux autobus scolaires.","Malgré leur taille immense, elles se nourrissent surtout de minuscules crevettes appelées krill.","Ces géants des mers sont malheureusement menacés et ont besoin de notre protection urgente."],
+["Apprendre une deuxième langue est un avantage formidable pour l'avenir.","Cela nous permet de communiquer avec des personnes de pays différents et de découvrir leur culture.","Les études montrent aussi que les personnes bilingues ont un cerveau plus flexible et plus créatif.","Commencer jeune est la meilleure stratégie, car les enfants apprennent les langues avec une facilité étonnante."],
+["L'hiver au Québec est une saison qui demande beaucoup de préparation.","Il faut s'habiller en plusieurs couches pour se protéger des grands froids qui peuvent dépasser moins trente degrés.","Malgré tout, il offre de magnifiques activités comme le patinage, le ski et la glissade.","Les Québécois ont appris à aimer leur hiver, et c'est ce qui les rend si uniques au monde."],
+["Les requins jouent un rôle crucial dans l'équilibre des océans.","En tant que prédateurs au sommet de la chaîne alimentaire, ils régulent les populations de poissons.","Sans eux, certaines espèces se reproduiraient trop et déséquilibreraient tout l'écosystème marin.","Il est donc essentiel de cesser de les craindre et de commencer à les protéger."],
+["Dessiner et peindre sont des activités créatives excellentes pour les enfants.","Elles permettent d'exprimer des émotions que l'on n'arrive parfois pas à mettre en mots.","Elles développent aussi la motricité fine, la concentration et l'imagination.","Chaque dessin est une fenêtre ouverte sur le monde intérieur unique de son auteur."],
+["Les trains à grande vitesse révolutionnent la façon dont nous voyageons.","Ils peuvent atteindre des vitesses de plus de trois cents kilomètres à l'heure sur des rails spéciaux.","Ils transportent des centaines de passagers à la fois, ce qui est bien moins polluant que l'avion.","Ces bolides du rail nous montrent que voyager vite et respecter la planète peuvent aller ensemble."],
+["L'eau salée de la mer est impropre à la consommation directe des humains.","Notre corps ne peut pas filtrer autant de sel, ce qui causerait une déshydratation dangereuse.","C'est pourquoi les scientifiques ont inventé des machines pour dessaler l'eau de mer.","Cette technologie devient de plus en plus importante dans les régions du monde qui manquent d'eau douce."],
+["Faire du sport régulièrement est l'une des meilleures choses qu'on puisse faire pour soi.","L'activité physique renforce le cœur, les muscles et les os dès le plus jeune âge.","Elle libère aussi des hormones du bonheur qui améliorent notre humeur et réduisent le stress.","Une heure de mouvement par jour est donc un excellent objectif pour les enfants."],
+["Les pieuvres sont des créatures marines dotées d'une intelligence surprenante.","Elles ont huit bras couverts de ventouses et peuvent changer de couleur en une fraction de seconde.","Certaines savent même utiliser des objets comme des outils pour se protéger de leurs prédateurs.","Ces animaux mystérieux nous prouvent que l'intelligence peut prendre des formes très inattendues."],
+["Le jardinage est une activité apaisante qui nous reconnecte à la nature.","Planter une graine et observer sa croissance jour après jour enseigne la patience et le soin.","En cultivant des légumes, on comprend mieux d'où vient notre nourriture et comment elle pousse.","Mettre les mains dans la terre est une façon simple et merveilleuse de prendre soin de soi."],
+["Les jeux vidéo peuvent avoir des effets positifs surprenants sur le cerveau.","Les jeux de stratégie améliorent la planification et la résolution de problèmes complexes.","Les jeux d'action, quant à eux, développent les réflexes et la coordination des mains.","À condition d'en doser le temps, ils peuvent être un outil d'apprentissage très efficace."],
+["Le soleil est la source d'énergie la plus importante de notre système solaire.","Sa chaleur et sa lumière permettent aux plantes de faire la photosynthèse pour se nourrir.","Les panneaux solaires captent cette énergie pour alimenter nos maisons en électricité propre.","Apprendre à utiliser le soleil intelligemment est la clé d'un avenir plus durable pour tous."],
+["Les grottes sous-marines cachent des trésors encore peu explorés par les scientifiques.","Ces cavernes sombres abritent des espèces de poissons qui ne vivent nulle part ailleurs.","Elles sont aussi ornées de formations minérales spectaculaires comme les stalactites.","Chaque plongée dans ces profondeurs est une véritable expédition vers l'inconnu."],
+["Les pompiers sont des héros essentiels à la sécurité de nos communautés.","Ils interviennent lors d'incendies, d'accidents de voiture et même lors d'inondations.","Leur formation est très exigeante et dure plusieurs mois avant de pouvoir intervenir seuls.","Chaque jour, ils risquent leur vie pour que nous puissions vivre en sécurité, et c'est admirable."],
+["La photographie est un art qui permet de capturer un moment pour toujours.","Un simple déclic peut figer un coucher de soleil, un sourire ou une scène de rue unique.","Grâce aux téléphones intelligents, tout le monde peut aujourd'hui s'improviser photographe.","Mais c'est le regard et la sensibilité du photographe qui transforment une photo en véritable œuvre d'art."],
+["Les abeilles produisent le miel, l'un des aliments les plus anciens consommés par l'humain.","Une seule abeille produit moins d'une petite cuillère de miel au cours de toute sa vie.","Ce nectar transformé est rempli d'antioxydants et possède même des propriétés antibactériennes naturelles.","En savourant un peu de miel, on déguste en réalité le fruit d'un travail collectif extraordinaire."],
+["Les bibliothèques publiques sont des richesses culturelles ouvertes à tous, gratuitement.","On peut y emprunter des livres, des films et même de la musique pour s'instruire chez soi.","Des bibliothécaires passionnés sont toujours prêts à guider les lecteurs vers leurs prochains coups de cœur.","Ces lieux uniques sont des ponts entre les générations et des gardiens de la mémoire collective."]
+];
+
+/* Dans ces paragraphes, les deux phrases du milieu peuvent changer de place : les deux ordres sont acceptés. */
+var LIBRES=[17,18,22,27,28,31,33,37,39,43,47,48,49,50];
+function bienPlacee(i){return burger[i].b===i||(burger.length===4&&LIBRES.indexOf(st.ordre[st.pos])>-1&&(i===1||i===2)&&(burger[i].b===1||burger[i].b===2));}
+
+var st={mode:"ordre",ordre:[],pos:0,premier:0,erreurs:0,serie:0,meilleure:0,tentatives:0,resolu:false};
+var pool=[],burger=[],cartes={};
+var CALME=false;
+try{CALME=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches);}catch(e){}
+
+var BRAVOS=["Bravo ! Ton hamburger est parfait et ton paragraphe se lit tout seul !","Excellent ! Introduction, idées, conclusion : la structure est solide !","Parfait ! Chaque phrase a trouvé sa couche idéale !","Superbe ! Ton paragraphe est bien bâti, de la première à la dernière bouchée !"];
+var OUPS=["Les phrases en rouge ne sont pas à leur place : renvoie-les et réessaie !","Presque ! Une phrase mal placée démolit l'ordre du paragraphe. Les cartes rouges montrent où.","Hmm, quelques couches sont inversées. Relis les phrases soulignées en rouge !"];
+var ICO_OK="<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='M5 13l4 4L19 7'/></svg>";
+var ICO_NON="<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round'><path d='M6 6l12 12M18 6L6 18'/></svg>";
+var ICO_BAS="<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='M12 5v12M6 12l6 6 6-6'/></svg>";
+var ICO_HAUT="<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='M12 19V7M6 12l6-6 6 6'/></svg>";
+var ICO_PAIN_H="<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round'><path d='M4 15c0-7 3.6-10 8-10s8 3 8 10'/><path d='M4 15h16'/></svg>";
+var ICO_SALADE="<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round'><path d='M3 13q2-5 4.5 0t4.5 0t4.5 0t4.5 0'/><path d='M5 17.5h14' opacity='.6'/></svg>";
+var ICO_VIANDE="<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round'><rect x='4' y='9' width='16' height='7' rx='3.5'/><path d='M8 12.5h8'/></svg>";
+var ICO_PAIN_B="<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round'><path d='M4 13h16'/><path d='M4 13c0 5 3.5 7 8 7s8-2 8-7'/></svg>";
+
+function paragraphe(){return PARAGRAPHES[st.ordre[st.pos]];}
+function majPastilles(){
+  $("p-premier").textContent="Premier coup : "+st.premier+" / "+PARAGRAPHES.length;
+  $("p-serie").textContent="Série : "+st.serie;
+}
+
+/* Le rôle attendu d'une couche : première = introduction, dernière = conclusion, milieu = développement */
+function role(idx){
+  var max=PARAGRAPHES[st.ordre[st.pos]].length-1;
+  if(idx===0){return {lab:"Introduction",cls:"pi",ico:ICO_PAIN_H};}
+  if(idx===max){return {lab:"Conclusion",cls:"pc",ico:ICO_PAIN_B};}
+  return {lab:"Développement",cls:"pd",ico:(idx%2===1)?ICO_SALADE:ICO_VIANDE};
+}
+
+function charger(){
+  var p=paragraphe(),i;
+  $("compteur").textContent=(st.pos+1)+" / "+PARAGRAPHES.length;
+  $("rail").style.width=(st.pos/PARAGRAPHES.length*100)+"%";
+  majPastilles();
+  pool=[];
+  burger=[];
+  for(i=0;i<p.length;i++){pool.push({t:p[i],b:i});}
+  brasser(pool);
+  $("retour").className="retour";
+  $("retour").innerHTML="";
+  $("suivant").hidden=true;
+  $("btn-verifier").disabled=false;
+  st.tentatives=0;
+  st.resolu=false;
+  rendre();
+}
+
+function bouton(zone,cls,ico,f){
+  var b=document.createElement("button");
+  b.type="button";
+  b.className="mv "+cls;
+  b.setAttribute("data-mv",zone);
+  b.innerHTML=ico;
+  b.onclick=f;
+  return b;
+}
+
+function rendre(){
+  var i,f,r,card,txt,b,wb;
+  cartes={};
+  $("pool-zone").innerHTML="";
+  $("burger-zone").innerHTML="";
+  for(i=0;i<pool.length;i++){
+    f=pool[i];
+    card=document.createElement("div");
+    card.className="carte";
+    card.setAttribute("data-b",String(f.b));
+    txt=document.createElement("div");
+    txt.className="layer q";
+    txt.textContent="?";
+    wb=document.createElement("div");
+    wb.className="wrap-badge";
+    var t2=document.createElement("div");
+    t2.className="txt";
+    t2.textContent=f.t;
+    wb.appendChild(t2);
+    card.appendChild(txt);
+    card.appendChild(wb);
+    card.appendChild(bouton("bas","bas",ICO_BAS,(function(k){return function(){bouger(k,"bas");};})(i)));
+    $("pool-zone").appendChild(card);
+  }
+  for(i=0;i<burger.length;i++){
+    f=burger[i];
+    r=role(i);
+    card=document.createElement("div");
+    card.className="carte";
+    card.setAttribute("data-b",String(f.b));
+    txt=document.createElement("div");
+    txt.className="layer "+r.cls;
+    txt.innerHTML=r.ico;
+    wb=document.createElement("div");
+    wb.className="wrap-badge";
+    b=document.createElement("span");
+    b.className="badge "+r.cls;
+    b.textContent=r.lab;
+    var t3=document.createElement("div");
+    t3.className="txt";
+    t3.textContent=f.t;
+    wb.appendChild(b);
+    wb.appendChild(t3);
+    card.appendChild(txt);
+    card.appendChild(wb);
+    card.appendChild(bouton("haut","haut",ICO_HAUT,(function(k){return function(){bouger(k,"haut");};})(i)));
+    $("burger-zone").appendChild(card);
+    cartes[i]=card;
+  }
+}
+
+function bouger(idx,direction){
+  var f;
+  if(st.resolu){return;}
+  if(direction==="bas"){
+    if(idx<0||idx>=pool.length){return;}
+    f=pool[idx];
+    pool.splice(idx,1);
+    burger.push(f);
+  }else{
+    if(idx<0||idx>=burger.length){return;}
+    f=burger[idx];
+    burger.splice(idx,1);
+    pool.push(f);
+  }
+  $("retour").className="retour";
+  $("retour").innerHTML="";
+  rendre();
+}
+
+function verifier(){
+  var i,bon=true,h,r;
+  if(st.resolu){return;}
+  if(pool.length>0){
+    $("retour").className="retour non";
+    $("retour").innerHTML=ICO_NON+"<span>Il reste "+pool.length+" phrase"+(pool.length>1?"s":"")+" à placer dans ton hamburger !</span>";
+    return;
+  }
+  for(i=0;i<burger.length;i++){
+    if(!bienPlacee(i)){bon=false;}
+  }
+  if(bon){
+    st.resolu=true;
+    if(st.tentatives===0){st.premier++;}
+    st.serie++;
+    if(st.serie>st.meilleure){st.meilleure=st.serie;}
+    majPastilles();
+    for(i=0;i<burger.length;i++){cartes[i].className="carte bon";}
+    h="<div class='paragraphe'><b>Ton paragraphe complet :</b><p>";
+    for(i=0;i<burger.length;i++){
+      r=role(i);
+      h+="<span class='ph "+r.cls+"'>"+esc(burger[i].t)+"</span> ";
+    }
+    h+="</p><div class='legende'><span class='ph pi'>Introduction</span><span class='ph pd'>Développement</span><span class='ph pc'>Conclusion</span></div></div>";
+    $("retour").className="retour ok";
+    $("retour").innerHTML="<span class='ligne'>"+ICO_OK+"<span>"+hasard(BRAVOS)+"</span></span>"+h;
+    $("btn-verifier").disabled=true;
+    $("suivant").hidden=false;
+  }else{
+    st.tentatives++;
+    st.erreurs++;
+    st.serie=0;
+    majPastilles();
+    for(i=0;i<burger.length;i++){
+      if(!bienPlacee(i)){cartes[i].className="carte intrus";}
+    }
+    $("retour").className="retour non";
+    $("retour").innerHTML=ICO_NON+"<span>"+hasard(OUPS)+"</span>";
+  }
+}
+
+function suivant(){
+  st.pos++;
+  if(st.pos>=PARAGRAPHES.length){terminer();return;}
+  charger();
+}
+
+function terminer(){
+  $("jeu").hidden=true;
+  $("fin").hidden=false;
+  $("fin-premier").textContent=st.premier+" / "+PARAGRAPHES.length;
+  $("fin-erreurs").textContent=String(st.erreurs);
+  $("fin-meilleure").textContent=String(st.meilleure);
+  confettis();
+}
+
+function depart(mode){
+  var i;
+  st.mode=mode;
+  st.pos=0;st.premier=0;st.erreurs=0;st.serie=0;st.meilleure=0;
+  st.ordre=[];
+  for(i=0;i<PARAGRAPHES.length;i++){st.ordre.push(i);}
+  if(mode==="melange"){brasser(st.ordre);}
+  $("accueil").hidden=true;
+  $("fin").hidden=true;
+  $("jeu").hidden=false;
+  charger();
+}
+
+/* Confettis : le seul vrai moment d'animation, à la fin de la partie */
+function confettis(){
+  var cv,cx,W,H,p=[],i,t0=null,coul=["#ffc93c","#d9480f","#15803d","#a3570f","#8c3a2b","#17233b"];
+  if(CALME){return;}
+  cv=$("confettis");
+  cx=cv.getContext("2d");
+  if(!cx){return;}
+  W=cv.width=(window.innerWidth||900);
+  H=cv.height=(window.innerHeight||600);
+  cv.hidden=false;
+  for(i=0;i<120;i++){
+    p.push({x:Math.random()*W,y:-20-Math.random()*140,v:2+Math.random()*3,t:Math.random()*Math.PI,c:coul[i%coul.length],s:6+Math.random()*7});
+  }
+  function pas(t){
+    var j,d;
+    cx.clearRect(0,0,W,H);
+    if(t0===null){t0=t;}
+    for(j=0;j<p.length;j++){
+      d=p[j];
+      d.y+=d.v;d.t+=.12;d.x+=Math.cos(d.t)*1.6;
+      cx.save();cx.translate(d.x,d.y);cx.rotate(d.t);cx.fillStyle=d.c;cx.fillRect(-d.s/2,-d.s/4,d.s,d.s/2);cx.restore();
+    }
+    if(t-t0<3000){window.requestAnimationFrame(pas);}else{cv.hidden=true;}
+  }
+  window.requestAnimationFrame(pas);
+}
+
+/* ---------- Plein écran : motif à trois étages ---------- */
+function estPlein(){return !!(document.fullscreenElement||document.webkitFullscreenElement)||document.body.classList.contains("grand");}
+function majPlein(){$("plein-lib").textContent=estPlein()?"Quitter":"Plein écran";}
+function etatTransfert(){
+  return {mode:st.mode,ordre:st.ordre.slice(0),pos:st.pos,premier:st.premier,erreurs:st.erreurs,serie:st.serie,meilleure:st.meilleure};
+}
+function secours(){
+  var dansCadre=false,html,url,w=null;
+  try{dansCadre=window.self!==window.top;}catch(e){dansCadre=true;}
+  if(dansCadre&&SOURCE&&window.Blob&&window.URL){
+    html=SOURCE.replace("<head>","<head><script>window.ETAT_INITIAL = "+JSON.stringify(etatTransfert())+";<\/script>");
+    try{url=URL.createObjectURL(new Blob([html],{type:"text/html"}));w=window.open(url,"_blank");}catch(e2){w=null;}
+    if(w){return;}
+  }
+  document.body.classList.add("grand");
+  majPlein();
+}
+function restaure(e){
+  var i,ok=false;
+  if(e&&e.ordre&&typeof e.ordre.length==="number"&&e.ordre.length===PARAGRAPHES.length){
+    ok=true;
+    for(i=0;i<e.ordre.length;i++){
+      if(typeof e.ordre[i]!=="number"||e.ordre[i]<0||e.ordre[i]>=PARAGRAPHES.length||Math.floor(e.ordre[i])!==e.ordre[i]){ok=false;}
+    }
+  }
+  st.mode=(e&&e.mode==="melange")?"melange":"ordre";
+  if(ok){st.ordre=e.ordre.slice(0);}
+  else{
+    st.ordre=[];
+    for(i=0;i<PARAGRAPHES.length;i++){st.ordre.push(i);}
+    if(st.mode==="melange"){brasser(st.ordre);}
+  }
+  st.pos=(typeof e.pos==="number"&&e.pos>=0&&e.pos<=PARAGRAPHES.length)?Math.floor(e.pos):0;
+  st.premier=(typeof e.premier==="number"&&e.premier>=0)?Math.floor(e.premier):0;
+  st.erreurs=(typeof e.erreurs==="number"&&e.erreurs>=0)?Math.floor(e.erreurs):0;
+  st.serie=(typeof e.serie==="number"&&e.serie>=0)?Math.floor(e.serie):0;
+  st.meilleure=(typeof e.meilleure==="number"&&e.meilleure>=0)?Math.floor(e.meilleure):0;
+  $("accueil").hidden=true;
+  $("fin").hidden=true;
+  if(st.pos>=PARAGRAPHES.length){
+    $("jeu").hidden=true;
+    terminer();
+  }else{
+    $("jeu").hidden=false;
+    charger();
+  }
+}
+
+/* ---------- Câblage ---------- */
+$("plein").onclick=function(){
+  var de=document.documentElement,req=de.requestFullscreen||de.webkitRequestFullscreen,sortie,res;
+  if(document.fullscreenElement||document.webkitFullscreenElement){
+    sortie=document.exitFullscreen||document.webkitExitFullscreen;
+    sortie.call(document);
+    return;
+  }
+  if(document.body.classList.contains("grand")){document.body.classList.remove("grand");majPlein();return;}
+  if(!req){secours();return;}
+  try{res=req.call(de);if(res&&res.then){res.then(null,secours);}}catch(e){secours();}
+};
+document.addEventListener("fullscreenchange",majPlein);
+document.addEventListener("webkitfullscreenchange",majPlein);
+$("m-ordre").onclick=function(){depart("ordre");};
+$("m-melange").onclick=function(){depart("melange");};
+$("btn-verifier").onclick=verifier;
+$("btn-reset").onclick=charger;
+$("suivant").onclick=suivant;
+$("re-mel").onclick=function(){depart("melange");};
+$("re-ordre").onclick=function(){depart("ordre");};
+$("re-accueil").onclick=function(){
+  $("jeu").hidden=true;
+  $("fin").hidden=true;
+  $("accueil").hidden=false;
+};
+majPlein();
+if(window.ETAT_INITIAL){restaure(window.ETAT_INITIAL);}
+</script>
+</body>
+</html>

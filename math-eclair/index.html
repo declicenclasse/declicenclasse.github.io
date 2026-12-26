@@ -1,0 +1,1517 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math Éclair</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Concept : cahier quadrillé clair, gros caractères pour le TBI, jaune éclair comme seule note vive */
+:root {
+  --paper: #F6F8FC;
+  --grid: #E3E9F4;
+  --ink: #14213D;
+  --ink2: #46556F;
+  --line: #D3DBEA;
+  --card: #FFFFFF;
+  --bolt: #FFC400;
+  --good: #0B8A5B;
+  --warn: #D9480F;
+  --focus: #2563C9;
+  --display: "Fredoka", "Trebuchet MS", "Arial Rounded MT Bold", sans-serif;
+  --body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: var(--ink);
+  font: 400 1.0625rem/1.5 var(--body);
+  padding-block: 18px 28px;
+  padding-inline: 18px;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+[hidden] { display: none !important; }
+.wrap { max-width: 1180px; margin: 0 auto; }
+button, input { font-family: var(--body); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+/* En-tête */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; }
+.brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.mark { width: 58px; height: 58px; flex: none; background: var(--bolt); border: 3px solid var(--ink); border-radius: 16px; display: grid; place-items: center; box-shadow: 0 4px 0 var(--ink); transform: rotate(-4deg); }
+.mark svg { width: 32px; height: 32px; }
+.brand h1 { font: 700 clamp(1.7rem, 1.2rem + 1.6vw, 2.5rem)/1 var(--display); margin: 0; letter-spacing: .005em; }
+.brand p { margin: 4px 0 0; color: var(--ink2); font-weight: 700; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; }
+.topbtns { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+/* Boutons */
+.btn { min-height: 56px; padding: 0 26px; border-radius: 16px; border: 2.5px solid var(--ink); background: #fff; color: var(--ink); font-weight: 800; font-size: 1.1rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; transition: transform .08s ease, box-shadow .08s ease, background .15s ease; box-shadow: 0 4px 0 var(--ink); }
+.btn:hover { background: #FFF8DC; }
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.btn.primary { background: var(--bolt); }
+.btn.primary:hover { background: #FFD43B; }
+.btn.big { min-height: 68px; font-size: 1.35rem; padding: 0 38px; border-radius: 20px; }
+.btn.good { background: #D9F3E8; }
+.btn.good:hover { background: #BFEBD7; }
+.btn.mid { background: #FFF1B8; }
+.btn.mid:hover { background: #FFE88A; }
+.btn.bad { background: #FFE6D6; }
+.btn.bad:hover { background: #FFD3B8; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; transform: none; }
+.btn.small { min-height: 54px; font-size: 1rem; padding: 0 20px; }
+.btn.icon { min-width: 54px; padding: 0 12px; }
+.count-pill { background: var(--ink); color: #fff; border-radius: 999px; padding: 1px 10px; font-size: .9rem; }
+
+/* Panneaux */
+.panel { background: var(--card); border: 2.5px solid var(--line); border-radius: 26px; padding: 26px; min-width: 0; }
+.panel h2 { font: 600 1.7rem/1.15 var(--display); margin: 0 0 6px; text-wrap: balance; }
+.panel .lead { margin: 0 0 18px; color: var(--ink2); font-size: 1.05rem; max-width: 52ch; }
+.label { font-weight: 800; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink2); margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.linkbtn { background: none; border: 0; color: var(--focus); font-weight: 800; font-size: .9rem; cursor: pointer; padding: 10px 6px; min-height: 44px; text-transform: none; letter-spacing: 0; }
+.mini { margin: 12px 0 0; color: var(--ink2); font-size: .95rem; }
+
+/* Accueil */
+.home { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.col { display: grid; gap: 22px; min-width: 0; }
+.levelbar { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; margin-bottom: 22px; padding: 18px 26px; }
+.lv-name { font: 700 1.9rem/1 var(--display); }
+.lv-sub { display: block; color: var(--ink2); font-weight: 700; font-size: .95rem; margin-top: 4px; }
+.lv-meter { flex: 1; min-width: 200px; height: 22px; background: #EDF1F8; border: 2px solid var(--line); border-radius: 999px; overflow: hidden; }
+.lv-meter i { display: block; height: 100%; background: var(--bolt); border-radius: 999px; transition: width .4s ease; }
+.daily { background: #FFF8DC; border-color: var(--bolt); }
+.daily .btn { margin-top: 2px; }
+.chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.chip { --c: #2563C9; display: flex; align-items: flex-start; gap: 12px; text-align: left; min-height: 68px; padding: 12px 14px; border-radius: 18px; border: 3px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; transition: background .15s ease, border-color .15s ease, opacity .15s ease; min-width: 0; }
+.chip .sw { width: 22px; height: 22px; border-radius: 50%; background: var(--c); flex: none; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--c); margin-top: 2px; }
+.chip .ct { min-width: 0; flex: 1; }
+.chip .nm { font-weight: 800; font-size: 1.08rem; line-height: 1.15; display: block; }
+.chip small { display: block; color: var(--ink2); font-weight: 600; font-size: .82rem; margin-top: 2px; }
+.chip .meter { display: block; height: 9px; border-radius: 999px; background: #EDF1F8; margin-top: 8px; overflow: hidden; }
+.chip .meter i { display: block; height: 100%; background: var(--c); border-radius: 999px; }
+.chip .star { color: var(--good); font-weight: 800; }
+.chip[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 10%, white); }
+.chip[aria-pressed="false"] { opacity: .6; }
+.chip[aria-pressed="false"] .sw { background: #fff; }
+.lens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 22px; }
+.len { min-height: 92px; border-radius: 18px; border: 3px solid var(--line); background: #fff; cursor: pointer; padding: 8px; color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.len b { font: 700 2.3rem/1 var(--display); }
+.len span { font-size: .85rem; color: var(--ink2); font-weight: 700; margin-top: 4px; text-align: center; }
+.len[aria-pressed="true"] { border-color: var(--ink); background: #FFF3BF; }
+.seg { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+.sbtn { min-height: 54px; padding: 0 18px; border-radius: 14px; border: 3px solid var(--line); background: #fff; color: var(--ink); font-weight: 800; font-size: 1rem; cursor: pointer; flex: 1 1 auto; }
+.sbtn[aria-pressed="true"] { border-color: var(--ink); background: #FFF3BF; }
+.sbtn.n1[aria-pressed="true"] { border-color: var(--good); background: #D9F3E8; }
+.sbtn.n3[aria-pressed="true"] { border-color: var(--warn); background: #FFE6D6; }
+.teamsetup { display: grid; gap: 10px; margin-bottom: 22px; }
+.tin { display: flex; align-items: center; gap: 10px; }
+.tin i { width: 20px; height: 20px; border-radius: 50%; flex: none; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--tc); background: var(--tc); }
+.tin input { flex: 1; min-width: 0; min-height: 54px; border-radius: 14px; border: 2.5px solid var(--line); padding: 0 14px; font-size: 1.05rem; font-weight: 700; color: var(--ink); background: #fff; }
+.startrow .btn { width: 100%; }
+.stats { margin: 16px 0 0; color: var(--ink2); font-size: .95rem; }
+
+/* Séance */
+.playbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
+.dots { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; }
+.dot { width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--ink); background: #fff; }
+.dot.cur { background: var(--bolt); transform: scale(1.25); }
+.dot.ok { background: var(--good); border-color: var(--good); }
+.dot.mid { background: var(--bolt); border-color: #B58900; }
+.dot.rev { background: var(--warn); border-color: var(--warn); }
+.cnt { font: 600 1.2rem var(--display); color: var(--ink2); }
+.board { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.team { --tc: #2563C9; flex: 1 1 140px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; border-radius: 18px; border: 3px solid var(--tc); background: color-mix(in srgb, var(--tc) 9%, white); min-width: 0; }
+.team .tn { font-weight: 800; font-size: 1.05rem; overflow-wrap: anywhere; }
+.team .ts { font: 700 2rem/1 var(--display); color: var(--tc); font-variant-numeric: tabular-nums; }
+.card { --c: #2563C9; background: var(--card); border: 3px solid var(--ink); border-radius: 30px; padding: clamp(22px, 3.5vw, 44px); box-shadow: 0 8px 0 var(--ink); min-width: 0; animation: rise .28s ease both; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.tags { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+.badge { display: inline-flex; align-items: center; gap: 8px; background: color-mix(in srgb, var(--c) 13%, white); color: var(--c); border-radius: 999px; padding: 6px 16px; font-weight: 800; font-size: .88rem; letter-spacing: .08em; text-transform: uppercase; }
+.badge i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.lvl { display: inline-flex; align-items: center; border-radius: 999px; padding: 5px 14px; font-weight: 800; font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; border: 2px solid var(--line); color: var(--ink2); background: #fff; }
+.lvl.n1 { color: var(--good); border-color: var(--good); background: #ECFAF3; }
+.lvl.n3 { color: var(--warn); border-color: var(--warn); background: #FFF1E8; }
+.q { font: 700 clamp(1.6rem, 1.05rem + 2.5vw, 3rem)/1.28 var(--body); margin: 0; max-width: 30em; text-wrap: balance; overflow-wrap: anywhere; }
+.visbox { margin-top: 22px; display: flex; justify-content: center; }
+.vis { width: min(100%, 560px); height: auto; max-height: 340px; background: #FBFCFF; border: 2.5px solid var(--line); border-radius: 20px; padding: 6px; }
+.vis text { font-family: var(--body); font-weight: 800; fill: #14213D; }
+.hintbox { margin-top: 22px; padding: 14px 20px; border-radius: 18px; background: #EEF4FF; border: 2.5px dashed var(--focus); font-size: clamp(1.1rem, 1rem + .5vw, 1.4rem); animation: rise .25s ease both; }
+.hintbox b { color: var(--focus); text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; display: block; margin-bottom: 2px; }
+.chrono { margin-top: 26px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.chrono .tl { font-weight: 800; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink2); margin-right: 4px; }
+.tbtn { min-height: 54px; min-width: 76px; border-radius: 14px; border: 2.5px solid var(--line); background: #fff; font-weight: 800; font-size: 1.05rem; cursor: pointer; color: var(--ink); }
+.tbtn:hover { border-color: var(--ink); }
+.trun { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 220px; }
+.tbar { flex: 1; height: 22px; background: #EDF1F8; border-radius: 999px; overflow: hidden; border: 2px solid var(--line); }
+.tbar i { display: block; height: 100%; width: 100%; background: var(--bolt); transition: width .25s linear; }
+.tnum { font: 700 1.8rem var(--display); min-width: 4.2ch; text-align: right; font-variant-numeric: tabular-nums; }
+.trun.done .tbar i { background: var(--warn); }
+.trun.done .tnum { color: var(--warn); }
+.answer { margin-top: 28px; padding: clamp(18px, 2.6vw, 30px); border-radius: 22px; background: color-mix(in srgb, var(--c) 9%, white); border: 3px solid var(--c); animation: rise .25s ease both; }
+.alab { font-weight: 800; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--c); margin-bottom: 6px; }
+.a { font: 600 clamp(1.8rem, 1.1rem + 2.6vw, 3.1rem)/1.2 var(--display); margin: 0 0 12px; overflow-wrap: anywhere; }
+.e { font-size: clamp(1.15rem, 1rem + .7vw, 1.55rem); line-height: 1.5; margin: 0; max-width: 40em; }
+.trap { margin: 18px 0 0; padding: 12px 18px; border-radius: 16px; background: #FFF1E8; border: 2.5px solid #F2B48F; font-size: clamp(1.05rem, .95rem + .5vw, 1.35rem); }
+.trap b { color: var(--warn); text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; display: block; margin-bottom: 2px; }
+.talk { margin: 18px 0 0; color: var(--ink2); font-weight: 700; font-size: clamp(1.05rem, .95rem + .4vw, 1.3rem); }
+.talk b { color: var(--c); }
+.who { margin-top: 20px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.who .wl { font-weight: 800; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink2); }
+.wbtn { --tc: #2563C9; min-height: 56px; padding: 0 20px; border-radius: 16px; border: 3px solid var(--tc); background: #fff; font-weight: 800; font-size: 1.05rem; color: var(--ink); cursor: pointer; }
+.wbtn[aria-pressed="true"] { background: var(--tc); color: #fff; }
+.actions { margin-top: 24px; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.hint { text-align: center; color: var(--ink2); font-size: .88rem; margin: 16px 0 0; }
+
+/* Fin de séance */
+.end { text-align: center; }
+.end .score { font: 700 clamp(3.4rem, 2rem + 6vw, 6.4rem)/1 var(--display); margin: 0; }
+.end .score small { font-size: .4em; color: var(--ink2); font-weight: 600; }
+.end .lead { margin-inline: auto; }
+.gain { display: inline-flex; align-items: center; gap: 10px; margin: 6px 0 14px; background: var(--bolt); border: 3px solid var(--ink); border-radius: 999px; padding: 6px 22px; font: 700 1.5rem var(--display); animation: pop .5s ease both; }
+@keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+.lvup { font: 600 1.4rem var(--display); color: var(--good); margin: 4px 0 12px; }
+.rank { list-style: none; margin: 8px auto 18px; padding: 0; max-width: 560px; display: grid; gap: 10px; text-align: left; }
+.rank li { --tc: #2563C9; display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-radius: 18px; border: 3px solid var(--tc); background: color-mix(in srgb, var(--tc) 9%, white); }
+.rank .rk { font: 700 1.8rem var(--display); width: 2ch; color: var(--tc); }
+.rank .rn { flex: 1; font-weight: 800; font-size: 1.15rem; min-width: 0; overflow-wrap: anywhere; }
+.rank .rs { font: 700 1.8rem var(--display); font-variant-numeric: tabular-nums; }
+.torev { text-align: left; margin: 20px auto 0; max-width: 760px; display: grid; gap: 12px; }
+.rv { --c: #2563C9; border: 2.5px solid var(--line); border-radius: 18px; padding: 14px 18px; background: #fff; }
+.rv p { margin: 0; }
+.rv .rq { font-weight: 700; }
+.rv .ra { margin-top: 4px; color: var(--ink2); }
+.rv .ra b { color: var(--c); }
+#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }
+.cwrap { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 60; }
+
+/* Banque */
+.bsearch { width: 100%; min-height: 56px; border-radius: 16px; border: 2.5px solid var(--line); padding: 0 18px; font-size: 1.1rem; font-weight: 700; color: var(--ink); background: #fff; margin: 4px 0 12px; }
+.bfilter { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.pill { --c: #14213D; min-height: 54px; padding: 0 18px; border-radius: 999px; border: 2.5px solid var(--line); background: #fff; color: var(--ink); font-weight: 800; cursor: pointer; font-size: 1rem; }
+.pill[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 12%, white); }
+.bcount { color: var(--ink2); font-weight: 700; margin: 6px 0 14px; }
+.blist { display: grid; gap: 10px; }
+.bi { --c: #2563C9; border: 2.5px solid var(--line); border-radius: 18px; background: #fff; }
+.bi[open] { border-color: var(--c); }
+.bi summary { list-style: none; cursor: pointer; display: flex; align-items: flex-start; gap: 12px; padding: 14px 18px; min-height: 54px; font-weight: 700; }
+.bi summary::-webkit-details-marker { display: none; }
+.bi .dc { width: 14px; height: 14px; border-radius: 50%; background: var(--c); flex: none; margin-top: 7px; }
+.bi .bq { min-width: 0; overflow-wrap: anywhere; }
+.bbody { padding: 0 18px 16px 44px; }
+.bbody p { margin: 0 0 8px; }
+.bbody .ba { font-weight: 800; font-size: 1.15rem; }
+.bbody .vis { margin: 4px 0 12px; }
+.bbody .bh { color: var(--focus); }
+.bbody .bt { color: var(--warn); }
+.flag { color: var(--warn); font-weight: 800; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; margin-left: 8px; }
+.tiny { font-weight: 800; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; margin-left: 8px; color: var(--ink2); }
+.resetzone { margin-top: 26px; padding-top: 18px; border-top: 2px dashed var(--line); display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.resetzone p { margin: 0; color: var(--ink2); font-size: .95rem; flex: 1; min-width: 220px; }
+
+/* Fractions */
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.05; margin: 0 .12em; font-size: .9em; }
+.frac .n { border-bottom: .09em solid currentColor; padding: 0 .25em .05em; }
+.frac .d { padding: .05em .25em 0; }
+
+.foot { margin-top: 30px; text-align: center; color: var(--ink2); font-size: .9rem; }
+
+@media (max-width: 900px) {
+  .home { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  body { padding-inline: 16px; }
+  #btnFs, #btnSmaller, #btnBigger { display: none; }
+  .chips { grid-template-columns: minmax(0, 1fr); }
+  .panel { padding: 20px; }
+  .levelbar { padding: 16px 20px; }
+  .btn.big { width: 100%; padding: 0 20px; }
+  .bbody { padding-left: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card, .answer, .hintbox, .gain { animation: none; }
+  .btn, .chip, .tbar i, .lv-meter i { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path d="M18.5 2 6 18h8l-2 12 13-17h-8z" fill="#14213D"/></svg>
+      </div>
+      <div>
+        <h1>Math Éclair</h1>
+        <p>Rappels spiralaires · 5e année</p>
+      </div>
+    </div>
+    <div class="topbtns">
+      <button class="btn small icon" id="btnSmaller" type="button" data-act="smaller" aria-label="Réduire la taille du texte">A−</button>
+      <button class="btn small icon" id="btnBigger" type="button" data-act="bigger" aria-label="Agrandir la taille du texte">A+</button>
+      <button class="btn small" id="btnFs" type="button" data-act="fs">Plein écran</button>
+      <button class="btn small" id="btnBank" type="button" data-act="bank">Banque de questions</button>
+      <button class="btn small" id="btnReview" type="button" data-act="review">À revoir <span class="count-pill" id="revCount">0</span></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Accueil -->
+    <section id="vHome" aria-label="Préparer une séance">
+      <div class="panel levelbar" id="levelBar"></div>
+      <div class="home">
+        <div class="col">
+          <div class="panel daily" id="dailyCard"></div>
+          <div class="panel">
+            <h2>Séance libre</h2>
+            <p class="lead">Choisis les domaines à visiter. Les questions déjà ratées reviennent en premier, puis celles dont le tour est venu, puis les nouvelles.</p>
+            <p class="label"><span>Domaines</span><span><button class="linkbtn" type="button" data-act="selall">Tout</button><button class="linkbtn" type="button" data-act="selnone">Aucun</button></span></p>
+            <div class="chips" id="chips"></div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="panel">
+            <p class="label"><span>Longueur de la séance</span></p>
+            <div class="lens" id="lens">
+              <button class="len" type="button" data-act="len" data-v="3" aria-pressed="false"><b>3</b><span>express<br>environ 2 min</span></button>
+              <button class="len" type="button" data-act="len" data-v="5" aria-pressed="true"><b>5</b><span>habituelle<br>environ 4 min</span></button>
+              <button class="len" type="button" data-act="len" data-v="10" aria-pressed="false"><b>10</b><span>longue<br>environ 8 min</span></button>
+            </div>
+            <p class="label"><span>Niveaux de difficulté</span></p>
+            <div class="seg" id="lvls"></div>
+            <p class="label"><span>Façon de jouer</span></p>
+            <div class="seg" id="modes"></div>
+            <div class="teamsetup" id="teamsetup" hidden></div>
+            <div class="startrow">
+              <button class="btn primary big" type="button" id="btnStart" data-act="start">C'est parti !</button>
+            </div>
+            <p class="stats" id="stats"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Séance -->
+    <section id="vPlay" hidden aria-label="Séance en cours">
+      <div class="playbar">
+        <button class="btn small" type="button" data-act="quit">← Quitter</button>
+        <div class="dots" id="dots" aria-hidden="true"></div>
+        <div class="cnt" id="cnt"></div>
+      </div>
+      <div class="board" id="board" hidden></div>
+      <article class="card" id="qcard">
+        <div class="tags"><span class="badge" id="qbadge"></span><span class="lvl" id="qlvl"></span></div>
+        <p class="q" id="qtext"></p>
+        <div class="visbox" id="qvis" hidden></div>
+        <div class="hintbox" id="hintbox" hidden><b>Indice</b><span id="hinttext"></span></div>
+        <div class="chrono" id="chrono"></div>
+        <div class="answer" id="ans" hidden>
+          <div class="alab">Réponse</div>
+          <p class="a" id="atext"></p>
+          <p class="e" id="etext"></p>
+          <p class="trap" id="trapbox" hidden><b>Attention au piège</b><span id="traptext"></span></p>
+          <p class="talk" id="talkbox"></p>
+        </div>
+      </article>
+      <div class="who" id="who" hidden></div>
+      <div class="actions" id="actPre">
+        <button class="btn big" type="button" id="btnHint" data-act="hint">Un indice</button>
+        <button class="btn primary big" type="button" id="btnReveal" data-act="reveal">Voir la réponse</button>
+      </div>
+      <div class="actions" id="actPost" hidden>
+        <button class="btn bad big" type="button" data-act="rate" data-v="rev">À revoir</button>
+        <button class="btn mid big" type="button" data-act="rate" data-v="mid">À consolider</button>
+        <button class="btn good big" type="button" data-act="rate" data-v="ok">Bien maîtrisé</button>
+      </div>
+      <p class="hint" id="kbhint">Pense en silence, jumelle-toi avec ton voisin, puis on partage. Clavier : Espace pour la réponse, I pour l'indice, puis 1 (maîtrisé), 2 (à consolider) ou 3 (à revoir).</p>
+    </section>
+
+    <!-- Fin -->
+    <section id="vEnd" hidden aria-label="Fin de séance">
+      <div class="panel end">
+        <div id="endTop"></div>
+        <div class="torev" id="torev"></div>
+        <div class="actions" style="margin-top:26px">
+          <button class="btn primary big" type="button" data-act="again" id="btnAgain">Une autre séance</button>
+          <button class="btn big" type="button" data-act="home">Retour à l'accueil</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Banque -->
+    <section id="vBank" hidden aria-label="Banque de questions">
+      <div class="panel">
+        <h2>Banque de questions</h2>
+        <p class="lead">Toutes les questions avec leur réponse, pour repérer celles qui conviennent à ton prochain rappel.</p>
+        <input class="bsearch" id="bsearch" type="search" placeholder="Chercher un mot, un nombre, une notion…" aria-label="Chercher dans la banque">
+        <div class="bfilter" id="bfilter"></div>
+        <div class="bfilter" id="blevel"></div>
+        <p class="bcount" id="bcount"></p>
+        <div class="blist" id="blist"></div>
+        <div class="resetzone">
+          <p>La progression (questions vues, à revoir, éclairs) est gardée dans ce navigateur seulement. Tu peux la remettre à zéro, par exemple en début d'année.</p>
+          <button class="btn small" type="button" id="btnReset" data-act="reset">Remettre la progression à zéro</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <p class="foot">Outil conçu par M. Rodrigue Oligny, EAO</p>
+</div>
+<div class="cwrap" aria-hidden="true"><canvas id="confetti"></canvas></div>
+
+<script>
+(function() {
+  var DOM = {
+    N: { nom: "Nombres", c: "#2563C9", d: "valeur de position, multiples, facteurs" },
+    O: { nom: "Opérations", c: "#D9480F", d: "calcul mental, algorithmes, priorité" },
+    F: { nom: "Fractions et décimaux", c: "#7A3FC0", d: "fractions, décimaux, pourcentages" },
+    A: { nom: "Algèbre et codage", c: "#0B8A5B", d: "suites, équations, programmes" },
+    G: { nom: "Géométrie", c: "#0E8FA8", d: "figures, angles, plan cartésien" },
+    M: { nom: "Mesure", c: "#C2255C", d: "périmètre, aire, volume, temps" },
+    D: { nom: "Données et probabilités", c: "#A16207", d: "moyenne, médiane, chance" },
+    L: { nom: "Finances", c: "#475569", d: "prix, taxes, budget" }
+  };
+  var DORDER = ["N", "O", "F", "A", "G", "M", "D", "L"];
+  var NIVN = { 1: "Essentiel", 2: "Habituel", 3: "Défi" };
+  var TEAMCOL = ["#2563C9", "#D9480F", "#0B8A5B", "#7A3FC0"];
+  var LEVELS = [
+    { n: "Étincelle", m: 0 }, { n: "Courant", m: 15 }, { n: "Éclair", m: 40 },
+    { n: "Foudre", m: 80 }, { n: "Orage", m: 150 }, { n: "Tempête", m: 250 }
+  ];
+  var INTERVALS = [0, 2, 5, 12, 30];
+  var TALK = [
+    "Qui a trouvé un autre chemin pour arriver à la réponse ?",
+    "Explique ta stratégie à ton voisin en dix secondes.",
+    "Quelle erreur aurait été facile à faire ici ?",
+    "Peux-tu inventer une question semblable, avec d'autres nombres ?",
+    "Comment pourrais-tu vérifier que la réponse est bonne ?",
+    "Où rencontre-t-on ce genre de calcul dans la vie de tous les jours ?",
+    "Qui peut redire l'explication avec ses propres mots ?",
+    "Montre ta pensée avec un petit schéma dans les airs."
+  ];
+  var INK = "#14213D", GRIDC = "#C9D3E6";
+
+  var RAW = [];
+  function q(d, niv, qq, a, e, hint, trap, vis) {
+    RAW.push({ d: d, niv: niv, q: qq, a: a, e: e, h: hint || "", p: trap || "", v: vis || null });
+  }
+/* ===== BANQUE DE DÉPART ===== */
+q("N",1,"Quelle est la valeur du chiffre 7 dans le nombre 47 238 ?","7 000","Le 7 est à la position des unités de mille : il vaut 7 × 1 000. Le 4, lui, vaut 40 000.","Compte les positions à partir de la droite : unités, dizaines, centaines, milliers.","Ne confonds pas le chiffre et sa valeur : ici, le 7 ne vaut pas 7.");
+q("N",1,"Écris en chiffres : trente-deux mille cinq cent quatre.","32 504","Trente-deux mille, c'est 32 000 ; cinq cent quatre, c'est 504. Il n'y a aucune dizaine, donc un zéro tient la place : 32 504.","Découpe en deux blocs : les milliers, puis le reste.","Si tu oublies le zéro des dizaines, le 4 glisse à la mauvaise position.");
+q("N",1,"Compare : 45 328 ○ 45 382. Lequel est le plus grand ?","45 382 est le plus grand (45 328 < 45 382)","On lit de gauche à droite jusqu'au premier chiffre qui change. Les trois premiers chiffres sont identiques ; aux dizaines, 2 est plus petit que 8.","Lis de gauche à droite jusqu'au premier chiffre qui change.","");
+q("N",1,"Arrondis 63 489 à la centaine près.","63 500","On regarde le chiffre juste après les centaines : c'est 8 (aux dizaines). On monte donc à la centaine suivante.","Regarde le chiffre juste à droite des centaines.","Arrondir ne veut pas toujours dire monter : tout dépend du chiffre suivant.");
+q("N",1,"Arrondis 4,76 au dixième près.","4,8","Le chiffre des centièmes est 6, plus grand que 5 : on monte, et 4,7 devient 4,8.","Quel chiffre vient juste après les dixièmes ?","");
+q("N",1,"Décompose 5 307 en additionnant la valeur de chaque chiffre.","5 000 + 300 + 7","Il n'y a aucune dizaine. Le 0 sert à garder le 3 à la position des centaines.","","");
+q("N",1,"Quel nombre vient juste avant 40 000 ?","39 999","En reculant d'une seule unité, chaque position à droite du 4 passe à 9 : 39 999.","","Recule d'une seule unité : les zéros à droite du 4 deviennent des 9.");
+q("N",2,"Range du plus petit au plus grand : 0,5 ; 0,45 ; 0,405.","0,405 ; 0,45 ; 0,5","On ajoute des zéros pour comparer en millièmes : 0,500 ; 0,450 ; 0,405. Un nombre n'est pas plus grand parce qu'il a plus de chiffres après la virgule.","Écris des zéros pour que tous les nombres aient trois décimales.","0,5 n'est pas plus petit que 0,45 sous prétexte qu'il a moins de chiffres.");
+q("N",3,"Avec les chiffres 3, 0, 8 et 5, chacun utilisé une seule fois, quel est le plus petit nombre à 4 chiffres possible ?","3 058","Le 0 ne peut pas ouvrir le nombre : il n'aurait plus que 3 chiffres. On met le plus petit chiffre possible en premier (3), puis 0, 5 et 8.","Le zéro peut-il se placer en premier ?","");
+q("N",1,"Lequel est un multiple de 6 : 26, 36 ou 46 ?","36","36 = 6 × 6. On peut aussi réciter la table de 6 : 6, 12, 18, 24, 30, 36.","","");
+q("N",1,"Donne tous les facteurs de 12.","1, 2, 3, 4, 6 et 12","Ils vont par paires dont le produit est 12 : 1 × 12, 2 × 6 et 3 × 4.","Cherche les paires de nombres qui se multiplient pour faire 12.","");
+q("N",1,"Le nombre 21 est-il premier ou composé ?","Composé","21 = 3 × 7. Un nombre premier n'a que deux facteurs : 1 et lui-même.","","");
+q("N",2,"Trouve les deux nombres premiers cachés entre 20 et 30.","23 et 29","Les nombres pairs tombent, ainsi que 21 (3 × 7), 25 (5 × 5) et 27 (3 × 9). Il reste 23 et 29.","","");
+q("N",2,"Quel est le seul nombre premier qui soit pair ?","2","Tout autre nombre pair se divise par 2 : il a donc au moins trois facteurs. Le 2, lui, n'a que 1 et 2.","","");
+q("N",3,"Je suis un multiple de 5, plus petit que 40, et la somme de mes chiffres est 8. Qui suis-je ?","35","Les multiples de 5 sous 40 sont 5, 10, 15, 20, 25, 30 et 35. Seul 35 donne 3 + 5 = 8.","Écris d'abord tous les multiples de 5 plus petits que 40.","");
+q("N",1,"Quel nombre est 10 fois plus grand que 3 400 ?","34 000","Multiplier par 10 pousse chaque chiffre d'un rang vers la gauche, et un zéro prend la place des unités.","","");
+q("N",2,"Quel nombre est 100 fois plus petit que 5 000 ?","50","5 000 ÷ 100 = 50. Chaque chiffre recule de deux rangs.","","");
+q("N",2,"Quelle est la valeur du chiffre 6 dans 2,364 ?","6 centièmes, soit 0,06","Après la virgule : les dixièmes (3), les centièmes (6), puis les millièmes (4).","","Après la virgule, on parle de dixièmes, de centièmes, de millièmes, pas de dizaines ni de centaines.");
+q("N",2,"Quel nombre se trouve exactement au milieu entre 0,2 et 0,3 ?","0,25","0,2 s'écrit aussi 0,20 et 0,3 s'écrit 0,30. Pile au centre : 0,25.","Écris 0,2 et 0,3 avec deux décimales.","");
+q("N",2,"Combien de centaines y a-t-il dans 4 700 ?","47","4 700 = 47 × 100. Autre façon : 4 milliers valent 40 centaines, et il y a 7 centaines de plus.","","");
+q("N",2,"Quel est le plus grand nombre pair à trois chiffres ?","998","Le plus grand nombre à trois chiffres est 999, mais il est impair. On recule d'un cran.","","");
+q("O",1,"9 × 8 = ?","72","10 × 8 = 80, puis on enlève un 8 : 80 − 8 = 72.","","");
+q("O",1,"63 ÷ 7 = ?","9","On pense à la multiplication à trou : 7 × ? = 63. Comme 7 × 9 = 63, la division donne 9.","Quelle multiplication te donne 63 ?","");
+q("O",2,"Calcule mentalement 6 × 18.","108","18 est tout près de 20 : 6 × 20 = 120, moins 6 × 2 = 12. Et 120 − 12 = 108.","18 est tout près de 20.","");
+q("O",2,"Calcule 25 × 12 sans papier.","300","25 × 4 = 100, et 12 = 4 × 3. Donc 100 × 3 = 300. Les pièces de 25 ¢ aident : douze font 3 $.","Pense aux pièces de 25 ¢.","");
+q("O",3,"Calcule 15 × 16 avec la technique du double et de la moitié.","240","On double 15 pour obtenir 30 et on prend la moitié de 16, soit 8. Le produit ne change pas : 30 × 8 = 240.","Double un nombre, prends la moitié de l'autre.","");
+q("O",2,"36 × 24 = ?","864","36 × 20 = 720, puis 36 × 4 = 144. On additionne : 720 + 144 = 864.","","");
+q("O",2,"Calcule 350 × 20.","7 000","35 × 2 = 70. On remet ensuite les deux zéros mis de côté : 7 000.","","");
+q("O",2,"Calcule 400 × 600.","240 000","4 × 6 = 24, puis on ajoute les quatre zéros (deux dans 400, deux dans 600).","Multiplie d'abord 4 × 6, puis compte les zéros.","Compte bien tous les zéros : 400 × 600 n'est pas 24 000.");
+q("O",1,"Que vaut 8 435 × 0 ?","0","Zéro groupe de 8 435, ça ne fait rien du tout. Et 8 435 × 1 ? Ça fait 8 435.","","");
+q("O",2,"756 ÷ 6 = ?","126","On découpe 756 en morceaux faciles : 600 ÷ 6 = 100, 120 ÷ 6 = 20 et 36 ÷ 6 = 6. Total : 126.","Découpe 756 en morceaux faciles à diviser par 6.","");
+q("O",2,"On répartit 100 billes également dans 8 sacs. Combien de billes dans chaque sac, et combien en reste-t-il ?","12 billes par sac, il en reste 4","8 × 12 = 96, et 100 − 96 = 4. Le reste est toujours plus petit que le diviseur.","","Le reste doit toujours être plus petit que le diviseur.");
+q("O",2,"Un autobus peut transporter 40 élèves. Combien d'autobus faut-il pour 135 élèves ?","4 autobus","135 ÷ 40 donne 3 reste 15. Ces 15 élèves ont aussi besoin d'une place : il faut un autobus de plus.","","Le reste ne disparaît pas : ces élèves ont tout de même besoin d'une place.");
+q("O",1,"Calcule : 4 + 3 × 5","19","La multiplication passe avant l'addition : 3 × 5 = 15, puis 4 + 15 = 19.","Quelle opération passe en premier ?","Aller de gauche à droite donnerait 35, un résultat faux.");
+q("O",2,"Calcule : 5 + 2 × (10 − 4)","17","D'abord la parenthèse : 10 − 4 = 6. Puis la multiplication : 2 × 6 = 12. Enfin 5 + 12 = 17.","Commence par la parenthèse.","");
+q("O",1,"Estime 398 + 205 en arrondissant.","Environ 600","398 ressemble à 400, et 205 à 200. Le calcul exact donne 603 : l'estimation tombe tout près.","","");
+q("O",2,"Estime le produit 49 × 31.","Environ 1 500","49 est proche de 50 et 31 est proche de 30 : 50 × 30 = 1 500. Le résultat exact est 1 519.","","");
+q("O",2,"Calcule 7 × 104 en pensant 7 × 100 + 7 × 4.","728","700 + 28 = 728. C'est la distributivité : on coupe 104 en deux morceaux faciles.","","");
+q("O",2,"Calcule 45 678 + 23 456.","69 134","45 678 + 23 000 = 68 678, puis on ajoute 456 : 69 134.","","");
+q("O",3,"Calcule 10 000 − 3 456.","6 544","Plutôt que d'emprunter partout, on compte à partir de 3 456 : 44 pour atteindre 3 500, 500 pour atteindre 4 000, puis 6 000 pour atteindre 10 000. Total : 6 544.","Compte vers l'avant à partir de 3 456.","");
+q("O",1,"Sans calculer : 2 340 est-il divisible par 10 ? par 5 ?","Oui aux deux","Un nombre qui se termine par 0 est divisible par 10 et par 5. Un nombre qui se termine par 5 est divisible par 5, mais pas par 10.","","");
+q("O",1,"Résous : 8 × ? = 96","12","On utilise l'opération inverse : 96 ÷ 8 = 12.","Quelle opération défait la multiplication ?","");
+q("O",2,"Le gymnase compte 15 rangées de 24 chaises. Combien de chaises en tout ?","360 chaises","24 × 15 = 24 × 10 + 24 × 5 = 240 + 120 = 360.","Coupe 24 en 20 et 4.","");
+q("F",1,"Complète : {3/4} = {?/12}","{9/12}","On passe de 4 à 12 en multipliant par 3. Il faut donc multiplier aussi le numérateur par 3 : 3 × 3 = 9.","Par quoi multiplie-t-on 4 pour obtenir 12 ?","");
+q("F",1,"Simplifie {12/16}.","{3/4}","12 et 16 se divisent tous les deux par 4 : 12 ÷ 4 = 3 et 16 ÷ 4 = 4.","Quel nombre divise à la fois 12 et 16 ?","");
+q("F",2,"Lequel est le plus grand : {2/3} ou {3/5} ?","{2/3}","On met les deux au même dénominateur : {2/3} = {10/15} et {3/5} = {9/15}. Dix quinzièmes, c'est plus que neuf quinzièmes.","Mets les deux fractions au même dénominateur (15).","Pour comparer des fractions, il faut le même dénominateur : on ne compare pas seulement les chiffres.");
+q("F",2,"Écris 2 {1/3} sous forme de fraction impropre.","{7/3}","Deux entiers valent {6/3}, et on ajoute {1/3} : {7/3}.","","");
+q("F",2,"Écris {11/4} sous forme de nombre mixte.","2 {3/4}","11 ÷ 4 = 2 reste 3. Il y a donc 2 entiers et {3/4}.","Combien de fois 4 entre-t-il dans 11 ?","");
+q("F",2,"Combien font {2/5} de 35 ?","14","35 ÷ 5 = 7 pour un cinquième, puis 7 × 2 = 14.","Divise 35 par 5 d'abord.","");
+q("F",2,"Sur 24 élèves, {3/8} sont allés à la bibliothèque. Combien d'élèves cela fait-il ?","9 élèves","24 ÷ 8 = 3 élèves par huitième. Trois huitièmes : 3 × 3 = 9.","Divise 24 par 8 d'abord.","");
+q("F",2,"Calcule : {3/8} + {1/4}","{5/8}","On convertit {1/4} en {2/8}. Puis {3/8} + {2/8} = {5/8}.","Mets d'abord les deux fractions au même dénominateur.","On n'additionne jamais les dénominateurs : {3/8} + {1/4} n'est pas {4/12}.");
+q("F",2,"Calcule : {5/6} − {1/3}","{1/2}","{1/3} = {2/6}, donc {5/6} − {2/6} = {3/6}, qui se simplifie en {1/2}.","Convertis {1/3} en sixièmes.","");
+q("F",1,"Calcule : 1 − {3/5}","{2/5}","Un entier, c'est {5/5}. Et {5/5} − {3/5} = {2/5}.","Un entier peut s'écrire {5/5}.","");
+q("F",3,"Calcule : 1 {1/2} + 2 {1/4}","3 {3/4}","On additionne les entiers : 1 + 2 = 3. Puis les fractions : {2/4} + {1/4} = {3/4}.","Additionne les entiers, puis les fractions.","");
+q("F",3,"Une recette demande {3/4} de tasse de lait. Combien de tasses faut-il si on la triple ?","{9/4} de tasse, soit 2 {1/4} tasses","3 × {3/4} = {9/4}. Et {9/4}, c'est 2 entiers ({8/4}) plus {1/4}.","Multiplie le numérateur par 3.","");
+q("F",2,"Combien y a-t-il de quarts dans 3 entiers ?","12","Un entier contient 4 quarts. Trois entiers : 3 × 4 = 12.","Combien de quarts dans un seul entier ?","");
+q("F",2,"Écris 0,75 sous forme de fraction simplifiée.","{3/4}","0,75 = {75/100}. On divise le haut et le bas par 25 : {3/4}.","","");
+q("F",1,"Quels décimaux correspondent à {1/2} et à {1/4} ?","0,5 et 0,25","{1/2} = {5/10} = 0,5 et {1/4} = {25/100} = 0,25. Deux équivalences à garder à portée de main.","","");
+q("F",1,"Écris {7/100} sous forme de nombre décimal.","0,07","Sept centièmes : le 7 va à la position des centièmes, d'où le 0 aux dixièmes.","","");
+q("F",1,"Combien font 25 % de 80 ?","20","25 %, c'est un quart. 80 ÷ 4 = 20.","25 %, c'est un quart.","");
+q("F",1,"Combien font 10 % de 450 ?","45","10 %, c'est un dixième : on divise par 10.","10 %, c'est un dixième.","");
+q("F",2,"Écris {7/20} en pourcentage.","35 %","On cherche une fraction équivalente sur 100 : on multiplie le haut et le bas par 5, ce qui donne {35/100}.","Cherche une fraction équivalente sur 100.","");
+q("F",2,"3,6 + 2,75 = ?","6,35","On aligne les virgules : 3,60 + 2,75 = 6,35.","Aligne les virgules.","");
+q("F",3,"Calcule 10 − 4,37.","5,63","On compte à partir de 4,37 : 0,03 pour atteindre 4,40, puis 0,60 pour atteindre 5, puis 5 pour atteindre 10. Total : 5,63.","Compte vers l'avant à partir de 4,37.","");
+q("F",2,"Calcule 2,4 × 5.","12","2 × 5 = 10 et 0,4 × 5 = 2. On additionne : 12.","","");
+q("F",2,"Calcule 7,2 ÷ 3.","2,4","On partage 6 d'abord : 6 ÷ 3 = 2. Il reste 1,2 : 1,2 ÷ 3 = 0,4. Total : 2,4.","","");
+q("F",1,"Calcule 3,2 × 100.","320","Multiplier par 100 déplace la virgule de deux rangs vers la droite : 3,20 devient 320.","","");
+q("A",1,"Quel est le prochain terme : 5, 12, 19, 26, … ?","33","Chaque terme augmente de 7. La règle de la suite : on ajoute 7.","Quel écart y a-t-il entre deux termes voisins ?","");
+q("A",1,"Quel est le prochain terme : 100, 92, 84, … ?","76","La suite diminue de 8 à chaque pas.","","");
+q("A",1,"Quel est le prochain terme : 3, 6, 12, 24, … ?","48","On double chaque fois. Cette suite grandit beaucoup plus vite qu'une suite où l'on ajoute toujours le même nombre.","","Ajouter la même quantité ou multiplier par un même nombre ne donne pas la même suite.");
+q("A",1,"Trouve le terme manquant : 12, __, 20, 24, 28","16","La suite augmente de 4 à chaque terme : 12 + 4 = 16.","","");
+q("A",2,"Le terme de rang n d'une suite s'écrit 3 × n + 1. Quel est le 10e terme ?","31","On remplace n par 10 : 3 × 10 + 1 = 31.","Remplace n par 10.","");
+q("A",3,"Les entrées 1, 2 et 3 donnent les sorties 5, 8 et 11. Quelle est la règle ? Que donne l'entrée 10 ?","Sortie = 3 × entrée + 2 ; l'entrée 10 donne 32","La sortie augmente de 3 à chaque pas, donc on multiplie par 3. Avec l'entrée 1 : 3 + ? = 5, donc on ajoute 2. Pour 10 : 30 + 2 = 32.","Regarde de combien augmente la sortie à chaque fois.","");
+q("A",3,"Figure 1 : 3 carrés. Figure 2 : 5 carrés. Figure 3 : 7 carrés. Combien de carrés à la figure 8 ?","17 carrés","On ajoute 2 carrés à chaque figure, ce qui donne la règle 2 × rang + 1. Pour la figure 8 : 2 × 8 + 1 = 17.","Regarde de combien augmente le nombre de carrés.","");
+q("A",1,"Résous : n + 17 = 50","n = 33","On fait l'opération inverse : 50 − 17 = 33.","Quelle opération défait une addition ?","");
+q("A",1,"Résous : 7 × n = 84","n = 12","Opération inverse : 84 ÷ 7 = 12.","Quelle opération défait une multiplication ?","");
+q("A",2,"Résous : 3 × n + 2 = 20","n = 6","On défait dans l'ordre inverse : 20 − 2 = 18, puis 18 ÷ 3 = 6.","Défais les opérations dans l'ordre inverse.","");
+q("A",2,"Si n = 6, que vaut 4 × n − 3 ?","21","On remplace n : 4 × 6 = 24, puis 24 − 3 = 21.","Remplace n par 6, puis calcule dans l'ordre.","");
+q("A",3,"Quel nombre rend l'égalité vraie : 8 × 5 = 4 × ? ","10","8 × 5 = 40, et l'autre côté doit aussi valoir 40 : 4 × 10. Le signe égal veut dire « autant que ».","Calcule d'abord le côté gauche.","Le signe = veut dire « autant que », pas « écris le résultat ici ».");
+q("A",2,"Un robot répète 4 fois : avancer de 3 pas, puis tourner d'un quart de tour vers la droite. Quelle figure trace-t-il, et quel est son périmètre ?","Un carré de 3 pas de côté ; périmètre de 12 pas","Quatre côtés égaux et quatre angles droits : c'est un carré. 4 × 3 = 12.","Quelle figure a quatre côtés égaux et quatre angles droits ?","");
+q("G",1,"Combien de degrés dans un angle droit ? dans un angle plat ?","90° et 180°","Un angle droit, c'est un quart de tour. Un angle plat, c'est un demi-tour. Un tour complet vaut 360°.","Un angle droit, c'est le coin d'une feuille.","");
+q("G",1,"Un angle de 135° est-il aigu, droit ou obtus ?","Obtus","Un angle obtus mesure plus de 90° et moins de 180°.","","");
+q("G",2,"À 3 h pile, quel angle forment les aiguilles d'une horloge ?","90°","Entre deux chiffres voisins de l'horloge, il y a 30° (360 ÷ 12). De 12 à 3, il y a trois intervalles : 3 × 30° = 90°.","Un tour complet vaut 360° et l'horloge a 12 chiffres.","",{t:"clock",h:3,m:0});
+q("G",1,"Deux angles d'un triangle mesurent 50° et 60°. Combien mesure le troisième ?","70°","Les trois angles d'un triangle totalisent toujours 180°. 50 + 60 = 110, et 180 − 110 = 70.","Les trois angles d'un triangle totalisent 180°.","");
+q("G",1,"Comment s'appelle un triangle qui a exactement deux côtés de même longueur ?","Un triangle isocèle","Trois côtés égaux : équilatéral. Aucun côté égal : scalène.","","");
+q("G",3,"Peut-on construire un triangle avec des bâtons de 3 cm, 4 cm et 8 cm ?","Non","Les deux petits bâtons mis bout à bout (3 + 4 = 7 cm) n'atteignent pas 8 cm. Ils ne pourront jamais se rejoindre.","Additionne les deux plus petits bâtons.","Trois longueurs données ne forment pas toujours un triangle.");
+q("G",2,"Vrai ou faux : tout carré est un rectangle.","Vrai","Un rectangle a quatre angles droits et des côtés opposés égaux. Le carré remplit ces conditions, et il ajoute quatre côtés égaux.","","");
+q("G",2,"Je suis un quadrilatère avec quatre angles droits et deux paires de côtés égaux, mais mes quatre côtés ne sont pas tous égaux. Qui suis-je ?","Un rectangle (qui n'est pas un carré)","Si tous mes côtés étaient égaux, je serais un carré.","","");
+q("G",1,"Combien de côtés ont un hexagone et un octogone ?","6 et 8","Penta, hexa, hepta, octo : 5, 6, 7, 8 côtés.","","");
+q("G",2,"Combien de faces, d'arêtes et de sommets a un cube ?","6 faces, 12 arêtes et 8 sommets","Six faces carrées de 4 arêtes chacune, mais chaque arête est partagée par 2 faces : 6 × 4 ÷ 2 = 12.","","");
+q("G",3,"Combien de faces, d'arêtes et de sommets a un prisme à base triangulaire ?","5 faces, 9 arêtes et 6 sommets","Deux triangles (les bases) et trois rectangles. Chaque base a 3 arêtes, et 3 arêtes relient les deux bases : 3 + 3 + 3 = 9.","","");
+q("G",3,"Combien de faces, d'arêtes et de sommets a une pyramide à base carrée ?","5 faces, 8 arêtes et 5 sommets","Une base carrée et quatre triangles. Quatre arêtes sur la base, quatre autres qui montent jusqu'à la pointe.","","");
+q("G",2,"Combien d'axes de symétrie a un carré ?","4","Deux axes passent par le milieu des côtés opposés, et deux suivent les diagonales.","","");
+q("G",1,"Le point (3, 5) dans le plan cartésien : comment se rend-on de l'origine jusqu'à lui ?","3 unités vers la droite, puis 5 vers le haut","Dans une paire ordonnée, le premier nombre dit de combien on avance à l'horizontale, et le second de combien on monte.","Pars de l'origine (0, 0).","On entre dans le couloir (horizontal) avant de monter l'escalier (vertical).",{t:"coord",max:8,pts:[{x:3,y:5,l:"P"}]});
+q("G",2,"Le point A (2, 3) glisse de 4 unités vers la droite et de 2 vers le haut. Quelles sont ses nouvelles coordonnées ?","(6, 5)","Vers la droite, la première coordonnée augmente : 2 + 4 = 6. Vers le haut, la seconde augmente : 3 + 2 = 5. Ce glissement s'appelle une translation.","","");
+q("G",3,"Le point (1, 3) est réfléchi par rapport à la droite verticale x = 4. Quelles sont ses nouvelles coordonnées ?","(7, 3)","Le point est à 3 unités à gauche de la droite. Son image est à 3 unités à droite : 4 + 3 = 7. La hauteur ne change pas.","Combien de carreaux sépare le point de la droite ?","");
+q("G",1,"Une flèche pointe vers le haut. On la tourne d'un quart de tour dans le sens des aiguilles d'une montre. Vers où pointe-t-elle ?","Vers la droite","Dans le sens horaire, on passe du haut à la droite, puis au bas, puis à la gauche.","","");
+q("G",1,"Quelle est la différence entre des droites parallèles et des droites perpendiculaires ?","Parallèles : elles ne se croisent jamais. Perpendiculaires : elles se croisent en formant un angle droit.","Les deux longs bords d'une feuille sont parallèles. Deux bords voisins de la feuille sont perpendiculaires.","","");
+q("G",2,"Quel solide obtient-on en pliant six carrés identiques disposés en croix ?","Un cube","Quatre carrés forment une bande qui s'enroule, et les deux autres ferment le dessus et le dessous.","","");
+q("M",1,"Un rectangle mesure 12 cm sur 5 cm. Quel est son périmètre ?","34 cm","P = 2 × (12 + 5) = 2 × 17 = 34 cm. Le périmètre, c'est le tour de la figure.","Le périmètre, c'est le tour de la figure.","N'oublie pas les quatre côtés : 12 + 5 donne seulement la moitié du tour.");
+q("M",1,"Le même rectangle (12 cm sur 5 cm) : quelle est son aire ?","60 cm²","12 × 5 = 60. L'aire compte les carrés de 1 cm de côté qui le recouvrent.","Combien de carrés de 1 cm tiennent dans le rectangle ?","L'aire s'exprime en cm², pas en cm.");
+q("M",1,"Un carré a un périmètre de 48 m. Quelle est la longueur d'un côté ?","12 m","Un carré a 4 côtés égaux : 48 ÷ 4 = 12.","Un carré a quatre côtés égaux.","");
+q("M",3,"Deux rectangles ont un périmètre de 20 cm : l'un mesure 6 cm sur 4 cm, l'autre 8 cm sur 2 cm. Lequel a la plus grande aire ?","Celui de 6 cm sur 4 cm","Son aire est de 24 cm², contre 16 cm² pour l'autre. À périmètre égal, l'aire peut varier beaucoup.","Calcule l'aire de chaque rectangle.","");
+q("M",2,"Quelle est l'aire d'un triangle dont la base mesure 10 cm et la hauteur 6 cm ?","30 cm²","Un triangle occupe la moitié d'un rectangle de mêmes base et hauteur : 10 × 6 ÷ 2 = 30.","Un triangle est la moitié d'un rectangle.","N'oublie pas de diviser par 2.");
+q("M",2,"Quelle est l'aire d'un parallélogramme dont la base mesure 8 cm et la hauteur 5 cm ?","40 cm²","En déplaçant un petit triangle, on obtient un rectangle : 8 × 5 = 40. La hauteur est la mesure perpendiculaire à la base, pas le côté penché.","","La hauteur est perpendiculaire à la base ; ce n'est pas le côté penché.");
+q("M",2,"Une pièce en forme de L se découpe en un rectangle de 6 m sur 4 m et un autre de 3 m sur 2 m. Quelle est son aire totale ?","30 m²","6 × 4 = 24 et 3 × 2 = 6. On additionne les deux morceaux : 30.","Calcule l'aire de chaque morceau, puis additionne.","");
+q("M",3,"On veut clôturer un enclos rectangulaire de 15 m sur 8 m, en laissant 2 m pour la porte. Combien de mètres de clôture faut-il ?","44 m","Le périmètre est 2 × (15 + 8) = 46 m. On enlève les 2 m de la porte : 44 m.","Calcule d'abord le périmètre complet.","");
+q("M",2,"Quel est le volume d'un prisme rectangulaire de 4 cm sur 3 cm sur 5 cm ?","60 cm³","On multiplie les trois dimensions : 4 × 3 × 5 = 60. Autre image : une couche de 12 cubes, empilée sur 5 étages.","Multiplie les trois dimensions.","");
+q("M",3,"Un cube de 10 cm d'arête peut contenir combien de litres d'eau ?","1 litre","10 × 10 × 10 = 1 000 cm³, et 1 000 cm³ = 1 000 mL = 1 L.","1 cm³ contient 1 mL.","");
+q("M",1,"Convertis 3,5 m en centimètres.","350 cm","1 m = 100 cm, donc 3,5 × 100 = 350.","","");
+q("M",1,"Convertis 2 500 g en kilogrammes.","2,5 kg","1 kg = 1 000 g. On divise par 1 000 : la virgule recule de trois rangs.","","");
+q("M",1,"Convertis 1,5 L en millilitres.","1 500 mL","1 L = 1 000 mL, donc 1,5 × 1 000 = 1 500.","","");
+q("M",2,"Quelle unité choisir pour mesurer l'épaisseur d'un livre : mm, m ou km ?","Le millimètre (mm)","On choisit l'unité qui donne un nombre raisonnable. Un livre de 25 mm d'épaisseur, c'est clair ; 0,000 025 km, beaucoup moins.","","");
+q("M",2,"Quelle est la masse la plus plausible d'un sac à dos bien rempli : 5 g, 5 kg ou 500 kg ?","5 kg","5 g, c'est le poids d'un ou deux trombones. 500 kg, c'est celui d'un piano.","","");
+q("M",2,"Un film commence à 18 h 45 et dure 1 h 50. À quelle heure se termine-t-il ?","20 h 35","18 h 45 + 1 h = 19 h 45. Il reste 50 minutes : 15 minutes pour atteindre 20 h, puis 35 de plus.","Ajoute l'heure d'abord, puis les minutes.","");
+q("M",2,"Combien de temps s'écoule entre 8 h 50 et 11 h 20 ?","2 h 30 min","De 8 h 50 à 9 h : 10 min. De 9 h à 11 h : 2 h. De 11 h à 11 h 20 : 20 min. Total : 2 h 30.","Avance jusqu'à l'heure pile suivante.","");
+q("M",2,"Écris 17 h 05 en format de 12 heures.","5 h 05 p.m.","Après midi, on soustrait 12 : 17 − 12 = 5.","","");
+q("M",1,"Combien de minutes y a-t-il dans 2 h 15 ?","135 minutes","2 × 60 = 120, puis on ajoute 15.","","");
+q("M",1,"Combien de secondes y a-t-il dans 3 minutes ?","180 secondes","3 × 60 = 180.","","");
+q("M",2,"Une piste mesure 250 m. Combien de tours faut-il pour parcourir 2 km ?","8 tours","2 km = 2 000 m. Quatre tours font 4 × 250 = 1 000 m. Il en faut donc le double : 8.","Convertis 2 km en mètres.","");
+q("M",2,"Combien de semaines complètes y a-t-il dans 100 jours ?","14 semaines (et il reste 2 jours)","14 × 7 = 98, et 100 − 98 = 2.","Combien de jours dans une semaine ?","");
+q("D",1,"Quelle est la moyenne de 6, 8, 9, 5 et 7 ?","7","On additionne : 6 + 8 + 9 + 5 + 7 = 35. Puis on divise par le nombre de valeurs : 35 ÷ 5 = 7.","Additionne toutes les valeurs, puis divise par leur nombre.","");
+q("D",1,"Quelle est la médiane de 3, 9, 4, 7 et 12 ?","7","On range d'abord les valeurs : 3, 4, 7, 9, 12. La médiane est celle du milieu.","Range les valeurs de la plus petite à la plus grande.","Il faut ranger les valeurs avant de repérer le milieu.");
+q("D",2,"Quelle est la médiane de 2, 4, 6 et 10 ?","5","Deux valeurs se partagent le centre : 4 et 6. La médiane tombe entre elles : (4 + 6) ÷ 2 = 5.","Quand il y a deux valeurs au milieu, fais leur moyenne.","");
+q("D",1,"Quel est le mode de 5, 3, 5, 8, 3, 5 ?","5","Le mode est la valeur qui revient le plus souvent. Le 5 apparaît trois fois.","","");
+q("D",1,"Quelle est l'étendue de 12, 5, 9 et 20 ?","15","L'étendue est l'écart entre la plus grande et la plus petite valeur : 20 − 5 = 15.","","");
+q("D",3,"La moyenne de quatre notes est 15. Trois d'entre elles sont 14, 16 et 12. Quelle est la quatrième ?","18","Quatre notes de moyenne 15 totalisent 60. Les trois connues font 42. Il manque 60 − 42 = 18.","Retrouve d'abord le total des quatre notes.","");
+q("D",1,"On lance un dé à six faces. Quelle est la probabilité d'obtenir un nombre pair ?","{3/6}, soit {1/2}","Trois résultats sur six sont pairs : 2, 4 et 6. C'est une chance sur deux.","","");
+q("D",2,"Un sac contient 5 billes rouges, 3 bleues et 2 vertes. Quelle est la probabilité de piger une bille bleue ?","{3/10}, soit 30 %","Il y a 10 billes en tout, et 3 d'entre elles sont bleues.","Combien de billes en tout ?","");
+q("D",2,"Comment qualifier l'événement « piger une bille verte » dans un sac qui ne contient que des billes rouges ?","Impossible","Sa probabilité est 0. À l'autre bout de l'échelle, un événement certain a une probabilité de 1.","","");
+q("D",2,"On lance une pièce de monnaie deux fois. Combien de résultats différents sont possibles ?","4 résultats","Pile-pile, pile-face, face-pile et face-face. L'ordre compte.","Écris tous les résultats possibles.","Pile-face et face-pile sont deux résultats différents.");
+q("D",2,"On lance un dé 60 fois. Environ combien de fois s'attend-on à obtenir un 6 ?","Environ 10 fois","Un 6 sort une fois sur six : 60 ÷ 6 = 10. En vrai, on obtiendra souvent un peu plus ou un peu moins.","Un 6 sort environ une fois sur six.","");
+q("D",2,"Dans un pictogramme, chaque symbole représente 4 élèves. Il y a 6 symboles et demi. Combien d'élèves cela représente-t-il ?","26 élèves","6 × 4 = 24, et un demi-symbole vaut 2 élèves : 24 + 2 = 26.","Combien de symboles entiers, combien de demi-symboles ?","");
+q("D",2,"Pour savoir quel sport préfèrent les élèves de l'école, vaut-il mieux sonder une seule classe de 6e année ou quelques élèves de chaque niveau ?","Quelques élèves de chaque niveau","Un échantillon représente mieux l'ensemble quand tous les groupes de la population y sont présents.","","");
+q("D",1,"Dans un diagramme à bandes, comment repère-t-on le mode d'un coup d'œil ?","C'est la catégorie dont la bande est la plus haute","La plus haute bande correspond à la valeur la plus fréquente.","","");
+q("L",1,"Tu paies un article de 13,45 $ avec un billet de 20 $. Combien te rend-on ?","6,55 $","On compte à partir du prix : 0,05 $ pour atteindre 13,50 $, 0,50 $ pour atteindre 14 $, puis 6 $ pour atteindre 20 $. Total : 6,55 $.","Compte vers l'avant à partir du prix.","");
+q("L",2,"Quel est le meilleur prix : un paquet de 6 barres tendres à 4,50 $ ou un paquet de 10 barres à 7 $ ?","Le paquet de 10 barres","4,50 ÷ 6 = 0,75 $ la barre, et 7 ÷ 10 = 0,70 $ la barre. Le prix unitaire permet de comparer.","Calcule le prix d'une seule barre dans chaque paquet.","");
+q("L",1,"Deux ballons coûtent 5 $. Combien coûtent six ballons au même prix ?","15 $","Six, c'est trois fois deux : 3 × 5 $ = 15 $. Un seul ballon coûte 2,50 $.","Six, c'est trois fois deux.","");
+q("L",3,"La TVH en Ontario est de 13 %. Quelle est la taxe sur un article de 10 $, et quel est le prix total ?","1,30 $ de taxe, donc 11,30 $ au total","10 % de 10 $ = 1 $, et 1 % = 0,10 $, donc 3 % = 0,30 $. La taxe est de 1 $ + 0,30 $ = 1,30 $.","10 % d'abord, puis 3 %.","");
+q("L",2,"Un jeu coûte 40 $ et son prix baisse de 25 %. Quel est le nouveau prix ?","30 $","25 % de 40 $, c'est un quart : 10 $. On enlève 10 $ : 30 $.","25 %, c'est un quart.","");
+q("L",1,"Léa achète 3 cahiers à 2,50 $ chacun et un stylo à 1,75 $. Combien paie-t-elle avant les taxes ?","9,25 $","3 × 2,50 $ = 7,50 $. Puis 7,50 $ + 1,75 $ = 9,25 $.","","");
+q("L",2,"Tu as 50 $. Tu dépenses 18,75 $, puis 12,40 $. Combien te reste-t-il ?","18,85 $","18,75 + 12,40 = 31,15. Puis 50 − 31,15 = 18,85.","Additionne les deux dépenses d'abord.","");
+q("L",2,"Marie reçoit 15 $ par semaine et en épargne 40 %. Combien met-elle de côté en une semaine ? en 10 semaines ?","6 $ par semaine, 60 $ en 10 semaines","10 % de 15 $ = 1,50 $, donc 40 % = 6 $. Pendant 10 semaines : 6 × 10 = 60.","Trouve 10 % d'abord.","");
+q("L",2,"Les 24 élèves de la classe vont à une activité qui coûte 3,75 $ par élève. Quel est le coût total ?","90 $","24 × 3 = 72 et 24 × 0,75 = 18, donc 72 + 18 = 90. Autre idée : 4 élèves paient 15 $, et il y a 6 groupes de 4.","Calcule 24 × 3, puis 24 × 0,75.","");
+q("L",1,"Sur 100 $, on décide de dépenser 50 %, d'épargner 30 % et de donner le reste. Combien donne-t-on ?","20 $","50 % + 30 % = 80 %. Il reste 20 % de 100 $, soit 20 $.","Que reste-t-il après 50 % et 30 % ?","");
+q("L",2,"Un manteau d'hiver ou une troisième paire de souliers de sport : lequel est un besoin, lequel est un désir ?","Le manteau est un besoin ; la troisième paire est un désir","Un besoin est nécessaire pour vivre en sécurité et en santé. Un désir est agréable, mais on peut s'en passer. À toi de trouver un exemple qui se situe entre les deux.","","");
+q("L",2,"Tu veux laisser un pourboire de 15 % sur un repas de 20 $. Combien cela fait-il ?","3 $","10 % de 20 $ = 2 $, et 5 % = 1 $. Ensemble : 3 $.","10 %, puis la moitié de ça.","");
+
+/* ===== NOUVELLES QUESTIONS : Nombres ===== */
+q("N",1,"Écris en chiffres : soixante-quinze mille deux cent huit.","75 208","Soixante-quinze mille, c'est 75 000. Deux cent huit, c'est 208. Il n'y a aucune dizaine : un zéro tient la place.","Découpe en deux blocs : les milliers, puis le reste.","Sans le zéro, le 8 glisserait à la mauvaise position et le nombre deviendrait beaucoup plus petit.");
+q("N",2,"Quel nombre vaut 6 dizaines de mille + 3 centaines + 5 unités ?","60 305","60 000 + 300 + 5 = 60 305. Les positions vides (milliers et dizaines) sont tenues par des zéros.","Dessine un tableau de valeur de position et place chaque morceau.","");
+q("N",2,"Combien de milliers y a-t-il dans 86 400 ?","86","86 400 = 86 × 1 000 + 400. Il suffit de lire le nombre formé par les chiffres qui précèdent les trois derniers.","Cache les trois derniers chiffres avec ton doigt.","");
+q("N",1,"Quel nombre vient juste après 69 999 ?","70 000","Ajouter 1 à 69 999 fait déborder toutes les positions : les 9 deviennent des 0 et le 6 passe à 7.","","");
+q("N",2,"Arrondis 85 649 au millier près.","86 000","Le chiffre des centaines est 6 : on monte au millier suivant. 85 000 est plus loin de 85 649 que 86 000.","Quel chiffre se trouve juste à droite des milliers ?","On ne regarde que le chiffre qui suit, pas tout le reste du nombre.");
+q("N",2,"Arrondis 7,382 au centième près.","7,38","Le chiffre des millièmes est 2, plus petit que 5 : on garde 7,38.","","");
+q("N",3,"Je suis un nombre entre 500 et 600. La somme de mes chiffres est 14 et mon chiffre des dizaines est le double de celui des unités. Qui suis-je ?","563","Les centaines valent 5, il reste donc 14 − 5 = 9 pour les dizaines et les unités. Avec des dizaines doubles des unités, 6 et 3 conviennent : 6 + 3 = 9.","Une fois les centaines connues, il reste deux chiffres dont la somme est 9.","");
+q("N",2,"Lequel est le plus proche de 1 000 : 940, 1 060 ou 985 ?","985","Les écarts avec 1 000 sont 60, 60 et 15. Seul 985 est à 15 de 1 000.","Calcule l'écart entre chaque nombre et 1 000.","");
+q("N",1,"Complète : 4,2 = 4 unités et ___ dixièmes.","2","Le premier chiffre après la virgule compte des dixièmes. 4,2, c'est donc 4 unités et 2 dixièmes.","","");
+q("N",3,"Combien de nombres entiers y a-t-il entre 199 et 301, sans compter 199 ni 301 ?","101","Il s'agit de tous les nombres de 200 à 300 inclus : 300 − 200 + 1 = 101.","Dessine une droite numérique avec un petit exemple, comme entre 4 et 9.","301 − 199 = 102 compte les sauts, pas les nombres qui se trouvent entre les deux.");
+q("N",2,"Quel est le plus petit multiple commun de 4 et 6 ?","12","Multiples de 4 : 4, 8, 12... Multiples de 6 : 6, 12... Le premier nombre qu'ils ont en commun est 12.","Écris les premiers multiples de chaque nombre en deux rangées.","Le produit 4 × 6 = 24 est un multiple commun, mais pas toujours le plus petit.");
+q("N",2,"Quel est le plus grand facteur commun de 18 et 27 ?","9","Facteurs de 18 : 1, 2, 3, 6, 9, 18. Facteurs de 27 : 1, 3, 9, 27. Le plus grand qu'ils partagent est 9.","Liste d'abord tous les facteurs de chaque nombre.","");
+q("N",2,"Un nombre est divisible par 3 quand la somme de ses chiffres l'est. Le nombre 4 215 est-il divisible par 3 ?","Oui","4 + 2 + 1 + 5 = 12, et 12 est dans la table de 3. Donc 4 215 = 3 × 1 405.","Additionne les chiffres un par un.","");
+q("N",1,"Écris les cinq premiers multiples de 9.","9, 18, 27, 36 et 45","On ajoute 9 chaque fois. Remarque curieuse : les dizaines montent d'un pas pendant que les unités descendent d'un pas.","","");
+q("N",3,"Quel nombre a pour facteurs 1, 2, 3, 4, 6, 8, 12 et 24 ?","24","Le plus grand facteur d'un nombre est le nombre lui-même. Et 24 est bien divisible par chacun des autres.","Quel est le plus grand de la liste ?","");
+q("N",2,"Compare avec <, > ou = : 3,07 ○ 3,7","3,07 < 3,7","3,7 s'écrit aussi 3,70, soit 370 centièmes, alors que 3,07 en compte 307.","Écris 3,7 avec deux décimales pour qu'il ressemble à l'autre.","Le chiffre 7 de 3,07 vaut des centièmes, celui de 3,7 des dixièmes : la position décide, pas le chiffre.");
+q("N",3,"Avec les chiffres 1, 4, 6 et 9, chacun utilisé une seule fois, forme le plus grand nombre pair possible.","9 614","Pour être pair, il doit finir par 4 ou 6. Avec 6 à la fin, on obtient 9 416 au mieux. Avec 4 à la fin, on obtient 9 614. Le second est plus grand.","Quels chiffres peuvent terminer un nombre pair ?","");
+q("N",2,"Quelle est la valeur du chiffre 9 dans 3,092 ?","9 centièmes (0,09)","Après la virgule : les dixièmes (0), les centièmes (9), puis les millièmes (2).","","");
+
+/* ===== NOUVELLES QUESTIONS : Opérations ===== */
+q("O",1,"7 × 6 = ?","42","On peut partir de 5 × 6 = 30, puis ajouter 2 × 6 = 12.","Pense à 5 × 6 et ajoute le reste.","");
+q("O",1,"56 ÷ 8 = ?","7","Quelle multiplication te donne 56 ? 8 × 7 = 56. La division défait la multiplication.","","");
+q("O",1,"12 × 7 = ?","84","12 × 7 = 10 × 7 + 2 × 7 = 70 + 14 = 84.","Coupe 12 en 10 et 2.","");
+q("O",2,"Calcule 99 × 6 en pensant à 100.","594","100 × 6 = 600, et on enlève un seul 6 : 600 − 6 = 594.","99, c'est presque 100.","Il faut enlever 6 (un seul groupe de 6), pas 1.");
+q("O",2,"Calcule 48 + 37 mentalement.","85","48 + 30 = 78, puis 78 + 7 = 85. Autre chemin : 48 + 2 = 50, puis 50 + 35 = 85.","Ajoute les dizaines d'abord, puis les unités.","");
+q("O",2,"Calcule 83 − 46 en comptant vers l'avant, à partir de 46.","37","De 46 à 50 : 4. De 50 à 80 : 30. De 80 à 83 : 3. Total : 4 + 30 + 3 = 37.","Combien faut-il pour atteindre 50 ?","");
+q("O",2,"Un livre coûte 8,99 $. Combien coûtent 4 livres, environ puis exactement ?","Environ 36 $ ; exactement 35,96 $","8,99 est tout près de 9, et 4 × 9 = 36. On retire ensuite 4 × 0,01 = 0,04 : 36 − 0,04 = 35,96 $.","8,99 $ est presque 9 $.","");
+q("O",2,"Calcule 5 × 38 en prenant la moitié de 10 × 38.","190","10 × 38 = 380, et la moitié de 380 est 190. Multiplier par 5, c'est multiplier par 10 puis couper en deux.","","");
+q("O",2,"Calcule 4 × 27 en doublant deux fois.","108","27 doublé donne 54, et 54 doublé donne 108.","","");
+q("O",2,"Combien font 2 400 ÷ 60 ?","40","On retire un zéro aux deux nombres : 240 ÷ 6 = 40.","Barre un zéro de chaque côté.","");
+q("O",2,"Calcule 63 × 11.","693","63 × 10 = 630, plus 63 : 693. Multiplier par 11, c'est multiplier par 10 puis ajouter une fois le nombre.","× 11 = × 10 + × 1","");
+q("O",3,"Une classe de 28 élèves se répartit en équipes de 5 ou de 6 élèves, sans élève seul. Quelle répartition est possible ?","2 équipes de 5 et 3 équipes de 6","2 × 5 = 10 et 3 × 6 = 18, puis 10 + 18 = 28. On y arrive par essais organisés : on fixe le nombre d'équipes de 6 et on regarde si le reste se partage en équipes de 5.","Essaie 1, 2, 3 équipes de 6 et regarde ce qui reste.","");
+q("O",2,"Quel est le reste quand on divise 83 par 9 ?","2 (83 = 9 × 9 + 2)","9 × 9 = 81, et 83 − 81 = 2.","Quelle est la plus grande table de 9 qui ne dépasse pas 83 ?","");
+q("O",2,"Complète : 4 × (3 + 5) = (4 × 3) + (4 × ___)","5","On distribue : le 4 multiplie chaque terme de la parenthèse. 4 × 8 = 32, et 12 + 20 = 32.","","");
+q("O",2,"Calcule : 20 − 3 × 4 + 1","9","La multiplication passe en premier : 3 × 4 = 12. Puis on avance de gauche à droite : 20 − 12 = 8, et 8 + 1 = 9.","Quelle opération a la priorité ?","Aller de gauche à droite sans respecter la priorité donnerait 69, un résultat faux.");
+q("O",3,"Ajoute des parenthèses pour rendre vrai : 2 + 3 × 4 = 20","(2 + 3) × 4 = 20","Sans parenthèses, 3 × 4 passe en premier et le résultat serait 14. Avec (2 + 3), on obtient 5 × 4 = 20.","Quelle addition faut-il faire avant de multiplier ?","");
+q("O",2,"Estime 612 ÷ 3 sans calculer exactement.","Environ 200","600 ÷ 3 = 200. Le résultat exact est 204, donc l'estimation tombe tout près.","","");
+q("O",2,"Calcule 5 000 − 2 718.","2 282","De 2 718 à 2 720 : 2. De 2 720 à 3 000 : 280. De 3 000 à 5 000 : 2 000. Total : 2 282.","Compte vers l'avant au lieu d'emprunter partout.","");
+q("O",2,"Calcule 125 × 8.","1 000","125 × 2 = 250, puis 250 × 2 = 500, puis 500 × 2 = 1 000. Huit fois 125, c'est 1 000.","Double trois fois.","");
+q("O",2,"Une boîte contient 12 œufs. Combien de boîtes pleines remplit-on avec 150 œufs, et combien d'œufs restent-ils ?","12 boîtes pleines, il reste 6 œufs","12 × 12 = 144, et 150 − 144 = 6.","","");
+q("O",3,"Deux nombres ont pour somme 20 et pour produit 91. Quels sont-ils ?","7 et 13","On essaie des paires de somme 20 : 10 et 10 donnent 100, 9 et 11 donnent 99, 8 et 12 donnent 96, 7 et 13 donnent 91.","Plus deux nombres sont proches, plus leur produit est grand.","");
+q("O",2,"Observe le rectangle découpé en deux morceaux. Calcule 14 × 6 avec ces morceaux.","84","10 × 6 = 60 et 4 × 6 = 24. Puis 60 + 24 = 84. C'est le modèle d'aire : on découpe en morceaux faciles.","Calcule l'aire de chaque morceau séparément.","",{t:"area",a:14,b:6,split:10});
+
+/* ===== NOUVELLES QUESTIONS : Fractions et décimaux ===== */
+q("F",1,"Quelle fraction de la barre est colorée ?","{3/8}","La barre est coupée en 8 parts égales, et 3 d'entre elles sont colorées.","Compte d'abord toutes les parts, puis les parts colorées.","",{t:"fracbar",parts:8,on:3});
+q("F",2,"Quelle fraction de la barre est colorée ? Donne-la en fraction simplifiée et en nombre décimal.","{6/10}, soit {3/5}, soit 0,6","6 parts sur 10. On divise le haut et le bas par 2 : {3/5}. Et six dixièmes s'écrivent 0,6.","","",{t:"fracbar",parts:10,on:6});
+q("F",2,"Trois amis se partagent également 2 pizzas. Quelle fraction de pizza chacun reçoit-il ?","{2/3} de pizza","Une division est une fraction : 2 ÷ 3 = {2/3}. Autre idée : on coupe chaque pizza en 3, et chacun prend un morceau de chaque pizza.","Dessine les deux pizzas coupées en trois.","");
+q("F",2,"Place en ordre croissant : {3/4}, {1/2} et {5/8}.","{1/2}, {5/8}, {3/4}","En huitièmes : {4/8}, {5/8} et {6/8}. Comparer devient facile quand le dénominateur est le même.","Cherche un dénominateur commun.","");
+q("F",2,"Laquelle est la plus petite : {1/3}, {1/5} ou {1/8} ?","{1/8}","Plus on coupe l'entier en nombreuses parts, plus chaque part est petite.","Imagine une même pizza coupée en 3, en 5 ou en 8.","Quand les numérateurs sont égaux, le plus grand dénominateur donne la plus petite fraction.");
+q("F",2,"Calcule : {1/2} + {1/3}","{5/6}","Le dénominateur commun est 6 : {3/6} + {2/6} = {5/6}.","Trouve un dénominateur commun.","On n'additionne pas les dénominateurs : le résultat n'est pas {2/5}.");
+q("F",2,"Calcule : {7/8} − {1/2}","{3/8}","{1/2} = {4/8}, donc {7/8} − {4/8} = {3/8}.","Convertis {1/2} en huitièmes.","");
+q("F",2,"Écris {9/5} sous la forme d'un nombre mixte.","1 {4/5}","{5/5} fait un entier, et il reste {4/5}.","Combien de fois 5 entre dans 9 ?","");
+q("F",3,"Léo mange {1/4} d'une tablette de chocolat et sa sœur en mange {1/3}. Quelle fraction ont-ils mangée ensemble ? Quelle fraction reste-t-il ?","{7/12} mangés, {5/12} restent","{1/4} = {3/12} et {1/3} = {4/12}, ce qui fait {7/12} ensemble. Il reste {12/12} − {7/12} = {5/12}.","Mets les deux fractions en douzièmes.","");
+q("F",2,"Combien font {3/4} de 20 ?","15","20 ÷ 4 = 5 pour un quart, puis 5 × 3 = 15.","Trouve d'abord la valeur d'un quart.","");
+q("F",2,"Quel nombre la flèche indique-t-elle ? Donne-le en nombre décimal et en fraction.","0,7, soit {7/10}","La droite entre 0 et 1 est coupée en 10 intervalles égaux, et la flèche est au 7e trait : sept dixièmes.","Compte les intervalles à partir de 0.","",{t:"numline",min:0,max:1,ticks:10,val:0.7,lab:["0","1"]});
+q("F",3,"Entre quels deux dixièmes la flèche se trouve-t-elle ? Quel nombre indique-t-elle ?","Entre 0,3 et 0,4 : le nombre 0,35","La flèche est pile au milieu de l'intervalle de 0,3 à 0,4. Le milieu s'écrit 0,35, soit 35 centièmes.","Imagine que chaque intervalle est lui-même coupé en deux.","",{t:"numline",min:0,max:1,ticks:10,val:0.35,lab:["0","1"]});
+q("F",2,"Quel pourcentage correspond à {1/2} ? à {3/4} ? à {1/10} ?","50 %, 75 % et 10 %","{1/2} = {50/100}, {3/4} = {75/100} et {1/10} = {10/100}.","Cherche une fraction équivalente avec 100 au dénominateur.","");
+q("F",1,"Combien font 50 % de 64 ?","32","50 %, c'est la moitié. La moitié de 64 est 32.","","");
+q("F",2,"Combien font 75 % de 80 ?","60","75 %, ce sont trois quarts. 80 ÷ 4 = 20, puis 20 × 3 = 60.","75 % = {3/4}","");
+q("F",2,"Écris 0,6 sous forme de fraction, puis de pourcentage.","{6/10} (ou {3/5}) et 60 %","0,6 se lit six dixièmes. En centièmes, c'est {60/100}, soit 60 %.","","");
+q("F",2,"Calcule : 0,5 + 0,25","0,75","On aligne les décimales : 0,50 + 0,25 = 0,75.","Écris 0,5 sous la forme 0,50.","Cinq dixièmes ne valent pas cinq centièmes : le résultat n'est pas 0,30.");
+q("F",2,"Calcule : 6 − 2,45","3,55","De 2,45 à 3, il y a 0,55. De 3 à 6, il y a 3. Total : 3,55.","Compte vers l'avant depuis 2,45.","");
+q("F",2,"Calcule : 0,3 × 4","1,2","3 dixièmes multipliés par 4 donnent 12 dixièmes, c'est-à-dire 1,2.","","Le résultat n'est pas 0,12 : douze dixièmes, c'est plus qu'un entier.");
+q("F",3,"Combien de fois {1/2} entre-t-il dans 12 ? C'est le calcul de 12 ÷ 0,5.","24","Dans chaque entier, il y a deux demis. Donc 12 × 2 = 24.","Combien de demis dans un seul entier ?","Diviser par 0,5 n'est pas diviser par 2 : le résultat est plus grand que 12.");
+q("F",3,"Maya a lu {2/5} d'un livre de 150 pages. Combien de pages lui reste-t-il à lire ?","90 pages","150 ÷ 5 = 30 pages par cinquième. Elle a lu 2 × 30 = 60 pages, donc il en reste 150 − 60 = 90.","Trouve d'abord ce que vaut un cinquième.","");
+q("F",2,"Écris une fraction équivalente à {2/3} dont le dénominateur est 12.","{8/12}","On multiplie 3 par 4 pour obtenir 12. Il faut donc aussi multiplier le numérateur par 4 : 2 × 4 = 8.","","");
+
+/* ===== NOUVELLES QUESTIONS : Algèbre et codage ===== */
+q("A",1,"Continue la suite : 2, 4, 6, 8, … Quelle est la règle ?","10 ; on ajoute 2 chaque fois","Chaque terme est 2 de plus que le précédent.","","");
+q("A",2,"Quel est le 8e terme de la suite 4, 8, 12, 16, … ?","32","Le terme de rang n vaut 4 × n. Pour n = 8 : 4 × 8 = 32.","Quel lien y a-t-il entre le rang et le terme ?","");
+q("A",2,"Dans cette suite de figures, combien y aura-t-il de carrés à la figure 5 ?","11 carrés","Les figures 1, 2, 3, 4 comptent 3, 5, 7, 9 carrés : on ajoute 2 chaque fois. La figure 5 en compte donc 11, ce que la règle 2 × rang + 1 confirme.","Compte les carrés de chaque figure et cherche ce qui change.","",{t:"pattern",kind:"comb",figs:[1,2,3,4]});
+q("A",3,"Voici une autre suite de figures. Combien y aura-t-il de carrés à la figure 5 ?","15 carrés","Les figures comptent 1, 3, 6, 10 carrés. On ajoute 2, puis 3, puis 4 : la prochaine fois on ajoute 5, d'où 10 + 5 = 15.","Regarde de combien augmente le nombre de carrés d'une figure à l'autre.","Ce n'est pas une suite où l'on ajoute toujours la même quantité.",{t:"pattern",kind:"tri",figs:[1,2,3,4]});
+q("A",2,"Résous : n − 9 = 14","n = 23","Opération inverse : 14 + 9 = 23.","Quelle opération défait une soustraction ?","");
+q("A",2,"Résous : n ÷ 4 = 7","n = 28","Opération inverse : 4 × 7 = 28.","","");
+q("A",3,"Je pense à un nombre. Je le multiplie par 4, puis j'ajoute 6 et j'obtiens 50. Quel est mon nombre ?","11","On défait dans l'ordre inverse : 50 − 6 = 44, puis 44 ÷ 4 = 11.","Pars de 50 et remonte à l'envers.","");
+q("A",2,"Il y a 5 boîtes de n crayons chacune, plus 3 crayons seuls. Quelle expression donne le nombre total de crayons ?","5 × n + 3","Cinq boîtes de n crayons font 5 × n crayons. On ajoute les 3 crayons seuls.","","Écrire 5 + n + 3 oublie que chaque boîte contient n crayons.");
+q("A",2,"Si n = 5, que vaut 2 × n + 7 ? Et que vaut 3 × (n + 1) ?","17 et 18","2 × 5 + 7 = 10 + 7 = 17. Puis 3 × (5 + 1) = 3 × 6 = 18.","Remplace n par 5 partout.","");
+q("A",2,"Vrai ou faux : 6 + 9 = 5 + 10","Vrai","Les deux côtés valent 15. Le signe = indique que les deux côtés ont la même valeur.","Calcule chaque côté séparément.","Le signe égal ne veut pas dire « le résultat vient ensuite ».");
+q("A",3,"Trouve le nombre manquant : 7 + ___ = 3 × 5","8","3 × 5 = 15, et 7 + 8 = 15.","Calcule d'abord le côté droit.","");
+q("A",2,"Dans un tableau, l'entrée 1 donne 4, l'entrée 2 donne 7, l'entrée 3 donne 10 et l'entrée 4 donne 13. Que donne l'entrée 7 ?","22","À chaque pas, la sortie augmente de 3 : la règle est 3 × entrée + 1. Pour l'entrée 7 : 21 + 1 = 22.","Cherche de combien augmente la sortie.","");
+q("A",2,"Codage : un programme répète 3 fois [avancer de 4 pas ; tourner d'un quart de tour]. Combien de pas le robot parcourt-il en tout ?","12 pas","3 répétitions de 4 pas : 3 × 4 = 12 pas.","Que fait-on à chaque tour de la boucle ?","");
+q("A",2,"Codage : la variable score vaut 10. On exécute score ← score + 5, puis score ← score × 2. Que vaut score à la fin ?","30","10 + 5 = 15, puis 15 × 2 = 30.","Exécute les instructions une à une, dans l'ordre.","L'ordre compte : en doublant d'abord, on obtiendrait 25.");
+q("A",3,"Codage : si le nombre est pair, on le divise par 2 ; sinon, on ajoute 1. On part de 9 et on applique la règle 3 fois. Quel nombre obtient-on ?","6","9 est impair, donc 9 → 10. Puis 10 est pair : 10 → 5. Puis 5 est impair : 5 → 6.","Note chaque étape sur une ligne.","");
+q("A",2,"Écris une règle possible pour la suite 3, 8, 13, 18, … Quel est le terme suivant ?","23 ; on ajoute 5 chaque fois","L'écart entre deux termes voisins est toujours 5.","","");
+q("A",3,"Le premier terme d'une suite est 2, et on double à chaque fois. Quel est le 6e terme ?","64","2, 4, 8, 16, 32, 64.","Écris la suite en entier.","");
+q("A",2,"Quel nombre représente ■ dans ■ + ■ + 3 = 15 ?","6","■ + ■ vaut 15 − 3 = 12, donc ■ = 6.","Retire d'abord le 3.","");
+
+/* ===== NOUVELLES QUESTIONS : Géométrie ===== */
+q("G",1,"Cet angle est-il aigu, droit ou obtus ? Environ combien de degrés mesure-t-il ?","Aigu ; environ 30°","Un angle aigu mesure moins de 90°. Celui-ci est bien plus petit qu'un angle droit.","Compare-le mentalement à un coin de feuille.","",{t:"angle",deg:30});
+q("G",2,"Estime cet angle : environ 30°, 60° ou 120° ?","Environ 120°","Il est plus grand qu'un angle droit (90°), donc obtus. Parmi les trois choix, seul 120° est plus grand que 90°.","Est-il plus grand ou plus petit qu'un coin de feuille ?","",{t:"angle",deg:120});
+q("G",2,"Estime cet angle, puis dis combien de degrés il manque pour faire un angle plat.","Environ 150° ; il manque environ 30°","Un angle plat mesure 180°. Si l'angle fait 150°, il en manque 180 − 150 = 30.","Un angle plat, c'est une droite.","",{t:"angle",deg:150});
+q("G",2,"Deux angles forment ensemble un angle droit. L'un mesure 35°. Combien mesure l'autre ?","55°","Un angle droit mesure 90°. Donc 90 − 35 = 55.","","");
+q("G",2,"Sur une droite, un angle mesure 112°. Combien mesure l'angle qui le complète sur la droite ?","68°","Un angle plat mesure 180°. Donc 180 − 112 = 68.","","");
+q("G",3,"Un triangle isocèle a deux angles égaux de 50° chacun. Combien mesure le troisième angle ?","80°","50 + 50 = 100. Les trois angles totalisent 180°, donc 180 − 100 = 80.","Quel total font les angles d'un triangle ?","");
+q("G",2,"Quelles sont les coordonnées des points A et B ?","A (3, 5) et B (6, 2)","On lit d'abord la position horizontale, puis la verticale. A est à 3 vers la droite et 5 vers le haut ; B est à 6 vers la droite et 2 vers le haut.","Pars de l'origine (0, 0).","On entre dans le couloir (horizontal) avant de monter l'escalier (vertical).",{t:"coord",max:8,pts:[{x:3,y:5,l:"A"},{x:6,y:2,l:"B"}]});
+q("G",3,"Pour aller du point C au point D en suivant le quadrillage, de combien de carreaux se déplace-t-on vers la droite, puis vers le bas ?","5 carreaux vers la droite, puis 3 vers le bas","C est en (2, 6) et D est en (7, 3). Horizontalement : 7 − 2 = 5. Verticalement : 6 − 3 = 3.","Note les coordonnées de C et de D.","",{t:"coord",max:8,pts:[{x:2,y:6,l:"C"},{x:7,y:3,l:"D"}]});
+q("G",2,"Combien de côtés ont un pentagone, un heptagone et un décagone ?","5, 7 et 10","Penta signifie cinq, hepta signifie sept et déca signifie dix.","","");
+q("G",3,"Combien de diagonales peut-on tracer à partir d'un seul sommet d'un hexagone ?","3","Un sommet peut se relier aux 5 autres, mais 2 sont ses voisins (ce sont des côtés). Il reste 3 diagonales.","Compte les sommets auxquels on peut se relier.","");
+q("G",2,"Un losange a quatre côtés égaux. Est-il toujours un carré ?","Non","Un carré est un losange qui a en plus quatre angles droits. Un losange « penché » n'a pas d'angles droits.","","");
+q("G",2,"Combien d'axes de symétrie a un rectangle qui n'est pas un carré ?","2","Un axe vertical et un axe horizontal, qui passent par les milieux des côtés.","","Les diagonales d'un rectangle ne sont pas des axes de symétrie.");
+q("G",2,"Une figure subit une translation, une réflexion ou une rotation. Son image a-t-elle la même taille et la même forme ?","Oui","Ces transformations changent la position ou l'orientation de la figure, pas sa taille ni sa forme.","","");
+q("G",2,"Le point P (4, 1) glisse de 3 unités vers la gauche et de 5 unités vers le haut. Où arrive-t-il ?","(1, 6)","Vers la gauche, la première coordonnée diminue : 4 − 3 = 1. Vers le haut, la seconde augmente : 1 + 5 = 6.","Quelle coordonnée change quand on se déplace de gauche à droite ?","");
+q("G",3,"Combien un prisme à base pentagonale a-t-il de faces, d'arêtes et de sommets ?","7 faces, 15 arêtes et 10 sommets","Deux bases pentagonales et cinq faces rectangulaires font 7 faces. Chaque base a 5 arêtes et 5 arêtes relient les bases : 15. Chaque base a 5 sommets : 10.","Compte les sommets d'une base, puis double.","");
+q("G",2,"Peut-on plier six carrés alignés en une seule rangée pour faire un cube ?","Non","En enroulant la bande, le 5e carré retombe sur le 1er, et le 6e sur le 2e. Un patron de cube doit déployer les carrés dans plusieurs directions.","Essaie de plier une bande de papier en imagination.","");
+q("G",2,"Parmi les lettres A, B, F et M, lesquelles ont un axe de symétrie vertical ?","A et M","A et M sont identiques à gauche et à droite d'une ligne verticale. B est symétrique de haut en bas (axe horizontal) et F n'a aucun axe.","Imagine un miroir debout au centre de chaque lettre.","");
+q("G",2,"Un triangle peut-il avoir deux angles droits ?","Non","Deux angles droits font déjà 180°. Il ne resterait rien pour le troisième angle.","Quel total font les trois angles d'un triangle ?","");
+
+/* ===== NOUVELLES QUESTIONS : Mesure ===== */
+q("M",2,"Quelle heure indique l'horloge ? Dis-la de deux façons.","4 h 35, ou cinq heures moins vingt-cinq","La petite aiguille est entre le 4 et le 5, et la grande est sur le 7, ce qui vaut 35 minutes (7 × 5). Il reste 25 minutes avant 5 h.","La grande aiguille compte les minutes de cinq en cinq.","",{t:"clock",h:4,m:35});
+q("M",2,"Quelle heure indique l'horloge ? Dans combien de minutes sera-t-il 11 h ?","10 h 50 ; dans 10 minutes","La grande aiguille est sur le 10 : 10 × 5 = 50 minutes. Il manque 10 minutes pour atteindre 11 h.","","",{t:"clock",h:10,m:50});
+q("M",2,"Chaque carreau mesure 1 cm de côté. Quelle est l'aire de la figure ? Quel est son périmètre ?","Aire : 10 cm² ; périmètre : 14 cm","Les rangées comptent 4, 4 et 2 carreaux : 4 + 4 + 2 = 10 cm². Pour le périmètre, on parcourt le contour : 4 + 2 + 2 + 1 + 2 + 3 = 14 cm.","Compte les carreaux par rangée. Pour le tour, suis le contour avec ton doigt.","L'aire compte des carreaux (cm²) ; le périmètre compte des longueurs de côtés (cm).",{t:"grid",cells:[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1],[0,2],[1,2]],unit:"1 carreau = 1 cm"});
+q("M",3,"Un rectangle a une aire de 36 cm² et un côté de 9 cm. Quel est son périmètre ?","26 cm","L'autre côté mesure 36 ÷ 9 = 4 cm. Le périmètre est 2 × (9 + 4) = 26 cm.","Cherche d'abord la longueur du second côté.","");
+q("M",3,"Combien de cm² y a-t-il dans un carré de 1 dm de côté ?","100 cm²","1 dm = 10 cm, et un carré de 10 cm de côté a une aire de 10 × 10 = 100 cm².","Convertis d'abord le côté en centimètres.","Une longueur se convertit par 10, mais une aire se convertit par 100 (10 × 10).");
+q("M",2,"Convertis 4 500 mL en litres.","4,5 L","1 L = 1 000 mL, donc on divise par 1 000.","","");
+q("M",2,"Une bouteille contient 750 mL. Combien de bouteilles faut-il pour avoir 3 L ?","4 bouteilles","3 L = 3 000 mL, et 3 000 ÷ 750 = 4. Autre idée : 750 mL, c'est trois quarts de litre ; quatre fois trois quarts font 3.","Convertis les litres en millilitres.","");
+q("M",2,"Quelle est la masse de 3 sacs de 2,5 kg ?","7,5 kg","3 × 2 = 6 et 3 × 0,5 = 1,5. Puis 6 + 1,5 = 7,5.","","");
+q("M",2,"Un chronomètre indique 1 min 45 s. Combien de secondes cela fait-il ?","105 secondes","1 minute vaut 60 secondes : 60 + 45 = 105.","","");
+q("M",2,"Un train part à 13 h 40 et arrive à 16 h 15. Quelle est la durée du trajet ?","2 h 35 min","De 13 h 40 à 14 h : 20 min. De 14 h à 16 h : 2 h. De 16 h à 16 h 15 : 15 min. Total : 2 h 35 min.","Avance par étapes jusqu'à l'heure pile suivante.","");
+q("M",2,"Un solide est formé de 3 couches de 2 rangées de 4 cubes. Combien y a-t-il de petits cubes ?","24 cubes","Une couche compte 2 × 4 = 8 cubes. Trois couches font 3 × 8 = 24 cubes.","Compte les cubes d'une seule couche.","");
+q("M",3,"Une piscine rectangulaire mesure 8 m de long, 5 m de large et 2 m de profondeur. Quel est son volume ?","80 m³","On multiplie les trois dimensions : 8 × 5 × 2 = 80.","","Le volume s'exprime en unités cubes : m³.");
+q("M",2,"Quelle est la différence entre le périmètre et l'aire ? Donne l'unité de chacun.","Le périmètre est le tour de la figure (cm, m). L'aire est la surface qu'elle couvre (cm², m²).","Pour le périmètre, on imagine une ficelle tendue autour de la figure. Pour l'aire, on compte les carrés qui la recouvrent.","","");
+q("M",3,"La température passe de −4 °C à 7 °C. De combien de degrés a-t-elle monté ?","11 degrés","De −4 à 0 : 4 degrés. De 0 à 7 : 7 degrés. Total : 11.","Passe par zéro.","");
+q("M",1,"Quelle unité convient le mieux pour la contenance d'une cuillère à soupe : mL, L ou kL ?","Le millilitre (mL)","Une cuillère à soupe contient environ 15 mL. Un litre, c'est déjà une grande bouteille.","","");
+q("M",2,"Un sentier de 2,4 km est parcouru en 3 étapes de même longueur. Combien de mètres par étape ?","800 m","2,4 km = 2 400 m, et 2 400 ÷ 3 = 800.","Convertis d'abord en mètres.","");
+
+/* ===== NOUVELLES QUESTIONS : Données et probabilités ===== */
+q("D",2,"Combien d'élèves de plus préfèrent la fraise à la pomme ?","3 élèves de plus","La barre de la fraise monte à 12 et celle de la pomme à 9 : 12 − 9 = 3.","Lis la hauteur de chaque barre sur l'axe.","",{t:"bars",title:"Fruit préféré (nombre d'élèves)",labels:["Pomme","Banane","Fraise","Raisin"],vals:[9,6,12,3],ymax:12,step:2});
+q("D",2,"Combien d'élèves ont été sondés en tout ?","30 élèves","On additionne toutes les barres : 9 + 6 + 12 + 3 = 30.","Chaque élève a voté une seule fois.","",{t:"bars",title:"Fruit préféré (nombre d'élèves)",labels:["Pomme","Banane","Fraise","Raisin"],vals:[9,6,12,3],ymax:12,step:2});
+q("D",2,"Quelle est la moyenne de livres lus par jour pendant ces quatre jours ?","5 livres","4 + 6 + 2 + 8 = 20 livres au total, et 20 ÷ 4 = 5.","Additionne d'abord toutes les barres.","",{t:"bars",title:"Livres lus par jour",labels:["Lun.","Mar.","Mer.","Jeu."],vals:[4,6,2,8],ymax:8,step:2});
+q("D",2,"Dans un sondage, 8 élèves sur 20 préfèrent le hockey. Quel pourcentage cela représente-t-il ?","40 %","{8/20} = {40/100}, soit 40 %. On a multiplié le haut et le bas par 5.","Cherche une fraction équivalente sur 100.","");
+q("D",1,"On lance une pièce de monnaie. Quelle est la probabilité d'obtenir « face » ?","{1/2}, soit 50 %","Il y a deux résultats possibles, également probables, et un seul est « face ».","","");
+q("D",2,"Un sac contient 4 billes rouges et 4 billes jaunes. Piger une rouge est-il plus probable, moins probable ou également probable que piger une jaune ?","Également probable","Il y a autant de billes de chaque couleur.","","");
+q("D",2,"Sur une roue de la chance, 3 sections égales sur 8 sont bleues. Quelle est la probabilité de tomber sur bleu ?","{3/8}","Trois résultats favorables sur huit résultats possibles également probables.","","");
+q("D",3,"On lance deux dés et on additionne les résultats. Quelle somme est la plus probable ?","7","Six combinaisons donnent 7 (1-6, 2-5, 3-4, 4-3, 5-2, 6-1), plus que n'importe quelle autre somme.","Écris les façons d'obtenir 7, puis d'obtenir 12.","");
+q("D",2,"Les notes de cinq élèves sont 8, 6, 9, 7 et 10. Quelle est la médiane ?","8","On range : 6, 7, 8, 9, 10. La valeur du milieu est 8.","Range d'abord les valeurs.","Sans ranger les valeurs, on peut se tromper en prenant 9, qui est au milieu de la liste de départ.");
+q("D",3,"La moyenne de 5 nombres est 12. On ajoute un sixième nombre, 18. Quelle est la nouvelle moyenne ?","13","Les cinq premiers totalisent 5 × 12 = 60. Avec 18, le total devient 78, et 78 ÷ 6 = 13.","Retrouve d'abord le total des cinq premiers nombres.","");
+q("D",2,"Pour connaître le menu préféré des élèves de l'école, est-il juste de n'interroger que ceux qui dînent à la cafétéria le lundi ?","Non, l'échantillon n'est pas représentatif","Il manquerait les élèves qui apportent leur lunch ou qui dînent à la maison. Un bon échantillon ressemble à l'ensemble des élèves.","Qui ne fait pas partie de ce groupe ?","");
+q("D",2,"Un graphique à ligne montre la température de chaque jour de la semaine. Que lit-on mieux qu'avec un diagramme à bandes ?","L'évolution dans le temps","La ligne relie les points : on voit tout de suite si la température monte, descend ou reste stable.","","");
+q("D",2,"Dans une classe de 24 élèves, 6 sont gauchers. Quelle fraction et quel pourcentage cela représente-t-il ?","{1/4}, soit 25 %","{6/24} se simplifie en {1/4}, et un quart vaut 25 %.","Simplifie la fraction d'abord.","");
+
+/* ===== NOUVELLES QUESTIONS : Finances ===== */
+q("L",2,"Un cahier coûte 3,49 $. Combien coûtent 2 cahiers ?","6,98 $","2 × 3 = 6 et 2 × 0,49 = 0,98. Puis 6 + 0,98 = 6,98 $.","Sépare les dollars des cents.","");
+q("L",2,"Tu achètes un jeu à 24,99 $ et tu remets 30 $. Combien reçois-tu de monnaie ?","5,01 $","De 24,99 $ à 25 $ : 1 ¢. De 25 $ à 30 $ : 5 $. Total : 5,01 $.","Compte vers l'avant à partir du prix.","");
+q("L",3,"Un sac de 12 pommes coûte 6 $ et un sac de 8 pommes coûte 5 $. Lequel est le plus avantageux ?","Le sac de 12 pommes","6 ÷ 12 = 0,50 $ la pomme, et 5 ÷ 8 = 0,625 $ la pomme.","Calcule le prix d'une seule pomme dans chaque sac.","Le prix le plus bas n'est pas toujours la meilleure affaire : il faut comparer le prix par pomme.");
+q("L",3,"Un article de 60 $ est en solde avec 20 % de rabais. Quel est le prix en solde ?","48 $","10 % de 60 $ = 6 $, donc 20 % = 12 $. Puis 60 − 12 = 48 $.","Commence par 10 %.","");
+q("L",2,"Léa a un budget de 200 $ et prévoit d'en dépenser 40 % en vêtements. Combien cela fait-il ?","80 $","10 % de 200 = 20, donc 40 % = 4 × 20 = 80 $.","Trouve 10 % d'abord.","");
+q("L",2,"Tu veux épargner 120 $ en 8 semaines. Combien dois-tu mettre de côté chaque semaine ?","15 $","120 ÷ 8 = 15.","","");
+q("L",1,"Que veut dire « faire un budget » ?","Prévoir l'argent qui entre, l'argent qu'on dépense et celui qu'on épargne","Un budget permet de choisir à l'avance, au lieu de constater à la fin qu'il ne reste plus rien.","","");
+q("L",3,"La TVH de 13 % s'ajoute à un jeu de 20 $. Quel est le prix total ?","22,60 $","10 % de 20 $ = 2 $ et 3 % = 0,60 $, donc la taxe est de 2,60 $. Le total est 20 + 2,60 = 22,60 $.","Calcule 10 %, puis 3 %.","");
+q("L",2,"Comment payer exactement 7,35 $ avec le moins de billets et de pièces possible ?","Un billet de 5 $, une pièce de 2 $, une pièce de 25 ¢ et une pièce de 10 ¢","5 + 2 = 7, et il reste 0,35 $, qu'on forme avec 25 ¢ et 10 ¢. Cela fait 4 objets en tout.","Commence par les plus grosses valeurs.","");
+
+
+  /* ---------- Utilitaires ---------- */
+  function $(id) { return document.getElementById(id); }
+
+  function shuffle(a) {
+    var i, j, t;
+    for (i = a.length - 1; i > 0; i--) {
+      j = Math.floor(Math.random() * (i + 1));
+      t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function mulberry32(a) {
+    return function() {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function mkId(d, s) {
+    var h = 5381, i;
+    for (i = 0; i < s.length; i++) { h = ((h << 5) + h + s.charCodeAt(i)) & 0x7fffffff; }
+    return d + h.toString(36);
+  }
+
+  function fmt(s) {
+    s = String(s || "");
+    s = s.replace(/\{([^}\/]+)\/([^}\/]+)\}/g, function(m, a, b) {
+      return "<span class=\"frac\"><span class=\"n\">" + a + "</span><span class=\"d\">" + b + "</span></span>";
+    });
+    s = s.replace(/(\d) (\d{3})(?!\d)/g, "$1 $2");
+    s = s.replace(/ (%|\$|¢|[?!:;»])/g, " $1");
+    s = s.replace(/« /g, "« ");
+    return s;
+  }
+
+  function pad2(n) { return n < 10 ? "0" + n : String(n); }
+  function dayNum() {
+    var d = new Date();
+    return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+  }
+  function dayKey() {
+    var d = new Date();
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+  function dateLabel() {
+    try {
+      return new Date().toLocaleDateString("fr-CA", { weekday: "long", day: "numeric", month: "long" });
+    } catch (e) { return ""; }
+  }
+
+  var Q = [], byId = {}, i;
+  for (i = 0; i < RAW.length; i++) {
+    var o = RAW[i];
+    o.id = mkId(o.d, o.q);
+    Q.push(o);
+    byId[o.id] = o;
+  }
+
+  /* ---------- Schémas (SVG) ---------- */
+  function el(tag, attrs, inner) {
+    var s = "<" + tag, k;
+    for (k in attrs) { if (attrs.hasOwnProperty(k)) { s += " " + k + "=\"" + attrs[k] + "\""; } }
+    return s + (inner === undefined ? "/>" : ">" + inner + "</" + tag + ">");
+  }
+  function svgOpen(w, h, label) {
+    return "<svg class=\"vis\" viewBox=\"0 0 " + w + " " + h + "\" role=\"img\" aria-label=\"" + label + "\" xmlns=\"http://www.w3.org/2000/svg\">";
+  }
+  function n1(x) { return Math.round(x * 10) / 10; }
+  function polar(cx, cy, r, deg) {
+    var a = deg * Math.PI / 180;
+    return { x: cx + r * Math.sin(a), y: cy - r * Math.cos(a) };
+  }
+  var ACC = "fill:var(--c)";
+  var ACCT = "fill:var(--c);fill-opacity:.28";
+
+  function visAngle(v) {
+    var L = 140, vy = 150, r = 42, a = v.deg * Math.PI / 180, vx = 160 - (L + Math.min(0, L * Math.cos(a))) / 2, s;
+    var ax = vx + r, ay = vy, bx = vx + r * Math.cos(a), by = vy - r * Math.sin(a);
+    var x3 = vx + L * Math.cos(a), y3 = vy - L * Math.sin(a);
+    var mx = vx + (r + 24) * Math.cos(a / 2), my = vy - (r + 24) * Math.sin(a / 2);
+    s = svgOpen(320, 170, "Un angle à estimer");
+    s += el("path", { d: "M" + vx + " " + vy + " L" + n1(ax) + " " + n1(ay) + " A" + r + " " + r + " 0 0 0 " + n1(bx) + " " + n1(by) + " Z", style: ACCT, stroke: "none" });
+    s += el("path", { d: "M" + n1(ax) + " " + n1(ay) + " A" + r + " " + r + " 0 0 0 " + n1(bx) + " " + n1(by), fill: "none", style: "stroke:var(--c)", "stroke-width": 4 });
+    s += el("line", { x1: vx, y1: vy, x2: vx + L, y2: vy, stroke: INK, "stroke-width": 5, "stroke-linecap": "round" });
+    s += el("line", { x1: vx, y1: vy, x2: n1(x3), y2: n1(y3), stroke: INK, "stroke-width": 5, "stroke-linecap": "round" });
+    s += el("circle", { cx: vx, cy: vy, r: 6, fill: INK });
+    s += el("text", { x: n1(mx), y: n1(my), "text-anchor": "middle", "dominant-baseline": "central", "font-size": 24 }, "?");
+    return s + "</svg>";
+  }
+
+  function visClock(v) {
+    var cx = 110, cy = 110, R = 98, s, i, p1, p2, p, hp, mp;
+    s = svgOpen(220, 220, "Une horloge à lire");
+    s += el("circle", { cx: cx, cy: cy, r: R, fill: "#fff", stroke: INK, "stroke-width": 5 });
+    for (i = 0; i < 60; i++) {
+      p1 = polar(cx, cy, R - 3, i * 6);
+      p2 = polar(cx, cy, (i % 5 === 0) ? R - 14 : R - 8, i * 6);
+      s += el("line", { x1: n1(p1.x), y1: n1(p1.y), x2: n1(p2.x), y2: n1(p2.y), stroke: INK, "stroke-width": (i % 5 === 0) ? 3 : 1.2 });
+    }
+    for (i = 1; i <= 12; i++) {
+      p = polar(cx, cy, R - 29, i * 30);
+      s += el("text", { x: n1(p.x), y: n1(p.y), "text-anchor": "middle", "dominant-baseline": "central", "font-size": 21 }, String(i));
+    }
+    hp = polar(cx, cy, 36, ((v.h % 12) + v.m / 60) * 30);
+    mp = polar(cx, cy, 50, v.m * 6);
+    s += el("line", { x1: cx, y1: cy, x2: n1(hp.x), y2: n1(hp.y), stroke: INK, "stroke-width": 8, "stroke-linecap": "round" });
+    s += el("line", { x1: cx, y1: cy, x2: n1(mp.x), y2: n1(mp.y), style: "stroke:var(--c)", "stroke-width": 5, "stroke-linecap": "round" });
+    s += el("circle", { cx: cx, cy: cy, r: 7, fill: INK });
+    return s + "</svg>";
+  }
+
+  function visFracbar(v) {
+    var x0 = 20, w = 380, pw = w / v.parts, s, i;
+    s = svgOpen(420, 90, "Une barre divisée en parts égales");
+    for (i = 0; i < v.parts; i++) {
+      s += el("rect", { x: n1(x0 + i * pw), y: 20, width: n1(pw), height: 50, style: (i < v.on) ? ACC : "fill:#fff", stroke: INK, "stroke-width": 3 });
+    }
+    return s + "</svg>";
+  }
+
+  function visNumline(v) {
+    var x0 = 30, x1 = 430, y = 84, s, i, x, ax;
+    s = svgOpen(460, 140, "Une droite numérique");
+    s += el("line", { x1: x0 - 10, y1: y, x2: x1 + 10, y2: y, stroke: INK, "stroke-width": 4, "stroke-linecap": "round" });
+    for (i = 0; i <= v.ticks; i++) {
+      x = x0 + (x1 - x0) * i / v.ticks;
+      s += el("line", { x1: n1(x), y1: y - ((i === 0 || i === v.ticks) ? 14 : 9), x2: n1(x), y2: y + ((i === 0 || i === v.ticks) ? 14 : 9), stroke: INK, "stroke-width": 3 });
+    }
+    s += el("text", { x: x0, y: y + 42, "text-anchor": "middle", "font-size": 22 }, v.lab[0]);
+    s += el("text", { x: x1, y: y + 42, "text-anchor": "middle", "font-size": 22 }, v.lab[1]);
+    ax = x0 + (x1 - x0) * (v.val - v.min) / (v.max - v.min);
+    s += el("polygon", { points: n1(ax) + "," + (y - 8) + " " + n1(ax - 12) + "," + (y - 36) + " " + n1(ax + 12) + "," + (y - 36), style: ACC, stroke: INK, "stroke-width": 3, "stroke-linejoin": "round" });
+    s += el("text", { x: n1(ax), y: y - 50, "text-anchor": "middle", "font-size": 24 }, "?");
+    return s + "</svg>";
+  }
+
+  function visGrid(v) {
+    var cs = 44, minx = 99, maxx = -99, miny = 99, maxy = -99, k, c, filled = {}, s, W, H, x, y, px, py;
+    for (k = 0; k < v.cells.length; k++) {
+      c = v.cells[k];
+      filled[c[0] + "," + c[1]] = true;
+      if (c[0] < minx) { minx = c[0]; } if (c[0] > maxx) { maxx = c[0]; }
+      if (c[1] < miny) { miny = c[1]; } if (c[1] > maxy) { maxy = c[1]; }
+    }
+    W = (maxx - minx + 1) * cs + 40; H = (maxy - miny + 1) * cs + 40 + 30;
+    s = svgOpen(W, H, "Une figure sur un quadrillage");
+    for (x = minx; x <= maxx; x++) {
+      for (y = miny; y <= maxy; y++) {
+        px = 20 + (x - minx) * cs; py = 20 + (maxy - y) * cs;
+        s += el("rect", { x: px, y: py, width: cs, height: cs, style: filled[x + "," + y] ? ACCT : "fill:#fff", stroke: GRIDC, "stroke-width": 1.5 });
+      }
+    }
+    for (k = 0; k < v.cells.length; k++) {
+      c = v.cells[k]; x = c[0]; y = c[1];
+      px = 20 + (x - minx) * cs; py = 20 + (maxy - y) * cs;
+      if (!filled[(x - 1) + "," + y]) { s += el("line", { x1: px, y1: py, x2: px, y2: py + cs, stroke: INK, "stroke-width": 5, "stroke-linecap": "round" }); }
+      if (!filled[(x + 1) + "," + y]) { s += el("line", { x1: px + cs, y1: py, x2: px + cs, y2: py + cs, stroke: INK, "stroke-width": 5, "stroke-linecap": "round" }); }
+      if (!filled[x + "," + (y + 1)]) { s += el("line", { x1: px, y1: py, x2: px + cs, y2: py, stroke: INK, "stroke-width": 5, "stroke-linecap": "round" }); }
+      if (!filled[x + "," + (y - 1)]) { s += el("line", { x1: px, y1: py + cs, x2: px + cs, y2: py + cs, stroke: INK, "stroke-width": 5, "stroke-linecap": "round" }); }
+    }
+    s += el("text", { x: W / 2, y: H - 10, "text-anchor": "middle", "font-size": 17 }, v.unit || "");
+    return s + "</svg>";
+  }
+
+  function visBars(v) {
+    var W = 480, H = 300, L = 56, R = 20, T = 46, B = 56, pw = W - L - R, ph = H - T - B, n = v.vals.length, s, t, y, bw, x, h, i;
+    s = svgOpen(W, H, "Un diagramme à bandes");
+    s += el("text", { x: W / 2, y: 26, "text-anchor": "middle", "font-size": 19 }, v.title);
+    for (t = 0; t <= v.ymax; t += v.step) {
+      y = T + ph - ph * t / v.ymax;
+      s += el("line", { x1: L, y1: n1(y), x2: W - R, y2: n1(y), stroke: GRIDC, "stroke-width": 1.5 });
+      s += el("text", { x: L - 10, y: n1(y), "text-anchor": "end", "dominant-baseline": "central", "font-size": 16 }, String(t));
+    }
+    bw = pw / n * 0.58;
+    for (i = 0; i < n; i++) {
+      x = L + pw / n * i + (pw / n - bw) / 2;
+      h = ph * v.vals[i] / v.ymax;
+      s += el("rect", { x: n1(x), y: n1(T + ph - h), width: n1(bw), height: n1(h), style: ACC, stroke: INK, "stroke-width": 2.5 });
+      s += el("text", { x: n1(x + bw / 2), y: T + ph + 28, "text-anchor": "middle", "font-size": 17 }, v.labels[i]);
+    }
+    s += el("line", { x1: L, y1: T, x2: L, y2: T + ph, stroke: INK, "stroke-width": 3 });
+    s += el("line", { x1: L, y1: T + ph, x2: W - R, y2: T + ph, stroke: INK, "stroke-width": 3 });
+    return s + "</svg>";
+  }
+
+  function patCells(kind, n) {
+    var cells = [], c, k;
+    if (kind === "tri") {
+      for (c = 0; c < n; c++) { for (k = 0; k <= c; k++) { cells.push([c, k]); } }
+    } else {
+      for (c = 0; c <= n; c++) { cells.push([c, 0]); }
+      for (c = 0; c < n; c++) { cells.push([c, 1]); }
+    }
+    return cells;
+  }
+  function visPattern(v) {
+    var cs = 28, gap = 46, padd = 20, s, f, n, cells, cols, rows, maxRows = 0, totalW = padd * 2, W, H, x0, k, c, figs = [];
+    for (f = 0; f < v.figs.length; f++) {
+      n = v.figs[f]; cells = patCells(v.kind, n);
+      cols = 0; rows = 0;
+      for (k = 0; k < cells.length; k++) { if (cells[k][0] + 1 > cols) { cols = cells[k][0] + 1; } if (cells[k][1] + 1 > rows) { rows = cells[k][1] + 1; } }
+      figs.push({ n: n, cells: cells, cols: cols, slot: Math.max(cols * cs, 84) });
+      if (rows > maxRows) { maxRows = rows; }
+      totalW += figs[f].slot + (f > 0 ? gap : 0);
+    }
+    W = totalW; H = padd * 2 + maxRows * cs + 34;
+    s = svgOpen(W, H, "Une suite de figures");
+    x0 = padd;
+    for (f = 0; f < figs.length; f++) {
+      var off = (figs[f].slot - figs[f].cols * cs) / 2;
+      for (k = 0; k < figs[f].cells.length; k++) {
+        c = figs[f].cells[k];
+        s += el("rect", { x: n1(x0 + off + c[0] * cs), y: padd + (maxRows - 1 - c[1]) * cs, width: cs, height: cs, style: ACCT, stroke: INK, "stroke-width": 2.5 });
+      }
+      s += el("text", { x: n1(x0 + figs[f].slot / 2), y: H - 10, "text-anchor": "middle", "font-size": 16 }, "Figure " + figs[f].n);
+      x0 += figs[f].slot + gap;
+    }
+    return s + "</svg>";
+  }
+
+  function visCoord(v) {
+    var cs = 38, L = 38, T = 16, R = 20, B = 36, m = v.max, W = L + m * cs + R, H = T + m * cs + B, s, i, p, px, py;
+    s = svgOpen(W, H, "Un plan cartésien");
+    for (i = 0; i <= m; i++) {
+      s += el("line", { x1: L + i * cs, y1: T, x2: L + i * cs, y2: T + m * cs, stroke: GRIDC, "stroke-width": 1.5 });
+      s += el("line", { x1: L, y1: T + i * cs, x2: L + m * cs, y2: T + i * cs, stroke: GRIDC, "stroke-width": 1.5 });
+      s += el("text", { x: L + i * cs, y: T + m * cs + 24, "text-anchor": "middle", "font-size": 16 }, String(i));
+      s += el("text", { x: L - 12, y: T + (m - i) * cs, "text-anchor": "end", "dominant-baseline": "central", "font-size": 16 }, String(i));
+    }
+    s += el("line", { x1: L, y1: T, x2: L, y2: T + m * cs, stroke: INK, "stroke-width": 3.5 });
+    s += el("line", { x1: L, y1: T + m * cs, x2: L + m * cs, y2: T + m * cs, stroke: INK, "stroke-width": 3.5 });
+    for (i = 0; i < v.pts.length; i++) {
+      p = v.pts[i]; px = L + p.x * cs; py = T + (m - p.y) * cs;
+      s += el("circle", { cx: px, cy: py, r: 9, style: ACC, stroke: INK, "stroke-width": 3 });
+      s += el("text", { x: px + 14, y: py - 14, "font-size": 22 }, p.l);
+    }
+    return s + "</svg>";
+  }
+
+  function visArea(v) {
+    var u = 22, x0 = 44, y0 = 44, w1 = v.split * u, w2 = (v.a - v.split) * u, h = v.b * u, s;
+    s = svgOpen(v.a * u + 88, h + 78, "Un rectangle découpé en deux morceaux");
+    s += el("rect", { x: x0, y: y0, width: w1, height: h, style: "fill:var(--c);fill-opacity:.2", stroke: INK, "stroke-width": 3 });
+    s += el("rect", { x: x0 + w1, y: y0, width: w2, height: h, style: "fill:var(--c);fill-opacity:.42", stroke: INK, "stroke-width": 3 });
+    s += el("text", { x: x0 + w1 / 2, y: y0 - 14, "text-anchor": "middle", "font-size": 22 }, String(v.split));
+    s += el("text", { x: x0 + w1 + w2 / 2, y: y0 - 14, "text-anchor": "middle", "font-size": 22 }, String(v.a - v.split));
+    s += el("text", { x: x0 - 14, y: y0 + h / 2, "text-anchor": "end", "dominant-baseline": "central", "font-size": 22 }, String(v.b));
+    return s + "</svg>";
+  }
+
+  function renderVis(v) {
+    if (!v) { return ""; }
+    if (v.t === "angle") { return visAngle(v); }
+    if (v.t === "clock") { return visClock(v); }
+    if (v.t === "fracbar") { return visFracbar(v); }
+    if (v.t === "numline") { return visNumline(v); }
+    if (v.t === "grid") { return visGrid(v); }
+    if (v.t === "bars") { return visBars(v); }
+    if (v.t === "pattern") { return visPattern(v); }
+    if (v.t === "coord") { return visCoord(v); }
+    if (v.t === "area") { return visArea(v); }
+    return "";
+  }
+
+  /* ---------- Mémoire locale (facultative) ---------- */
+  var KEY = "math-eclair-v2";
+  var store = { seen: {}, review: {}, box: {}, due: {}, bolts: 0, sessions: 0, daily: "", size: 100 };
+  function load() {
+    var s = null, o, k;
+    try {
+      s = window.localStorage.getItem(KEY) || window.localStorage.getItem("math-eclair-v1");
+      if (s) {
+        o = JSON.parse(s);
+        if (o) {
+          for (k in store) { if (store.hasOwnProperty(k) && o[k] !== undefined) { store[k] = o[k]; } }
+        }
+      }
+    } catch (e) {}
+  }
+  function save() {
+    try { window.localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
+  }
+  function countKeys(o) { var n = 0, k; for (k in o) { if (o.hasOwnProperty(k) && byId[k]) { n++; } } return n; }
+  function levelIndex(b) { var k, r = 0; for (k = 0; k < LEVELS.length; k++) { if (b >= LEVELS[k].m) { r = k; } } return r; }
+
+  /* ---------- État ---------- */
+  var sel = {}, lvl = { 1: true, 2: true, 3: true }, len = 5, mode = "coop", nteams = 2;
+  var teamNames = ["Les Étincelles", "Les Tonnerres", "Les Foudres", "Les Orages"];
+  var sess = null, bankDom = "ALL", bankLvl = 0, bankText = "", bankOpen = {}, timer = null, talkIdx = 0, resetArmed = false, resetTimer = null;
+  for (i = 0; i < DORDER.length; i++) { sel[DORDER[i]] = true; }
+  load();
+  talkIdx = Math.floor(Math.random() * TALK.length);
+
+  function applySize() {
+    var s = store.size;
+    if (s < 90) { s = 90; } if (s > 150) { s = 150; }
+    store.size = s;
+    document.documentElement.style.fontSize = s + "%";
+  }
+
+  /* ---------- Vues ---------- */
+  var VIEWS = ["vHome", "vPlay", "vEnd", "vBank"];
+  var current = "vHome";
+  function setView(v) {
+    var k;
+    current = v;
+    for (k = 0; k < VIEWS.length; k++) { $(VIEWS[k]).hidden = (VIEWS[k] !== v); }
+    $("btnBank").textContent = (v === "vBank") ? "Retour à l'accueil" : "Banque de questions";
+    stopTimer();
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  function updateCounts() { $("revCount").textContent = countKeys(store.review); }
+
+  /* ---------- Accueil ---------- */
+  function domStats(d) {
+    var tot = 0, ma = 0, j;
+    for (j = 0; j < Q.length; j++) { if (Q[j].d === d) { tot++; if ((store.box[Q[j].id] || 0) >= 2) { ma++; } } }
+    return { tot: tot, ma: ma };
+  }
+
+  function renderHome() {
+    var h = "", k, d, st, li, nxt, pct, any = false, btns;
+    // niveau de la classe
+    li = levelIndex(store.bolts);
+    nxt = LEVELS[li + 1];
+    pct = nxt ? Math.round((store.bolts - LEVELS[li].m) / (nxt.m - LEVELS[li].m) * 100) : 100;
+    $("levelBar").innerHTML = "<div><span class=\"lv-name\">" + LEVELS[li].n + "</span><span class=\"lv-sub\">" + store.bolts + " éclairs gagnés par la classe" +
+      (nxt ? " · prochain niveau (" + nxt.n + ") à " + nxt.m : " · niveau maximal atteint") + "</span></div><div class=\"lv-meter\"><i style=\"width:" + pct + "%\"></i></div>";
+    // éclair du jour
+    var done = (store.daily === dayKey());
+    $("dailyCard").innerHTML = "<h2>Éclair du jour</h2><p class=\"lead\">Cinq questions de cinq domaines différents, les mêmes pour toute la classe aujourd'hui" + (dateLabel() ? " (" + dateLabel() + ")" : "") + ". C'est le rendez-vous idéal pour un rappel de trois minutes.</p>" +
+      "<button type=\"button\" class=\"btn primary big\" data-act=\"daily\">" + (done ? "Refaire l'éclair du jour" : "Lancer l'éclair du jour") + "</button>" +
+      "<p class=\"mini\">" + (done ? "Déjà réalisé aujourd'hui : le bonus d'éclairs est acquis." : "Le premier passage du jour rapporte 3 éclairs de bonus.") + "</p>";
+    // domaines
+    for (k = 0; k < DORDER.length; k++) {
+      d = DORDER[k]; st = domStats(d);
+      h += "<button type=\"button\" class=\"chip\" data-act=\"dom\" data-v=\"" + d + "\" aria-pressed=\"" + (sel[d] ? "true" : "false") + "\" style=\"--c:" + DOM[d].c + "\">" +
+        "<span class=\"sw\"></span><span class=\"ct\"><span class=\"nm\">" + DOM[d].nom + "</span><small>" + DOM[d].d + "</small>" +
+        "<span class=\"meter\"><i style=\"width:" + Math.round(st.ma / st.tot * 100) + "%\"></i></span>" +
+        "<small>" + st.ma + " sur " + st.tot + " bien maîtrisées" + (st.ma / st.tot >= 0.8 ? " <span class=\"star\">· domaine solide</span>" : "") + "</small></span></button>";
+      if (sel[d]) { any = true; }
+    }
+    $("chips").innerHTML = h;
+    btns = $("lens").getElementsByTagName("button");
+    for (k = 0; k < btns.length; k++) { btns[k].setAttribute("aria-pressed", String(btns[k].getAttribute("data-v")) === String(len) ? "true" : "false"); }
+    // niveaux
+    h = "";
+    for (k = 1; k <= 3; k++) {
+      h += "<button type=\"button\" class=\"sbtn n" + k + "\" data-act=\"lvl\" data-v=\"" + k + "\" aria-pressed=\"" + (lvl[k] ? "true" : "false") + "\">" + (k === 3 ? "★ " : "") + NIVN[k] + "</button>";
+    }
+    $("lvls").innerHTML = h;
+    // modes
+    $("modes").innerHTML = "<button type=\"button\" class=\"sbtn\" data-act=\"mode\" data-v=\"coop\" aria-pressed=\"" + (mode === "coop" ? "true" : "false") + "\">Toute la classe ensemble</button>" +
+      "<button type=\"button\" class=\"sbtn\" data-act=\"mode\" data-v=\"teams\" aria-pressed=\"" + (mode === "teams" ? "true" : "false") + "\">Par équipes</button>";
+    var ts = $("teamsetup");
+    if (mode === "teams") {
+      h = "<div class=\"seg\" style=\"margin-bottom:4px\">";
+      for (k = 2; k <= 4; k++) { h += "<button type=\"button\" class=\"sbtn\" data-act=\"nteams\" data-v=\"" + k + "\" aria-pressed=\"" + (nteams === k ? "true" : "false") + "\">" + k + " équipes</button>"; }
+      h += "</div>";
+      for (k = 0; k < nteams; k++) {
+        h += "<div class=\"tin\" style=\"--tc:" + TEAMCOL[k] + "\"><i></i><input type=\"text\" id=\"tn" + k + "\" data-team=\"" + k + "\" value=\"" + teamNames[k] + "\" aria-label=\"Nom de l'équipe " + (k + 1) + "\" maxlength=\"28\"></div>";
+      }
+      ts.innerHTML = h; ts.hidden = false;
+    } else { ts.innerHTML = ""; ts.hidden = true; }
+    var anyLvl = lvl[1] || lvl[2] || lvl[3];
+    $("btnStart").disabled = !(any && anyLvl);
+    $("stats").textContent = Q.length + " questions dans la banque, " + countKeys(store.seen) + " déjà vues, " + countKeys(store.review) + " à revoir. Séances faites : " + store.sessions + ".";
+    updateCounts();
+  }
+
+  /* ---------- Construction d'une séance ---------- */
+  function spread(a) {
+    var t, j, bad;
+    for (t = 0; t < 40; t++) {
+      shuffle(a);
+      bad = false;
+      for (j = 1; j < a.length; j++) { if (a[j].d === a[j - 1].d) { bad = true; break; } }
+      if (!bad) { return; }
+    }
+  }
+
+  function buildList(n, kind) {
+    var pool = [], j, x, today = dayNum(), A = [], B = [], C = [], D2 = [], out = [], used = {};
+    for (j = 0; j < Q.length; j++) {
+      x = Q[j];
+      if (kind === "review") { if (store.review[x.id]) { pool.push(x); } }
+      else if (sel[x.d] && lvl[x.niv]) { pool.push(x); }
+    }
+    if (!pool.length) { return []; }
+    if (n > pool.length) { n = pool.length; }
+    for (j = 0; j < pool.length; j++) {
+      x = pool[j];
+      if (store.review[x.id]) { A.push(x); }
+      else if (store.seen[x.id]) { if ((store.due[x.id] || 0) <= today) { B.push(x); } else { D2.push(x); } }
+      else { C.push(x); }
+    }
+    shuffle(A); shuffle(B); shuffle(C); shuffle(D2);
+    D2.sort(function(p1, p2) { return (store.due[p1.id] || 0) - (store.due[p2.id] || 0); });
+    function take(arr, k) {
+      var got = 0;
+      while (arr.length && out.length < n && got < k) { out.push(arr.shift()); got++; }
+    }
+    take(A, kind === "review" ? n : Math.ceil(n * 0.4));
+    take(B, Math.ceil(n * 0.3));
+    take(C, n);
+    take(B, n); take(A, n); take(D2, n);
+    spread(out);
+    return out;
+  }
+
+  function dailyList() {
+    var d = new Date(), seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(), rng = mulberry32(seed), doms = DORDER.slice(), k, j, cands, out = [], t, r;
+    for (k = doms.length - 1; k > 0; k--) { j = Math.floor(rng() * (k + 1)); t = doms[k]; doms[k] = doms[j]; doms[j] = t; }
+    for (k = 0; k < 5; k++) {
+      cands = [];
+      for (j = 0; j < Q.length; j++) { if (Q[j].d === doms[k] && Q[j].niv <= 2) { cands.push(Q[j]); } }
+      r = Math.floor(rng() * cands.length);
+      out.push(cands[r]);
+    }
+    return out;
+  }
+
+  function startSession(kind) {
+    var list = (kind === "daily") ? dailyList() : buildList(len, kind), k, teams = [];
+    if (!list.length) { return; }
+    if (mode === "teams") {
+      for (k = 0; k < nteams; k++) { teams.push({ name: teamNames[k] || ("Équipe " + (k + 1)), color: TEAMCOL[k], score: 0 }); }
+    }
+    sess = { list: list, i: 0, ok: 0, mid: 0, rev: [], marks: [], kind: kind, mode: mode, teams: teams, award: [], revealed: false };
+    for (k = 0; k < list.length; k++) { sess.award.push({}); }
+    setView("vPlay");
+    showQuestion();
+  }
+
+  /* ---------- Question ---------- */
+  function renderDots() {
+    var h = "", k, c;
+    for (k = 0; k < sess.list.length; k++) {
+      c = "dot";
+      if (k < sess.i) { c += " " + (sess.marks[k] || "rev"); }
+      else if (k === sess.i) { c += " cur"; }
+      h += "<span class=\"" + c + "\"></span>";
+    }
+    $("dots").innerHTML = h;
+  }
+
+  function pts(x) { return x.niv === 3 ? 2 : 1; }
+
+  function recalcScores() {
+    var t, k, sc;
+    for (t = 0; t < sess.teams.length; t++) {
+      sc = 0;
+      for (k = 0; k < sess.list.length; k++) { if (sess.award[k][t]) { sc += pts(sess.list[k]); } }
+      sess.teams[t].score = sc;
+    }
+  }
+
+  function renderBoard() {
+    var h = "", t;
+    if (sess.mode !== "teams") { $("board").hidden = true; return; }
+    for (t = 0; t < sess.teams.length; t++) {
+      h += "<div class=\"team\" style=\"--tc:" + sess.teams[t].color + "\"><span class=\"tn\">" + sess.teams[t].name + "</span><span class=\"ts\">" + sess.teams[t].score + "</span></div>";
+    }
+    $("board").innerHTML = h; $("board").hidden = false;
+  }
+
+  function renderWho() {
+    var h = "<span class=\"wl\">Qui a trouvé ?" + (pts(sess.list[sess.i]) > 1 ? " (2 points)" : "") + "</span>", t;
+    for (t = 0; t < sess.teams.length; t++) {
+      h += "<button type=\"button\" class=\"wbtn\" data-act=\"award\" data-v=\"" + t + "\" aria-pressed=\"" + (sess.award[sess.i][t] ? "true" : "false") + "\" style=\"--tc:" + sess.teams[t].color + "\">" + sess.teams[t].name + "</button>";
+    }
+    $("who").innerHTML = h;
+  }
+
+  function showQuestion() {
+    var x = sess.list[sess.i], d = DOM[x.d], card = $("qcard"), lv = $("qlvl");
+    sess.revealed = false;
+    card.style.setProperty("--c", d.c);
+    card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
+    $("qbadge").innerHTML = "<i></i>" + d.nom;
+    lv.className = "lvl n" + x.niv;
+    lv.textContent = (x.niv === 3 ? "★ " : "") + NIVN[x.niv];
+    $("qtext").innerHTML = fmt(x.q);
+    if (x.v) { $("qvis").innerHTML = renderVis(x.v); $("qvis").hidden = false; } else { $("qvis").innerHTML = ""; $("qvis").hidden = true; }
+    $("hintbox").hidden = true;
+    $("hinttext").innerHTML = fmt(x.h);
+    $("btnHint").hidden = !x.h;
+    $("btnHint").textContent = "Un indice";
+    $("ans").hidden = true;
+    $("who").hidden = true;
+    $("chrono").hidden = false;
+    resetChrono();
+    $("actPre").hidden = false;
+    $("actPost").hidden = true;
+    $("cnt").textContent = (sess.i + 1) + " / " + sess.list.length;
+    renderDots();
+    renderBoard();
+  }
+
+  function toggleHint() {
+    if (!sess || sess.revealed) { return; }
+    var x = sess.list[sess.i];
+    if (!x.h) { return; }
+    var hb = $("hintbox");
+    hb.hidden = !hb.hidden;
+    $("btnHint").textContent = hb.hidden ? "Un indice" : "Cacher l'indice";
+  }
+
+  function reveal() {
+    if (!sess || sess.revealed) { return; }
+    var x = sess.list[sess.i];
+    sess.revealed = true;
+    stopTimer();
+    $("atext").innerHTML = fmt(x.a);
+    $("etext").innerHTML = fmt(x.e);
+    if (x.p) { $("traptext").innerHTML = fmt(x.p); $("trapbox").hidden = false; } else { $("trapbox").hidden = true; }
+    $("talkbox").innerHTML = "<b>Parlons-en.</b> " + TALK[talkIdx % TALK.length];
+    talkIdx++;
+    $("ans").hidden = false;
+    $("hintbox").hidden = true;
+    $("chrono").hidden = true;
+    $("actPre").hidden = true;
+    $("actPost").hidden = false;
+    if (sess.mode === "teams") { renderWho(); $("who").hidden = false; }
+    var el2 = $("ans");
+    if (el2.scrollIntoView) { try { el2.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {} }
+  }
+
+  function award(t) {
+    if (!sess || !sess.revealed || sess.mode !== "teams") { return; }
+    sess.award[sess.i][t] = !sess.award[sess.i][t];
+    recalcScores(); renderBoard(); renderWho();
+  }
+
+  function rate(kind) {
+    if (!sess || !sess.revealed) { return; }
+    var x = sess.list[sess.i], id = x.id, today = dayNum(), b = store.box[id] || 0;
+    if (kind === "ok") {
+      b = Math.min(b + 1, 4);
+      store.due[id] = today + INTERVALS[b];
+      delete store.review[id];
+      sess.ok++; sess.marks[sess.i] = "ok";
+    } else if (kind === "mid") {
+      if (b > 2) { b = 2; }
+      store.due[id] = today + 2;
+      delete store.review[id];
+      sess.mid++; sess.marks[sess.i] = "mid";
+    } else {
+      b = 0;
+      store.due[id] = today;
+      store.review[id] = 1;
+      sess.rev.push(x); sess.marks[sess.i] = "rev";
+    }
+    store.box[id] = b; store.seen[id] = today;
+    save();
+    sess.i++;
+    if (sess.i >= sess.list.length) { finish(); } else { showQuestion(); }
+  }
+
+  /* ---------- Chrono ---------- */
+  function resetChrono() {
+    stopTimer();
+    $("chrono").innerHTML = "<span class=\"tl\">Chrono</span>" +
+      "<button class=\"tbtn\" type=\"button\" data-act=\"timer\" data-v=\"15\">15 s</button>" +
+      "<button class=\"tbtn\" type=\"button\" data-act=\"timer\" data-v=\"30\">30 s</button>" +
+      "<button class=\"tbtn\" type=\"button\" data-act=\"timer\" data-v=\"60\">60 s</button>";
+  }
+  function stopTimer() { if (timer) { window.clearInterval(timer); timer = null; } }
+  function startTimer(sec) {
+    stopTimer();
+    var t0 = Date.now(), total = sec * 1000;
+    $("chrono").innerHTML = "<span class=\"tl\">Chrono</span><div class=\"trun\" id=\"trun\"><div class=\"tbar\"><i id=\"tfill\"></i></div><div class=\"tnum\" id=\"tnum\">" + sec + " s</div></div><button class=\"tbtn\" type=\"button\" data-act=\"timer\" data-v=\"0\">Arrêter</button>";
+    var tick = function() {
+      var left = total - (Date.now() - t0);
+      if (left <= 0) {
+        stopTimer();
+        var f = $("tfill"); if (f) { f.style.width = "0%"; }
+        var n = $("tnum"); if (n) { n.textContent = "Temps !"; }
+        var r = $("trun"); if (r) { r.className = "trun done"; }
+        return;
+      }
+      var f2 = $("tfill"); if (f2) { f2.style.width = (left / total * 100) + "%"; }
+      var n2 = $("tnum"); if (n2) { n2.textContent = Math.ceil(left / 1000) + " s"; }
+    };
+    timer = window.setInterval(tick, 250);
+    tick();
+  }
+
+  /* ---------- Fin ---------- */
+  function finish() {
+    var n = sess.list.length, ok = sess.ok, h = "", k, x, d, ratio = ok / n, title, msgs, before, after, gain, bonus = 0, top = "";
+    before = levelIndex(store.bolts);
+    gain = ok;
+    if (sess.kind === "daily" && store.daily !== dayKey()) { store.daily = dayKey(); bonus = 3; }
+    store.bolts += gain + bonus;
+    store.sessions++;
+    save();
+    after = levelIndex(store.bolts);
+    setView("vEnd");
+
+    if (ratio === 1) {
+      title = "Séance bouclée";
+      msgs = ["Aucune question n'a résisté. Les prochaines séances piocheront dans ce qui n'a pas encore été vu.", "Tout est passé. Ces notions reviendront quand même dans quelques semaines : c'est le principe de la spirale."];
+    } else if (ratio >= 0.5) {
+      title = "Du solide, avec quelques points à reprendre";
+      msgs = ["Les questions marquées à revoir reviendront plus souvent. C'est exactement leur rôle.", "Quelques notions ont besoin d'un deuxième passage ; elles se glisseront dans les prochaines séances."];
+    } else {
+      title = "Beaucoup de matière à ancrer";
+      msgs = ["Ces rappels servent justement à ça. Les questions notées reviendront en priorité, par petites doses.", "Rien d'alarmant : mieux vaut le découvrir en quelques minutes que le jour de l'évaluation."];
+    }
+    var msg = msgs[Math.floor(Math.random() * msgs.length)];
+
+    if (sess.mode === "teams") {
+      var ranked = sess.teams.slice(0), tied = 0;
+      ranked.sort(function(p1, p2) { return p2.score - p1.score; });
+      for (k = 0; k < ranked.length; k++) { if (ranked[k].score === ranked[0].score) { tied++; } }
+      top += "<h2>" + (ranked[0].score === 0 ? "Aucun point cette fois : on se reprend à la prochaine" : (tied > 1 ? "Égalité au sommet" : "Meilleure équipe : " + ranked[0].name)) + "</h2>";
+      top += "<ol class=\"rank\">";
+      for (k = 0; k < ranked.length; k++) {
+        top += "<li style=\"--tc:" + ranked[k].color + "\"><span class=\"rk\">" + (k + 1) + "</span><span class=\"rn\">" + ranked[k].name + "</span><span class=\"rs\">" + ranked[k].score + "</span></li>";
+      }
+      top += "</ol><p class=\"lead\">Ensemble, la classe a bien maîtrisé " + ok + " question" + (ok > 1 ? "s" : "") + " sur " + n + ". " + msg + "</p>";
+    } else {
+      top += "<p class=\"score\">" + ok + " <small>sur " + n + "</small></p><h2>" + title + "</h2><p class=\"lead\">" + msg + "</p>";
+    }
+    top += "<div class=\"gain\">+" + (gain + bonus) + " éclair" + ((gain + bonus) > 1 ? "s" : "") + "</div>";
+    if (bonus) { top += "<p class=\"mini\">Dont 3 éclairs de bonus pour l'éclair du jour.</p>"; }
+    if (after > before) { top += "<p class=\"lvup\">Nouveau niveau pour la classe : " + LEVELS[after].n + "</p>"; }
+    $("endTop").innerHTML = top;
+
+    if (sess.rev.length) {
+      h = "<p class=\"label\"><span>À revoir bientôt</span></p>";
+      for (k = 0; k < sess.rev.length; k++) {
+        x = sess.rev[k]; d = DOM[x.d];
+        h += "<div class=\"rv\" style=\"--c:" + d.c + "\"><p class=\"rq\">" + fmt(x.q) + "</p><p class=\"ra\"><b>Réponse :</b> " + fmt(x.a) + "</p></div>";
+      }
+    }
+    $("torev").innerHTML = h;
+    $("btnAgain").textContent = (sess.kind === "review") ? "Encore des révisions" : (sess.kind === "daily" ? "Une séance libre" : "Une autre séance");
+    updateCounts();
+    if (ratio >= 0.6 || sess.mode === "teams") { confetti(); }
+  }
+
+  function confetti() {
+    var cv = $("confetti");
+    if (!cv || !cv.getContext) { return; }
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { return; }
+    var w = cv.width = window.innerWidth, h = cv.height = window.innerHeight, ctx = cv.getContext("2d");
+    if (!ctx) { return; }
+    var cols = ["#FFC400", "#2563C9", "#D9480F", "#0B8A5B", "#7A3FC0", "#C2255C"], ps = [], j;
+    for (j = 0; j < 130; j++) {
+      ps.push({ x: Math.random() * w, y: -20 - Math.random() * h * 0.6, vx: (Math.random() - 0.5) * 2.2, vy: 2.2 + Math.random() * 3.2, s: 7 + Math.random() * 8, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.35, c: cols[j % cols.length] });
+    }
+    var t0 = Date.now();
+    var frame = function() {
+      var el3 = Date.now() - t0, alive = false, p, m;
+      ctx.clearRect(0, 0, w, h);
+      for (m = 0; m < ps.length; m++) {
+        p = ps[m];
+        p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        if (p.y < h + 20) { alive = true; }
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+        ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+        ctx.restore();
+      }
+      if (alive && el3 < 4500) { window.requestAnimationFrame(frame); } else { ctx.clearRect(0, 0, w, h); }
+    };
+    window.requestAnimationFrame(frame);
+  }
+
+  /* ---------- Banque ---------- */
+  function renderBankFilters() {
+    var h = "", k, d, j, cnt;
+    h += "<button type=\"button\" class=\"pill\" data-act=\"bd\" data-v=\"ALL\" aria-pressed=\"" + (bankDom === "ALL" ? "true" : "false") + "\">Tous les domaines</button>";
+    for (k = 0; k < DORDER.length; k++) {
+      d = DORDER[k]; cnt = 0;
+      for (j = 0; j < Q.length; j++) { if (Q[j].d === d) { cnt++; } }
+      h += "<button type=\"button\" class=\"pill\" style=\"--c:" + DOM[d].c + "\" data-act=\"bd\" data-v=\"" + d + "\" aria-pressed=\"" + (bankDom === d ? "true" : "false") + "\">" + DOM[d].nom + " (" + cnt + ")</button>";
+    }
+    $("bfilter").innerHTML = h;
+    h = "<button type=\"button\" class=\"pill\" data-act=\"bl\" data-v=\"0\" aria-pressed=\"" + (bankLvl === 0 ? "true" : "false") + "\">Tous les niveaux</button>";
+    for (k = 1; k <= 3; k++) { h += "<button type=\"button\" class=\"pill\" data-act=\"bl\" data-v=\"" + k + "\" aria-pressed=\"" + (bankLvl === k ? "true" : "false") + "\">" + NIVN[k] + "</button>"; }
+    $("blevel").innerHTML = h;
+  }
+
+  function plain(s) { return String(s || "").toLowerCase().replace(/<[^>]*>/g, " "); }
+
+  function renderBankList() {
+    var h = "", k, x, n = 0, text = bankText.toLowerCase();
+    for (k = 0; k < Q.length; k++) {
+      x = Q[k];
+      if (bankDom !== "ALL" && x.d !== bankDom) { continue; }
+      if (bankLvl && x.niv !== bankLvl) { continue; }
+      if (text && (plain(x.q) + " " + plain(x.a) + " " + plain(x.e)).indexOf(text) < 0) { continue; }
+      n++;
+      h += "<details class=\"bi\" data-id=\"" + x.id + "\"" + (bankOpen[x.id] ? " open" : "") + " style=\"--c:" + DOM[x.d].c + "\"><summary><span class=\"dc\"></span><span class=\"bq\">" + fmt(x.q) +
+        "<span class=\"tiny\">" + (x.niv === 3 ? "★ " : "") + NIVN[x.niv] + "</span>" + (store.review[x.id] ? "<span class=\"flag\">à revoir</span>" : "") + "</span></summary>" +
+        "<div class=\"bbody\">" + (x.v ? renderVis(x.v) : "") + "<p class=\"ba\">" + fmt(x.a) + "</p><p>" + fmt(x.e) + "</p>" +
+        (x.h ? "<p class=\"bh\"><b>Indice :</b> " + fmt(x.h) + "</p>" : "") + (x.p ? "<p class=\"bt\"><b>Piège :</b> " + fmt(x.p) + "</p>" : "") +
+        "<button type=\"button\" class=\"btn small\" data-act=\"flag\" data-v=\"" + x.id + "\">" + (store.review[x.id] ? "Retirer de la liste à revoir" : "Ajouter à revoir") + "</button></div></details>";
+    }
+    $("blist").innerHTML = h;
+    $("bcount").textContent = n + " question" + (n > 1 ? "s" : "") + " affichée" + (n > 1 ? "s" : "") + " sur " + Q.length;
+  }
+
+  function showBank() { renderBankFilters(); renderBankList(); setView("vBank"); }
+  function goHome() { sess = null; renderHome(); setView("vHome"); }
+
+  function toggleFs() {
+    try {
+      if (document.fullscreenElement) { document.exitFullscreen(); }
+      else if (document.documentElement.requestFullscreen) {
+        var p = document.documentElement.requestFullscreen();
+        if (p && p.catch) { p.catch(function() {}); }
+      }
+    } catch (e) {}
+  }
+
+  /* ---------- Événements ---------- */
+  document.addEventListener("click", function(ev) {
+    var el4 = ev.target, act, v, k;
+    while (el4 && el4 !== document && !(el4.getAttribute && el4.getAttribute("data-act"))) { el4 = el4.parentNode; }
+    if (!el4 || el4 === document) { return; }
+    act = el4.getAttribute("data-act"); v = el4.getAttribute("data-v");
+    if (act === "dom") { sel[v] = !sel[v]; renderHome(); }
+    else if (act === "len") { len = parseInt(v, 10); renderHome(); }
+    else if (act === "lvl") { lvl[v] = !lvl[v]; renderHome(); }
+    else if (act === "mode") { mode = v; renderHome(); }
+    else if (act === "nteams") { nteams = parseInt(v, 10); renderHome(); }
+    else if (act === "selall") { for (k = 0; k < DORDER.length; k++) { sel[DORDER[k]] = true; } renderHome(); }
+    else if (act === "selnone") { for (k = 0; k < DORDER.length; k++) { sel[DORDER[k]] = false; } renderHome(); }
+    else if (act === "start") { startSession("mix"); }
+    else if (act === "daily") { startSession("daily"); }
+    else if (act === "hint") { el4.blur(); toggleHint(); }
+    else if (act === "reveal") { el4.blur(); reveal(); }
+    else if (act === "rate") { el4.blur(); rate(v); }
+    else if (act === "award") { el4.blur(); award(parseInt(v, 10)); }
+    else if (act === "timer") { if (v === "0") { resetChrono(); } else { startTimer(parseInt(v, 10)); } }
+    else if (act === "quit") { goHome(); }
+    else if (act === "home") { goHome(); }
+    else if (act === "again") {
+      if (sess && (sess.kind === "review") && countKeys(store.review) === 0) { goHome(); }
+      else { startSession(sess && sess.kind === "review" ? "review" : "mix"); }
+    }
+    else if (act === "bank") { if (current === "vBank") { goHome(); } else { showBank(); } }
+    else if (act === "review") {
+      if (countKeys(store.review) === 0) { goHome(); $("stats").textContent = "Aucune question à revoir pour l'instant. Elles apparaissent ici quand tu les marques « à revoir » pendant une séance."; }
+      else { startSession("review"); }
+    }
+    else if (act === "bd") { bankDom = v; renderBankFilters(); renderBankList(); }
+    else if (act === "bl") { bankLvl = parseInt(v, 10); renderBankFilters(); renderBankList(); }
+    else if (act === "flag") {
+      if (store.review[v]) { delete store.review[v]; } else { store.review[v] = 1; }
+      save(); updateCounts(); renderBankList();
+    }
+    else if (act === "smaller") { store.size -= 10; applySize(); save(); }
+    else if (act === "bigger") { store.size += 10; applySize(); save(); }
+    else if (act === "fs") { toggleFs(); }
+    else if (act === "reset") {
+      if (!resetArmed) {
+        resetArmed = true; el4.textContent = "Cliquer encore pour tout effacer";
+        resetTimer = window.setTimeout(function() { resetArmed = false; el4.textContent = "Remettre la progression à zéro"; }, 4000);
+      } else {
+        resetArmed = false; if (resetTimer) { window.clearTimeout(resetTimer); }
+        store = { seen: {}, review: {}, box: {}, due: {}, bolts: 0, sessions: 0, daily: "", size: store.size };
+        save(); el4.textContent = "Progression remise à zéro"; renderBankList(); updateCounts();
+      }
+    }
+  });
+
+  document.addEventListener("input", function(ev) {
+    var t = ev.target, ti;
+    if (!t || !t.getAttribute) { return; }
+    if (t.id === "bsearch") { bankText = t.value; renderBankList(); return; }
+    ti = t.getAttribute("data-team");
+    if (ti !== null) { teamNames[parseInt(ti, 10)] = t.value; }
+  });
+
+  $("blist").addEventListener("toggle", function(ev) {
+    var t = ev.target;
+    if (t && t.getAttribute && t.getAttribute("data-id")) { bankOpen[t.getAttribute("data-id")] = t.open; }
+  }, true);
+
+  document.addEventListener("keydown", function(ev) {
+    if (current !== "vPlay" || !sess) { return; }
+    var tag = ev.target && ev.target.tagName, k = ev.key;
+    if (tag === "BUTTON" || tag === "INPUT" || tag === "SUMMARY" || ev.ctrlKey || ev.metaKey || ev.altKey) { return; }
+    if (!sess.revealed) {
+      if (k === " " || k === "Enter" || k === "ArrowRight") { ev.preventDefault(); reveal(); }
+      else if (k === "i" || k === "I") { ev.preventDefault(); toggleHint(); }
+    } else {
+      if (k === "1" || k === "Enter" || k === "ArrowRight") { ev.preventDefault(); rate("ok"); }
+      else if (k === "2") { ev.preventDefault(); rate("mid"); }
+      else if (k === "3" || k === "r" || k === "R" || k === "ArrowLeft") { ev.preventDefault(); rate("rev"); }
+    }
+  });
+
+  if (!document.fullscreenEnabled) { $("btnFs").hidden = true; }
+  applySize();
+  renderHome();
+})();
+</script>
+
+</body>
+</html>

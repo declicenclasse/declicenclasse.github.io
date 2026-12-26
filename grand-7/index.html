@@ -1,0 +1,4708 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Le Grand 7 — Division par quotients partiels</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #F7F6F2;
+      color: #13202B;
+      font-family: "Nunito", Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.35;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* En-tête et réglages */
+    .entete {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      padding: 8px 16px;
+      background-color: #FFFFFF;
+      border-bottom: 2px solid #D3DCE4;
+      flex-shrink: 0;
+    }
+
+    .bloc-titre {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .marque-7 {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background-color: #143B52;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .titre-app {
+      margin: 0;
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 25px;
+      font-weight: 700;
+      color: #143B52;
+      letter-spacing: -0.3px;
+    }
+
+    .barre-probleme {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .champ-division {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #F2F5F8;
+      border: 2px solid #C2CFD9;
+      border-radius: 12px;
+      padding: 4px 8px;
+    }
+
+    .champ-division input {
+      width: 82px;
+      height: 44px;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      background-color: #FFFFFF;
+      color: #13202B;
+      font-family: "Nunito", Arial, sans-serif;
+      font-size: 21px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      padding: 0 4px;
+      outline: none;
+    }
+
+    .champ-division input:focus {
+      border-color: #143B52;
+    }
+
+    .champ-division input.input-diviseur {
+      width: 62px;
+    }
+
+    .symbole-div {
+      font-size: 26px;
+      font-weight: 800;
+      color: #143B52;
+      padding: 0 2px;
+    }
+
+    .barre-actions-haut {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Boutons tactiles TBI >= 54px */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 54px;
+      min-width: 54px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 2px solid #143B52;
+      background-color: #FFFFFF;
+      color: #143B52;
+      font-family: "Nunito", Arial, sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.08s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .btn-primaire {
+      background-color: #143B52;
+      color: #FFFFFF;
+      border-color: #143B52;
+    }
+
+    .btn-accent {
+      background-color: #9A3412;
+      color: #FFFFFF;
+      border-color: #9A3412;
+    }
+
+    .btn-succes {
+      background-color: #14532D;
+      color: #FFFFFF;
+      border-color: #14532D;
+    }
+
+    .btn-discret {
+      border-color: #BCCAD6;
+      background-color: #F7F9FB;
+      color: #13202B;
+    }
+
+    .btn-son-muet {
+      border-color: #B9C6D2;
+      background-color: #F2F5F8;
+      color: #5A6B7B;
+    }
+
+    .groupe-segments {
+      display: inline-flex;
+      background-color: #EEF2F6;
+      border: 2px solid #C2CFD9;
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .groupe-segments .btn-seg {
+      min-height: 46px;
+      min-width: 54px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 9px;
+      background-color: transparent;
+      color: #13202B;
+      font-family: "Nunito", Arial, sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      touch-action: manipulation;
+    }
+
+    .groupe-segments .btn-seg.actif {
+      background-color: #143B52;
+      color: #FFFFFF;
+    }
+
+    .groupe-segments .btn-seg.actif-accent {
+      background-color: #9A3412;
+      color: #FFFFFF;
+    }
+
+    .groupe-segments .btn-seg:active {
+      transform: scale(0.96);
+    }
+
+    /* Barre secondaire pédagogique */
+    .barre-outils {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      padding: 7px 16px;
+      background-color: #EFECE6;
+      border-bottom: 1.5px solid #D3DCE4;
+      flex-shrink: 0;
+    }
+
+    .groupe-outils {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .select-niveau {
+      height: 54px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 2px solid #B5C3CF;
+      background-color: #FFFFFF;
+      color: #13202B;
+      font-family: "Nunito", Arial, sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .cache {
+      display: none !important;
+    }
+
+    /* Bandeau d'invitation au plein écran après ouverture d'onglet depuis Google Sites */
+    .bandeau-onglet {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 16px;
+      background-color: #FCEEE8;
+      border-bottom: 2px solid #9A3412;
+      color: #7C2D12;
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .bandeau-onglet.visible {
+      display: flex;
+    }
+
+    /* Scène principale Explorer (2 colonnes) */
+    .scene {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.22fr 0.78fr;
+      gap: 14px;
+      padding: 12px 16px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Scène Comparer (2 démarches côte à côte + bandeau synthèse) */
+    .scene-comparer {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 10px 16px 12px 16px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .barre-comp-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background-color: #FFFFFF;
+      border: 2px solid #CBD5DF;
+      border-radius: 14px;
+      flex-shrink: 0;
+    }
+
+    .titre-comp-probleme {
+      font-size: 20px;
+      font-weight: 800;
+      color: #143B52;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .grille-comparer {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panneau-comp {
+      display: flex;
+      flex-direction: column;
+      background-color: #FFFFFF;
+      border: 2px solid #CBD5DF;
+      border-radius: 16px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panneau-comp.comp-a {
+      border-top: 5px solid #143B52;
+    }
+
+    .panneau-comp.comp-b {
+      border-top: 5px solid #9A3412;
+    }
+
+    .entete-comp {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      background-color: #FAF9F6;
+      border-bottom: 1.5px solid #E2E8EE;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .badge-demarche {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .badge-demarche.a {
+      color: #143B52;
+    }
+
+    .badge-demarche.b {
+      color: #9A3412;
+    }
+
+    .zone-scroll-comp {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .grille-grand7.compacte {
+      font-size: 28px;
+    }
+
+    .barre-paquets-comp {
+      padding: 8px 12px 10px 12px;
+      border-top: 1.5px solid #E2E8EE;
+      background-color: #FAF9F6;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-paquet-mini {
+      min-height: 54px;
+      min-width: 58px;
+      padding: 4px 10px;
+      border-radius: 10px;
+      border: 2px solid #143B52;
+      background-color: #FFFFFF;
+      color: #143B52;
+      font-family: "Nunito", Arial, sans-serif;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+    }
+
+    .btn-paquet-mini.style-b {
+      border-color: #9A3412;
+      color: #9A3412;
+    }
+
+    .btn-paquet-mini:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .btn-paquet-mini:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .btn-paquet-mini .pq-q {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .btn-paquet-mini .pq-p {
+      font-size: 12px;
+      font-weight: 700;
+      color: #364958;
+    }
+
+    .bandeau-synthese-comp {
+      padding: 10px 16px;
+      background-color: #EEF7F1;
+      border: 2px solid #14532D;
+      border-radius: 14px;
+      color: #14532D;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Scène Défi à l'envers (2 colonnes) */
+    .scene-defi {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 14px;
+      padding: 12px 16px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panneau-defi-gauche {
+      display: flex;
+      flex-direction: column;
+      background-color: #FFFFFF;
+      border: 2px solid #CBD5DF;
+      border-radius: 16px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .conteneur-svg-defi {
+      flex: 1;
+      min-height: 0;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #svg-defi {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .zone-consigne-defi {
+      padding: 10px 14px;
+      background-color: #FAF9F6;
+      border-top: 1.5px solid #E2E8EE;
+      border-bottom: 1.5px solid #E2E8EE;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .consigne-defi-titre {
+      font-size: 17px;
+      font-weight: 800;
+      color: #143B52;
+    }
+
+    .consigne-defi-indice {
+      font-size: 15px;
+      font-weight: 700;
+      color: #9A3412;
+      min-height: 22px;
+    }
+
+    .clavier-defi-wrap {
+      padding: 10px 14px 12px 14px;
+      background-color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .ligne-saisie-defi {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .affichage-saisie-defi {
+      flex: 1;
+      height: 54px;
+      border: 2.5px solid #143B52;
+      border-radius: 12px;
+      background-color: #F7F9FB;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 800;
+      color: #13202B;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 1px;
+    }
+
+    .grille-clavier {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .btn-touche {
+      min-height: 54px;
+      border-radius: 10px;
+      border: 2px solid #BCCAD6;
+      background-color: #F7F9FB;
+      color: #13202B;
+      font-family: "Nunito", Arial, sans-serif;
+      font-size: 21px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-touche:active {
+      transform: scale(0.95);
+      background-color: #E3ECF3;
+    }
+
+    .btn-touche.touche-effacer {
+      background-color: #FCEEE8;
+      border-color: #D8A994;
+      color: #9A3412;
+      font-size: 15px;
+    }
+
+    .btn-touche.touche-valider {
+      background-color: #14532D;
+      border-color: #14532D;
+      color: #FFFFFF;
+      font-size: 16px;
+    }
+
+    /* Cases mystères dans le Grand 7 en mode Défi */
+    .case-mystere {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 78px;
+      height: 48px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 2.5px dashed #9A3412;
+      background-color: #FCEEE8;
+      color: #9A3412;
+      font-size: 26px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .case-mystere.active {
+      border-style: solid;
+      border-width: 3px;
+      border-color: #143B52;
+      background-color: #FEF3C7;
+      color: #143B52;
+      box-shadow: 0 0 0 4px rgba(20, 59, 82, 0.16);
+    }
+
+    .case-mystere.resolue {
+      border-style: solid;
+      border-color: #14532D;
+      background-color: #EEF7F1;
+      color: #14532D;
+      cursor: default;
+    }
+
+    /* Zone gauche Explorer : Visuel SVG + Sélecteur de paquets */
+    .panneau-visuel {
+      display: flex;
+      flex-direction: column;
+      background-color: #FFFFFF;
+      border: 2px solid #CBD5DF;
+      border-radius: 16px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .entete-panneau {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      border-bottom: 1.5px solid #E2E8EE;
+      background-color: #FAF9F6;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .statut-reste {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .statut-label {
+      font-size: 16px;
+      font-weight: 700;
+      color: #364958;
+    }
+
+    .statut-valeur {
+      font-size: 26px;
+      font-weight: 800;
+      color: #143B52;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .statut-info {
+      font-size: 14px;
+      font-weight: 800;
+      color: #364958;
+      background-color: #EBF2F6;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .conteneur-svg-visuel {
+      flex: 1;
+      position: relative;
+      min-height: 0;
+      padding: 8px 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #svg-visuel {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .message-guide {
+      min-height: 28px;
+      padding: 4px 14px 5px 14px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #9A3412;
+      flex-shrink: 0;
+    }
+
+    .message-guide.neutre {
+      color: #143B52;
+    }
+
+    .message-guide.succes {
+      color: #14532D;
+    }
+
+    /* Barre des paquets à retirer */
+    .barre-paquets {
+      padding: 8px 12px 10px 12px;
+      border-top: 1.5px solid #E2E8EE;
+      background-color: #FAF9F6;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .entete-paquets {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .consigne-paquets {
+      font-size: 15px;
+      font-weight: 800;
+      color: #13202B;
+    }
+
+    .grille-boutons-paquets {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 7px;
+    }
+
+    .btn-paquet {
+      min-height: 56px;
+      min-width: 70px;
+      padding: 5px 10px;
+      border-radius: 12px;
+      border: 2px solid #143B52;
+      background-color: #FFFFFF;
+      color: #143B52;
+      font-family: "Nunito", Arial, sans-serif;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+      touch-action: manipulation;
+      font-variant-numeric: tabular-nums;
+      flex: 1 1 70px;
+      max-width: 108px;
+    }
+
+    .btn-paquet:active:not(:disabled) {
+      transform: scale(0.95);
+      background-color: #EBF2F6;
+    }
+
+    .btn-paquet:disabled {
+      opacity: 0.3;
+      border-color: #B9C6D2;
+      color: #607282;
+      cursor: not-allowed;
+    }
+
+    .btn-paquet-q {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .btn-paquet-p {
+      font-size: 12px;
+      font-weight: 700;
+      color: #364958;
+      margin-top: 2px;
+    }
+
+    .masquer-aide .btn-paquet-p {
+      display: none;
+    }
+
+    .boite-autre-paquet {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    .boite-autre-paquet input {
+      width: 92px;
+      height: 54px;
+      border: 2px solid #B5C3CF;
+      border-radius: 12px;
+      background-color: #FFFFFF;
+      color: #13202B;
+      font-family: "Nunito", Arial, sans-serif;
+      font-size: 19px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      outline: none;
+    }
+
+    .boite-autre-paquet input:focus {
+      border-color: #9A3412;
+    }
+
+    /* Zone droite : Le Grand 7 (HTML + SVG) */
+    .panneau-grand7 {
+      display: flex;
+      flex-direction: column;
+      background-color: #FFFFFF;
+      border: 2px solid #CBD5DF;
+      border-radius: 16px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .zone-scroll-grand7 {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 18px 18px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .conteneur-grand7 {
+      position: relative;
+      display: inline-block;
+      min-width: 280px;
+      padding: 12px 10px 16px 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .svg-traits-grand7 {
+      position: absolute;
+      top: 0px;
+      left: 0px;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .grille-grand7 {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: auto auto auto;
+      column-gap: 0px;
+      row-gap: 4px;
+      align-items: center;
+      font-size: 34px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #13202B;
+    }
+
+    .cell-diviseur {
+      grid-column: 1;
+      text-align: right;
+      padding-right: 16px;
+      color: #143B52;
+      white-space: nowrap;
+    }
+
+    .cell-calcul {
+      grid-column: 2;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 3px 20px 3px 14px;
+      min-width: 140px;
+      white-space: nowrap;
+    }
+
+    .cell-quotient {
+      grid-column: 3;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 3px 8px 3px 18px;
+      min-width: 88px;
+      color: #9A3412;
+      white-space: nowrap;
+    }
+
+    .signe-moins {
+      display: inline-block;
+      width: 0.9em;
+      text-align: center;
+      color: #9A3412;
+      margin-right: 4px;
+    }
+
+    .signe-plus {
+      display: inline-block;
+      width: 0.8em;
+      text-align: center;
+      color: #14532D;
+      margin-right: 4px;
+    }
+
+    .nb-colonne {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: flex-end;
+    }
+
+    .chiffre {
+      display: inline-block;
+      width: 0.66em;
+      text-align: center;
+    }
+
+    .espace-millier {
+      display: inline-block;
+      width: 0.24em;
+    }
+
+    .ligne-soustraction-produit {
+      color: #9A3412;
+    }
+
+    .ligne-reste-final {
+      color: #14532D;
+    }
+
+    .ligne-barre-espace {
+      grid-column: 2;
+      height: 11px;
+      position: relative;
+    }
+
+    .ligne-barre-quotient {
+      grid-column: 3;
+      height: 11px;
+      position: relative;
+    }
+
+    .cell-somme-finale {
+      grid-column: 3;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 4px 10px 4px 18px;
+      color: #14532D;
+    }
+
+    .cadre-quotient-final {
+      display: inline-flex;
+      align-items: baseline;
+      padding: 4px 12px;
+      border: 3px solid #9A3412;
+      border-radius: 12px;
+      background-color: #FCEEE8;
+      color: #9A3412;
+      transform-origin: center center;
+    }
+
+    .cadre-quotient-final.style-a {
+      border-color: #143B52;
+      background-color: #E8F0F6;
+      color: #143B52;
+    }
+
+    /* Pause pédagogique Pas à pas dans le Grand 7 */
+    .zone-pause-reste {
+      grid-column: 2 / span 2;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 6px 4px 16px;
+    }
+
+    .input-reste-eleve {
+      width: 106px;
+      height: 54px;
+      border: 2px solid #143B52;
+      border-radius: 12px;
+      background-color: #FAF9F6;
+      color: #13202B;
+      font-family: "Nunito", Arial, sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      outline: none;
+    }
+
+    .zone-action-finale {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .bilan-division {
+      width: 100%;
+      max-width: 440px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 2px solid #14532D;
+      background-color: #EEF7F1;
+      color: #14532D;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bilan-equation {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .bilan-preuve {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1E462C;
+    }
+
+    /* Pied de page */
+    .pied {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 16px;
+      background-color: #F7F6F2;
+      border-top: 1px solid #DCE3EA;
+      font-size: 13px;
+      font-weight: 700;
+      color: #465867;
+      flex-shrink: 0;
+    }
+
+    /* Calque de vol FLIP */
+    #calque-vol {
+      position: fixed;
+      top: 0px;
+      left: 0px;
+      right: 0px;
+      bottom: 0px;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .jeton-volant {
+      position: fixed;
+      top: 0px;
+      left: 0px;
+      padding: 4px 14px;
+      border-radius: 12px;
+      background-color: #9A3412;
+      color: #FFFFFF;
+      font-family: "Nunito", Arial, sans-serif;
+      font-size: 30px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      box-shadow: 0 8px 20px rgba(20, 59, 82, 0.22);
+      will-change: transform, opacity;
+      white-space: nowrap;
+    }
+
+    .jeton-volant.type-quotient {
+      background-color: #143B52;
+      color: #FFFFFF;
+    }
+
+    /* Calque confettis */
+    #calque-confettis {
+      position: fixed;
+      top: 0px;
+      left: 0px;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Plein écran natif */
+    /* Une règle par préfixe : un sélecteur inconnu invaliderait toute la liste */
+    html:fullscreen {
+      width: 100%;
+      height: 100%;
+      background-color: #F7F6F2;
+    }
+
+    html:-webkit-full-screen {
+      width: 100%;
+      height: 100%;
+      background-color: #F7F6F2;
+    }
+
+    html::backdrop {
+      background-color: #F7F6F2;
+    }
+
+    /* Anneau de focus visible aux couleurs de l'outil */
+    .btn:focus-visible,
+    .btn-seg:focus-visible,
+    .btn-paquet:focus-visible,
+    .btn-paquet-mini:focus-visible,
+    .btn-touche:focus-visible,
+    .case-mystere:focus-visible,
+    .select-niveau:focus-visible {
+      outline: 3px solid #D97706;
+      outline-offset: 2px;
+    }
+
+    ::selection {
+      background-color: #FCD9C8;
+      color: #13202B;
+    }
+
+    /* Mode grand écran de repli */
+    body.mode-grand-ecran .app {
+      position: fixed;
+      top: 0px;
+      left: 0px;
+      right: 0px;
+      bottom: 0px;
+      width: 100%;
+      height: 100%;
+      background-color: #F7F6F2;
+      z-index: 40;
+    }
+
+    body.mode-grand-ecran .barre-outils,
+    body.mode-grand-ecran .pied,
+    body.mode-grand-ecran .bandeau-onglet {
+      display: none;
+    }
+
+    body.mode-grand-ecran .entete {
+      padding: 6px 14px;
+    }
+
+    body.mode-grand-ecran .scene,
+    body.mode-grand-ecran .scene-comparer,
+    body.mode-grand-ecran .scene-defi {
+      padding: 8px 12px;
+    }
+
+    /* Adaptation pour écrans plus étroits */
+    /* Cadre étroit (ex. Google Sites) : les panneaux s'empilent et la page défile au lieu de couper le contenu */
+    @media (max-width: 980px) {
+      html, body {
+        height: auto;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+      .app {
+        height: auto;
+        min-height: 100%;
+        overflow: visible;
+      }
+      .scene,
+      .scene-defi,
+      .scene-comparer,
+      .grille-comparer {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto;
+        overflow: visible;
+      }
+      .panneau-visuel {
+        min-height: 640px;
+      }
+      .conteneur-svg-visuel {
+        min-height: 320px;
+      }
+      .panneau-grand7 {
+        min-height: 460px;
+      }
+      .panneau-defi-gauche {
+        min-height: 600px;
+      }
+      .conteneur-svg-defi {
+        min-height: 230px;
+      }
+      .panneau-comp {
+        min-height: 520px;
+      }
+      .grille-grand7 {
+        font-size: 26px;
+      }
+      body.mode-grand-ecran .app {
+        overflow-y: auto;
+      }
+    }
+
+    /* Panneau de diagnostic (affiché uniquement avec #test-pe) */
+    .panneau-test {
+      display: none;
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      width: 380px;
+      max-width: 92vw;
+      background-color: #FFFFFF;
+      border: 2px solid #143B52;
+      border-radius: 14px;
+      padding: 14px;
+      z-index: 90;
+      font-size: 14px;
+      color: #13202B;
+      box-shadow: 0 10px 28px rgba(19, 32, 43, 0.2);
+    }
+
+    .panneau-test.visible {
+      display: block;
+    }
+
+    .panneau-test ul {
+      margin: 8px 0 0 0;
+      padding-left: 18px;
+    }
+
+    .panneau-test li {
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app-racine">
+    <header class="entete">
+      <div class="bloc-titre">
+        <div class="marque-7" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 6 H20 V22"></path>
+            <path d="M7 12 H15"></path>
+          </svg>
+        </div>
+        <h1 class="titre-app">Le Grand 7</h1>
+      </div>
+
+      <div class="barre-probleme" id="barre-probleme-saisie">
+        <div class="champ-division" aria-label="Saisir une division">
+          <input type="number" id="input-dividende" min="10" max="9999" value="348" aria-label="Dividende">
+          <span class="symbole-div" aria-hidden="true">÷</span>
+          <input type="number" id="input-diviseur" class="input-diviseur" min="2" max="99" value="6" aria-label="Diviseur">
+        </div>
+        <button type="button" class="btn btn-primaire" id="btn-demarrer">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+          <span>Appliquer</span>
+        </button>
+      </div>
+
+      <div class="barre-actions-haut">
+        <button type="button" class="btn btn-discret" id="btn-annuler" title="Annuler la dernière étape">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 14 L4 9 L9 4"></path>
+            <path d="M20 20 V13 A4 4 0 0 0 16 9 H4"></path>
+          </svg>
+          <span>Annuler</span>
+        </button>
+
+        <button type="button" class="btn btn-discret" id="btn-recommencer" title="Recommencer">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12 A9 9 0 1 0 6 5.3 L3 8"></path>
+            <path d="M3 3 V8 H8"></path>
+          </svg>
+          <span>Recommencer</span>
+        </button>
+
+        <button type="button" class="btn btn-discret" id="btn-son" aria-label="Activer ou couper les effets sonores" title="Effets sonores">
+          <svg id="ico-son-actif" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.5 8.5 A5 5 0 0 1 15.5 15.5"></path>
+            <path d="M19 5 A10 10 0 0 1 19 19"></path>
+          </svg>
+          <svg id="ico-son-muet" class="cache" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span id="texte-son">Son</span>
+        </button>
+
+        <button type="button" class="btn" id="btn-plein-ecran" aria-label="Plein écran">
+          <svg id="ico-plein-ecran" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <svg id="ico-quitter-pe" class="cache" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="4 14 10 14 10 20"></polyline>
+            <polyline points="20 10 14 10 14 4"></polyline>
+            <line x1="14" y1="10" x2="21" y2="3"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <span id="texte-plein-ecran">Plein écran</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="bandeau-onglet" id="bandeau-onglet">
+      <span>Onglet indépendant prêt : touchez « Plein écran » pour projeter sur tout le TBI.</span>
+      <button type="button" class="btn btn-accent" id="btn-activer-pe-bandeau">Plein écran</button>
+    </div>
+
+    <div class="barre-outils">
+      <div class="groupe-outils">
+        <div class="groupe-segments" role="group" aria-label="Mode pédagogique">
+          <button type="button" class="btn-seg actif" id="act-explorer">Explorer</button>
+          <button type="button" class="btn-seg" id="act-comparer">Comparer 2 démarches</button>
+          <button type="button" class="btn-seg" id="act-defi">Défi à l'envers</button>
+        </div>
+
+        <select id="select-niveau" class="select-niveau" aria-label="Choisir un niveau">
+          <option value="4e">Exemples 4e année</option>
+          <option value="5e" selected>Exemples 5e année</option>
+          <option value="6e">Exemples 6e année</option>
+        </select>
+
+        <button type="button" class="btn btn-discret" id="btn-aleatoire">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+            <circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"></circle>
+            <circle cx="15.5" cy="8.5" r="1.4" fill="currentColor"></circle>
+            <circle cx="12" cy="12" r="1.4" fill="currentColor"></circle>
+            <circle cx="8.5" cy="15.5" r="1.4" fill="currentColor"></circle>
+            <circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"></circle>
+          </svg>
+          <span id="texte-aleatoire">Nouvelle division</span>
+        </button>
+      </div>
+
+      <div class="groupe-outils" id="outils-explorer">
+        <div class="groupe-segments" role="group" aria-label="Représentation visuelle">
+          <button type="button" class="btn-seg actif" id="vis-blocs">Blocs base 10</button>
+          <button type="button" class="btn-seg" id="vis-aire">Aire</button>
+          <button type="button" class="btn-seg" id="vis-jetons">Paquets</button>
+        </div>
+
+        <div class="groupe-segments" role="group" aria-label="Rythme pédagogique">
+          <button type="button" class="btn-seg actif" id="mode-auto">Automatique</button>
+          <button type="button" class="btn-seg" id="mode-pas">Pas à pas</button>
+        </div>
+
+        <div class="groupe-segments" role="group" aria-label="Vitesse d'animation">
+          <button type="button" class="btn-seg actif" id="vit-normale">Normal</button>
+          <button type="button" class="btn-seg" id="vit-ralenti">Ralenti</button>
+        </div>
+      </div>
+
+      <div class="groupe-outils cache" id="outils-defi">
+        <div class="groupe-segments" role="group" aria-label="Type de défi à l'envers">
+          <button type="button" class="btn-seg actif-accent" id="defi-type-dividende">Retrouver le dividende</button>
+          <button type="button" class="btn-seg" id="defi-type-trous">Grand 7 à trous</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =======================================================
+         VUE 1 : EXPLORER (Visuel + Grand 7)
+         ======================================================= -->
+    <main class="scene" id="vue-explorer">
+      <section class="panneau-visuel" aria-label="Représentation visuelle de la quantité">
+        <div class="entete-panneau">
+          <div class="statut-reste">
+            <span class="statut-label">Reste à partager :</span>
+            <span class="statut-valeur" id="affiche-reste">348</span>
+          </div>
+          <span class="statut-info" id="affiche-info-diviseur">Paquets de 6</span>
+        </div>
+
+        <div class="conteneur-svg-visuel" id="zone-visuelle">
+          <svg id="svg-visuel" viewBox="0 0 640 340" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+
+        <div class="message-guide neutre" id="message-guide">
+          Choisis un paquet à retirer de 348.
+        </div>
+
+        <div class="barre-paquets" id="barre-paquets">
+          <div class="entete-paquets">
+            <span class="consigne-paquets">Retirer un paquet :</span>
+            <button type="button" class="btn btn-discret" id="btn-aide-multiples" style="min-height: 44px; padding: 0 12px; font-size: 14px;">
+              Aide multiples : Oui
+            </button>
+          </div>
+          <div class="grille-boutons-paquets" id="grille-paquets"></div>
+        </div>
+      </section>
+
+      <section class="panneau-grand7" aria-label="Algorithme du Grand 7">
+        <div class="entete-panneau">
+          <span class="statut-label" style="color: #143B52; font-weight: 800;">Démarche du Grand 7</span>
+          <span class="statut-info" id="affiche-nb-etapes">0 étape</span>
+        </div>
+
+        <div class="zone-scroll-grand7" id="zone-scroll-grand7">
+          <div class="conteneur-grand7" id="conteneur-grand7">
+            <svg id="svg-traits-grand7" class="svg-traits-grand7"></svg>
+            <div class="grille-grand7" id="grille-grand7"></div>
+          </div>
+          <div class="zone-action-finale" id="zone-action-finale"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =======================================================
+         VUE 2 : COMPARER 2 DÉMARCHES CÔTE À CÔTE (4e–6e)
+         ======================================================= -->
+    <div class="scene-comparer cache" id="vue-comparer" role="region" aria-label="Comparer deux démarches">
+      <div class="barre-comp-actions">
+        <div class="titre-comp-probleme" id="comp-titre-division">Comparer deux démarches pour 348 ÷ 6</div>
+        <div class="groupe-outils">
+          <button type="button" class="btn btn-accent" id="btn-comp-demo">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="8" height="16" rx="2"></rect>
+              <rect x="13" y="4" width="8" height="16" rx="2"></rect>
+            </svg>
+            <span>Exemple : Prudente vs Efficace</span>
+          </button>
+          <button type="button" class="btn btn-discret" id="btn-comp-aide">Aide multiples : Oui</button>
+          <button type="button" class="btn btn-discret" id="btn-comp-vider">Vider les 2 démarches</button>
+        </div>
+      </div>
+
+      <div class="grille-comparer">
+        <!-- Démarche A -->
+        <section class="panneau-comp comp-a" aria-label="Démarche A">
+          <div class="entete-comp">
+            <span class="badge-demarche a" id="titre-comp-a">Démarche A</span>
+            <div class="groupe-outils">
+              <span class="statut-info" id="comp-a-reste">Reste : 348</span>
+              <span class="statut-info" id="comp-a-etapes">0 étape</span>
+              <button type="button" class="btn btn-discret" id="btn-comp-a-annuler" style="min-height: 44px; padding: 0 10px; font-size: 14px;">Annuler</button>
+            </div>
+          </div>
+          <div class="zone-scroll-comp" id="scroll-comp-a">
+            <div class="conteneur-grand7" id="conteneur-comp-a">
+              <svg id="svg-comp-a" class="svg-traits-grand7"></svg>
+              <div class="grille-grand7 compacte" id="grille-comp-a"></div>
+            </div>
+            <div class="zone-action-finale" id="action-comp-a"></div>
+          </div>
+          <div class="barre-paquets-comp" id="paquets-comp-a"></div>
+        </section>
+
+        <!-- Démarche B -->
+        <section class="panneau-comp comp-b" aria-label="Démarche B">
+          <div class="entete-comp">
+            <span class="badge-demarche b" id="titre-comp-b">Démarche B</span>
+            <div class="groupe-outils">
+              <span class="statut-info" id="comp-b-reste">Reste : 348</span>
+              <span class="statut-info" id="comp-b-etapes">0 étape</span>
+              <button type="button" class="btn btn-discret" id="btn-comp-b-annuler" style="min-height: 44px; padding: 0 10px; font-size: 14px;">Annuler</button>
+            </div>
+          </div>
+          <div class="zone-scroll-comp" id="scroll-comp-b">
+            <div class="conteneur-grand7" id="conteneur-comp-b">
+              <svg id="svg-comp-b" class="svg-traits-grand7"></svg>
+              <div class="grille-grand7 compacte" id="grille-comp-b"></div>
+            </div>
+            <div class="zone-action-finale" id="action-comp-b"></div>
+          </div>
+          <div class="barre-paquets-comp" id="paquets-comp-b"></div>
+        </section>
+      </div>
+
+      <div class="bandeau-synthese-comp cache" id="bandeau-synthese-comp"></div>
+    </div>
+
+    <!-- =======================================================
+         VUE 3 : DÉFI À L'ENVERS (Division guidée à rebours)
+         ======================================================= -->
+    <div class="scene-defi cache" id="vue-defi" role="region" aria-label="Défi à l'envers">
+      <section class="panneau-defi-gauche" aria-label="Atelier guidé et clavier tactile">
+        <div class="entete-panneau">
+          <span class="statut-label" style="color: #9A3412; font-weight: 800;" id="defi-badge-etape">Étape 1</span>
+          <div class="groupe-outils">
+            <button type="button" class="btn btn-discret" id="btn-defi-indice" style="min-height: 44px; padding: 0 12px; font-size: 14px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+              <span>Indice</span>
+            </button>
+            <button type="button" class="btn btn-accent" id="btn-defi-nouveau" style="min-height: 44px; padding: 0 12px; font-size: 14px;">Nouveau défi</button>
+          </div>
+        </div>
+
+        <div class="conteneur-svg-defi">
+          <svg id="svg-defi" viewBox="0 0 600 240" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+
+        <div class="zone-consigne-defi">
+          <div class="consigne-defi-titre" id="defi-consigne">Trouve le nombre caché dans la case surlignée.</div>
+          <div class="consigne-defi-indice" id="defi-retour"></div>
+        </div>
+
+        <div class="clavier-defi-wrap">
+          <div class="ligne-saisie-defi">
+            <div class="affichage-saisie-defi" id="defi-ecran-saisie">?</div>
+            <button type="button" class="btn btn-succes" id="btn-defi-valider" style="min-width: 122px;">Valider</button>
+          </div>
+          <div class="grille-clavier" id="grille-clavier-defi">
+            <button type="button" class="btn-touche" data-chiffre="1">1</button>
+            <button type="button" class="btn-touche" data-chiffre="2">2</button>
+            <button type="button" class="btn-touche" data-chiffre="3">3</button>
+            <button type="button" class="btn-touche" data-chiffre="4">4</button>
+            <button type="button" class="btn-touche" data-chiffre="5">5</button>
+            <button type="button" class="btn-touche touche-effacer" id="btn-defi-effacer">Effacer</button>
+            <button type="button" class="btn-touche" data-chiffre="6">6</button>
+            <button type="button" class="btn-touche" data-chiffre="7">7</button>
+            <button type="button" class="btn-touche" data-chiffre="8">8</button>
+            <button type="button" class="btn-touche" data-chiffre="9">9</button>
+            <button type="button" class="btn-touche" data-chiffre="0">0</button>
+            <button type="button" class="btn-touche touche-valider" id="btn-defi-ok">OK</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panneau-grand7" aria-label="Grand 7 à reconstituer">
+        <div class="entete-panneau">
+          <span class="statut-label" style="color: #143B52; font-weight: 800;">Grand 7 mystère à reconstituer</span>
+          <span class="statut-info" id="defi-progression">0 / 3 cases</span>
+        </div>
+
+        <div class="zone-scroll-grand7" id="scroll-defi-grand7">
+          <div class="conteneur-grand7" id="conteneur-defi-grand7">
+            <svg id="svg-defi-grand7" class="svg-traits-grand7"></svg>
+            <div class="grille-grand7" id="grille-defi-grand7"></div>
+          </div>
+          <div class="zone-action-finale" id="action-defi-finale"></div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="pied">
+      <span>Outil conçu par M. Rodrigue Oligny, EAO</span>
+      <span id="info-pied">Division par quotients partiels — 4e à 6e année</span>
+    </footer>
+  </div>
+
+  <!-- CALQUE DE VOL (FLIP) -->
+  <div id="calque-vol" aria-hidden="true"></div>
+
+  <!-- CALQUE CONFETTIS -->
+  <canvas id="calque-confettis" aria-hidden="true"></canvas>
+
+  <!-- PANNEAU DE TEST (uniquement si #test-pe) -->
+  <div class="panneau-test" id="panneau-test">
+    <strong style="color: #143B52;">Autodiagnostic Plein écran (Google Sites)</strong>
+    <ul id="liste-tests"></ul>
+    <div style="margin-top: 10px; text-align: right;">
+      <button type="button" class="btn btn-discret" id="btn-fermer-test" style="min-height: 40px;">Fermer</button>
+    </div>
+  </div>
+
+  <script>
+    /* 1. Capture immédiate du HTML initial avant toute modification du DOM */
+    var htmlInitial = document.documentElement.outerHTML;
+
+    /* ============================================================
+       MOTEUR D'EFFETS SONORES (Web Audio API — 100 % autonome)
+       ============================================================ */
+    var audioCtx = null;
+    var sonActif = true;
+
+    function obtenirContexteAudio() {
+      if (!sonActif) {
+        return null;
+      }
+      try {
+        if (!audioCtx) {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) {
+            audioCtx = new Ctx();
+          }
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function jouerNote(freqDebut, freqFin, duree, typeOnde, volume, delai) {
+      var ctx = obtenirContexteAudio();
+      if (!ctx) {
+        return;
+      }
+      try {
+        var depart = ctx.currentTime + (delai || 0);
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = typeOnde || "triangle";
+        osc.frequency.setValueAtTime(freqDebut, depart);
+        if (freqFin && freqFin !== freqDebut) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqFin), depart + duree);
+        }
+        gain.gain.setValueAtTime(0.0001, depart);
+        gain.gain.linearRampToValueAtTime(volume || 0.12, depart + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, depart + duree);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(depart);
+        osc.stop(depart + duree + 0.02);
+      } catch (e) {}
+    }
+
+    function sonClic() {
+      jouerNote(440, 320, 0.045, "triangle", 0.07, 0);
+    }
+
+    function sonRetrait() {
+      jouerNote(392, 440, 0.09, "triangle", 0.11, 0);
+      jouerNote(523.25, 554.37, 0.11, "sine", 0.10, 0.06);
+    }
+
+    function sonPoseNombre() {
+      jouerNote(659.25, 659.25, 0.09, "triangle", 0.10, 0);
+    }
+
+    function sonTrait() {
+      jouerNote(260, 340, 0.08, "sine", 0.045, 0);
+    }
+
+    function sonAnnuler() {
+      jouerNote(420, 270, 0.09, "triangle", 0.08, 0);
+    }
+
+    function sonResteJuste() {
+      jouerNote(523.25, 523.25, 0.11, "triangle", 0.11, 0);
+      jouerNote(659.25, 659.25, 0.12, "triangle", 0.11, 0.08);
+      jouerNote(783.99, 783.99, 0.18, "sine", 0.12, 0.16);
+    }
+
+    function sonErreur() {
+      jouerNote(220, 175, 0.14, "sine", 0.11, 0);
+      jouerNote(185, 155, 0.15, "triangle", 0.08, 0.10);
+    }
+
+    function sonIndice() {
+      jouerNote(783.99, 783.99, 0.10, "sine", 0.08, 0);
+      jouerNote(1046.5, 1046.5, 0.16, "sine", 0.07, 0.08);
+    }
+
+    function sonVictoire() {
+      jouerNote(523.25, 523.25, 0.14, "triangle", 0.12, 0);
+      jouerNote(659.25, 659.25, 0.14, "triangle", 0.12, 0.10);
+      jouerNote(783.99, 783.99, 0.16, "triangle", 0.12, 0.20);
+      jouerNote(1046.5, 1046.5, 0.42, "sine", 0.14, 0.31);
+      jouerNote(783.99, 783.99, 0.36, "sine", 0.07, 0.31);
+    }
+
+    /* ============================================================
+       ÉTAT GLOBAL DE L'APPLICATION
+       ============================================================ */
+    var etat = {
+      activite: "explorer",
+      dividende: 348,
+      diviseur: 6,
+      etapes: [],
+      visuel: "blocs",
+      mode: "auto",
+      vitesse: 1,
+      aideMultiples: true,
+      niveau: "5e",
+      enAttenteReste: false,
+      etapeEnAttente: null,
+      sommeAffichee: false,
+      son: true,
+      compA: { etapes: [], sommeAffichee: false, titre: "Démarche A" },
+      compB: { etapes: [], sommeAffichee: false, titre: "Démarche B" },
+      defiType: "dividende"
+    };
+
+    var defiEtat = {
+      dividende: 348,
+      diviseur: 6,
+      etapes: [],
+      resteFinal: 0,
+      quotientFinal: 58,
+      trous: [],
+      indexTrouActif: 0,
+      saisie: "",
+      indiceAffiche: false,
+      termine: false
+    };
+
+    var animationEnCours = false;
+    var modeGrandEcran = false;
+    var indexBanque = { "4e": 0, "5e": 0, "6e": 0 };
+
+    /* Banques d'exemples calibrés (4e à 6e année) */
+    var banques = {
+      "4e": [
+        { d: 84, v: 4 },
+        { d: 156, v: 6 },
+        { d: 135, v: 5 },
+        { d: 168, v: 7 },
+        { d: 195, v: 6 },
+        { d: 248, v: 4 },
+        { d: 147, v: 3 },
+        { d: 215, v: 8 }
+      ],
+      "5e": [
+        { d: 348, v: 6 },
+        { d: 432, v: 8 },
+        { d: 528, v: 12 },
+        { d: 765, v: 15 },
+        { d: 618, v: 9 },
+        { d: 845, v: 7 },
+        { d: 594, v: 11 },
+        { d: 736, v: 16 }
+      ],
+      "6e": [
+        { d: 1248, v: 16 },
+        { d: 2538, v: 18 },
+        { d: 1656, v: 12 },
+        { d: 2145, v: 15 },
+        { d: 1935, v: 14 },
+        { d: 3456, v: 24 },
+        { d: 2890, v: 17 },
+        { d: 4125, v: 25 }
+      ]
+    };
+
+    /* Algorithme de Fisher-Yates pour mélanger les banques */
+    function melangerFisherYates(tableau) {
+      var copie = tableau.slice();
+      var i = copie.length - 1;
+      while (i > 0) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var temp = copie[i];
+        copie[i] = copie[j];
+        copie[j] = temp;
+        i = i - 1;
+      }
+      return copie;
+    }
+
+    var banquesMelangees = {
+      "4e": melangerFisherYates(banques["4e"]),
+      "5e": melangerFisherYates(banques["5e"]),
+      "6e": melangerFisherYates(banques["6e"])
+    };
+
+    /* Utilitaires de formatage numérique (français canadien) */
+    function formaterNombre(n) {
+      var s = String(Math.abs(Math.floor(n)));
+      var resultat = "";
+      var compteur = 0;
+      var i = s.length - 1;
+      while (i >= 0) {
+        if (compteur > 0 && compteur % 3 === 0) {
+          resultat = "\u00A0" + resultat;
+        }
+        resultat = s.charAt(i) + resultat;
+        compteur = compteur + 1;
+        i = i - 1;
+      }
+      if (n < 0) {
+        resultat = "-" + resultat;
+      }
+      return resultat;
+    }
+
+    function creerHtmlChiffresAlignes(n) {
+      var s = String(Math.abs(Math.floor(n)));
+      var html = "";
+      var len = s.length;
+      var i = 0;
+      while (i < len) {
+        var resteDroite = len - i;
+        if (i > 0 && resteDroite % 3 === 0) {
+          html = html + "<span class='espace-millier'></span>";
+        }
+        html = html + "<span class='chiffre'>" + s.charAt(i) + "</span>";
+        i = i + 1;
+      }
+      return html;
+    }
+
+    function calculerRestePour(dividende, listeEtapes) {
+      var r = dividende;
+      var i = 0;
+      while (i < listeEtapes.length) {
+        r = r - listeEtapes[i].p;
+        i = i + 1;
+      }
+      return r;
+    }
+
+    function calculerSommePour(listeEtapes) {
+      var total = 0;
+      var i = 0;
+      while (i < listeEtapes.length) {
+        total = total + listeEtapes[i].q;
+        i = i + 1;
+      }
+      return total;
+    }
+
+    function calculerResteActuel() {
+      return calculerRestePour(etat.dividende, etat.etapes);
+    }
+
+    function calculerSommeQuotients() {
+      return calculerSommePour(etat.etapes);
+    }
+
+    /* ============================================================
+       ANIMATIONS : TRACER SVG, RESSORT, TRANSFERT FLIP
+       ============================================================ */
+    function tracerLigneSVG(chemin, duree) {
+      var longueur = 0;
+      try {
+        longueur = chemin.getTotalLength();
+      } catch (e) {
+        longueur = 0;
+      }
+      if (!longueur || longueur <= 0) {
+        return null;
+      }
+      chemin.style.strokeDasharray = String(longueur);
+      chemin.style.strokeDashoffset = String(longueur);
+
+      if (typeof chemin.animate === "function") {
+        var anim = chemin.animate([
+          { strokeDashoffset: longueur },
+          { strokeDashoffset: 0 }
+        ], {
+          duration: Math.max(120, Math.round(duree * etat.vitesse)),
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          fill: "forwards"
+        });
+        anim.onfinish = function() {
+          chemin.style.strokeDasharray = "none";
+          chemin.style.strokeDashoffset = "0";
+        };
+        return anim;
+      } else {
+        chemin.style.strokeDasharray = "none";
+        chemin.style.strokeDashoffset = "0";
+        return null;
+      }
+    }
+
+    function animerRessort(raideur, amortissement, surImage, surFin) {
+      var progres = 0;
+      var vitesseRes = 0;
+      var dernierTemps = null;
+      var facteurTemps = 1 / etat.vitesse;
+
+      function boucle(temps) {
+        if (!dernierTemps) {
+          dernierTemps = temps;
+        }
+        var dt = Math.min((temps - dernierTemps) / 1000, 0.032) * facteurTemps;
+        dernierTemps = temps;
+
+        var force = -raideur * (progres - 1);
+        var friction = -amortissement * vitesseRes;
+        vitesseRes = vitesseRes + (force + friction) * dt;
+        progres = progres + vitesseRes * dt;
+
+        surImage(progres);
+
+        if (Math.abs(vitesseRes) < 0.002 && Math.abs(1 - progres) < 0.002) {
+          surImage(1);
+          if (surFin) {
+            surFin();
+          }
+          return;
+        }
+        requestAnimationFrame(boucle);
+      }
+
+      requestAnimationFrame(boucle);
+    }
+
+    function faireVolerNombre(source, cible, texte, classeType, surFin) {
+      var calque = document.getElementById("calque-vol");
+      var depart = source.getBoundingClientRect();
+      var arrivee = cible.getBoundingClientRect();
+
+      var jeton = document.createElement("div");
+      jeton.className = "jeton-volant " + (classeType || "");
+      jeton.textContent = texte;
+      jeton.style.transform = "translate3d(" + depart.left + "px, " + depart.top + "px, 0px) scale(1.12)";
+      calque.appendChild(jeton);
+
+      var tailleJeton = jeton.getBoundingClientRect();
+      var x0 = depart.left + (depart.width - tailleJeton.width) / 2;
+      var y0 = depart.top + (depart.height - tailleJeton.height) / 2;
+      var x1 = arrivee.left + (arrivee.width - tailleJeton.width) / 2;
+      var y1 = arrivee.top + (arrivee.height - tailleJeton.height) / 2;
+
+      var dx = x1 - x0;
+      var dy = y1 - y0;
+
+      animerRessort(240, 29, function(progres) {
+        var pBorne = Math.min(Math.max(progres, 0), 1);
+        var arc = -Math.sin(pBorne * Math.PI) * 36;
+        var x = x0 + dx * progres;
+        var y = y0 + dy * progres + arc;
+        var echelle = 1.12 - 0.12 * pBorne;
+        jeton.style.transform = "translate3d(" + x.toFixed(2) + "px, " + y.toFixed(2) + "px, 0px) scale(" + echelle.toFixed(3) + ")";
+      }, function() {
+        cible.style.opacity = "1";
+        sonPoseNombre();
+        if (jeton.parentNode === calque) {
+          calque.removeChild(jeton);
+        }
+        if (surFin) {
+          surFin();
+        }
+      });
+    }
+
+    /* ============================================================
+       CONFETTIS SUR CANVAS (requestAnimationFrame)
+       ============================================================ */
+    var confettisActifs = false;
+
+    function lancerConfettis() {
+      var canvas = document.getElementById("calque-confettis");
+      if (!canvas || confettisActifs) {
+        return;
+      }
+      try {
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          return;
+        }
+      } catch (e) {}
+      var ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      var couleurs = ["#143B52", "#9A3412", "#14532D", "#D97706", "#2B6CB0", "#E07A5F"];
+      var particules = [];
+      var i = 0;
+      while (i < 90) {
+        particules.push({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 220,
+          w: 7 + Math.random() * 7,
+          h: 4 + Math.random() * 5,
+          vx: (Math.random() - 0.5) * 4.5,
+          vy: 2.6 + Math.random() * 4.2,
+          angle: Math.random() * Math.PI * 2,
+          vAngle: (Math.random() - 0.5) * 0.22,
+          couleur: couleurs[i % couleurs.length],
+          vie: 1
+        });
+        i = i + 1;
+      }
+
+      confettisActifs = true;
+      var tempsDebut = null;
+
+      function boucleConfettis(temps) {
+        if (!tempsDebut) {
+          tempsDebut = temps;
+        }
+        var ecoule = temps - tempsDebut;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        var encore = 0;
+        var k = 0;
+        while (k < particules.length) {
+          var p = particules[k];
+          p.x = p.x + p.vx;
+          p.y = p.y + p.vy;
+          p.vy = p.vy + 0.06;
+          p.angle = p.angle + p.vAngle;
+
+          if (ecoule > 1600) {
+            p.vie = Math.max(0, p.vie - 0.025);
+          }
+
+          if (p.y < canvas.height + 30 && p.vie > 0.02) {
+            encore = encore + 1;
+            ctx.save();
+            ctx.globalAlpha = p.vie;
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.angle);
+            ctx.fillStyle = p.couleur;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          }
+          k = k + 1;
+        }
+
+        if (encore > 0 && ecoule < 3200) {
+          requestAnimationFrame(boucleConfettis);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          confettisActifs = false;
+        }
+      }
+
+      requestAnimationFrame(boucleConfettis);
+    }
+
+    /* ============================================================
+       BLOCS DE BASE 10 PROPORTIONNELS ET REPRÉSENTATIFS (SVG)
+       Unité = 1 carré (7×7) | Dizaine = 10 unités (7×70)
+       Centaine = 10×10 grille réelle (70×70) | Millier = cube 10×10×10
+       ============================================================ */
+    function creerElSVG(tag, attrs) {
+      var el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      var cle;
+      for (cle in attrs) {
+        if (attrs.hasOwnProperty(cle)) {
+          el.setAttribute(cle, String(attrs[cle]));
+        }
+      }
+      return el;
+    }
+
+    function decomposerBase10(nombre) {
+      var val = Math.max(0, Math.floor(nombre));
+      var m = Math.floor(val / 1000);
+      var c = Math.floor((val % 1000) / 100);
+      var d = Math.floor((val % 100) / 10);
+      var u = val % 10;
+      return { m: m, c: c, d: d, u: u };
+    }
+
+    function detecterEchangeBase10(avant, retraitVal) {
+      var a = decomposerBase10(avant);
+      var r = decomposerBase10(retraitVal);
+      var messages = [];
+      /* Emprunts en chaîne, comme dans la soustraction en colonnes */
+      var empruntU = (r.u > a.u) ? 1 : 0;
+      var empruntD = (r.d + empruntU > a.d) ? 1 : 0;
+      var empruntC = (r.c + empruntD > a.c) ? 1 : 0;
+      if (empruntU) {
+        messages.push("1 dizaine → 10 unités");
+      }
+      if (empruntD) {
+        messages.push("1 centaine → 10 dizaines");
+      }
+      if (empruntC) {
+        messages.push("1 millier → 10 centaines");
+      }
+      return messages.join("  |  ");
+    }
+
+    function dessinerBlocB10Pro(type, x, y, estSelectionne) {
+      /* Unité géométrique exacte : u = 7px => 10u = 70px */
+      var u = 7;
+      var taille10 = u * 10;
+      var g = creerElSVG("g", {
+        "class": "bloc-b10" + (estSelectionne ? " bloc-selectionne" : ""),
+        "data-x": x,
+        "data-y": y,
+        "transform": "translate(" + x + " " + y + ")"
+      });
+
+      /* Palette différenciée par valeur de position (ou terre cuite si sélectionné) */
+      var cFace, cDessus, cCote, cTrait, cGrille;
+      if (estSelectionne) {
+        cFace = "#FDE8DF";
+        cDessus = "#F8CBB7";
+        cCote = "#E3A48A";
+        cTrait = "#9A3412";
+        cGrille = "#C25934";
+      } else if (type === "m") {
+        cFace = "#D4E4F0";
+        cDessus = "#E9F2F8";
+        cCote = "#9CBCD3";
+        cTrait = "#143B52";
+        cGrille = "#4B7591";
+      } else if (type === "c") {
+        cFace = "#DCECF2";
+        cDessus = "#EFF7FA";
+        cCote = "#A5CAD8";
+        cTrait = "#155E75";
+        cGrille = "#538FA3";
+      } else if (type === "d") {
+        cFace = "#DDF0E4";
+        cDessus = "#EFF9F2";
+        cCote = "#9CCBAE";
+        cTrait = "#14532D";
+        cGrille = "#43875F";
+      } else {
+        cFace = "#FEF0C7";
+        cDessus = "#FFF8E1";
+        cCote = "#E5B95C";
+        cTrait = "#92400E";
+        cGrille = "#B45309";
+      }
+
+      var k;
+
+      if (type === "m") {
+        /* Cube 1 000 : face avant 10×10 (70×70) + profondeur 3D (dx=18, dy=-14) avec 10 tranches visibles */
+        var dx = 18;
+        var dy = 14;
+        var yFront = dy;
+
+        /* Face supérieure */
+        g.appendChild(creerElSVG("polygon", {
+          points: "0," + yFront + " " + dx + ",0 " + (taille10 + dx) + ",0 " + taille10 + "," + yFront,
+          fill: cDessus, stroke: cTrait, "stroke-width": "1.5", "stroke-linejoin": "round"
+        }));
+
+        /* Face droite */
+        g.appendChild(creerElSVG("polygon", {
+          points: taille10 + "," + yFront + " " + (taille10 + dx) + ",0 " + (taille10 + dx) + "," + taille10 + " " + taille10 + "," + (yFront + taille10),
+          fill: cCote, stroke: cTrait, "stroke-width": "1.5", "stroke-linejoin": "round"
+        }));
+
+        /* 10 tranches en profondeur sur dessus et côté droit */
+        k = 1;
+        while (k < 10) {
+          var t = k / 10;
+          var px = dx * t;
+          var py = yFront - dy * t;
+          g.appendChild(creerElSVG("line", {
+            x1: px, y1: py, x2: px + taille10, y2: py,
+            stroke: cGrille, "stroke-width": (k === 5 ? "0.9" : "0.55"), opacity: "0.7"
+          }));
+          g.appendChild(creerElSVG("line", {
+            x1: taille10 + px, y1: py, x2: taille10 + px, y2: py + taille10,
+            stroke: cGrille, "stroke-width": (k === 5 ? "0.9" : "0.55"), opacity: "0.7"
+          }));
+          /* Lignes colonnes sur dessus et lignes rangées sur côté */
+          var colX = k * u;
+          g.appendChild(creerElSVG("line", {
+            x1: colX, y1: yFront, x2: colX + dx, y2: 0,
+            stroke: cGrille, "stroke-width": (k === 5 ? "0.9" : "0.55"), opacity: "0.65"
+          }));
+          var rowY = yFront + k * u;
+          g.appendChild(creerElSVG("line", {
+            x1: taille10, y1: rowY, x2: taille10 + dx, y2: rowY - dy,
+            stroke: cGrille, "stroke-width": (k === 5 ? "0.9" : "0.55"), opacity: "0.65"
+          }));
+          k = k + 1;
+        }
+
+        /* Face avant 10×10 */
+        g.appendChild(creerElSVG("rect", {
+          x: 0, y: yFront, width: taille10, height: taille10,
+          fill: cFace, stroke: cTrait, "stroke-width": "1.6"
+        }));
+
+        k = 1;
+        while (k < 10) {
+          var posM = k * u;
+          g.appendChild(creerElSVG("line", {
+            x1: posM, y1: yFront, x2: posM, y2: yFront + taille10,
+            stroke: cGrille, "stroke-width": (k === 5 ? "1.1" : "0.55"), opacity: (k === 5 ? "0.85" : "0.6")
+          }));
+          g.appendChild(creerElSVG("line", {
+            x1: 0, y1: yFront + posM, x2: taille10, y2: yFront + posM,
+            stroke: cGrille, "stroke-width": (k === 5 ? "1.1" : "0.55"), opacity: (k === 5 ? "0.85" : "0.6")
+          }));
+          k = k + 1;
+        }
+      } else if (type === "c") {
+        /* Plaque 100 : grille réelle 10×10 (70×70) + épaisseur 3D de 1 unité (4px) */
+        var ep = 4;
+        g.appendChild(creerElSVG("polygon", {
+          points: "0," + ep + " " + ep + ",0 " + (taille10 + ep) + ",0 " + taille10 + "," + ep,
+          fill: cDessus, stroke: cTrait, "stroke-width": "1.2", "stroke-linejoin": "round"
+        }));
+        g.appendChild(creerElSVG("polygon", {
+          points: taille10 + "," + ep + " " + (taille10 + ep) + ",0 " + (taille10 + ep) + "," + taille10 + " " + taille10 + "," + (taille10 + ep),
+          fill: cCote, stroke: cTrait, "stroke-width": "1.2", "stroke-linejoin": "round"
+        }));
+        g.appendChild(creerElSVG("rect", {
+          x: 0, y: ep, width: taille10, height: taille10,
+          fill: cFace, stroke: cTrait, "stroke-width": "1.5"
+        }));
+        k = 1;
+        while (k < 10) {
+          var posC = k * u;
+          g.appendChild(creerElSVG("line", {
+            x1: posC, y1: ep, x2: posC, y2: ep + taille10,
+            stroke: cGrille, "stroke-width": (k === 5 ? "1.15" : "0.6"), opacity: (k === 5 ? "0.9" : "0.65")
+          }));
+          g.appendChild(creerElSVG("line", {
+            x1: 0, y1: ep + posC, x2: taille10, y2: ep + posC,
+            stroke: cGrille, "stroke-width": (k === 5 ? "1.15" : "0.6"), opacity: (k === 5 ? "0.9" : "0.65")
+          }));
+          k = k + 1;
+        }
+      } else if (type === "d") {
+        /* Bâtonnet 10 : largeur 1u (8px), hauteur exactement 10u (70px), 10 segments réels + repère à 5 */
+        var wD = 8;
+        var epD = 3.5;
+        g.appendChild(creerElSVG("polygon", {
+          points: "0," + epD + " " + epD + ",0 " + (wD + epD) + ",0 " + wD + "," + epD,
+          fill: cDessus, stroke: cTrait, "stroke-width": "1.1", "stroke-linejoin": "round"
+        }));
+        g.appendChild(creerElSVG("polygon", {
+          points: wD + "," + epD + " " + (wD + epD) + ",0 " + (wD + epD) + "," + taille10 + " " + wD + "," + (taille10 + epD),
+          fill: cCote, stroke: cTrait, "stroke-width": "1.1", "stroke-linejoin": "round"
+        }));
+        g.appendChild(creerElSVG("rect", {
+          x: 0, y: epD, width: wD, height: taille10,
+          fill: cFace, stroke: cTrait, "stroke-width": "1.4"
+        }));
+        k = 1;
+        while (k < 10) {
+          var posD = epD + k * u;
+          g.appendChild(creerElSVG("line", {
+            x1: 0, y1: posD, x2: wD, y2: posD,
+            stroke: cGrille, "stroke-width": (k === 5 ? "1.4" : "0.75"), opacity: (k === 5 ? "1" : "0.8")
+          }));
+          k = k + 1;
+        }
+      } else {
+        /* Unité 1 : petit cube 3D proportionnel (8×7) exactement égal à 1 case du bâtonnet */
+        var wU = 8;
+        var hU = u;
+        var epU = 3;
+        g.appendChild(creerElSVG("polygon", {
+          points: "0," + epU + " " + epU + ",0 " + (wU + epU) + ",0 " + wU + "," + epU,
+          fill: cDessus, stroke: cTrait, "stroke-width": "1", "stroke-linejoin": "round"
+        }));
+        g.appendChild(creerElSVG("polygon", {
+          points: wU + "," + epU + " " + (wU + epU) + ",0 " + (wU + epU) + "," + hU + " " + wU + "," + (hU + epU),
+          fill: cCote, stroke: cTrait, "stroke-width": "1", "stroke-linejoin": "round"
+        }));
+        g.appendChild(creerElSVG("rect", {
+          x: 0, y: epU, width: wU, height: hU,
+          fill: cFace, stroke: cTrait, "stroke-width": "1.2"
+        }));
+      }
+
+      return g;
+    }
+
+    /* Dessine une quantité en Blocs Base 10 organisés par valeur de position avec mise à l'échelle auto */
+    function dessinerGroupeBase10(parentSVG, nombre, estSelectionne, boxX, boxY, boxW, boxH) {
+      var dec = decomposerBase10(nombre);
+      var gContenu = creerElSVG("g", {});
+      parentSVG.appendChild(gContenu);
+
+      var elements = [];
+      var xCur = 0;
+      var yBase = 24;
+      var hauteurMax = 96;
+
+      /* Sous-fonction d'étiquette de colonne (ex: 3 × 100) */
+      function ajouterEtiquetteCol(xCentre, texte, couleur) {
+        var t = creerElSVG("text", {
+          x: xCentre, y: 14, "text-anchor": "middle",
+          "font-size": "14", "font-weight": "800", fill: couleur
+        });
+        t.textContent = texte;
+        gContenu.appendChild(t);
+      }
+
+      var i;
+
+      /* 1. Milliers (cubes 1 000 : 88×84) */
+      if (dec.m > 0) {
+        var debutM = xCur;
+        var nbColM = (dec.m <= 3) ? dec.m : Math.ceil(dec.m / 2);
+        var pasXM = (dec.m > 4) ? 62 : 94;
+        var pasYM = 90;
+        for (i = 0; i < dec.m; i = i + 1) {
+          var colM = i % nbColM;
+          var ligM = Math.floor(i / nbColM);
+          var bxM = debutM + colM * pasXM;
+          var byM = yBase + ligM * pasYM;
+          var elM = dessinerBlocB10Pro("m", bxM, byM, estSelectionne);
+          gContenu.appendChild(elM);
+          elements.push({ el: elM, x: bxM, y: byM });
+          if (byM + 86 > hauteurMax) { hauteurMax = byM + 86; }
+        }
+        var largeurM = (nbColM - 1) * pasXM + 90;
+        ajouterEtiquetteCol(debutM + largeurM / 2, dec.m + " × 1 000", estSelectionne ? "#9A3412" : "#143B52");
+        xCur = debutM + largeurM + 20;
+      }
+
+      /* 2. Centaines (plaques 100 : 74×74) */
+      if (dec.c > 0) {
+        var debutC = xCur;
+        var nbColC = (dec.c <= 4) ? dec.c : Math.ceil(dec.c / 2);
+        var pasXC = (dec.c > 6) ? 66 : 80;
+        var pasYC = 80;
+        for (i = 0; i < dec.c; i = i + 1) {
+          var colC = i % nbColC;
+          var ligC = Math.floor(i / nbColC);
+          var bxC = debutC + colC * pasXC;
+          var byC = yBase + 10 + ligC * pasYC;
+          var elC = dessinerBlocB10Pro("c", bxC, byC, estSelectionne);
+          gContenu.appendChild(elC);
+          elements.push({ el: elC, x: bxC, y: byC });
+          if (byC + 78 > hauteurMax) { hauteurMax = byC + 78; }
+        }
+        var largeurC = (nbColC - 1) * pasXC + 76;
+        ajouterEtiquetteCol(debutC + largeurC / 2, dec.c + " × 100", estSelectionne ? "#9A3412" : "#155E75");
+        xCur = debutC + largeurC + 20;
+      }
+
+      /* 3. Dizaines (bâtonnets 10 : 12×74, groupés par 5 pour subitisation instantanée) */
+      if (dec.d > 0) {
+        var debutD = xCur;
+        var posD = debutD;
+        for (i = 0; i < dec.d; i = i + 1) {
+          if (i === 5) {
+            posD = posD + 10;
+          }
+          var byD = yBase + 10;
+          var elD = dessinerBlocB10Pro("d", posD, byD, estSelectionne);
+          gContenu.appendChild(elD);
+          elements.push({ el: elD, x: posD, y: byD });
+          posD = posD + 15;
+        }
+        var largeurD = Math.max(46, posD - debutD);
+        ajouterEtiquetteCol(debutD + (posD - debutD - 4) / 2, dec.d + " × 10", estSelectionne ? "#9A3412" : "#14532D");
+        xCur = debutD + largeurD + 18;
+      }
+
+      /* 4. Unités (cubes 1 : 11×10, organisés en 2 colonnes de 5 comme une boîte de 10) */
+      if (dec.u > 0) {
+        var debutU = xCur;
+        for (i = 0; i < dec.u; i = i + 1) {
+          var colU = Math.floor(i / 5);
+          var ligU = i % 5;
+          var bxU = debutU + colU * 16;
+          var byU = yBase + 16 + ligU * 14;
+          var elU = dessinerBlocB10Pro("u", bxU, byU, estSelectionne);
+          gContenu.appendChild(elU);
+          elements.push({ el: elU, x: bxU, y: byU });
+        }
+        var nbColU = dec.u > 5 ? 2 : 1;
+        var largeurU = nbColU * 16 + 18;
+        ajouterEtiquetteCol(debutU + (nbColU * 16 - 4) / 2, dec.u + " × 1", estSelectionne ? "#9A3412" : "#92400E");
+        xCur = debutU + largeurU;
+      }
+
+      if (xCur === 0) {
+        var txtZero = creerElSVG("text", {
+          x: boxX + boxW / 2, y: boxY + boxH / 2, "text-anchor": "middle",
+          "font-size": "18", "font-weight": "800", fill: "#14532D"
+        });
+        txtZero.textContent = "0 unité restante";
+        parentSVG.appendChild(txtZero);
+        return { elements: [], largeurReelle: 0, hauteurReelle: 0, xFin: boxX, yFin: boxY + 20 };
+      }
+
+      var largeurContenu = Math.max(1, xCur);
+      var hauteurContenu = Math.max(1, hauteurMax);
+      var echelle = Math.min(1.18, boxW / largeurContenu, boxH / hauteurContenu);
+      if (echelle < 0.35) {
+        echelle = 0.35;
+      }
+
+      var wFinal = largeurContenu * echelle;
+      var hFinal = hauteurContenu * echelle;
+      var decalageX = boxX + Math.max(0, (boxW - wFinal) / 2);
+      var decalageY = boxY + Math.max(0, (boxH - hFinal) / 2);
+
+      gContenu.setAttribute("transform", "translate(" + decalageX.toFixed(1) + " " + decalageY.toFixed(1) + ") scale(" + echelle.toFixed(3) + ")");
+
+      return {
+        elements: elements,
+        groupe: gContenu,
+        xDebut: decalageX,
+        xFin: decalageX + wFinal,
+        yFin: decalageY + hFinal,
+        largeurReelle: wFinal,
+        hauteurReelle: hFinal
+      };
+    }
+
+    function dessinerZoneBlocs(svg, reste, retrait) {
+      svg.innerHTML = "";
+      if (reste === 0 && !retrait) {
+        var txtZero = creerElSVG("text", {
+          x: 320, y: 170, "text-anchor": "middle",
+          "font-size": "24", "font-weight": "800", fill: "#14532D"
+        });
+        txtZero.textContent = "Tout a été partagé : il reste 0.";
+        svg.appendChild(txtZero);
+        return null;
+      }
+
+      if (retrait) {
+        var infoEchange = detecterEchangeBase10(reste, retrait.p);
+
+        /* Bande supérieure : Paquet retiré */
+        var titreRetrait = creerElSVG("text", {
+          x: 16, y: 18, "font-size": "14", "font-weight": "800", fill: "#9A3412"
+        });
+        titreRetrait.textContent = "Paquet retiré : " + formaterNombre(retrait.p);
+        svg.appendChild(titreRetrait);
+
+        if (infoEchange) {
+          var badgeEch = creerElSVG("text", {
+            x: 624, y: 18, "text-anchor": "end",
+            "font-size": "12", "font-weight": "800", fill: "#155E75"
+          });
+          badgeEch.textContent = "Échange : " + infoEchange;
+          svg.appendChild(badgeEch);
+        }
+
+        var zoneRetrait = dessinerGroupeBase10(svg, retrait.p, true, 16, 24, 608, 118);
+
+        var yAccolade = Math.min(148, Math.max(122, zoneRetrait.yFin + 4));
+        var xAcc = Math.max(24, zoneRetrait.xDebut);
+        var wAcc = Math.max(180, Math.min(592, zoneRetrait.largeurReelle));
+        if (xAcc + wAcc > 616) {
+          xAcc = Math.max(24, 320 - wAcc / 2);
+        }
+        var refs = dessinerAccoladeProduit(svg, xAcc, yAccolade, wAcc, retrait.q, etat.diviseur, retrait.p);
+
+        /* Ligne de séparation légère */
+        var ySep = yAccolade + 68;
+        svg.appendChild(creerElSVG("line", {
+          x1: 16, y1: ySep, x2: 624, y2: ySep,
+          stroke: "#D8E1E8", "stroke-width": "1.5", "stroke-dasharray": "5 4"
+        }));
+
+        var resteApres = reste - retrait.p;
+        var titreReste = creerElSVG("text", {
+          x: 16, y: ySep + 18, "font-size": "14", "font-weight": "800", fill: "#143B52"
+        });
+        titreReste.textContent = "Ce qui restera : " + formaterNombre(resteApres);
+        svg.appendChild(titreReste);
+
+        if (resteApres > 0) {
+          dessinerGroupeBase10(svg, resteApres, false, 16, ySep + 22, 608, Math.max(78, 336 - (ySep + 22)));
+        } else {
+          var txtRien = creerElSVG("text", {
+            x: 320, y: Math.min(318, ySep + 62), "text-anchor": "middle",
+            "font-size": "20", "font-weight": "800", fill: "#14532D"
+          });
+          txtRien.textContent = "Il ne restera rien : tout sera partagé.";
+          svg.appendChild(txtRien);
+        }
+
+        return {
+          elementsAnimes: zoneRetrait.elements,
+          sourceQuotient: refs.sourceQuotient,
+          sourceProduit: refs.sourceProduit,
+          cheminAccolade: refs.cheminAccolade
+        };
+      } else {
+        /* Vue stable : légende de l'échelle proportionnelle + blocs bien espacés */
+        var legende = creerElSVG("text", {
+          x: 16, y: 20, "font-size": "15", "font-weight": "800", fill: "#364958"
+        });
+        legende.textContent = "Quantité à partager : " + formaterNombre(reste);
+        svg.appendChild(legende);
+
+        var echelleNote = creerElSVG("text", {
+          x: 624, y: 20, "text-anchor": "end",
+          "font-size": "12", "font-weight": "700", fill: "#5B6F80"
+        });
+        echelleNote.textContent = "10 unités = 1 dizaine  |  10 dizaines = 1 centaine";
+        svg.appendChild(echelleNote);
+
+        dessinerGroupeBase10(svg, reste, false, 16, 36, 608, 286);
+        return null;
+      }
+    }
+
+    function dessinerAccoladeProduit(svg, x, y, largeur, q, d, p) {
+      var xFin = x + largeur;
+      var xMilieu = x + largeur / 2;
+      var dChemin = "M " + x + " " + y +
+        " Q " + x + " " + (y + 10) + " " + (x + 12) + " " + (y + 10) +
+        " L " + (xMilieu - 10) + " " + (y + 10) +
+        " Q " + xMilieu + " " + (y + 10) + " " + xMilieu + " " + (y + 18) +
+        " Q " + xMilieu + " " + (y + 10) + " " + (xMilieu + 10) + " " + (y + 10) +
+        " L " + (xFin - 12) + " " + (y + 10) +
+        " Q " + xFin + " " + (y + 10) + " " + xFin + " " + y;
+
+      var cheminAccolade = creerElSVG("path", {
+        d: dChemin,
+        fill: "none",
+        stroke: "#9A3412",
+        "stroke-width": "2.4",
+        "stroke-linecap": "round"
+      });
+      svg.appendChild(cheminAccolade);
+
+      var gBadge = creerElSVG("g", { "class": "badge-accolade" });
+      var xCentre = Math.max(135, Math.min(505, xMilieu));
+      var yBadge = y + 23;
+
+      var cadreBadge = creerElSVG("rect", {
+        x: xCentre - 124, y: yBadge, width: 248, height: 34, rx: 10,
+        fill: "#FCEEE8", stroke: "#9A3412", "stroke-width": "2"
+      });
+      gBadge.appendChild(cadreBadge);
+
+      /* Un seul texte centré : l'espacement reste juste quelle que soit la longueur des nombres */
+      var txtLigne = creerElSVG("text", {
+        x: xCentre, y: yBadge + 24, "text-anchor": "middle",
+        "font-size": "19", "font-weight": "800", fill: "#364958"
+      });
+      var txtQ = creerElSVG("tspan", { fill: "#143B52" });
+      txtQ.textContent = formaterNombre(q);
+      var txtMil = creerElSVG("tspan", { "font-weight": "700" });
+      txtMil.textContent = "  ×  " + formaterNombre(d) + "  =  ";
+      var txtP = creerElSVG("tspan", { fill: "#9A3412" });
+      txtP.textContent = formaterNombre(p);
+      txtLigne.appendChild(txtQ);
+      txtLigne.appendChild(txtMil);
+      txtLigne.appendChild(txtP);
+      txtLigne.setAttribute("xml:space", "preserve");
+      gBadge.appendChild(txtLigne);
+
+      svg.appendChild(gBadge);
+
+      try {
+        var largeurTexte = txtLigne.getComputedTextLength();
+        if (largeurTexte > 0) {
+          var largeurCadre = Math.max(200, largeurTexte + 44);
+          cadreBadge.setAttribute("x", String(xCentre - largeurCadre / 2));
+          cadreBadge.setAttribute("width", String(largeurCadre));
+        }
+      } catch (e) {}
+
+      return {
+        cheminAccolade: cheminAccolade,
+        sourceQuotient: txtQ,
+        sourceProduit: txtP
+      };
+    }
+
+    /* ============================================================
+       ZONE GAUCHE : MODÈLE D'AIRE ET PAQUETS/JETONS
+       ============================================================ */
+    function dessinerZoneAire(svg, reste, retrait) {
+      svg.innerHTML = "";
+      var xDeb = 66;
+      var yDeb = 86;
+      var largeurTotale = 540;
+      var hauteurRect = 170;
+
+      var txtDiv = creerElSVG("text", {
+        x: 34, y: yDeb + hauteurRect / 2 + 8, "text-anchor": "middle",
+        "font-size": "24", "font-weight": "800", fill: "#143B52"
+      });
+      txtDiv.textContent = formaterNombre(etat.diviseur);
+      svg.appendChild(txtDiv);
+
+      svg.appendChild(creerElSVG("rect", {
+        x: xDeb, y: yDeb, width: largeurTotale, height: hauteurRect, rx: 8,
+        fill: "#F7F9FB", stroke: "#B5C3CF", "stroke-width": "2", "stroke-dasharray": "6 5"
+      }));
+
+      /* Largeurs exactement proportionnelles : x = xDeb + (somme des produits / dividende) × largeur */
+      function xPour(cumul) {
+        return xDeb + (cumul / etat.dividende) * largeurTotale;
+      }
+
+      var cumul = 0;
+      var i = 0;
+      while (i < etat.etapes.length) {
+        var et = etat.etapes[i];
+        var xA = xPour(cumul);
+        var xB = xPour(cumul + et.p);
+        var wTranche = Math.max(1, xB - xA);
+
+        svg.appendChild(creerElSVG("rect", {
+          x: xA.toFixed(2), y: yDeb, width: wTranche.toFixed(2), height: hauteurRect,
+          fill: "#E8F0F6", stroke: "#143B52", "stroke-width": "2"
+        }));
+
+        if (wTranche >= 34) {
+          var txtQ = creerElSVG("text", {
+            x: xA + wTranche / 2, y: yDeb - 14, "text-anchor": "middle",
+            "font-size": "19", "font-weight": "800", fill: "#143B52"
+          });
+          txtQ.textContent = formaterNombre(et.q);
+          svg.appendChild(txtQ);
+
+          var txtAire = creerElSVG("text", {
+            x: xA + wTranche / 2, y: yDeb + hauteurRect / 2 + 7, "text-anchor": "middle",
+            "font-size": wTranche < 64 ? "14" : "19", "font-weight": "800", fill: "#13202B"
+          });
+          txtAire.textContent = formaterNombre(et.p);
+          svg.appendChild(txtAire);
+        }
+
+        cumul = cumul + et.p;
+        i = i + 1;
+      }
+
+      var xCourant = xPour(cumul);
+      var largeurRestante = (xDeb + largeurTotale) - xCourant;
+      var refsRetour = null;
+
+      if (retrait && largeurRestante > 0.5) {
+        var wNouv = Math.max(1, Math.min(largeurRestante, (retrait.p / etat.dividende) * largeurTotale));
+        var xEtiquette = Math.max(xDeb + 30, Math.min(xDeb + largeurTotale - 30, xCourant + wNouv / 2));
+        var gTranche = creerElSVG("g", {
+          "class": "tranche-aire-active",
+          "data-x": xCourant,
+          "data-y": yDeb
+        });
+
+        gTranche.appendChild(creerElSVG("rect", {
+          x: xCourant.toFixed(2), y: yDeb, width: wNouv.toFixed(2), height: hauteurRect,
+          fill: "#FCEEE8", stroke: "#9A3412", "stroke-width": "3"
+        }));
+
+        var srcQ = creerElSVG("text", {
+          x: xEtiquette, y: yDeb - 14, "text-anchor": "middle",
+          "font-size": "22", "font-weight": "800", fill: "#9A3412"
+        });
+        srcQ.textContent = formaterNombre(retrait.q);
+        gTranche.appendChild(srcQ);
+
+        var srcP = creerElSVG("text", {
+          x: xEtiquette, y: wNouv >= 50 ? (yDeb + hauteurRect / 2 + 8) : (yDeb + hauteurRect + 24), "text-anchor": "middle",
+          "font-size": wNouv < 64 ? "16" : "22", "font-weight": "800", fill: "#9A3412"
+        });
+        srcP.textContent = formaterNombre(retrait.p);
+        gTranche.appendChild(srcP);
+
+        svg.appendChild(gTranche);
+
+        var txtBas = creerElSVG("text", {
+          x: xDeb + largeurTotale / 2, y: yDeb + hauteurRect + 50, "text-anchor": "middle",
+          "font-size": "18", "font-weight": "800", fill: "#9A3412"
+        });
+        txtBas.textContent = formaterNombre(retrait.q) + " × " + formaterNombre(etat.diviseur) + " = " + formaterNombre(retrait.p);
+        svg.appendChild(txtBas);
+
+        refsRetour = {
+          elementsAnimes: [{ el: gTranche, x: 0, y: 0 }],
+          sourceQuotient: srcQ,
+          sourceProduit: srcP,
+          cheminAccolade: null
+        };
+      } else if (reste > 0) {
+        /* Étiquette du reste : dans la zone si elle est assez large, sinon sous le rectangle */
+        var texteReste = "Reste : " + formaterNombre(reste);
+        var dansZone = largeurRestante >= 130;
+        var txtReste = creerElSVG("text", {
+          x: dansZone ? (xCourant + largeurRestante / 2) : (xDeb + largeurTotale),
+          y: dansZone ? (yDeb + hauteurRect / 2 + 7) : (yDeb + hauteurRect + 30),
+          "text-anchor": dansZone ? "middle" : "end",
+          "font-size": "18", "font-weight": "800", fill: "#4B6070"
+        });
+        txtReste.textContent = texteReste;
+        svg.appendChild(txtReste);
+      }
+
+      var txtTitreAire = creerElSVG("text", {
+        x: xDeb, y: 30, "font-size": "16", "font-weight": "800", fill: "#364958"
+      });
+      txtTitreAire.textContent = "Aire totale : " + formaterNombre(etat.dividende) + "   |   Largeur trouvée : " + formaterNombre(calculerSommeQuotients());
+      svg.appendChild(txtTitreAire);
+
+      return refsRetour;
+    }
+
+    function dessinerZoneJetons(svg, reste, retrait) {
+      svg.innerHTML = "";
+      if (reste === 0 && !retrait) {
+        var txtFin = creerElSVG("text", {
+          x: 320, y: 170, "text-anchor": "middle",
+          "font-size": "24", "font-weight": "800", fill: "#14532D"
+        });
+        txtFin.textContent = "Tous les paquets ont été formés.";
+        svg.appendChild(txtFin);
+        return null;
+      }
+
+      var modeUnitaire = (etat.dividende <= 160 && etat.diviseur <= 12);
+
+      if (modeUnitaire) {
+        var nbRangeesTotal = Math.floor(reste / etat.diviseur);
+        var surplus = reste % etat.diviseur;
+        var nbRangeesRetirees = retrait ? retrait.q : 0;
+
+        var titreJ = creerElSVG("text", {
+          x: 18, y: 22, "font-size": "15", "font-weight": "800", fill: "#364958"
+        });
+        titreJ.textContent = "Groupes de " + etat.diviseur + " jetons (reste : " + formaterNombre(reste) + ")";
+        svg.appendChild(titreJ);
+
+        var colsParBloc = etat.diviseur;
+        var nbBlocsParLigne = Math.max(1, Math.floor(590 / (colsParBloc * 18 + 20)));
+        var elements = [];
+        var r = 0;
+        var maxYRet = 40;
+        var maxXRet = 200;
+
+        while (r < nbRangeesTotal) {
+          var estSel = r < nbRangeesRetirees;
+          var blocCol = r % nbBlocsParLigne;
+          var blocLig = Math.floor(r / nbBlocsParLigne);
+          var bx = 20 + blocCol * (colsParBloc * 18 + 20);
+          var by = 38 + blocLig * 28;
+          var gRng = creerElSVG("g", {
+            "data-x": bx, "data-y": by,
+            "transform": "translate(" + bx + " " + by + ")"
+          });
+          gRng.appendChild(creerElSVG("rect", {
+            x: -4, y: -4, width: colsParBloc * 18 + 6, height: 22, rx: 11,
+            fill: estSel ? "#FCEEE8" : "#EEF4F8",
+            stroke: estSel ? "#9A3412" : "#B5C8D8",
+            "stroke-width": estSel ? "2" : "1.2"
+          }));
+          var c = 0;
+          while (c < colsParBloc) {
+            gRng.appendChild(creerElSVG("circle", {
+              cx: 6 + c * 18, cy: 7, r: 5.5,
+              fill: estSel ? "#9A3412" : "#143B52"
+            }));
+            c = c + 1;
+          }
+          svg.appendChild(gRng);
+          if (estSel) {
+            elements.push({ el: gRng, x: bx, y: by });
+            if (by + 24 > maxYRet) { maxYRet = by + 24; }
+            if (bx + colsParBloc * 18 + 10 > maxXRet) { maxXRet = bx + colsParBloc * 18 + 10; }
+          }
+          r = r + 1;
+        }
+
+        if (surplus > 0) {
+          var ySurp = 44 + Math.ceil(nbRangeesTotal / nbBlocsParLigne) * 28 + 10;
+          var txtS = creerElSVG("text", {
+            x: 20, y: Math.min(312, ySurp), "font-size": "14", "font-weight": "800", fill: "#14532D"
+          });
+          txtS.textContent = "Jetons seuls : " + surplus;
+          svg.appendChild(txtS);
+          var j = 0;
+          while (j < surplus) {
+            svg.appendChild(creerElSVG("circle", {
+              cx: 150 + j * 18, cy: Math.min(307, ySurp - 5), r: 5.5,
+              fill: "#14532D"
+            }));
+            j = j + 1;
+          }
+        }
+
+        if (retrait) {
+          var yAccJ = Math.min(255, maxYRet + 8);
+          var refsJ = dessinerAccoladeProduit(svg, 20, yAccJ, Math.min(580, maxXRet - 20), retrait.q, etat.diviseur, retrait.p);
+          return {
+            elementsAnimes: elements,
+            sourceQuotient: refsJ.sourceQuotient,
+            sourceProduit: refsJ.sourceProduit,
+            cheminAccolade: refsJ.cheminAccolade
+          };
+        }
+        return null;
+      }
+
+      /* Mode sacs de paquets pour les grands nombres */
+      var titreP = creerElSVG("text", {
+        x: 20, y: 24, "font-size": "15", "font-weight": "800", fill: "#364958"
+      });
+      titreP.textContent = "Paquets formés de " + formaterNombre(etat.diviseur) + "   |   Reste : " + formaterNombre(reste);
+      svg.appendChild(titreP);
+
+      var xSac = 22;
+      var ySac = 44;
+      /* Si les sacs dépassent le cadre, on réduit tout le groupe pour qu'il reste visible */
+      var nbBoites = etat.etapes.length + 1;
+      var basPrevu = 44 + (Math.ceil(nbBoites / 4) - 1) * 86 + 82;
+      var gSacs = creerElSVG("g", {});
+      if (basPrevu > 334) {
+        var echSacs = (334 - 44) / (basPrevu - 44);
+        gSacs.setAttribute("transform", "translate(22 44) scale(" + echSacs.toFixed(3) + ") translate(-22 -44)");
+      }
+      svg.appendChild(gSacs);
+      var i = 0;
+      while (i < etat.etapes.length) {
+        var etP = etat.etapes[i];
+        var gSac = creerElSVG("g", { "transform": "translate(" + xSac + " " + ySac + ")" });
+        gSac.appendChild(creerElSVG("rect", {
+          x: 0, y: 0, width: 136, height: 74, rx: 12,
+          fill: "#E8F0F6", stroke: "#143B52", "stroke-width": "2"
+        }));
+        var t1 = creerElSVG("text", {
+          x: 68, y: 30, "text-anchor": "middle", "font-size": "18", "font-weight": "800", fill: "#143B52"
+        });
+        t1.textContent = formaterNombre(etP.q) + " paquets";
+        gSac.appendChild(t1);
+        var t2 = creerElSVG("text", {
+          x: 68, y: 55, "text-anchor": "middle", "font-size": "15", "font-weight": "700", fill: "#364958"
+        });
+        t2.textContent = "× " + etat.diviseur + " = " + formaterNombre(etP.p);
+        gSac.appendChild(t2);
+        gSacs.appendChild(gSac);
+
+        xSac = xSac + 148;
+        if (xSac + 136 > 620) {
+          xSac = 22;
+          ySac = ySac + 86;
+        }
+        i = i + 1;
+      }
+
+      if (retrait) {
+        var gAct = creerElSVG("g", {
+          "data-x": xSac, "data-y": ySac,
+          "transform": "translate(" + xSac + " " + ySac + ")"
+        });
+        gAct.appendChild(creerElSVG("rect", {
+          x: 0, y: 0, width: 152, height: 80, rx: 12,
+          fill: "#FCEEE8", stroke: "#9A3412", "stroke-width": "3"
+        }));
+        var sQ = creerElSVG("text", {
+          x: 76, y: 30, "text-anchor": "middle", "font-size": "21", "font-weight": "800", fill: "#143B52"
+        });
+        sQ.textContent = formaterNombre(retrait.q);
+        gAct.appendChild(sQ);
+
+        var sMid = creerElSVG("text", {
+          x: 76, y: 50, "text-anchor": "middle", "font-size": "13", "font-weight": "700", fill: "#364958"
+        });
+        sMid.textContent = "paquets de " + etat.diviseur;
+        gAct.appendChild(sMid);
+
+        var sP = creerElSVG("text", {
+          x: 76, y: 71, "text-anchor": "middle", "font-size": "19", "font-weight": "800", fill: "#9A3412"
+        });
+        sP.textContent = formaterNombre(retrait.p);
+        gAct.appendChild(sP);
+
+        gSacs.appendChild(gAct);
+
+        return {
+          elementsAnimes: [{ el: gAct, x: xSac, y: ySac }],
+          sourceQuotient: sQ,
+          sourceProduit: sP,
+          cheminAccolade: null
+        };
+      }
+
+      /* Boîte du reste à partager */
+      if (reste > 0) {
+        var gRest = creerElSVG("g", { "transform": "translate(" + xSac + " " + ySac + ")" });
+        gRest.appendChild(creerElSVG("rect", {
+          x: 0, y: 0, width: 150, height: 74, rx: 12,
+          fill: "#FAF9F6", stroke: "#9AAAB8", "stroke-width": "2", "stroke-dasharray": "6 4"
+        }));
+        var tr1 = creerElSVG("text", {
+          x: 75, y: 30, "text-anchor": "middle", "font-size": "14", "font-weight": "700", fill: "#4B6070"
+        });
+        tr1.textContent = "Reste à partager";
+        gRest.appendChild(tr1);
+        var tr2 = creerElSVG("text", {
+          x: 75, y: 56, "text-anchor": "middle", "font-size": "22", "font-weight": "800", fill: "#143B52"
+        });
+        tr2.textContent = formaterNombre(reste);
+        gRest.appendChild(tr2);
+        gSacs.appendChild(gRest);
+      }
+
+      return null;
+    }
+
+    function dessinerVisuel(retrait) {
+      var svg = document.getElementById("svg-visuel");
+      var reste = calculerResteActuel();
+      document.getElementById("affiche-reste").textContent = formaterNombre(reste);
+      document.getElementById("affiche-info-diviseur").textContent = "Paquets de " + formaterNombre(etat.diviseur);
+
+      if (etat.visuel === "blocs") {
+        return dessinerZoneBlocs(svg, reste, retrait);
+      } else if (etat.visuel === "aire") {
+        return dessinerZoneAire(svg, reste, retrait);
+      } else {
+        return dessinerZoneJetons(svg, reste, retrait);
+      }
+    }
+
+    /* ============================================================
+       RENDU GÉNÉRIQUE DU GRAND 7 (réutilisé dans Explorer & Comparer)
+       ============================================================ */
+    function dessinerTraitsGrand7Pour(conteneurEl, grilleEl, svgEl, animerDernierTrait, couleurAccent) {
+      svgEl.innerHTML = "";
+      var rectCont = conteneurEl.getBoundingClientRect();
+      var cellDiv = grilleEl.querySelector(".cell-diviseur");
+      var cellDividende = grilleEl.querySelector(".cell-dividende-initial");
+      if (!cellDiv || !cellDividende) {
+        return;
+      }
+
+      var rDiv = cellDiv.getBoundingClientRect();
+      var rDvd = cellDividende.getBoundingClientRect();
+
+      var xBarreG = (rDiv.right - rectCont.left) - 4;
+      var xBarreD = (rDvd.right - rectCont.left) - 4;
+      var yHaut = (rDvd.top - rectCont.top) - 6;
+      var yBas = (grilleEl.getBoundingClientRect().bottom - rectCont.top) + 10;
+
+      svgEl.setAttribute("width", String(Math.ceil(rectCont.width)));
+      svgEl.setAttribute("height", String(Math.ceil(rectCont.height)));
+
+      /* Tracé du Grand 7 : crochet à gauche du dividende, barre au-dessus, grande ligne verticale à droite */
+      var chemin7 = creerElSVG("path", {
+        d: "M " + xBarreG + " " + (rDvd.bottom - rectCont.top + 4) +
+           " L " + xBarreG + " " + yHaut +
+           " L " + xBarreD + " " + yHaut +
+           " L " + xBarreD + " " + yBas,
+        fill: "none",
+        stroke: "#143B52",
+        "stroke-width": "4",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+      });
+      svgEl.appendChild(chemin7);
+
+      /* Traits horizontaux sous chaque soustraction */
+      var barres = grilleEl.querySelectorAll(".ligne-barre-espace");
+      var i = 0;
+      while (i < barres.length) {
+        var rb = barres[i].getBoundingClientRect();
+        var yb = (rb.top + rb.height / 2) - rectCont.top;
+        var ligne = creerElSVG("path", {
+          d: "M " + (xBarreG + 12) + " " + yb + " L " + (xBarreD - 10) + " " + yb,
+          fill: "none",
+          stroke: "#13202B",
+          "stroke-width": "3",
+          "stroke-linecap": "round"
+        });
+        svgEl.appendChild(ligne);
+        if (animerDernierTrait && i === barres.length - 1) {
+          tracerLigneSVG(ligne, 260);
+          sonTrait();
+        }
+        i = i + 1;
+      }
+
+      /* Trait d'addition sous la colonne des quotients partiels */
+      var barreQ = grilleEl.querySelector(".ligne-barre-quotient");
+      if (barreQ) {
+        var rq = barreQ.getBoundingClientRect();
+        var yq = (rq.top + rq.height / 2) - rectCont.top;
+        var ligneQ = creerElSVG("path", {
+          d: "M " + (xBarreD + 12) + " " + yq + " L " + (rq.right - rectCont.left - 4) + " " + yq,
+          fill: "none",
+          stroke: couleurAccent || "#14532D",
+          "stroke-width": "3.2",
+          "stroke-linecap": "round"
+        });
+        svgEl.appendChild(ligneQ);
+        if (animerDernierTrait) {
+          tracerLigneSVG(ligneQ, 280);
+          sonTrait();
+        }
+      }
+    }
+
+    function rendreGrand7Explorer(options) {
+      var opts = options || {};
+      var grille = document.getElementById("grille-grand7");
+      var zoneAction = document.getElementById("zone-action-finale");
+      var reste = calculerResteActuel();
+
+      document.getElementById("affiche-nb-etapes").textContent =
+        etat.etapes.length + (etat.etapes.length <= 1 ? " étape" : " étapes");
+
+      var html = "";
+      html = html + "<div class='cell-diviseur'>" + formaterNombre(etat.diviseur) + "</div>";
+      html = html + "<div class='cell-calcul cell-dividende-initial'><span class='nb-colonne'>" + creerHtmlChiffresAlignes(etat.dividende) + "</span></div>";
+      html = html + "<div class='cell-quotient'></div>";
+
+      var courant = etat.dividende;
+      var i = 0;
+      while (i < etat.etapes.length) {
+        var et = etat.etapes[i];
+        var estDerniere = (i === etat.etapes.length - 1);
+        var styleCacheP = (opts.cacherDerniere && estDerniere) ? " style='opacity: 0;'" : "";
+        var styleCacheR = (opts.cacherDernierReste && estDerniere) ? " style='opacity: 0;'" : "";
+
+        html = html + "<div class='cell-calcul ligne-soustraction-produit' id='cell-prod-" + i + "'" + styleCacheP + ">" +
+          "<span class='signe-moins'>−</span><span class='nb-colonne'>" + creerHtmlChiffresAlignes(et.p) + "</span></div>";
+        html = html + "<div class='cell-quotient' id='cell-quot-" + i + "'" + styleCacheP + ">" +
+          (i > 0 ? "<span class='signe-plus'>+</span>" : "") +
+          "<span class='nb-colonne'>" + creerHtmlChiffresAlignes(et.q) + "</span></div>";
+        html = html + "<div class='ligne-barre-espace'></div>";
+
+        courant = courant - et.p;
+        var estResteFinal = (courant < etat.diviseur);
+        html = html + "<div class='cell-calcul" + (estResteFinal ? " ligne-reste-final" : "") + "' id='cell-reste-" + i + "'" + styleCacheR + ">" +
+          "<span class='nb-colonne'>" + creerHtmlChiffresAlignes(courant) + "</span></div>";
+        i = i + 1;
+      }
+
+      /* Étape en attente (mode Pas à pas) */
+      if (etat.enAttenteReste && etat.etapeEnAttente) {
+        var ep = etat.etapeEnAttente;
+        html = html + "<div class='cell-calcul ligne-soustraction-produit' id='cell-prod-attente'>" +
+          "<span class='signe-moins'>−</span><span class='nb-colonne'>" + creerHtmlChiffresAlignes(ep.p) + "</span></div>";
+        html = html + "<div class='cell-quotient' id='cell-quot-attente'>" +
+          (etat.etapes.length > 0 ? "<span class='signe-plus'>+</span>" : "") +
+          "<span class='nb-colonne'>" + creerHtmlChiffresAlignes(ep.q) + "</span></div>";
+        html = html + "<div class='ligne-barre-espace'></div>";
+        html = html + "<div class='zone-pause-reste'>" +
+          "<input type='number' id='input-reste-eleve' class='input-reste-eleve' placeholder='?' aria-label='Reste après soustraction'>" +
+          "<button type='button' class='btn btn-succes' id='btn-verifier-reste'>Vérifier</button>" +
+          "<button type='button' class='btn btn-discret' id='btn-reveler-reste'>Afficher</button>" +
+          "</div>";
+      }
+
+      /* Somme finale des quotients partiels */
+      if (etat.sommeAffichee && reste < etat.diviseur) {
+        var totalQ = calculerSommeQuotients();
+        html = html + "<div class='ligne-barre-quotient'></div>";
+        html = html + "<div class='cell-somme-finale'><span class='cadre-quotient-final' id='cadre-quotient-final'>" +
+          formaterNombre(totalQ) + "</span></div>";
+      }
+
+      grille.innerHTML = html;
+
+      /* Attacher les événements de pause Pas à pas */
+      if (etat.enAttenteReste) {
+        var btnVerif = document.getElementById("btn-verifier-reste");
+        var btnRev = document.getElementById("btn-reveler-reste");
+        var inpReste = document.getElementById("input-reste-eleve");
+        if (btnVerif) {
+          btnVerif.onclick = verifierResteEleve;
+        }
+        if (btnRev) {
+          btnRev.onclick = revelerResteEleve;
+        }
+        if (inpReste) {
+          inpReste.onkeydown = function(ev) {
+            if (ev.key === "Enter") {
+              verifierResteEleve();
+            }
+          };
+          setTimeout(function() { inpReste.focus(); }, 60);
+        }
+      }
+
+      /* Zone d'action finale */
+      zoneAction.innerHTML = "";
+      if (reste < etat.diviseur && !etat.enAttenteReste && etat.etapes.length > 0) {
+        if (!etat.sommeAffichee) {
+          var btnSomme = document.createElement("button");
+          btnSomme.type = "button";
+          btnSomme.className = "btn btn-succes";
+          btnSomme.textContent = "Additionner les quotients";
+          btnSomme.onclick = afficherSommeFinaleExplorer;
+          zoneAction.appendChild(btnSomme);
+        } else {
+          var qTot = calculerSommeQuotients();
+          var bilan = document.createElement("div");
+          bilan.className = "bilan-division";
+          bilan.innerHTML =
+            "<div class='bilan-equation'>" + formaterNombre(etat.dividende) + " ÷ " + formaterNombre(etat.diviseur) + " = " +
+            formaterNombre(qTot) + (reste > 0 ? " reste " + formaterNombre(reste) : "") + "</div>" +
+            "<div class='bilan-preuve'>Preuve : (" + formaterNombre(qTot) + " × " + formaterNombre(etat.diviseur) + ")" +
+            (reste > 0 ? " + " + formaterNombre(reste) : "") + " = " + formaterNombre(etat.dividende) + "</div>";
+          zoneAction.appendChild(bilan);
+        }
+      }
+
+      dessinerTraitsGrand7Pour(
+        document.getElementById("conteneur-grand7"),
+        grille,
+        document.getElementById("svg-traits-grand7"),
+        opts.animerTrait,
+        "#14532D"
+      );
+
+      var scrollZone = document.getElementById("zone-scroll-grand7");
+      scrollZone.scrollTop = scrollZone.scrollHeight;
+    }
+
+    function afficherSommeFinaleExplorer() {
+      etat.sommeAffichee = true;
+      sonVictoire();
+      rendreGrand7Explorer({ animerTrait: true });
+      var cadre = document.getElementById("cadre-quotient-final");
+      if (cadre) {
+        animerRessort(260, 16, function(p) {
+          var s = 0.72 + 0.28 * p;
+          cadre.style.transform = "scale(" + s.toFixed(3) + ")";
+        });
+      }
+      afficherMessageGuide("Bravo ! Le quotient est " + formaterNombre(calculerSommeQuotients()) +
+        (calculerResteActuel() > 0 ? " avec un reste de " + formaterNombre(calculerResteActuel()) + "." : " (division exacte)."), "succes");
+      lancerConfettis();
+    }
+
+    /* ============================================================
+       PAQUETS AMICAUX ET LOGIQUE DE RETRAIT (EXPLORER)
+       ============================================================ */
+    function calculerPaquetsProposes(reste, diviseur) {
+      var candidats = [1, 2, 5, 10, 20, 50, 100, 200, 500];
+      var maxQ = Math.floor(reste / diviseur);
+      var retenus = [];
+      var i = 0;
+      while (i < candidats.length) {
+        if (candidats[i] <= maxQ || candidats[i] <= 10) {
+          retenus.push(candidats[i]);
+        }
+        i = i + 1;
+      }
+      if (retenus.length > 7) {
+        retenus = retenus.slice(retenus.length - 7);
+      }
+      return retenus;
+    }
+
+    function rendreBoutonsPaquets() {
+      var grille = document.getElementById("grille-paquets");
+      var barre = document.getElementById("barre-paquets");
+      if (etat.aideMultiples) {
+        barre.classList.remove("masquer-aide");
+      } else {
+        barre.classList.add("masquer-aide");
+      }
+
+      var reste = calculerResteActuel();
+      var div = etat.diviseur;
+      var liste = calculerPaquetsProposes(reste, div);
+      var bloque = animationEnCours || etat.enAttenteReste || (reste < div);
+
+      grille.innerHTML = "";
+
+      var i = 0;
+      while (i < liste.length) {
+        (function(qVal) {
+          var pVal = qVal * div;
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-paquet";
+          btn.disabled = bloque || (pVal > reste);
+          btn.innerHTML = "<span class='btn-paquet-q'>× " + formaterNombre(qVal) + "</span>" +
+            "<span class='btn-paquet-p'>" + formaterNombre(pVal) + "</span>";
+          btn.onclick = function() {
+            choisirPaquetExplorer(qVal);
+          };
+          grille.appendChild(btn);
+        })(liste[i]);
+        i = i + 1;
+      }
+
+      var boiteAutre = document.createElement("div");
+      boiteAutre.className = "boite-autre-paquet";
+      var inpAutre = document.createElement("input");
+      inpAutre.type = "number";
+      inpAutre.min = "1";
+      inpAutre.max = "999";
+      inpAutre.placeholder = "Autre";
+      inpAutre.disabled = bloque;
+      inpAutre.setAttribute("aria-label", "Autre nombre de paquets");
+
+      var btnOk = document.createElement("button");
+      btnOk.type = "button";
+      btnOk.className = "btn btn-accent";
+      btnOk.textContent = "Retirer";
+      btnOk.disabled = bloque;
+
+      function validerAutre() {
+        var val = parseInt(inpAutre.value, 10);
+        if (!isNaN(val) && val >= 1) {
+          choisirPaquetExplorer(val);
+        }
+      }
+
+      btnOk.onclick = validerAutre;
+      inpAutre.onkeydown = function(ev) {
+        if (ev.key === "Enter") {
+          validerAutre();
+        }
+      };
+
+      boiteAutre.appendChild(inpAutre);
+      boiteAutre.appendChild(btnOk);
+      grille.appendChild(boiteAutre);
+    }
+
+    function afficherMessageGuide(texte, type) {
+      var el = document.getElementById("message-guide");
+      el.textContent = texte;
+      el.className = "message-guide " + (type || "neutre");
+    }
+
+    function choisirPaquetExplorer(q) {
+      if (animationEnCours || etat.enAttenteReste) {
+        return;
+      }
+      var reste = calculerResteActuel();
+      var p = q * etat.diviseur;
+      if (p > reste) {
+        sonErreur();
+        afficherMessageGuide(formaterNombre(q) + " × " + formaterNombre(etat.diviseur) + " = " + formaterNombre(p) +
+          ", c'est plus grand que le reste (" + formaterNombre(reste) + "). Choisis un paquet plus petit.", "");
+        return;
+      }
+
+      animationEnCours = true;
+      sonRetrait();
+      afficherMessageGuide("On retire " + formaterNombre(q) + " paquets de " + formaterNombre(etat.diviseur) + " = " + formaterNombre(p) + ".", "neutre");
+
+      var retrait = { q: q, p: p };
+      var refs = dessinerVisuel(retrait);
+
+      if (refs && refs.cheminAccolade) {
+        tracerLigneSVG(refs.cheminAccolade, 340);
+      }
+
+      if (etat.mode === "pas") {
+        etat.enAttenteReste = true;
+        etat.etapeEnAttente = retrait;
+        rendreGrand7Explorer({ animerTrait: true });
+        rendreBoutonsPaquets();
+
+        var cProdAtt = document.getElementById("cell-prod-attente");
+        var cQuotAtt = document.getElementById("cell-quot-attente");
+        if (refs && refs.sourceProduit && cProdAtt && refs.sourceQuotient && cQuotAtt) {
+          cProdAtt.style.opacity = "0";
+          cQuotAtt.style.opacity = "0";
+          faireVolerNombre(refs.sourceQuotient, cQuotAtt, formaterNombre(q), "type-quotient", function() {
+            faireVolerNombre(refs.sourceProduit, cProdAtt, "− " + formaterNombre(p), "", function() {
+              animationEnCours = false;
+              afficherMessageGuide("Calcule " + formaterNombre(reste) + " − " + formaterNombre(p) + " puis écris le reste.", "neutre");
+            });
+          });
+        } else {
+          animationEnCours = false;
+        }
+        return;
+      }
+
+      /* Mode Automatique : ajout immédiat avec vol FLIP */
+      etat.etapes.push(retrait);
+      var idx = etat.etapes.length - 1;
+      rendreGrand7Explorer({ cacherDerniere: true, cacherDernierReste: true, animerTrait: false });
+      rendreBoutonsPaquets();
+
+      var cellP = document.getElementById("cell-prod-" + idx);
+      var cellQ = document.getElementById("cell-quot-" + idx);
+      var cellR = document.getElementById("cell-reste-" + idx);
+
+      function finaliserEtapeAuto() {
+        if (cellR) {
+          cellR.style.opacity = "1";
+        }
+        dessinerTraitsGrand7Pour(
+          document.getElementById("conteneur-grand7"),
+          document.getElementById("grille-grand7"),
+          document.getElementById("svg-traits-grand7"),
+          true,
+          "#14532D"
+        );
+        setTimeout(function() {
+          animationEnCours = false;
+          dessinerVisuel(null);
+          rendreGrand7Explorer({});
+          rendreBoutonsPaquets();
+          var nouveauReste = calculerResteActuel();
+          if (nouveauReste < etat.diviseur) {
+            sonResteJuste();
+            afficherMessageGuide("Il reste " + formaterNombre(nouveauReste) + " (moins que " + formaterNombre(etat.diviseur) + "). Touche « Additionner les quotients » !", "succes");
+          } else {
+            afficherMessageGuide("Il reste " + formaterNombre(nouveauReste) + " à partager. Choisis le prochain paquet.", "neutre");
+          }
+        }, Math.round(320 * etat.vitesse));
+      }
+
+      if (refs && refs.sourceQuotient && refs.sourceProduit && cellQ && cellP) {
+        faireVolerNombre(refs.sourceQuotient, cellQ, formaterNombre(q), "type-quotient", function() {
+          faireVolerNombre(refs.sourceProduit, cellP, "− " + formaterNombre(p), "", finaliserEtapeAuto);
+        });
+      } else {
+        if (cellQ) { cellQ.style.opacity = "1"; }
+        if (cellP) { cellP.style.opacity = "1"; }
+        finaliserEtapeAuto();
+      }
+    }
+
+    function verifierResteEleve() {
+      if (!etat.enAttenteReste || !etat.etapeEnAttente) {
+        return;
+      }
+      var inp = document.getElementById("input-reste-eleve");
+      var valeur = parseInt(inp.value, 10);
+      var attendu = calculerResteActuel() - etat.etapeEnAttente.p;
+      if (valeur === attendu) {
+        sonResteJuste();
+        etat.etapes.push(etat.etapeEnAttente);
+        etat.enAttenteReste = false;
+        etat.etapeEnAttente = null;
+        dessinerVisuel(null);
+        rendreGrand7Explorer({});
+        rendreBoutonsPaquets();
+        if (attendu < etat.diviseur) {
+          afficherMessageGuide("Exact ! Il reste " + formaterNombre(attendu) + ". Tu peux additionner les quotients.", "succes");
+        } else {
+          afficherMessageGuide("Exact ! Il reste " + formaterNombre(attendu) + " à partager.", "succes");
+        }
+      } else {
+        sonErreur();
+        afficherMessageGuide("Vérifie ta soustraction : " + formaterNombre(calculerResteActuel()) + " − " + formaterNombre(etat.etapeEnAttente.p) + ".", "");
+        inp.focus();
+        inp.select();
+      }
+    }
+
+    function revelerResteEleve() {
+      if (!etat.enAttenteReste || !etat.etapeEnAttente) {
+        return;
+      }
+      sonIndice();
+      etat.etapes.push(etat.etapeEnAttente);
+      etat.enAttenteReste = false;
+      etat.etapeEnAttente = null;
+      dessinerVisuel(null);
+      rendreGrand7Explorer({});
+      rendreBoutonsPaquets();
+      var r = calculerResteActuel();
+      if (r < etat.diviseur) {
+        afficherMessageGuide("Il reste " + formaterNombre(r) + ". Touche « Additionner les quotients ».", "succes");
+      } else {
+        afficherMessageGuide("Il reste " + formaterNombre(r) + " à partager.", "neutre");
+      }
+    }
+
+    /* ============================================================
+       MODE 2 : COMPARER 2 DÉMARCHES CÔTE À CÔTE (NUMÉRATIE 4e–6e)
+       ============================================================ */
+    function genererStrategiePrudente(dividende, diviseur) {
+      var etapes = [];
+      var r = dividende;
+      var qMax = Math.floor(dividende / diviseur);
+      var paquets;
+      if (qMax >= 1000) {
+        paquets = [500, 200, 100, 50, 10, 5, 2, 1];
+      } else if (qMax >= 100) {
+        paquets = [50, 20, 10, 5, 2, 1];
+      } else if (qMax >= 30) {
+        paquets = [10, 5, 2, 1];
+      } else {
+        paquets = [5, 2, 1];
+      }
+      var securite = 0;
+      while (r >= diviseur && securite < 40) {
+        var choisi = 1;
+        var i = 0;
+        while (i < paquets.length) {
+          if (paquets[i] * diviseur <= r) {
+            choisi = paquets[i];
+            break;
+          }
+          i = i + 1;
+        }
+        etapes.push({ q: choisi, p: choisi * diviseur });
+        r = r - choisi * diviseur;
+        securite = securite + 1;
+      }
+      return etapes;
+    }
+
+    function genererStrategieEfficace(dividende, diviseur) {
+      var etapes = [];
+      var r = dividende;
+      var securite = 0;
+      while (r >= diviseur && securite < 10) {
+        var qPossible = Math.floor(r / diviseur);
+        var choisi = qPossible;
+        if (qPossible >= 100) {
+          choisi = Math.floor(qPossible / 100) * 100;
+        } else if (qPossible >= 10) {
+          choisi = Math.floor(qPossible / 10) * 10;
+        }
+        etapes.push({ q: choisi, p: choisi * diviseur });
+        r = r - choisi * diviseur;
+        securite = securite + 1;
+      }
+      return etapes;
+    }
+
+    function rendreCoteComparaison(cle) {
+      var estA = (cle === "A");
+      var obj = estA ? etat.compA : etat.compB;
+      var prefixe = estA ? "comp-a" : "comp-b";
+      var couleur = estA ? "#143B52" : "#9A3412";
+
+      var reste = calculerRestePour(etat.dividende, obj.etapes);
+      document.getElementById("titre-" + prefixe).textContent = obj.titre;
+      document.getElementById(prefixe + "-reste").textContent = "Reste : " + formaterNombre(reste);
+      document.getElementById(prefixe + "-etapes").textContent =
+        obj.etapes.length + (obj.etapes.length <= 1 ? " étape" : " étapes");
+
+      var grille = document.getElementById("grille-" + prefixe);
+      var html = "";
+      html = html + "<div class='cell-diviseur'>" + formaterNombre(etat.diviseur) + "</div>";
+      html = html + "<div class='cell-calcul cell-dividende-initial'><span class='nb-colonne'>" + creerHtmlChiffresAlignes(etat.dividende) + "</span></div>";
+      html = html + "<div class='cell-quotient'></div>";
+
+      var courant = etat.dividende;
+      var i = 0;
+      while (i < obj.etapes.length) {
+        var et = obj.etapes[i];
+        html = html + "<div class='cell-calcul ligne-soustraction-produit'>" +
+          "<span class='signe-moins'>−</span><span class='nb-colonne'>" + creerHtmlChiffresAlignes(et.p) + "</span></div>";
+        html = html + "<div class='cell-quotient' style='color:" + couleur + ";'>" +
+          (i > 0 ? "<span class='signe-plus'>+</span>" : "") +
+          "<span class='nb-colonne'>" + creerHtmlChiffresAlignes(et.q) + "</span></div>";
+        html = html + "<div class='ligne-barre-espace'></div>";
+        courant = courant - et.p;
+        html = html + "<div class='cell-calcul" + (courant < etat.diviseur ? " ligne-reste-final" : "") + "'>" +
+          "<span class='nb-colonne'>" + creerHtmlChiffresAlignes(courant) + "</span></div>";
+        i = i + 1;
+      }
+
+      if (obj.sommeAffichee && reste < etat.diviseur) {
+        html = html + "<div class='ligne-barre-quotient'></div>";
+        html = html + "<div class='cell-somme-finale'><span class='cadre-quotient-final" + (estA ? " style-a" : "") + "'>" +
+          formaterNombre(calculerSommePour(obj.etapes)) + "</span></div>";
+      }
+
+      grille.innerHTML = html;
+
+      var zoneAct = document.getElementById("action-" + prefixe);
+      zoneAct.innerHTML = "";
+      if (reste < etat.diviseur && obj.etapes.length > 0 && !obj.sommeAffichee) {
+        var btnTot = document.createElement("button");
+        btnTot.type = "button";
+        btnTot.className = "btn btn-succes";
+        btnTot.textContent = "Additionner les quotients";
+        btnTot.onclick = function() {
+          obj.sommeAffichee = true;
+          sonResteJuste();
+          rendreVueComparaison();
+          verifierSyntheseComparaison(true);
+        };
+        zoneAct.appendChild(btnTot);
+      }
+
+      /* Boutons de paquets pour ce côté */
+      var contPaq = document.getElementById("paquets-" + prefixe);
+      contPaq.innerHTML = "";
+      var listeP = calculerPaquetsProposes(reste, etat.diviseur);
+      var fini = (reste < etat.diviseur);
+
+      var k = 0;
+      while (k < listeP.length) {
+        (function(qVal) {
+          var pVal = qVal * etat.diviseur;
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-paquet-mini" + (estA ? "" : " style-b");
+          btn.disabled = fini || (pVal > reste);
+          btn.innerHTML = "<span class='pq-q'>×" + formaterNombre(qVal) + "</span>" +
+            (etat.aideMultiples ? "<span class='pq-p'>" + formaterNombre(pVal) + "</span>" : "");
+          btn.onclick = function() {
+            ajouterEtapeComparaison(cle, qVal);
+          };
+          contPaq.appendChild(btn);
+        })(listeP[k]);
+        k = k + 1;
+      }
+
+      /* Saisie libre rapide pour chaque démarche */
+      var inp = document.createElement("input");
+      inp.type = "number";
+      inp.min = "1";
+      inp.max = "999";
+      inp.placeholder = "+?";
+      inp.disabled = fini;
+      inp.style.width = "60px";
+      inp.style.height = "54px";
+      inp.style.borderRadius = "10px";
+      inp.style.border = "2px solid #B5C3CF";
+      inp.style.textAlign = "center";
+      inp.style.fontSize = "17px";
+      inp.style.fontWeight = "800";
+      inp.style.fontFamily = "Nunito, Arial, sans-serif";
+
+      var btnGo = document.createElement("button");
+      btnGo.type = "button";
+      btnGo.className = estA ? "btn btn-primaire" : "btn btn-accent";
+      btnGo.textContent = "OK";
+      btnGo.disabled = fini;
+      btnGo.style.padding = "0 12px";
+
+      function ajouterLibre() {
+        var val = parseInt(inp.value, 10);
+        if (!isNaN(val) && val >= 1) {
+          ajouterEtapeComparaison(cle, val);
+        }
+      }
+
+      btnGo.onclick = ajouterLibre;
+      inp.onkeydown = function(ev) {
+        if (ev.key === "Enter") {
+          ajouterLibre();
+        }
+      };
+
+      contPaq.appendChild(inp);
+      contPaq.appendChild(btnGo);
+
+      dessinerTraitsGrand7Pour(
+        document.getElementById("conteneur-" + prefixe),
+        grille,
+        document.getElementById("svg-" + prefixe),
+        false,
+        couleur
+      );
+
+      var scr = document.getElementById("scroll-" + prefixe);
+      scr.scrollTop = scr.scrollHeight;
+    }
+
+    function ajouterEtapeComparaison(cle, qVal) {
+      var obj = (cle === "A") ? etat.compA : etat.compB;
+      var reste = calculerRestePour(etat.dividende, obj.etapes);
+      var pVal = qVal * etat.diviseur;
+      if (pVal > reste) {
+        sonErreur();
+        return;
+      }
+      obj.etapes.push({ q: qVal, p: pVal });
+      sonRetrait();
+      rendreVueComparaison();
+    }
+
+    function verifierSyntheseComparaison(avecCelebration) {
+      var bandeau = document.getElementById("bandeau-synthese-comp");
+      var rA = calculerRestePour(etat.dividende, etat.compA.etapes);
+      var rB = calculerRestePour(etat.dividende, etat.compB.etapes);
+
+      if (etat.compA.sommeAffichee && etat.compB.sommeAffichee && rA < etat.diviseur && rB < etat.diviseur) {
+        var qA = calculerSommePour(etat.compA.etapes);
+        var decompA = [];
+        var decompB = [];
+        var i;
+        for (i = 0; i < etat.compA.etapes.length; i = i + 1) { decompA.push(formaterNombre(etat.compA.etapes[i].q)); }
+        for (i = 0; i < etat.compB.etapes.length; i = i + 1) { decompB.push(formaterNombre(etat.compB.etapes[i].q)); }
+
+        bandeau.innerHTML =
+          "<span>Même résultat : " + formaterNombre(etat.dividende) + " ÷ " + formaterNombre(etat.diviseur) + " = " +
+          formaterNombre(qA) + (rA > 0 ? " reste " + formaterNombre(rA) : "") + "</span>" +
+          "<span>Démarche A (" + etat.compA.etapes.length + " étapes) : " + decompA.join(" + ") +
+          "   |   Démarche B (" + etat.compB.etapes.length + " étapes) : " + decompB.join(" + ") + "</span>";
+        bandeau.classList.remove("cache");
+        if (avecCelebration) {
+          sonVictoire();
+          lancerConfettis();
+        }
+      } else {
+        bandeau.classList.add("cache");
+      }
+    }
+
+    function rendreVueComparaison() {
+      document.getElementById("comp-titre-division").textContent =
+        "Comparer deux démarches pour " + formaterNombre(etat.dividende) + " ÷ " + formaterNombre(etat.diviseur);
+      document.getElementById("btn-comp-aide").textContent =
+        "Aide multiples : " + (etat.aideMultiples ? "Oui" : "Non");
+      rendreCoteComparaison("A");
+      rendreCoteComparaison("B");
+      verifierSyntheseComparaison(false);
+    }
+
+    function lancerDemoComparaison() {
+      sonClic();
+      etat.compA.titre = "Démarche A (prudente)";
+      etat.compB.titre = "Démarche B (efficace)";
+      etat.compA.etapes = genererStrategiePrudente(etat.dividende, etat.diviseur);
+      etat.compB.etapes = genererStrategieEfficace(etat.dividende, etat.diviseur);
+      etat.compA.sommeAffichee = true;
+      etat.compB.sommeAffichee = true;
+      rendreVueComparaison();
+      verifierSyntheseComparaison(true);
+    }
+
+    /* ============================================================
+       MODE 3 : DÉFI À L'ENVERS (Division guidée à rebours)
+       ============================================================ */
+    function preparerNouveauDefi() {
+      var liste = banquesMelangees[etat.niveau] || banquesMelangees["5e"];
+      var idx = indexBanque[etat.niveau] % liste.length;
+      indexBanque[etat.niveau] = idx + 1;
+      var item = liste[idx];
+
+      var d = item.d;
+      var v = item.v;
+      var etapes = genererStrategieEfficace(d, v);
+      if (etapes.length < 2) {
+        etapes = genererStrategiePrudente(d, v);
+      }
+
+      var resteFinal = calculerRestePour(d, etapes);
+      var quotientFinal = calculerSommePour(etapes);
+
+      defiEtat.dividende = d;
+      defiEtat.diviseur = v;
+      defiEtat.etapes = etapes;
+      defiEtat.resteFinal = resteFinal;
+      defiEtat.quotientFinal = quotientFinal;
+      defiEtat.saisie = "";
+      defiEtat.indiceAffiche = false;
+      defiEtat.termine = false;
+      defiEtat.trous = [];
+      defiEtat.indexTrouActif = 0;
+
+      var i;
+      if (etat.defiType === "dividende") {
+        /* Division à l'envers guidée :
+           1. Trouver chaque produit (q × diviseur) de bas en haut ou étape par étape
+           2. Reconstruire le dividende mystère au sommet */
+        for (i = 0; i < etapes.length; i = i + 1) {
+          defiEtat.trous.push({
+            id: "prod-" + i,
+            type: "produit",
+            etapeIdx: i,
+            valeurAttendue: etapes[i].p,
+            resolue: false,
+            question: "Étape " + (i + 1) + " : Combien font " + formaterNombre(etapes[i].q) + " paquets de " + formaterNombre(v) + " ?",
+            indice: "Multiplie le quotient partiel par le diviseur : " + formaterNombre(etapes[i].q) + " × " + formaterNombre(v) + "."
+          });
+        }
+        var morceaux = [];
+        for (i = 0; i < etapes.length; i = i + 1) {
+          morceaux.push(formaterNombre(etapes[i].p));
+        }
+        if (resteFinal > 0) {
+          morceaux.push(formaterNombre(resteFinal));
+        }
+        defiEtat.trous.push({
+          id: "dividende",
+          type: "dividende",
+          etapeIdx: -1,
+          valeurAttendue: d,
+          resolue: false,
+          question: "Défi final : Quel était le dividende de départ ?",
+          indice: "Additionne tous les morceaux retirés" + (resteFinal > 0 ? " plus le reste" : "") + " : " + morceaux.join(" + ") + "."
+        });
+      } else {
+        /* Grand 7 à trous : cacher un quotient partiel, un produit, et un reste (ou le quotient total) */
+        defiEtat.trous.push({
+          id: "quot-0",
+          type: "quotient",
+          etapeIdx: 0,
+          valeurAttendue: etapes[0].q,
+          resolue: false,
+          question: "Trouve le 1er quotient partiel caché (combien de paquets de " + formaterNombre(v) + " donnent " + formaterNombre(etapes[0].p) + " ?)",
+          indice: "Cherche quel nombre multiplié par " + formaterNombre(v) + " donne " + formaterNombre(etapes[0].p) + "."
+        });
+        if (etapes.length >= 2) {
+          defiEtat.trous.push({
+            id: "prod-1",
+            type: "produit",
+            etapeIdx: 1,
+            valeurAttendue: etapes[1].p,
+            resolue: false,
+            question: "Trouve le produit soustrait à la 2e étape (" + formaterNombre(etapes[1].q) + " × " + formaterNombre(v) + ").",
+            indice: "Calcule " + formaterNombre(etapes[1].q) + " × " + formaterNombre(v) + "."
+          });
+        }
+        var resteEtape0 = d - etapes[0].p;
+        defiEtat.trous.push({
+          id: "reste-0",
+          type: "reste",
+          etapeIdx: 0,
+          valeurAttendue: resteEtape0,
+          resolue: false,
+          question: "Quel nombre reste-t-il après la 1re soustraction ?",
+          indice: "Calcule " + formaterNombre(d) + " − " + formaterNombre(etapes[0].p) + "."
+        });
+        defiEtat.trous.push({
+          id: "quotient-final",
+          type: "quotientFinal",
+          etapeIdx: -1,
+          valeurAttendue: quotientFinal,
+          resolue: false,
+          question: "Enfin, additionne tous les quotients partiels pour trouver le quotient final.",
+          indice: "Additionne tous les nombres dans la colonne de droite."
+        });
+      }
+
+      rendreVueDefi();
+    }
+
+    function trouverTrouParId(id) {
+      var i = 0;
+      while (i < defiEtat.trous.length) {
+        if (defiEtat.trous[i].id === id) {
+          return { obj: defiEtat.trous[i], index: i };
+        }
+        i = i + 1;
+      }
+      return null;
+    }
+
+    function dessinerVisuelDefi() {
+      var svg = document.getElementById("svg-defi");
+      svg.innerHTML = "";
+
+      /* Représentation en bandes proportionnelles des morceaux reconstitués */
+      var xDeb = 26;
+      var yDeb = 70;
+      var largeurTot = 548;
+      var hauteurBande = 80;
+
+      var titre = creerElSVG("text", {
+        x: xDeb, y: 24, "font-size": "15", "font-weight": "800", fill: "#143B52"
+      });
+      if (etat.defiType === "dividende") {
+        titre.textContent = "Reconstitution du dividende : diviseur = " + formaterNombre(defiEtat.diviseur) +
+          "   |   quotient = " + formaterNombre(defiEtat.quotientFinal) +
+          (defiEtat.resteFinal > 0 ? "   |   reste = " + formaterNombre(defiEtat.resteFinal) : "");
+      } else {
+        titre.textContent = "Schéma des paquets de " + formaterNombre(defiEtat.diviseur) + " pour " + formaterNombre(defiEtat.dividende);
+      }
+      svg.appendChild(titre);
+
+      var trouActif = (!defiEtat.termine && defiEtat.trous[defiEtat.indexTrouActif]) ? defiEtat.trous[defiEtat.indexTrouActif] : null;
+      var totalBlocs = defiEtat.etapes.length + (defiEtat.resteFinal > 0 ? 1 : 0);
+      /* Largeurs proportionnelles avec un minimum lisible, puis ajustées pour tenir exactement dans le cadre */
+      var ecart = 4;
+      var largeurs = [];
+      var minimums = [];
+      var k;
+      for (k = 0; k < defiEtat.etapes.length; k = k + 1) {
+        largeurs.push((defiEtat.etapes[k].p / defiEtat.dividende) * largeurTot);
+        minimums.push(78);
+      }
+      if (defiEtat.resteFinal > 0) {
+        largeurs.push((defiEtat.resteFinal / defiEtat.dividende) * largeurTot);
+        minimums.push(62);
+      }
+      var dispo = largeurTot - ecart * (largeurs.length - 1);
+      var somme = 0;
+      var surplusFlex = 0;
+      for (k = 0; k < largeurs.length; k = k + 1) {
+        largeurs[k] = Math.max(minimums[k], largeurs[k]);
+        somme = somme + largeurs[k];
+        surplusFlex = surplusFlex + (largeurs[k] - minimums[k]);
+      }
+      var exces = somme - dispo;
+      for (k = 0; k < largeurs.length; k = k + 1) {
+        if (exces > 0 && surplusFlex > 0) {
+          largeurs[k] = largeurs[k] - exces * (largeurs[k] - minimums[k]) / surplusFlex;
+        } else if (exces < 0) {
+          largeurs[k] = largeurs[k] * dispo / somme;
+        }
+      }
+
+      var xCur = xDeb;
+      var i = 0;
+
+      while (i < defiEtat.etapes.length) {
+        var et = defiEtat.etapes[i];
+        var w = largeurs[i];
+
+        var trProd = trouverTrouParId("prod-" + i);
+        var trQuot = trouverTrouParId("quot-" + i);
+        var prodCache = trProd && !trProd.obj.resolue;
+        var quotCache = trQuot && !trQuot.obj.resolue;
+        var estActif = trouActif && (trouActif.id === "prod-" + i || trouActif.id === "quot-" + i);
+
+        svg.appendChild(creerElSVG("rect", {
+          x: xCur, y: yDeb, width: w, height: hauteurBande, rx: 8,
+          fill: estActif ? "#FEF3C7" : (prodCache || quotCache ? "#FCEEE8" : "#E8F0F6"),
+          stroke: estActif ? "#143B52" : (prodCache || quotCache ? "#9A3412" : "#143B52"),
+          "stroke-width": estActif ? "3" : "2"
+        }));
+
+        var txtHaut = creerElSVG("text", {
+          x: xCur + w / 2, y: yDeb - 10, "text-anchor": "middle",
+          "font-size": "17", "font-weight": "800", fill: quotCache ? "#9A3412" : "#143B52"
+        });
+        txtHaut.textContent = (quotCache ? "?" : formaterNombre(et.q)) + " × " + formaterNombre(defiEtat.diviseur);
+        svg.appendChild(txtHaut);
+
+        var txtMil = creerElSVG("text", {
+          x: xCur + w / 2, y: yDeb + hauteurBande / 2 + 8, "text-anchor": "middle",
+          "font-size": "22", "font-weight": "800", fill: prodCache ? "#9A3412" : "#13202B"
+        });
+        txtMil.textContent = prodCache ? "?" : formaterNombre(et.p);
+        svg.appendChild(txtMil);
+
+        xCur = xCur + w + ecart;
+        i = i + 1;
+      }
+
+      if (defiEtat.resteFinal > 0) {
+        var wR = Math.max(40, (xDeb + largeurTot) - xCur);
+        svg.appendChild(creerElSVG("rect", {
+          x: xCur, y: yDeb, width: wR, height: hauteurBande, rx: 8,
+          fill: "#EEF7F1", stroke: "#14532D", "stroke-width": "2"
+        }));
+        var txtR1 = creerElSVG("text", {
+          x: xCur + wR / 2, y: yDeb - 10, "text-anchor": "middle",
+          "font-size": "14", "font-weight": "800", fill: "#14532D"
+        });
+        txtR1.textContent = "Reste";
+        svg.appendChild(txtR1);
+        var txtR2 = creerElSVG("text", {
+          x: xCur + wR / 2, y: yDeb + hauteurBande / 2 + 8, "text-anchor": "middle",
+          "font-size": "20", "font-weight": "800", fill: "#14532D"
+        });
+        txtR2.textContent = "+" + formaterNombre(defiEtat.resteFinal);
+        svg.appendChild(txtR2);
+      }
+
+      /* Accolade totale sous le schéma pour montrer la somme = dividende */
+      var yBas = yDeb + hauteurBande + 14;
+      svg.appendChild(creerElSVG("path", {
+        d: "M " + xDeb + " " + yBas +
+           " Q " + xDeb + " " + (yBas + 12) + " " + (xDeb + 14) + " " + (yBas + 12) +
+           " L " + (xDeb + largeurTot / 2 - 12) + " " + (yBas + 12) +
+           " Q " + (xDeb + largeurTot / 2) + " " + (yBas + 12) + " " + (xDeb + largeurTot / 2) + " " + (yBas + 22) +
+           " Q " + (xDeb + largeurTot / 2) + " " + (yBas + 12) + " " + (xDeb + largeurTot / 2 + 12) + " " + (yBas + 12) +
+           " L " + (xDeb + largeurTot - 14) + " " + (yBas + 12) +
+           " Q " + (xDeb + largeurTot) + " " + (yBas + 12) + " " + (xDeb + largeurTot) + " " + yBas,
+        fill: "none", stroke: "#143B52", "stroke-width": "2.4", "stroke-linecap": "round"
+      }));
+
+      var trDiv = trouverTrouParId("dividende");
+      var divCache = trDiv && !trDiv.obj.resolue;
+      var txtTotal = creerElSVG("text", {
+        x: xDeb + largeurTot / 2, y: yBas + 48, "text-anchor": "middle",
+        "font-size": "20", "font-weight": "800", fill: divCache ? "#9A3412" : "#14532D"
+      });
+      txtTotal.textContent = "Dividende total : " + (divCache ? "?" : formaterNombre(defiEtat.dividende));
+      svg.appendChild(txtTotal);
+
+      /* Mini aperçu proportionnel Base 10 pour le produit ou le dividende résolu */
+      if (totalBlocs > 0 && defiEtat.termine) {
+        var txtPreuve = creerElSVG("text", {
+          x: xDeb + largeurTot / 2, y: yBas + 72, "text-anchor": "middle",
+          "font-size": "15", "font-weight": "800", fill: "#14532D"
+        });
+        txtPreuve.textContent = "(" + formaterNombre(defiEtat.quotientFinal) + " × " + formaterNombre(defiEtat.diviseur) + ")" +
+          (defiEtat.resteFinal > 0 ? " + " + formaterNombre(defiEtat.resteFinal) : "") + " = " + formaterNombre(defiEtat.dividende);
+        svg.appendChild(txtPreuve);
+      }
+    }
+
+    function creerCelluleDefi(idTrou, valeurReelle, prefixeSigne) {
+      var res = trouverTrouParId(idTrou);
+      if (!res) {
+        return (prefixeSigne || "") + "<span class='nb-colonne'>" + creerHtmlChiffresAlignes(valeurReelle) + "</span>";
+      }
+      var tr = res.obj;
+      var estActif = (!defiEtat.termine && res.index === defiEtat.indexTrouActif);
+      var cls = "case-mystere" + (tr.resolue ? " resolue" : (estActif ? " active" : ""));
+      var txt = tr.resolue ? formaterNombre(tr.valeurAttendue) : (estActif && defiEtat.saisie !== "" ? formaterNombre(parseInt(defiEtat.saisie, 10)) : "?");
+      return (prefixeSigne || "") + "<button type='button' class='" + cls + "' data-trou-index='" + res.index + "'>" + txt + "</button>";
+    }
+
+    function rendreVueDefi() {
+      var resolues = 0;
+      var i = 0;
+      while (i < defiEtat.trous.length) {
+        if (defiEtat.trous[i].resolue) {
+          resolues = resolues + 1;
+        }
+        i = i + 1;
+      }
+
+      document.getElementById("defi-progression").textContent = resolues + " / " + defiEtat.trous.length + " cases";
+      document.getElementById("defi-ecran-saisie").textContent = defiEtat.saisie === "" ? "?" : formaterNombre(parseInt(defiEtat.saisie, 10));
+
+      var badgeEtape = document.getElementById("defi-badge-etape");
+      var consigneEl = document.getElementById("defi-consigne");
+      var retourEl = document.getElementById("defi-retour");
+
+      if (defiEtat.termine) {
+        badgeEtape.textContent = "Défi réussi !";
+        consigneEl.textContent = "Tu as reconstitué toute la division à l'envers.";
+        retourEl.textContent = "Preuve : (" + formaterNombre(defiEtat.quotientFinal) + " × " + formaterNombre(defiEtat.diviseur) + ")" +
+          (defiEtat.resteFinal > 0 ? " + " + formaterNombre(defiEtat.resteFinal) : "") + " = " + formaterNombre(defiEtat.dividende);
+      } else {
+        var actif = defiEtat.trous[defiEtat.indexTrouActif];
+        badgeEtape.textContent = "Case " + (defiEtat.indexTrouActif + 1) + " sur " + defiEtat.trous.length;
+        consigneEl.textContent = actif.question;
+        if (defiEtat.indiceAffiche) {
+          retourEl.textContent = "Indice : " + actif.indice;
+        }
+      }
+
+      /* Rendre le Grand 7 mystère */
+      var grille = document.getElementById("grille-defi-grand7");
+      var html = "";
+      html = html + "<div class='cell-diviseur'>" + formaterNombre(defiEtat.diviseur) + "</div>";
+      html = html + "<div class='cell-calcul cell-dividende-initial'>" + creerCelluleDefi("dividende", defiEtat.dividende, "") + "</div>";
+      html = html + "<div class='cell-quotient'></div>";
+
+      var courant = defiEtat.dividende;
+      i = 0;
+      while (i < defiEtat.etapes.length) {
+        var et = defiEtat.etapes[i];
+        html = html + "<div class='cell-calcul ligne-soustraction-produit'>" +
+          creerCelluleDefi("prod-" + i, et.p, "<span class='signe-moins'>−</span>") + "</div>";
+        html = html + "<div class='cell-quotient'>" +
+          creerCelluleDefi("quot-" + i, et.q, i > 0 ? "<span class='signe-plus'>+</span>" : "") + "</div>";
+        html = html + "<div class='ligne-barre-espace'></div>";
+
+        courant = courant - et.p;
+        var estFinal = (i === defiEtat.etapes.length - 1);
+        var cacherInterm = (etat.defiType === "dividende" && !estFinal && !defiEtat.termine);
+        if (cacherInterm) {
+          html = html + "<div class='cell-calcul' style='color:#8FA0AE;'>···</div>";
+        } else {
+          html = html + "<div class='cell-calcul" + (estFinal ? " ligne-reste-final" : "") + "'>" +
+            creerCelluleDefi("reste-" + i, courant, "") + "</div>";
+        }
+        i = i + 1;
+      }
+
+      html = html + "<div class='ligne-barre-quotient'></div>";
+      html = html + "<div class='cell-somme-finale'>" +
+        (trouverTrouParId("quotient-final")
+          ? creerCelluleDefi("quotient-final", defiEtat.quotientFinal, "")
+          : "<span class='cadre-quotient-final'>" + formaterNombre(defiEtat.quotientFinal) + "</span>") +
+        "</div>";
+
+      grille.innerHTML = html;
+
+      /* Permettre de toucher une case mystère pour la cibler */
+      var boutonsCases = grille.querySelectorAll(".case-mystere");
+      var k = 0;
+      while (k < boutonsCases.length) {
+        boutonsCases[k].onclick = function() {
+          var idxCible = parseInt(this.getAttribute("data-trou-index"), 10);
+          if (!isNaN(idxCible) && defiEtat.trous[idxCible] && !defiEtat.trous[idxCible].resolue) {
+            sonClic();
+            defiEtat.indexTrouActif = idxCible;
+            defiEtat.saisie = "";
+            defiEtat.indiceAffiche = false;
+            document.getElementById("defi-retour").textContent = "";
+            rendreVueDefi();
+          }
+        };
+        k = k + 1;
+      }
+
+      var actionFinale = document.getElementById("action-defi-finale");
+      actionFinale.innerHTML = "";
+      if (defiEtat.termine) {
+        var bilan = document.createElement("div");
+        bilan.className = "bilan-division";
+        bilan.innerHTML =
+          "<div class='bilan-equation'>" + formaterNombre(defiEtat.dividende) + " ÷ " + formaterNombre(defiEtat.diviseur) + " = " +
+          formaterNombre(defiEtat.quotientFinal) + (defiEtat.resteFinal > 0 ? " reste " + formaterNombre(defiEtat.resteFinal) : "") + "</div>" +
+          "<div class='bilan-preuve'>Division vérifiée par l'opération inverse !</div>";
+        actionFinale.appendChild(bilan);
+      }
+
+      dessinerTraitsGrand7Pour(
+        document.getElementById("conteneur-defi-grand7"),
+        grille,
+        document.getElementById("svg-defi-grand7"),
+        false,
+        "#14532D"
+      );
+
+      dessinerVisuelDefi();
+    }
+
+    function validerReponseDefi() {
+      if (defiEtat.termine || defiEtat.saisie === "") {
+        return;
+      }
+      var actif = defiEtat.trous[defiEtat.indexTrouActif];
+      var rep = parseInt(defiEtat.saisie, 10);
+      var retourEl = document.getElementById("defi-retour");
+
+      if (rep === actif.valeurAttendue) {
+        actif.resolue = true;
+        defiEtat.saisie = "";
+        defiEtat.indiceAffiche = false;
+
+        /* Chercher la prochaine case non résolue */
+        var prochain = -1;
+        var i = 0;
+        while (i < defiEtat.trous.length) {
+          if (!defiEtat.trous[i].resolue) {
+            prochain = i;
+            break;
+          }
+          i = i + 1;
+        }
+
+        if (prochain === -1) {
+          defiEtat.termine = true;
+          sonVictoire();
+          rendreVueDefi();
+          lancerConfettis();
+        } else {
+          sonResteJuste();
+          defiEtat.indexTrouActif = prochain;
+          retourEl.textContent = "Bravo ! Passe à la case suivante.";
+          rendreVueDefi();
+        }
+      } else {
+        sonErreur();
+        defiEtat.saisie = "";
+        retourEl.textContent = "Pas tout à fait (" + formaterNombre(rep) + "). Essaie encore ou touche « Indice ».";
+        rendreVueDefi();
+      }
+    }
+
+    /* ============================================================
+       CHANGEMENT DE MODE, INITIALISATION ET ÉVÉNEMENTS
+       ============================================================ */
+    function appliquerActivite(nouvelleActivite) {
+      etat.activite = nouvelleActivite;
+      document.getElementById("act-explorer").className = "btn-seg" + (nouvelleActivite === "explorer" ? " actif" : "");
+      document.getElementById("act-comparer").className = "btn-seg" + (nouvelleActivite === "comparer" ? " actif" : "");
+      document.getElementById("act-defi").className = "btn-seg" + (nouvelleActivite === "defi" ? " actif-accent" : "");
+
+      document.getElementById("vue-explorer").classList.toggle("cache", nouvelleActivite !== "explorer");
+      document.getElementById("vue-comparer").classList.toggle("cache", nouvelleActivite !== "comparer");
+      document.getElementById("vue-defi").classList.toggle("cache", nouvelleActivite !== "defi");
+
+      document.getElementById("outils-explorer").classList.toggle("cache", nouvelleActivite !== "explorer");
+      document.getElementById("outils-defi").classList.toggle("cache", nouvelleActivite !== "defi");
+      document.getElementById("barre-probleme-saisie").classList.toggle("cache", nouvelleActivite === "defi");
+      document.getElementById("btn-annuler").classList.toggle("cache", nouvelleActivite !== "explorer");
+
+      document.getElementById("texte-aleatoire").textContent =
+        (nouvelleActivite === "defi") ? "Nouveau défi" : "Nouvelle division";
+
+      if (nouvelleActivite === "explorer") {
+        dessinerVisuel(null);
+        rendreGrand7Explorer({});
+        rendreBoutonsPaquets();
+      } else if (nouvelleActivite === "comparer") {
+        rendreVueComparaison();
+      } else {
+        preparerNouveauDefi();
+      }
+    }
+
+    function demarrerDivision(d, v) {
+      var dividende = Math.max(10, Math.min(9999, parseInt(d, 10) || 348));
+      var diviseur = Math.max(2, Math.min(99, parseInt(v, 10) || 6));
+      if (diviseur >= dividende) {
+        diviseur = Math.max(2, Math.floor(dividende / 2));
+      }
+      etat.dividende = dividende;
+      etat.diviseur = diviseur;
+      etat.etapes = [];
+      etat.enAttenteReste = false;
+      etat.etapeEnAttente = null;
+      etat.sommeAffichee = false;
+      etat.compA = { etapes: [], sommeAffichee: false, titre: "Démarche A" };
+      etat.compB = { etapes: [], sommeAffichee: false, titre: "Démarche B" };
+
+      document.getElementById("input-dividende").value = dividende;
+      document.getElementById("input-diviseur").value = diviseur;
+
+      if (etat.activite === "explorer") {
+        dessinerVisuel(null);
+        rendreGrand7Explorer({});
+        rendreBoutonsPaquets();
+        afficherMessageGuide("Choisis un paquet à retirer de " + formaterNombre(dividende) + ".", "neutre");
+      } else if (etat.activite === "comparer") {
+        rendreVueComparaison();
+      }
+    }
+
+    function choisirExempleAleatoire() {
+      sonClic();
+      if (etat.activite === "defi") {
+        preparerNouveauDefi();
+        return;
+      }
+      var liste = banquesMelangees[etat.niveau] || banquesMelangees["5e"];
+      var idx = indexBanque[etat.niveau] % liste.length;
+      indexBanque[etat.niveau] = idx + 1;
+      var item = liste[idx];
+      demarrerDivision(item.d, item.v);
+    }
+
+    function mettreAJourBoutonSon() {
+      var btn = document.getElementById("btn-son");
+      var icoOn = document.getElementById("ico-son-actif");
+      var icoOff = document.getElementById("ico-son-muet");
+      var txt = document.getElementById("texte-son");
+      if (sonActif) {
+        btn.className = "btn btn-discret";
+        icoOn.classList.remove("cache");
+        icoOff.classList.add("cache");
+        txt.textContent = "Son";
+      } else {
+        btn.className = "btn btn-son-muet";
+        icoOn.classList.add("cache");
+        icoOff.classList.remove("cache");
+        txt.textContent = "Muet";
+      }
+    }
+
+    /* ============================================================
+       PLEIN ÉCRAN COMPATIBLE GOOGLE SITES + AUTODIAGNOSTIC
+       ============================================================ */
+    function estEnPleinEcranNatif() {
+      return !!(
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.mozFullScreenElement ||
+        document.msFullscreenElement
+      );
+    }
+
+    function estEnPleinEcran() {
+      return estEnPleinEcranNatif() || modeGrandEcran;
+    }
+
+    function redessinerTraitsActifs() {
+      if (etat.activite === "explorer") {
+        dessinerTraitsGrand7Pour(
+          document.getElementById("conteneur-grand7"),
+          document.getElementById("grille-grand7"),
+          document.getElementById("svg-traits-grand7"),
+          false,
+          "#14532D"
+        );
+      } else if (etat.activite === "comparer") {
+        rendreVueComparaison();
+      } else {
+        dessinerTraitsGrand7Pour(
+          document.getElementById("conteneur-defi-grand7"),
+          document.getElementById("grille-defi-grand7"),
+          document.getElementById("svg-defi-grand7"),
+          false,
+          "#14532D"
+        );
+      }
+    }
+
+    function mettreAJourBoutonPleinEcran() {
+      var actif = estEnPleinEcran();
+      var btn = document.getElementById("btn-plein-ecran");
+      var txt = document.getElementById("texte-plein-ecran");
+      var icoOuvrir = document.getElementById("ico-plein-ecran");
+      var icoQuitter = document.getElementById("ico-quitter-pe");
+      var bandeau = document.getElementById("bandeau-onglet");
+
+      if (actif) {
+        txt.textContent = "Quitter";
+        btn.setAttribute("aria-label", "Quitter le plein écran");
+        btn.className = "btn btn-accent";
+        if (icoOuvrir) { icoOuvrir.classList.add("cache"); }
+        if (icoQuitter) { icoQuitter.classList.remove("cache"); }
+        if (bandeau) { bandeau.classList.remove("visible"); }
+      } else {
+        txt.textContent = "Plein écran";
+        btn.setAttribute("aria-label", "Plein écran");
+        btn.className = "btn";
+        if (icoOuvrir) { icoOuvrir.classList.remove("cache"); }
+        if (icoQuitter) { icoQuitter.classList.add("cache"); }
+      }
+    }
+
+    function gererChangementPleinEcran() {
+      if (estEnPleinEcranNatif() && modeGrandEcran) {
+        modeGrandEcran = false;
+        document.body.classList.remove("mode-grand-ecran");
+      }
+      mettreAJourBoutonPleinEcran();
+      requestAnimationFrame(redessinerTraitsActifs);
+      setTimeout(redessinerTraitsActifs, 180);
+    }
+
+    function activerModeGrandEcranRepli() {
+      modeGrandEcran = !modeGrandEcran;
+      if (modeGrandEcran) {
+        document.body.classList.add("mode-grand-ecran");
+      } else {
+        document.body.classList.remove("mode-grand-ecran");
+      }
+      mettreAJourBoutonPleinEcran();
+      requestAnimationFrame(redessinerTraitsActifs);
+      setTimeout(redessinerTraitsActifs, 120);
+    }
+
+    function ouvrirDansNouvelOngletAvecEtat() {
+      try {
+        var copieEtat = JSON.stringify({
+          activite: etat.activite,
+          dividende: etat.dividende,
+          diviseur: etat.diviseur,
+          etapes: etat.etapes,
+          visuel: etat.visuel,
+          mode: etat.mode,
+          vitesse: etat.vitesse,
+          aideMultiples: etat.aideMultiples,
+          niveau: etat.niveau,
+          enAttenteReste: etat.enAttenteReste,
+          etapeEnAttente: etat.etapeEnAttente,
+          sommeAffichee: etat.sommeAffichee,
+          son: sonActif,
+          compA: etat.compA,
+          compB: etat.compB,
+          defiType: etat.defiType,
+          defiEtat: (etat.activite === "defi") ? defiEtat : null,
+          depuisOnglet: true
+        });
+        var balise = "scr" + "ipt";
+        var injection = "<" + balise + " id='etat-injecte-grand7'>window.__ETAT_GRAND7__ = " + copieEtat + ";<" + "/" + balise + ">";
+        var htmlAvecEtat = htmlInitial;
+        var posHead = htmlAvecEtat.indexOf("</head>");
+        if (posHead === -1) {
+          posHead = htmlAvecEtat.indexOf("</HEAD>");
+        }
+        if (posHead !== -1) {
+          htmlAvecEtat = htmlAvecEtat.slice(0, posHead) + injection + htmlAvecEtat.slice(posHead);
+        } else {
+          htmlAvecEtat = injection + htmlAvecEtat;
+        }
+        var docComplet = "<!DOCTYPE html>" + String.fromCharCode(10) + htmlAvecEtat;
+        var blob = new Blob([docComplet], { type: "text/html;charset=utf-8" });
+        var urlBlob = URL.createObjectURL(blob);
+        var fen = window.open(urlBlob, "_blank");
+        if (fen) {
+          setTimeout(function() {
+            try { URL.revokeObjectURL(urlBlob); } catch (e) {}
+          }, 60000);
+          return true;
+        }
+        try { URL.revokeObjectURL(urlBlob); } catch (e) {}
+        return false;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function gererRepliPleinEcran(dansIframe) {
+      if (dansIframe && ouvrirDansNouvelOngletAvecEtat()) {
+        return;
+      }
+      activerModeGrandEcranRepli();
+    }
+
+    function basculerPleinEcran() {
+      sonClic();
+
+      if (estEnPleinEcranNatif()) {
+        var fnExit = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+        if (fnExit) {
+          try {
+            var pExit = fnExit.call(document);
+            if (pExit && typeof pExit.catch === "function") {
+              pExit.catch(function() {
+                gererChangementPleinEcran();
+              });
+            }
+          } catch (e) {
+            gererChangementPleinEcran();
+          }
+        }
+        return;
+      }
+
+      if (modeGrandEcran) {
+        activerModeGrandEcranRepli();
+        return;
+      }
+
+      var dansIframe = false;
+      try {
+        dansIframe = (window.self !== window.top);
+      } catch (e) {
+        dansIframe = true;
+      }
+
+      var elem = document.documentElement;
+      var fnReq = elem.requestFullscreen || elem.webkitRequestFullscreen || elem.mozRequestFullScreen || elem.msRequestFullscreen;
+
+      var fsAutorise = true;
+      if (typeof document.fullscreenEnabled === "boolean") {
+        fsAutorise = document.fullscreenEnabled;
+      } else if (typeof document.webkitFullscreenEnabled === "boolean") {
+        fsAutorise = document.webkitFullscreenEnabled;
+      } else if (typeof document.mozFullScreenEnabled === "boolean") {
+        fsAutorise = document.mozFullScreenEnabled;
+      } else if (typeof document.msFullscreenEnabled === "boolean") {
+        fsAutorise = document.msFullscreenEnabled;
+      }
+
+      if (!fsAutorise || !fnReq) {
+        gererRepliPleinEcran(dansIframe);
+        return;
+      }
+
+      try {
+        var promesse = fnReq.call(elem);
+        if (promesse && typeof promesse.then === "function") {
+          promesse.then(function() {
+            if (!estEnPleinEcranNatif()) {
+              gererRepliPleinEcran(dansIframe);
+            } else {
+              gererChangementPleinEcran();
+            }
+          }).catch(function() {
+            gererRepliPleinEcran(dansIframe);
+          });
+        } else {
+          setTimeout(function() {
+            if (estEnPleinEcranNatif()) {
+              gererChangementPleinEcran();
+            } else {
+              gererRepliPleinEcran(dansIframe);
+            }
+          }, 260);
+        }
+      } catch (err) {
+        gererRepliPleinEcran(dansIframe);
+      }
+    }
+
+    /* ============================================================
+       BRANCHEMENT DES CONTRÔLES
+       ============================================================ */
+    document.getElementById("btn-demarrer").onclick = function() {
+      sonClic();
+      demarrerDivision(
+        document.getElementById("input-dividende").value,
+        document.getElementById("input-diviseur").value
+      );
+    };
+
+    document.getElementById("input-dividende").onkeydown = function(ev) {
+      if (ev.key === "Enter") {
+        document.getElementById("btn-demarrer").click();
+      }
+    };
+    document.getElementById("input-diviseur").onkeydown = function(ev) {
+      if (ev.key === "Enter") {
+        document.getElementById("btn-demarrer").click();
+      }
+    };
+
+    document.getElementById("btn-annuler").onclick = function() {
+      if (animationEnCours || etat.activite !== "explorer") {
+        return;
+      }
+      sonAnnuler();
+      if (etat.enAttenteReste) {
+        etat.enAttenteReste = false;
+        etat.etapeEnAttente = null;
+      } else if (etat.sommeAffichee) {
+        etat.sommeAffichee = false;
+      } else if (etat.etapes.length > 0) {
+        etat.etapes.pop();
+      }
+      dessinerVisuel(null);
+      rendreGrand7Explorer({});
+      rendreBoutonsPaquets();
+      afficherMessageGuide("Dernière étape annulée. Reste : " + formaterNombre(calculerResteActuel()) + ".", "neutre");
+    };
+
+    document.getElementById("btn-recommencer").onclick = function() {
+      if (animationEnCours) {
+        return;
+      }
+      sonAnnuler();
+      if (etat.activite === "defi") {
+        preparerNouveauDefi();
+      } else {
+        demarrerDivision(etat.dividende, etat.diviseur);
+      }
+    };
+
+    document.getElementById("btn-son").onclick = function() {
+      sonActif = !sonActif;
+      etat.son = sonActif;
+      mettreAJourBoutonSon();
+      if (sonActif) {
+        sonClic();
+      }
+    };
+
+    document.getElementById("btn-plein-ecran").onclick = basculerPleinEcran;
+    document.getElementById("btn-activer-pe-bandeau").onclick = basculerPleinEcran;
+
+    document.addEventListener("fullscreenchange", gererChangementPleinEcran);
+    document.addEventListener("webkitfullscreenchange", gererChangementPleinEcran);
+    document.addEventListener("mozfullscreenchange", gererChangementPleinEcran);
+    document.addEventListener("MSFullscreenChange", gererChangementPleinEcran);
+
+    document.getElementById("select-niveau").onchange = function() {
+      etat.niveau = this.value;
+      choisirExempleAleatoire();
+    };
+
+    document.getElementById("btn-aleatoire").onclick = choisirExempleAleatoire;
+
+    /* Onglets d'activité */
+    document.getElementById("act-explorer").onclick = function() { sonClic(); appliquerActivite("explorer"); };
+    document.getElementById("act-comparer").onclick = function() { sonClic(); appliquerActivite("comparer"); };
+    document.getElementById("act-defi").onclick = function() { sonClic(); appliquerActivite("defi"); };
+
+    /* Contrôles Explorer */
+    document.getElementById("vis-blocs").onclick = function() {
+      sonClic();
+      etat.visuel = "blocs";
+      document.getElementById("vis-blocs").className = "btn-seg actif";
+      document.getElementById("vis-aire").className = "btn-seg";
+      document.getElementById("vis-jetons").className = "btn-seg";
+      dessinerVisuel(null);
+    };
+    document.getElementById("vis-aire").onclick = function() {
+      sonClic();
+      etat.visuel = "aire";
+      document.getElementById("vis-blocs").className = "btn-seg";
+      document.getElementById("vis-aire").className = "btn-seg actif";
+      document.getElementById("vis-jetons").className = "btn-seg";
+      dessinerVisuel(null);
+    };
+    document.getElementById("vis-jetons").onclick = function() {
+      sonClic();
+      etat.visuel = "jetons";
+      document.getElementById("vis-blocs").className = "btn-seg";
+      document.getElementById("vis-aire").className = "btn-seg";
+      document.getElementById("vis-jetons").className = "btn-seg actif";
+      dessinerVisuel(null);
+    };
+
+    document.getElementById("mode-auto").onclick = function() {
+      sonClic();
+      etat.mode = "auto";
+      document.getElementById("mode-auto").className = "btn-seg actif";
+      document.getElementById("mode-pas").className = "btn-seg";
+    };
+    document.getElementById("mode-pas").onclick = function() {
+      sonClic();
+      etat.mode = "pas";
+      document.getElementById("mode-auto").className = "btn-seg";
+      document.getElementById("mode-pas").className = "btn-seg actif";
+    };
+
+    document.getElementById("vit-normale").onclick = function() {
+      sonClic();
+      etat.vitesse = 1;
+      document.getElementById("vit-normale").className = "btn-seg actif";
+      document.getElementById("vit-ralenti").className = "btn-seg";
+    };
+    document.getElementById("vit-ralenti").onclick = function() {
+      sonClic();
+      etat.vitesse = 1.85;
+      document.getElementById("vit-normale").className = "btn-seg";
+      document.getElementById("vit-ralenti").className = "btn-seg actif";
+    };
+
+    document.getElementById("btn-aide-multiples").onclick = function() {
+      sonClic();
+      etat.aideMultiples = !etat.aideMultiples;
+      this.textContent = "Aide multiples : " + (etat.aideMultiples ? "Oui" : "Non");
+      rendreBoutonsPaquets();
+    };
+
+    /* Contrôles Comparer */
+    document.getElementById("btn-comp-demo").onclick = lancerDemoComparaison;
+    document.getElementById("btn-comp-aide").onclick = function() {
+      sonClic();
+      etat.aideMultiples = !etat.aideMultiples;
+      document.getElementById("btn-aide-multiples").textContent = "Aide multiples : " + (etat.aideMultiples ? "Oui" : "Non");
+      rendreVueComparaison();
+    };
+    document.getElementById("btn-comp-vider").onclick = function() {
+      sonAnnuler();
+      etat.compA = { etapes: [], sommeAffichee: false, titre: "Démarche A" };
+      etat.compB = { etapes: [], sommeAffichee: false, titre: "Démarche B" };
+      rendreVueComparaison();
+    };
+    document.getElementById("btn-comp-a-annuler").onclick = function() {
+      sonAnnuler();
+      if (etat.compA.sommeAffichee) {
+        etat.compA.sommeAffichee = false;
+      } else if (etat.compA.etapes.length > 0) {
+        etat.compA.etapes.pop();
+      }
+      rendreVueComparaison();
+    };
+    document.getElementById("btn-comp-b-annuler").onclick = function() {
+      sonAnnuler();
+      if (etat.compB.sommeAffichee) {
+        etat.compB.sommeAffichee = false;
+      } else if (etat.compB.etapes.length > 0) {
+        etat.compB.etapes.pop();
+      }
+      rendreVueComparaison();
+    };
+
+    /* Contrôles Défi à l'envers */
+    document.getElementById("defi-type-dividende").onclick = function() {
+      sonClic();
+      etat.defiType = "dividende";
+      document.getElementById("defi-type-dividende").className = "btn-seg actif-accent";
+      document.getElementById("defi-type-trous").className = "btn-seg";
+      preparerNouveauDefi();
+    };
+    document.getElementById("defi-type-trous").onclick = function() {
+      sonClic();
+      etat.defiType = "trous";
+      document.getElementById("defi-type-dividende").className = "btn-seg";
+      document.getElementById("defi-type-trous").className = "btn-seg actif-accent";
+      preparerNouveauDefi();
+    };
+
+    document.getElementById("btn-defi-nouveau").onclick = function() {
+      sonClic();
+      preparerNouveauDefi();
+    };
+
+    document.getElementById("btn-defi-indice").onclick = function() {
+      if (defiEtat.termine) {
+        return;
+      }
+      sonIndice();
+      defiEtat.indiceAffiche = true;
+      rendreVueDefi();
+    };
+
+    document.getElementById("btn-defi-valider").onclick = validerReponseDefi;
+    document.getElementById("btn-defi-ok").onclick = validerReponseDefi;
+    document.getElementById("btn-defi-effacer").onclick = function() {
+      if (defiEtat.termine) {
+        return;
+      }
+      sonAnnuler();
+      defiEtat.saisie = defiEtat.saisie.slice(0, -1);
+      rendreVueDefi();
+    };
+
+    var touchesClavier = document.querySelectorAll("#grille-clavier-defi [data-chiffre]");
+    var tc = 0;
+    while (tc < touchesClavier.length) {
+      touchesClavier[tc].onclick = function() {
+        if (defiEtat.termine) {
+          return;
+        }
+        sonClic();
+        if (defiEtat.saisie.length < 5) {
+          var ch = this.getAttribute("data-chiffre");
+          if (defiEtat.saisie === "0") {
+            defiEtat.saisie = ch;
+          } else {
+            defiEtat.saisie = defiEtat.saisie + ch;
+          }
+          rendreVueDefi();
+        }
+      };
+      tc = tc + 1;
+    }
+
+    /* Clavier physique : Échap pour quitter le grand écran de repli + saisie en mode Défi */
+    document.addEventListener("keydown", function(ev) {
+      if (ev.key === "Escape" && modeGrandEcran && !estEnPleinEcranNatif()) {
+        activerModeGrandEcranRepli();
+        return;
+      }
+      if (etat.activite !== "defi" || defiEtat.termine) {
+        return;
+      }
+      /* Entrée sur un bouton déjà ciblé : le clic du bouton suffit (évite une double validation) */
+      if (ev.key === "Enter" && ev.target && ev.target.tagName === "BUTTON") {
+        return;
+      }
+      if (ev.key >= "0" && ev.key <= "9") {
+        if (defiEtat.saisie.length < 5) {
+          sonClic();
+          defiEtat.saisie = (defiEtat.saisie === "0") ? ev.key : (defiEtat.saisie + ev.key);
+          rendreVueDefi();
+        }
+      } else if (ev.key === "Backspace") {
+        sonAnnuler();
+        defiEtat.saisie = defiEtat.saisie.slice(0, -1);
+        rendreVueDefi();
+      } else if (ev.key === "Enter") {
+        validerReponseDefi();
+      }
+    });
+
+    /* Redessiner les traits SVG lors d'un redimensionnement de fenêtre */
+    window.addEventListener("resize", redessinerTraitsActifs);
+
+    /* Les traits du Grand 7 sont mesurés sur le texte : on les retrace quand les polices web sont chargées */
+    if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === "function") {
+      document.fonts.ready.then(function() {
+        redessinerTraitsActifs();
+      });
+    }
+
+    /* Autodiagnostic si #test-pe est présent dans l'URL */
+    if (window.location.hash === "#test-pe") {
+      var pan = document.getElementById("panneau-test");
+      var ul = document.getElementById("liste-tests");
+      var dansCadre = false;
+      try { dansCadre = (window.self !== window.top); } catch (e) { dansCadre = true; }
+      var fsPermis = (document.fullscreenEnabled !== false && document.webkitFullscreenEnabled !== false);
+      ul.innerHTML =
+        "<li>HTML initial capturé : " + (htmlInitial.length > 500 ? "Oui" : "Non") + "</li>" +
+        "<li>Dans un iframe : " + (dansCadre ? "Oui" : "Non") + "</li>" +
+        "<li>API Fullscreen disponible : " + (!!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) ? "Oui" : "Non") + "</li>" +
+        "<li>Plein écran autorisé ici : " + (fsPermis ? "Oui" : "Non (repli nouvel onglet)") + "</li>" +
+        "<li>Web Audio API disponible : " + (!!(window.AudioContext || window.webkitAudioContext) ? "Oui" : "Non") + "</li>";
+      pan.classList.add("visible");
+      document.getElementById("btn-fermer-test").onclick = function() {
+        pan.classList.remove("visible");
+      };
+    }
+
+    /* Restauration d'état si ouvert dans un nouvel onglet depuis Google Sites */
+    if (window.__ETAT_GRAND7__) {
+      var rec = window.__ETAT_GRAND7__;
+      etat.dividende = rec.dividende || 348;
+      etat.diviseur = rec.diviseur || 6;
+      etat.etapes = rec.etapes || [];
+      etat.visuel = rec.visuel || "blocs";
+      etat.mode = rec.mode || "auto";
+      etat.vitesse = rec.vitesse || 1;
+      etat.aideMultiples = (rec.aideMultiples !== false);
+      etat.niveau = rec.niveau || "5e";
+      etat.enAttenteReste = !!rec.enAttenteReste;
+      etat.etapeEnAttente = rec.etapeEnAttente || null;
+      etat.sommeAffichee = !!rec.sommeAffichee;
+      sonActif = (rec.son !== false);
+      etat.son = sonActif;
+      if (rec.compA) { etat.compA = rec.compA; }
+      if (rec.compB) { etat.compB = rec.compB; }
+      if (rec.defiType) { etat.defiType = rec.defiType; }
+
+      document.getElementById("input-dividende").value = etat.dividende;
+      document.getElementById("input-diviseur").value = etat.diviseur;
+      document.getElementById("select-niveau").value = etat.niveau;
+
+      document.getElementById("vis-blocs").className = "btn-seg" + (etat.visuel === "blocs" ? " actif" : "");
+      document.getElementById("vis-aire").className = "btn-seg" + (etat.visuel === "aire" ? " actif" : "");
+      document.getElementById("vis-jetons").className = "btn-seg" + (etat.visuel === "jetons" ? " actif" : "");
+      document.getElementById("mode-auto").className = "btn-seg" + (etat.mode === "auto" ? " actif" : "");
+      document.getElementById("mode-pas").className = "btn-seg" + (etat.mode === "pas" ? " actif" : "");
+      document.getElementById("vit-normale").className = "btn-seg" + (etat.vitesse === 1 ? " actif" : "");
+      document.getElementById("vit-ralenti").className = "btn-seg" + (etat.vitesse !== 1 ? " actif" : "");
+      document.getElementById("btn-aide-multiples").textContent = "Aide multiples : " + (etat.aideMultiples ? "Oui" : "Non");
+      document.getElementById("defi-type-dividende").className = "btn-seg" + (etat.defiType === "dividende" ? " actif-accent" : "");
+      document.getElementById("defi-type-trous").className = "btn-seg" + (etat.defiType === "trous" ? " actif-accent" : "");
+
+      if (rec.depuisOnglet) {
+        document.getElementById("bandeau-onglet").classList.add("visible");
+      }
+      mettreAJourBoutonSon();
+      if (rec.activite === "defi" && rec.defiEtat) {
+        defiEtat = rec.defiEtat;
+        etat.activite = "defi";
+        document.getElementById("act-explorer").className = "btn-seg";
+        document.getElementById("act-comparer").className = "btn-seg";
+        document.getElementById("act-defi").className = "btn-seg actif-accent";
+        document.getElementById("vue-explorer").classList.add("cache");
+        document.getElementById("vue-comparer").classList.add("cache");
+        document.getElementById("vue-defi").classList.remove("cache");
+        document.getElementById("outils-explorer").classList.add("cache");
+        document.getElementById("outils-defi").classList.remove("cache");
+        document.getElementById("barre-probleme-saisie").classList.add("cache");
+        document.getElementById("btn-annuler").classList.add("cache");
+        document.getElementById("texte-aleatoire").textContent = "Nouveau défi";
+        rendreVueDefi();
+      } else {
+        appliquerActivite(rec.activite || "explorer");
+      }
+    } else {
+      mettreAJourBoutonSon();
+      appliquerActivite("explorer");
+    }
+  </script>
+</body>
+</html>

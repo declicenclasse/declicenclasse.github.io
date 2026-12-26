@@ -1,0 +1,441 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les ingénieurs de la nature · Sciences 5e · D2.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<style>
+:root{
+  --paper:#f7f3e8;
+  --white:#fffdf7;
+  --ink:oklch(0.27 0.05 150);
+  --ink2:oklch(0.42 0.04 150);
+  --line:oklch(0.86 0.025 120);
+  --soft:oklch(0.94 0.03 140);
+  --acc:#b5501f;
+  --ok:#1f7a4a; --bad:#b3261e; --warn:#9a5b00;
+  --mark:oklch(0.88 0.15 90);
+  --comp:#1f5fbf; --tens:#c0392b; --flex:#7a4fb5; --choc:#b5501f;
+}
+*{box-sizing:border-box}
+html{font-size:clamp(15px,1.02vw,21px)}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:Nunito,sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden}
+::selection{background:var(--mark)}
+button{font-family:inherit;color:inherit}
+button:focus-visible{outline:4px solid var(--mark);outline-offset:3px}
+.ys{font-family:"Young Serif",serif;font-weight:400}
+
+#top{display:flex;align-items:center;gap:1rem;padding:.5rem 1.2rem;border-bottom:3px solid var(--ink);background:var(--white)}
+#top h1{margin:0;font:400 1.75rem/1.05 "Young Serif",serif;white-space:nowrap}
+#top .att{margin:0;font-size:.8rem;font-weight:700;color:var(--ink2);line-height:1.35;flex:1;min-width:0}
+#top .att b{color:var(--ink)}
+.pts{text-align:right;white-space:nowrap}
+.pts b{font:400 1.5rem "Young Serif",serif;font-variant-numeric:tabular-nums}
+.pts span{display:block;font-weight:800;font-size:.8rem;color:var(--ink2)}
+nav{display:flex;gap:.35rem;padding:.5rem 1.2rem 0;border-bottom:2px solid var(--line);overflow-x:auto;white-space:nowrap}
+.tab{min-height:54px;padding:0 1.1rem;border:2px solid transparent;border-bottom:none;border-radius:12px 12px 0 0;background:none;font-weight:900;font-size:1rem;cursor:pointer;color:var(--ink2);display:inline-flex;align-items:center;gap:.45rem}
+.tab[aria-selected=true]{background:var(--paper);border-color:var(--line);color:var(--ink);position:relative;top:2px}
+.tab .n{font-variant-numeric:tabular-nums;background:var(--ink);color:var(--white);border-radius:99px;padding:.05rem .5rem;font-size:.8rem}
+main{flex:1;overflow:auto}
+.panel{display:none;max-width:1760px;margin:0 auto;padding:.9rem 1.2rem 1.2rem}
+.panel.on{display:block}
+.b{min-height:54px;padding:0 1.1rem;border-radius:12px;border:2px solid var(--ink);background:var(--white);font-weight:800;font-size:1rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.5rem}
+.b:active{transform:translateY(2px)}
+.b.main{background:var(--ink);color:var(--white)}
+.b svg{width:1.3rem;height:1.3rem}
+
+/* galerie */
+.gal{display:grid;grid-template-columns:15.5rem minmax(0,1fr);gap:1.2rem;align-items:start}
+.rail{display:flex;flex-direction:column;gap:.35rem}
+.sp{min-height:54px;display:flex;align-items:center;gap:.6rem;padding:.3rem .6rem;border:2px solid transparent;border-radius:12px;background:none;cursor:pointer;font-weight:800;font-size:.98rem;text-align:left}
+.sp svg.th{width:3.2rem;height:2.4rem;flex:none;background:var(--white);border-radius:8px;border:2px solid var(--line)}
+.sp[aria-current=true]{background:var(--white);border-color:var(--ink)}
+.sp .ck{margin-left:auto;width:1.4rem;height:1.4rem;border-radius:50%;border:2px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center}
+.sp .ck svg{width:.9rem;height:.9rem;opacity:0}
+.sp.done .ck{background:var(--ok);border-color:var(--ok)}
+.sp.done .ck svg{opacity:1}
+.view{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:1.2rem;align-items:start}
+.plate{background:var(--white);border:2px solid var(--line);border-radius:16px;padding:.8rem 1rem 1rem}
+.plate h2{margin:0;font:400 2rem/1.1 "Young Serif",serif}
+.plate .lat{font-style:italic;font-weight:700;color:var(--ink2);margin:.1rem 0 .4rem}
+#big{display:block;width:100%;height:auto;background:oklch(0.975 0.012 110);border-radius:12px}
+.car{margin:.7rem 0 0;font-weight:800;font-size:1.08rem;line-height:1.5;text-wrap:pretty}
+.car b{color:var(--acc)}
+.steps{background:var(--white);border:2px solid var(--line);border-radius:16px;padding:.9rem 1rem}
+.k{font-weight:900;font-size:.85rem;color:var(--ink2)}
+.qq{font:400 1.3rem/1.35 "Young Serif",serif;margin:.25rem 0 .7rem;text-wrap:pretty}
+.forces{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.fo{min-height:66px;border:2px solid var(--line);border-radius:12px;background:var(--paper);cursor:pointer;display:flex;align-items:center;gap:.6rem;padding:.35rem .7rem;text-align:left;font-weight:800;font-size:1rem;line-height:1.2}
+.fo svg{width:3rem;height:1.6rem;flex:none}
+.fo small{display:block;font-weight:700;color:var(--ink2);font-size:.82rem}
+.fo.good,.qo.good{border-color:var(--ok);background:oklch(0.94 0.05 150)}
+.fo.bad,.qo.bad{border-color:var(--bad);background:oklch(0.95 0.04 25)}
+.fo[disabled],.qo[disabled]{cursor:default}
+.fo:active,.qo:active{transform:translateY(2px)}
+.opts{display:grid;gap:.5rem}
+.qo{min-height:56px;text-align:left;padding:.55rem .9rem;border:2px solid var(--line);border-radius:12px;background:var(--paper);font-weight:800;font-size:1.02rem;cursor:pointer;line-height:1.3}
+.fb{margin:.7rem 0 .2rem;font-weight:800;line-height:1.5;text-wrap:pretty}
+.fb b{display:block;font:400 1.15rem "Young Serif",serif}
+.tag{display:inline-block;font-weight:900;font-size:.8rem;padding:.1rem .55rem;border-radius:99px;margin-bottom:.3rem}
+.tag.ins{background:oklch(0.92 0.06 60);color:#7a3d0c}
+.tag.pri{background:var(--soft);color:var(--ink)}
+.sep{border:none;border-top:2px dashed var(--line);margin:1rem 0}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem}
+.legend{display:flex;gap:1rem;flex-wrap:wrap;margin-top:.6rem;font-weight:900;font-size:.9rem}
+.legend span{display:inline-flex;align-items:center;gap:.35rem}
+.legend i{width:1rem;height:.5rem;border-radius:3px;display:inline-block}
+
+/* bureau */
+.bur{max-width:70rem;margin:0 auto}
+.prob{background:var(--white);border:2px solid var(--line);border-radius:16px;padding:1rem 1.2rem}
+.prob .qq{font-size:1.55rem}
+.pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5rem;margin-top:.6rem}
+.pk{min-height:6.5rem;border:2px solid var(--line);border-radius:12px;background:var(--paper);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;font-weight:800;font-size:.92rem;padding:.3rem}
+.pk svg{width:4.2rem;height:3.2rem}
+.pk.good{border-color:var(--ok);background:oklch(0.94 0.05 150)}
+.pk.bad{border-color:var(--bad);background:oklch(0.95 0.04 25)}
+.pk[disabled]{cursor:default}
+.dots{display:flex;gap:.35rem;margin-bottom:.4rem}
+.dots i{width:.8rem;height:.8rem;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--ink)}
+.dots i.ok{background:var(--ok)}
+
+.foot{text-align:center;font-size:.85rem;font-weight:700;color:var(--ink2);padding:.4rem;border-top:2px solid var(--line);background:var(--white)}
+#toast{position:fixed;left:50%;top:5rem;transform:translateX(-50%);background:var(--ok);color:#fff;font-weight:900;font-size:1.05rem;padding:.55rem 1.1rem;border-radius:12px;opacity:0;visibility:hidden;z-index:30;max-width:92%;text-align:center}
+#conf{position:fixed;inset:0;pointer-events:none;width:100%;height:100%;z-index:50}
+body.grand{position:fixed;inset:0;z-index:9999}
+
+@media (max-width:1300px){ .view{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:900px){
+  .gal{grid-template-columns:minmax(0,1fr)}
+  .rail{flex-direction:row;overflow-x:auto;padding-bottom:.3rem}
+  .sp{flex:none}
+  .pick{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #top{flex-wrap:wrap}
+  #top .att{flex-basis:100%;order:3}
+}
+@media (max-width:640px){
+  html{font-size:15px}
+  .panel{padding:.6rem}
+  #top h1{font-size:1.4rem;white-space:normal}
+  #top .att{font-size:.72rem}
+  #fullLbl{display:none}
+  .forces{grid-template-columns:minmax(0,1fr)}
+  .pick{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sp .nm{display:none}
+  .sp .ck{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header id="top">
+  <h1>Les ingénieurs de la nature</h1>
+  <p class="att"><b>Attente D2 · Contenu D2.4</b> · Décrire les façons dont des caractéristiques physiques de diverses espèces animales et végétales contribuent à les protéger contre les effets potentiellement négatifs des forces. <b>Lien A3.1</b> · Applications pratiques des sciences et de la technologie.</p>
+  <div class="pts"><b id="pts">0 point</b><span id="prog">0 spécimen sur 10</span></div>
+  <button class="b" id="bFull"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="fullLbl">Plein écran</span></button>
+</header>
+<nav role="tablist">
+  <button class="tab" role="tab" data-p="pGal" aria-selected="true">La galerie</button>
+  <button class="tab" role="tab" data-p="pBur" aria-selected="false">Le bureau des inventeurs <span class="n" id="nBur">0/7</span></button>
+</nav>
+<main>
+<section class="panel on" id="pGal">
+  <div class="gal">
+    <div class="rail" id="rail"></div>
+    <div class="view">
+      <div class="plate">
+        <h2 id="nom"></h2>
+        <p class="lat" id="lat"></p>
+        <svg id="big" viewBox="0 0 240 180" role="img"></svg>
+        <p class="car" id="car"></p>
+        <div class="legend"><span><i style="background:var(--comp)"></i>Compression</span><span><i style="background:var(--tens)"></i>Tension</span><span><i style="background:var(--flex)"></i>Flexion</span><span><i style="background:var(--choc)"></i>Choc</span></div>
+      </div>
+      <div class="steps" id="steps"></div>
+    </div>
+  </div>
+</section>
+<section class="panel" id="pBur">
+  <div class="bur">
+    <div class="prob" id="prob"></div>
+  </div>
+</section>
+</main>
+<div class="foot">Outil conçu par M. Rodrigue Oligny, EAO</div>
+<div id="toast"></div>
+<canvas id="conf"></canvas>
+
+<script>
+var SOURCE = "<!DOCTYPE html>" + document.documentElement.outerHTML;
+if (!window.gsap){
+  window.gsap = {
+    to:function(t, v){
+      var list = typeof t === "string" ? document.querySelectorAll(t) : [t], i, e;
+      for (i = 0; i < list.length; i++){ e = list[i]; if (!e || e.nodeType !== 1) continue;
+        if (v.opacity !== undefined) e.style.opacity = v.opacity;
+        if (v.autoAlpha !== undefined){ e.style.opacity = v.autoAlpha; e.style.visibility = v.autoAlpha > 0 ? "visible" : "hidden"; } }
+      if (v.onComplete) v.onComplete();
+      return { kill:function(){} };
+    },
+    fromTo:function(t, a, b){ return window.gsap.to(t, b); },
+    killTweensOf:function(){}
+  };
+}
+function $(id){ return document.getElementById(id); }
+function qa(s){ return document.querySelectorAll(s); }
+var INK = "#2a3d2e";
+
+/* ---------- les quatre forces ---------- */
+var FORCES = {
+  comp:{ nom:"Compression", def:"une force qui écrase", col:"#1f5fbf", ico:"<path d='M2 12h14M10 6l6 6-6 6M46 12H32M38 6l-6 6 6 6' fill='none' stroke='#1f5fbf' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/><rect x='18' y='8' width='12' height='8' rx='2' fill='#1f5fbf'/>" },
+  tens:{ nom:"Tension", def:"une force qui étire", col:"#c0392b", ico:"<rect x='16' y='8' width='16' height='8' rx='2' fill='#c0392b'/><path d='M14 12H2M8 6l-6 6 6 6M34 12h12M40 6l6 6-6 6' fill='none' stroke='#c0392b' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/>" },
+  flex:{ nom:"Flexion", def:"une force qui fait plier", col:"#7a4fb5", ico:"<path d='M4 18Q24 2 44 18' fill='none' stroke='#7a4fb5' stroke-width='5' stroke-linecap='round'/><path d='M24 1v6M20 4l4 4 4-4' fill='none' stroke='#7a4fb5' stroke-width='2.5' stroke-linecap='round'/>" },
+  choc:{ nom:"Choc", def:"un coup soudain", col:"#b5501f", ico:"<path d='M24 2l3 7 8-3-4 7 8 3-8 3 4 7-8-3-3 7-3-7-8 3 4-7-8-3 8-3-4-7 8 3z' fill='#b5501f'/>" }
+};
+
+/* ---------- dessins des spécimens (viewBox 240 x 180) ---------- */
+var D = {};
+D.oeuf = "<ellipse cx='120' cy='158' rx='70' ry='10' fill='#d9cfb4'/><path d='M120 30c34 0 56 44 56 80 0 30-25 50-56 50s-56-20-56-50c0-36 22-80 56-80z' fill='#f4ead6' stroke='" + INK + "' stroke-width='4'/><path d='M84 76q36-26 72 0' fill='none' stroke='#c9b48d' stroke-width='3' stroke-dasharray='6 6'/><path d='M96 52q24-14 48 0' fill='none' stroke='#c9b48d' stroke-width='3' stroke-dasharray='6 6'/>";
+D.tortue = "<ellipse cx='120' cy='150' rx='88' ry='10' fill='#d9cfb4'/><path d='M56 132h128c0-44-30-76-64-76s-64 32-64 76z' fill='#7d8f4e' stroke='" + INK + "' stroke-width='4'/><path d='M88 70l14 22h36l14-22M102 92l-10 40M138 92l10 40M70 112h100' fill='none' stroke='" + INK + "' stroke-width='3'/><ellipse cx='196' cy='122' rx='20' ry='13' fill='#a7b27a' stroke='" + INK + "' stroke-width='3'/><circle cx='203' cy='118' r='2.5' fill='" + INK + "'/><path d='M72 132l-6 16h18l2-16M160 132l4 16h18l-6-16' fill='#a7b27a' stroke='" + INK + "' stroke-width='3'/>";
+D.arbre = "<path d='M0 140h240v40H0z' fill='#a68a5f'/><path d='M112 140V80h16v60' fill='#7a5235' stroke='" + INK + "' stroke-width='3'/><path d='M114 140l-30 26M126 140l34 28M120 140v34M116 146l-52 6M124 146l56 4' fill='none' stroke='#7a5235' stroke-width='4' stroke-linecap='round'/><circle cx='120' cy='60' r='42' fill='#4f8f4a' stroke='" + INK + "' stroke-width='3'/><circle cx='88' cy='78' r='24' fill='#5aa055' stroke='" + INK + "' stroke-width='3'/><circle cx='154' cy='76' r='26' fill='#5aa055' stroke='" + INK + "' stroke-width='3'/>";
+D.bambou = "<path d='M0 166h240' stroke='#a68a5f' stroke-width='10'/><g fill='#8fbf5a' stroke='" + INK + "' stroke-width='3'><rect x='56' y='14' width='18' height='150' rx='4'/><rect x='92' y='30' width='18' height='134' rx='4'/></g><path d='M56 54h18M56 98h18M56 140h18M92 70h18M92 116h18' stroke='" + INK + "' stroke-width='3'/><g transform='translate(150 40)'><rect x='0' y='0' width='60' height='110' rx='8' fill='#8fbf5a' stroke='" + INK + "' stroke-width='3'/><rect x='10' y='8' width='40' height='94' rx='4' fill='#f3eccf'/><rect x='0' y='50' width='60' height='9' fill='#7aa84a' stroke='" + INK + "' stroke-width='2'/></g><text x='180' y='168' text-anchor='middle' font-family='Nunito, sans-serif' font-weight='800' font-size='12' fill='" + INK + "'>vue en coupe</text>";
+D.araignee = (function(){ var s = "<rect width='240' height='180' fill='none'/>", i, a, cx = 120, cy = 88; for (i = 0; i < 12; i++){ a = i * Math.PI / 6; s += "<path d='M" + cx + " " + cy + "L" + (cx + 100 * Math.cos(a)).toFixed(1) + " " + (cy + 80 * Math.sin(a)).toFixed(1) + "' stroke='#8a96a3' stroke-width='1.6'/>"; } var r; for (r = 14; r < 90; r += 13){ var d = ""; for (i = 0; i <= 12; i++){ a = i * Math.PI / 6; d += (i ? "L" : "M") + (cx + r * 1.2 * Math.cos(a)).toFixed(1) + " " + (cy + r * .95 * Math.sin(a)).toFixed(1); } s += "<path d='" + d + "' fill='none' stroke='#8a96a3' stroke-width='1.6'/>"; } return s + "<circle cx='160' cy='62' r='8' fill='" + INK + "'/><circle cx='150' cy='56' r='5' fill='" + INK + "'/><path d='M152 64l-12 8M154 66l-6 12M166 66l8 10M168 60l12 2M158 54l-6-10M164 56l8-8' stroke='" + INK + "' stroke-width='2'/>"; })();
+D.nenuphar = "<rect x='0' y='96' width='240' height='84' fill='#7fb2d6'/><ellipse cx='120' cy='100' rx='104' ry='26' fill='#4f8f4a' stroke='" + INK + "' stroke-width='3'/><ellipse cx='120' cy='96' rx='96' ry='20' fill='#6aa860'/><g stroke='#b5501f' stroke-width='4' stroke-linecap='round' opacity='.85'><path d='M120 116L30 108M120 116L60 124M120 116L120 128M120 116L180 124M120 116L210 108'/></g><path d='M24 96q96 30 192 0' fill='none' stroke='#2f6f3a' stroke-width='3'/><g transform='translate(112 66)'><ellipse cx='8' cy='16' rx='14' ry='10' fill='#6fa64a' stroke='" + INK + "' stroke-width='2.5'/><circle cx='2' cy='8' r='4' fill='#fff' stroke='" + INK + "' stroke-width='2'/><circle cx='14' cy='8' r='4' fill='#fff' stroke='" + INK + "' stroke-width='2'/></g><text x='120' y='158' text-anchor='middle' font-family='Nunito, sans-serif' font-weight='800' font-size='12' fill='#fff'>nervures sous la feuille</text>";
+D.mouflon = "<ellipse cx='120' cy='166' rx='70' ry='8' fill='#d9cfb4'/><path d='M112 70C130 56 160 62 176 84L198 112C202 120 196 126 188 126L160 124C150 132 150 150 156 166H108C104 140 100 110 112 70z' fill='#a8865f' stroke='" + INK + "' stroke-width='4' stroke-linejoin='round'/><path d='M140 70l8-14 6 16' fill='#8f6f4c' stroke='" + INK + "' stroke-width='3' stroke-linejoin='round'/><ellipse cx='192' cy='116' rx='3' ry='2' fill='" + INK + "'/><path d='M118 62c-30-20-62 2-60 30 2 24 30 34 46 18 12-12 4-30-10-28-10 2-12 14-4 18' fill='none' stroke='#c8b08a' stroke-width='18' stroke-linecap='round'/><path d='M118 62c-30-20-62 2-60 30 2 24 30 34 46 18 12-12 4-30-10-28' fill='none' stroke='" + INK + "' stroke-width='3'/><circle cx='158' cy='88' r='4' fill='" + INK + "'/>";
+D.ormeau = "<ellipse cx='96' cy='94' rx='76' ry='52' fill='#9c7b5a' stroke='" + INK + "' stroke-width='4'/><path d='M56 70c30-30 90-20 102 20' fill='none' stroke='#7a5d42' stroke-width='3'/><g fill='#5f4630'><circle cx='70' cy='70' r='5'/><circle cx='88' cy='62' r='5'/><circle cx='108' cy='60' r='5'/><circle cx='128' cy='64' r='5'/><circle cx='146' cy='74' r='5'/></g><g transform='translate(176 46)'><rect x='0' y='0' width='54' height='96' rx='6' fill='#e8e3ee' stroke='" + INK + "' stroke-width='3'/><g fill='#cdbfe0' stroke='#9b8fb5' stroke-width='1'><rect x='4' y='6' width='22' height='10'/><rect x='28' y='6' width='22' height='10'/><rect x='-6' y='20' width='22' height='10'/><rect x='18' y='20' width='22' height='10'/><rect x='4' y='34' width='22' height='10'/><rect x='28' y='34' width='22' height='10'/><rect x='-6' y='48' width='22' height='10'/><rect x='18' y='48' width='22' height='10'/><rect x='4' y='62' width='22' height='10'/><rect x='28' y='62' width='22' height='10'/><rect x='18' y='76' width='22' height='10'/></g></g><text x='203' y='158' text-anchor='middle' font-family='Nunito, sans-serif' font-weight='800' font-size='12' fill='" + INK + "'>la nacre</text>";
+D.porcepic = (function(){ var s = "<ellipse cx='120' cy='158' rx='86' ry='9' fill='#d9cfb4'/><path d='M40 140c0-50 40-80 86-80 40 0 74 30 74 70 0 10-6 14-16 14H52c-8 0-12-2-12-4z' fill='#6b5843' stroke='" + INK + "' stroke-width='4'/>", i; for (i = 0; i < 22; i++){ var a = Math.PI * (1.05 + i * .042), x1 = 120 + 64 * Math.cos(a) * 1.2, y1 = 120 + 52 * Math.sin(a), x2 = 120 + 94 * Math.cos(a) * 1.25, y2 = 120 + 86 * Math.sin(a); s += "<path d='M" + x1.toFixed(1) + " " + y1.toFixed(1) + "L" + x2.toFixed(1) + " " + y2.toFixed(1) + "' stroke='#efe6d2' stroke-width='3.5' stroke-linecap='round'/><circle cx='" + x2.toFixed(1) + "' cy='" + y2.toFixed(1) + "' r='2' fill='" + INK + "'/>"; } return s + "<circle cx='190' cy='124' r='4' fill='" + INK + "'/><ellipse cx='202' cy='134' rx='6' ry='4' fill='" + INK + "'/>"; })();
+D.moule = "<path d='M0 150h240v30H0z' fill='#8e8982'/><path d='M30 150q40-14 70 0t70-6 70 4' fill='none' stroke='#6f6a63' stroke-width='3'/><path d='M80 120c10-50 60-80 110-78 10 20-10 70-60 90-20 8-46 4-50-12z' fill='#273a6a' stroke='" + INK + "' stroke-width='4'/><path d='M96 116c20-30 50-50 88-62' fill='none' stroke='#4c66a6' stroke-width='3'/><g stroke='#c8a85a' stroke-width='2.5' fill='none'><path d='M92 128q-10 12-24 22'/><path d='M98 130q-4 10-8 20'/><path d='M104 130q4 10 10 20'/><path d='M110 128q12 8 24 22'/></g><g fill='#c8a85a'><circle cx='68' cy='150' r='4'/><circle cx='90' cy='150' r='4'/><circle cx='114' cy='150' r='4'/><circle cx='134' cy='150' r='4'/></g><path d='M0 40q30-12 60 0t60 0' fill='none' stroke='#7fb2d6' stroke-width='4'/>";
+
+/* flèches de force sur le grand dessin : [x1, y1, x2, y2] */
+var SPEC = [
+ { id:"oeuf", nom:"La coquille d’œuf", lat:"œuf de poule", force:"comp", react:"comp", fl:[[120, 0, 120, 26], [24, 96, 60, 96], [216, 96, 180, 96]],
+   car:"Une coquille <b>mince mais bombée</b>, en forme de dôme.",
+   expl:"La forme courbe répartit la poussée sur toute la coquille au lieu de la concentrer à un seul endroit. C’est pourquoi une poule peut couver ses œufs sans les écraser.",
+   inv:"Les dômes et les arches des bâtiments", pri:"Même principe", invx:"Depuis des siècles, les bâtisseurs utilisent des dômes et des arches pour couvrir de grands espaces : leur forme courbe répartit le poids vers les appuis, comme la coquille." },
+ { id:"tortue", nom:"La carapace de la tortue", lat:"tortue peinte", force:"comp", react:"comp", fl:[[120, 8, 120, 50], [60, 40, 84, 64], [180, 40, 156, 64]],
+   car:"Une <b>carapace bombée</b>, faite de plaques d’os soudées entre elles.",
+   expl:"Quand un prédateur mord ou essaie d’écraser la tortue, la carapace bombée répartit la force sur toutes les plaques. La tortue peut aussi y rentrer sa tête et ses pattes.",
+   inv:"La coque rigide et bombée d’un casque", pri:"Même principe", invx:"Un casque a une coque dure et arrondie qui étale la force d’un coup sur une grande surface, au lieu de la laisser se concentrer sur un seul point de la tête." },
+ { id:"arbre", nom:"L’arbre dans le vent", lat:"érable à sucre", force:"flex", react:"flex", pivot:"120 140", fl:[[4, 40, 60, 40], [4, 70, 50, 70], [4, 100, 66, 100]],
+   car:"Un <b>tronc qui plie sans casser</b>, et des <b>racines</b> qui s’étalent dans le sol.",
+   expl:"Le vent pousse sur les branches et fait plier l’arbre. Le bois est assez souple pour plier puis revenir, et les racines ancrent l’arbre pour qu’il ne soit pas arraché.",
+   inv:"Les gratte-ciel conçus pour se balancer un peu au vent, avec des fondations profondes", pri:"Même principe", invx:"Une très haute tour n’est pas parfaitement rigide : elle peut se balancer un peu sans se briser, et des fondations profondes l’ancrent dans le sol, comme les racines." },
+ { id:"bambou", nom:"La tige de bambou", lat:"bambou", force:"flex", react:"flex", pivot:"100 164", fl:[[4, 30, 48, 30], [4, 60, 48, 60]],
+   car:"Une <b>tige creuse</b>, séparée en sections par des <b>cloisons</b> (les nœuds).",
+   expl:"Un tube creux résiste presque aussi bien à la flexion qu’une tige pleine, en étant beaucoup plus léger. Les cloisons empêchent la tige de s’aplatir quand elle plie au vent.",
+   inv:"Le cadre de vélo fait de tubes creux", pri:"Même principe", invx:"Les cadres de vélo, les poteaux et les échafaudages utilisent des tubes creux : ils sont légers et résistent bien à la flexion. Dans certaines régions d’Asie, on construit même des échafaudages en bambou." },
+ { id:"araignee", nom:"La toile d’araignée", lat:"épeire diadème", force:"tens", react:"tens", fl:[[120, 88, 16, 88], [120, 88, 224, 88]],
+   car:"Un <b>fil de soie</b> à la fois très solide et un peu élastique.",
+   expl:"Quand un insecte frappe la toile, les fils sont étirés. La soie s’étire un peu sans casser, puis retient la proie. Pour son poids, c’est l’un des matériaux les plus solides de la nature.",
+   inv:"Des fibres et des cordes ultrarésistantes fabriquées en imitant la soie", pri:"Inspiré de la nature", invx:"Des chercheurs essaient de fabriquer de la soie d’araignée artificielle pour créer des cordes, des tissus et des fils très légers et très résistants." },
+ { id:"nenuphar", nom:"Le nénuphar géant", lat:"Victoria amazonica", force:"flex", react:"comp", fl:[[120, 28, 120, 62], [70, 40, 70, 74], [170, 40, 170, 74]],
+   car:"Une feuille immense, soutenue par des <b>nervures épaisses</b> qui partent du centre, en dessous.",
+   expl:"Les nervures rayonnantes et les nervures qui les relient empêchent la grande feuille de plier sous un poids. Elle peut porter une charge étonnante si le poids est bien réparti.",
+   inv:"Le Crystal Palace de Londres, un immense bâtiment de verre et de fer construit en 1851", pri:"Inspiré de la nature", invx:"Le jardinier et architecte Joseph Paxton a cultivé ce nénuphar. Les nervures de la feuille l’ont inspiré pour concevoir la structure du Crystal Palace." },
+ { id:"mouflon", nom:"Les cornes du mouflon", lat:"mouflon d’Amérique", force:"choc", react:"choc", fl:[[4, 80, 44, 84], [4, 110, 46, 104]],
+   car:"De <b>grosses cornes enroulées</b> et un crâne solide.",
+   expl:"Les mâles se battent en se fonçant dessus tête contre tête. La forme en spirale des cornes aide à disperser l’énergie du choc, ce qui protège leur cerveau.",
+   inv:"Des casques de sport conçus en étudiant la tête du mouflon", pri:"Inspiré de la nature", invx:"Des chercheurs en génie étudient les cornes du mouflon pour concevoir des casques qui protègent mieux le cerveau lors d’un impact." },
+ { id:"ormeau", nom:"La coquille de l’ormeau", lat:"ormeau", force:"choc", react:"choc", fl:[[96, 0, 96, 36], [4, 94, 30, 94]],
+   car:"L’intérieur de la coquille est tapissé de <b>nacre</b>, faite de minuscules couches empilées comme des briques.",
+   expl:"Quand un crabe ou un poisson frappe la coquille, une fissure qui commence doit faire des détours entre les « briques ». Elle s’arrête avant de traverser toute la coquille.",
+   inv:"Des matériaux en couches plus résistants aux chocs", pri:"Inspiré de la nature", invx:"Des chercheurs imitent la structure en briques de la nacre pour fabriquer des céramiques et des verres qui résistent mieux aux coups." },
+ { id:"porcepic", nom:"Les piquants du porc-épic", lat:"porc-épic d’Amérique", force:"tens", react:"tens", fl:[[210, 30, 236, 10], [30, 30, 6, 10]],
+   car:"Des milliers de <b>piquants</b> dont la pointe est couverte de minuscules <b>barbes</b> tournées vers l’arrière.",
+   expl:"Si un prédateur attaque, les piquants se détachent et s’accrochent dans sa peau. Quand il tire pour les enlever, les barbes s’accrochent : elles résistent à la tension, ce qui décourage l’attaquant.",
+   inv:"Des aiguilles et des agrafes médicales à petites barbes", pri:"Inspiré de la nature", invx:"Des chercheurs ont étudié les barbes du porc-épic pour imaginer des aiguilles qui entrent plus facilement et des agrafes qui tiennent mieux dans les tissus." },
+ { id:"moule", nom:"Les filaments de la moule", lat:"moule bleue", force:"tens", react:"tens", fl:[[104, 132, 104, 96], [150, 60, 214, 20]],
+   car:"Des <b>filaments solides</b> collés à la roche par de petites plaques de colle naturelle.",
+   expl:"Les vagues tirent sans arrêt sur la moule pour l’arracher. Ses filaments résistent à cette tension et sa colle tient même sous l’eau.",
+   inv:"Des colles qui tiennent sous l’eau, pour les bateaux ou en médecine", pri:"Inspiré de la nature", invx:"Des chercheurs étudient la colle de la moule pour créer des colles qui fonctionnent dans l’eau, par exemple pour refermer des plaies." }
+];
+
+/* ---------- état ---------- */
+var ST = SPEC.map(function(){ return { f:null, i:null, fok:false, iok:false }; });
+var cur = 0, PTS = 0, ORD = {};
+function melanger(n){ var a = [], i, j, t; for (i = 0; i < n; i++) a.push(i); for (i = n - 1; i > 0; i--){ j = Math.floor(Math.random() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function fait(k){ return ST[k].i !== null; }
+function mini(id, w, h){ return "<svg class='th' viewBox='0 0 240 180'>" + D[id] + "</svg>"; }
+
+function rendreRail(){
+  var h = "", k, n = 0;
+  for (k = 0; k < SPEC.length; k++){
+    if (fait(k)) n++;
+    h += "<button class='sp" + (fait(k) ? " done" : "") + "' data-k='" + k + "'" + (k === cur ? " aria-current='true'" : "") + " aria-label='" + SPEC[k].nom.replace(/'/g, "’") + "'>" + mini(SPEC[k].id) + "<span class='nm'>" + SPEC[k].nom.replace(/^(La |Le |Les |L’)/, "") + "</span><span class='ck'><svg viewBox='0 0 24 24' fill='none' stroke='#fff' stroke-width='4' stroke-linecap='round'><path d='M5 12l5 5 9-10'/></svg></span></button>";
+  }
+  $("rail").innerHTML = h;
+  var bs = $("rail").querySelectorAll(".sp");
+  for (k = 0; k < bs.length; k++) bs[k].onclick = function(){ cur = parseInt(this.getAttribute("data-k"), 10); rendreTout(true); };
+  $("prog").textContent = n + (n > 1 ? " spécimens" : " spécimen") + " sur 10";
+  $("pts").textContent = PTS + (PTS > 1 ? " points" : " point");
+}
+function rendrePlanche(anim){
+  var s = SPEC[cur];
+  $("nom").textContent = s.nom; $("lat").textContent = s.lat; $("car").innerHTML = "Caractéristique&nbsp;: " + s.car;
+  $("big").innerHTML = "<g id='spec'>" + D[s.id] + "</g><g id='arrows' opacity='0'></g>";
+  if (anim) gsap.fromTo("#big", { opacity:0, y:10 }, { opacity:1, y:0, duration:.35 });
+  if (ST[cur].f !== null) dessinerForces(false);
+}
+function fleche(a, col){
+  var x1 = a[0], y1 = a[1], x2 = a[2], y2 = a[3], an = Math.atan2(y2 - y1, x2 - x1), h = 10;
+  return "<path d='M" + x1 + " " + y1 + "L" + x2 + " " + y2 + "M" + (x2 - h * Math.cos(an - .5)).toFixed(1) + " " + (y2 - h * Math.sin(an - .5)).toFixed(1) + "L" + x2 + " " + y2 + "L" + (x2 - h * Math.cos(an + .5)).toFixed(1) + " " + (y2 - h * Math.sin(an + .5)).toFixed(1) + "' fill='none' stroke='" + col + "' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/>";
+}
+function dessinerForces(anim){
+  var s = SPEC[cur], col = FORCES[s.force].col, h = "", i;
+  for (i = 0; i < s.fl.length; i++) h += "<g class='ar'>" + fleche(s.fl[i], col) + "</g>";
+  $("arrows").innerHTML = h;
+  if (!anim || !gsap.timeline){ $("arrows").setAttribute("opacity", "1"); return; }
+  var tl = gsap.timeline();
+  tl.set("#arrows", { opacity:1 });
+  tl.fromTo("#arrows .ar", { opacity:0 }, { opacity:1, duration:.3, stagger:.12 });
+  if (s.react === "comp") tl.to("#spec", { scaleY:.95, transformOrigin:"50% 100%", duration:.35, repeat:3, yoyo:true, ease:"sine.inOut" }, "<");
+  else if (s.react === "tens") tl.to("#spec", { scaleX:1.04, transformOrigin:"50% 50%", duration:.35, repeat:3, yoyo:true, ease:"sine.inOut" }, "<");
+  else if (s.react === "flex") tl.to("#spec", { rotation:5, svgOrigin:s.pivot, duration:.5, repeat:3, yoyo:true, ease:"sine.inOut" }, "<");
+  else tl.to("#spec", { x:5, duration:.06, repeat:7, yoyo:true, ease:"none" }, "<");
+}
+function rendreEtapes(){
+  var s = SPEC[cur], st = ST[cur], h = "", k;
+  h += "<div class='k'>Étape 1 · La force</div><div class='qq'>Contre quelle force cette caractéristique protège-t-elle " + s.nom.replace(/^La /, "la ").replace(/^Le /, "le ").replace(/^Les /, "les ").replace(/^L’/, "l’") + "&nbsp;?</div><div class='forces'>";
+  ["comp", "tens", "flex", "choc"].forEach(function(f){
+    var cls = st.f === null ? "" : (f === s.force ? " good" : (f === st.f ? " bad" : ""));
+    h += "<button class='fo" + cls + "' data-f='" + f + "'" + (st.f !== null ? " disabled" : "") + "><svg viewBox='0 0 48 24'>" + FORCES[f].ico + "</svg><span>" + FORCES[f].nom + "<small>" + FORCES[f].def + "</small></span></button>";
+  });
+  h += "</div>";
+  if (st.f !== null){
+    h += "<div class='fb'><b style='color:" + (st.fok ? "var(--ok)" : "var(--warn)") + "'>" + (st.fok ? "Bien vu." : "C’est plutôt " + (s.force === "choc" ? "le " : "la ") + FORCES[s.force].nom.toLowerCase() + ".") + "</b>" + s.expl + "</div><hr class='sep'>";
+    h += "<div class='k'>Étape 2 · L’invention</div><div class='qq'>Quelle invention humaine utilise la même idée&nbsp;?</div><div class='opts'>";
+    var opts = ORD[cur];
+    if (!opts){ var autres = melanger(SPEC.length).filter(function(j){ return j !== cur; }).slice(0, 2); opts = [cur].concat(autres); opts = melanger(3).map(function(j){ return opts[j]; }); ORD[cur] = opts; }
+    for (k = 0; k < 3; k++){
+      var j = opts[k], c2 = st.i === null ? "" : (j === cur ? " good" : (j === st.i ? " bad" : ""));
+      h += "<button class='qo" + c2 + "' data-i='" + j + "'" + (st.i !== null ? " disabled" : "") + ">" + SPEC[j].inv + "</button>";
+    }
+    h += "</div>";
+    if (st.i !== null){
+      h += "<div class='fb'><span class='tag " + (s.pri === "Inspiré de la nature" ? "ins" : "pri") + "'>" + s.pri + "</span><b style='color:" + (st.iok ? "var(--ok)" : "var(--warn)") + "'>" + (st.iok ? "Exactement." : "La bonne réponse est en vert.") + "</b>" + s.invx + "</div>";
+      var suiv = -1, m; for (m = 1; m <= SPEC.length; m++){ var c3 = (cur + m) % SPEC.length; if (!fait(c3)){ suiv = c3; break; } }
+      h += "<div class='row'>" + (suiv !== -1 ? "<button class='b main' id='bSuiv'>Spécimen suivant&nbsp;: " + SPEC[suiv].nom.replace(/^(La |Le |Les |L’)/, "") + "</button>" : "<button class='b main' id='bBur'>Aller au bureau des inventeurs</button>") + "</div>";
+      $("steps").innerHTML = h;
+      if ($("bSuiv")) $("bSuiv").onclick = function(){ cur = suiv; rendreTout(true); };
+      if ($("bBur")) $("bBur").onclick = function(){ ouvrirOnglet("pBur"); };
+      return;
+    }
+  }
+  $("steps").innerHTML = h;
+  var fs = $("steps").querySelectorAll(".fo:not([disabled])");
+  for (k = 0; k < fs.length; k++) fs[k].onclick = choisirForce;
+  var is = $("steps").querySelectorAll(".qo:not([disabled])");
+  for (k = 0; k < is.length; k++) is[k].onclick = choisirInvention;
+}
+function choisirForce(){
+  var st = ST[cur], f = this.getAttribute("data-f");
+  st.f = f; st.fok = f === SPEC[cur].force; if (st.fok) PTS += 2;
+  rendreEtapes(); rendreRail(); dessinerForces(true);
+  gsap.fromTo("#steps .fb", { opacity:0, y:8 }, { opacity:1, y:0, duration:.35 });
+}
+function choisirInvention(){
+  var st = ST[cur], i = parseInt(this.getAttribute("data-i"), 10);
+  st.i = i; st.iok = i === cur; if (st.iok) PTS += 2;
+  rendreEtapes(); rendreRail();
+  gsap.fromTo("#steps .fb:last-of-type", { opacity:0, y:8 }, { opacity:1, y:0, duration:.35 });
+  var n = 0, k; for (k = 0; k < SPEC.length; k++) if (fait(k)) n++;
+  if (n === SPEC.length){ toast("Galerie complète : tu as étudié les dix spécimens"); confettis(); }
+}
+function rendreTout(anim){ rendreRail(); rendrePlanche(anim); rendreEtapes(); }
+
+/* ---------- bureau des inventeurs ---------- */
+var PROB = [
+  { q:"Un casque de vélo doit mieux protéger le cerveau lors d’une chute.", ok:["mouflon", "tortue"], e:"Le mouflon disperse l’énergie des chocs tête contre tête, et la tortue étale la force sur une coque bombée. Les deux idées servent dans un casque." },
+  { q:"Le toit d’un aréna doit couvrir une très grande surface sans piliers au milieu.", ok:["oeuf", "nenuphar"], e:"Un dôme, comme la coquille d’œuf, répartit le poids vers les bords. Les nervures du nénuphar géant ont inspiré la charpente du Crystal Palace." },
+  { q:"Une tour de 60 étages doit résister aux grands vents.", ok:["arbre", "bambou"], e:"L’arbre plie sans casser et s’ancre par ses racines. Le bambou est un tube creux, léger et résistant à la flexion." },
+  { q:"Une corde de sauvetage doit être légère et ne pas casser quand on tire très fort dessus.", ok:["araignee"], e:"La soie d’araignée résiste très bien à la tension pour son poids. Des chercheurs essaient de la fabriquer artificiellement." },
+  { q:"Un pansement doit coller sur une peau mouillée.", ok:["moule"], e:"La colle de la moule tient sous l’eau malgré les vagues. Des chercheurs s’en inspirent pour créer des colles médicales." },
+  { q:"L’écran d’un téléphone doit mieux résister aux chocs sans se fissurer.", ok:["ormeau"], e:"La nacre de l’ormeau, empilée comme des briques, oblige les fissures à faire des détours et les arrête." },
+  { q:"Une agrafe médicale doit bien tenir dans la peau sans l’abîmer.", ok:["porcepic"], e:"Les minuscules barbes du porc-épic entrent facilement et résistent quand on tire. Des chercheurs s’en servent pour imaginer de meilleures agrafes." }
+];
+var PST = PROB.map(function(){ return null; }), pc = 0;
+function rendreProbleme(){
+  var p = PROB[pc], st = PST[pc], h = "<div class='dots'>", k;
+  for (k = 0; k < PROB.length; k++) h += "<i class='" + (k === pc ? "on" : (PST[k] && PST[k].ok ? "ok" : "")) + "'></i>";
+  h += "</div><div class='k'>Problème " + (pc + 1) + " sur " + PROB.length + "</div><div class='qq'>" + p.q + " Quel ingénieur de la nature devrais-tu étudier&nbsp;?</div><div class='pick'>";
+  for (k = 0; k < SPEC.length; k++){
+    var s = SPEC[k], cls = "";
+    if (st){ if (p.ok.indexOf(s.id) !== -1) cls = " good"; else if (st.pick === s.id) cls = " bad"; }
+    h += "<button class='pk" + cls + "' data-id='" + s.id + "'" + (st ? " disabled" : "") + "><svg viewBox='0 0 240 180'>" + D[s.id] + "</svg>" + s.nom.replace(/^(La |Le |Les |L’)/, "") + "</button>";
+  }
+  h += "</div>";
+  if (st){
+    h += "<div class='fb'><b style='color:" + (st.ok ? "var(--ok)" : "var(--warn)") + "'>" + (st.ok ? "Bon choix d’ingénieur." : "Regarde les choix en vert.") + "</b>" + p.e + "</div><div class='row'>";
+    if (pc < PROB.length - 1) h += "<button class='b main' id='pNext'>Problème suivant</button>";
+    else h += "<button class='b main' id='pRe'>Recommencer le bureau</button>";
+    h += "</div>";
+  }
+  $("prob").innerHTML = h;
+  if (!st){ var bs = $("prob").querySelectorAll(".pk"); for (k = 0; k < bs.length; k++) bs[k].onclick = choisirAnimal; }
+  if ($("pNext")) $("pNext").onclick = function(){ pc++; rendreProbleme(); gsap.fromTo("#prob", { opacity:0, x:16 }, { opacity:1, x:0, duration:.3 }); };
+  if ($("pRe")) $("pRe").onclick = function(){ PST = PROB.map(function(){ return null; }); pc = 0; rendreProbleme(); majBur(); };
+}
+function choisirAnimal(){
+  var id = this.getAttribute("data-id"), ok = PROB[pc].ok.indexOf(id) !== -1;
+  PST[pc] = { pick:id, ok:ok }; if (ok) PTS += 3;
+  rendreProbleme(); rendreRail(); majBur();
+  if (pc === PROB.length - 1){ var n = 0, k; for (k = 0; k < PROB.length; k++) if (PST[k] && PST[k].ok) n++; if (n >= 6){ toast("Bureau des inventeurs : " + n + " problèmes sur 7 bien résolus"); confettis(); } }
+}
+function majBur(){ var n = 0, k; for (k = 0; k < PROB.length; k++) if (PST[k] && PST[k].ok) n++; $("nBur").textContent = n + "/7"; }
+
+/* ---------- utilitaires ---------- */
+var toastT = null;
+function toast(txt){ var t = $("toast"); t.textContent = txt; gsap.fromTo(t, { autoAlpha:0, y:-12 }, { autoAlpha:1, y:0, duration:.3 }); clearTimeout(toastT); toastT = setTimeout(function(){ gsap.to(t, { autoAlpha:0, duration:.4 }); }, 3400); }
+var cf = $("conf"), cg = cf.getContext("2d"), parts = [], cfOn = false;
+function confettis(){
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  cf.width = window.innerWidth; cf.height = window.innerHeight;
+  var cols = ["#1f5fbf", "#c0392b", "#7a4fb5", "#b5501f", "#1f7a4a"], i;
+  for (i = 0; i < 150; i++) parts.push({ x:cf.width / 2 + (Math.random() - .5) * 240, y:cf.height * .35, vx:(Math.random() - .5) * 16, vy:-Math.random() * 15 - 4, r:Math.random() * 6, c:cols[i % 5], s:6 + Math.random() * 6, life:0 });
+  if (!cfOn){ cfOn = true; requestAnimationFrame(cfLoop); }
+}
+function cfLoop(){
+  cg.clearRect(0, 0, cf.width, cf.height);
+  for (var i = parts.length - 1; i >= 0; i--){ var p = parts[i]; p.vy += .45; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += .15; p.life++;
+    cg.save(); cg.translate(p.x, p.y); cg.rotate(p.r); cg.fillStyle = p.c; cg.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cg.restore();
+    if (p.y > cf.height + 20 || p.life > 240) parts.splice(i, 1); }
+  if (parts.length) requestAnimationFrame(cfLoop); else { cfOn = false; cg.clearRect(0, 0, cf.width, cf.height); }
+}
+function ouvrirOnglet(p){
+  var ts = qa(".tab"), k;
+  for (k = 0; k < ts.length; k++) ts[k].setAttribute("aria-selected", ts[k].getAttribute("data-p") === p ? "true" : "false");
+  var ps = qa(".panel"); for (k = 0; k < ps.length; k++) ps[k].classList.toggle("on", ps[k].id === p);
+  gsap.fromTo("#" + p, { opacity:0 }, { opacity:1, duration:.25 });
+}
+(function(){ var ts = qa(".tab"), i; for (i = 0; i < ts.length; i++) ts[i].onclick = function(){ ouvrirOnglet(this.getAttribute("data-p")); }; })();
+
+/* ---------- plein écran compatible Google Sites ---------- */
+function enPE(){ return document.fullscreenElement || document.webkitFullscreenElement; }
+function majFull(){ $("fullLbl").textContent = (enPE() || document.body.classList.contains("grand")) ? "Quitter" : "Plein écran"; }
+function modeGrand(){ document.body.classList.toggle("grand"); majFull(); }
+function ouvrirNouvelOnglet(){
+  if (window.self === window.top){ modeGrand(); return; }
+  var balise = "scr" + "ipt";
+  var inj = "<" + balise + ">window.__ETAT__=" + JSON.stringify({ st:ST, cur:cur, pts:PTS, ord:ORD, pst:PST, pc:pc }) + ";<" + "/" + balise + ">";
+  var url = URL.createObjectURL(new Blob([SOURCE.replace("<head>", "<head>" + inj)], { type:"text/html;charset=utf-8" }));
+  var w = null; try { w = window.open(url, "_blank"); } catch (e) { w = null; }
+  if (!w) modeGrand();
+}
+$("bFull").onclick = function(){
+  if (document.body.classList.contains("grand")){ modeGrand(); return; }
+  if (enPE()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  var d = document.documentElement, req = d.requestFullscreen || d.webkitRequestFullscreen, p = null;
+  if (!req){ ouvrirNouvelOnglet(); return; }
+  try { p = req.call(d); } catch (e) { ouvrirNouvelOnglet(); return; }
+  if (p && p.then) p.then(majFull, function(){ ouvrirNouvelOnglet(); });
+};
+document.addEventListener("fullscreenchange", majFull);
+document.addEventListener("webkitfullscreenchange", majFull);
+
+if (window.__ETAT__){ var E = window.__ETAT__; ST = E.st; cur = E.cur; PTS = E.pts; ORD = E.ord; PST = E.pst; pc = E.pc; }
+rendreTout(false); rendreProbleme(); majBur();
+</script>
+</body>
+</html>

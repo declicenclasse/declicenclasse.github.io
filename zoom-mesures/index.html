@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le grand zoom des mesures</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Mise en page : une grande droite sur papier quadrillé au centre, les onglets au-dessus,
+   le panneau du mode choisi en dessous. Une couleur par valeur de position, partout la même. */
+:root{
+  color-scheme: light;
+  --fond:#eaf2f7;
+  --papier:#ffffff;
+  --encre:#12283b;
+  --encre-douce:#4a6277;
+  --trait:#cddbe6;
+  --accent:#0c8599;
+  --accent-pale:#dff3f5;
+  --soleil:#ffd43b;
+  --alerte:#c2255c;
+  --reussi:#2b8a3e;
+  --titre:"Fredoka","Trebuchet MS",sans-serif;
+  --texte:"Nunito","Segoe UI",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--fond);color:var(--encre);font-family:var(--texte);font-size:18px;line-height:1.45;margin:0}
+.app{max-width:1320px;margin:0 auto;padding-block:18px 28px;padding-inline:clamp(16px,2.5vw,32px);display:flex;flex-direction:column;gap:16px}
+.entete{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+h1{font-family:var(--titre);font-weight:700;font-size:clamp(26px,3.4vw,42px);margin:0;line-height:1.05;text-wrap:balance}
+h1 span{color:var(--accent)}
+.onglets{display:flex;flex-wrap:wrap;gap:8px}
+button{font-family:var(--texte);font-weight:800;font-size:18px;min-height:54px;padding:8px 20px;border-radius:14px;border:2px solid var(--encre);background:var(--papier);color:var(--encre);cursor:pointer}
+button:hover{background:var(--accent-pale)}
+button:focus-visible{outline:4px solid var(--soleil);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default;background:var(--papier)}
+button[aria-pressed="true"]{background:var(--encre);color:#ffffff}
+.scene{background:var(--papier);border:2px solid var(--encre);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.fil{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:12px 14px;border-bottom:2px solid var(--trait);min-height:62px}
+.fil .zoom{font-family:var(--titre);font-weight:700;font-size:20px;background:var(--soleil);color:var(--encre);border-radius:999px;padding:4px 14px;margin-right:6px;white-space:nowrap}
+.fil button{min-height:40px;font-size:16px;padding:4px 12px;border-radius:999px;border-width:2px;font-variant-numeric:tabular-nums}
+.fil .fleche{color:var(--encre-douce);font-weight:800}
+.toile{position:relative;width:100%;background-color:var(--papier);
+  background-image:linear-gradient(var(--trait) 1px,transparent 1px),linear-gradient(90deg,var(--trait) 1px,transparent 1px);
+  background-size:28px 28px;background-position:center}
+canvas{display:block;width:100%;height:340px;cursor:pointer;touch-action:manipulation}
+.barre{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;border-top:2px solid var(--trait)}
+.message{flex:1 1 320px;min-width:0;font-weight:700;font-size:clamp(18px,1.7vw,23px);margin:0}
+.panneau{background:var(--papier);border:2px solid var(--encre);border-radius:20px;padding:18px clamp(14px,2vw,24px);display:flex;flex-direction:column;gap:14px}
+.panneau p{margin:0;max-width:68ch}
+.consigne{font-size:clamp(18px,1.6vw,22px)}
+.tableau{display:flex;gap:6px;align-items:stretch;overflow-x:auto;padding-bottom:4px}
+.case{flex:1 1 0;min-width:44px;border:3px solid var(--c);border-radius:14px;text-align:center;padding:8px 4px;display:flex;flex-direction:column;gap:2px;background:var(--papier)}
+.case b{font-family:var(--titre);font-size:clamp(30px,4vw,52px);line-height:1;color:var(--c);font-variant-numeric:tabular-nums}
+.case small{font-size:13px;font-weight:800;color:var(--encre-douce);line-height:1.15}
+.case.actif{background:var(--c)}
+.case.actif b,.case.actif small{color:#ffffff}
+.virgule{font-family:var(--titre);font-size:clamp(34px,4vw,56px);align-self:center;font-weight:700}
+.choix{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.choix .etiquette{font-weight:800;margin-right:4px}
+.cible{font-family:var(--titre);font-weight:700;font-size:clamp(34px,5vw,64px);line-height:1;font-variant-numeric:tabular-nums}
+.cible em{font-style:normal;color:var(--alerte)}
+.rangee{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.rangee .etiquette{font-weight:800;min-width:92px}
+.bond-plus{border-color:#0c8599;color:#0b6b7a}
+.bond-moins{border-color:#c2255c;color:#a61e4d}
+.bond-plus,.bond-moins{font-size:22px;font-variant-numeric:tabular-nums;min-width:112px}
+.suivi{font-weight:700;font-size:clamp(18px,1.6vw,22px);font-variant-numeric:tabular-nums}
+.pointage{font-family:var(--titre);font-weight:600;font-size:20px;background:var(--accent-pale);border-radius:999px;padding:6px 16px}
+.credit{font-size:14px;color:var(--encre-douce);text-align:right;margin:0}
+@media (max-width:560px){
+  body{font-size:16px}
+  canvas{height:300px}
+  .case small{display:none}
+  button{font-size:16px;padding:8px 14px}
+  .bond-plus,.bond-moins{min-width:92px;font-size:19px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="entete">
+    <h1>Le grand zoom <span>des mesures</span></h1>
+    <div class="onglets" role="group" aria-label="Choisir une activité">
+      <button type="button" id="ong-explorer" aria-pressed="true">Explorer</button>
+      <button type="button" id="ong-convertir" aria-pressed="false">Convertir</button>
+    </div>
+  </div>
+
+  <div class="scene">
+    <div class="fil" id="fil"></div>
+    <div class="toile"><canvas id="regle" role="img" aria-label="Règle à zoom, du kilomètre au millimètre"></canvas></div>
+    <div class="barre">
+      <p class="message" id="message" aria-live="polite"></p>
+      <button type="button" id="btn-reculer">Reculer d'un cran</button>
+      <button type="button" id="btn-debut">Revenir au kilomètre</button>
+    </div>
+  </div>
+
+  <div class="panneau" id="pan-explorer">
+    <p class="consigne" id="explication"></p>
+    <p class="consigne" id="position"></p>
+    <div class="tableau" id="tableau" aria-label="Tableau de conversion"></div>
+  </div>
+
+  <div class="panneau" id="pan-convertir" hidden>
+    <div class="rangee">
+      <div class="cible" id="question"></div>
+      <span class="pointage" id="pointage">0 réussie</span>
+    </div>
+    <div class="rangee" id="choix"></div>
+    <p class="suivi" id="retour" aria-live="polite"></p>
+    <div class="tableau" id="tabconv" aria-label="Tableau de conversion"></div>
+    <div class="rangee"><button type="button" id="conv-nouveau">Une autre conversion</button></div>
+  </div>
+
+  <p class="credit">Outil conçu par M. Rodrigue Oligny, EAO</p>
+</div>
+
+<script>
+(function(){
+  // Toutes les longueurs sont comptées en millimètres.
+  var U = [
+    {sym:"km", nom:"kilomètre", mm:1000000, repere:"environ 12 minutes de marche", coul:"#6741d9"},
+    {sym:"hm", nom:"hectomètre", mm:100000, repere:"à peu près la longueur d'un terrain de soccer", coul:"#1971c2"},
+    {sym:"dam", nom:"décamètre", mm:10000, repere:"à peu près la longueur d'un autobus scolaire", coul:"#0c8599"},
+    {sym:"m", nom:"mètre", mm:1000, repere:"un très grand pas", coul:"#2b8a3e"},
+    {sym:"dm", nom:"décimètre", mm:100, repere:"à peu près la largeur de ta main", coul:"#b35c00"},
+    {sym:"cm", nom:"centimètre", mm:10, repere:"à peu près la largeur de ton petit doigt", coul:"#d9480f"},
+    {sym:"mm", nom:"millimètre", mm:1, repere:"à peu près l'épaisseur d'une pièce de 10 ¢", coul:"#c2255c"}
+  ];
+  var MAX = 1000000, LMAX = 5;
+  var ENCRE = "#12283b";
+
+  var cv = document.getElementById("regle");
+  var ctx = cv.getContext("2d");
+  var W = 800, H = 340, dpr = 1, pad = 64, axeY = 187;
+  var view = {lo:0, hi:MAX};
+  var anim = null, raf = 0, confettis = [];
+  var reduit = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var nav = {L:0, base:0, choisi:null};
+  var survol = -1, pin = null;
+  var cq = {a:0, b:0, mm:0, fini:false, score:0};
+
+  function el(id){ return document.getElementById(id); }
+  function alea(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+  function borne(n,a,b){ return n < a ? a : (n > b ? b : n); }
+  function ent(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+  function conv(mm, i){
+    var u = U[i].mm, e = Math.floor(mm/u), r = mm % u, s, ch;
+    if (r === 0) { return ent(e); }
+    ch = String(u).length - 1;
+    s = String(r);
+    while (s.length < ch) { s = "0" + s; }
+    s = s.replace(/0+$/, "");
+    return ent(e) + "," + s;
+  }
+  function X(v){ return pad + (v - view.lo)/(view.hi - view.lo)*(W - 2*pad); }
+  function V(x){ return view.lo + (x - pad)/(W - 2*pad)*(view.hi - view.lo); }
+  function pas(){ return U[nav.L + 1].mm; }
+  function baseAu(i){ return nav.base - nav.base % U[i].mm; }
+
+  function taille(){
+    var r = cv.getBoundingClientRect();
+    W = Math.max(280, r.width);
+    H = r.height || 340;
+    dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(W*dpr);
+    cv.height = Math.round(H*dpr);
+    pad = W < 560 ? 26 : 64;
+    axeY = Math.round(H*0.55);
+    lancer();
+  }
+
+  function dessiner(){
+    var haut = axeY - 70, bas = axeY + 26;
+    var vG = Math.max(0, V(0)), vD = Math.min(MAX, V(W));
+    var i, s, p, k, h, v, x, j, premier, xa, xb, fs, txt;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+
+    // Le corps de la règle
+    xa = Math.max(-10, X(vG));
+    xb = Math.min(W + 10, X(vD));
+    ctx.fillStyle = "#ffe066";
+    ctx.fillRect(xa, haut, xb - xa, bas - haut);
+    if (survol >= 0 && !anim && nav.L < LMAX) {
+      ctx.fillStyle = "rgba(255,255,255,0.7)";
+      ctx.fillRect(X(nav.base + survol*pas()), haut, X(nav.base + pas()) - X(nav.base), bas - haut);
+    }
+    ctx.strokeStyle = ENCRE;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(xa, haut, xb - xa, bas - haut);
+
+    // Les graduations : chaque unité apparaît quand elle a assez de place.
+    for (i = 0; i < U.length; i++) {
+      s = U[i].mm;
+      p = (W - 2*pad)*s/(view.hi - view.lo);
+      if (p < 6) { continue; }
+      k = borne((p - 6)/30, 0, 1);
+      h = 14 + 50*k;
+      premier = Math.ceil(vG/s - 1e-9)*s;
+      ctx.strokeStyle = U[i].coul;
+      ctx.lineWidth = 2 + 2*k;
+      ctx.globalAlpha = 0.4 + 0.6*k;
+      for (v = premier; v <= vD + 1e-6; v += s) {
+        if (i > 0 && v % U[i-1].mm === 0) { continue; }
+        x = X(v);
+        ctx.beginPath();
+        ctx.moveTo(x, haut);
+        ctx.lineTo(x, haut + h);
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    if (!anim) {
+      // Étiquettes de l'unité en cours
+      p = X(nav.base + pas()) - X(nav.base);
+      fs = p < 44 ? 12 : (p < 80 ? 16 : 22);
+      ctx.font = "800 " + fs + "px Nunito, Arial, sans-serif";
+      ctx.fillStyle = ENCRE;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      for (j = 0; j <= 10; j++) {
+        if (p < 44 && j % 2 === 1) { continue; }
+        txt = j === 0 ? "0" : j + " " + U[nav.L + 1].sym;
+        ctx.fillText(txt, borne(X(nav.base + j*pas()), 22, W - 22), bas + fs + 8);
+      }
+      // La flèche qui montre l'unité entière
+      xa = X(nav.base);
+      xb = X(nav.base + U[nav.L].mm);
+      ctx.strokeStyle = U[nav.L].coul;
+      ctx.fillStyle = U[nav.L].coul;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(xa + 6, haut - 24);
+      ctx.lineTo(xb - 6, haut - 24);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(xa, haut - 24); ctx.lineTo(xa + 14, haut - 32); ctx.lineTo(xa + 14, haut - 16); ctx.closePath();
+      ctx.moveTo(xb, haut - 24); ctx.lineTo(xb - 14, haut - 32); ctx.lineTo(xb - 14, haut - 16); ctx.closePath();
+      ctx.fill();
+      ctx.font = "800 " + (W < 560 ? 18 : 24) + "px Nunito, Arial, sans-serif";
+      ctx.fillText("1 " + U[nav.L].sym + " = 10 " + U[nav.L + 1].sym, (xa + xb)/2, haut - 36);
+    }
+
+    if (pin) {
+      x = X(pin.v);
+      ctx.strokeStyle = pin.coul;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(x, haut - 8);
+      ctx.lineTo(x, bas + 4);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x, bas + 4, 9, 0, Math.PI*2);
+      ctx.fillStyle = pin.coul;
+      ctx.fill();
+    }
+
+    for (j = 0; j < confettis.length; j++) {
+      ctx.save();
+      ctx.translate(confettis[j].x, confettis[j].y);
+      ctx.rotate(confettis[j].r);
+      ctx.fillStyle = confettis[j].coul;
+      ctx.fillRect(-5, -3, 10, 6);
+      ctx.restore();
+    }
+  }
+
+  function image(ts){
+    var encore = false, t, e, w0, w1, w, lo, i, c;
+    raf = 0;
+    if (anim) {
+      if (!anim.t0) { anim.t0 = ts; }
+      t = Math.min(1, (ts - anim.t0)/anim.dur);
+      e = t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
+      w0 = anim.hi0 - anim.lo0;
+      w1 = anim.hi1 - anim.lo1;
+      if (Math.abs(w0 - w1) < 1e-6) { w = w0; lo = anim.lo0 + (anim.lo1 - anim.lo0)*e; }
+      else { w = w0*Math.pow(w1/w0, e); lo = anim.lo1 + (anim.lo0 - anim.lo1)*(w - w1)/(w0 - w1); }
+      view.lo = lo;
+      view.hi = lo + w;
+      if (t >= 1) { view.lo = anim.lo1; view.hi = anim.hi1; anim = null; }
+      else { encore = true; }
+    }
+    if (confettis.length) {
+      for (i = confettis.length - 1; i >= 0; i--) {
+        c = confettis[i];
+        c.x += c.vx; c.y += c.vy; c.vy += 0.25; c.r += c.vr;
+        if (c.y > H + 20) { confettis.splice(i, 1); }
+      }
+      if (confettis.length) { encore = true; }
+    }
+    dessiner();
+    if (encore) { lancer(); }
+  }
+  function lancer(){ if (!raf) { raf = requestAnimationFrame(image); } }
+  function allerA(lo, hi, direct){
+    if (reduit || direct) { view.lo = lo; view.hi = hi; anim = null; lancer(); return; }
+    anim = {lo0:view.lo, hi0:view.hi, lo1:lo, hi1:hi, t0:0, dur:750};
+    lancer();
+  }
+  function feter(){
+    var i;
+    if (reduit) { return; }
+    for (i = 0; i < 70; i++) {
+      confettis.push({x:W/2 + (Math.random() - 0.5)*W*0.5, y:-10 - Math.random()*40, vx:(Math.random() - 0.5)*7, vy:1 + Math.random()*3, r:Math.random()*6, vr:(Math.random() - 0.5)*0.4, coul:U[i % 7].coul});
+    }
+    lancer();
+  }
+  function dire(t){ el("message").textContent = t; }
+
+  function appliquer(direct){
+    survol = -1;
+    allerA(nav.base, nav.base + U[nav.L].mm, direct);
+    majFil();
+    majExplorer();
+    el("btn-reculer").disabled = nav.L === 0;
+    el("btn-debut").disabled = nav.L === 0;
+  }
+
+  function majFil(){
+    var f = el("fil"), i, btn, fl, z;
+    f.textContent = "";
+    z = document.createElement("span");
+    z.className = "zoom";
+    z.textContent = "Zoom ×" + ent(Math.pow(10, nav.L));
+    f.appendChild(z);
+    for (i = 0; i <= nav.L; i++) {
+      if (i > 0) {
+        fl = document.createElement("span");
+        fl.className = "fleche";
+        fl.textContent = "›";
+        f.appendChild(fl);
+      }
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = i === 0 ? "1 km" : U[i].sym + " n° " + (Math.floor(baseAu(i)/U[i].mm) % 10 + 1);
+      btn.style.borderColor = U[i].coul;
+      btn.style.color = U[i].coul;
+      if (i === nav.L) { btn.style.background = U[i].coul; btn.style.color = "#ffffff"; }
+      btn.setAttribute("data-niv", String(i));
+      btn.addEventListener("click", function(ev){
+        var n = parseInt(ev.currentTarget.getAttribute("data-niv"), 10);
+        if (n === nav.L || anim) { return; }
+        nav.base = baseAu(n);
+        nav.L = n;
+        nav.choisi = null;
+        pin = null;
+        appliquer();
+      });
+      f.appendChild(btn);
+    }
+  }
+
+  function majExplorer(){
+    var L = nav.L, g = U[L], pt = U[L + 1], t, val, i, html = "", connu, ch, classe;
+    t = "Tu regardes 1 " + g.nom + " : " + g.repere + ". Il est découpé en 10 " + pt.nom + "s.";
+    if (L > 0) { t += " Dans 1 km, il y a " + ent(MAX/pt.mm) + " " + pt.sym + "."; }
+    el("explication").textContent = t;
+    val = nav.choisi !== null ? nav.choisi : nav.base;
+    if (val === 0) {
+      el("position").textContent = "Repère pour le " + pt.nom + " : " + pt.repere + ".";
+    } else {
+      el("position").textContent = "Depuis le début de la règle, tu es rendu à " + conv(val, 0) + " km = " + conv(val, 3) + " m = " + conv(val, 5) + " cm = " + conv(val, 6) + " mm.";
+    }
+    if (nav.choisi !== null) { dire("Tu as choisi un trait au millimètre près. Lis sa position dans chaque unité."); }
+    else if (L === LMAX) { dire("Dernier étage : les millimètres. Touche un trait."); }
+    else { dire("Touche un " + pt.nom + " pour plonger dedans."); }
+    for (i = 0; i < 7; i++) {
+      connu = (i <= L) || nav.choisi !== null;
+      ch = connu ? String(Math.floor(val/U[i].mm) % 10) : (i === L + 1 ? "?" : "·");
+      classe = "case" + ((i === L + 1 && nav.choisi === null) ? " actif" : "");
+      html += "<div class=\"" + classe + "\" style=\"--c:" + U[i].coul + "\"><b>" + ch + "</b><small>" + U[i].sym + "<br>" + U[i].nom + "</small></div>";
+    }
+    el("tableau").innerHTML = html;
+  }
+
+  function clic(e){
+    var r, x, v, k, tv;
+    if (anim) { return; }
+    r = cv.getBoundingClientRect();
+    x = e.clientX - r.left;
+    v = V(x);
+    k = borne(Math.floor((v - nav.base)/pas()), 0, 9);
+    if (nav.L >= LMAX) {
+      tv = nav.base + borne(Math.round((v - nav.base)/pas()), 0, 10)*pas();
+      nav.choisi = tv;
+      pin = {v:tv, coul:U[6].coul};
+      majExplorer();
+      lancer();
+      return;
+    }
+    nav.base += k*pas();
+    nav.L += 1;
+    nav.choisi = null;
+    pin = null;
+    appliquer();
+  }
+
+  function bouge(e){
+    var r = cv.getBoundingClientRect();
+    var k = Math.floor((V(e.clientX - r.left) - nav.base)/pas());
+    if (k < 0 || k > 9) { k = -1; }
+    if (k !== survol) { survol = k; lancer(); }
+  }
+
+  // ---------- Convertir ----------
+  var PAIRES = [[0,3],[3,0],[3,5],[5,3],[5,6],[6,5],[3,6],[6,3],[3,4],[4,5],[4,3]];
+
+  function melanger(t){
+    var i, j, x;
+    for (i = t.length - 1; i > 0; i--) {
+      j = Math.floor(Math.random()*(i + 1));
+      x = t[i]; t[i] = t[j]; t[j] = x;
+    }
+    return t;
+  }
+
+  function tabConv(mm, iu){
+    var html = "", i, ch, premier = 7, dernier = -1, d, vide;
+    for (i = 0; i < 7; i++) {
+      d = i === 0 ? Math.floor(mm/U[0].mm) : Math.floor(mm/U[i].mm) % 10;
+      if (d !== 0) { if (i < premier) { premier = i; } dernier = i; }
+    }
+    for (i = 0; i < 7; i++) {
+      d = i === 0 ? Math.floor(mm/U[0].mm) : Math.floor(mm/U[i].mm) % 10;
+      vide = (i < premier && i < iu) || (i > dernier && i > iu);
+      ch = vide ? " " : String(d);
+      if (i === iu && dernier > iu) { ch += ","; }
+      html += "<div class=\"case" + (i === iu ? " actif" : "") + "\" style=\"--c:" + U[i].coul + "\"><b>" + ch + "</b><small>" + U[i].sym + "</small></div>";
+    }
+    return html;
+  }
+
+  function nouvelleConversion(){
+    var pr = PAIRES[alea(0, PAIRES.length - 1)], a = pr[0], b = pr[1], mm, bonne, cand = [], fs = [10, 0.1, 100, 0.01, 1000, 0.001], i, m2, s, liste, btn;
+    if (a < b) { mm = (Math.random() < 0.5 ? alea(1, 20)*10 : alea(11, 99))*U[a].mm/10; }
+    else { mm = alea(1, 99)*U[b].mm/10; }
+    cq.a = a; cq.b = b; cq.mm = mm; cq.fini = false;
+    bonne = conv(mm, b);
+    for (i = 0; i < fs.length; i++) {
+      m2 = mm*fs[i];
+      if (Math.abs(m2 - Math.round(m2)) > 1e-6 || m2 < 1 || m2 > 9e9) { continue; }
+      s = conv(Math.round(m2), b);
+      if (s !== bonne && cand.indexOf(s) < 0) { cand.push(s); }
+    }
+    liste = melanger(cand).slice(0, 3);
+    liste.push(bonne);
+    melanger(liste);
+    el("question").innerHTML = conv(mm, a) + " " + U[a].sym + " = <em>?</em> " + U[b].sym;
+    el("choix").textContent = "";
+    for (i = 0; i < liste.length; i++) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "bond-plus";
+      btn.textContent = liste[i] + " " + U[b].sym;
+      btn.setAttribute("data-v", liste[i]);
+      btn.addEventListener("click", repondre);
+      el("choix").appendChild(btn);
+    }
+    el("retour").textContent = "Dans le tableau, le nombre est écrit en " + U[a].nom + "s. Où faut-il lire pour l'avoir en " + U[b].nom + "s?";
+    el("tabconv").innerHTML = tabConv(mm, a);
+  }
+
+  function repondre(ev){
+    var v = ev.currentTarget.getAttribute("data-v"), bonne = conv(cq.mm, cq.b), et = Math.abs(cq.a - cq.b), f = ent(Math.pow(10, et)), exp, bs, i;
+    if (cq.fini) { return; }
+    if (cq.b > cq.a) { exp = "De " + U[cq.a].sym + " à " + U[cq.b].sym + ", on descend de " + et + (et > 1 ? " étages" : " étage") + " vers une unité plus petite : il en faut plus, donc × " + f + "."; }
+    else { exp = "De " + U[cq.a].sym + " à " + U[cq.b].sym + ", on monte de " + et + (et > 1 ? " étages" : " étage") + " vers une unité plus grande : il en faut moins, donc ÷ " + f + "."; }
+    if (v === bonne) {
+      cq.fini = true;
+      cq.score += 1;
+      el("pointage").textContent = cq.score + (cq.score > 1 ? " réussies" : " réussie");
+      el("question").innerHTML = conv(cq.mm, cq.a) + " " + U[cq.a].sym + " = <em>" + bonne + "</em> " + U[cq.b].sym;
+      el("retour").textContent = "Exact! " + exp + " Les chiffres n'ont pas bougé : c'est l'unité de lecture qui a changé.";
+      el("tabconv").innerHTML = tabConv(cq.mm, cq.b);
+      bs = el("choix").getElementsByTagName("button");
+      for (i = 0; i < bs.length; i++) { bs[i].disabled = bs[i].getAttribute("data-v") !== bonne; }
+      feter();
+    } else {
+      ev.currentTarget.disabled = true;
+      el("retour").textContent = "Pas tout à fait. " + exp + " Essaie encore.";
+    }
+  }
+
+  function choisirMode(m){
+    el("ong-explorer").setAttribute("aria-pressed", m === "explorer" ? "true" : "false");
+    el("ong-convertir").setAttribute("aria-pressed", m === "convertir" ? "true" : "false");
+    el("pan-explorer").hidden = m !== "explorer";
+    el("pan-convertir").hidden = m !== "convertir";
+    if (m === "convertir") { nouvelleConversion(); }
+  }
+
+  el("ong-explorer").addEventListener("click", function(){ choisirMode("explorer"); });
+  el("ong-convertir").addEventListener("click", function(){ choisirMode("convertir"); });
+  el("conv-nouveau").addEventListener("click", nouvelleConversion);
+  el("btn-reculer").addEventListener("click", function(){
+    if (anim || nav.L === 0) { return; }
+    nav.L -= 1;
+    nav.base = baseAu(nav.L);
+    nav.choisi = null;
+    pin = null;
+    appliquer();
+  });
+  el("btn-debut").addEventListener("click", function(){
+    if (anim) { return; }
+    nav.L = 0; nav.base = 0; nav.choisi = null; pin = null;
+    appliquer();
+  });
+  cv.addEventListener("click", clic);
+  cv.addEventListener("pointermove", bouge);
+  cv.addEventListener("pointerleave", function(){ if (survol !== -1) { survol = -1; lancer(); } });
+  window.addEventListener("resize", taille);
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function(){ lancer(); }); }
+
+  taille();
+  appliquer(true);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le grand zoom des nombres</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Mise en page : une grande droite sur papier quadrillé au centre, les onglets au-dessus,
+   le panneau du mode choisi en dessous. Une couleur par valeur de position, partout la même. */
+:root{
+  color-scheme: light;
+  --fond:#eaf2f7;
+  --papier:#ffffff;
+  --encre:#12283b;
+  --encre-douce:#4a6277;
+  --trait:#cddbe6;
+  --accent:#0c8599;
+  --accent-pale:#dff3f5;
+  --soleil:#ffd43b;
+  --alerte:#c2255c;
+  --reussi:#2b8a3e;
+  --titre:"Fredoka","Trebuchet MS",sans-serif;
+  --texte:"Nunito","Segoe UI",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--fond);color:var(--encre);font-family:var(--texte);font-size:18px;line-height:1.45;margin:0}
+.app{max-width:1320px;margin:0 auto;padding-block:18px 28px;padding-inline:clamp(16px,2.5vw,32px);display:flex;flex-direction:column;gap:16px}
+.entete{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+h1{font-family:var(--titre);font-weight:700;font-size:clamp(26px,3.4vw,42px);margin:0;line-height:1.05;text-wrap:balance}
+h1 span{color:var(--accent)}
+.onglets{display:flex;flex-wrap:wrap;gap:8px}
+button{font-family:var(--texte);font-weight:800;font-size:18px;min-height:54px;padding:8px 20px;border-radius:14px;border:2px solid var(--encre);background:var(--papier);color:var(--encre);cursor:pointer}
+button:hover{background:var(--accent-pale)}
+button:focus-visible{outline:4px solid var(--soleil);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default;background:var(--papier)}
+button[aria-pressed="true"]{background:var(--encre);color:#ffffff}
+.scene{background:var(--papier);border:2px solid var(--encre);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.fil{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:12px 14px;border-bottom:2px solid var(--trait);min-height:62px}
+.fil .zoom{font-family:var(--titre);font-weight:700;font-size:20px;background:var(--soleil);color:var(--encre);border-radius:999px;padding:4px 14px;margin-right:6px;white-space:nowrap}
+.fil button{min-height:40px;font-size:16px;padding:4px 12px;border-radius:999px;border-width:2px;font-variant-numeric:tabular-nums}
+.fil .fleche{color:var(--encre-douce);font-weight:800}
+.toile{position:relative;width:100%;background-color:var(--papier);
+  background-image:linear-gradient(var(--trait) 1px,transparent 1px),linear-gradient(90deg,var(--trait) 1px,transparent 1px);
+  background-size:28px 28px;background-position:center}
+canvas{display:block;width:100%;height:340px;cursor:pointer;touch-action:manipulation}
+.barre{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;border-top:2px solid var(--trait)}
+.message{flex:1 1 320px;min-width:0;font-weight:700;font-size:clamp(18px,1.7vw,23px);margin:0}
+.panneau{background:var(--papier);border:2px solid var(--encre);border-radius:20px;padding:18px clamp(14px,2vw,24px);display:flex;flex-direction:column;gap:14px}
+.panneau p{margin:0;max-width:68ch}
+.consigne{font-size:clamp(18px,1.6vw,22px)}
+.tableau{display:flex;gap:6px;align-items:stretch;overflow-x:auto;padding-bottom:4px}
+.case{flex:1 1 0;min-width:44px;border:3px solid var(--c);border-radius:14px;text-align:center;padding:8px 4px;display:flex;flex-direction:column;gap:2px;background:var(--papier)}
+.case b{font-family:var(--titre);font-size:clamp(30px,4vw,52px);line-height:1;color:var(--c);font-variant-numeric:tabular-nums}
+.case small{font-size:13px;font-weight:800;color:var(--encre-douce);line-height:1.15}
+.case.actif{background:var(--c)}
+.case.actif b,.case.actif small{color:#ffffff}
+.virgule{font-family:var(--titre);font-size:clamp(34px,4vw,56px);align-self:center;font-weight:700}
+.choix{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.choix .etiquette{font-weight:800;margin-right:4px}
+.cible{font-family:var(--titre);font-weight:700;font-size:clamp(34px,5vw,64px);line-height:1;font-variant-numeric:tabular-nums}
+.cible em{font-style:normal;color:var(--alerte)}
+.rangee{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.rangee .etiquette{font-weight:800;min-width:92px}
+.bond-plus{border-color:#0c8599;color:#0b6b7a}
+.bond-moins{border-color:#c2255c;color:#a61e4d}
+.bond-plus,.bond-moins{font-size:22px;font-variant-numeric:tabular-nums;min-width:112px}
+.suivi{font-weight:700;font-size:clamp(18px,1.6vw,22px);font-variant-numeric:tabular-nums}
+.pointage{font-family:var(--titre);font-weight:600;font-size:20px;background:var(--accent-pale);border-radius:999px;padding:6px 16px}
+.credit{font-size:14px;color:var(--encre-douce);text-align:right;margin:0}
+@media (max-width:560px){
+  body{font-size:16px}
+  canvas{height:300px}
+  .case small{display:none}
+  button{font-size:16px;padding:8px 14px}
+  .bond-plus,.bond-moins{min-width:92px;font-size:19px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="entete">
+    <h1>Le grand zoom <span>des nombres</span></h1>
+    <div class="onglets" role="group" aria-label="Choisir une activité">
+      <button type="button" id="ong-explorer" aria-pressed="true">Explorer</button>
+      <button type="button" id="ong-mission" aria-pressed="false">Trouver un nombre</button>
+      <button type="button" id="ong-bonds" aria-pressed="false">Faire des bonds</button>
+      <button type="button" id="ong-egaux" aria-pressed="false">Bonds égaux</button>
+    </div>
+  </div>
+
+  <div class="scene">
+    <div class="fil" id="fil"></div>
+    <div class="toile"><canvas id="droite" role="img" aria-label="Droite numérique"></canvas></div>
+    <div class="barre">
+      <p class="message" id="message" aria-live="polite"></p>
+      <button type="button" id="btn-reculer">Reculer d'un cran</button>
+      <button type="button" id="btn-debut">Revenir au début</button>
+    </div>
+  </div>
+
+  <div class="panneau" id="pan-explorer">
+    <p class="consigne" id="explication"></p>
+    <div class="tableau" id="tableau" aria-label="Tableau de valeur de position"></div>
+  </div>
+
+  <div class="panneau" id="pan-mission" hidden>
+    <div class="choix">
+      <span class="etiquette">Sorte de nombre</span>
+      <button type="button" id="mis-0" aria-pressed="true">Nombres entiers</button>
+      <button type="button" id="mis-1" aria-pressed="false">Dixièmes</button>
+      <button type="button" id="mis-2" aria-pressed="false">Centièmes</button>
+    </div>
+    <div class="rangee">
+      <div class="cible" id="cible"></div>
+      <span class="pointage" id="pointage">0 trouvé</span>
+    </div>
+    <p class="consigne">Plonge dans les espaces jusqu'à ce que tu voies le trait de ce nombre, puis touche son point.</p>
+    <div class="rangee"><button type="button" id="mis-nouveau">Un autre nombre</button></div>
+  </div>
+
+  <div class="panneau" id="pan-bonds" hidden>
+    <div class="choix">
+      <span class="etiquette">Opération</span>
+      <button type="button" id="bd-0" aria-pressed="true">Addition</button>
+      <button type="button" id="bd-1" aria-pressed="false">Soustraction</button>
+      <button type="button" id="bd-2" aria-pressed="false">Addition décimale</button>
+      <button type="button" id="bd-3" aria-pressed="false">Soustraction décimale</button>
+    </div>
+    <div class="cible" id="operation"></div>
+    <div class="rangee" id="rangee-avant"></div>
+    <div class="rangee" id="rangee-arriere"></div>
+    <p class="suivi" id="suivi" aria-live="polite"></p>
+    <div class="rangee">
+      <button type="button" id="bd-annuler">Annuler le dernier bond</button>
+      <button type="button" id="bd-refaire">Refaire autrement</button>
+      <button type="button" id="bd-nouveau">Nouveau problème</button>
+    </div>
+  </div>
+
+  <div class="panneau" id="pan-egaux" hidden>
+    <div class="choix">
+      <span class="etiquette">Opération</span>
+      <button type="button" id="eg-0" aria-pressed="true">Multiplication</button>
+      <button type="button" id="eg-1" aria-pressed="false">Division</button>
+      <button type="button" id="eg-2" aria-pressed="false">Division avec reste</button>
+    </div>
+    <div class="cible" id="eg-operation"></div>
+    <p class="consigne" id="eg-consigne"></p>
+    <div class="rangee">
+      <button type="button" class="bond-plus" id="eg-bond"></button>
+      <button type="button" id="eg-stop" hidden>Plus assez de place pour un bond</button>
+    </div>
+    <p class="suivi" id="eg-suivi" aria-live="polite"></p>
+    <div class="rangee">
+      <button type="button" id="eg-annuler">Annuler le dernier bond</button>
+      <button type="button" id="eg-nouveau">Nouveau problème</button>
+    </div>
+  </div>
+
+  <p class="credit">Outil conçu par M. Rodrigue Oligny, EAO</p>
+</div>
+
+<script>
+(function(){
+  // Toutes les valeurs sont comptées en centièmes pour éviter les erreurs d'arrondi.
+  var MAX = 10000000;
+  var STEPS = [1000000,100000,10000,1000,100,10,1];
+  var NIV = [
+    {nom:"dizaines de mille", un:"une dizaine de mille", court:"DM", coul:"#6741d9"},
+    {nom:"unités de mille", un:"une unité de mille", court:"UM", coul:"#1971c2"},
+    {nom:"centaines", un:"une centaine", court:"C", coul:"#0c8599"},
+    {nom:"dizaines", un:"une dizaine", court:"D", coul:"#2b8a3e"},
+    {nom:"unités", un:"une unité", court:"U", coul:"#b35c00"},
+    {nom:"dixièmes", un:"un dixième", court:"d", coul:"#d9480f"},
+    {nom:"centièmes", un:"un centième", court:"c", coul:"#c2255c"}
+  ];
+  var ENCRE = "#12283b";
+  var AVANT = "#0c8599";
+  var ARRIERE = "#c2255c";
+
+  var cv = document.getElementById("droite");
+  var ctx = cv.getContext("2d");
+  var W = 800, H = 340, dpr = 1, pad = 64, axeY = 204;
+  var view = {lo:0, hi:MAX};
+  var anim = null, raf = 0, confettis = [];
+  var reduit = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var mode = "explorer";
+  var nav = {L:0, base:0, minL:0, choisi:null};
+  var survol = -1;
+  var pin = null;
+  var mis = {type:0, cible:0, fini:false, score:0};
+  var bd = {type:0, a:0, b:0, sign:1, res:0, pos:0, s:100000, unite:10000, dec:false, sauts:[], fini:false};
+
+  var eg = {type:0, n:0, g:0, r:0, total:0, pos:0, sauts:[], fini:false};
+  var GROUPES = [3,4,5,6,7,8,9,12,15,20,25,30,40,50,60,75,100,125,200,250,300];
+
+  function el(id){ return document.getElementById(id); }
+  function alea(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+
+  function fmt(v, dec){
+    v = Math.round(v);
+    var neg = v < 0;
+    if (neg) { v = -v; }
+    var ent = Math.floor(v/100), c = v % 100;
+    var s = String(ent).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    var d = dec;
+    if (d === undefined) { d = (c === 0) ? 0 : ((c % 10 === 0) ? 1 : 2); }
+    else if (c % 10 !== 0) { d = 2; }
+    else if (c !== 0 && d < 1) { d = 1; }
+    if (d === 1) { s += "," + Math.floor(c/10); }
+    else if (d === 2) { s += "," + (c < 10 ? "0" : "") + c; }
+    return (neg ? "−" : "") + s;
+  }
+  function decDe(s){ return s >= 100 ? 0 : (s === 10 ? 1 : 2); }
+
+  function X(v){ return pad + (v - view.lo)/(view.hi - view.lo)*(W - 2*pad); }
+  function V(x){ return view.lo + (x - pad)/(W - 2*pad)*(view.hi - view.lo); }
+  function borne(n,a,b){ return n < a ? a : (n > b ? b : n); }
+
+  function taille(){
+    var r = cv.getBoundingClientRect();
+    W = Math.max(280, r.width);
+    H = r.height || 340;
+    dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(W*dpr);
+    cv.height = Math.round(H*dpr);
+    pad = W < 560 ? 26 : 64;
+    axeY = Math.round(H*0.6);
+    lancer();
+  }
+
+  function pilule(texte, x, y, coul){
+    ctx.font = "800 20px Nunito, Arial, sans-serif";
+    var w = ctx.measureText(texte).width + 24, h = 34;
+    var cx = borne(x, w/2 + 4, W - w/2 - 4);
+    ctx.fillStyle = coul;
+    ctx.beginPath();
+    ctx.moveTo(cx - w/2 + 12, y);
+    ctx.arcTo(cx + w/2, y, cx + w/2, y + h, 12);
+    ctx.arcTo(cx + w/2, y + h, cx - w/2, y + h, 12);
+    ctx.arcTo(cx - w/2, y + h, cx - w/2, y, 12);
+    ctx.arcTo(cx - w/2, y, cx + w/2, y, 12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(texte, cx, y + h/2 + 1);
+    return y + h;
+  }
+
+  function dessiner(){
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+    var larg = W - 2*pad;
+    var vG = Math.max(0, V(0)), vD = Math.min(MAX, V(W));
+    var i, s, p, k, h, v, x, fs, chaque, wt, premier, pas, j;
+
+    // Espace survolé (mode Explorer)
+    if ((mode === "explorer" || mode === "mission") && survol >= 0 && !anim && nav.L < 6) {
+      pas = STEPS[nav.L];
+      ctx.fillStyle = "rgba(255,212,59,0.45)";
+      ctx.fillRect(X(nav.base + survol*pas), axeY - 62, X(nav.base + pas) - X(nav.base), 124);
+    }
+
+    // L'axe
+    ctx.strokeStyle = ENCRE;
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(X(vG), axeY);
+    ctx.lineTo(X(vD), axeY);
+    ctx.stroke();
+
+    // Les traits : chaque valeur de position apparaît dès qu'elle a assez de place.
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    for (i = 0; i < STEPS.length; i++) {
+      s = STEPS[i];
+      p = larg*s/(view.hi - view.lo);
+      if (p < 7) { continue; }
+      k = borne((p - 7)/36, 0, 1);
+      h = 8 + 40*k;
+      fs = Math.round(borne(p*0.2, 12, 26));
+      ctx.font = "800 " + fs + "px Nunito, Arial, sans-serif";
+      wt = ctx.measureText(fmt(Math.floor(vD/s)*s, decDe(s))).width;
+      chaque = 0;
+      if (wt <= p*0.9) { chaque = 1; }
+      else if (wt <= p*4.5) { chaque = 5; }
+      premier = Math.ceil(vG/s - 1e-9)*s;
+      for (v = premier; v <= vD + 1e-6; v += s) {
+        if (i > 0 && v % STEPS[i-1] === 0) { continue; }
+        x = X(v);
+        ctx.globalAlpha = 0.35 + 0.65*k;
+        ctx.strokeStyle = NIV[i].coul;
+        ctx.lineWidth = 2 + 2*k;
+        ctx.beginPath();
+        ctx.moveTo(x, axeY - h);
+        ctx.lineTo(x, axeY + h);
+        ctx.stroke();
+        if (chaque && (Math.round(v/s) % chaque === 0)) {
+          ctx.globalAlpha = borne((p - 14)/40, 0.45, 1);
+          ctx.fillStyle = ENCRE;
+          ctx.fillText(fmt(v, decDe(s)), borne(x, wt/2 + 2, W - wt/2 - 2), axeY + h + fs + 4);
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // Les points à toucher (mode Trouver un nombre)
+    if (mode === "mission" && !anim) {
+      pas = STEPS[nav.L];
+      for (j = 0; j <= 10; j++) {
+        x = X(nav.base + j*pas);
+        ctx.beginPath();
+        ctx.arc(x, axeY, W < 560 ? 7 : 10, 0, Math.PI*2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = NIV[nav.L].coul;
+        ctx.stroke();
+      }
+    }
+
+    // Les bonds (mode Faire des bonds)
+    if (mode === "bonds" || mode === "egaux") {
+      var xa, xb, dx, ht, coul, dir;
+      var liste = mode === "bonds" ? bd.sauts : eg.sauts;
+      var dc = (mode === "bonds" && bd.dec) ? 1 : 0;
+      for (j = 0; j < liste.length; j++) {
+        xa = X(liste[j].a);
+        xb = X(liste[j].b);
+        dx = xb - xa;
+        dir = dx >= 0 ? 1 : -1;
+        ht = borne(Math.abs(dx)*0.45, 18, Math.min(105, axeY - 70));
+        coul = dir > 0 ? AVANT : ARRIERE;
+        ctx.strokeStyle = coul;
+        ctx.fillStyle = coul;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(xa, axeY - 4);
+        ctx.quadraticCurveTo((xa + xb)/2, axeY - 2*ht, xb, axeY - 4);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(xb, axeY - 2);
+        ctx.lineTo(xb - dir*12, axeY - 8);
+        ctx.lineTo(xb - dir*3, axeY - 18);
+        ctx.closePath();
+        ctx.fill();
+        if (Math.abs(dx) > 46) {
+          ctx.font = "800 " + (Math.abs(dx) > 90 ? 20 : 15) + "px Nunito, Arial, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText((dir > 0 ? "+" : "−") + fmt(Math.abs(liste[j].b - liste[j].a), dc), (xa + xb)/2, axeY - ht - 8);
+        }
+        if (mode === "egaux" && Math.abs(dx) > 16) {
+          ctx.fillStyle = ENCRE;
+          ctx.textAlign = "center";
+          if (Math.abs(dx) > 46) {
+            ctx.font = "800 20px Nunito, Arial, sans-serif";
+            ctx.fillText(String(j + 1), (xa + xb)/2, axeY - ht*0.4);
+          } else {
+            ctx.font = "800 13px Nunito, Arial, sans-serif";
+            ctx.fillText(String(j + 1), (xa + xb)/2, axeY - ht - 6);
+          }
+        }
+      }
+      if (mode === "bonds") {
+      x = X(bd.a);
+      ctx.beginPath();
+      ctx.arc(x, axeY, 9, 0, Math.PI*2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = ENCRE;
+      ctx.stroke();
+      ctx.font = "800 16px Nunito, Arial, sans-serif";
+      ctx.fillStyle = ENCRE;
+      ctx.textAlign = "center";
+      ctx.fillText("départ", borne(x, 30, W - 30), H - 14);
+      }
+      if (mode === "egaux" && eg.sauts.length) {
+        ctx.font = "800 18px Nunito, Arial, sans-serif";
+        ctx.fillStyle = AVANT;
+        ctx.textAlign = "center";
+        var ecart = Math.abs(X(eg.g) - X(0));
+        var passe = Math.max(1, Math.ceil((ctx.measureText(fmt(eg.pos)).width + 10)/ecart));
+        for (j = 0; j < eg.sauts.length; j++) {
+          if ((eg.sauts.length - 1 - j) % passe === 0) { ctx.fillText(fmt(eg.sauts[j].b), X(eg.sauts[j].b), H - 14); }
+        }
+      }
+    }
+
+    // L'épingle : nombre trouvé, nombre choisi ou position actuelle
+    if (pin) {
+      x = X(pin.v);
+      if (x > -20 && x < W + 20) {
+        var bas = pilule(pin.texte, x, 8, pin.coul);
+        ctx.strokeStyle = pin.coul;
+        ctx.lineWidth = 3;
+        ctx.setLineDash([6,6]);
+        ctx.beginPath();
+        ctx.moveTo(x, bas);
+        ctx.lineTo(x, axeY - 12);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.arc(x, axeY, 11, 0, Math.PI*2);
+        ctx.fillStyle = pin.coul;
+        ctx.fill();
+      }
+    }
+
+    // Confettis
+    for (j = 0; j < confettis.length; j++) {
+      var c = confettis[j];
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.r);
+      ctx.fillStyle = c.coul;
+      ctx.fillRect(-5, -3, 10, 6);
+      ctx.restore();
+    }
+  }
+
+  function image(ts){
+    raf = 0;
+    var encore = false, t, e, w0, w1, w, lo, i, c;
+    if (anim) {
+      if (!anim.t0) { anim.t0 = ts; }
+      t = Math.min(1, (ts - anim.t0)/anim.dur);
+      e = t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
+      w0 = anim.hi0 - anim.lo0;
+      w1 = anim.hi1 - anim.lo1;
+      if (Math.abs(w0 - w1) < 1e-6) { w = w0; lo = anim.lo0 + (anim.lo1 - anim.lo0)*e; }
+      else { w = w0*Math.pow(w1/w0, e); lo = anim.lo1 + (anim.lo0 - anim.lo1)*(w - w1)/(w0 - w1); }
+      view.lo = lo;
+      view.hi = lo + w;
+      if (t >= 1) { view.lo = anim.lo1; view.hi = anim.hi1; anim = null; }
+      else { encore = true; }
+    }
+    if (confettis.length) {
+      for (i = confettis.length - 1; i >= 0; i--) {
+        c = confettis[i];
+        c.x += c.vx; c.y += c.vy; c.vy += 0.25; c.r += c.vr;
+        if (c.y > H + 20) { confettis.splice(i, 1); }
+      }
+      if (confettis.length) { encore = true; }
+    }
+    dessiner();
+    if (encore) { lancer(); }
+  }
+  function lancer(){ if (!raf) { raf = requestAnimationFrame(image); } }
+
+  function allerA(lo, hi, direct){
+    if (reduit || direct) { view.lo = lo; view.hi = hi; anim = null; lancer(); return; }
+    anim = {lo0:view.lo, hi0:view.hi, lo1:lo, hi1:hi, t0:0, dur:750};
+    lancer();
+  }
+
+  function feter(){
+    var i;
+    if (reduit) { return; }
+    for (i = 0; i < 70; i++) {
+      confettis.push({x:W/2 + (Math.random() - 0.5)*W*0.5, y:-10 - Math.random()*40, vx:(Math.random() - 0.5)*7, vy:1 + Math.random()*3, r:Math.random()*6, vr:(Math.random() - 0.5)*0.4, coul:NIV[i % 7].coul});
+    }
+    lancer();
+  }
+
+  function dire(t){ el("message").textContent = t; }
+
+  // ---------- Navigation par niveaux (Explorer et Trouver un nombre) ----------
+  function baseAu(i){ return nav.base - nav.base % (STEPS[i]*10); }
+
+  function appliquer(direct){
+    survol = -1;
+    allerA(nav.base, nav.base + 10*STEPS[nav.L], direct);
+    majFil();
+    if (mode === "explorer") { majExplorer(); }
+    el("btn-reculer").disabled = nav.L <= nav.minL;
+    el("btn-debut").disabled = nav.L <= nav.minL;
+  }
+
+  function majFil(){
+    var f = el("fil"), i, b, btn, fl, z;
+    f.textContent = "";
+    z = document.createElement("span");
+    z.className = "zoom";
+    z.textContent = "Zoom ×" + fmt(Math.pow(10, nav.L - nav.minL)*100);
+    f.appendChild(z);
+    for (i = nav.minL; i <= nav.L; i++) {
+      if (i > nav.minL) {
+        fl = document.createElement("span");
+        fl.className = "fleche";
+        fl.textContent = "›";
+        f.appendChild(fl);
+      }
+      b = baseAu(i);
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = fmt(b, decDe(STEPS[i]*10)) + " à " + fmt(b + 10*STEPS[i], decDe(STEPS[i]*10));
+      btn.style.borderColor = NIV[i].coul;
+      btn.style.color = NIV[i].coul;
+      if (i === nav.L) { btn.style.background = NIV[i].coul; btn.style.color = "#ffffff"; }
+      btn.setAttribute("data-niv", String(i));
+      btn.addEventListener("click", function(ev){
+        var n = parseInt(ev.currentTarget.getAttribute("data-niv"), 10);
+        if (n === nav.L || anim) { return; }
+        nav.base = baseAu(n);
+        nav.L = n;
+        nav.choisi = null;
+        if (mode === "explorer") { pin = null; }
+        appliquer();
+        if (mode === "mission") { indiceMission(); }
+      });
+      f.appendChild(btn);
+    }
+  }
+
+  function majExplorer(){
+    var L = nav.L, pas = STEPS[L], t, i, html = "", val, connu, ch, classe;
+    t = "Tu vois la droite de " + fmt(nav.base, decDe(pas*10)) + " à " + fmt(nav.base + 10*pas, decDe(pas*10)) + ". D'un trait au suivant, on avance de " + fmt(pas) + " : c'est " + NIV[L].un + ". ";
+    if (L === 5) { t += "Entre deux nombres entiers, il n'y a pas « rien » : il y a dix dixièmes."; }
+    else if (L === 6) { t += "Entre deux dixièmes se cachent dix centièmes. Touche un trait pour choisir ton nombre."; }
+    else if (L === 0) { t += "Touche un espace entre deux traits pour plonger dedans."; }
+    else { t += "Chaque espace d'avant a été découpé en dix parties égales."; }
+    el("explication").textContent = t;
+    if (nav.choisi !== null) { dire("Tu es arrivé à " + fmt(nav.choisi, 2) + ". La droite continue encore : il y a d'autres nombres entre deux centièmes!"); }
+    else if (L === 6) { dire("Dernier étage du zoom pour la 5e année : les centièmes."); }
+    else { dire("Quel chiffre vas-tu choisir pour les " + NIV[L].nom + "?"); }
+    val = nav.choisi !== null ? nav.choisi : nav.base;
+    for (i = 0; i < 7; i++) {
+      connu = (i < L) || nav.choisi !== null;
+      ch = connu ? String(Math.floor(val/STEPS[i]) % 10) : (i === L ? "?" : "·");
+      classe = "case" + ((i === L && nav.choisi === null) ? " actif" : "");
+      if (i === 5) { html += "<div class=\"virgule\" aria-hidden=\"true\">,</div>"; }
+      html += "<div class=\"" + classe + "\" style=\"--c:" + NIV[i].coul + "\"><b>" + ch + "</b><small>" + NIV[i].nom + "</small></div>";
+    }
+    el("tableau").innerHTML = html;
+  }
+
+  function plonger(k){
+    nav.base += k*STEPS[nav.L];
+    nav.L += 1;
+    nav.choisi = null;
+    appliquer();
+  }
+
+  function clic(e){
+    if (anim || (mode !== "explorer" && mode !== "mission")) { return; }
+    var r = cv.getBoundingClientRect();
+    var x = e.clientX - r.left;
+    var pas = STEPS[nav.L];
+    var v = V(x);
+    var k = borne(Math.floor((v - nav.base)/pas), 0, 9);
+    var tv = nav.base + borne(Math.round((v - nav.base)/pas), 0, 10)*pas;
+    var p;
+    if (mode === "mission") {
+      if (mis.fini) { return; }
+      p = X(nav.base + pas) - X(nav.base);
+      if (Math.abs(x - X(tv)) <= Math.min(26, p*0.3)) { repondre(tv); return; }
+      if (nav.L >= 6) { dire("Tu es rendu aux centièmes : touche un point."); return; }
+      plonger(k);
+      indiceMission();
+      return;
+    }
+    if (nav.L >= 6) {
+      nav.choisi = tv;
+      pin = {v:tv, texte:fmt(tv, 2), coul:NIV[6].coul};
+      majExplorer();
+      lancer();
+      return;
+    }
+    pin = null;
+    plonger(k);
+  }
+
+  function bouge(e){
+    if (mode !== "explorer" && mode !== "mission") { return; }
+    var r = cv.getBoundingClientRect();
+    var k = Math.floor((V(e.clientX - r.left) - nav.base)/STEPS[nav.L]);
+    if (k < 0 || k > 9) { k = -1; }
+    if (k !== survol) { survol = k; lancer(); }
+  }
+
+  // ---------- Trouver un nombre ----------
+  function nouvelleMission(){
+    var t, prof, s;
+    if (mis.type === 0) {
+      prof = [1,2,2,3,3,4][alea(0,5)];
+      s = STEPS[prof];
+      do { t = alea(1, MAX/s - 1)*s; } while (t % STEPS[prof-1] === 0);
+      nav.minL = 0;
+    } else if (mis.type === 1) {
+      do { t = alea(1, 999)*10; } while (t % 100 === 0);
+      nav.minL = 3;
+    } else {
+      do { t = alea(1, 9999); } while (t % 10 === 0);
+      nav.minL = 3;
+    }
+    mis.cible = t;
+    mis.fini = false;
+    pin = null;
+    nav.L = nav.minL;
+    nav.base = 0;
+    nav.choisi = null;
+    el("cible").innerHTML = "Trouve <em>" + fmt(t) + "</em>";
+    appliquer();
+    dire("Entre quels nombres se trouve " + fmt(t) + "? Plonge dans cet espace.");
+  }
+
+  function indiceMission(){
+    var pas = STEPS[nav.L], a = nav.base, b = nav.base + 10*pas, t = mis.cible;
+    if (mis.fini) { return; }
+    if (t < a || t > b) {
+      dire("Oups! " + fmt(t) + " n'est pas entre " + fmt(a) + " et " + fmt(b) + ". Recule d'un cran et regarde encore.");
+    } else if (t % pas === 0) {
+      dire("Le trait de " + fmt(t) + " est visible maintenant. Touche son point.");
+    } else {
+      dire(fmt(t) + " est quelque part ici, entre " + fmt(a) + " et " + fmt(b) + ". Dans quel espace?");
+    }
+  }
+
+  function repondre(v){
+    var t = mis.cible, pas = STEPS[nav.L], a;
+    if (v === t) {
+      mis.fini = true;
+      mis.score += 1;
+      pin = {v:t, texte:fmt(t), coul:"#2b8a3e"};
+      el("pointage").textContent = mis.score + (mis.score > 1 ? " trouvés" : " trouvé");
+      dire("Trouvé! " + fmt(t) + " habite exactement ici.");
+      feter();
+      return;
+    }
+    if (Math.abs(t - v) < pas) {
+      a = t > v ? v : v - pas;
+      dire("Tu brûles! Ce point vaut " + fmt(v, decDe(pas)) + ". " + fmt(t) + " est entre " + fmt(a, decDe(pas)) + " et " + fmt(a + pas, decDe(pas)) + " : plonge entre les deux.");
+    } else if (t > v) {
+      dire("Ce point vaut " + fmt(v, decDe(pas)) + ". " + fmt(t) + " est plus grand : regarde plus à droite.");
+    } else {
+      dire("Ce point vaut " + fmt(v, decDe(pas)) + ". " + fmt(t) + " est plus petit : regarde plus à gauche.");
+    }
+  }
+
+  // ---------- Faire des bonds ----------
+  function d1(v){ return fmt(v, bd.dec ? 1 : 0); }
+
+  function nouveauBond(meme){
+    var u;
+    if (!meme) {
+      bd.dec = bd.type >= 2;
+      bd.sign = (bd.type % 2 === 0) ? 1 : -1;
+      bd.s = bd.dec ? 100 : (Math.random() < 0.6 ? 100000 : 10000);
+      bd.unite = bd.s/10;
+      u = bd.unite;
+      bd.b = alea(1, bd.s === 100000 ? 4 : 9)*bd.s + alea(1, 9)*u;
+      do {
+        bd.a = alea(11, bd.s === 100000 ? 600 : (bd.dec ? 400 : 99))*u;
+      } while (bd.sign < 0 && bd.a < bd.b + bd.s);
+      bd.res = bd.a + bd.sign*bd.b;
+    }
+    bd.pos = bd.a;
+    bd.sauts = [];
+    bd.fini = false;
+    boutonsBonds();
+    cadrerBonds(true);
+    majBonds();
+  }
+
+  function boutonsBonds(){
+    var tailles = [bd.s, bd.unite], sens, i, r, b, lab;
+    for (sens = 1; sens >= -1; sens -= 2) {
+      r = el(sens > 0 ? "rangee-avant" : "rangee-arriere");
+      r.textContent = "";
+      lab = document.createElement("span");
+      lab.className = "etiquette";
+      lab.textContent = sens > 0 ? "Avancer" : "Reculer";
+      r.appendChild(lab);
+      for (i = 0; i < tailles.length; i++) {
+        b = document.createElement("button");
+        b.type = "button";
+        b.className = sens > 0 ? "bond-plus" : "bond-moins";
+        b.textContent = (sens > 0 ? "+" : "−") + fmt(tailles[i]);
+        b.setAttribute("data-d", String(sens*tailles[i]));
+        b.addEventListener("click", function(ev){ sauter(parseInt(ev.currentTarget.getAttribute("data-d"), 10)); });
+        r.appendChild(b);
+      }
+    }
+  }
+
+  function cadrerBonds(direct){
+    var mn = Math.min(bd.a, bd.res, bd.pos), mx = Math.max(bd.a, bd.res, bd.pos), i;
+    for (i = 0; i < bd.sauts.length; i++) {
+      mn = Math.min(mn, bd.sauts[i].b);
+      mx = Math.max(mx, bd.sauts[i].b);
+    }
+    allerA(Math.max(0, Math.floor(mn/bd.s)*bd.s - bd.s), Math.min(MAX, Math.ceil(mx/bd.s)*bd.s + bd.s), direct);
+  }
+
+  function sauter(d){
+    var np = bd.pos + d;
+    if (bd.fini || anim) { return; }
+    if (np < 0 || np > MAX) { dire("Ce bond te ferait sortir de la droite."); return; }
+    bd.sauts.push({a:bd.pos, b:np});
+    bd.pos = np;
+    if (np < view.lo || np > view.hi) { cadrerBonds(false); }
+    majBonds();
+  }
+
+  function majBonds(){
+    var signe = bd.sign > 0 ? " + " : " − ";
+    var fait = bd.sign*(bd.pos - bd.a), reste = bd.b - fait, i, chaine, verbe;
+    verbe = bd.sign > 0 ? "ajouté" : "enlevé";
+    pin = {v:bd.pos, texte:d1(bd.pos), coul:ENCRE};
+    el("bd-annuler").disabled = bd.sauts.length === 0;
+    if (bd.pos === bd.res && bd.sauts.length > 0) {
+      bd.fini = true;
+      pin.coul = "#2b8a3e";
+      el("operation").innerHTML = d1(bd.a) + signe + d1(bd.b) + " = <em>" + d1(bd.res) + "</em>";
+      chaine = d1(bd.a);
+      for (i = 0; i < bd.sauts.length; i++) { chaine += " → " + d1(bd.sauts[i].b); }
+      el("suivi").textContent = "Ton chemin en " + bd.sauts.length + " bonds : " + chaine;
+      dire("Tu es arrivé! Est-ce qu'un autre chemin aurait été plus court?");
+      feter();
+    } else {
+      bd.fini = false;
+      el("operation").innerHTML = d1(bd.a) + signe + d1(bd.b) + " = <em>?</em>";
+      if (reste < 0) {
+        el("suivi").textContent = "Tu as " + verbe + " " + d1(fait) + ". C'est " + d1(-reste) + " de trop : reviens sur tes pas.";
+      } else if (fait < 0) {
+        el("suivi").textContent = "Tu es parti du mauvais côté. Il faut " + (bd.sign > 0 ? "avancer" : "reculer") + " de " + d1(bd.b) + " en tout.";
+      } else {
+        el("suivi").textContent = "Tu as " + verbe + " " + d1(fait) + " sur " + d1(bd.b) + ". Il reste " + d1(reste) + ".";
+      }
+      dire(bd.sauts.length === 0 ? "Pars de " + d1(bd.a) + " et fais des bonds jusqu'à avoir " + verbe + " " + d1(bd.b) + "." : "Tu es rendu à " + d1(bd.pos) + ".");
+    }
+    lancer();
+  }
+
+  // ---------- Bonds égaux (multiplication et division) ----------
+  function nouvelEgal(){
+    var g = GROUPES[alea(0, GROUPES.length - 1)], s = 1, s10;
+    eg.g = g*100;
+    eg.n = eg.type === 0 ? alea(2, 9) : alea(3, 10);
+    eg.r = eg.type === 2 ? alea(1, g - 1)*100 : 0;
+    eg.total = eg.n*eg.g + eg.r;
+    eg.pos = 0;
+    eg.sauts = [];
+    eg.fini = false;
+    el("eg-bond").textContent = "Un bond de " + fmt(eg.g);
+    el("eg-stop").hidden = eg.type !== 2;
+    while (s*10 <= eg.total) { s *= 10; }
+    s10 = s/10;
+    allerA(0, Math.min(MAX, Math.ceil(eg.total*1.1/s10)*s10), true);
+    majEgal();
+  }
+
+  function pluriel(k){ return k + (k > 1 ? " bonds" : " bond"); }
+
+  function majEgal(){
+    var k = eg.sauts.length, G = fmt(eg.g), T = fmt(eg.total), i, somme;
+    el("eg-annuler").disabled = k === 0;
+    if (eg.type === 0) {
+      pin = {v:eg.pos, texte:fmt(eg.pos), coul:ENCRE};
+      el("eg-consigne").textContent = "Fais " + eg.n + " bonds de " + G + " à partir de 0. Où vas-tu atterrir?";
+      if (k === eg.n) {
+        eg.fini = true;
+        pin.coul = "#2b8a3e";
+        somme = G;
+        for (i = 1; i < eg.n; i++) { somme += " + " + G; }
+        el("eg-operation").innerHTML = eg.n + " \u00d7 " + G + " = <em>" + T + "</em>";
+        el("eg-suivi").textContent = somme + " = " + T;
+        dire(eg.n + " bonds de " + G + ", c'est " + eg.n + " \u00d7 " + G + ". Tu atterris à " + T + ".");
+        feter();
+      } else {
+        eg.fini = false;
+        el("eg-operation").innerHTML = eg.n + " \u00d7 " + G + " = <em>?</em>";
+        el("eg-suivi").textContent = k === 0 ? "Aucun bond pour l'instant." : pluriel(k) + " de " + G + " : tu es à " + fmt(eg.pos) + ". Encore " + (eg.n - k) + ".";
+        dire(k === 0 ? "Tous les bonds ont la même longueur. Compte-les à voix haute." : k + " \u00d7 " + G + " = " + fmt(eg.pos));
+      }
+    } else {
+      pin = {v:eg.total, texte:"arrivée : " + T, coul:ARRIERE};
+      el("eg-consigne").textContent = "Combien de bonds de " + G + " faut-il pour se rendre à " + T + "?" + (eg.type === 2 ? " S'il ne reste plus assez de place pour un bond, ce bout de chemin s'appelle le reste." : "");
+      if (eg.type === 1 && k > 0 && eg.pos === eg.total) {
+        eg.fini = true;
+        pin.coul = "#2b8a3e";
+        el("eg-operation").innerHTML = T + " \u00f7 " + G + " = <em>" + k + "</em>";
+        el("eg-suivi").textContent = pluriel(k) + " de " + G + " : " + k + " \u00d7 " + G + " = " + T + ".";
+        dire("Arrivé pile! Il y a " + k + " fois " + G + " dans " + T + ".");
+        feter();
+      } else if (!eg.fini) {
+        el("eg-operation").innerHTML = T + " \u00f7 " + G + " = <em>?</em>";
+        el("eg-suivi").textContent = k === 0 ? "Aucun bond pour l'instant." : pluriel(k) + " de " + G + " : tu es à " + fmt(eg.pos) + ". Il reste " + fmt(eg.total - eg.pos) + " à parcourir.";
+        dire(k === 0 ? "Pars de 0 et avance par bonds de " + G + " vers l'arrivée." : k + " \u00d7 " + G + " = " + fmt(eg.pos));
+      }
+    }
+    lancer();
+  }
+
+  function sauterEgal(){
+    if (eg.fini || anim) { return; }
+    if (eg.type !== 0 && eg.pos + eg.g > eg.total) {
+      dire("Ce bond dépasserait " + fmt(eg.total) + ". Il reste seulement " + fmt(eg.total - eg.pos) + " : pas assez de place pour un bond de " + fmt(eg.g) + ".");
+      return;
+    }
+    eg.sauts.push({a:eg.pos, b:eg.pos + eg.g});
+    eg.pos += eg.g;
+    majEgal();
+  }
+
+  function arreterEgal(){
+    var reste = eg.total - eg.pos, k = eg.sauts.length, G = fmt(eg.g), T = fmt(eg.total);
+    if (eg.fini || eg.type !== 2) { return; }
+    if (reste >= eg.g) {
+      dire("Il reste encore " + fmt(reste) + " : assez de place pour un autre bond de " + G + ".");
+      return;
+    }
+    eg.fini = true;
+    pin.coul = "#2b8a3e";
+    el("eg-operation").innerHTML = T + " \u00f7 " + G + " = <em>" + k + " reste " + fmt(reste) + "</em>";
+    el("eg-suivi").textContent = pluriel(k) + " de " + G + " font " + fmt(eg.pos) + ", et il reste " + fmt(reste) + " : (" + k + " \u00d7 " + G + ") + " + fmt(reste) + " = " + T + ".";
+    dire("Le reste, c'est le bout de chemin trop court pour un bond complet.");
+    feter();
+  }
+
+  // ---------- Changement d'activité ----------
+  function choisirMode(m){
+    var noms = ["explorer","mission","bonds","egaux"], i;
+    var libre = (m === "bonds" || m === "egaux");
+    mode = m;
+    for (i = 0; i < noms.length; i++) {
+      el("ong-" + noms[i]).setAttribute("aria-pressed", noms[i] === m ? "true" : "false");
+      el("pan-" + noms[i]).hidden = noms[i] !== m;
+    }
+    confettis = [];
+    pin = null;
+    survol = -1;
+    el("btn-reculer").hidden = libre;
+    el("btn-debut").hidden = libre;
+    el("fil").hidden = libre;
+    if (m === "explorer") {
+      nav.L = 0; nav.base = 0; nav.minL = 0; nav.choisi = null;
+      appliquer(true);
+    } else if (m === "mission") {
+      nouvelleMission();
+    } else if (m === "bonds") {
+      nouveauBond(false);
+    } else {
+      nouvelEgal();
+    }
+  }
+
+  function presser(prefixe, n, total){
+    var i;
+    for (i = 0; i < total; i++) { el(prefixe + i).setAttribute("aria-pressed", i === n ? "true" : "false"); }
+  }
+
+  el("ong-explorer").addEventListener("click", function(){ choisirMode("explorer"); });
+  el("ong-mission").addEventListener("click", function(){ choisirMode("mission"); });
+  el("ong-bonds").addEventListener("click", function(){ choisirMode("bonds"); });
+
+  el("btn-reculer").addEventListener("click", function(){
+    if (anim || nav.L <= nav.minL) { return; }
+    nav.L -= 1;
+    nav.base = baseAu(nav.L);
+    nav.choisi = null;
+    if (mode === "explorer") { pin = null; }
+    appliquer();
+    if (mode === "mission") { indiceMission(); }
+  });
+  el("btn-debut").addEventListener("click", function(){
+    if (anim) { return; }
+    nav.L = nav.minL;
+    nav.base = 0;
+    nav.choisi = null;
+    if (mode === "explorer") { pin = null; }
+    appliquer();
+    if (mode === "mission") { indiceMission(); }
+  });
+
+  function brancherEgal(n){
+    el("eg-" + n).addEventListener("click", function(){ eg.type = n; presser("eg-", n, 3); nouvelEgal(); });
+  }
+  brancherEgal(0); brancherEgal(1); brancherEgal(2);
+  el("ong-egaux").addEventListener("click", function(){ choisirMode("egaux"); });
+  el("eg-bond").addEventListener("click", sauterEgal);
+  el("eg-stop").addEventListener("click", arreterEgal);
+  el("eg-nouveau").addEventListener("click", function(){ nouvelEgal(); });
+  el("eg-annuler").addEventListener("click", function(){
+    if (!eg.sauts.length || anim) { return; }
+    eg.pos = eg.sauts.pop().a;
+    eg.fini = false;
+    majEgal();
+  });
+
+  function brancherMission(n){
+    el("mis-" + n).addEventListener("click", function(){ mis.type = n; presser("mis-", n, 3); nouvelleMission(); });
+  }
+  function brancherBond(n){
+    el("bd-" + n).addEventListener("click", function(){ bd.type = n; presser("bd-", n, 4); nouveauBond(false); });
+  }
+  brancherMission(0); brancherMission(1); brancherMission(2);
+  brancherBond(0); brancherBond(1); brancherBond(2); brancherBond(3);
+  el("mis-nouveau").addEventListener("click", function(){ nouvelleMission(); });
+  el("bd-nouveau").addEventListener("click", function(){ nouveauBond(false); });
+  el("bd-refaire").addEventListener("click", function(){ nouveauBond(true); });
+  el("bd-annuler").addEventListener("click", function(){
+    if (!bd.sauts.length || anim) { return; }
+    bd.pos = bd.sauts.pop().a;
+    majBonds();
+  });
+
+  cv.addEventListener("click", clic);
+  cv.addEventListener("pointermove", bouge);
+  cv.addEventListener("pointerleave", function(){ if (survol !== -1) { survol = -1; lancer(); } });
+  window.addEventListener("resize", taille);
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function(){ lancer(); }); }
+
+  taille();
+  choisirMode("explorer");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Choisir son camp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #EFF7FB;
+    --surface: #FFFFFF;
+    --ink: #163254;
+    --ink-soft: #4C6478;
+    --coral: #E8603C;
+    --teal: #2A9D8F;
+    --sun: #F2A93B;
+    --line: rgba(22,50,84,0.14);
+    --radius: 20px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--bg);
+    font-family: 'Lexend', sans-serif;
+    color: var(--ink);
+    display:flex;
+    justify-content:center;
+    padding: 20px 12px 40px;
+    min-height: 100vh;
+  }
+  h1,h2,h3{ font-family:'Baloo 2', sans-serif; margin:0 0 10px; line-height:1.15;}
+  .stage{
+    width:100%;
+    max-width: 920px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 2px solid var(--line);
+    padding: 28px clamp(18px,4vw,48px) 20px;
+    position:relative;
+  }
+  .dots{ display:flex; justify-content:center; gap:8px; margin-bottom:22px;}
+  .dots span{ width:10px; height:10px; border-radius:50%; background:var(--line); transition:.25s;}
+  .dots span.active{ background: var(--coral); width:26px; border-radius:6px;}
+  .dots span.done{ background: var(--teal);}
+  .screen{ display:none; animation: fade .35s ease; min-height: 360px;}
+  .screen.active{ display:block; }
+  @keyframes fade{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .eyebrow{ display:inline-block; background: rgba(232,96,60,.12); color:var(--coral); font-weight:600; font-size:.92rem; padding:5px 14px; border-radius:999px; margin-bottom:14px;}
+  h1.title{ font-size: clamp(1.7rem, 4vw, 2.5rem); color: var(--ink);}
+  p{ font-size:1.12rem; line-height:1.65; color: var(--ink-soft);}
+  .hook{ font-size:1.22rem; color:var(--ink); background:rgba(42,157,143,.08); border-left:5px solid var(--teal); padding:16px 20px; border-radius:10px; margin:18px 0;}
+
+  .field{ display:flex; justify-content:center; margin:6px 0 18px;}
+
+  .mot{ text-decoration: underline dotted var(--coral); text-decoration-thickness:2px; cursor:pointer; font-weight:600; color:var(--ink); position:relative;}
+  .def{ display:none; background:#FFF7EE; border:2px solid var(--sun); color:var(--ink); font-size:1rem; padding:10px 14px; border-radius:10px; margin:8px 0 4px; max-width:520px;}
+  .def.show{ display:block; }
+
+  .card-person{ display:flex; gap:22px; align-items:flex-start; flex-wrap:wrap;}
+  .avatar{ flex:0 0 auto; width:120px; height:120px;}
+  .who{ flex:1 1 260px; min-width:220px;}
+  .badge{ display:inline-block; font-size:.9rem; font-weight:700; padding:4px 12px; border-radius:999px; margin-bottom:10px; color:#fff;}
+  .bubble{ position:relative; background:#F4F8FA; border:2px solid var(--line); border-radius:16px; border-top-left-radius:4px; padding:18px 20px; margin-top:14px;}
+  .bubble p{ margin:0; color:var(--ink); font-size:1.14rem;}
+  .name{ font-size:1.35rem; font-weight:700; margin:0;}
+
+  .decision-grid{ display:grid; grid-template-columns: 1fr 1fr; gap:14px; margin-top:16px;}
+  @media (max-width:640px){ .decision-grid{ grid-template-columns: 1fr; } }
+  .opt{ text-align:left; border:2px solid var(--line); background:#fff; border-radius:14px; padding:16px 18px; cursor:pointer; font-family:'Lexend'; font-size:1.05rem; color:var(--ink); font-weight:600;}
+  .opt:hover{ border-color:var(--teal); }
+  .opt.open{ border-color: var(--coral); background: rgba(232,96,60,.06);}
+  .opt-explain{ display:none; font-weight:400; color:var(--ink-soft); font-size:1rem; margin-top:10px; line-height:1.5; border-top:1px dashed var(--line); padding-top:10px;}
+  .opt.open .opt-explain{ display:block;}
+
+  .values{ display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .chip{ padding:7px 16px; border-radius:999px; font-weight:700; font-size:.95rem; color:#fff;}
+  ol.qs{ padding-left:22px;}
+  ol.qs li{ font-size:1.1rem; color:var(--ink-soft); line-height:1.6; margin-bottom:10px;}
+  .quote{ margin-top:22px; padding:18px 22px; border-radius:14px; background: rgba(22,50,84,.05); border-left:5px solid var(--ink);}
+  .quote p{ font-style:italic; color:var(--ink); font-size:1.1rem; margin:0 0 6px;}
+  .quote span{ font-size:.95rem; color:var(--ink-soft); font-weight:600;}
+
+  .controls{ display:flex; justify-content:space-between; align-items:center; margin-top:26px; gap:10px;}
+  button.nav{ font-family:'Baloo 2'; font-size:1.1rem; font-weight:700; border:none; border-radius:14px; padding:14px 26px; cursor:pointer; min-height:52px;}
+  button.next{ background: var(--coral); color:#fff; }
+  button.next:hover{ background:#d6512e;}
+  button.prev{ background: transparent; color: var(--ink-soft); border:2px solid var(--line);}
+  button.prev:disabled{ opacity:.35; cursor:default;}
+  button.big-start{ background:var(--teal); color:#fff; font-family:'Baloo 2'; font-size:1.15rem; font-weight:700; border:none; border-radius:14px; padding:16px 30px; cursor:pointer; min-height:54px;}
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="dots" id="dots"></div>
+
+  <!-- Écran 1 : accueil -->
+  <section class="screen" data-screen>
+    <div class="eyebrow">Question morale — 5e année</div>
+    <h1 class="title">Choisir son camp ⚽</h1>
+    <div class="field">
+      <svg width="220" height="130" viewBox="0 0 220 130">
+        <rect x="4" y="4" width="212" height="122" rx="14" fill="#EAF6E9" stroke="#2A9D8F" stroke-width="3"/>
+        <line x1="110" y1="4" x2="110" y2="126" stroke="#2A9D8F" stroke-width="3"/>
+        <circle cx="110" cy="65" r="18" fill="none" stroke="#2A9D8F" stroke-width="3"/>
+        <circle cx="110" cy="65" r="10" fill="#E8603C"/>
+        <rect x="4" y="40" width="26" height="50" fill="none" stroke="#2A9D8F" stroke-width="3"/>
+        <rect x="190" y="40" width="26" height="50" fill="none" stroke="#2A9D8F" stroke-width="3"/>
+      </svg>
+    </div>
+    <p class="hook">C'est vendredi midi. Dans la cour d'école, deux capitaines choisissent leur équipe pour une partie de soccer. Mais ce choix va révéler quelque chose d'important...</p>
+    <div class="field"><button class="big-start" onclick="goTo(1)">Découvrir l'histoire →</button></div>
+  </section>
+
+  <!-- Écran 2 : mise en situation -->
+  <section class="screen" data-screen>
+    <div class="eyebrow">La mise en situation</div>
+    <h2>Une place dans l'équipe</h2>
+    <p>À la récréation, <b>Chloé</b> et <b>Mathis</b> sont <span class="mot" data-def="Le capitaine choisit les joueurs de son équipe.">capitaines</span>. Ils doivent choisir leurs joueurs, un par un.</p>
+    <p><b>Adam</b> vient d'arriver à l'école. Il est né dans un autre pays et il apprend encore le français. C'est sa première partie de soccer avec la classe.</p>
+    <p>Personne ne choisit Adam. Plusieurs élèves pensent qu'il ne comprendra pas bien les règles du jeu.</p>
+    <p>C'est au tour de Chloé de choisir. Elle regarde Adam, debout tout seul, plein d'<span class="mot" data-def="Le sentiment d'attendre quelque chose de bon.">espoir</span>.</p>
+    <div class="def" id="def-box"></div>
+    <p class="hook">Que devrait faire Chloé ?</p>
+  </section>
+
+  <!-- Écran 3 : Adam -->
+  <section class="screen" data-screen>
+    <div class="eyebrow">Point de vue 1 sur 4</div>
+    <div class="card-person">
+      <svg class="avatar" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="56" fill="#FBE3DA"/>
+        <path d="M25 46 Q60 12 95 46 L95 40 Q60 22 25 40 Z" fill="#E8603C"/>
+        <circle cx="60" cy="66" r="30" fill="#F6C9B8"/>
+        <circle cx="50" cy="66" r="3.5" fill="#163254"/>
+        <circle cx="70" cy="66" r="3.5" fill="#163254"/>
+        <path d="M50 80 Q60 88 70 80" stroke="#163254" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div class="who">
+        <p class="name">Adam, 10 ans</p>
+        <span class="badge" style="background:#E8603C;">Nouvel élève</span>
+        <div class="bubble">
+          <p>« Je suis arrivé au Canada il y a deux mois. Le français, c'est encore nouveau pour moi. Dans mon ancien pays, je jouais au soccer tous les jours — j'adore ça. Je veux me faire des amis ici. Quand personne ne me choisit, je me sens triste et seul. J'ai peur que les autres pensent que je ne suis pas assez bon. »</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Écran 4 : Mathis -->
+  <section class="screen" data-screen>
+    <div class="eyebrow">Point de vue 2 sur 4</div>
+    <div class="card-person">
+      <svg class="avatar" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="56" fill="#FDEFD8"/>
+        <path d="M28 44 Q60 20 92 44 Q92 30 60 26 Q28 30 28 44 Z" fill="#F2A93B"/>
+        <circle cx="60" cy="66" r="30" fill="#FBD9A6"/>
+        <circle cx="50" cy="66" r="3.5" fill="#163254"/>
+        <circle cx="70" cy="66" r="3.5" fill="#163254"/>
+        <path d="M50 82 Q60 76 70 82" stroke="#163254" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div class="who">
+        <p class="name">Mathis, 10 ans</p>
+        <span class="badge" style="background:#F2A93B;">Capitaine</span>
+        <div class="bubble">
+          <p>« Je suis capitaine et je veux vraiment gagner la partie. On joue souvent contre l'autre classe et j'aime la compétition. Je ne connais pas encore Adam. Je pense que ça va être difficile de lui expliquer les règles en français pendant le jeu. Je ne veux pas être méchant, je veux juste une équipe forte. »</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Écran 5 : Chloé -->
+  <section class="screen" data-screen>
+    <div class="eyebrow">Point de vue 3 sur 4</div>
+    <div class="card-person">
+      <svg class="avatar" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="56" fill="#E4F3F1"/>
+        <path d="M22 70 Q22 20 60 20 Q98 20 98 70 Q98 40 60 38 Q22 40 22 70 Z" fill="#2A9D8F"/>
+        <circle cx="60" cy="68" r="30" fill="#F6DCC7"/>
+        <circle cx="50" cy="68" r="3.5" fill="#163254"/>
+        <circle cx="70" cy="68" r="3.5" fill="#163254"/>
+        <path d="M50 82 Q60 88 70 82" stroke="#163254" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div class="who">
+        <p class="name">Chloé, 10 ans</p>
+        <span class="badge" style="background:#2A9D8F;">Capitaine</span>
+        <div class="bubble">
+          <p>« C'est à mon tour de choisir. Je vois qu'Adam est encore debout, tout seul. Mes amis vont peut-être se moquer de moi si je le choisis en premier. Mais je me souviens que moi aussi, j'ai déjà eu peur d'être laissée de côté. Je ne sais pas trop quoi faire. »</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Écran 6 : Malika -->
+  <section class="screen" data-screen>
+    <div class="eyebrow">Point de vue 4 sur 4</div>
+    <div class="card-person">
+      <svg class="avatar" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="56" fill="#EAEFF6"/>
+        <path d="M20 55 Q30 15 60 18 Q90 15 100 55 Q92 45 60 46 Q28 45 20 55 Z" fill="#163254"/>
+        <circle cx="60" cy="68" r="30" fill="#E7C3A6"/>
+        <circle cx="50" cy="68" r="3.5" fill="#163254"/>
+        <circle cx="70" cy="68" r="3.5" fill="#163254"/>
+        <path d="M52 82 L68 82" stroke="#163254" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div class="who">
+        <p class="name">Malika, 10 ans</p>
+        <span class="badge" style="background:#163254;">Joueuse, dans l'équipe</span>
+        <div class="bubble">
+          <p>« Je regarde la scène sans rien dire. Je trouve ça injuste qu'Adam ne soit pas choisi, mais je n'ose pas parler devant tout le monde. J'ai peur que les autres pensent que je veux seulement faire plaisir à l'enseignant. »</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Écran 7 : décision -->
+  <section class="screen" data-screen>
+    <div class="eyebrow">À toi de jouer</div>
+    <h2>Si tu étais à la place de Chloé, que ferais-tu ?</h2>
+    <p>Clique sur une réponse pour voir pourquoi elle est une solution possible. Tu peux en explorer plusieurs.</p>
+    <div class="decision-grid">
+      <button class="opt" onclick="toggleOpt(this)">
+        A. Choisir Adam en premier.
+        <div class="opt-explain">Tu montres du courage et tu inclus quelqu'un qui se sent seul. Cette décision peut faire une grande différence pour Adam, même si certains camarades ne sont pas contents au début.</div>
+      </button>
+      <button class="opt" onclick="toggleOpt(this)">
+        B. Suivre le groupe et ne pas choisir Adam tout de suite.
+        <div class="opt-explain">C'est une décision qui montre qu'il n'est pas toujours facile d'agir selon ce qu'on croit être juste, surtout devant ses amis. Beaucoup de gens choisissent cette option par peur du jugement.</div>
+      </button>
+      <button class="opt" onclick="toggleOpt(this)">
+        C. Proposer un nouveau jeu où tout le monde joue ensemble.
+        <div class="opt-explain">Cette solution évite d'exclure qui que ce soit. Elle demande de la créativité et le courage de changer les règles pour que personne ne soit laissé de côté.</div>
+      </button>
+      <button class="opt" onclick="toggleOpt(this)">
+        D. Parler à Adam avant de choisir, pour le connaître un peu.
+        <div class="opt-explain">Prendre le temps de connaître une personne avant de décider peut mener à un choix plus juste, basé sur qui elle est vraiment plutôt que sur une impression.</div>
+      </button>
+    </div>
+  </section>
+
+  <!-- Écran 8 : discussion -->
+  <section class="screen" data-screen>
+    <div class="eyebrow">Retour vers la classe</div>
+    <h2>Discutons-en ensemble</h2>
+    <p>Partage ta réponse avec un ou une camarade, puis avec toute la classe. Voici des questions pour continuer :</p>
+    <ol class="qs">
+      <li>As-tu déjà vécu une situation où tu t'es senti(e) exclu(e), ou as-tu vu quelqu'un d'autre être exclu ?</li>
+      <li>Qu'est-ce qui rend la décision de Chloé difficile ?</li>
+      <li>Comment peux-tu aider un nouvel élève à se sentir bienvenu dans notre classe ?</li>
+      <li>Penses-tu qu'il y a une seule bonne réponse à ce dilemme ? Pourquoi ?</li>
+    </ol>
+    <div class="values">
+      <span class="chip" style="background:#E8603C;">Empathie</span>
+      <span class="chip" style="background:#2A9D8F;">Courage</span>
+      <span class="chip" style="background:#F2A93B;">Inclusion</span>
+      <span class="chip" style="background:#163254;">Justice</span>
+      <span class="chip" style="background:#4C6478;">Amitié</span>
+    </div>
+    <div class="quote">
+      <p>« Ne fais pas aux autres ce que tu ne voudrais pas qu'on te fasse. »</p>
+      <span>— Confucius</span>
+    </div>
+  </section>
+
+  <div class="controls">
+    <button class="nav prev" id="btnPrev" onclick="goTo(current-1)">◀ Retour</button>
+    <button class="nav next" id="btnNext" onclick="goTo(current+1)">Suivant ▶</button>
+  </div>
+</div>
+
+<script>
+  const screens = document.querySelectorAll('[data-screen]');
+  const dotsWrap = document.getElementById('dots');
+  let current = 0;
+
+  screens.forEach((s,i)=>{
+    const d = document.createElement('span');
+    dotsWrap.appendChild(d);
+  });
+
+  function render(){
+    screens.forEach((s,i)=> s.classList.toggle('active', i===current));
+    [...dotsWrap.children].forEach((d,i)=>{
+      d.classList.toggle('active', i===current);
+      d.classList.toggle('done', i<current);
+    });
+    document.getElementById('btnPrev').disabled = current===0;
+    const btnNext = document.getElementById('btnNext');
+    if(current === screens.length-1){
+      btnNext.textContent = 'Recommencer ↺';
+    } else {
+      btnNext.textContent = 'Suivant ▶';
+    }
+    document.getElementById('def-box').classList.remove('show');
+  }
+
+  function goTo(i){
+    if(i >= screens.length){ current = 0; }
+    else if(i < 0){ current = 0; }
+    else { current = i; }
+    render();
+    document.querySelector('.stage').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  function toggleOpt(btn){
+    btn.classList.toggle('open');
+  }
+
+  document.querySelectorAll('.mot').forEach(m=>{
+    m.addEventListener('click', ()=>{
+      const box = document.getElementById('def-box');
+      if(box.classList.contains('show') && box.textContent === m.dataset.def){
+        box.classList.remove('show');
+      } else {
+        box.textContent = m.dataset.def;
+        box.classList.add('show');
+      }
+    });
+  });
+
+  render();
+</script>
+
+</body>
+</html>

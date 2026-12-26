@@ -1,0 +1,2263 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Explorateur Math 3e–6e</title>
+<meta name="claude:search" content="Outil interactif et animé de mathématiques pour la 3e à la 6e année en Ontario, conçu pour le tableau interactif. On choisit une année et un outil (valeur de position, fractions, opérations, nombres premiers), on change les nombres et on suit l'explication étape par étape. 19 outils liés au curriculum 2020.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Concept : tableau de classe lumineux pour le TBI — barre latérale par année, fiche « Lien avec le curriculum » en tête de chaque page, grands chiffres lisibles du fond de la classe. */
+:root{
+  color-scheme: light;
+  --bg:#f2f5fb; --surface:#ffffff; --surface2:#edf1f8;
+  --border:#dbe2ef; --border2:#bfcbe1;
+  --text:#1a2240; --text2:#37436a; --muted:#66729a;
+  --y2:#64748b; --y3:#d0236f; --y4:#7136e0; --y5:#2459e0; --y6:#0b8a7f; --y7:#b45309; --enr:#b45309;
+  --y3-bg:#fdf0f6; --y4-bg:#f4f0fe; --y5-bg:#eef3fe; --y6-bg:#ebf8f6; --enr-bg:#fdf6ec;
+  --teal:#0b8a7f;   --teal-bg:#ebf8f6;   --teal-bd:#9fe3da;
+  --violet:#7136e0; --violet-bg:#f4f0fe; --violet-bd:#c9b8fb;
+  --amber:#b45309;  --amber-bg:#fdf6ec;  --amber-bd:#f6d38f;
+  --rose:#d81b46;   --rose-bg:#fff0f3;   --rose-bd:#fbc6d2;
+  --blue:#2459e0;   --blue-bg:#eef3fe;   --blue-bd:#b9cdfb;
+  --green:#15803d;  --green-bg:#effbf3;  --green-bd:#b2ecc6;
+  --pink:#d0236f;   --pink-bg:#fdf0f6;   --pink-bd:#f7c1db;
+  --display:'Fredoka','Nunito',system-ui,sans-serif;
+  --body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,'Cascadia Mono',Menlo,monospace;
+  --r:14px;
+  --shadow:0 1px 3px rgba(26,34,64,.06),0 6px 18px rgba(26,34,64,.06);
+}
+*,*::before,*::after{box-sizing:border-box;}
+[hidden]{display:none !important;}
+html,body{height:100%;margin:0;}
+html{font-size:17px;}
+body{font-family:var(--body);background:var(--bg);color:var(--text);overflow:hidden;line-height:1.5;}
+button,input,select{font-family:inherit;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px;}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;}
+
+.app{display:flex;height:100%;}
+
+/* ── BARRE LATÉRALE ── */
+.sidebar{width:290px;flex-shrink:0;background:var(--surface);border-right:1.5px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;height:100%;padding-left:env(safe-area-inset-left,0px);}
+.brand{padding:18px 18px 12px;border-bottom:1.5px solid var(--border);}
+.brand h1{font-family:var(--display);font-weight:700;font-size:1.35rem;margin:0;letter-spacing:-.2px;line-height:1.15;}
+.brand h1 span{color:var(--blue);}
+.brand p{margin:4px 0 0;font-size:.72rem;color:var(--muted);font-weight:800;letter-spacing:1.2px;text-transform:uppercase;}
+.filtre{display:flex;flex-wrap:wrap;gap:6px;padding:12px 14px 6px;}
+.filtre-lbl{width:100%;font-size:.68rem;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted);}
+.fchip{min-height:44px;padding:0 10px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text2);font-weight:800;font-size:.9rem;cursor:pointer;}
+.fchip.active{background:var(--text);border-color:var(--text);color:#fff;}
+.nav-sect{padding:12px 14px 4px;display:flex;align-items:center;gap:8px;font-size:.7rem;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);}
+.nav-sect i{width:10px;height:10px;border-radius:3px;display:inline-block;}
+.nav-btn{display:flex;align-items:center;gap:10px;min-height:54px;padding:6px 10px;margin:2px 8px;border-radius:12px;border:1.5px solid transparent;background:none;color:var(--text2);font-size:.92rem;font-weight:800;cursor:pointer;text-align:left;width:calc(100% - 16px);transition:background .15s,border-color .15s;}
+.nav-btn:hover{background:var(--surface2);}
+.nav-btn.active{background:var(--blue-bg);border-color:var(--blue-bd);color:var(--blue);}
+.nav-ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:800;font-size:.78rem;flex-shrink:0;background:var(--surface2);}
+.nav-btn.active .nav-ic{background:var(--blue);color:#fff !important;}
+.nav-txt{display:flex;flex-direction:column;line-height:1.2;min-width:0;}
+.nav-txt small{font-size:.7rem;color:var(--muted);font-weight:700;margin-top:2px;}
+.credit{margin-top:auto;padding:14px 16px;font-size:.74rem;color:var(--muted);border-top:1.5px solid var(--border);line-height:1.5;}
+
+/* ── ZONE PRINCIPALE ── */
+.main{flex:1;min-width:0;overflow-y:auto;height:100%;padding-block:0 40px;padding-left:max(32px,env(safe-area-inset-left,0px));padding-right:max(32px,env(safe-area-inset-right,0px));}
+.toolbar{position:sticky;top:0;z-index:5;display:flex;justify-content:flex-end;gap:10px;padding:12px 0;background:linear-gradient(var(--bg) 70%,rgba(242,245,251,0));}
+.page{display:none;max-width:1180px;}
+.page.active{display:block;animation:fadeUp .3s ease both;}
+@keyframes fadeUp{from{opacity:.4;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes popIn{0%{transform:scale(.7)}70%{transform:scale(1.06)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;}}
+
+.ptags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+.ytag{display:inline-flex;align-items:center;padding:3px 11px;border-radius:99px;font-size:.75rem;font-weight:800;color:#fff;}
+.page-title{font-family:var(--display);font-weight:700;font-size:2.1rem;letter-spacing:-.4px;margin:0 0 4px;line-height:1.15;text-wrap:balance;}
+.page-sub{font-size:1rem;color:var(--muted);margin:0 0 16px;}
+
+/* Fiche curriculum */
+.curr{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);margin-bottom:18px;overflow:hidden;}
+.curr-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;padding:10px 16px;background:var(--surface2);border-bottom:1.5px solid var(--border);}
+.curr-head{cursor:pointer;list-style:none;min-height:54px;}
+.curr-head::-webkit-details-marker{display:none;}
+.curr:not([open]) .curr-head{border-bottom:none;}
+.curr-head .tog{font-size:.7rem;letter-spacing:.3px;text-transform:none;color:var(--muted);font-weight:700;}
+.curr-head b{font-size:.74rem;letter-spacing:1.3px;text-transform:uppercase;color:var(--text2);}
+.st{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;font-size:.78rem;font-weight:800;border:1.5px solid;}
+.st-ok{background:var(--green-bg);color:var(--green);border-color:var(--green-bd);}
+.st-rappel{background:var(--surface);color:var(--y2);border-color:var(--border2);}
+.st-prolong{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-bd);}
+.st-enrich{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-bd);}
+.curr-body{padding:6px 16px 12px;}
+.curr-row{display:grid;grid-template-columns:44px 58px 1fr;gap:12px;align-items:start;padding:9px 0;border-bottom:1px dashed var(--border);}
+.curr-row:last-child{border-bottom:none;}
+.an{display:inline-flex;justify-content:center;padding:2px 0;border-radius:8px;font-size:.78rem;font-weight:800;color:#fff;}
+.an2{background:var(--y2);}.an3{background:var(--y3);}.an4{background:var(--y4);}.an5{background:var(--y5);}.an6{background:var(--y6);}.an7{background:var(--y7);}
+.code{font-family:var(--mono);font-weight:800;font-size:.95rem;color:var(--text);}
+.ctxt{font-size:.92rem;color:var(--text2);min-width:0;}
+.ctxt .att{font-size:.72rem;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:1px;}
+.curr-note{margin:4px 0 0;padding:10px 12px;background:var(--amber-bg);border:1.5px solid var(--amber-bd);border-radius:10px;font-size:.88rem;color:#7a3a06;}
+
+/* Composants */
+.cards-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px;}
+.cards-row.cols2{grid-template-columns:repeat(2,1fr);}
+.cards-row.cols4{grid-template-columns:repeat(4,1fr);}
+.card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);padding:16px 18px;}
+.card h3{font-family:var(--display);font-weight:600;font-size:1.15rem;margin:0 0 4px;color:var(--c,var(--blue));}
+.card p{font-size:.95rem;color:var(--text2);margin:0;line-height:1.6;}
+.ibox{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);margin-bottom:18px;}
+.ibox h3{font-family:var(--display);font-weight:600;font-size:1.2rem;margin:0 0 4px;}
+.ibox-top{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:14px 16px;background:var(--surface2);border-radius:12px;margin-bottom:18px;border:1.5px solid var(--border);}
+.field{display:flex;flex-direction:column;gap:5px;}
+.lbl{font-size:.72rem;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);}
+.slabel{font-size:.74rem;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted);margin:4px 0 10px;display:flex;align-items:center;gap:8px;}
+.slabel::after{content:'';flex:1;height:1px;background:var(--border);}
+.ninput{background:var(--surface);border:2px solid var(--border2);border-radius:12px;padding:6px 10px;height:58px;color:var(--text);font-family:var(--mono);font-size:1.5rem;font-weight:800;text-align:center;width:120px;outline:none;-moz-appearance:textfield;}
+.ninput::-webkit-outer-spin-button,.ninput::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.ninput:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(36,89,224,.15);}
+.ninput.sm{width:92px;font-size:1.3rem;}
+.ninput.lg{width:160px;font-size:1.8rem;}
+.fr-in{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.fr-in .barline{width:70px;height:3px;background:var(--text);border-radius:2px;}
+.btn{border:none;border-radius:12px;min-height:54px;padding:0 18px;font-weight:800;font-size:.95rem;cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center;transition:background .15s,border-color .15s,color .15s;}
+.btn:active{transform:translateY(1px);}
+.btn-ghost{background:var(--surface);color:var(--text2);border:1.5px solid var(--border2);}
+.btn-ghost:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-bg);}
+.btn-dark{background:var(--text);color:#fff;}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px;}
+.btn-op{background:var(--surface);color:var(--text2);border:1.5px solid var(--border2);min-width:54px;}
+.btn-op.active{background:var(--blue);color:#fff;border-color:var(--blue);}
+.chip{display:inline-flex;align-items:center;padding:5px 12px;border-radius:99px;font-family:var(--mono);font-size:.95rem;font-weight:700;border:1.5px solid;animation:popIn .3s ease both;}
+.chip-blue{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-bd);}
+.chip-violet{background:var(--violet-bg);color:var(--violet);border-color:var(--violet-bd);}
+.chip-teal{background:var(--teal-bg);color:var(--teal);border-color:var(--teal-bd);}
+.chip-amber{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-bd);}
+.chip-rose{background:var(--rose-bg);color:var(--rose);border-color:var(--rose-bd);}
+.chip-green{background:var(--green-bg);color:var(--green);border-color:var(--green-bd);}
+.chip-muted{background:var(--surface2);color:var(--muted);border-color:var(--border);}
+.chip-hl{background:var(--blue);color:#fff;border-color:var(--blue);}
+.chip-hl2{background:var(--violet);color:#fff;border-color:var(--violet);}
+.rule-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;background:var(--surface2);border-radius:10px;font-size:1rem;border:1.5px solid var(--border);}
+.result-banner{border-radius:14px;padding:14px 16px;text-align:center;border:1.5px solid;}
+.rb-label{font-size:.72rem;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;margin-bottom:6px;}
+.rb-value{font-family:var(--mono);font-size:2rem;font-weight:800;line-height:1.1;}
+.tipbox{background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;padding:12px 16px;font-size:1rem;color:var(--text2);line-height:1.7;}
+.warn-box{background:var(--amber-bg);border:1.5px solid var(--amber-bd);border-radius:10px;padding:12px 16px;font-size:1rem;color:#7a3a06;font-weight:700;}
+.ok-box{background:var(--green-bg);border:1.5px solid var(--green-bd);border-radius:10px;padding:12px 16px;font-size:1rem;color:var(--green);font-weight:700;}
+.niveau{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:10px;background:var(--surface);border:1.5px dashed var(--border2);font-size:.88rem;font-weight:700;color:var(--text2);}
+.etable{width:100%;border-collapse:separate;border-spacing:0 3px;font-size:1rem;font-variant-numeric:tabular-nums;}
+.etable th{padding:8px 12px;font-size:.72rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;background:var(--surface2);text-align:left;}
+.etable td{padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--border);}
+.etable tr.tr-hl td{background:var(--blue-bg);color:var(--blue);font-weight:800;}
+.scroll-x{overflow-x:auto;max-width:100%;}
+.mono{font-family:var(--mono);font-weight:700;}
+.big{font-size:1.25rem;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.g2>*,.g3>*,.g4>*{min-width:0;}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.col{display:flex;flex-direction:column;gap:10px;}
+.mb{margin-bottom:16px;}.mt{margin-top:14px;}
+
+/* Fraction empilée */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-family:var(--mono);font-weight:800;margin:0 .12em;}
+.fr>span{padding:0 .22em;}
+.fr>span:first-child{border-bottom:2px solid currentColor;}
+
+/* Barres de fractions */
+.bar{display:flex;height:42px;border:2px solid var(--text2);border-radius:8px;overflow:hidden;background:var(--surface);}
+.bar .seg{flex:1;border-right:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.75rem;font-weight:800;color:#fff;}
+.bar .seg:last-child{border-right:none;}
+.bars{display:flex;flex-direction:column;gap:8px;}
+.bar-row{display:grid;grid-template-columns:86px 1fr;gap:12px;align-items:center;}
+.bar-row>div{min-width:0;}
+.bar-row .fr{font-size:1.05rem;}
+
+/* Matériel de base dix */
+.b10{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-end;justify-content:center;padding:18px;background:var(--surface2);border-radius:12px;border:1.5px solid var(--border);margin-bottom:18px;}
+.b10-col{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.b10-grp{display:flex;flex-wrap:wrap;gap:5px;align-items:flex-end;justify-content:center;max-width:250px;min-height:50px;}
+.b10-lbl{font-weight:800;font-size:.95rem;}
+.cube1000{width:54px;height:54px;border:2px solid var(--y4);background:var(--y4-bg);box-shadow:5px -5px 0 var(--violet-bd);border-radius:3px;background-image:linear-gradient(var(--violet-bd) 1px,transparent 1px),linear-gradient(90deg,var(--violet-bd) 1px,transparent 1px);background-size:5.4px 5.4px;}
+.plaque{width:50px;height:50px;border:2px solid var(--y3);background-color:var(--y3-bg);background-image:linear-gradient(var(--pink-bd) 1px,transparent 1px),linear-gradient(90deg,var(--pink-bd) 1px,transparent 1px);background-size:5px 5px;border-radius:3px;}
+.reglette{width:9px;height:50px;border:2px solid var(--violet);background-color:var(--violet-bg);background-image:linear-gradient(var(--violet-bd) 1px,transparent 1px);background-size:9px 5px;border-radius:2px;}
+.cube{width:11px;height:11px;border:2px solid var(--teal);background:var(--teal-bg);border-radius:2px;}
+
+/* Droite numérique */
+.nline{position:relative;height:74px;margin:10px 18px 4px;}
+.nline-bar{position:absolute;top:28px;left:0;right:0;height:3px;background:var(--text2);border-radius:2px;}
+.nline-tick{position:absolute;top:21px;width:2px;height:17px;background:var(--text2);transform:translateX(-50%);}
+.nline-tick.mid{height:24px;top:17px;background:var(--amber);width:3px;}
+.nline-lbl{position:absolute;top:44px;transform:translateX(-50%);font-family:var(--mono);font-size:.78rem;font-weight:700;color:var(--muted);white-space:nowrap;}
+.nline-lbl.end{font-size:.95rem;color:var(--text);font-weight:800;}
+.nline-dot{position:absolute;top:29px;width:20px;height:20px;border-radius:50%;transform:translate(-50%,-50%);border:3px solid #fff;box-shadow:0 0 0 2px var(--blue);background:var(--blue);}
+.nline-flag{position:absolute;top:-4px;transform:translateX(-50%);font-family:var(--mono);font-size:.9rem;font-weight:800;color:var(--blue);white-space:nowrap;}
+
+/* Algorithme en colonnes */
+.algo{display:inline-grid;gap:2px 0;font-family:var(--mono);font-weight:800;font-size:2.1rem;line-height:1.15;padding:14px 22px;background:var(--surface);border:1.5px solid var(--border);border-radius:14px;font-variant-numeric:tabular-nums;}
+.algo .h{font-size:.7rem;color:var(--muted);text-align:center;letter-spacing:.5px;}
+.algo .c{width:1.15em;text-align:center;}
+.algo .carry{font-size:1rem;color:var(--amber);text-align:center;height:1.3rem;}
+.algo .strike{text-decoration:line-through;text-decoration-color:var(--rose);color:var(--muted);}
+.algo .line{grid-column:1/-1;height:3px;background:var(--text);margin:3px 0;}
+.algo .res{color:var(--teal);}
+.step{display:flex;gap:12px;align-items:flex-start;background:var(--surface2);border-radius:10px;padding:10px 14px;border:1.5px solid var(--border);flex-wrap:wrap;}
+.step .mono{font-size:1.05rem;}
+.step-note{font-size:.88rem;color:var(--amber);font-weight:800;background:var(--amber-bg);padding:3px 10px;border-radius:8px;border:1px solid var(--amber-bd);}
+
+/* Tables */
+.mult-table{border-collapse:separate;border-spacing:3px;font-variant-numeric:tabular-nums;}
+.mult-table td,.mult-table th{width:44px;height:40px;text-align:center;border-radius:7px;font-family:var(--mono);font-weight:700;font-size:.95rem;}
+.mult-table th{background:var(--surface2);color:var(--muted);}
+.mult-table td{background:var(--surface);border:1px solid var(--border);cursor:pointer;}
+.mult-table td.key{background:var(--pink-bg);color:var(--pink);}
+.mult-table td.lineh{background:var(--blue-bg);color:var(--blue);}
+.mult-table td.sel{background:var(--blue);color:#fff;border-color:var(--blue);}
+.arr{display:inline-grid;gap:5px;padding:12px;background:var(--surface2);border-radius:10px;border:1.5px solid var(--border);}
+.arr i{width:16px;height:16px;border-radius:50%;background:var(--blue);display:block;}
+
+/* Grille de centièmes */
+.grid100{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;width:220px;max-width:100%;aspect-ratio:1;padding:4px;border:2px solid var(--text2);border-radius:6px;background:var(--surface);}
+.grid100 i{display:block;background:var(--surface2);border-radius:1px;}
+.grid100 i.on{background:var(--violet);}
+
+/* Arbre de facteurs */
+.tree{display:flex;flex-direction:column;align-items:center;gap:0;}
+.tnode{display:flex;flex-direction:column;align-items:center;}
+.tval{font-family:var(--mono);font-weight:800;font-size:1.2rem;padding:6px 12px;border-radius:12px;background:var(--surface);border:2px solid var(--border2);}
+.tkids{display:flex;gap:26px;margin-top:22px;position:relative;align-items:flex-start;}
+.tkids::before{content:'';position:absolute;top:-16px;left:22px;right:22px;height:2px;background:var(--border2);}
+.tkids>div{position:relative;}
+.tkids>div::before{content:'';position:absolute;top:-16px;left:50%;width:2px;height:16px;background:var(--border2);}
+.orb{width:50px;height:50px;border-radius:50%;background:var(--violet);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:1.1rem;font-weight:800;color:#fff;}
+.crible{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:440px;}
+.crible span{font-family:var(--mono);font-size:.82rem;font-weight:700;text-align:center;padding:5px 0;border-radius:6px;background:var(--surface2);color:var(--muted);}
+.crible span.p{background:var(--violet-bg);color:var(--violet);border:1px solid var(--violet-bd);}
+.crible span.me{background:var(--blue);color:#fff;}
+
+/* Ordre des opérations */
+.prio{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px;}
+.prio div{border-radius:14px;padding:14px;border:2px solid;background:var(--surface);}
+.prio b{font-family:var(--display);font-size:1.6rem;display:block;}
+.prio span{font-size:.92rem;color:var(--text2);}
+.acc-h{min-height:58px;padding:10px 16px;background:var(--surface2);border-radius:12px;display:flex;align-items:center;gap:12px;cursor:pointer;border:1.5px solid var(--border);width:100%;text-align:left;font-size:1rem;color:var(--text);}
+.acc-h:hover{border-color:var(--blue-bd);background:var(--blue-bg);}
+.acc-b{padding:12px 16px;border:1.5px solid var(--border);border-top:none;border-radius:0 0 12px 12px;background:var(--surface);display:flex;flex-direction:column;gap:8px;}
+.acc-step{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;}
+.acc-tag{padding:3px 10px;border-radius:7px;font-size:.78rem;font-weight:800;min-width:150px;text-align:center;}
+mark{padding:1px 6px;border-radius:5px;}
+
+body.grand .sidebar{display:none;}
+
+@media (max-width:1000px){
+  .cards-row,.cards-row.cols4{grid-template-columns:1fr 1fr;}
+  .g3,.g4,.prio{grid-template-columns:1fr 1fr;}
+}
+@media (max-width:820px){
+  body{overflow:auto;}
+  .app{flex-direction:column;height:auto;}
+  .sidebar{width:100%;height:auto;border-right:none;border-bottom:1.5px solid var(--border);padding-right:env(safe-area-inset-right,0px);}
+  .main{height:auto;overflow:visible;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+  .cards-row,.cards-row.cols2,.cards-row.cols4,.g2,.g3,.g4,.prio{grid-template-columns:1fr;}
+  .page-title{font-size:1.6rem;}
+  .curr-row{grid-template-columns:44px 1fr;}
+  .curr-row .ctxt{grid-column:1/-1;}
+}
+
+/* ═════════ VERSION ANIMÉE ═════════ */
+:root{--yc:var(--y5);--bg:#fff;}
+.lbl,.slabel,.rb-label,.filtre-lbl,.nav-sect,.curr-head b,.ctxt .att,.etable th,.brand p{text-transform:none;letter-spacing:0;font-size:.88rem;}
+.slabel{font-size:1rem;color:var(--text2);}
+.main{position:relative;}
+.toolbar{position:relative;background:none;pointer-events:none;height:0;padding:0;overflow:visible;}
+.toolbar .btn{pointer-events:auto;margin-top:14px;box-shadow:0 4px 14px rgba(26,34,64,.25);}
+.btn-menu{display:none;margin-right:auto;}
+.page{max-width:none;}
+.page>*:not(.ban,.portes){max-width:1240px;margin-left:auto;margin-right:auto;}
+.page.active{animation:none;}
+.chip{animation:none;}
+.brand h1{cursor:pointer;}
+#nav,.filtre{position:relative;}
+.nav-btn{position:relative;z-index:1;}
+.nav-btn.active{background:none;border-color:transparent;color:var(--text);}
+.nav-btn.active .nav-ic{background:var(--sc,var(--blue));}
+.nav-pil{position:absolute;left:8px;right:8px;top:0;height:54px;border-radius:12px;background:var(--surface2);border:2px solid var(--yc);z-index:0;}
+.voile{position:fixed;top:0;bottom:0;right:0;z-index:20;background:var(--yc);transform:scaleX(0);pointer-events:none;}
+
+/* Bannière de page */
+.ban{position:relative;overflow:hidden;background:var(--yc);color:#fff;margin:0 -32px 20px;padding:18px max(32px,calc(50% - 620px));min-height:158px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;}
+.ban .ytag{background:rgba(255,255,255,.2) !important;border:1.5px solid rgba(255,255,255,.55);}
+.ban .page-title{font-size:clamp(1.8rem,3vw,2.7rem);}
+.ban .page-title .mot{display:inline-block;}
+.ban .page-sub{color:#fff;margin:0;font-size:1.08rem;}
+.tuiles{position:absolute;right:0;top:0;bottom:0;width:44%;}
+.tuile{position:absolute;display:grid;place-items:center;border-radius:18px;background:#fff;color:var(--yc);font-family:var(--display);font-weight:700;border:0;cursor:pointer;box-shadow:0 8px 0 rgba(0,0,0,.16);touch-action:manipulation;padding:0 14px;white-space:nowrap;}
+.tuile .fr{font-family:var(--display);}
+
+/* Lecteur d'étapes */
+.lecteur{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--text);color:#fff;border-radius:14px;padding:10px 12px;margin-bottom:18px;}
+.lecteur .btn{min-height:46px;padding:0 14px;background:rgba(255,255,255,.14);color:#fff;}
+.lecteur .btn:hover{background:rgba(255,255,255,.26);}
+.lecteur .btn.go{background:#ffd34d;color:#2c2100;}
+.lecteur .btn.go:hover{background:#ffe07f;}
+.lecteur .btn:disabled{opacity:.35;cursor:default;}
+.lecteur .btn[aria-pressed=true]{background:#fff;color:var(--text);}
+.lecteur :focus-visible{outline-color:#ffd34d;}
+.leg{flex:1 1 260px;min-width:0;font-size:1.12rem;font-weight:700;line-height:1.35;min-height:2.7em;display:flex;align-items:center;}
+.niveau{line-height:1.4;}
+.ibox-top{margin-bottom:14px;padding:12px 14px;}
+.leg>span{display:block;}
+.pts{display:flex;gap:5px;width:100%;}
+.pts i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden;}
+.pts i::after{content:"";display:block;height:100%;width:100%;background:#ffd34d;border-radius:3px;transform:scaleX(0);transform-origin:left;transition:transform .3s;}
+.pts i.f::after{transform:none;}
+
+/* Boutons + et − des grands champs */
+.pas{display:flex;gap:6px;}
+.pas button{width:48px;height:58px;border-radius:12px;border:1.5px solid var(--border2);background:var(--surface);font-size:1.6rem;font-weight:800;color:var(--text2);cursor:pointer;}
+.pas button:hover{border-color:var(--blue);color:var(--blue);}
+
+/* Matériel à échanger */
+.b10 .cube1000,.b10 .plaque,.b10 .reglette,.b10 .cube{display:block;}
+.b10 [data-ech]{cursor:pointer;touch-action:manipulation;}
+.b10 [data-ech]:hover{outline:3px solid var(--amber);outline-offset:2px;}
+.b10-grp{max-width:300px;}
+.cube1000{margin:6px 6px 0 0;}
+.ech{flex-basis:100%;text-align:center;font-size:1.05rem;font-weight:700;color:var(--text2);}
+.ech .btn{min-height:46px;margin-left:10px;}
+.nline-dot{touch-action:none;}
+.nline-dot.tire{cursor:grab;width:30px;height:30px;}
+.nline-dot.fant{background:var(--teal);box-shadow:0 0 0 2px var(--teal);pointer-events:none;}
+.nline{margin-top:26px;}
+.partage{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:10px;}
+.partage div{background:var(--violet-bg);border:2px solid var(--violet-bd);border-radius:14px;padding:12px 6px;text-align:center;}
+.partage b{display:block;font-family:var(--mono);font-size:1.7rem;color:var(--violet);line-height:1.2;}
+.partage small{font-weight:700;color:var(--text2);font-size:.8rem;}
+.jetons-r{display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-height:34px;font-weight:800;color:var(--amber);}
+.jetons-r i{width:24px;height:24px;border-radius:50%;background:var(--amber);}
+.eucl{width:100%;max-width:620px;height:auto;display:block;border-radius:10px;background:var(--surface2);}
+.crible span.barre{background:var(--surface);color:#a9b2ca;text-decoration:line-through;}
+.part{position:fixed;z-index:30;border-radius:3px;pointer-events:none;}
+.suite{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 24px;}
+
+/* Accueil */
+.acc-haut{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 30px;flex-wrap:wrap;padding:30px 190px 20px 0;}
+.acc-haut h2{font-family:var(--display);font-size:clamp(2.3rem,5vw,3.9rem);line-height:1;margin:0 0 8px;letter-spacing:-1px;}
+.acc-haut p{margin:0;font-size:1.15rem;color:var(--text2);}
+.portes{display:flex;gap:0;margin:0 -32px;height:min(50vh,430px);min-height:330px;}
+.porte{position:relative;flex:1 1 0;min-width:0;border:0;color:#fff;background:var(--pc);cursor:pointer;overflow:hidden;text-align:left;padding:0;}
+.porte .nm{position:absolute;left:24px;right:14px;bottom:18px;font-family:var(--display);font-weight:700;font-size:clamp(2.6rem,5.4vw,4.6rem);line-height:.95;}
+.porte .nm small{display:block;font-family:var(--body);font-size:1rem;font-weight:700;margin-top:8px;line-height:1.3;}
+.porte .sc{position:absolute;left:50%;top:38%;width:220px;height:200px;margin:-100px 0 0 -110px;}
+.porte:focus-visible{outline:5px solid #ffd34d;outline-offset:-8px;}
+.slabel sup{line-height:1;}
+.sc svg{width:100%;height:100%;overflow:visible;display:block;}
+.gr-tete{display:flex;align-items:center;justify-content:space-between;gap:10px 20px;flex-wrap:wrap;padding:24px 0 14px;}
+.gr-tete h3{margin-right:auto !important;font-family:var(--display);font-size:1.7rem;margin:0;}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;}
+.vign{display:flex;align-items:center;gap:14px;min-height:92px;padding:12px;border:0;border-radius:16px;background:var(--cb);color:var(--text);text-align:left;cursor:pointer;font-weight:800;font-size:1.02rem;line-height:1.25;}
+.vign .ic{flex:none;width:62px;height:62px;border-radius:14px;background:var(--c);color:#fff;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:1.3rem;}
+.vign small{display:block;font-weight:700;color:var(--text2);font-size:.86rem;margin-top:3px;}
+.vign.elue{outline:5px solid #ffc21a;}
+.acc-b{overflow:hidden;}
+
+@media (max-width:1100px){.sidebar{width:250px;}}
+@media (max-width:820px){
+  .btn-menu{display:inline-flex;}
+  .toolbar{z-index:12;}
+  .sidebar{position:fixed;inset:0 auto 0 0;width:min(310px,88vw);z-index:25;height:100%;border-right:1.5px solid var(--border);box-shadow:0 0 60px rgba(0,0,0,.35);visibility:hidden;transform:translateX(-105%);transition:transform .25s,visibility .25s;}
+  body.menu .sidebar{visibility:visible;transform:none;}
+  .ban{margin:0 -16px 16px;padding:80px 16px 20px;grid-template-columns:1fr;min-height:0;}
+  .tuiles{display:none;}
+  .acc-haut{padding:84px 0 16px;}
+  .portes{margin:0 -16px;height:auto;display:grid;grid-template-columns:1fr 1fr;}
+  .porte{height:210px;}.porte .sc{transform:scale(.5);top:27%;}
+  .porte .nm{left:14px;bottom:12px;}.porte .nm small{font-size:.86rem;}
+  .ibox{padding:14px;}
+  .main .toolbar{padding:0;}
+  .lecteur{top:0;}
+  .algo{font-size:1.7rem;padding:12px;}
+  .grid100{width:180px;}
+  .crible span{font-size:.72rem;}
+  .grille{grid-template-columns:1fr;}
+  .acc-tag{min-width:0;}
+}
+</style>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/Flip.min.js"></script>
+</head>
+<body>
+<div class="app">
+
+<nav class="sidebar" aria-label="Sections de l'outil">
+  <div class="brand">
+    <h1>Explorateur <span>Math</span></h1>
+    <p>3e · 4e · 5e · 6e année · Ontario 2020</p>
+  </div>
+  <div class="filtre" id="filtre">
+    <span class="filtre-lbl">Afficher pour</span>
+  </div>
+  <div id="nav"></div>
+  <div class="credit">Outil conçu par M. Rodrigue Oligny, EAO<br>Aligné sur le curriculum de mathématiques de l'Ontario, 1re à 8e année (2020)</div>
+</nav>
+
+<main class="main" id="main">
+<div class="toolbar"><button class="btn btn-dark btn-menu" id="btnMenu" type="button" aria-expanded="false" onclick="basculerMenu()">Outils</button><button class="btn btn-dark" id="btnPE" type="button" onclick="pleinEcran()">⛶ Plein écran</button></div>
+
+<!-- 3e : VALEUR DE POSITION -->
+<section class="page" id="page-valpos3">
+  <h2 class="page-title">Valeur de position jusqu'à 1 000</h2>
+  <p class="page-sub">Centaines, dizaines et unités · formes d'écriture · plusieurs façons de décomposer</p>
+  <div class="ibox">
+    <div class="ibox-top">
+      <div class="field"><label class="lbl" for="vp3_n">Nombre (1 à 999)</label><input class="ninput lg" id="vp3_n" type="number" value="347" min="1" max="999" oninput="renderValPos3()"></div>
+      <button class="btn btn-ghost" type="button" onclick="hasard('vp3_n',101,999,renderValPos3)">Au hasard</button>
+    </div>
+    <div id="vp3_output"></div>
+  </div>
+</section>
+
+<!-- 3e-4e : ARRONDIR -->
+<section class="page" id="page-arrondi">
+  <h2 class="page-title">Arrondir un nombre naturel</h2>
+  <p class="page-sub">Le nombre est-il plus près de la dizaine (centaine, millier) d'avant ou d'après?</p>
+  <div class="cards-row cols2">
+    <div class="card" style="--c:var(--violet)"><h3>Regarde à droite</h3><p>On regarde le chiffre <strong>juste à droite</strong> de la position demandée. S'il vaut <strong>5 ou plus</strong>, on arrondit vers le haut. S'il vaut <strong>moins de 5</strong>, on arrondit vers le bas.</p></div>
+    <div class="card" style="--c:var(--teal)"><h3>Pourquoi arrondir?</h3><p>Pour <strong>estimer</strong> rapidement et vérifier si une réponse exacte a du sens. Exemple : 498 + 213, c'est environ 500 + 200 = 700.</p></div>
+  </div>
+  <div class="ibox">
+    <div class="ibox-top">
+      <div class="field"><label class="lbl" for="arr_n">Nombre (1 à 9 999)</label><input class="ninput lg" id="arr_n" type="number" value="3647" min="1" max="9999" oninput="renderArrondi()"></div>
+      <div class="field"><span class="lbl">Arrondir à la…</span>
+        <div class="seg" id="arr_prec">
+          <button class="btn btn-op active" type="button" data-p="10" onclick="setArr(10,this)">dizaine</button>
+          <button class="btn btn-op" type="button" data-p="100" onclick="setArr(100,this)">centaine</button>
+          <button class="btn btn-op" type="button" data-p="1000" onclick="setArr(1000,this)">millier (4e)</button>
+        </div>
+      </div>
+    </div>
+    <div id="arr_output"></div>
+  </div>
+</section>
+
+<!-- RAPPEL 2e : PAIRS ET IMPAIRS -->
+<section class="page" id="page-pairimp">
+  <h2 class="page-title">Nombres pairs et impairs</h2>
+  <p class="page-sub">Peut-on faire des paires sans qu'il reste rien?</p>
+  <div class="cards-row cols2">
+    <div class="card" style="--c:var(--blue)"><h3>Nombre pair</h3><p>On peut le partager en <strong>2 groupes égaux</strong>. Il se termine par <strong>0, 2, 4, 6 ou 8</strong>.</p></div>
+    <div class="card" style="--c:var(--rose)"><h3>Nombre impair</h3><p>Quand on fait des paires, <strong>il en reste toujours 1</strong>. Il se termine par <strong>1, 3, 5, 7 ou 9</strong>.</p></div>
+  </div>
+  <div class="ibox">
+    <div class="ibox-top">
+      <div class="field"><label class="lbl" for="pi_n">Nombre à tester</label><input class="ninput lg" id="pi_n" type="number" value="27" min="0" oninput="renderPairImp()"></div>
+    </div>
+    <div id="pi_output"></div>
+  </div>
+  <div class="ibox">
+    <h3>Ce qui arrive quand on additionne ou qu'on multiplie</h3>
+    <div class="col mt" id="pi_rules"></div>
+  </div>
+</section>
+
+<!-- 3e-4e : ADDITION ET SOUSTRACTION -->
+<section class="page" id="page-addsoust">
+  <h2 class="page-title">Addition et soustraction en colonnes</h2>
+  <p class="page-sub">L'algorithme pas à pas, avec les regroupements · 3e jusqu'à 1 000 · 4e jusqu'à 10 000</p>
+  <div class="ibox">
+    <div class="ibox-top">
+      <div class="field"><label class="lbl" for="as_a">Premier nombre</label><input class="ninput lg" id="as_a" type="number" value="456" min="0" max="9999" oninput="renderAddSoust()"></div>
+      <div class="field"><span class="lbl">Opération</span>
+        <div class="seg" id="as_ops">
+          <button class="btn btn-op active" type="button" onclick="setASop('+',this)">+ Addition</button>
+          <button class="btn btn-op" type="button" onclick="setASop('−',this)">− Soustraction</button>
+        </div>
+      </div>
+      <div class="field"><label class="lbl" for="as_b">Deuxième nombre</label><input class="ninput lg" id="as_b" type="number" value="278" min="0" max="9999" oninput="renderAddSoust()"></div>
+    </div>
+    <div id="as_output"></div>
+  </div>
+</section>
+
+<!-- 3e-5e : TABLES -->
+<section class="page" id="page-tables">
+  <h2 class="page-title">Faits de multiplication et de division</h2>
+  <p class="page-sub">Touche une case : la disposition rectangulaire et la famille de faits apparaissent</p>
+  <div class="ibox">
+    <div class="ibox-top">
+      <div class="field"><span class="lbl">Taille de la table</span>
+        <div class="seg">
+          <button class="btn btn-op active" type="button" id="tb10" onclick="setTable(10)">10 × 10 (3e-4e)</button>
+          <button class="btn btn-op" type="button" id="tb12" onclick="setTable(12)">12 × 12 (5e)</button>
+        </div>
+      </div>
+      <div class="field"><span class="lbl">Faits à mémoriser en 3e</span>
+        <button class="btn btn-op" type="button" id="tbKey" onclick="toggleKey()">Surligner 2, 5 et 10</button>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="scroll-x" id="mult_table_wrap"></div>
+      <div class="col" id="mult_fact_box"><div class="tipbox">Touche n'importe quelle case de la table.</div></div>
+    </div>
+  </div>
+  <div class="ibox">
+    <h3>Trouver la valeur manquante</h3>
+    <p class="page-sub" style="margin:0 0 12px">Change un facteur ou le produit : les autres faits de la famille suivent.</p>
+    <div class="ibox-top">
+      <div class="field"><label class="lbl" for="ft_a">Facteur</label><input class="ninput" id="ft_a" type="number" value="6" min="1" max="12" oninput="calcFact('a')"></div>
+      <span class="mono big" style="align-self:center">×</span>
+      <div class="field"><label class="lbl" for="ft_b">Facteur</label><input class="ninput" id="ft_b" type="number" value="7" min="1" max="12" oninput="calcFact('b')"></div>
+      <span class="mono big" style="align-self:center">=</span>
+      <div class="field"><label class="lbl" for="ft_p">Produit</label><input class="ninput" id="ft_p" type="number" value="42" min="1" max="144" oninput="calcFact('p')"></div>
+    </div>
+    <div id="ft_result"></div>
+  </div>
+</section>
+
+<!-- 3e : FRACTIONS ET PARTAGE -->
+<section class="page" id="page-fracvis">
+  <h2 class="page-title">Fractions et partage équitable</h2>
+  <p class="page-sub">Le numérateur compte les parts, le dénominateur dit en combien de parts égales on coupe l'entier</p>
+  <div class="ibox">
+    <div class="ibox-top">
+      <div class="field"><label class="lbl" for="fv_num">Numérateur</label><input class="ninput" id="fv_num" type="number" value="3" min="1" max="30" oninput="renderFracVis()"></div>
+      <div class="field"><span class="lbl">Dénominateur (nombre de parts égales)</span>
+        <div class="seg" id="fv_dens"></div>
+      </div>
+    </div>
+    <div id="fv_output"></div>
+  </div>
+</section>
+
+<!-- 3e-6e : RÉGULARITÉS -->
+<section class="page" id="page-regulier">
+  <h2 class="page-title">Suites numériques</h2>
+  <p class="page-sub">Croissantes ou décroissantes · trouver la règle · prolonger · table de valeurs</p>
+  <div class="cards-row cols2">
+    <div class="card" style="--c:var(--green)"><h3>Suite croissante</h3><p>Chaque terme est <strong>plus grand</strong> que le précédent : on ajoute ou on multiplie par le même nombre.</p></div>
+    <div class="card" style="--c:var(--rose)"><h3>Suite décroissante</h3><p>Chaque terme est <strong>plus petit</strong> que le précédent : on soustrait le même nombre.</p></div>
+  </div>
+  <div class="ibox">
+    <div class="ibox-top">
+      <div class="field"><label class="lbl" for="rg_start">Premier terme</label><input class="ninput sm" id="rg_start" type="number" value="3" min="0" oninput="renderRegularites()"></div>
+      <div class="field"><span class="lbl">Règle</span>
+        <div class="seg" id="rg_ops">
+          <button class="btn btn-op active" type="button" onclick="setRgOp('+',this)">+ ajouter</button>
+          <button class="btn btn-op" type="button" onclick="setRgOp('−',this)">− soustraire</button>
+          <button class="btn btn-op" type="button" onclick="setRgOp('×',this)">× multiplier</button>
+        </div>
+      </div>
+      <div class="field"><label class="lbl" for="rg_step">Nombre</label><input class="ninput sm" id="rg_step" type="number" value="4" min="1" oninput="renderRegularites()"></div>
+      <div class="field"><label class="lbl" for="rg_count">Nb de termes</label><input class="ninput sm" id="rg_count" type="number" value="8" min="3" max="12" oninput="renderRegularites()"></div>
+    </div>
+    <div id="rg_output"></div>
+  </div>
+</section>
+
+<!-- 4e : VALEUR DE POSITION -->
+<section class="page" id="page-valpos4">
+  <h2 class="page-title">Valeur de position jusqu'à 10 000</h2>
+  <p class="page-sub">Unités de mille, centaines, dizaines, unités · comparer et ordonner</p>
+  <div class="cards-row cols4">
+    <div class="card" style="--c:var(--violet)"><h3>Unité de mille</h3><p>1 000 = 10 centaines = 100 dizaines</p></div>
+    <div class="card" style="--c:var(--pink)"><h3>Centaine</h3><p>100 = 10 dizaines = 100 unités</p></div>
+    <div class="card" style="--c:var(--blue)"><h3>Dizaine</h3><p>10 = 10 unités</p></div>
+    <div class="card" style="--c:var(--teal)"><h3>Unité</h3><p>Chiffres de 0 à 9</p></div>
+  </div>
+  <div class="ibox">
+    <div class="ibox-top">
+      <div class="field"><label class="lbl" for="vp4_n">Nombre (1 à 9 999)</label><input class="ninput lg" id="vp4_n" type="number" value="3457" min="1" max="9999" oninput="renderValPos4()"></div>
+      <button class="btn btn-ghost" type="button" onclick="hasard('vp4_n',1001,9999,renderValPos4)">Au hasard</button>
+    </div>
+    <div id="vp4_output"></div>
+  </div>
+</section>
+
+<!-- 4e : MULTIPLICATION ET DIVISION -->
+<section class="page" id="page-multdiv4">
+  <h2 class="page-title">Multiplier et diviser par un nombre à un chiffre</h2>
+  <p class="page-sub">Décomposer pour multiplier · diviser avec un reste, puis l'écrire en fraction</p>
+  <div class="ibox">
+    <div class="ibox-top">
+      <div class="field"><label class="lbl" for="md4_a">Nombre (2 ou 3 chiffres)</label><input class="ninput lg" id="md4_a" type="number" value="36" min="10" max="999" oninput="renderMultDiv4()"></div>
+      <div class="field"><span class="lbl">Opération</span>
+        <div class="seg" id="md4_ops">
+          <button class="btn btn-op active" type="button" onclick="setMD4op('×',this)">× Multiplication</button>
+          <button class="btn btn-op" type="button" onclick="setMD4op('÷',this)">÷ Division</button>
+        </div>
+      </div>
+      <div class="field"><label class="lbl" for="md4_b">Par (2 à 9)</label><input class="ninput" id="md4_b" type="number" value="7" min="2" max="9" oninput="renderMultDiv4()"></div>
+      <div class="field" id="md4_quick"><span class="lbl">Ou par (× seulement)</span>
+        <div class="seg">
+          <button class="btn btn-ghost" type="button" onclick="setMD4b(10)">10</button>
+          <button class="btn btn-ghost" type="button" onclick="setMD4b(100)">100</button>
+          <button class="btn btn-ghost" type="button" onclick="setMD4b(1000)">1 000</button>
+        </div>
+      </div>
+    </div>
+    <div id="md4_output"></div>
+  </div>
+</section>
+
+<!-- 4e-6e : DÉCIMAUX ET POURCENTAGES -->
+<section class="page" id="page-decimaux">
+  <h2 class="page-title">Fractions, décimaux et pourcentages</h2>
+  <p class="page-sub">Une même quantité, trois écritures · 4e dixièmes · 5e centièmes et pourcentages · 6e millièmes</p>
+  <div class="ibox">
+    <div class="ibox-top">
+      <div class="field"><span class="lbl">Fraction</span>
+        <div class="fr-in"><input class="ninput sm" id="dc_n" type="number" value="3" min="0" aria-label="Numérateur" oninput="renderDecimaux()"><div class="barline"></div><input class="ninput sm" id="dc_d" type="number" value="4" min="1" aria-label="Dénominateur" oninput="renderDecimaux()"></div>
+      </div>
+      <div class="field"><span class="lbl">Exemples</span>
+        <div class="seg">
+          <button class="btn btn-ghost" type="button" onclick="setDc(7,10)">7/10</button>
+          <button class="btn btn-ghost" type="button" onclick="setDc(3,4)">3/4</button>
+          <button class="btn btn-ghost" type="button" onclick="setDc(2,5)">2/5</button>
+          <button class="btn btn-ghost" type="button" onclick="setDc(3,8)">3/8</button>
+          <button class="btn btn-ghost" type="button" onclick="setDc(1,3)">1/3</button>
+        </div>
+      </div>
+    </div>
+    <div id="dc_output"></div>
+  </div>
+</section>
+
+<!-- 3e/5e : FRACTIONS ÉQUIVALENTES -->
+<section class="page" id="page-fracequiv">
+  <h2 class="page-title">Fractions équivalentes</h2>
+  <p class="page-sub">Même quantité, découpage différent · comparer deux fractions</p>
+  <div class="ibox">
+    <div class="ibox-top">
+      <div class="field"><span class="lbl">Fraction</span>
+        <div class="fr-in"><input class="ninput sm" id="fe_n" type="number" value="2" min="1" max="36" aria-label="Numérateur" oninput="renderFracEquiv()"><div class="barline"></div><input class="ninput sm" id="fe_d" type="number" value="3" min="2" max="12" aria-label="Dénominateur" oninput="renderFracEquiv()"></div>
+      </div>
+      <button class="btn btn-ghost" type="button" onclick="feHasard()">Au hasard</button>
+    </div>
+    <div id="fe_output"></div>
+  </div>
+  <div class="ibox">
+    <h3>Comparer deux fractions</h3>
+    <div class="ibox-top mt">
+      <div class="fr-in"><input class="ninput sm" id="fc_a1" type="number" value="3" min="0" aria-label="Numérateur A" oninput="renderFracComp()"><div class="barline"></div><input class="ninput sm" id="fc_a2" type="number" value="4" min="1" max="12" aria-label="Dénominateur A" oninput="renderFracComp()"></div>
+      <span class="mono big" style="align-self:center">?</span>
+      <div class="fr-in"><input class="ninput sm" id="fc_b1" type="number" value="5" min="0" aria-label="Numérateur B" oninput="renderFracComp()"><div class="barline"></div><input class="ninput sm" id="fc_b2" type="number" value="6" min="1" max="12" aria-label="Dénominateur B" oninput="renderFracComp()"></div>
+    </div>
+    <div id="fc_output"></div>
+  </div>
+</section>
+
+<!-- 5e-6e : OPÉRATIONS SUR LES FRACTIONS -->
+<section class="page" id="page-fractions">
+  <h2 class="page-title">Opérations sur les fractions</h2>
+  <p class="page-sub">Additionner et soustraire · nombre entier × fraction · nombre entier ÷ fraction</p>
+  <div class="cards-row">
+    <div class="card" style="--c:var(--teal)"><h3>Fraction propre</h3><p>Numérateur <strong>plus petit</strong> que le dénominateur : entre 0 et 1. Ex. <span class="fr"><span>3</span><span>5</span></span></p></div>
+    <div class="card" style="--c:var(--amber)"><h3>Fraction impropre</h3><p>Numérateur <strong>plus grand</strong> que le dénominateur : plus que 1. Ex. <span class="fr"><span>7</span><span>4</span></span></p></div>
+    <div class="card" style="--c:var(--violet)"><h3>Nombre fractionnaire</h3><p>Un nombre naturel et une fraction propre. Ex. 1 <span class="fr"><span>3</span><span>4</span></span></p></div>
+  </div>
+  <div class="ibox">
+    <div class="ibox-top">
+      <div class="field" id="fr_A_frac"><span class="lbl">Fraction A</span>
+        <div class="fr-in"><input class="ninput sm" id="fr_a1" type="number" value="1" min="0" aria-label="Numérateur A" oninput="renderFractions()"><div class="barline"></div><input class="ninput sm" id="fr_a2" type="number" value="3" min="1" max="12" aria-label="Dénominateur A" oninput="renderFractions()"></div>
+      </div>
+      <div class="field" id="fr_A_ent" hidden><label class="lbl" for="fr_aw">Nombre entier</label><input class="ninput" id="fr_aw" type="number" value="3" min="1" max="12" oninput="renderFractions()"></div>
+      <div class="field"><span class="lbl">Opération</span>
+        <div class="seg" id="fr_ops">
+          <button class="btn btn-op active" type="button" onclick="setFrOp('+',this)">+ Additionner</button>
+          <button class="btn btn-op" type="button" onclick="setFrOp('−',this)">− Soustraire</button>
+          <button class="btn btn-op" type="button" onclick="setFrOp('×',this)">Entier × fraction</button>
+          <button class="btn btn-op" type="button" onclick="setFrOp('÷',this)">Entier ÷ fraction</button>
+        </div>
+      </div>
+      <div class="field"><span class="lbl">Fraction B</span>
+        <div class="fr-in"><input class="ninput sm" id="fr_b1" type="number" value="1" min="1" aria-label="Numérateur B" oninput="renderFractions()"><div class="barline"></div><input class="ninput sm" id="fr_b2" type="number" value="4" min="1" max="12" aria-label="Dénominateur B" oninput="renderFractions()"></div>
+      </div>
+    </div>
+    <div id="fr_output"></div>
+  </div>
+</section>
+
+<!-- 5e-6e : ORDRE DES OPÉRATIONS -->
+<section class="page" id="page-ordre">
+  <h2 class="page-title">Ordre des opérations</h2>
+  <p class="page-sub">Quelle opération fait-on en premier quand il y en a plusieurs?</p>
+  <div class="prio" id="prio"></div>
+  <div class="ibox">
+    <h3>Exemples à dévoiler</h3>
+    <p class="page-sub" style="margin:0 0 12px">Demande aux élèves de prédire la réponse avant d'ouvrir.</p>
+    <div class="col" id="oo_examples"></div>
+  </div>
+</section>
+
+<!-- 5e-6e : RAPPORTS -->
+<section class="page" id="page-rapport">
+  <h2 class="page-title">Rapports, taux et proportions</h2>
+  <p class="page-sub">Rapports équivalents · facteur d'échelle · trouver la valeur manquante</p>
+  <div class="cards-row">
+    <div class="card" style="--c:var(--rose)"><h3>Rapport</h3><p>Compare deux quantités de <strong>même unité</strong>. Ex. 3 : 5 (3 garçons pour 5 filles).</p></div>
+    <div class="card" style="--c:var(--blue)"><h3>Taux</h3><p>Compare deux quantités d'<strong>unités différentes</strong>. Ex. 60 km en 1 h.</p></div>
+    <div class="card" style="--c:var(--teal)"><h3>Proportion</h3><p>Deux rapports <strong>équivalents</strong>. Ex. 2 : 5 = 6 : 15.</p></div>
+  </div>
+  <div class="ibox">
+    <div class="ibox-top">
+      <div class="field"><label class="lbl" for="ra_a">Rapport : 1er terme</label><input class="ninput sm" id="ra_a" type="number" value="2" min="1" oninput="renderRapport()"></div>
+      <span class="mono big" style="align-self:center">:</span>
+      <div class="field"><label class="lbl" for="ra_b">2e terme</label><input class="ninput sm" id="ra_b" type="number" value="5" min="1" oninput="renderRapport()"></div>
+      <span class="mono big" style="align-self:center">=</span>
+      <div class="field"><label class="lbl" for="ra_c">Nouveau 1er terme</label><input class="ninput sm" id="ra_c" type="number" value="6" min="1" oninput="renderRapport()"></div>
+      <span class="mono big" style="align-self:center">:</span>
+      <div class="field"><span class="lbl">Inconnu</span><div id="ra_x" class="ninput sm" style="display:flex;align-items:center;justify-content:center;background:var(--teal-bg);border-color:var(--teal);color:var(--teal)">?</div></div>
+    </div>
+    <div id="ra_output"></div>
+  </div>
+</section>
+
+<!-- 6e : DIVISIBILITÉ -->
+<section class="page" id="page-bases">
+  <h2 class="page-title">Facteurs, multiples et divisibilité</h2>
+  <p class="page-sub">Paires de facteurs · multiples · règles de divisibilité par 2, 3, 4, 5, 6, 8, 9 et 10</p>
+  <div class="cards-row">
+    <div class="card" style="--c:var(--blue)"><h3>Facteur (diviseur)</h3><p>Il divise le nombre <strong>sans reste</strong>. 4 est un facteur de 24, car 24 ÷ 4 = 6.</p></div>
+    <div class="card" style="--c:var(--violet)"><h3>Multiple</h3><p>Le résultat d'une multiplication par un nombre naturel. 15 est un multiple de 5, car 5 × 3 = 15.</p></div>
+    <div class="card" style="--c:var(--amber)"><h3>Divisible</h3><p>24 est <strong>divisible</strong> par 4 parce que le reste de 24 ÷ 4 est zéro.</p></div>
+  </div>
+  <div class="ibox">
+    <div class="ibox-top">
+      <div class="field"><label class="lbl" for="b_n">Nombre (1 à 10 000)</label><input class="ninput lg" id="b_n" type="number" value="72" min="1" max="10000" oninput="renderBases()"></div>
+      <button class="btn btn-ghost" type="button" onclick="hasard('b_n',12,999,renderBases)">Au hasard</button>
+    </div>
+    <div id="b_output"></div>
+  </div>
+</section>
+
+<!-- 6e : NOMBRES PREMIERS -->
+<section class="page" id="page-premiers">
+  <h2 class="page-title">Nombres premiers et arbre de facteurs</h2>
+  <p class="page-sub">Écrire un nombre composé comme un produit de facteurs premiers</p>
+  <div class="cards-row cols2">
+    <div class="card" style="--c:var(--rose)"><h3>Nombre premier</h3><p>Il a <strong>exactement deux facteurs</strong> : 1 et lui-même. Le plus petit est 2. Le nombre 1 n'est <strong>pas</strong> premier.</p></div>
+    <div class="card" style="--c:var(--violet)"><h3>Nombre composé</h3><p>Il a <strong>plus de deux facteurs</strong>. On peut le décomposer en facteurs premiers avec un arbre.</p></div>
+  </div>
+  <div class="ibox">
+    <div class="ibox-top">
+      <div class="field"><label class="lbl" for="p_n">Nombre (2 à 1 000)</label><input class="ninput lg" id="p_n" type="number" value="60" min="2" max="1000" oninput="renderPremiers()"></div>
+      <button class="btn btn-ghost" type="button" onclick="hasard('p_n',12,400,renderPremiers)">Au hasard</button>
+    </div>
+    <div id="p_output"></div>
+  </div>
+</section>
+
+<!-- ENRICHISSEMENT : PGCD ET PPCM -->
+<section class="page" id="page-pgcd">
+  <h2 class="page-title">Plus grand facteur commun et plus petit multiple commun</h2>
+  <p class="page-sub">PGCD (plus grand commun diviseur) et PPCM (plus petit commun multiple)</p>
+  <div class="cards-row">
+    <div class="card" style="--c:var(--violet)"><h3>PGCD</h3><p>Le <strong>plus grand</strong> nombre qui est un facteur des deux nombres.</p></div>
+    <div class="card" style="--c:var(--teal)"><h3>PPCM</h3><p>Le <strong>plus petit</strong> nombre, autre que zéro, qui est un multiple des deux. Utile pour trouver un dénominateur commun.</p></div>
+    <div class="card" style="--c:var(--amber)"><h3>Premiers entre eux</h3><p>Deux nombres dont le seul facteur commun est <strong>1</strong>.</p></div>
+  </div>
+  <div class="ibox">
+    <div class="ibox-top">
+      <div class="field"><label class="lbl" for="g_a">Nombre A</label><input class="ninput" id="g_a" type="number" value="12" min="1" max="500" oninput="renderPGCD()"></div>
+      <div class="field"><label class="lbl" for="g_b">Nombre B</label><input class="ninput" id="g_b" type="number" value="18" min="1" max="500" oninput="renderPGCD()"></div>
+    </div>
+    <div id="g_output"></div>
+  </div>
+</section>
+
+<!-- ENRICHISSEMENT : EUCLIDE -->
+<section class="page" id="page-euclide">
+  <h2 class="page-title">Algorithme d'Euclide</h2>
+  <p class="page-sub">Une méthode vieille de 2 300 ans pour trouver le PGCD de deux grands nombres</p>
+  <div class="card mb" style="--c:var(--teal)"><p><strong>Principe :</strong> on divise le plus grand nombre par le plus petit. Le <strong>reste</strong> devient le nouveau diviseur, et on recommence jusqu'à obtenir un reste de 0. <strong>Le dernier reste qui n'est pas zéro est le PGCD.</strong></p></div>
+  <div class="ibox">
+    <div class="ibox-top">
+      <div class="field"><label class="lbl" for="e_a">Nombre A</label><input class="ninput" id="e_a" type="number" value="1071" min="1" oninput="renderEuclide()"></div>
+      <div class="field"><label class="lbl" for="e_b">Nombre B</label><input class="ninput" id="e_b" type="number" value="1029" min="1" oninput="renderEuclide()"></div>
+      <button class="btn btn-ghost" type="button" onclick="euclideRand()">Au hasard</button>
+    </div>
+    <div id="e_output"></div>
+  </div>
+</section>
+
+<!-- PROLONGEMENT 7e : PUISSANCES -->
+<section class="page" id="page-puissances">
+  <h2 class="page-title">Carrés, cubes et exposants</h2>
+  <p class="page-sub">Multiplier un nombre par lui-même plusieurs fois</p>
+  <div class="cards-row">
+    <div class="card" style="--c:var(--amber)"><h3>Exposant</h3><p>Dans 2³, l'exposant 3 dit combien de fois on multiplie 2 par lui-même : 2 × 2 × 2 = 8.</p></div>
+    <div class="card" style="--c:var(--teal)"><h3>Carré parfait</h3><p>Le résultat de n × n : 1, 4, 9, 16, 25… On peut le dessiner comme un carré.</p></div>
+    <div class="card" style="--c:var(--violet)"><h3>Cube parfait</h3><p>Le résultat de n × n × n : 1, 8, 27, 64, 125…</p></div>
+  </div>
+  <div class="ibox">
+    <div class="ibox-top">
+      <div class="field"><label class="lbl" for="pw_base">Base</label><input class="ninput" id="pw_base" type="number" value="3" min="1" max="12" oninput="renderPuissances()"></div>
+      <div class="field"><label class="lbl" for="pw_exp">Exposant</label><input class="ninput" id="pw_exp" type="number" value="2" min="1" max="5" oninput="renderPuissances()"></div>
+    </div>
+    <div id="pw_output"></div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+"use strict";
+var SELF_HTML = document.documentElement.outerHTML;
+
+/* ═════════ DONNÉES CURRICULAIRES ═════════
+   Curriculum de l'Ontario, Mathématiques, 1re à 8e année (2020).
+   Libellés des contenus abrégés; les codes sont ceux du programme. */
+var ATT = {
+  B1: "Attente B1 · Sens du nombre",
+  B2: "Attente B2 · Sens des opérations",
+  C1: "Attente C1 · Suites et relations",
+  C2: "Attente C2 · Équations et inégalités"
+};
+var STATUTS = {
+  ok:      {lbl: "Aligné sur le curriculum", cls: "st-ok"},
+  rappel:  {lbl: "Rappel d'une année antérieure", cls: "st-rappel"},
+  prolong: {lbl: "Prolongement · 7e année", cls: "st-prolong"},
+  enrich:  {lbl: "Enrichissement · hors curriculum", cls: "st-enrich"}
+};
+var PAGES = [
+  {id:"valpos3", nom:"Valeur de position (1\u00a0000)", ico:"123", sect:3, grades:[3], statut:"ok", liens:[
+    [3,"B1.1","Lire, représenter, composer et décomposer les nombres naturels jusqu'à 1 000, à l'aide de divers outils et stratégies."],
+    [3,"B1.5","Utiliser la valeur de position pour décrire et représenter des nombres à plusieurs chiffres de diverses façons, y compris avec du matériel de base dix."]]},
+  {id:"arrondi", nom:"Arrondir", ico:"≈", sect:3, grades:[3,4], statut:"ok", liens:[
+    [3,"B1.3","Arrondir des nombres naturels à la dizaine ou à la centaine près, dans divers contextes."],
+    [4,"B1.3","Arrondir des nombres naturels à la dizaine, à la centaine ou au millier près, dans divers contextes."],
+    [3,"B2.3","Utiliser des stratégies de calcul mental, y compris l'estimation, pour additionner et soustraire."]],
+    note:"L'arrondissement à 10 000 de la version précédente a été retiré : il ne correspond à aucun contenu de la 3e à la 6e année."},
+  {id:"pairimp", nom:"Pairs et impairs", ico:"2n", sect:3, grades:[3], statut:"rappel", liens:[
+    [2,"B1.5","Décrire ce qui fait qu'un nombre est pair ou impair."]],
+    note:"Ce contenu appartient à la 2e année. En 3e, il sert de rappel, notamment pour les faits de 2 (3e B2.2) et les stratégies de calcul mental."},
+  {id:"addsoust", nom:"Addition et soustraction", ico:"+−", sect:3, grades:[3,4], statut:"ok", liens:[
+    [3,"B2.4","Démontrer sa compréhension des algorithmes d'addition et de soustraction en les reliant aux autres outils et stratégies utilisés."],
+    [3,"B2.5","Représenter et résoudre des problèmes d'addition et de soustraction de nombres naturels dont la somme ne dépasse pas 1 000."],
+    [4,"B2.4","Représenter et résoudre des problèmes d'addition et de soustraction de nombres naturels dont la somme ne dépasse pas 10 000, y compris à l'aide d'algorithmes."]]},
+  {id:"tables", nom:"Faits × et ÷", ico:"×÷", sect:3, grades:[3,4,5], statut:"ok", liens:[
+    [3,"B2.2","Se rappeler et démontrer les faits de multiplication de 2, 5 et 10 et les faits de division reliés."],
+    [3,"B2.6","Représenter la multiplication jusqu'à 10 × 10 et la division jusqu'à 100 ÷ 10, notamment à l'aide de dispositions rectangulaires."],
+    [4,"B2.2","Se rappeler et démontrer les faits de multiplication de 1 × 1 à 10 × 10 et les faits de division reliés."],
+    [5,"B2.2","Se rappeler et démontrer les faits de multiplication de 0 × 0 à 12 × 12 et les faits de division reliés."]]},
+  {id:"fracvis", nom:"Fractions et partage", ico:"½", sect:3, grades:[3,4], statut:"ok", liens:[
+    [3,"B1.6","Utiliser des schémas pour représenter, résoudre et comparer des problèmes de partage équitable (jusqu'à 20 objets entre 2, 3, 4, 5, 6, 8 ou 10 personnes), y compris ceux dont le résultat est un nombre fractionnaire."],
+    [3,"B1.7","Résoudre des problèmes de partage équitable portant sur les fractions équivalentes : demis, quarts, huitièmes; tiers, sixièmes; cinquièmes, dixièmes."],
+    [3,"B2.8","Représenter le lien entre le numérateur d'une fraction et l'addition répétée de la fraction unitaire."],
+    [4,"B1.4","Représenter les fractions des demis aux dixièmes et expliquer le sens du numérateur et du dénominateur."]],
+    note:"En 3e, on ne relie pas encore les fractions aux nombres décimaux ni aux pourcentages : les dixièmes arrivent en 4e (B1.7, B1.9) et les pourcentages en 5e (B1.7). Ces éléments ont été retirés de cette page."},
+  {id:"regulier", nom:"Suites numériques", ico:"→", sect:3, grades:[3,4,5,6], statut:"ok", liens:[
+    [3,"C1.3","Déterminer la règle d'une suite et l'utiliser pour la prolonger, faire et justifier des prédictions et trouver des éléments manquants."],
+    [4,"C1.2","Créer et traduire des suites à l'aide de diverses représentations, y compris des tables de valeurs et des graphiques."],
+    [5,"C1.1","Reconnaître et décrire des suites répétitives, croissantes et décroissantes."],
+    [6,"C1.2","Pour les suites croissantes linéaires, utiliser des expressions et des équations algébriques."]]},
+  {id:"valpos4", nom:"Valeur de position (10\u00a0000)", ico:"10k", sect:4, grades:[4], statut:"ok", liens:[
+    [4,"B1.1","Lire, représenter, composer et décomposer les nombres naturels jusqu'à 10 000."],
+    [4,"B1.2","Comparer et ordonner les nombres naturels jusqu'à 10 000, dans divers contextes."]]},
+  {id:"multdiv4", nom:"× et ÷ par un chiffre", ico:"×÷", sect:4, grades:[4], statut:"ok", liens:[
+    [4,"B2.3","Utiliser des stratégies de calcul mental pour multiplier par 10, 100 et 1 000 et pour diviser par 10."],
+    [4,"B2.5","Représenter et résoudre des problèmes de multiplication de nombres à deux ou trois chiffres par un nombre à un chiffre, et par 10, 100 et 1 000, y compris à l'aide de dispositions rectangulaires."],
+    [4,"B2.6","Représenter et résoudre des problèmes de division de nombres à deux ou trois chiffres par un nombre à un chiffre, en exprimant le reste sous forme de fraction s'il y a lieu."]]},
+  {id:"decimaux", nom:"Fractions, décimaux, %", ico:"0,1", sect:4, grades:[4,5,6], statut:"ok", liens:[
+    [4,"B1.9","Décrire les liens et montrer les équivalences entre les fractions et les dixièmes."],
+    [5,"B1.7","Décrire les liens et montrer les équivalences entre les fractions, les nombres décimaux jusqu'aux centièmes et les pourcentages exprimés par des nombres naturels."],
+    [6,"B1.5","Arrondir les nombres décimaux, finis et périodiques, au dixième, au centième ou à l'unité près."],
+    [6,"B1.6","Décrire les liens et montrer les équivalences entre les fractions et les nombres décimaux jusqu'aux millièmes."]]},
+  {id:"fracequiv", nom:"Fractions équivalentes", ico:"≡", sect:5, grades:[3,5], statut:"ok", liens:[
+    [3,"B1.7","Résoudre des problèmes de partage équitable portant sur les fractions équivalentes."],
+    [5,"B1.3","Représenter des fractions équivalentes des demis aux douzièmes, y compris des fractions impropres et des nombres fractionnaires."],
+    [5,"B1.4","Comparer et ordonner des fractions des demis aux douzièmes, y compris des fractions impropres et des nombres fractionnaires."]],
+    note:"Simplifier une fraction (la réduire à sa plus simple expression) est un contenu de 7e année (B1.4). La forme simplifiée est affichée ici comme prolongement."},
+  {id:"fractions", nom:"Opérations sur les fractions", ico:"a/b", sect:5, grades:[5,6], statut:"ok", liens:[
+    [5,"B2.5","Additionner et soustraire des fractions ayant le même dénominateur."],
+    [5,"B2.8","Multiplier et diviser des nombres naturels à un chiffre par des fractions unitaires."],
+    [6,"B2.5","Additionner et soustraire des fractions ayant des dénominateurs semblables ou différents."],
+    [6,"B2.9","Multiplier des nombres naturels par des fractions propres."],
+    [6,"B2.10","Diviser des nombres naturels par des fractions propres."]],
+    note:"Multiplier ou diviser une fraction par une autre fraction relève de la 7e année. Ces deux modes ont été remplacés par « entier × fraction » et « entier ÷ fraction »."},
+  {id:"ordre", nom:"Ordre des opérations", ico:"( )", sect:5, grades:[5,6], statut:"ok", liens:[
+    [5,"B2.1","Utiliser les propriétés des opérations et les liens entre elles pour résoudre des problèmes, y compris ceux qui demandent plus d'une opération."],
+    [6,"B2.1","Résoudre des problèmes à plusieurs étapes ou à plusieurs opérations avec des nombres naturels, des nombres décimaux, des fractions, des rapports, des taux et des pourcentages."],
+    [6,"C2.2","Évaluer des expressions algébriques comportant des nombres naturels et des dixièmes."]],
+    note:"Les exposants ne s'ajoutent à la priorité des opérations qu'en 7e année. Le × et le ÷ ont la même priorité (de gauche à droite), tout comme le + et le −. L'ancienne présentation en six lettres pouvait laisser croire le contraire."},
+  {id:"rapport", nom:"Rapports et taux", ico:"a:b", sect:5, grades:[5,6], statut:"ok", liens:[
+    [5,"B2.9","Représenter et créer des rapports et des taux équivalents, à l'aide de divers outils et modèles."],
+    [6,"B2.12","Résoudre des problèmes portant sur des rapports, y compris des pourcentages et des taux."]]},
+  {id:"bases", nom:"Facteurs et divisibilité", ico:"÷?", sect:6, grades:[6], statut:"ok", liens:[
+    [6,"B2.2","Comprendre les règles de divisibilité et les utiliser pour déterminer si un nombre est divisible par 2, 3, 4, 5, 6, 8, 9 et 10."],
+    [5,"B2.2","Se rappeler les faits de multiplication jusqu'à 12 × 12 (base des paires de facteurs)."]],
+    note:"Les règles de divisibilité par 6 et par 8, exigées en 6e, ont été ajoutées."},
+  {id:"premiers", nom:"Nombres premiers", ico:"p", sect:6, grades:[6], statut:"ok", liens:[
+    [6,"B2.6","Représenter des nombres composés sous forme de produit de facteurs premiers, y compris à l'aide d'arbres de facteurs."]],
+    note:"La notation avec exposants (2² × 3 × 5) n'apparaît qu'en 7e. En 6e, on écrit le produit au long : 2 × 2 × 3 × 5."},
+  {id:"pgcd", nom:"PGCD et PPCM", ico:"∩", sect:"enr", grades:[6], statut:"enrich", liens:[
+    [6,"B2.5","Lien indirect : un multiple commun sert de dénominateur commun pour additionner des fractions."],
+    [6,"B2.6","Lien indirect : les facteurs premiers permettent de trouver les facteurs communs."]],
+    note:"Le curriculum ne nomme ni le PGCD ni le PPCM. À utiliser comme enrichissement en 6e."},
+  {id:"euclide", nom:"Algorithme d'Euclide", ico:"Eu", sect:"enr", grades:[], statut:"enrich", liens:[],
+    note:"L'algorithme d'Euclide ne figure dans aucun contenu de la 1re à la 8e année. À réserver aux élèves avancés."},
+  {id:"puissances", nom:"Carrés et exposants", ico:"n²", sect:"enr", grades:[], statut:"prolong", liens:[
+    [7,"B1.1","Représenter et comparer des nombres naturels, y compris sous forme développée avec des puissances de dix."],
+    [7,"B1.2","Reconnaître et représenter des carrés parfaits et déterminer leur racine carrée."]],
+    note:"Aucun contenu de la 3e à la 6e ne porte sur les exposants. Cette page convient à un prolongement en fin de 6e."}
+];
+var SECTIONS = [
+  {k:3, lbl:"3e année", col:"var(--y3)"},
+  {k:4, lbl:"4e année", col:"var(--y4)"},
+  {k:5, lbl:"5e année", col:"var(--y5)"},
+  {k:6, lbl:"6e année", col:"var(--y6)"},
+  {k:"enr", lbl:"Enrichissement et 7e", col:"var(--enr)"}
+];
+var YCOL = {2:"var(--y2)",3:"var(--y3)",4:"var(--y4)",5:"var(--y5)",6:"var(--y6)",7:"var(--y7)"};
+var pageCourante = "valpos3";
+var filtreCourant = "all";
+
+/* ═════════ OUTILS ═════════ */
+function $(id){ return document.getElementById(id); }
+function val(id){ var v = parseInt($(id).value, 10); return isNaN(v) ? null : v; }
+function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ var t=b; b=a%b; a=t; } return a; }
+function lcm(a,b){ return a*b/gcd(a,b); }
+function isPrime(n){ if(n<2) return false; if(n<4) return true; if(n%2===0||n%3===0) return false; for(var i=5;i*i<=n;i+=6){ if(n%i===0||n%(i+2)===0) return false; } return true; }
+function getDivs(n){ var d=[]; for(var i=1;i*i<=n;i++){ if(n%i===0){ d.push(i); if(i!==n/i) d.push(n/i); } } return d.sort(function(a,b){return a-b;}); }
+function grp(n){ var s=String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g," "); return (n<0?"−":"")+s; }
+function dec(x, places){
+  var neg = x < 0; var s = Math.abs(x).toFixed(places);
+  if(s.indexOf(".") >= 0){ s = s.replace(/0+$/,"").replace(/\.$/,""); }
+  var p = s.split("."); p[0] = grp(parseInt(p[0],10));
+  return (neg?"−":"") + p.join(",");
+}
+function F(n,d,col){ return '<span class="fr"'+(col?' style="color:'+col+'"':'')+'><span>'+n+'</span><span>'+d+'</span></span>'; }
+function repeat(s,k){ var r=""; for(var i=0;i<k;i++){ r+=s; } return r; }
+function pl(k, sg, plu){ return k>1 ? plu : sg; }
+function hasard(id,min,max,fn){ $(id).value = Math.floor(Math.random()*(max-min+1))+min; fn(); }
+function setActive(groupId, btn){ var b=$(groupId).querySelectorAll(".btn-op"); for(var i=0;i<b.length;i++){ b[i].classList.remove("active"); } btn.classList.add("active"); }
+
+/* Barre de fraction : un entier coupé en "den" parts, "on" parts colorées */
+function barre(den, on, col, label){
+  var s = '<div class="bar" role="img" aria-label="'+on+' parts sur '+den+'">';
+  if(den > 60){ return '<div class="bar"><div class="seg" style="flex:none;width:'+(on/den*100)+'%;background:'+col+'"></div></div>'; }
+  for(var i=0;i<den;i++){ s += '<div class="seg"'+(i<on?' style="background:'+col+'"':'')+'>'+(i<on&&label?label:'')+'</div>'; }
+  return s + '</div>';
+}
+function barres(num, den, col){
+  var w = Math.max(1, Math.ceil(num/den)), s = '<div class="bars">';
+  for(var k=0;k<w;k++){ s += barre(den, Math.max(0, Math.min(den, num-k*den)), col); }
+  return s + '</div>';
+}
+function mixte(n, d){
+  var w = Math.floor(n/d), r = n%d;
+  if(r===0) return String(w);
+  return (w? w+' ' : '') + F(r,d);
+}
+
+/* Nombres en lettres (orthographe traditionnelle), jusqu'à 999 999 */
+var U = ["zéro","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize","quatorze","quinze","seize"];
+var DIZ = ["","","vingt","trente","quarante","cinquante","soixante"];
+function sous100(n, fin){
+  if(n<17) return U[n];
+  if(n<20) return "dix-"+U[n-10];
+  var d = Math.floor(n/10), u = n%10;
+  if(d===7){ return n===71 ? "soixante et onze" : "soixante-"+sous100(n-60, true); }
+  if(d===8){ return u===0 ? (fin ? "quatre-vingts" : "quatre-vingt") : "quatre-vingt-"+U[u]; }
+  if(d===9){ return "quatre-vingt-"+sous100(n-80, true); }
+  if(u===0) return DIZ[d];
+  if(u===1) return DIZ[d]+" et un";
+  return DIZ[d]+"-"+U[u];
+}
+function sous1000(n, fin){
+  var c = Math.floor(n/100), r = n%100;
+  if(c===0) return sous100(r, fin);
+  var s = c===1 ? "cent" : U[c]+" cent";
+  if(r===0) return (c>1 && fin) ? s+"s" : s;
+  return s+" "+sous100(r, fin);
+}
+function toFr(n){
+  if(n===0) return "zéro";
+  if(n<1000) return sous1000(n, true);
+  var k = Math.floor(n/1000), r = n%1000;
+  var s = k===1 ? "mille" : sous1000(k, false)+" mille";
+  return r ? s+" "+sous1000(r, true) : s;
+}
+
+/* Droite numérique */
+function droite(min, max, ticks, mid, points){
+  function pos(v){ return ((v-min)/(max-min)*100); }
+  var s = '<div class="nline"><div class="nline-bar"></div>';
+  for(var i=0;i<ticks.length;i++){
+    var t = ticks[i], end = (t===min||t===max);
+    s += '<div class="nline-tick'+(t===mid?' mid':'')+'" style="left:'+pos(t)+'%"></div>';
+    s += '<div class="nline-lbl'+(end?' end':'')+'" style="left:'+pos(t)+'%">'+grp(t)+'</div>';
+  }
+  for(var j=0;j<points.length;j++){
+    var p = points[j];
+    s += '<div class="nline-dot" style="left:'+pos(p.v)+'%"></div><div class="nline-flag" style="left:'+pos(p.v)+'%">'+p.lbl+'</div>';
+  }
+  return s + '</div>';
+}
+
+/* ═════════ NAVIGATION ═════════ */
+function construireNav(){
+  var f = $("filtre"), opts = [["all","Toutes"],["3","3e"],["4","4e"],["5","5e"],["6","6e"]];
+  for(var i=0;i<opts.length;i++){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "fchip"+(opts[i][0]==="all"?" active":""); b.textContent = opts[i][1];
+    b.setAttribute("data-f", opts[i][0]);
+    b.onclick = (function(v, el){ return function(){ filtrer(v, el); }; })(opts[i][0], b);
+    f.appendChild(b);
+  }
+  var html = "";
+  for(var s=0;s<SECTIONS.length;s++){
+    var sec = SECTIONS[s];
+    html += '<div class="nav-group" data-sect="'+sec.k+'"><div class="nav-sect"><i style="background:'+sec.col+'"></i>'+sec.lbl+'</div>';
+    for(var p=0;p<PAGES.length;p++){
+      var pg = PAGES[p]; if(pg.sect!==sec.k) continue;
+      var ans = pg.grades.length ? pg.grades.map(function(g){ return g+"e"; }).join(" · ") : (pg.statut==="prolong" ? "7e" : "hors curriculum");
+      html += '<button type="button" class="nav-btn" data-page="'+pg.id+'" data-grades="'+pg.grades.join(",")+'" onclick="goPage(\''+pg.id+'\')"><span class="nav-ic" style="color:'+sec.col+'">'+pg.ico+'</span><span class="nav-txt">'+pg.nom+'<small>'+ans+'</small></span></button>';
+    }
+    html += '</div>';
+  }
+  $("nav").innerHTML = html;
+}
+function filtrer(v, el){
+  filtreCourant = v;
+  var chips = document.querySelectorAll(".fchip");
+  for(var i=0;i<chips.length;i++){ chips[i].classList.remove("active"); }
+  el.classList.add("active");
+  var btns = document.querySelectorAll(".nav-btn");
+  for(var j=0;j<btns.length;j++){
+    var g = btns[j].getAttribute("data-grades").split(",");
+    btns[j].hidden = !(v==="all" || g.indexOf(v)>=0);
+  }
+  var groups = document.querySelectorAll(".nav-group");
+  for(var k=0;k<groups.length;k++){
+    groups[k].hidden = groups[k].querySelectorAll(".nav-btn:not([hidden])").length===0;
+  }
+}
+function goPage(id){
+  var pgs = document.querySelectorAll(".page");
+  for(var i=0;i<pgs.length;i++){ pgs[i].classList.remove("active"); }
+  var btns = document.querySelectorAll(".nav-btn");
+  for(var j=0;j<btns.length;j++){ btns[j].classList.toggle("active", btns[j].getAttribute("data-page")===id); }
+  var el = $("page-"+id); if(!el) return;
+  el.classList.add("active"); pageCourante = id;
+  $("main").scrollTop = 0;
+  try { localStorage.setItem("explorateurPage", id); } catch(e) {}
+}
+
+/* Fiche curriculum en tête de chaque page */
+function construireFiches(){
+  for(var p=0;p<PAGES.length;p++){
+    var pg = PAGES[p], el = $("page-"+pg.id); if(!el) continue;
+    var st = STATUTS[pg.statut];
+    var tags = '<div class="ptags">';
+    if(pg.grades.length){ for(var g=0;g<pg.grades.length;g++){ tags += '<span class="ytag" style="background:'+YCOL[pg.grades[g]]+'">'+pg.grades[g]+'e année</span>'; } }
+    else { tags += '<span class="ytag" style="background:var(--enr)">'+(pg.statut==="prolong"?"7e année":"Enrichissement")+'</span>'; }
+    tags += '</div>';
+    el.insertAdjacentHTML("afterbegin", tags);
+    var rows = "";
+    for(var r=0;r<pg.liens.length;r++){
+      var l = pg.liens[r], att = ATT[l[1].substr(0,2)];
+      rows += '<div class="curr-row"><span class="an an'+l[0]+'">'+l[0]+'e</span><span class="code">'+l[1]+'</span><div class="ctxt"><div class="att">'+att+'</div>'+l[2]+'</div></div>';
+    }
+    if(!rows){ rows = "<div class='curr-row'><span class='an an7'>—</span><span class='code'>—</span><div class='ctxt'>Aucun contenu d'apprentissage correspondant de la 1re à la 8e année.</div></div>"; }
+    var fiche = '<details class="curr" open><summary class="curr-head"><b>Lien avec le curriculum <span class="tog">(toucher pour replier)</span></b><span class="st '+st.cls+'">'+st.lbl+'</span></summary><div class="curr-body">'+rows+(pg.note?'<p class="curr-note">'+pg.note+'</p>':'')+'</div></details>';
+    el.querySelector(".page-sub").insertAdjacentHTML("afterend", fiche);
+  }
+}
+
+/* ═════════ 3e : VALEUR DE POSITION ═════════ */
+function blocs(cls, k, sg, plu, col){
+  return '<div class="b10-col"><div class="b10-grp">'+repeat('<span class="'+cls+'"></span>', k)+'</div><div class="b10-lbl" style="color:'+col+'">'+k+' '+pl(k,sg,plu)+'</div></div>';
+}
+function renderValPos3(){
+  var n = val("vp3_n"), out = $("vp3_output");
+  if(n===null || n<1 || n>999){ out.innerHTML = '<div class="warn-box">Entre un nombre de 1 à 999.</div>'; return; }
+  var c = Math.floor(n/100), d = Math.floor(n%100/10), u = n%10;
+  var dev1 = [], dev2 = [];
+  if(c){ dev1.push(c*100); dev2.push(c+" "+pl(c,"centaine","centaines")); }
+  if(d){ dev1.push(d*10); dev2.push(d+" "+pl(d,"dizaine","dizaines")); }
+  if(u){ dev1.push(u); dev2.push(u+" "+pl(u,"unité","unités")); }
+  var autres = [];
+  if(c) autres.push((c*10+d)+" dizaines + "+u+" "+pl(u,"unité","unités"));
+  if(c && d) autres.push(c+" "+pl(c,"centaine","centaines")+" + "+(d*10+u)+" unités");
+  autres.push(n+" "+pl(n,"unité","unités"));
+  out.innerHTML =
+    '<div class="slabel">Matériel de base dix</div>' +
+    materiel("vp3_output", [c,d,u]) +
+    '<div class="g3 mb">' +
+      '<div class="result-banner vp-case" style="background:var(--pink-bg);border-color:var(--pink-bd)"><div class="rb-label" style="color:var(--pink)">Centaines</div><div class="rb-value" style="color:var(--pink)">'+c+'</div><div class="mono" style="color:var(--muted)">= '+(c*100)+'</div></div>' +
+      '<div class="result-banner vp-case" style="background:var(--violet-bg);border-color:var(--violet-bd)"><div class="rb-label" style="color:var(--violet)">Dizaines</div><div class="rb-value" style="color:var(--violet)">'+d+'</div><div class="mono" style="color:var(--muted)">= '+(d*10)+'</div></div>' +
+      '<div class="result-banner vp-case" style="background:var(--teal-bg);border-color:var(--teal-bd)"><div class="rb-label" style="color:var(--teal)">Unités</div><div class="rb-value" style="color:var(--teal)">'+u+'</div><div class="mono" style="color:var(--muted)">= '+u+'</div></div>' +
+    '</div>' +
+    '<div class="slabel">Formes d\'écriture</div>' +
+    '<div class="col mb">' +
+      '<div class="rule-row"><span class="chip chip-blue">Usuelle</span><span class="mono big">'+n+'</span></div>' +
+      '<div class="rule-row"><span class="chip chip-violet">Développée</span><span class="mono">'+dev1.join(" + ")+'</span></div>' +
+      '<div class="rule-row"><span class="chip chip-violet">En unités</span><span>'+dev2.join(" + ")+'</span></div>' +
+      '<div class="rule-row"><span class="chip chip-teal">En lettres</span><strong>'+toFr(n)+'</strong></div>' +
+    '</div>' +
+    '<div class="slabel">D\'autres façons de décomposer '+n+'</div>' +
+    '<div class="col">'+autres.map(function(a){ return '<div class="rule-row"><span class="mono">'+n+' =</span><span>'+a+'</span></div>'; }).join("")+'</div>';
+}
+
+/* ═════════ 3e-4e : ARRONDIR ═════════ */
+var arrP = 10;
+function setArr(p, btn){ arrP = p; setActive("arr_prec", btn); renderArrondi(); }
+function arrondir(n, p){ var lo = Math.floor(n/p)*p; return (n-lo) >= p/2 ? lo+p : lo; }
+function renderArrondi(){
+  var n = val("arr_n"), out = $("arr_output"), p = arrP;
+  if(n===null || n<1 || n>9999){ out.innerHTML = '<div class="warn-box">Entre un nombre de 1 à 9 999.</div>'; return; }
+  var noms = {10:["dizaine","unités"],100:["centaine","dizaines"],1000:["millier","centaines"]};
+  var lo = Math.floor(n/p)*p, hi = lo+p, mid = lo+p/2, r = arrondir(n,p);
+  var cle = Math.floor((n%p)/(p/10));
+  var ticks = []; for(var i=0;i<=10;i++){ ticks.push(lo + i*p/10); }
+  var html = '<div class="slabel">Sur la droite numérique</div>' + droite(lo, hi, ticks, mid, [{v:n, lbl:grp(n)}]);
+  if(n%p===0){
+    html += '<div class="ok-box mt">'+grp(n)+' est déjà un multiple de '+grp(p)+' : il est déjà arrondi à la '+noms[p][0]+'.</div>';
+  } else {
+    html += '<div class="tipbox mt"><strong>'+grp(n)+'</strong> est entre <strong>'+grp(lo)+'</strong> et <strong>'+grp(hi)+'</strong>. Le point milieu est <strong style="color:var(--amber)">'+grp(mid)+'</strong>.<br>' +
+      'Le chiffre des '+noms[p][1]+' est <strong style="color:var(--blue)">'+cle+'</strong> : '+(cle>=5?'5 ou plus, on arrondit <strong>vers le haut</strong>':'moins de 5, on arrondit <strong>vers le bas</strong>')+'.<br>' +
+      '<span class="mono big">'+grp(n)+' ≈ '+grp(r)+'</span></div>';
+  }
+  var cartes = [[10,"var(--teal)","Dizaine","3e"],[100,"var(--violet)","Centaine","3e"],[1000,"var(--pink)","Millier","4e"]];
+  html += '<div class="slabel mt">Les trois arrondis de '+grp(n)+'</div><div class="g3">';
+  for(var k=0;k<cartes.length;k++){
+    var cc = cartes[k];
+    html += '<div class="result-banner" style="background:var(--surface);border-color:'+cc[1]+'"><div class="rb-label" style="color:'+cc[1]+'">'+cc[2]+' près · '+cc[3]+'</div><div class="rb-value" style="color:'+cc[1]+'">'+grp(arrondir(n,cc[0]))+'</div></div>';
+  }
+  out.innerHTML = html + '</div>';
+}
+
+/* ═════════ RAPPEL 2e : PAIRS ET IMPAIRS ═════════ */
+function renderPairImp(){
+  var n = val("pi_n"), out = $("pi_output");
+  if(n===null || n<0){ out.innerHTML = '<div class="warn-box">Entre un nombre naturel.</div>'; return; }
+  var pair = n%2===0, col = pair?"var(--blue)":"var(--rose)", bg = pair?"var(--blue-bg)":"var(--rose-bg)", bd = pair?"var(--blue-bd)":"var(--rose-bd)";
+  var k = Math.min(n, 30), paires = "";
+  for(var i=0;i<Math.floor(k/2);i++){ paires += '<span style="display:inline-flex;gap:4px;padding:5px 7px;border-radius:9px;background:var(--blue-bg);border:1.5px solid var(--blue-bd)"><i style="width:18px;height:18px;border-radius:50%;background:var(--blue)"></i><i style="width:18px;height:18px;border-radius:50%;background:var(--blue)"></i></span>'; }
+  if(k%2){ paires += '<span style="display:inline-flex;gap:6px;align-items:center;padding:5px 9px;border-radius:9px;background:var(--rose-bg);border:1.5px solid var(--rose-bd)"><i style="width:18px;height:18px;border-radius:50%;background:var(--rose)"></i><b style="color:var(--rose);font-size:.85rem">il en reste 1</b></span>'; }
+  out.innerHTML =
+    (n>0 ? '<div class="slabel">Faire des paires'+(n>30?' (30 premiers jetons)':'')+'</div><div class="row paires" style="gap:8px">'+paires+'</div>' : '') +
+    '<div class="verdict" style="text-align:center;padding:22px;background:'+bg+';border:1.5px solid '+bd+';border-radius:16px;margin-top:16px">' +
+      '<div class="rb-label" style="color:'+col+'">Le nombre '+grp(n)+' est…</div>' +
+      '<div style="font-family:var(--display);font-size:2.8rem;font-weight:700;color:'+col+'">'+(pair?"PAIR":"IMPAIR")+'</div>' +
+      '<div style="color:var(--text2)">Chiffre des unités : <strong style="color:'+col+'">'+(n%10)+'</strong></div>' +
+    '</div>';
+}
+function initPairImpRules(){
+  var r = [["pair + pair","pair","4 + 6 = 10"],["pair + impair","impair","4 + 5 = 9"],["impair + impair","pair","3 + 7 = 10"],["pair × pair","pair","4 × 6 = 24"],["pair × impair","pair","4 × 5 = 20"],["impair × impair","impair","3 × 7 = 21"]];
+  $("pi_rules").innerHTML = r.map(function(x){
+    var c = x[1]==="pair" ? "chip-blue" : "chip-rose";
+    return '<div class="rule-row"><span style="min-width:150px;font-weight:800">'+x[0]+'</span><span>→</span><span class="chip '+c+'">'+x[1]+'</span><span class="mono" style="margin-left:auto;color:var(--muted)">'+x[2]+'</span></div>';
+  }).join("");
+}
+
+/* ═════════ 3e-4e : ADDITION ET SOUSTRACTION ═════════ */
+var asOp = "+";
+var PL = ["unités","dizaines","centaines","unités de mille","dizaines de mille"];
+var SG = ["unité","dizaine","centaine","unité de mille","dizaine de mille"];
+var COURT = ["U","D","C","UM","DM"];
+function setASop(op, btn){ asOp = op; setActive("as_ops", btn); renderAddSoust(); }
+function chiffres(n, len){ var a=[]; for(var i=0;i<len;i++){ a.push(Math.floor(n/Math.pow(10,i))%10); } return a; }
+function renderAddSoust(){
+  var a = val("as_a"), b = val("as_b"), out = $("as_output");
+  if(a===null || b===null || a<0 || b<0 || a>9999 || b>9999){ out.innerHTML = '<div class="warn-box">Entre deux nombres de 0 à 9 999.</div>'; return; }
+  if(asOp==="−" && a<b){ out.innerHTML = '<div class="warn-box">Le premier nombre doit être le plus grand : on ne peut pas enlever '+grp(b)+' à '+grp(a)+' avec des nombres naturels. Inverse les deux nombres.</div>'; return; }
+  var len = Math.max(String(a).length, String(b).length);
+  var da = chiffres(a, len), db = chiffres(b, len), steps = [], haut = [], barre = [], res;
+  var i;
+  if(asOp==="+"){
+    res = a+b; var ret = 0;
+    for(i=0;i<len;i++){
+      haut[i] = ret ? "1" : "";
+      var s = da[i]+db[i]+ret, nr = Math.floor(s/10);
+      steps.push({lbl:PL[i].charAt(0).toUpperCase()+PL[i].slice(1), op:da[i]+" + "+db[i]+(ret?" + 1":"")+" = "+s, note: nr ? "J'écris "+(s%10)+" et je regroupe 10 "+PL[i]+" en 1 "+SG[i+1] : ""});
+      ret = nr;
+    }
+    if(ret){ haut[len] = "1"; }
+  } else {
+    res = a-b; var emp = 0;
+    for(i=0;i<len;i++){
+      var top = da[i]-emp, besoin = top < db[i], t2 = besoin ? top+10 : top;
+      haut[i] = (t2!==da[i]) ? String(t2) : ""; barre[i] = t2!==da[i];
+      steps.push({lbl:PL[i].charAt(0).toUpperCase()+PL[i].slice(1),
+        op: t2+" − "+db[i]+" = "+(t2-db[i]),
+        note: (top<0) ? "Il y avait 0 "+SG[i]+" et j'en ai prêté 1 : je regroupe 1 "+SG[i+1]+" en 10 "+PL[i]+", il en reste "+t2
+            : besoin ? "Je ne peux pas enlever "+db[i]+" à "+top+" : je regroupe 1 "+SG[i+1]+" en 10 "+PL[i]+" ("+top+" devient "+t2+")"
+            : (emp ? "Ce chiffre a diminué de 1 à cause du regroupement" : "")});
+      emp = besoin ? 1 : 0;
+    }
+  }
+  var cols = Math.max(len, String(res).length);
+  var dres = chiffres(res, String(res).length);
+  var g = '<div class="algo" style="grid-template-columns:repeat('+(cols+1)+',1.15em)"><span></span>';
+  for(i=cols-1;i>=0;i--){ g += '<span class="h">'+COURT[i]+'</span>'; }
+  g += '<span></span>';
+  for(i=cols-1;i>=0;i--){ g += '<span class="carry">'+(haut[i]||"")+'</span>'; }
+  g += '<span></span>';
+  for(i=cols-1;i>=0;i--){ g += '<span class="c'+(barre[i]?' strike':'')+'" style="color:'+(barre[i]?'':'var(--blue)')+'">'+(i<String(a).length?da[i]:"")+'</span>'; }
+  g += '<span class="c" style="color:var(--muted)">'+asOp+'</span>';
+  for(i=cols-1;i>=0;i--){ g += '<span class="c" style="color:var(--violet)">'+(i<String(b).length?db[i]:"")+'</span>'; }
+  g += '<span class="line"></span><span></span>';
+  for(i=cols-1;i>=0;i--){ g += '<span class="c res">'+(i<dres.length?dres[i]:"")+'</span>'; }
+  g += '</div>';
+  var pas = Math.max(a,b) >= 1000 ? 1000 : 100;
+  var ea = arrondir(a,pas), eb = arrondir(b,pas), est = asOp==="+" ? ea+eb : ea-eb;
+  var niveau = (asOp==="+" ? a+b : a) <= 1000 ? "3e (somme jusqu'à 1 000)" : "4e (jusqu'à 10 000)";
+  out.innerHTML =
+    '<div class="g2 mb"><div class="col" style="align-items:flex-start"><div class="slabel" style="width:100%">Algorithme en colonnes</div>'+g+'<span class="niveau">Niveau : '+niveau+'</span></div>' +
+    '<div class="col"><div class="result-banner" style="background:var(--teal-bg);border-color:var(--teal-bd)"><div class="rb-label" style="color:var(--teal)">Résultat</div><div class="rb-value" style="color:var(--teal)">'+grp(a)+' '+asOp+' '+grp(b)+' = '+grp(res)+'</div></div>' +
+    '<div class="tipbox"><strong>Estime d\'abord</strong> (calcul mental, 3e B2.3) : arrondis '+(pas===1000?"à l'unité de mille":"à la centaine")+'.<br><span class="mono">'+grp(ea)+' '+asOp+' '+grp(eb)+' = '+grp(est)+'</span>.<span class="fin"> La réponse '+grp(res)+' est-elle proche de '+grp(est)+'?</span></div></div></div>' +
+    '<div class="slabel">Étapes, de la droite vers la gauche</div><div class="col">' +
+    steps.map(function(s){ return '<div class="step"><span class="chip chip-teal">'+s.lbl+'</span><span class="mono">'+s.op+'</span>'+(s.note?'<span class="step-note">'+s.note+'</span>':'')+'</div>'; }).join("") + '</div>';
+}
+
+/* ═════════ 3e-5e : TABLES ═════════ */
+var tSize = 10, tKey = false, tSel = [6,7];
+function setTable(n){ tSize = n; $("tb10").classList.toggle("active", n===10); $("tb12").classList.toggle("active", n===12); if(tSel[0]>n||tSel[1]>n){ tSel=[6,7]; } buildTable(); }
+function toggleKey(){ tKey = !tKey; $("tbKey").classList.toggle("active", tKey); buildTable(); }
+function buildTable(){
+  var h = '<table class="mult-table"><thead><tr><th>×</th>';
+  for(var c=1;c<=tSize;c++){ h += '<th>'+c+'</th>'; }
+  h += '</tr></thead><tbody>';
+  for(var r=1;r<=tSize;r++){
+    h += '<tr><th>'+r+'</th>';
+    for(var k=1;k<=tSize;k++){
+      var cls = [];
+      if(tKey && ([2,5,10].indexOf(r)>=0 || [2,5,10].indexOf(k)>=0)) cls.push("key");
+      if(r===tSel[0] && k===tSel[1]) cls.push("sel"); else if(r===tSel[0] || k===tSel[1]) cls.push("lineh");
+      h += '<td class="'+cls.join(" ")+'" onclick="showFact('+r+','+k+')">'+(r*k)+'</td>';
+    }
+    h += '</tr>';
+  }
+  $("mult_table_wrap").innerHTML = h + '</tbody></table>';
+  showFact(tSel[0], tSel[1], true);
+}
+function showFact(r, c, sansReconstruire){
+  tSel = [r,c];
+  if(!sansReconstruire){ buildTable(); return; }
+  var p = r*c, dots = repeat('<i></i>', p);
+  $("mult_fact_box").innerHTML =
+    '<div class="result-banner" style="background:var(--blue-bg);border-color:var(--blue-bd)"><div class="rb-value" style="color:var(--blue)">'+r+' × '+c+' = '+p+'</div></div>' +
+    '<div class="slabel" id="arr_txt">Disposition rectangulaire : '+r+' '+pl(r,"rangée","rangées")+' de '+c+'</div>' +
+    '<div><div class="arr" style="grid-template-columns:repeat('+c+',16px)">'+dots+'</div></div>' +
+    '<div><button type="button" class="btn btn-ghost" onclick="tourner(this)">Tourner la disposition</button></div>' +
+    '<div class="slabel">Famille de faits</div>' +
+    '<div class="row" style="gap:8px"><span class="chip chip-blue">'+r+' × '+c+' = '+p+'</span><span class="chip chip-blue">'+c+' × '+r+' = '+p+'</span><span class="chip chip-violet">'+p+' ÷ '+r+' = '+c+'</span><span class="chip chip-violet">'+p+' ÷ '+c+' = '+r+'</span></div>' +
+    (r===c ? '<div class="tipbox">'+r+' × '+r+' forme un carré : la disposition a autant de rangées que de colonnes.</div>' : '');
+}
+function calcFact(ch){
+  var a = val("ft_a"), b = val("ft_b"), p = val("ft_p"), out = $("ft_result");
+  if(ch!=="p" && a!==null && b!==null){ p = a*b; $("ft_p").value = p; }
+  if(ch==="p" && a!==null && p!==null && a>0){
+    if(p % a !== 0){ out.innerHTML = '<div class="warn-box">'+p+' n\'est pas un multiple de '+a+' : '+p+' ÷ '+a+' donne un reste de '+(p%a)+'.</div>'; return; }
+    b = p/a; $("ft_b").value = b;
+  }
+  if(a===null || b===null || p===null){ out.innerHTML = ""; return; }
+  out.innerHTML = '<div class="row" style="gap:8px"><span class="chip chip-blue">'+a+' × '+b+' = '+p+'</span><span class="chip chip-blue">'+b+' × '+a+' = '+p+'</span><span class="chip chip-violet">'+p+' ÷ '+a+' = '+b+'</span><span class="chip chip-violet">'+p+' ÷ '+b+' = '+a+'</span></div>';
+}
+
+/* ═════════ 3e : FRACTIONS ET PARTAGE ═════════ */
+var FV_DENS = [2,3,4,5,6,8,10], fvDen = 4;
+var FAMILLES = {2:[2,4,8],4:[2,4,8],8:[2,4,8],3:[3,6],6:[3,6],5:[5,10],10:[5,10]};
+var NOMS_PARTS = {2:["demi","demis"],3:["tiers","tiers"],4:["quart","quarts"],5:["cinquième","cinquièmes"],6:["sixième","sixièmes"],8:["huitième","huitièmes"],10:["dixième","dixièmes"]};
+function initFracVis(){
+  $("fv_dens").innerHTML = FV_DENS.map(function(d){ return '<button class="btn btn-op'+(d===fvDen?' active':'')+'" type="button" onclick="setFvDen('+d+',this)">'+d+'</button>'; }).join("");
+}
+function setFvDen(d, btn){ fvDen = d; setActive("fv_dens", btn); renderFracVis(); }
+function renderFracVis(){
+  var num = val("fv_num"), den = fvDen, out = $("fv_output");
+  if(num===null || num<1){ out.innerHTML = '<div class="warn-box">Entre un numérateur d\'au moins 1.</div>'; return; }
+  if(num > den*3){ out.innerHTML = '<div class="warn-box">Pour garder le dessin lisible, le numérateur peut aller jusqu\'à '+(den*3)+' (trois entiers).</div>'; return; }
+  var col = "var(--pink)", nom = NOMS_PARTS[den];
+  var addRep = num <= 8 ? repeat(F(1,den)+' + ', num).replace(/ \+ $/,"") : num+' fois '+F(1,den);
+  var eq = [];
+  var fam = FAMILLES[den];
+  for(var i=0;i<fam.length;i++){ var d2 = fam[i]; if(d2!==den && (num*d2)%den===0){ eq.push([num*d2/den, d2]); } }
+  var html =
+    '<div class="g2 mb"><div><div class="slabel">En bandes</div><div class="bar-row"><div>'+F(num,den,col)+'</div><div>'+barres(num,den,col)+'</div></div></div>' +
+    '<div><div class="slabel">Ce que ça veut dire</div><div class="tipbox">L\'entier est coupé en <strong>'+den+' parts égales</strong> : chaque part est <strong>un '+nom[0]+'</strong> ('+F(1,den)+').<br>On en colorie <strong>'+num+'</strong>, donc on a <strong>'+num+' '+pl(num,nom[0],nom[1])+'</strong>.</div></div></div>' +
+    '<div class="slabel">Addition répétée de la fraction unitaire (3e B2.8)</div>' +
+    '<div class="rule-row mb" style="font-size:1.2rem">'+addRep+' = '+F(num,den,col)+'</div>';
+  if(num > den){
+    html += '<div class="slabel">Partage équitable (3e B1.6)</div><div class="tipbox mb">Si on partage <strong>'+num+' pizzas</strong> entre <strong>'+den+' amis</strong>, chacun reçoit '+F(num,den)+' de pizza, c\'est-à-dire <strong>'+mixte(num,den)+'</strong> pizza'+(num>=2*den?'s':'')+'. On appelle ce nombre un <strong>nombre fractionnaire</strong>.</div>';
+  } else {
+    html += '<div class="slabel">Partage équitable (3e B1.6)</div><div class="tipbox mb">Si on partage <strong>'+num+' '+pl(num,"pizza","pizzas")+'</strong> entre <strong>'+den+' amis</strong>, chacun reçoit '+F(num,den)+' de pizza.</div>';
+  }
+  if(eq.length){
+    html += '<div class="slabel">Fractions équivalentes de la même famille (3e B1.7)</div><div class="bars">';
+    for(var j=0;j<eq.length;j++){ html += '<div class="bar-row"><div>'+F(eq[j][0],eq[j][1],"var(--violet)")+'</div><div>'+barres(eq[j][0],eq[j][1],"var(--violet)")+'</div></div>'; }
+    html += '</div><div class="tipbox mt">Les parties colorées couvrent la même longueur : '+F(num,den)+' = '+eq.map(function(e){ return F(e[0],e[1]); }).join(' = ')+'.</div>';
+  }
+  out.innerHTML = html;
+}
+
+/* ═════════ 3e-6e : SUITES ═════════ */
+var rgOp = "+";
+function setRgOp(op, btn){ rgOp = op; setActive("rg_ops", btn); renderRegularites(); }
+function renderRegularites(){
+  var start = val("rg_start"), step = val("rg_step"), count = val("rg_count"), out = $("rg_output");
+  if(start===null || step===null || count===null || step<1 || count<3){ out.innerHTML = '<div class="warn-box">Remplis les trois cases.</div>'; return; }
+  count = Math.min(count, 12);
+  var terms = [], cur = start, coupe = false;
+  for(var i=0;i<count;i++){
+    if(cur < 0){ coupe = true; break; }
+    if(cur > 1000000){ break; }
+    terms.push(cur);
+    cur = rgOp==="+" ? cur+step : rgOp==="−" ? cur-step : cur*step;
+  }
+  var croiss = terms.length>1 && terms[1]>terms[0], col = croiss ? "var(--green)" : "var(--rose)";
+  var max = Math.max.apply(null, terms.concat([1]));
+  var chartBars = terms.map(function(t){ return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0"><div class="colsuite" style="width:70%;background:'+col+';border-radius:5px 5px 0 0;height:'+Math.max(4,t/max*110)+'px"></div></div>'; }).join("");
+  var regle = rgOp==="+" ? "ajouter "+step : rgOp==="−" ? "soustraire "+step : "multiplier par "+step;
+  var tbl = '<table class="etable"><thead><tr><th>Rang</th>'+terms.map(function(t,i){ return '<th>'+(i+1)+'</th>'; }).join("")+'</tr></thead><tbody><tr><td><strong>Terme</strong></td>'+terms.map(function(t){ return '<td class="mono">'+grp(t)+'</td>'; }).join("")+'</tr></tbody></table>';
+  var expr = "";
+  if(rgOp==="+"){
+    var k = start - step;
+    expr = '<div class="tipbox mt"><strong>6e · expression algébrique :</strong> le terme au rang <em>n</em> vaut <span class="mono">'+step+'n'+(k>0?' + '+k:k<0?' − '+(-k):'')+'</span>. Vérifie : au rang 1, '+step+' × 1'+(k>0?' + '+k:k<0?' − '+(-k):'')+' = '+start+'.</div>';
+  }
+  var proch = terms.length ? terms[terms.length-1] : start;
+  var next = [];
+  for(var j=0;j<2;j++){ proch = rgOp==="+" ? proch+step : rgOp==="−" ? proch-step : proch*step; if(proch>=0) next.push(grp(proch)); }
+  out.innerHTML =
+    '<div class="slabel">Termes de la suite</div><div class="row mb" style="gap:8px">'+terms.map(function(t){ return '<span class="chip" style="color:'+col+';border-color:'+col+';background:var(--surface)">'+grp(t)+'</span>'; }).join("")+'<span class="mono big" style="color:var(--muted)">…</span></div>' +
+    (coupe ? '<div class="warn-box mb">La suite s\'arrête avant de passer sous zéro.</div>' : '') +
+    '<div class="slabel">Table de valeurs</div><div class="scroll-x mb">'+tbl+'</div>' +
+    '<div class="slabel">Diagramme</div><div style="display:flex;align-items:flex-end;gap:4px;height:130px;padding:8px;background:var(--surface2);border-radius:10px;border:1.5px solid var(--border);margin-bottom:16px">'+chartBars+'</div>' +
+    '<div class="g2"><div class="tipbox"><strong>Règle :</strong> commencer à '+grp(start)+' et '+regle+' à chaque fois. Suite '+(croiss?'<strong style="color:var(--green)">croissante</strong>':'<strong style="color:var(--rose)">décroissante</strong>')+'.</div>' +
+    '<div class="tipbox"><strong>Prédis les prochains termes :</strong> '+(next.length?'<span class="mono" style="color:var(--violet)">'+next.join(" → ")+'</span>':'la suite ne peut plus continuer sans passer sous zéro')+'</div></div>' + expr;
+}
+
+/* ═════════ 4e : VALEUR DE POSITION ═════════ */
+function renderValPos4(){
+  var n = val("vp4_n"), out = $("vp4_output");
+  if(n===null || n<1 || n>9999){ out.innerHTML = '<div class="warn-box">Entre un nombre de 1 à 9 999.</div>'; return; }
+  var m = Math.floor(n/1000), c = Math.floor(n%1000/100), d = Math.floor(n%100/10), u = n%10;
+  var cols = [["Unités de mille",m,1000,"var(--violet)","var(--violet-bg)"],["Centaines",c,100,"var(--pink)","var(--pink-bg)"],["Dizaines",d,10,"var(--blue)","var(--blue-bg)"],["Unités",u,1,"var(--teal)","var(--teal-bg)"]];
+  var dev = [], devU = [];
+  for(var i=0;i<4;i++){ if(cols[i][1]){ dev.push(grp(cols[i][1]*cols[i][2])); devU.push(cols[i][1]+" "+pl(cols[i][1], ["unité de mille","centaine","dizaine","unité"][i], ["unités de mille","centaines","dizaines","unités"][i])); } }
+  var voisins = [1000,100,10,1].map(function(s){ return '<div class="rule-row"><span class="mono">'+(n-s>=0?grp(n-s):"—")+'</span><span style="color:var(--muted)">&lt;</span><span class="chip chip-hl">'+grp(n)+'</span><span style="color:var(--muted)">&lt;</span><span class="mono">'+grp(n+s)+'</span><span style="margin-left:auto;color:var(--muted);font-size:.9rem">'+(s===1?"1 de moins, 1 de plus":grp(s)+" de moins, "+grp(s)+" de plus")+'</span></div>'; }).join("");
+  out.innerHTML =
+    '<div class="slabel">Matériel de base dix</div>' + materiel("vp4_output", [m,c,d,u]) + '<div class="slabel">Tableau de valeur de position</div><div class="g4 mb">' +
+    cols.map(function(k){ return '<div class="vp-case" style="text-align:center;background:'+k[4]+';border:2px solid '+k[3]+';border-radius:12px;padding:12px 6px"><div class="rb-label" style="color:'+k[3]+'">'+k[0]+'</div><div class="rb-value" style="color:'+k[3]+';font-size:2.4rem">'+k[1]+'</div><div class="mono" style="color:var(--muted)">= '+grp(k[1]*k[2])+'</div></div>'; }).join("") + '</div>' +
+    '<div class="slabel">Formes d\'écriture</div><div class="col mb">' +
+      '<div class="rule-row"><span class="chip chip-violet">Usuelle</span><span class="mono big">'+grp(n)+'</span></div>' +
+      '<div class="rule-row"><span class="chip chip-teal">Développée</span><span class="mono">'+dev.join(" + ")+'</span></div>' +
+      '<div class="rule-row"><span class="chip chip-teal">En unités</span><span>'+devU.join(" + ")+'</span></div>' +
+      '<div class="rule-row"><span class="chip chip-rose">En lettres</span><strong>'+toFr(n)+'</strong></div>' +
+      (n>=100 ? '<div class="rule-row"><span class="chip chip-muted">Autrement</span><span>'+Math.floor(n/100)+' centaines + '+(n%100)+' '+pl(n%100,"unité","unités")+'</span></div>' : '') +
+    '</div><div class="slabel">Comparer et ordonner (4e B1.2)</div><div class="col">'+voisins+'</div>';
+}
+
+/* ═════════ 4e : MULTIPLICATION ET DIVISION ═════════ */
+var md4Op = "×";
+function setMD4op(op, btn){ md4Op = op; setActive("md4_ops", btn); $("md4_quick").hidden = op==="÷"; var b = val("md4_b"); if(op==="÷" && (b===null || b>9)){ $("md4_b").value = 7; } renderMultDiv4(); }
+function setMD4b(v){ $("md4_b").value = v; renderMultDiv4(); }
+function renderMultDiv4(){
+  var a = val("md4_a"), b = val("md4_b"), out = $("md4_output");
+  var bOk = b!==null && ((b>=2 && b<=9) || (md4Op==="×" && (b===10||b===100||b===1000)));
+  if(a===null || a<10 || a>999 || !bOk){ out.innerHTML = '<div class="warn-box">Le premier nombre a 2 ou 3 chiffres (10 à 999). Le second est un chiffre de 2 à 9'+(md4Op==="×"?', ou 10, 100, 1 000':'')+'.</div>'; return; }
+  if(md4Op==="×"){
+    var parts = [], h = Math.floor(a/100), d = Math.floor(a%100/10), u = a%10;
+    if(h) parts.push([h*100, h+" "+pl(h,"centaine","centaines")]);
+    if(d) parts.push([d*10, d+" "+pl(d,"dizaine","dizaines")]);
+    if(u) parts.push([u, u+" "+pl(u,"unité","unités")]);
+    var total = a*b;
+    var grille = '<div class="scroll-x"><div style="display:inline-grid;grid-template-columns:auto '+repeat("minmax(90px,auto) ", parts.length)+';gap:4px;padding:12px;background:var(--surface2);border-radius:12px;border:1.5px solid var(--border)"><span></span>' +
+      parts.map(function(p){ return '<span class="mono aire-t" style="text-align:center;color:var(--muted)">'+grp(p[0])+'</span>'; }).join("") +
+      '<span class="mono" style="display:flex;align-items:center;padding-right:8px;color:var(--muted)">'+grp(b)+'</span>' +
+      parts.map(function(p){ return '<span class="mono aire" style="padding:18px 10px;text-align:center;background:var(--blue-bg);border:1.5px solid var(--blue-bd);border-radius:8px;color:var(--blue);font-size:1.15rem">'+grp(p[0]*b)+'</span>'; }).join("") + '</div></div>';
+    var mental = b>=10 ? '<div class="tipbox mt mental"><strong>Calcul mental (4e B2.3) :</strong> multiplier par '+grp(b)+', c\'est rendre chaque partie '+grp(b)+' fois plus grande : chaque chiffre se déplace de '+(String(b).length-1)+' position'+(b>10?'s':'')+' vers la gauche. '+a+' × '+grp(b)+' = '+grp(total)+'.</div>' : '';
+    out.innerHTML =
+            '<div class="slabel">Décomposer '+a+', puis multiplier chaque partie</div><div class="col mb">' +
+      parts.map(function(p){ return '<div class="step"><span style="min-width:130px">'+p[1]+' × '+grp(b)+'</span><span class="mono">'+grp(p[0])+' × '+grp(b)+' = '+grp(p[0]*b)+'</span></div>'; }).join("") +
+      '<div class="step" style="background:var(--teal-bg);border-color:var(--teal-bd)"><span style="min-width:130px"><strong>Total</strong></span><span class="mono">'+parts.map(function(p){ return grp(p[0]*b); }).join(" + ")+' = '+grp(total)+'</span></div></div>' +
+      '<div class="slabel">Modèle d\'aire (disposition rectangulaire)</div>' + grille + '<div class="result-banner mt resultat" style="background:var(--blue-bg);border-color:var(--blue-bd)"><div class="rb-label" style="color:var(--blue)">Résultat</div><div class="rb-value" style="color:var(--blue)">'+a+' × '+grp(b)+' = '+grp(total)+'</div></div>' + mental;
+  } else {
+    var q = Math.floor(a/b), r = a%b;
+    var boites = ""; for(var bo=1;bo<=b;bo++){ boites += '<div><b>'+q+'</b><small>groupe '+bo+'</small></div>'; }
+    out.innerHTML =
+      '<div class="slabel">Le partage</div><div class="partage mb">'+boites+'</div><div class="jetons-r mb"><span>'+(r?'Reste :':'Reste : 0')+'</span>'+repeat('<i></i>', r)+'</div>' +
+      '<div class="g3 mb">' +
+        '<div class="result-banner" style="background:var(--violet-bg);border-color:var(--violet-bd)"><div class="rb-label" style="color:var(--violet)">Quotient</div><div class="rb-value" style="color:var(--violet)">'+q+'</div></div>' +
+        '<div class="result-banner" style="background:'+(r?'var(--amber-bg)':'var(--green-bg)')+';border-color:'+(r?'var(--amber-bd)':'var(--green-bd)')+'"><div class="rb-label" style="color:'+(r?'var(--amber)':'var(--green)')+'">Reste</div><div class="rb-value" style="color:'+(r?'var(--amber)':'var(--green)')+'">'+r+'</div></div>' +
+        '<div class="result-banner" style="background:var(--teal-bg);border-color:var(--teal-bd)"><div class="rb-label" style="color:var(--teal)">Reste en fraction</div><div class="rb-value" style="color:var(--teal)">'+(r?q+' '+F(r,b):q)+'</div></div>' +
+      '</div>' +
+      '<div class="tipbox mb">On partage <strong>'+a+'</strong> en <strong>'+b+' groupes égaux</strong>. Chaque groupe reçoit <strong>'+q+'</strong>'+(r?' et il reste <strong>'+r+'</strong>. Si on peut couper ce qui reste (une pizza, un ruban), chaque groupe reçoit aussi '+F(r,b)+' : la réponse devient <strong>'+q+' '+F(r,b)+'</strong> (4e B2.6).':'. Il ne reste rien : la division est exacte.')+'</div>' +
+      '<div class="slabel">Vérification</div><div class="rule-row"><span class="mono">'+b+' × '+q+(r?' + '+r:'')+' = '+(b*q+r)+'</span><span class="chip chip-green" style="margin-left:auto">C\'est bien '+a+'</span></div>';
+  }
+}
+
+/* ═════════ 4e-6e : FRACTIONS, DÉCIMAUX, POURCENTAGES ═════════ */
+function setDc(n,d){ $("dc_n").value = n; $("dc_d").value = d; renderDecimaux(); }
+function renderDecimaux(){
+  var n = val("dc_n"), d = val("dc_d"), out = $("dc_output");
+  if(n===null || d===null || d<1 || n<0){ out.innerHTML = '<div class="warn-box">Entre une fraction dont le dénominateur est au moins 1.</div>'; return; }
+  if(n > d*3){ out.innerHTML = '<div class="warn-box">Choisis une fraction de 3 ou moins pour garder les grilles lisibles.</div>'; return; }
+  var g = gcd(n,d) || 1, sn = n/g, sd = d/g, v = n/d;
+  var t = sd, e2 = 0, e5 = 0;
+  while(t%2===0){ t/=2; e2++; } while(t%5===0){ t/=5; e5++; }
+  var fini = t===1, places = Math.max(e2, e5);
+  var decTxt = fini ? dec(v, places) : dec(v, 3)+'…';
+  var pct = v*100, pctFini = fini && places<=2;
+  var pctTxt = pctFini ? dec(pct,0)+' %' : (fini ? dec(pct,places)+' %' : dec(pct,1)+'… %');
+  var niv;
+  if(fini && places<=1){ niv = '4e B1.9 : les dixièmes'; }
+  else if(fini && places===2){ niv = '5e B1.7 : les centièmes et les pourcentages'; }
+  else if(fini && places===3){ niv = '6e B1.6 : les millièmes'; }
+  else { niv = '6e B1.5 : décimal périodique, on l\'arrondit ('+dec(v,2)+' au centième près)'; }
+  var cases = Math.round(v*100), grilles = "";
+  var nG = Math.max(1, Math.ceil(v)), restant = cases;
+  for(var k=0;k<nG;k++){
+    var on = Math.max(0, Math.min(100, restant)); restant -= 100; var cells = "";
+    for(var i=0;i<100;i++){ cells += '<i'+(i<on?' class="on"':'')+'></i>'; }
+    grilles += '<div class="grid100" role="img" aria-label="'+on+' cases sur 100">'+cells+'</div>';
+  }
+  var ticks = [0,0.25,0.5,0.75,1], maxL = Math.max(1, Math.ceil(v));
+  if(maxL>1){ ticks=[]; for(var q=0;q<=maxL*2;q++){ ticks.push(q/2); } }
+  var line = '<div class="nline"><div class="nline-bar"></div>' + ticks.map(function(tk){ return '<div class="nline-tick" style="left:'+(tk/maxL*100)+'%"></div><div class="nline-lbl end" style="left:'+(tk/maxL*100)+'%">'+dec(tk,2)+'</div>'; }).join("") +
+    '<div class="nline-dot" style="left:'+(v/maxL*100)+'%;background:var(--violet);box-shadow:0 0 0 2px var(--violet)"></div><div class="nline-flag" style="left:'+(v/maxL*100)+'%;color:var(--violet)">'+decTxt+'</div></div>';
+  var tableRows = [["1","2","0,5","50"],["1","4","0,25","25"],["3","4","0,75","75"],["1","5","0,2","20"],["1","10","0,1","10"],["1","8","0,125","12,5"],["1","3","0,333…","33,3…"]].map(function(r){
+    return '<tr'+(r[0]==String(sn)&&r[1]==String(sd)?' class="tr-hl"':'')+'><td>'+F(r[0],r[1])+'</td><td class="mono">'+r[2]+'</td><td class="mono">'+r[3]+' %</td></tr>';
+  }).join("");
+  out.innerHTML =
+    '<div class="g3 mb">' +
+      '<div class="result-banner" style="background:var(--teal-bg);border-color:var(--teal-bd)"><div class="rb-label" style="color:var(--teal)">Fraction</div><div class="rb-value" style="color:var(--teal)">'+F(n,d)+(g>1?' = '+F(sn,sd):'')+'</div></div>' +
+      '<div class="result-banner" style="background:var(--amber-bg);border-color:var(--amber-bd)"><div class="rb-label" style="color:var(--amber)">Nombre décimal</div><div class="rb-value" style="color:var(--amber)">'+decTxt+'</div></div>' +
+      '<div class="result-banner" style="background:var(--violet-bg);border-color:var(--violet-bd)"><div class="rb-label" style="color:var(--violet)">Pourcentage</div><div class="rb-value" style="color:var(--violet)">'+pctTxt+'</div></div>' +
+    '</div>' +
+    '<div class="mb"><span class="niveau">Ce cas relève de : '+niv+'</span></div>' +
+    '<div class="g2 mb"><div><div class="slabel">Grille de centièmes</div><div class="row" style="align-items:flex-start">'+grilles+'</div><p class="cases-txt" style="color:var(--text2);margin:8px 0 0">'+(fini&&places<=2?cases+' cases sur 100 = '+F(cases,100)+' = '+decTxt:'Environ '+cases+' cases sur 100')+'</p></div>' +
+    '<div><div class="slabel">Sur la droite numérique</div>'+line+'<div class="slabel mt">Équivalences à connaître</div><div class="scroll-x"><table class="etable"><thead><tr><th>Fraction</th><th>Décimal</th><th>Pourcentage</th></tr></thead><tbody>'+tableRows+'</tbody></table></div></div></div>';
+}
+
+/* ═════════ 3e/5e : FRACTIONS ÉQUIVALENTES ═════════ */
+function feHasard(){ var d = Math.floor(Math.random()*11)+2; $("fe_d").value = d; $("fe_n").value = Math.floor(Math.random()*(d-1))+1; renderFracEquiv(); }
+function renderFracEquiv(){
+  var n = val("fe_n"), d = val("fe_d"), out = $("fe_output");
+  if(n===null || d===null || n<1 || d<2 || d>12 || n>d*3){ out.innerHTML = '<div class="warn-box">Choisis un dénominateur de 2 à 12 (des demis aux douzièmes) et un numérateur de 1 à '+((d&&d>=2&&d<=12)?d*3:36)+'.</div>'; return; }
+  var col = "var(--violet)", lignes = "";
+  for(var k=1;k<=4;k++){
+    var nn = n*k, dd = d*k;
+    lignes += '<div class="bar-row"><div>'+F(nn,dd,col)+'</div><div>'+barres(nn,dd,k===1?"var(--blue)":col)+'</div></div>';
+  }
+  var g = gcd(n,d), sn = n/g, sd = d/g;
+  var douz = [];
+  for(var dd2=2; dd2<=12; dd2++){ if((n*dd2)%d===0){ douz.push(F(n*dd2/d, dd2)); } }
+  out.innerHTML =
+    '<div class="slabel">Même quantité, découpée de plus en plus finement</div><div class="bars mb">'+lignes+'</div>' +
+    '<div class="tipbox mb"><strong>Règle :</strong> on multiplie le numérateur <strong>et</strong> le dénominateur par le même nombre. Chaque part est coupée en morceaux plus petits, mais la quantité colorée ne change pas.<br>' +
+    '<span class="mono">'+F(n,d)+' = '+F(n+' × 2', d+' × 2')+' = '+F(n*2,d*2)+'</span></div>' +
+    '<div class="slabel">Toutes les écritures des demis aux douzièmes (5e B1.3)</div><div class="row mb" style="gap:14px;font-size:1.2rem">'+douz.join('<span style="color:var(--muted)">=</span>')+'</div>' +
+    (n>d ? '<div class="tipbox mb">'+F(n,d)+' est une fraction impropre. Comme nombre fractionnaire : <strong>'+mixte(n,d)+'</strong>.</div>' : '') +
+    (g>1 ? '<div class="tipbox"><span class="niveau" style="margin-bottom:6px">Prolongement · 7e B1.4</span><br>On peut aussi <strong>diviser</strong> le numérateur et le dénominateur par '+g+' : '+F(n,d)+' = '+F(sn,sd)+'. C\'est la fraction écrite avec les plus petits nombres possibles.</div>' : '');
+}
+function renderFracComp(){
+  var a1 = val("fc_a1"), a2 = val("fc_a2"), b1 = val("fc_b1"), b2 = val("fc_b2"), out = $("fc_output");
+  if([a1,a2,b1,b2].indexOf(null)>=0 || a2<1 || b2<1 || a2>12 || b2>12){ out.innerHTML = '<div class="warn-box">Utilise des dénominateurs de 1 à 12.</div>'; return; }
+  var l = lcm(a2,b2), na = a1*l/a2, nb = b1*l/b2, s = na<nb ? "<" : na>nb ? ">" : "=";
+  out.innerHTML =
+    '<div class="bars mb"><div class="bar-row"><div>'+F(a1,a2,"var(--blue)")+'</div><div>'+barres(na,l,"var(--blue)")+'</div></div><div class="bar-row"><div>'+F(b1,b2,"var(--amber)")+'</div><div>'+barres(nb,l,"var(--amber)")+'</div></div></div>' +
+    '<div class="tipbox">On découpe les deux entiers en <strong>'+l+' parts</strong> (un dénominateur commun) : '+F(a1,a2)+' = '+F(na,l)+' et '+F(b1,b2)+' = '+F(nb,l)+'.<br><span class="mono big">'+F(a1,a2)+' '+s+' '+F(b1,b2)+'</span></div>';
+}
+
+/* ═════════ 5e-6e : OPÉRATIONS SUR LES FRACTIONS ═════════ */
+var frOp = "+";
+function setFrOp(op, btn){ frOp = op; setActive("fr_ops", btn); var ent = op==="×" || op==="÷"; $("fr_A_frac").hidden = ent; $("fr_A_ent").hidden = !ent; renderFractions(); }
+function resultat(num, den){
+  var g = gcd(num,den) || 1, sn = num/g, sd = den/g;
+  var s = '<span class="mono big">= '+(den===1 ? num : F(num,den))+'</span>';
+  if(den===1) return s;
+  if(sd===1){ s += '<span class="chip chip-violet">= '+sn+'</span>'; }
+  else {
+    if(g>1) s += '<span class="chip chip-teal">= '+F(sn,sd)+'</span>';
+    if(sn>sd) s += '<span class="chip chip-violet">= '+mixte(sn,sd)+'</span>';
+  }
+  s += '<span class="chip chip-muted">≈ '+dec(num/den,2)+'</span>';
+  return s;
+}
+function renderFractions(){
+  var out = $("fr_output"), b1 = val("fr_b1"), b2 = val("fr_b2");
+  if(b1===null || b2===null || b1<1 || b2<1 || b2>12){ out.innerHTML = '<div class="warn-box">La fraction B a un numérateur d\'au moins 1 et un dénominateur de 1 à 12.</div>'; return; }
+  var html = "", niv = "";
+  if(frOp==="+" || frOp==="−"){
+    var a1 = val("fr_a1"), a2 = val("fr_a2");
+    if(a1===null || a2===null || a1<0 || a2<1 || a2>12){ out.innerHTML = '<div class="warn-box">La fraction A a un dénominateur de 1 à 12.</div>'; return; }
+    var meme = a2===b2, l = meme ? a2 : lcm(a2,b2), na = a1*l/a2, nb = b1*l/b2;
+    if(frOp==="−" && na<nb){ out.innerHTML = '<div class="warn-box">'+F(a1,a2)+' est plus petit que '+F(b1,b2)+' : en 5e et 6e, on soustrait la plus petite fraction de la plus grande. Inverse-les.</div>'; return; }
+    var num = frOp==="+" ? na+nb : na-nb;
+    niv = meme ? '5e B2.5 : même dénominateur' : '6e B2.5 : dénominateurs différents';
+    var etapes = meme
+      ? '<div class="step"><span class="chip chip-teal">1</span><span>Les dénominateurs sont pareils : les parts ont la même taille. On '+(frOp==="+"?'additionne':'soustrait')+' seulement les numérateurs : '+a1+' '+frOp+' '+b1+' = '+num+'.</span></div><div class="step"><span class="chip chip-teal">2</span><span>Le dénominateur ne change pas : ce sont toujours des '+a2+'<sup>es</sup>.</span></div>'
+      : '<div class="step"><span class="chip chip-teal">1</span><span>Les parts n\'ont pas la même taille. On cherche un dénominateur commun : '+l+' est un multiple de '+a2+' et de '+b2+'.</span></div>' +
+        '<div class="step"><span class="chip chip-teal">2</span><span class="mono">'+F(a1,a2)+' = '+F(na,l)+' &nbsp;et&nbsp; '+F(b1,b2)+' = '+F(nb,l)+'</span></div>' +
+        '<div class="step"><span class="chip chip-teal">3</span><span>On '+(frOp==="+"?'additionne':'soustrait')+' les numérateurs : '+na+' '+frOp+' '+nb+' = '+num+'.</span></div>';
+    html =
+      '<div class="slabel">Avec des parts de même taille <span>('+l+'<sup>es</sup>)</span></div><div class="bars mb">' +
+        '<div class="bar-row"><div>'+F(na,l,"var(--blue)")+'</div><div>'+barres(na,l,"var(--blue)")+'</div></div>' +
+        '<div class="bar-row"><div>'+F(nb,l,"var(--amber)")+'</div><div>'+barres(nb,l,"var(--amber)")+'</div></div>' +
+        '<div class="bar-row"><div>'+F(num,l,"var(--teal)")+'</div><div>'+barres(num,l,"var(--teal)")+'</div></div></div>' +
+      '<div class="slabel">Étapes</div><div class="col mb">'+etapes+'</div>' +
+      '<div class="rule-row"><span class="mono big">'+F(a1,a2)+' '+frOp+' '+F(b1,b2)+'</span>'+resultat(num,l)+'</div>';
+  } else {
+    var w = val("fr_aw");
+    if(w===null || w<1 || w>12){ out.innerHTML = '<div class="warn-box">Le nombre entier va de 1 à 12.</div>'; return; }
+    var propre = b1 < b2, unit = b1===1;
+    if(frOp==="×"){
+      niv = (unit && w<=9) ? '5e B2.8 (fraction unitaire) · 6e B2.9' : propre ? '6e B2.9 : nombre naturel × fraction propre' : 'Fraction impropre : prolongement';
+      var tot = w*b1, groupes = "";
+      for(var g2=0; g2<Math.min(w,6); g2++){ groupes += '<div class="bar-row"><div>'+F(b1,b2,"var(--blue)")+'</div><div>'+barres(b1,b2,"var(--blue)")+'</div></div>'; }
+      html =
+        '<div class="slabel">'+w+' '+pl(w,"groupe","groupes")+' de '+F(b1,b2)+(w>6?' (6 premiers montrés)':'')+'</div><div class="bars mb">'+groupes+'</div>' +
+        '<div class="slabel">On rassemble toutes les parts</div><div class="bars mb"><div class="bar-row"><div>'+F(tot,b2,"var(--teal)")+'</div><div>'+barres(tot,b2,"var(--teal)")+'</div></div></div>' +
+        '<div class="tipbox mb">Multiplier par '+w+', c\'est additionner '+F(b1,b2)+' '+w+' fois : '+(w<=5?repeat(F(b1,b2)+' + ', w).replace(/ \+ $/,""):w+' × '+F(b1,b2))+'. On compte '+w+' × '+b1+' = '+tot+' '+pl(tot,"part","parts")+' de '+b2+'.</div>' +
+        '<div class="rule-row"><span class="mono big">'+w+' × '+F(b1,b2)+'</span>'+resultat(tot,b2)+'</div>';
+    } else {
+      niv = (unit && w<=9) ? '5e B2.8 (fraction unitaire) · 6e B2.10' : propre ? '6e B2.10 : nombre naturel ÷ fraction propre' : 'Fraction impropre : prolongement';
+      var parts = w*b2, nbg = parts/b1, entiers = "";
+      for(var e=0;e<Math.min(w,4);e++){
+        var s2 = '<div class="bar">';
+        for(var p=0;p<b2;p++){ var idx = e*b2+p, grpI = Math.floor(idx/b1), full = grpI < Math.floor(nbg); s2 += '<div class="seg" style="background:'+(full?(grpI%2?"var(--violet)":"var(--blue)"):"var(--amber-bd)")+'">'+(idx%b1===0&&full?(grpI+1):'')+'</div>'; }
+        entiers += s2+'</div>';
+      }
+      html =
+        '<div class="slabel">Combien de fois '+F(b1,b2)+' entre dans '+w+' '+pl(w,"entier","entiers")+'?'+(w>4?' (4 premiers montrés)':'')+'</div><div class="bars mb">'+entiers+'</div>' +
+        '<div class="tipbox mb">'+w+' '+pl(w,"entier","entiers")+' coupés en '+b2+'<sup>es</sup> donnent '+w+' × '+b2+' = <strong>'+parts+' parts</strong>. On fait des groupes de '+b1+' '+pl(b1,"part","parts")+' : '+parts+' ÷ '+b1+' = <strong>'+(Number.isInteger(nbg)?nbg:mixte(parts,b1))+'</strong> '+pl(Math.floor(nbg),"groupe","groupes")+'.'+(Number.isInteger(nbg)?'':' Le dernier groupe est incomplet (en orangé).')+'</div>' +
+        '<div class="rule-row"><span class="mono big">'+w+' ÷ '+F(b1,b2)+'</span>'+resultat(parts,b1)+'</div>';
+    }
+  }
+  out.innerHTML = '<div class="mb"><span class="niveau">Ce calcul relève de : '+niv+'</span></div>' + html;
+}
+
+/* ═════════ 5e-6e : ORDRE DES OPÉRATIONS ═════════ */
+var PRIO = [
+  ["1","Parenthèses","Ce qui est entre parenthèses se calcule en premier.","var(--rose)"],
+  ["2","Exposants","Seulement à partir de la 7e année.","var(--muted)"],
+  ["3","× et ÷","Même priorité : de gauche à droite, dans l'ordre où ils apparaissent.","var(--blue)"],
+  ["4","+ et −","Même priorité : de gauche à droite, à la fin.","var(--teal)"]
+];
+function M(t,c){ return '<mark style="background:var(--surface2);color:'+c+';border:1.5px solid '+c+'">'+t+'</mark>'; }
+var OO = [
+  {expr:"3 + 4 × 2", rep:"11", niv:"5e", etapes:[["× avant +","var(--blue)","3 + "+M("4 × 2","var(--blue)")],["Addition","var(--teal)","3 + 8 = 11"]]},
+  {expr:"(3 + 4) × 2", rep:"14", niv:"5e", etapes:[["Parenthèses","var(--rose)",M("(3 + 4)","var(--rose)")+" × 2"],["Multiplication","var(--blue)","7 × 2 = 14"]]},
+  {expr:"20 − 8 + 2", rep:"14", niv:"5e", piege:"Piège fréquent : faire 8 + 2 d'abord donne 10, ce qui est faux.", etapes:[["Gauche → droite","var(--teal)",M("20 − 8","var(--teal)")+" + 2"],["Gauche → droite","var(--teal)","12 + 2 = 14"]]},
+  {expr:"18 − 6 ÷ 2 + 1", rep:"16", niv:"5e", etapes:[["÷ avant + et −","var(--blue)","18 − "+M("6 ÷ 2","var(--blue)")+" + 1"],["Gauche → droite","var(--teal)",M("18 − 3","var(--teal)")+" + 1"],["Addition","var(--teal)","15 + 1 = 16"]]},
+  {expr:"24 ÷ (2 + 4) × 3", rep:"12", niv:"6e", piege:"× et ÷ ont la même priorité : on fait la division en premier parce qu'elle est à gauche.", etapes:[["Parenthèses","var(--rose)","24 ÷ "+M("(2 + 4)","var(--rose)")+" × 3"],["Gauche → droite","var(--blue)",M("24 ÷ 6","var(--blue)")+" × 3"],["Multiplication","var(--blue)","4 × 3 = 12"]]},
+  {expr:"2,5 × 4 + 6 ÷ 3", rep:"12", niv:"6e", etapes:[["× et ÷ d'abord","var(--blue)",M("2,5 × 4","var(--blue)")+" + "+M("6 ÷ 3","var(--blue)")],["Addition","var(--teal)","10 + 2 = 12"]]}
+];
+function initOrdre(){
+  $("prio").innerHTML = PRIO.map(function(p){ return '<div style="border-color:'+p[3]+'"><b style="color:'+p[3]+'">'+p[0]+'. '+p[1]+'</b><span>'+p[2]+'</span></div>'; }).join("");
+  var box = $("oo_examples"); box.innerHTML = "";
+  OO.forEach(function(ex, i){
+    var wrap = document.createElement("div");
+    var h = document.createElement("button"); h.type = "button"; h.className = "acc-h"; h.setAttribute("aria-expanded","false");
+    h.innerHTML = '<span class="ytag" style="background:'+(ex.niv==="5e"?"var(--y5)":"var(--y6)")+'">'+ex.niv+'</span><span class="mono big">'+ex.expr+' = ?</span><span style="margin-left:auto;color:var(--blue);font-weight:800">Dévoiler les étapes</span>';
+    var b = document.createElement("div"); b.className = "acc-b"; b.hidden = true;
+    b.innerHTML = ex.etapes.map(function(s){ return '<div class="acc-step"><span class="acc-tag" style="background:var(--surface2);color:'+s[1]+';border:1.5px solid '+s[1]+'">'+s[0]+'</span><span class="mono big">'+s[2]+'</span></div>'; }).join("") +
+      (ex.piege ? '<div class="warn-box">'+ex.piege+'</div>' : '') +
+      '<div class="ok-box mono big">'+ex.expr+' = '+ex.rep+'</div>';
+    h.onclick = function(){ b.hidden = !b.hidden; if(!b.hidden && ANIM && !CALME){ gsap.from(b.children, {autoAlpha:0, x:-50, duration:.45, stagger:.7, ease:"power2.out", overwrite:true}); gsap.from(b.lastChild, {scale:.6, duration:.5, delay:.7*(b.children.length-1), ease:"back.out(2.5)"}); } h.setAttribute("aria-expanded", String(!b.hidden)); h.lastChild.textContent = b.hidden ? "Dévoiler les étapes" : "Masquer"; };
+    wrap.appendChild(h); wrap.appendChild(b); box.appendChild(wrap);
+  });
+}
+
+/* ═════════ 5e-6e : RAPPORTS ═════════ */
+function renderRapport(){
+  var a = val("ra_a"), b = val("ra_b"), c = val("ra_c"), out = $("ra_output"), xd = $("ra_x");
+  if(a===null || b===null || c===null || a<1 || b<1 || c<1){ out.innerHTML = '<div class="warn-box">Entre des nombres naturels plus grands que 0.</div>'; xd.textContent = "?"; return; }
+  var x = c*b/a, entier = c%a===0, k = c/a;
+  xd.textContent = dec(x,2);
+  var lignes = "";
+  for(var m=1;m<=6;m++){ lignes += '<tr'+(entier&&m===k?' class="tr-hl"':'')+'><td class="mono">× '+m+'</td><td class="mono">'+grp(a*m)+'</td><td class="mono">'+grp(b*m)+'</td></tr>'; }
+  var g = gcd(a,b);
+  out.innerHTML =
+    '<div class="g2 mb"><div><div class="slabel">Rapports équivalents (5e B2.9)</div><div class="scroll-x"><table class="etable"><thead><tr><th>Facteur</th><th>1er terme</th><th>2e terme</th></tr></thead><tbody>'+lignes+'</tbody></table></div></div>' +
+    '<div class="col"><div class="slabel">Trouver la valeur manquante</div>' +
+    (entier
+      ? '<div class="tipbox"><strong>Facteur d\'échelle :</strong> '+a+' × <strong>'+k+'</strong> = '+c+'. On multiplie l\'autre terme par le même facteur : '+b+' × '+k+' = <strong>'+grp(x)+'</strong>.</div>'
+      : '<div class="tipbox"><strong>Passer par 1 :</strong> si '+a+' correspond à '+b+', alors 1 correspond à '+b+' ÷ '+a+' = '+dec(b/a,3)+'. Donc '+c+' correspond à '+c+' × '+dec(b/a,3)+' ≈ <strong>'+dec(x,2)+'</strong>.</div>') +
+    '<div class="result-banner" style="background:var(--teal-bg);border-color:var(--teal-bd)"><div class="rb-label" style="color:var(--teal)">Proportion</div><div class="rb-value" style="color:var(--teal)">'+a+' : '+b+' = '+c+' : '+dec(x,2)+'</div></div>' +
+    (g>1 ? '<div class="tipbox">Le rapport '+a+' : '+b+' est équivalent à <strong>'+(a/g)+' : '+(b/g)+'</strong> (on divise les deux termes par '+g+').</div>' : '') +
+    '</div></div>' +
+    '<div class="tipbox"><strong>6e B2.12 · lien avec les pourcentages :</strong> '+a+' : '+b+' revient à '+F(a,b)+', soit '+dec(a/b*100,1)+' %. Un pourcentage est un rapport sur 100.</div>';
+}
+
+/* ═════════ 6e : FACTEURS ET DIVISIBILITÉ ═════════ */
+function renderBases(){
+  var n = val("b_n"), out = $("b_output");
+  if(n===null || n<1 || n>10000){ out.innerHTML = '<div class="warn-box">Entre un nombre de 1 à 10 000.</div>'; return; }
+  var divs = getDivs(n), paires = [];
+  for(var i=0;i<divs.length && divs[i]*divs[i]<=n;i++){ paires.push(divs[i]+' × '+(n/divs[i])); }
+  var sc = String(n).split("").reduce(function(s,c){ return s+parseInt(c,10); }, 0);
+  var d2 = n%100, d3 = n%1000;
+  var regles = [
+    [2, n%2===0, "Le chiffre des unités ("+(n%10)+") est "+(n%2===0?"pair":"impair")+"."],
+    [3, n%3===0, "Somme des chiffres = "+sc+" : "+(sc%3===0?"":"pas ")+"un multiple de 3."],
+    [4, n%4===0, "Les deux derniers chiffres forment "+d2+" : "+(d2%4===0?"":"pas ")+"un multiple de 4."],
+    [5, n%5===0, "Le chiffre des unités est "+(n%10)+" : "+(n%5===0?"c'est 0 ou 5.":"ce n'est ni 0 ni 5.")],
+    [6, n%6===0, "Divisible par 2 "+(n%2===0?"(oui)":"(non)")+" et par 3 "+(n%3===0?"(oui)":"(non)")+" : il faut les deux."],
+    [8, n%8===0, "Les trois derniers chiffres forment "+d3+" : "+(d3%8===0?"":"pas ")+"un multiple de 8."],
+    [9, n%9===0, "Somme des chiffres = "+sc+" : "+(sc%9===0?"":"pas ")+"un multiple de 9."],
+    [10, n%10===0, "Le chiffre des unités est "+(n%10)+" : "+(n%10===0?"c'est 0.":"ce n'est pas 0.")]
+  ];
+  out.innerHTML =
+    '<div class="slabel">Règles de divisibilité (6e B2.2)</div><div class="col mb">' +
+    regles.map(function(r){ return '<div class="rule-row"><span class="chip '+(r[1]?"chip-green":"chip-rose")+'" style="min-width:64px;justify-content:center">÷ '+r[0]+'</span><strong style="color:'+(r[1]?"var(--green)":"var(--rose)")+';min-width:40px">'+(r[1]?"Oui":"Non")+'</strong><span style="color:var(--text2)">'+r[2]+'</span></div>'; }).join("") + '</div>' +
+    '<div class="g2"><div><div class="slabel">Paires de facteurs de '+grp(n)+'</div><div class="row mb" style="gap:8px">'+paires.map(function(p){ return '<span class="chip chip-blue">'+p+'</span>'; }).join("")+'</div>' +
+    '<div class="slabel">Tous les facteurs ('+divs.length+')</div><div class="row" style="gap:6px">'+divs.map(function(d){ return '<span class="chip chip-muted">'+grp(d)+'</span>'; }).join("")+'</div></div>' +
+    '<div><div class="slabel">Premiers multiples de '+grp(n)+'</div><div class="row" style="gap:6px">'+[1,2,3,4,5,6,7,8].map(function(k){ return '<span class="chip chip-violet">'+grp(n*k)+'</span>'; }).join("")+'<span class="mono" style="color:var(--muted)">…</span></div>' +
+    (divs.length===2 ? '<div class="tipbox mt">'+grp(n)+' n\'a que deux facteurs : c\'est un <strong>nombre premier</strong>.</div>' : '') + '</div></div>';
+}
+
+/* ═════════ 6e : NOMBRES PREMIERS ═════════ */
+function petitPremier(n){ for(var p=2;p*p<=n;p++){ if(n%p===0) return p; } return n; }
+function arbre(n){
+  if(isPrime(n)) return '<div class="tnode"><div class="orb">'+n+'</div></div>';
+  var p = petitPremier(n);
+  return '<div class="tnode"><div class="tval">'+n+'</div><div class="tkids"><div><div class="tnode"><div class="orb">'+p+'</div></div></div><div>'+arbre(n/p)+'</div></div></div>';
+}
+function renderPremiers(){
+  var n = val("p_n"), out = $("p_output");
+  if(n===null || n<2 || n>1000){ out.innerHTML = '<div class="warn-box">Entre un nombre de 2 à 1 000.</div>'; return; }
+  var cr = "";
+  for(var i=1;i<=100;i++){ cr += '<span class="'+(i===n?"me":isPrime(i)?"p":"")+'">'+i+'</span>'; }
+  var crible = '<div class="slabel mt">Les nombres premiers jusqu\'à 100</div><div class="row mb"><button type="button" class="btn btn-dark" onclick="crible(this)">Lancer le crible d\'Ératosthène</button><strong id="cri_txt" aria-live="polite"></strong></div><div class="crible">'+cr+'</div>';
+  if(isPrime(n)){
+    out.innerHTML = '<div style="text-align:center;padding:24px;background:var(--rose-bg);border:1.5px solid var(--rose-bd);border-radius:16px"><div style="font-family:var(--display);font-size:2rem;font-weight:700;color:var(--rose)">'+n+' est un nombre premier</div><div style="color:var(--text2)">Ses seuls facteurs sont 1 et '+n+'.</div></div>' + crible;
+    return;
+  }
+  var f = [], m = n; while(m>1){ var p = petitPremier(m); f.push(p); m = m/p; }
+  var cpt = {}; f.forEach(function(x){ cpt[x] = (cpt[x]||0)+1; });
+  var expo = Object.keys(cpt).map(function(b){ return cpt[b]>1 ? b+'<sup>'+cpt[b]+'</sup>' : b; }).join(" × ");
+  out.innerHTML =
+    '<div class="g2"><div><div class="slabel">Arbre de facteurs</div><div class="scroll-x" style="padding:12px;background:var(--surface2);border-radius:12px;border:1.5px solid var(--border)"><div class="tree">'+arbre(n)+'</div></div></div>' +
+    '<div class="col"><div class="slabel">Produit de facteurs premiers (6e B2.6)</div><div class="rule-row" style="font-size:1.4rem"><span class="mono">'+n+' = '+f.join(" × ")+'</span></div>' +
+    '<div class="tipbox">On divise par le <strong>plus petit nombre premier</strong> possible, puis on recommence avec le quotient, jusqu\'à ce que toutes les branches finissent par un nombre premier (les cercles).</div>' +
+    (expo.indexOf("<sup>")>=0 ? '<div class="tipbox"><span class="niveau">Prolongement · 7e</span><br>Avec des exposants : <span class="mono big">'+n+' = '+expo+'</span></div>' : '') +
+    '</div></div>' + crible;
+}
+
+/* ═════════ ENRICHISSEMENT : PGCD ET PPCM ═════════ */
+function renderPGCD(){
+  var a = val("g_a"), b = val("g_b"), out = $("g_output");
+  if(a===null || b===null || a<1 || b<1 || a>500 || b>500){ out.innerHTML = '<div class="warn-box">Entre deux nombres de 1 à 500.</div>'; return; }
+  var da = getDivs(a), db = getDivs(b), com = da.filter(function(d){ return db.indexOf(d)>=0; });
+  var pg = gcd(a,b), pp = lcm(a,b), ma = [], mb = [];
+  for(var i=1; a*i<=pp && i<=20; i++){ ma.push(a*i); }
+  for(var j=1; b*j<=pp && j<=20; j++){ mb.push(b*j); }
+  function ligne(lbl, arr, test, cls){ return '<div class="row" style="gap:6px"><span style="min-width:130px;font-weight:800;color:var(--muted)">'+lbl+'</span>'+arr.map(function(x){ return '<span class="chip '+(test(x)?cls:"chip-muted")+'">'+x+'</span>'; }).join("")+'</div>'; }
+  out.innerHTML =
+    '<div class="slabel">Facteurs communs (en violet)</div><div class="col mb">'+ligne("Facteurs de "+a, da, function(x){ return com.indexOf(x)>=0; }, "chip-hl2")+ligne("Facteurs de "+b, db, function(x){ return com.indexOf(x)>=0; }, "chip-hl2")+'</div>' +
+    '<div class="slabel">Multiples jusqu\'au PPCM (en bleu)</div><div class="col mb">'+ligne("Multiples de "+a, ma, function(x){ return x===pp; }, "chip-hl")+ligne("Multiples de "+b, mb, function(x){ return x===pp; }, "chip-hl")+'</div>' +
+    '<div class="g2 mb"><div class="result-banner" style="background:var(--violet-bg);border-color:var(--violet-bd)"><div class="rb-label" style="color:var(--violet)">PGCD</div><div class="rb-value" style="color:var(--violet)">'+pg+'</div></div>' +
+    '<div class="result-banner" style="background:var(--teal-bg);border-color:var(--teal-bd)"><div class="rb-label" style="color:var(--teal)">PPCM</div><div class="rb-value" style="color:var(--teal)">'+pp+'</div></div></div>' +
+    (pg===1 ? '<div class="ok-box mb">'+a+' et '+b+' sont premiers entre eux : leur seul facteur commun est 1.</div>' : '') +
+    '<div class="tipbox"><strong>Lien avec la 6e (B2.5) :</strong> pour additionner '+F(1,a)+' et '+F(1,b)+', on peut utiliser '+pp+' comme dénominateur commun.</div>';
+}
+
+/* ═════════ ENRICHISSEMENT : EUCLIDE ═════════ */
+function euclideRand(){ $("e_a").value = Math.floor(Math.random()*900)+100; $("e_b").value = Math.floor(Math.random()*400)+20; renderEuclide(); }
+function renderEuclide(){
+  var A = val("e_a"), B = val("e_b"), out = $("e_output");
+  if(A===null || B===null || A<1 || B<1){ out.innerHTML = '<div class="warn-box">Entre deux nombres plus grands que 0.</div>'; return; }
+  var steps = [], a = Math.max(A,B), b = Math.min(A,B);
+  while(b!==0){ steps.push({a:a, b:b, q:Math.floor(a/b), r:a%b}); var t = a%b; a = b; b = t; }
+  var res = a;
+  var rows = steps.map(function(s, i){
+    var hl = s.r===0 ? false : (i===steps.length-2);
+    return '<tr'+(hl?' class="tr-hl"':'')+'><td>'+(i+1)+'</td><td class="mono">'+grp(s.a)+' = '+grp(s.b)+' × '+s.q+' + <strong style="color:'+(s.r===0?'var(--muted)':'var(--rose)')+'">'+grp(s.r)+'</strong></td></tr>';
+  }).join("");
+  out.innerHTML = '<div class="slabel">Le rectangle de '+grp(Math.max(A,B))+' sur '+grp(Math.min(A,B))+'</div><div class="mb">'+carres(A,B)+'</div><div class="scroll-x mb"><table class="etable"><thead><tr><th>Étape</th><th>Division : a = b × quotient + reste</th></tr></thead><tbody>'+rows+'</tbody></table></div>' +
+    '<div class="result-banner" style="background:var(--teal-bg);border-color:var(--teal-bd)"><div class="rb-label" style="color:var(--teal)">Résultat</div><div class="rb-value" style="color:var(--teal)">PGCD('+grp(A)+', '+grp(B)+') = '+grp(res)+'</div></div>';
+}
+
+/* ═════════ PROLONGEMENT 7e : PUISSANCES ═════════ */
+function renderPuissances(){
+  var base = val("pw_base"), ex = val("pw_exp"), out = $("pw_output");
+  if(base===null || ex===null || base<1 || base>12 || ex<1 || ex>5){ out.innerHTML = '<div class="warn-box">Base de 1 à 12, exposant de 1 à 5.</div>'; return; }
+  var r = Math.pow(base, ex), fact = []; for(var i=0;i<ex;i++){ fact.push(base); }
+  var carre = ex===2 ? '<div class="slabel">Le carré de '+base+' dessiné</div><div class="arr mb" style="grid-template-columns:repeat('+base+',16px)">'+repeat('<i style="border-radius:3px;background:var(--amber)"></i>', base*base)+'</div>' : '';
+  var sq = "", cu = "";
+  for(var n=1;n<=12;n++){ sq += '<tr'+(n===base&&ex===2?' class="tr-hl"':'')+'><td class="mono">'+n+'</td><td class="mono">'+(n*n)+'</td></tr>'; }
+  for(var m=1;m<=10;m++){ cu += '<tr'+(m===base&&ex===3?' class="tr-hl"':'')+'><td class="mono">'+m+'</td><td class="mono">'+grp(m*m*m)+'</td></tr>'; }
+  out.innerHTML =
+    '<div class="rule-row mb" style="font-size:1.4rem"><span class="mono">'+base+'<sup style="color:var(--amber)">'+ex+'</sup> = '+fact.join(" × ")+' = <strong style="color:var(--teal)">'+grp(r)+'</strong></span></div>' + carre +
+    '<div class="g2"><div><div class="slabel">Carrés parfaits</div><div class="scroll-x"><table class="etable"><thead><tr><th>n</th><th>n × n</th></tr></thead><tbody>'+sq+'</tbody></table></div></div>' +
+    '<div><div class="slabel">Cubes parfaits</div><div class="scroll-x"><table class="etable"><thead><tr><th>n</th><th>n × n × n</th></tr></thead><tbody>'+cu+'</tbody></table></div></div></div>';
+}
+
+/* ═════════ PLEIN ÉCRAN (compatible Google Sites) ═════════ */
+function estPleinEcran(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function majPE(){ var on = estPleinEcran() || document.body.classList.contains("grand"); $("btnPE").textContent = on ? "✕ Quitter" : "⛶ Plein écran"; }
+function ouvrirOnglet(){
+  try {
+    var etat = "<script>window.__ETAT__=" + JSON.stringify({page: pageCourante}) + ";<\/script>";
+    var html = "<!DOCTYPE html>" + SELF_HTML.replace("</head>", etat + "</head>");
+    var url = URL.createObjectURL(new Blob([html], {type: "text/html"}));
+    return window.open(url, "_blank");
+  } catch(e) { return null; }
+}
+function pleinEcran(){
+  if(estPleinEcran()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  if(document.body.classList.contains("grand")){ document.body.classList.remove("grand"); majPE(); return; }
+  var dansCadre = false;
+  try { dansCadre = window.self !== window.top; } catch(e) { dansCadre = true; }
+  function repli(){
+    if(dansCadre && ouvrirOnglet()){ return; }
+    document.body.classList.add("grand"); majPE();
+  }
+  var el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if(!req){ repli(); return; }
+  try {
+    var pr = req.call(el);
+    if(pr && typeof pr.then === "function"){ pr.then(function(){ majPE(); }, repli); }
+  } catch(e) { repli(); }
+}
+document.addEventListener("fullscreenchange", majPE);
+document.addEventListener("webkitfullscreenchange", majPE);
+document.addEventListener("keydown", function(e){ if(e.key==="Escape" && document.body.classList.contains("grand")){ document.body.classList.remove("grand"); majPE(); } });
+
+
+/* ═════════ VERSION ANIMÉE (GSAP) ═════════
+   Chaque outil décrit ses étapes dans ETAPES. Le lecteur les joue une à une.
+   Sans GSAP (réseau bloqué), tout s'affiche normalement, sans animation. */
+var ANIM = false, CALME = false, pret = false;
+var pasAPas = false;
+try { pasAPas = localStorage.getItem("explorateurPas") === "1"; } catch(e) {}
+function qa(r, s){ return [].slice.call(r.querySelectorAll(s)); }
+function secDe(id){ var p = PAGES.filter(function(x){ return x.id===id; })[0]; return p ? SECTIONS.filter(function(s){ return s.k===p.sect; })[0] : null; }
+/* Une section = un intertitre et ce qui le suit, jusqu'au prochain intertitre */
+function sect(o, debut){
+  var l = qa(o, ".slabel").filter(function(x){ return x.textContent.indexOf(debut)===0; })[0], r = [];
+  while(l && !(r.length && l.classList.contains("slabel"))){ r.push(l); l = l.nextElementSibling; }
+  return r;
+}
+function voir(tl, els, d){ els = [].concat(els).filter(Boolean); if(els.length){ tl.from(els, {autoAlpha:0, y:16, duration:.4, stagger:.08, ease:"power2.out"}, d); } }
+function pop(tl, els, d, st){ els = [].concat(els).filter(Boolean); if(els.length){ tl.from(els, {autoAlpha:0, scale:.3, duration:.45, stagger:st===undefined ? .07 : st, ease:"back.out(2)"}, d); } }
+function tombe(tl, els, d){ if(els.length){ tl.from(els, {autoAlpha:0, y:-170, rotation:function(i){ return i%2 ? 18 : -18; }, duration:.6, stagger:Math.min(.09, 1/els.length), ease:"bounce.out"}, d); } }
+function colorie(tl, barreEl, d, total){ var s = qa(barreEl, ".seg").filter(function(x){ return x.style.background; }); teinte(tl, s, "#ffffff", {duration:.22, stagger:Math.min(.2, (total||1.2)/Math.max(1,s.length))}, d); }
+/* Couleur de départ vers la couleur réelle (les variables CSS sont résolues d'abord) */
+function teinte(tl, els, de, o, d){ if(!els.length) return; var c = els.map(function(x){ return getComputedStyle(x).backgroundColor; }); o.backgroundColor = function(i){ return c[i]; }; tl.fromTo(els, {backgroundColor:de}, o, d); }
+function compteur(tl, el, v, d, fmt, dur){ var o = {v:0}; el.textContent = fmt(0); tl.to(o, {v:v, duration:dur||.8, ease:"power1.inOut", onUpdate:function(){ el.textContent = fmt(o.v); }}, d); }
+/* Petite pluie de confettis à partir d'un élément */
+function fete(el){
+  if(!ANIM || CALME || !el) return;
+  var r = el.getBoundingClientRect(), c = ["#ffc21a","#d0236f","#2459e0","#0b8a7f","#7136e0"];
+  for(var i=0;i<34;i++){
+    var p = document.createElement("i"), t = 7+Math.random()*9; p.className = "part"; document.body.appendChild(p);
+    gsap.set(p, {left:r.left+r.width/2, top:r.top+r.height/2, width:t, height:t*(i%2 ? 1 : .5), backgroundColor:c[i%5]});
+    var a = Math.random()*Math.PI*2, f = 80+Math.random()*180;
+    gsap.timeline({onComplete:function(q){ return function(){ q.remove(); }; }(p)})
+      .to(p, {x:Math.cos(a)*f, y:Math.sin(a)*f-70, rotation:Math.random()*540, duration:.55, ease:"power3.out"})
+      .to(p, {y:"+=240", autoAlpha:0, duration:.8, ease:"power2.in"});
+  }
+}
+
+/* ── Étapes de chaque outil ── */
+function etValPos(o, n, noms){
+  var cols = qa(o, ".b10-col"), ban = qa(o, ".vp-case"), E = [], v = String(n).split("").map(Number);
+  while(v.length<noms.length) v.unshift(0);
+  var debut = 0; while(v[debut]===0) debut++;
+  noms.forEach(function(x, i){
+    if(i<debut) return;
+    E.push([v[i] ? v[i]+" "+pl(v[i], x[0], x[1])+" : "+grp(v[i]*x[2])+"." : "0 "+x[0]+" : la place est vide, on écrit 0.", function(tl){
+      tombe(tl, qa(cols[i], ".b10-grp>span"), 0); voir(tl, cols[i].querySelector(".b10-lbl"), .1); pop(tl, ban[i], .3);
+    }]);
+  });
+  E.push(["On peut écrire ce nombre de plusieurs façons.", function(tl){ voir(tl, sect(o, "Formes")); }]);
+  E.push([noms.length===3 ? "Même quantité, autres groupements. Touche une plaque ou une réglette pour l'échanger!" : "Compare avec les nombres voisins.", function(tl){ voir(tl, sect(o, noms.length===3 ? "D'autres" : "Comparer")); voir(tl, o.querySelector(".ech"), 0); }]);
+  return E;
+}
+var ETAPES = {
+  vp3_output: function(o){ return etValPos(o, val("vp3_n"), [["centaine","centaines",100],["dizaine","dizaines",10],["unité","unités",1]]); },
+  vp4_output: function(o){ return etValPos(o, val("vp4_n"), [["unité de mille","unités de mille",1000],["centaine","centaines",100],["dizaine","dizaines",10],["unité","unités",1]]); },
+  arr_output: function(o){
+    var n = val("arr_n"), p = arrP, lo = Math.floor(n/p)*p, hi = lo+p, mid = lo+p/2, r = arrondir(n, p), dot = o.querySelector(".nline-dot"), flag = o.querySelector(".nline-flag"), dedans = n%p!==0;
+    var pos = (n-lo)/p*100, but = (r-lo)/p*100, E = [];
+    E.push([dedans ? grp(n)+" se trouve entre "+grp(lo)+" et "+grp(hi)+"." : grp(n)+" est déjà un multiple de "+grp(p)+".", function(tl){
+      tl.from(o.querySelector(".nline-bar"), {scaleX:0, transformOrigin:"left", duration:.5, ease:"power2.inOut"}, 0);
+      tl.from(qa(o, ".nline-tick,.nline-lbl"), {autoAlpha:0, y:-14, duration:.25, stagger:.02}, .15);
+      tl.from([dot, flag], {autoAlpha:0, left:"0%", duration:.9, ease:"power2.inOut"}, .5);
+      var c = {v:lo}; tl.to(c, {v:n, duration:.9, ease:"power2.inOut", onUpdate:function(){ flag.textContent = grp(Math.round(c.v)); }}, .5);
+    }]);
+    if(dedans){
+      E.push(["Le milieu est "+grp(mid)+". "+(n===mid ? "On est pile au milieu : on monte." : n>mid ? grp(n)+" est après le milieu." : grp(n)+" est avant le milieu."), function(tl){ tl.fromTo(o.querySelector(".nline-tick.mid"), {scaleY:1}, {scaleY:2.2, duration:.25, repeat:3, yoyo:true, immediateRender:false}); }]);
+      E.push(["On arrondit à "+grp(r)+".", function(tl){
+        var f = document.createElement("div"); f.className = "nline-dot fant"; f.style.left = pos+"%"; dot.parentNode.appendChild(f);
+        tl.fromTo(f, {autoAlpha:0}, {autoAlpha:1, duration:.05}, 0).to(f, {left:but+"%", duration:.8, ease:"power1.inOut"}, 0).to(f, {y:-34, duration:.4, ease:"power2.out", yoyo:true, repeat:1}, 0).to(f, {scale:1.5, duration:.16, yoyo:true, repeat:1}, .8);
+        voir(tl, o.querySelector(".tipbox"), .5);
+      }]);
+    } else { E.push(["Il est donc déjà arrondi.", function(tl){ voir(tl, o.querySelector(".ok-box")); }]); }
+    E.push(["Voici le même nombre arrondi de trois façons. Tu peux aussi faire glisser le point bleu!", function(tl){ var s = sect(o, "Les trois"); voir(tl, s[0], 0); pop(tl, [].slice.call(s[1].children), .1, .15); }]);
+    return E;
+  },
+  pi_output: function(o){
+    var n = val("pi_n"), j = qa(o, ".paires>span"), t = qa(o, ".paires i");
+    if(!n) return [["0 est un nombre pair.", function(tl){ pop(tl, o.children[0]); }]];
+    return [
+      ["Voici "+grp(n)+" "+pl(n,"jeton","jetons")+(n>30 ? " (on en montre 30)" : "")+". Peut-on les placer tous en paires?", function(tl){ tl.from(t, {autoAlpha:0, scale:0, duration:.35, stagger:.02, ease:"back.out(2)"}, 0); }],
+      ["On fait des paires…", function(tl){ j.forEach(function(x, k){ tl.fromTo(x, {scale:1}, {scale:1.12, duration:.12, yoyo:true, repeat:1, immediateRender:false}, k*.1); }); }],
+      [n%2 ? "Il en reste 1 tout seul : "+grp(n)+" est impair." : "Il ne reste rien : "+grp(n)+" est pair.", function(tl){ if(n%2){ tl.fromTo(j[j.length-1], {x:0}, {x:9, duration:.07, repeat:7, yoyo:true, immediateRender:false}, 0); } pop(tl, o.querySelector(".verdict"), .2); }]
+    ];
+  },
+  as_output: function(o){
+    var al = o.querySelector(".algo"); if(!al) return [];
+    var k = [].slice.call(al.children), a = val("as_a"), b = val("as_b"), res = asOp==="+" ? a+b : a-b, len = Math.max(String(a).length, String(b).length), cols = Math.max(len, String(res).length), L = cols+1;
+    function c(rang, i){ return k[rang*L + cols - i]; }
+    function cr(i){ return k[4*L + 1 + cols - i]; }
+    var lignes = qa(o, ".step"), fin = o.querySelector(".fin"), E = [];
+    E.push(["On place les nombres en colonnes. Avant de calculer, on estime.", function(tl){
+      tl.from(k.slice(2*L, 4*L), {autoAlpha:0, y:-30, duration:.35, stagger:.03, ease:"back.out(1.6)"}, 0).from(al.querySelector(".line"), {scaleX:0, transformOrigin:"left", duration:.4}, .3); voir(tl, o.querySelector(".tipbox"), .4);
+    }]);
+    for(var i=0;i<len;i++){ (function(i){
+      var s = lignes[i], note = s.querySelector(".step-note");
+      E.push([s.querySelector(".chip").textContent+" : "+s.querySelector(".mono").textContent+(note ? ". "+note.textContent : "")+".", function(tl){
+        var paire = [c(2,i), c(3,i)];
+        tl.fromTo(paire, {scale:1}, {scale:1.35, duration:.22, yoyo:true, repeat:1, immediateRender:false}, 0);
+        if(asOp==="−" && c(2,i).classList.contains("strike")){ tl.from(c(2,i), {textDecorationColor:"rgba(216,27,70,0)", color:"#2459e0", duration:.3}, 0); tl.from(c(1,i), {autoAlpha:0, scale:0, x:-30, duration:.4, ease:"back.out(2)"}, .1); }
+        tl.from(cr(i), {autoAlpha:0, y:-60, duration:.45, ease:"bounce.out"}, .4);
+        if(i===len-1){ for(var z=len;z<cols;z++){ tl.from(cr(z), {autoAlpha:0, y:-60, duration:.45, ease:"bounce.out"}, .7); } }
+        if(asOp==="+" && i+1<cols && c(1,i+1).textContent){ tl.from(c(1,i+1), {autoAlpha:0, x:40, y:95, scale:1.7, duration:.6, ease:"power2.out"}, .6); }
+        voir(tl, s, .3);
+      }]);
+    })(i); }
+    E.push([grp(a)+" "+asOp+" "+grp(b)+" = "+grp(res)+". Est-ce proche de l'estimation?", function(tl){ pop(tl, o.querySelector(".result-banner")); voir(tl, fin, .2); }]);
+    return E;
+  },
+  mult_fact_box: function(o){
+    var r = tSel[0], c = tSel[1], d = qa(o, ".arr i"), rang = [];
+    return [
+      [r+" "+pl(r,"rangée","rangées")+" de "+c+" "+pl(c,"jeton","jetons")+".", function(tl){ tl.from(d, {autoAlpha:0, scale:0, duration:.25, ease:"back.out(2)", stagger:function(i){ return Math.floor(i/c)*.13+(i%c)*.012; }}, 0); }],
+      [r+" × "+c+" = "+(r*c)+".", function(tl){ pop(tl, o.querySelector(".result-banner")); }],
+      ["Un seul fait en donne quatre!", function(tl){ var s = sect(o, "Famille"); voir(tl, s[0], 0); pop(tl, qa(s[1], ".chip"), .1, .14); voir(tl, s.slice(2), .4); }]
+    ];
+  },
+  fv_output: function(o){
+    var n = val("fv_num"), d = fvDen, nom = NOMS_PARTS[d], b = qa(sect(o,"En bandes")[1], ".bar"), E = [];
+    E.push(["On coupe un entier en "+d+" parts égales. Chaque part est un "+nom[0]+".", function(tl){ tl.from(b, {scaleX:0, transformOrigin:"left", duration:.5, ease:"power2.out"}, 0); }]);
+    E.push(["On colorie "+n+" "+pl(n,"part","parts")+" : "+n+" "+pl(n,nom[0],nom[1])+".", function(tl){ colorie(tl, o.querySelector(".bar-row"), 0, 1.6); voir(tl, sect(o,"Ce que"), .3); }]);
+    E.push(["C'est comme additionner la même petite part "+n+" fois.", function(tl){ var s = sect(o,"Addition"); voir(tl, s[0], 0); pop(tl, s[1], .1); }]);
+    E.push(["En partage équitable, ça donne ceci.", function(tl){ voir(tl, sect(o,"Partage")); }]);
+    var eq = sect(o,"Fractions équivalentes"); if(eq.length){ E.push(["Des parts plus petites ou plus grandes, mais la même longueur colorée.", function(tl){ voir(tl, eq, 0); qa(eq[1], ".bar-row").forEach(function(x, i){ colorie(tl, x, .3+i*.4, .5); }); }]); }
+    return E;
+  },
+  rg_output: function(o){
+    var ch = qa(sect(o,"Termes")[1], ".chip"), th = qa(o, ".etable th").slice(1), td = qa(o, ".etable td").slice(1), ba = qa(o, ".colsuite"), tips = qa(o, ".tipbox");
+    return [
+      ["La suite commence à "+ch[0].textContent+".", function(tl){ pop(tl, [ch[0], th[0], td[0]], 0, 0); tl.from(ba[0], {scaleY:0, transformOrigin:"bottom", duration:.4, ease:"back.out(1.6)"}, 0); }],
+      ["Que se passe-t-il d'un terme au suivant?", function(tl){ for(var i=1;i<ch.length;i++){ var t = i*.28; tl.from(ch[i], {autoAlpha:0, x:-46, y:-26, duration:.35, ease:"power2.out"}, t).from([th[i],td[i]], {autoAlpha:0, duration:.25}, t).from(ba[i], {scaleY:0, transformOrigin:"bottom", duration:.4, ease:"back.out(1.6)"}, t); } if(!ch[1]) tl.to({}, {duration:.1}); }],
+      ["La règle est trouvée. Quels seront les prochains termes?", function(tl){ voir(tl, tips[0], 0); }],
+      ["Vérifie ta prédiction.", function(tl){ pop(tl, tips[1], 0); voir(tl, tips.slice(2), .2); }]
+    ];
+  },
+  md4_output: function(o){
+    var a = val("md4_a"), b = val("md4_b"), E = [], ban = o.querySelector(".resultat");
+    if(md4Op==="×"){
+      var l = qa(o, ".step"), t = l.pop(), cases = qa(o, ".aire"), tetes = qa(o, ".aire-t");
+      E.push(["On décompose "+a+" selon la valeur de position.", function(tl){ pop(tl, tetes, 0, .15); }]);
+      l.forEach(function(x, i){ E.push([x.children[1].textContent+".", function(tl){ tl.from(cases[i], {scale:0, transformOrigin:"0% 0%", duration:.6, ease:"power3.out"}, 0); voir(tl, x, .25); }]); });
+      E.push(["On additionne les parties : "+grp(a*b)+".", function(tl){ tl.fromTo(cases, {y:0}, {y:-10, duration:.18, yoyo:true, repeat:1, stagger:.08, immediateRender:false}, 0); voir(tl, t, .2); pop(tl, ban, .5); voir(tl, o.querySelector(".mental"), .6); }]);
+    } else {
+      var q = Math.floor(a/b), r = a%b, g = qa(o, ".partage b"), j = qa(o, ".jetons-r i"), bans = qa(o, ".result-banner");
+      E.push(["On partage "+a+" en "+b+" groupes égaux.", function(tl){ pop(tl, qa(o, ".partage>div"), 0, .07); }]);
+      E.push(["On distribue autant à chaque groupe : chacun reçoit "+q+".", function(tl){ g.forEach(function(x, i){ compteur(tl, x, q, i*.04, function(v){ return String(Math.floor(v+1e-6)); }, 1); }); pop(tl, bans[0], .9); }]);
+      E.push([r ? "Il reste "+r+" : pas assez pour en donner 1 à chaque groupe." : "Il ne reste rien : la division est exacte.", function(tl){ tombe(tl, j, 0); voir(tl, o.querySelector(".jetons-r span"), 0); pop(tl, bans[1], .3); }]);
+      E.push([r ? "On peut aussi couper le reste en "+b+" : "+r+" "+pl(r,"part","parts")+" sur "+b+" pour chacun." : "On vérifie avec une multiplication.", function(tl){ pop(tl, bans[2], 0); voir(tl, [o.querySelector(".tipbox")].concat(sect(o,"Vérification")), .2); }]);
+    }
+    return E;
+  },
+  dc_output: function(o){
+    var b = qa(o, ".result-banner"), on = qa(o, ".grid100 i.on"), li = sect(o,"Sur la droite"), dot = o.querySelector(".nline-dot"), fl = o.querySelector(".nline-flag"), c = on.length;
+    return [
+      ["Voici la fraction, sur une grille de 100 cases.", function(tl){ pop(tl, b[0]); if(c) tl.from(on, {autoAlpha:0, scale:.2, duration:.2, stagger:Math.min(.03, 1.5/c)}, .2); }],
+      ["En nombre décimal : "+b[1].querySelector(".rb-value").textContent+".", function(tl){ pop(tl, b[1], 0); voir(tl, li, 0); tl.from([dot, fl], {left:"0%", duration:.9, ease:"power2.inOut"}, .2); voir(tl, qa(o, ".grid100").length ? o.querySelector(".cases-txt") : null, .2); }],
+      ["En pourcentage, on dit combien sur 100 : "+b[2].querySelector(".rb-value").textContent+".", function(tl){ pop(tl, b[2], 0); }],
+      ["Quelques équivalences à connaître par cœur.", function(tl){ voir(tl, sect(o,"Équivalences").concat([o.querySelector(".niveau")]), 0); }]
+    ];
+  },
+  fe_output: function(o){
+    var l = qa(o, ".bar-row"), s = sect(o,"Même quantité"), E = [];
+    l.forEach(function(x, i){ E.push([i===0 ? "On part de cette fraction." : "On coupe chaque part en "+(i+1)+" : numérateur × "+(i+1)+", dénominateur × "+(i+1)+", même longueur!", function(tl){ voir(tl, x.children[0], .3); if(i===0){ tl.from(x.children[1], {autoAlpha:0, scaleX:0, transformOrigin:"left", duration:.4}, 0); colorie(tl, x, .3, .7); } else { tl.from(x.children[1], {autoAlpha:0, y:-50, duration:.4, ease:"power2.out"}, 0).from(qa(x, ".seg"), {borderRightColor:"rgba(255,255,255,0)", duration:.15, stagger:Math.min(.04, .7/qa(x,".seg").length)}, .3); } }]); });
+    E.push(["Voilà la règle et les écritures équivalentes.", function(tl){ var r = [].slice.call(o.children).filter(function(x){ return s.indexOf(x)<0 || x.classList.contains("tipbox"); }); voir(tl, r); }]);
+    return E;
+  },
+  fc_output: function(o){
+    var l = qa(o, ".bar-row"), t = o.querySelector(".tipbox");
+    if(l.length<2) return [];
+    return [
+      ["Laquelle est la plus grande? Fais ta prédiction.", function(tl){ l.forEach(function(x, i){ voir(tl, x.children[0], i*.15); tl.from(x.children[1], {scaleX:0, transformOrigin:"left", duration:.45}, i*.15); });  }],
+      ["On les compare avec des parts de même taille.", function(tl){ pop(tl, t, 0); l.forEach(function(x){ tl.fromTo(x.children[0], {scale:1}, {scale:1.3, duration:.2, yoyo:true, repeat:1, immediateRender:false}, .1); }); }]
+    ];
+  },
+  fr_output: function(o){
+    var l = qa(o, ".bar-row"), E = [], et = qa(o, ".step"), fin = qa(o, ".rule-row").pop();
+    if(frOp==="+" || frOp==="−"){
+      ["Voici la première fraction.", "Voici la deuxième."].forEach(function(t, i){ E.push([t+(i ? " Les parts ont la même taille." : ""), function(tl){ voir(tl, l[i], 0); colorie(tl, l[i], .2, .7); }]); });
+      var A = qa(l[0], ".seg").filter(plein), B = qa(l[1], ".seg").filter(plein), R = qa(l[2], ".seg").filter(plein), vol = frOp==="+" && R.length<=36 && R.length===A.length+B.length;
+      var dep = vol ? R.map(function(x, i){ var s = (i<A.length ? A[i] : B[i-A.length]).getBoundingClientRect(), d = x.getBoundingClientRect(); return [s.left-d.left, s.top-d.top]; }) : [];
+      E.push([frOp==="+" ? "On rassemble toutes les parts." : "On enlève les parts de la deuxième.", function(tl){
+        voir(tl, l[2].children[0], .5);
+        tl.from(qa(l[2], ".bar"), {borderColor:"rgba(55,67,106,0)", duration:.3}, 0);
+        if(vol){ qa(l[2], ".bar").forEach(function(x){ x.style.overflow = "visible"; }); tl.from(R, {x:function(i){ return dep[i][0]; }, y:function(i){ return dep[i][1]; }, autoAlpha:0, duration:.7, stagger:Math.min(.07, 1/R.length), ease:"power2.inOut"}, 0); }
+        else { colorie(tl, l[2], .2, .8); }
+      }]);
+      E.push(["Les étapes à écrire.", function(tl){ voir(tl, sect(o,"Étapes")[0], 0); tl.from(et, {autoAlpha:0, x:-40, duration:.4, stagger:.3, ease:"power2.out"}, 0); }]);
+    } else if(frOp==="×"){
+      var d = l.pop();
+      E.push(["On fait des groupes pareils.", function(tl){ l.forEach(function(x, i){ voir(tl, x, i*.22); colorie(tl, x, i*.22+.15, .25); }); }]);
+      E.push(["On rassemble toutes les parts.", function(tl){ voir(tl, sect(o,"On rassemble"), 0); colorie(tl, d, .3, 1); }]);
+    } else {
+      var seg = qa(o, ".bar .seg");
+      E.push(["On coupe chaque entier en petites parts.", function(tl){ tl.from(qa(o, ".bar"), {scaleX:0, transformOrigin:"left", duration:.4, stagger:.1}, 0); }]);
+      E.push(["On compte combien de groupes on peut former.", function(tl){ teinte(tl, seg, "#ffffff", {duration:.2, stagger:Math.min(.12, 1.8/seg.length)}, 0); }]);
+    }
+    E.push(["Voici la réponse.", function(tl){ var tb = qa(o, ".tipbox"); voir(tl, tb, 0); pop(tl, fin, .15); }]);
+    return E;
+    function plein(x){ return x.style.background; }
+  },
+  ra_output: function(o){
+    var tr = qa(o, "tbody tr"), t = qa(o, ".tipbox"), a = val("ra_a"), b = val("ra_b"), c = val("ra_c");
+    return [
+      ["On multiplie les deux termes par le même nombre.", function(tl){ tl.from(tr, {autoAlpha:0, x:-50, duration:.35, stagger:.13, ease:"power2.out"}, 0); }],
+      ["Si le premier terme devient "+c+", que devient "+b+"?", function(tl){ var h = o.querySelector(".tr-hl"); if(h){ tl.fromTo(h, {scale:1}, {scale:1.05, duration:.2, repeat:3, yoyo:true, immediateRender:false}, 0); } else { tl.to({}, {duration:.3}); } }],
+      [a+" : "+b+" = "+c+" : "+$("ra_x").textContent+".", function(tl){ pop(tl, $("ra_x"), 0); voir(tl, t[0], 0); pop(tl, o.querySelector(".result-banner"), .2); voir(tl, t.slice(1), .4); }]
+    ];
+  },
+  b_output: function(o){
+    var r = qa(o, ".rule-row"), n = val("b_n");
+    var E = r.map(function(x){ return ["Divisible par "+x.children[0].textContent.replace(/\D/g,"")+"? "+x.children[2].textContent, function(tl){ tl.from(x, {autoAlpha:0, x:-60, duration:.35, ease:"power2.out"}, 0).from(x.children[1], {scale:0, duration:.4, ease:"back.out(3)"}, .25); }]; });
+    E.push(["Les facteurs vont par paires.", function(tl){ var s = sect(o,"Paires"); voir(tl, s[0], 0); pop(tl, qa(s[1], ".chip"), .1); var u = sect(o,"Tous"); voir(tl, u[0], .3); pop(tl, qa(u[1], ".chip"), .4, .04); }]);
+    E.push(["Les multiples, eux, ne finissent jamais.", function(tl){ var s = sect(o,"Premiers multiples"); voir(tl, s[0], 0); pop(tl, qa(s[1], "span"), .1); voir(tl, s.slice(2), .3); }]);
+    return E;
+  },
+  p_output: function(o){
+    var n = val("p_n"), kids = qa(o, ".tkids"), g = qa(o, ".g2>.col")[0];
+    if(isPrime(n)) return [["Peut-on faire des groupes égaux avec "+n+"? Seulement 1 × "+n+" : c'est un nombre premier!", function(tl){ pop(tl, o.children[0]); tl.call(fete, [o.children[0]], .3); }]];
+    var m = n, E = [["On cherche le plus petit nombre premier qui divise "+n+".", function(tl){ pop(tl, o.querySelector(".tree .tval")); }]];
+    kids.forEach(function(k){ var p = petitPremier(m), v = m; m = m/p; E.push([v+" = "+p+" × "+m+(isPrime(m) ? ". Les deux branches sont finies!" : ". On continue avec "+m+"."), function(tl){
+      tl.from(k.children[0], {autoAlpha:0, y:-34, x:30, duration:.45, ease:"back.out(1.7)"}, 0).from(k.children[1].querySelector(".tval,.orb"), {autoAlpha:0, y:-34, x:-30, duration:.45, ease:"back.out(1.7)"}, .15);
+    }]); });
+    kids.forEach(function(k){ k.classList.add("trait"); });
+    E.push(["On lit les cercles : c'est le produit de facteurs premiers.", function(tl){ tl.fromTo(qa(o, ".orb"), {scale:1}, {scale:1.25, duration:.2, yoyo:true, repeat:1, stagger:.1, immediateRender:false}, 0); voir(tl, [].slice.call(g.children), .2); }]);
+    return E;
+  },
+  g_output: function(o){
+    var A = sect(o,"Facteurs communs"), M = sect(o,"Multiples jusqu"), f = A[1].children, m = M[1].children, b = qa(o, ".result-banner"), pg = gcd(val("g_a"),val("g_b")), pp = lcm(val("g_a"),val("g_b")), E = [];
+    function l(x){ return function(tl){ voir(tl, x.children[0], 0); pop(tl, qa(x, ".chip"), .1, .05); }; }
+    function bat(els, tl, d){ if(els.length) tl.fromTo(els, {y:0}, {y:-14, duration:.18, yoyo:true, repeat:3, stagger:.05, immediateRender:false}, d); }
+    E.push(["Voici tous les facteurs de "+val("g_a")+".", l(f[0])]); E.push(["Et ceux de "+val("g_b")+". Lesquels sont dans les deux listes?", l(f[1])]);
+    E.push(["Le plus grand facteur commun est "+pg+".", function(tl){ bat(qa(A[1], ".chip-hl2"), tl, 0); pop(tl, b[0], .5); voir(tl, o.querySelector(".ok-box"), .6); }]);
+    E.push(["Maintenant, les multiples de chaque nombre.", function(tl){ voir(tl, M[0], 0); l(m[0])(tl); pop(tl, qa(m[1], ".chip"), .4, .05); voir(tl, m[1].children[0], .3); }]);
+    E.push(["Le plus petit multiple commun est "+pp+".", function(tl){ bat(qa(M[1], ".chip-hl"), tl, 0); pop(tl, b[1], .5); voir(tl, o.querySelector(".tipbox"), .6); }]);
+    return E;
+  },
+  e_output: function(o){
+    var tr = qa(o, "tbody tr"), sq = qa(o, ".eucl [data-e]"), E = [], res = o.querySelector(".result-banner");
+    tr.forEach(function(x, i){ E.push([i===0 ? "On remplit le rectangle avec les plus grands carrés possibles." : "On recommence dans l'espace qui reste.", function(tl){ var s = sq.filter(function(r){ return +r.getAttribute("data-e")===i; }); if(s.length){ tl.from(s, {opacity:0, scale:0, transformOrigin:"50% 50%", duration:.45, stagger:Math.min(.12, 1/s.length), ease:"back.out(1.4)"}, 0); } voir(tl, x, .2); }]); });
+    E.push([sq.length ? "Le dernier carré donne le PGCD : des carrés de cette taille couvrent tout le rectangle, sans trou." : "Le dernier diviseur donne le PGCD.", function(tl){ pop(tl, res); }]);
+    return E;
+  },
+  pw_output: function(o){
+    var b = val("pw_base"), e = val("pw_exp"), d = qa(o, ".arr i"), E = [];
+    E.push([e>1 ? "Exposant "+e+" : on écrit "+e+" fois le facteur "+b+"." : "Exposant 1 : un seul facteur, "+b+".", function(tl){ pop(tl, o.children[0]); }]);
+    if(d.length) E.push(["Un carré de "+b+" sur "+b+" a "+(b*b)+" cases.", function(tl){ voir(tl, sect(o,"Le carré")[0], 0); tl.from(d, {autoAlpha:0, scale:0, duration:.3, ease:"back.out(2)", stagger:function(i){ return Math.max(Math.floor(i/b), i%b)*.14; }}, 0); }]);
+    E.push(["Des valeurs utiles à reconnaître.", function(tl){ tl.from(qa(o, "tbody tr"), {autoAlpha:0, x:-20, duration:.25, stagger:.03}, 0); }]);
+    return E;
+  }
+};
+
+/* ── Le lecteur ── */
+var LEC = {};
+function lecteur(outId){
+  if(LEC[outId]) return LEC[outId];
+  var b = document.createElement("div"), L = LEC[outId] = {el:b, k:-1, n:0, tl:null, suite:null};
+  b.className = "lecteur"; b.setAttribute("role","group"); b.setAttribute("aria-label","Étapes de l'explication");
+  b.innerHTML = '<button type="button" class="btn" data-l="prec" aria-label="Étape précédente">◀</button><button type="button" class="btn go" data-l="suiv">Étape suivante ▶</button><div class="leg" aria-live="polite"><span></span></div><button type="button" class="btn" data-l="re">Rejouer</button><button type="button" class="btn" data-l="pas" aria-pressed="false">Pas à pas</button><div class="pts" aria-hidden="true"></div>';
+  var ici = outId==="mult_fact_box" ? $(outId).parentNode : $(outId); ici.parentNode.insertBefore(b, ici);
+  b.onclick = function(e){
+    var x = e.target.closest("[data-l]"); if(!x) return; var a = x.getAttribute("data-l"); suivi = true;
+    if(a==="pas"){ pasAPas = !pasAPas; try { localStorage.setItem("explorateurPas", pasAPas ? "1" : "0"); } catch(z) {} majPas(); if(!pasAPas && L.k<L.n-1){ auto(L); } else { arret(L); } }
+    else if(a==="re"){ rejouer(L); }
+    else { arret(L); aller(L, L.k+(a==="prec" ? -1 : 1)); }
+  };
+  majPas(); return L;
+}
+function majPas(){ qa(document, "[data-l=pas]").forEach(function(x){ x.setAttribute("aria-pressed", String(pasAPas)); }); }
+function arret(L){ if(L.suite){ L.suite.kill(); L.suite = null; } }
+function rejouer(L){ arret(L); if(L.va) L.va.kill(); L.tl.pause(0); L.k = -1; if(pasAPas){ aller(L, 0); } else { auto(L); } }
+function auto(L){ if(L.k>=L.n-1) return; aller(L, L.k+1, function(){ if(L.k<L.n-1){ L.suite = gsap.delayedCall(.7, auto, [L]); } }); }
+function aller(L, k, fini){
+  k = Math.max(0, Math.min(L.n-1, k)); if(!L.tl) return;
+  var avance = k>L.k, sp = L.el.querySelector(".leg span"); L.k = k;
+  if(L.va) L.va.kill();
+  sp.textContent = L.txt[k]; suivre(L, k);
+  if(CALME){ L.tl.seek(L.fin[k]); if(fini) fini(); }
+  else {
+    gsap.fromTo(sp, {autoAlpha:0, x:avance ? 26 : -26}, {autoAlpha:1, x:0, duration:.3, overwrite:true});
+    L.va = avance ? L.tl.tweenTo(L.fin[k], {onComplete:fini}) : L.tl.tweenTo(L.fin[k], {duration:.35, onComplete:fini});
+  }
+  qa(L.el, ".pts i").forEach(function(x, i){ x.classList.toggle("f", i<=k); });
+  L.el.querySelector("[data-l=prec]").disabled = k===0;
+  L.el.querySelector("[data-l=suiv]").disabled = k===L.n-1;
+}
+/* Garde à l'écran ce que l'étape anime; se tait dès que la personne défile elle-même */
+var suivi = true, defil = null;
+["wheel","touchmove"].forEach(function(t){ addEventListener(t, function(){ suivi = false; if(defil) defil.kill(); }, {passive:true}); });
+function hautDe(e){ var y = 0; e = e.ownerSVGElement ? e.ownerSVGElement.parentNode : e; var h = e.offsetHeight; while(e && e!==$("main") && e!==document.body){ y += e.offsetTop; e = e.offsetParent; } return [y, y+h]; }
+function suivre(L, k){
+  if(!suivi) return; var m = $("main"), fen = innerWidth<=820, sc = fen ? document.scrollingElement : m, H = fen ? innerHeight : m.clientHeight, hb = L.el.offsetHeight+14, a = 1e9, b = 0;
+  L.cib[k].forEach(function(e){ if(!e.nodeType || e.classList.contains("fant")) return; var r = hautDe(e); a = Math.min(a, r[0]); b = Math.max(b, r[1]); }); if(!b) return;
+  if(fen){ var dec = hautDe(m)[0]; a += dec; b += dec; }
+  var y = sc.scrollTop, n = y; a -= 34; if(b+24>y+H) n = Math.min(b+24-H, a-hb); if(a-hb<n && y>hautDe(L.el)[0]) n = a-hb;
+  if(Math.abs(n-y)<4) return; if(defil) defil.kill(); if(CALME){ sc.scrollTop = n; } else { defil = gsap.to(sc, {scrollTop:Math.max(0,n), duration:.6, ease:"power2.inOut"}); }
+}
+function finir(outId){ var L = LEC[outId]; if(!L || !L.tl) return; arret(L); if(L.va) L.va.kill(); L.tl.progress(1, true).kill(); L.tl = null; }
+function animer(outId){
+  if(!ANIM || !pret || !ETAPES[outId]) return;
+  var o = $(outId), pg = o.closest(".page"), L = lecteur(outId); if(!pg.classList.contains("active")) return;
+  if(o.querySelector(".warn-box") && !o.querySelector(".slabel") || !o.innerHTML){ L.el.hidden = true; return; }
+  L.el.hidden = false; var E;
+  try { E = ETAPES[outId](o); } catch(e) { console.error(e); E = []; }
+  if(!E.length){ L.el.hidden = true; return; }
+  var tl = gsap.timeline({paused:true}); L.txt = []; L.fin = []; L.cib = [];
+  E.forEach(function(s){ var t = gsap.timeline(); s[1](t); tl.add(t, tl.duration()); L.txt.push(s[0]); L.cib.push(t.getChildren(true,true,false).reduce(function(z, w){ return z.concat(w.targets()); }, [])); L.fin.push(tl.duration()); });
+  L.tl = tl; L.n = E.length; L.k = -1;
+  L.el.querySelector(".pts").innerHTML = repeat("<i></i>", L.n);
+  if(pasAPas){ aller(L, 0); } else { auto(L); }
+}
+/* Après chaque calcul, on relance l'explication */
+var RENDUS = [["valpos3","vp3_output",function(){ return renderValPos3; },function(f){ renderValPos3 = f; }],["arrondi","arr_output",function(){ return renderArrondi; },function(f){ renderArrondi = f; }],["pairimp","pi_output",function(){ return renderPairImp; },function(f){ renderPairImp = f; }],["addsoust","as_output",function(){ return renderAddSoust; },function(f){ renderAddSoust = f; }],["tables","mult_fact_box",function(){ return buildTable; },function(f){ buildTable = f; }],["fracvis","fv_output",function(){ return renderFracVis; },function(f){ renderFracVis = f; }],["regulier","rg_output",function(){ return renderRegularites; },function(f){ renderRegularites = f; }],["valpos4","vp4_output",function(){ return renderValPos4; },function(f){ renderValPos4 = f; }],["multdiv4","md4_output",function(){ return renderMultDiv4; },function(f){ renderMultDiv4 = f; }],["decimaux","dc_output",function(){ return renderDecimaux; },function(f){ renderDecimaux = f; }],["fracequiv","fe_output",function(){ return renderFracEquiv; },function(f){ renderFracEquiv = f; }],["fracequiv","fc_output",function(){ return renderFracComp; },function(f){ renderFracComp = f; }],["fractions","fr_output",function(){ return renderFractions; },function(f){ renderFractions = f; }],["rapport","ra_output",function(){ return renderRapport; },function(f){ renderRapport = f; }],["bases","b_output",function(){ return renderBases; },function(f){ renderBases = f; }],["premiers","p_output",function(){ return renderPremiers; },function(f){ renderPremiers = f; }],["pgcd","g_output",function(){ return renderPGCD; },function(f){ renderPGCD = f; }],["euclide","e_output",function(){ return renderEuclide; },function(f){ renderEuclide = f; }],["puissances","pw_output",function(){ return renderPuissances; },function(f){ renderPuissances = f; }]];
+RENDUS.forEach(function(r){
+  var base = r[2]();
+  r[4] = function(){ finir(r[1]); if(BLOCS[r[1]]) BLOCS[r[1]] = null; base(); if(document.activeElement && document.activeElement.closest(".page")) suivi = true; if(r[1]==="arr_output") glisser(); animer(r[1]); };
+  r[3](r[4]);
+});
+
+/* ── Matériel de base dix : échanger 1 contre 10 ── */
+var BLOCS = {}, TYPES = [["cube1000","unité de mille","unités de mille","var(--y4)"],["plaque","centaine","centaines","var(--y3)"],["reglette","dizaine","dizaines","var(--violet)"],["cube","unité","unités","var(--teal)"]];
+function materiel(outId, v){
+  var d = 4-v.length, n = 0; v.forEach(function(x, i){ n += x*Math.pow(10, v.length-1-i); });
+  var s = v.map(function(x, i){ var t = TYPES[i+d], peut = i<v.length-1; return '<div class="b10-col"><div class="b10-grp">'+repeat('<span class="'+t[0]+'"'+(peut ? ' data-ech="'+i+'" title="Échanger contre 10"' : '')+'></span>', x)+'</div><div class="b10-lbl" style="color:'+t[3]+'">'+x+' '+pl(x,t[1],t[2])+'</div></div>'; }).join("");
+  var chg = BLOCS[outId], txt = v.map(function(x, i){ return x ? x+" "+pl(x, TYPES[i+d][1], TYPES[i+d][2]) : ""; }).filter(Boolean).join(" + ");
+  return '<div class="b10" data-out="'+outId+'">'+s+'<div class="ech">'+(chg ? grp(n)+" = "+txt+'<button type="button" class="btn btn-ghost" data-remet="1">Regrouper</button>' : (n>=10 ? "Touche un bloc pour l'échanger contre 10 plus petits." : ""))+'</div></div>';
+}
+document.addEventListener("click", function(e){
+  var p = e.target.closest("[data-ech],[data-remet]"); if(!p) return;
+  var bx = p.closest(".b10"), id = bx.getAttribute("data-out"), n = val(id==="vp3_output" ? "vp3_n" : "vp4_n"), L = id==="vp3_output" ? 3 : 4;
+  var v = BLOCS[id]; if(!v){ v = String(n).split("").map(Number); while(v.length<L) v.unshift(0); }
+  var r = p.getBoundingClientRect(), i = -1;
+  finir(id);
+  if(p.hasAttribute("data-remet")){ BLOCS[id] = null; v = String(n).split("").map(Number); while(v.length<L) v.unshift(0); }
+  else { i = +p.getAttribute("data-ech"); if(v[i+1]>50){ return; } v[i]--; v[i+1] += 10; BLOCS[id] = v; }
+  bx.insertAdjacentHTML("afterend", materiel(id, v)); var nv = bx.nextElementSibling; bx.remove();
+  if(!ANIM || CALME) return;
+  if(i>=0){ var t = qa(nv.children[i+1], ".b10-grp>span").slice(-10); gsap.from(t, {x:function(k, x){ return r.left+r.width/2-x.getBoundingClientRect().left; }, y:function(k, x){ return r.top+r.height/2-x.getBoundingClientRect().top; }, scale:1.8, rotation:function(){ return Math.random()*200-100; }, duration:.75, stagger:.05, ease:"back.out(1.3)"}); }
+  else { gsap.from(qa(nv, ".b10-grp>span"), {scale:0, duration:.35, stagger:.02, ease:"back.out(2)"}); }
+});
+
+/* ── Point de la droite numérique à faire glisser ── */
+function glisser(){
+  var o = $("arr_output"), d = o.querySelector(".nline-dot"), f = o.querySelector(".nline-flag"); if(!d) return;
+  d.classList.add("tire");
+  d.onpointerdown = function(e){
+    e.preventDefault(); finir("arr_output"); d = o.querySelector(".nline-dot"); var li = o.querySelector(".nline").getBoundingClientRect(), n = val("arr_n"), lo = Math.floor(n/arrP)*arrP, v = n;
+    qa(o, ".fant").forEach(function(x){ x.remove(); });
+    try { d.setPointerCapture(e.pointerId); } catch(z) {}
+    d.onpointermove = function(m){ v = Math.max(1, Math.min(9999, lo+Math.round(Math.max(0, Math.min(1, (m.clientX-li.left)/li.width))*arrP))); var x = (v-lo)/arrP*100+"%"; d.style.left = x; f.style.left = x; f.textContent = grp(v); $("arr_n").value = v; };
+    d.onpointerup = d.onpointercancel = function(){ d.onpointermove = d.onpointerup = null; if(v!==n) renderArrondi(); };
+  };
+}
+
+/* ── Disposition rectangulaire qui tourne ── */
+function tourner(b){
+  var a = document.querySelector("#mult_fact_box .arr"); if(!a) return; finir("mult_fact_box");
+  var i = qa(a, "i"), c = a.getAttribute("data-c")==="1" ? 0 : 1, r = tSel[0], k = tSel[1], st = ANIM && window.Flip && !CALME ? Flip.getState(i) : null;
+  a.setAttribute("data-c", c); a.style.gridTemplateColumns = "repeat("+(c ? r : k)+",16px)";
+  $("arr_txt").textContent = "Disposition rectangulaire : "+(c ? k+" "+pl(k,"rangée","rangées")+" de "+r : r+" "+pl(r,"rangée","rangées")+" de "+k)+" = "+(r*k);
+  if(st) Flip.from(st, {duration:.8, ease:"power2.inOut", stagger:.004});
+}
+
+/* ── Algorithme d'Euclide en carrés ── */
+function carres(A, B){
+  var a = Math.max(A,B), b = Math.min(A,B), W = 600, H = Math.max(24, W*b/a), z = W/a, x = 0, y = 0, w = a, h = b, s = "", e = 0, nb = 0, col = ["#2459e0","#d0236f","#0b8a7f","#7136e0","#b45309"];
+  while(w>0 && h>0 && nb<160){
+    var c = Math.min(w,h), larg = w>=h, q = Math.floor(Math.max(w,h)/c);
+    for(var i=0;i<q && nb<160;i++, nb++){ s += '<rect data-e="'+e+'" x="'+x*z+'" y="'+y*z+'" width="'+c*z+'" height="'+c*z+'" fill="'+col[e%5]+'" stroke="#fff" stroke-width="'+Math.min(2, c*z/6)+'"/>'; if(c*z>42) s += '<text class="ct" data-e="'+e+'" x="'+(x+c/2)*z+'" y="'+((y+c/2)*z+6)+'" text-anchor="middle" fill="#fff" font-weight="800" font-size="18" pointer-events="none">'+c+'</text>'; if(larg) x += c; else y += c; }
+    if(larg) w -= q*c; else h -= q*c; e++;
+  }
+  if(nb>=160) return '<div class="tipbox">Ce rectangle est trop allongé pour être bien dessiné. Choisis deux nombres plus proches l\'un de l\'autre.</div>';
+  return '<svg class="eucl" viewBox="0 0 600 '+H+'" role="img" aria-label="Rectangle de '+a+' sur '+b+' rempli de carrés">'+s+'</svg>';
+}
+
+/* ── Crible d'Ératosthène ── */
+var criTl = null;
+function crible(btn){
+  var c = qa($("p_output"), ".crible span"), leg = $("cri_txt"); if(criTl) criTl.kill();
+  c.forEach(function(x){ x.className = ""; });
+  if(!ANIM || CALME){ c.forEach(function(x, i){ x.className = isPrime(i+1) ? "p" : "barre"; }); leg.textContent = "Les 25 nombres premiers jusqu'à 100 restent."; return; }
+  criTl = gsap.timeline({defaults:{duration:.22}}); btn.disabled = true;
+  criTl.call(function(){ c[0].className = "barre"; leg.textContent = "1 n'est pas premier : il a un seul facteur."; });
+  [2,3,5,7].forEach(function(p){
+    criTl.call(function(){ leg.textContent = "On garde "+p+", puis on barre ses autres multiples."; c[p-1].className = "p"; }, null, "+=.9").fromTo(c[p-1], {scale:1}, {scale:1.7, yoyo:true, repeat:1});
+    for(var m=p*2;m<=100;m+=p){ (function(x){ criTl.call(function(){ if(x.className!=="barre"){ x.className = "barre"; gsap.fromTo(x, {scale:1.5, rotation:-14}, {scale:1, rotation:0, duration:.3}); } }, null, "+=.035"); })(c[m-1]); }
+  });
+  criTl.call(function(){ var r = c.filter(function(x){ return x.className!=="barre"; }); r.forEach(function(x){ x.className = "p"; }); leg.textContent = "Il reste "+r.length+" nombres premiers jusqu'à 100."; gsap.fromTo(r, {scale:.5}, {scale:1, stagger:.03, ease:"back.out(3)"}); btn.disabled = false; btn.textContent = "Relancer le crible"; }, null, "+=.6");
+}
+
+/* ── Bannières et tuiles flottantes ── */
+var TUILES = {valpos3:["3","4","7","100","10"], arrondi:["≈","3 647","3 650","5"], pairimp:["2","4","7","1 + 1"], addsoust:["+","−","456","278"], tables:["6 × 7","42","×","÷"], fracvis:[F(1,2),F(3,4),F(1,8),F(2,3)], regulier:["3","7","11","15","?"], valpos4:["3 457","1 000","100","10"], multdiv4:["×","30 × 7","÷","36"], decimaux:["0,75","75 %",F(3,4),"0,5"], fracequiv:[F(2,3),"=",F(4,6),F(6,9)], fractions:[F(1,2),"+",F(1,3),F(5,6)], ordre:["(","× ÷","+ −",")"], rapport:["2 : 5","6 : 15","%","× 3"], bases:["2","3","72","9","÷"], premiers:["2","3","5","7","11"], pgcd:["6","12","18","36"], euclide:["1 071","21","1 029"], puissances:["3²","9","2³","10²"]};
+var PLACES = [[3,12,84,-9],[34,30,104,7],[72,46,80,10],[13,58,70,8],[53,5,54,-12]];
+function construireBannieres(){
+  PAGES.forEach(function(pg, n){
+    var el = $("page-"+pg.id), s = secDe(pg.id), b = document.createElement("header"), g = document.createElement("div");
+    el.style.setProperty("--yc", s.col); b.className = "ban"; b.appendChild(g);
+    [".ptags",".page-title",".page-sub"].forEach(function(q){ g.appendChild(el.querySelector(q)); });
+    var t = g.querySelector(".page-title"); t.innerHTML = t.textContent.split(" ").map(function(m){ return '<span class="mot">'+m+'</span>'; }).join(" ");
+    b.insertAdjacentHTML("beforeend", '<div class="tuiles" aria-hidden="true">'+TUILES[pg.id].map(function(x, i){ var p = PLACES[i]; return '<span class="tuile" style="left:'+p[0]+'%;top:'+p[1]+'%;min-width:'+p[2]+'px;height:'+p[2]+'px;font-size:'+p[2]*.42+'px" data-r="'+p[3]+'">'+x+'</span>'; }).join("")+'</div>');
+    el.insertBefore(b, el.firstChild);
+    var fi = el.querySelector(".curr"); fi.open = false; var cd = pg.liens.map(function(l){ return l[0]+"e "+l[1]; }).join(" · ");
+    fi.querySelector(".tog").textContent = (cd ? cd+" " : "")+"(toucher pour ouvrir)";
+    var cr = el.querySelector(".cards-row"), bx = el.querySelector(".ibox"); if(cr && bx && pg.id!=="ordre") el.appendChild(cr);
+    el.appendChild(fi);
+    var av = PAGES[n-1], ap = PAGES[n+1];
+    el.insertAdjacentHTML("beforeend", '<div class="suite">'+(av ? '<button type="button" class="btn btn-ghost" onclick="goPage(\''+av.id+'\')">◀ '+av.nom+'</button>' : '<button type="button" class="btn btn-ghost" onclick="goPage(\'accueil\')">◀ Accueil</button>')+(ap ? '<button type="button" class="btn btn-dark" onclick="goPage(\''+ap.id+'\')">'+ap.nom+' ▶</button>' : '')+'</div>');
+  });
+  qa(document, ".ibox-top .ninput.lg").forEach(function(x){
+    var w = document.createElement("div"); w.className = "pas"; x.parentNode.insertBefore(w, x);
+    ["−","+"].forEach(function(s, i){ var b = document.createElement("button"); b.type = "button"; b.textContent = s; b.setAttribute("aria-label", i ? "Un de plus" : "Un de moins"); b.onclick = function(){ var v = (parseInt(x.value,10)||0)+(i ? 1 : -1); if(v<+(x.min||0) || (x.max && v>+x.max)) return; x.value = v; x.dispatchEvent(new Event("input", {bubbles:true})); }; w.appendChild(b); });
+    w.insertBefore(x, w.lastChild);
+  });
+}
+var flotte = null;
+function entree(el){
+  if(flotte){ flotte.revert(); flotte = null; }
+  if(!ANIM || CALME) return;
+  flotte = gsap.context(function(){
+    if(el.id==="page-accueil"){ entreeAccueil(el); return; }
+    gsap.from(qa(el, ".ban .mot"), {yPercent:110, autoAlpha:0, rotation:6, duration:.6, stagger:.07, ease:"back.out(1.6)"});
+    gsap.from(qa(el, ".ban .ytag,.ban .page-sub"), {autoAlpha:0, y:14, duration:.4, stagger:.07, delay:.25});
+    qa(el, ".tuile").forEach(function(t, i){
+      var r = +t.getAttribute("data-r");
+      gsap.fromTo(t, {y:-260, rotation:r*6, autoAlpha:0}, {y:0, rotation:r, autoAlpha:1, duration:1, delay:.1+i*.1, ease:"bounce.out", onComplete:function(){ gsap.to(t, {y:-12, rotation:r-5, duration:1.8+i*.3, repeat:-1, yoyo:true, ease:"sine.inOut"}); }});
+      t.onclick = function(){ fete(t); gsap.fromTo(t, {scale:.7}, {scale:1, duration:.7, ease:"elastic.out(1,.4)"}); };
+    });
+    var bl = [].slice.call(el.children).slice(1,5); if(bl.length) gsap.from(bl, {autoAlpha:0, y:34, duration:.45, stagger:.08, delay:.15, clearProps:"transform,opacity,visibility"});
+  }, el);
+}
+
+/* ── Accueil ── */
+var PORTES = [
+  [3,"var(--y3)","var(--y3-bg)","Centaines, faits de base, partage",'<g class="m3"><g fill="#fff">'+[0,1].map(function(i){ return '<rect x="'+(8+i*76)+'" y="64" width="68" height="68" rx="6"/>'; }).join("")+[0,1,2].map(function(i){ return '<rect x="'+(162+i*18)+'" y="64" width="13" height="68" rx="4"/>'; }).join("")+[0,1,2,3,4].map(function(i){ return '<rect x="'+(162+(i%3)*19)+'" y="'+(144+Math.floor(i/3)*19)+'" width="14" height="14" rx="3"/>'; }).join("")+'</g></g>'],
+  [4,"var(--y4)","var(--y4-bg)","Grands nombres, × et ÷, dixièmes",'<g font-family="Fredoka,sans-serif" font-weight="700" font-size="30" text-anchor="middle"><g class="m4"><rect x="8" y="44" width="132" height="92" rx="10" fill="#fff"/><text x="74" y="101" fill="#7136e0">210</text></g><g class="m4"><rect x="148" y="44" width="66" height="92" rx="10" fill="#ffd34d"/><text x="181" y="101" fill="#3b2a00">42</text></g><g fill="#fff" font-size="22"><text x="74" y="34">30</text><text x="181" y="34">6</text><text x="-10" y="98">7</text></g></g>'],
+  [5,"var(--y5)","var(--y5-bg)","Fractions, pourcentages, rapports",'<g transform="translate(110 100)">'+[0,1,2,3,4,5,6,7].map(function(i){ var a = i*Math.PI/4, b = a+Math.PI/4, r = 86; return '<path class="m5" d="M0 0L'+r*Math.cos(a)+' '+r*Math.sin(a)+'A'+r+' '+r+' 0 0 1 '+r*Math.cos(b)+' '+r*Math.sin(b)+'Z" fill="'+(i<5 ? "#fff" : "rgba(255,255,255,.28)")+'" stroke="#2459e0" stroke-width="5"/>'; }).join("")+'</g>'],
+  [6,"var(--y6)","var(--y6-bg)","Divisibilité, facteurs premiers",'<g font-family="Fredoka,sans-serif" font-weight="700" font-size="28" text-anchor="middle"><path class="m6l" d="M110 34L62 92M110 34L160 92M160 92L118 158M160 92L204 158" stroke="#fff" stroke-width="5" fill="none"/>'+[[110,28,"30",0],[62,92,"2",1],[160,92,"15",0],[118,160,"3",1],[204,160,"5",1]].map(function(t){ return '<g class="m6"><circle cx="'+t[0]+'" cy="'+t[1]+'" r="27" fill="'+(t[3] ? "#ffd34d" : "#fff")+'"/><text x="'+t[0]+'" y="'+(t[1]+10)+'" fill="#063f3a">'+t[2]+'</text></g>'; }).join("")+'</g>']
+];
+var CB = {3:"var(--y3-bg)",4:"var(--y4-bg)",5:"var(--y5-bg)",6:"var(--y6-bg)",enr:"var(--enr-bg)"};
+function construireAccueil(){
+  var s = document.createElement("section"); s.className = "page"; s.id = "page-accueil";
+  s.innerHTML = '<div class="acc-haut"><div><h2>Explorateur Math</h2><p>Choisis une année, puis regarde les maths prendre vie.</p></div></div><div class="portes">'+PORTES.map(function(p){ return '<button type="button" class="porte" style="--pc:'+p[1]+'" data-an="'+p[0]+'"><span class="sc"><svg viewBox="0 0 220 200" aria-hidden="true">'+p[4]+'</svg></span><span class="nm">'+p[0]+'e<small>'+p[3]+'</small></span></button>'; }).join("")+'</div><div class="gr-tete"><h3 id="gr_t">Tous les outils</h3><button type="button" class="btn btn-dark" id="btnSur" onclick="surprise()">Surprends-moi</button><button type="button" class="btn btn-ghost" id="gr_tous" hidden>Voir tous les outils</button></div><div class="grille">'+PAGES.map(function(p){ var c = SECTIONS.filter(function(x){ return x.k===p.sect; })[0].col; return '<button type="button" class="vign" data-id="'+p.id+'" style="--c:'+c+';--cb:'+CB[p.sect]+'" onclick="goPage(\''+p.id+'\')"><span class="ic">'+p.ico+'</span><span>'+p.nom+'<small>'+(p.grades.length ? p.grades.map(function(g){ return g+"e"; }).join(" · ") : p.statut==="prolong" ? "7e" : "Enrichissement")+'</small></span></button>'; }).join("")+'</div>';
+  $("main").insertBefore(s, $("page-valpos3"));
+  qa(s, ".porte").forEach(function(b){
+    b.onclick = function(){ choisirAn(b.getAttribute("data-an")); };
+    function g(v){ return function(){ if(ANIM && !CALME && innerWidth>820){ gsap.to(b, {flexGrow:v, duration:.45, ease:"power3.out"}); gsap.to(b.querySelector(".sc"), {scale:v>1 ? 1.12 : 1, duration:.45}); } }; }
+    b.onpointerenter = b.onfocus = g(1.22); b.onpointerleave = b.onblur = g(1);
+  });
+  $("gr_tous").onclick = function(){ choisirAn("all"); };
+  var h = document.querySelector(".brand h1"); h.innerHTML = '<button type="button" onclick="goPage(\'accueil\')" style="all:unset;cursor:pointer" aria-label="Explorateur Math, accueil">'+h.innerHTML+'</button>';
+}
+function choisirAn(a){
+  var v = qa($("page-accueil"), ".vign"), st = ANIM && window.Flip && !CALME ? Flip.getState(v) : null;
+  v.forEach(function(x){ var p = PAGES.filter(function(q){ return q.id===x.getAttribute("data-id"); })[0]; x.hidden = !(a==="all" || p.grades.indexOf(+a)>=0); });
+  $("gr_t").textContent = a==="all" ? "Tous les outils" : "Outils de "+a+"e année"; $("gr_tous").hidden = a==="all";
+  var c = qa(document, ".fchip").filter(function(x){ return x.getAttribute("data-f")===String(a); })[0]; if(c && filtreCourant!==String(a)) filtrer(String(a), c);
+  if(st) Flip.from(st, {duration:.55, ease:"power2.inOut", absolute:true, stagger:.02, onEnter:function(e){ return gsap.fromTo(e, {autoAlpha:0, scale:.6}, {autoAlpha:1, scale:1, duration:.4}); }, onLeave:function(e){ return gsap.to(e, {autoAlpha:0, scale:.6, duration:.25}); }});
+  if(a!=="all") document.querySelector(".gr-tete").scrollIntoView({behavior:CALME ? "auto" : "smooth", block:"start"});
+}
+function surprise(){
+  var v = qa($("page-accueil"), ".vign:not([hidden])"), but = Math.floor(Math.random()*v.length), id = v[but].getAttribute("data-id");
+  if(!ANIM || CALME){ goPage(id); return; }
+  $("btnSur").disabled = true; document.querySelector(".gr-tete").scrollIntoView({behavior:"smooth", block:"start"});
+  var o = {i:0}, der = -1, tot = Math.max(1, Math.ceil(16/v.length))*v.length+but;
+  gsap.to(o, {i:tot, duration:2.4, ease:"power3.out", onUpdate:function(){ var k = Math.round(o.i)%v.length; if(k!==der){ if(der>=0) v[der].classList.remove("elue"); v[k].classList.add("elue"); der = k; } },
+    onComplete:function(){ fete(v[but]); gsap.fromTo(v[but], {scale:1}, {scale:1.12, duration:.2, repeat:3, yoyo:true, onComplete:function(){ v[but].classList.remove("elue"); $("btnSur").disabled = false; goPage(id); }}); }});
+}
+function entreeAccueil(el){
+  gsap.from(qa(el, ".acc-haut>*"), {autoAlpha:0, y:30, duration:.5, stagger:.12});
+  gsap.from(qa(el, ".porte"), {yPercent:102, duration:.75, stagger:.09, ease:"power4.out"});
+  gsap.from(qa(el, ".porte .nm"), {autoAlpha:0, x:-40, duration:.5, stagger:.09, delay:.45});
+  gsap.from(qa(el, ".vign"), {autoAlpha:0, y:40, duration:.4, stagger:.025, delay:.5, clearProps:"transform,opacity,visibility"});
+  var b = {duration:.6, ease:"back.out(1.8)", transformOrigin:"50% 50%"};
+  gsap.timeline({repeat:-1, repeatDelay:3, delay:.7}).from(qa(el, ".m3 rect"), {y:-190, opacity:0, stagger:.09, duration:.6, ease:"bounce.out"}).to(qa(el, ".m3 rect"), {y:60, opacity:0, stagger:.04, duration:.3, ease:"power2.in"}, "+=3");
+  gsap.timeline({repeat:-1, repeatDelay:3, delay:.9}).from(qa(el, ".m4"), {scale:0, transformOrigin:"0% 0%", duration:.7, stagger:.35, ease:"power3.out"}).to(qa(el, ".m4"), {scale:0, duration:.4, stagger:.1, transformOrigin:"0% 0%"}, "+=3.4");
+  gsap.timeline({repeat:-1, repeatDelay:1.5, delay:1.1}).from(qa(el, ".m5"), Object.assign({scale:0, svgOrigin:"0 0", stagger:.08}, {duration:.5, ease:"back.out(1.6)"})).to(qa(el, ".m5"), {x:function(i){ return Math.cos((i+.5)*Math.PI/4)*13; }, y:function(i){ return Math.sin((i+.5)*Math.PI/4)*13; }, duration:.5, stagger:.05, yoyo:true, repeat:1, repeatDelay:1}, "+=1").to(qa(el, ".m5"), {scale:0, svgOrigin:"0 0", duration:.35, stagger:.04}, "+=1.6");
+  gsap.timeline({repeat:-1, repeatDelay:1.5, delay:1.3}).from(qa(el, ".m6l"), {opacity:0, duration:.6}, .2).from(qa(el, ".m6"), Object.assign({scale:0, stagger:.22}, b), 0).to(qa(el, ".m6,.m6l"), {opacity:0, duration:.4}, "+=4");
+}
+
+/* ── Changement de page ── */
+var goBase = goPage, navTl = null;
+function pilule(){
+  var b = document.querySelector(".nav-btn.active"), p = document.querySelector(".nav-pil"); if(!p){ p = document.createElement("div"); p.className = "nav-pil"; $("nav").appendChild(p); }
+  if(!b || b.hidden){ p.style.visibility = "hidden"; return; }
+  var y = b.offsetTop, h = b.offsetHeight, neuf = p.style.visibility!=="visible"; p.style.visibility = "visible"; var cs = secDe(pageCourante) ? secDe(pageCourante).col : "var(--blue)"; p.style.setProperty("--yc", cs); b.style.setProperty("--sc", cs); b.scrollIntoView({block:"nearest"});
+  if(ANIM && !CALME && !neuf){ gsap.to(p, {y:y, height:h, duration:.45, ease:"back.out(1.3)"}); } else { p.style.transform = "translateY("+y+"px)"; p.style.height = h+"px"; }
+}
+function montrer(id){
+  RENDUS.forEach(function(r){ finir(r[1]); });
+  goBase(id); suivi = true; if(defil) defil.kill(); document.body.classList.remove("menu"); majMenu(); pilule(); window.scrollTo(0,0);
+  var el = $("page-"+id); entree(el);
+  RENDUS.forEach(function(r){ if(r[0]===id) animer(r[1]); });
+}
+goPage = function(id){
+  if(!$("page-"+id)) return;
+  if(!ANIM || CALME || !pret){ montrer(id); return; }
+  if(navTl){ navTl.kill(); }
+  var v = $("voile"), s = secDe(id); v.style.background = s ? s.col : "#1a2240"; v.style.left = $("main").getBoundingClientRect().left+"px";
+  navTl = gsap.timeline().set(v, {transformOrigin:"left"}).to(v, {scaleX:1, duration:.28, ease:"power2.in"}).call(montrer, [id]).set(v, {transformOrigin:"right"}).to(v, {scaleX:0, duration:.4, ease:"power3.out"});
+};
+function majMenu(){ $("btnMenu").setAttribute("aria-expanded", String(document.body.classList.contains("menu"))); }
+function basculerMenu(){ document.body.classList.toggle("menu"); majMenu(); pilule(); }
+var filtrerBase = filtrer; filtrer = function(v, el){ filtrerBase(v, el); pilule(); };
+
+/* Télécommande de présentation : Page suivante / Page précédente, en mode Pas à pas */
+document.addEventListener("keydown", function(e){
+  if(e.key==="Escape" && document.body.classList.contains("menu")) basculerMenu();
+  if(!pasAPas || (e.key!=="PageDown" && e.key!=="PageUp")) return;
+  var r = RENDUS.filter(function(x){ return x[0]===pageCourante; })[0], L = r && LEC[r[1]]; if(!L || !L.tl) return;
+  e.preventDefault(); arret(L); aller(L, L.k+(e.key==="PageDown" ? 1 : -1));
+});
+document.addEventListener("click", function(e){ if(document.body.classList.contains("menu") && !e.target.closest(".sidebar,.btn-menu")) basculerMenu(); });
+function preparer(){
+  ANIM = !!window.gsap;
+  if(ANIM){ if(window.Flip) gsap.registerPlugin(Flip); var m = matchMedia("(prefers-reduced-motion:reduce)"); CALME = m.matches; m.onchange = function(){ CALME = m.matches; }; }
+  document.body.insertAdjacentHTML("beforeend", '<div class="voile" id="voile"></div>');
+}
+
+/* ═════════ DÉMARRAGE ═════════ */
+function demarrer(){
+  preparer();
+  construireNav();
+  construireFiches();
+  construireAccueil();
+  construireBannieres();
+  renderValPos3(); renderArrondi(); renderPairImp(); initPairImpRules(); renderAddSoust();
+  buildTable(); calcFact("a"); initFracVis(); renderFracVis(); renderRegularites();
+  renderValPos4(); renderMultDiv4(); renderDecimaux(); renderFracEquiv(); renderFracComp();
+  renderFractions(); initOrdre(); renderRapport(); renderBases(); renderPremiers();
+  renderPGCD(); renderEuclide(); renderPuissances();
+  var depart = "accueil";
+  try { var mem = localStorage.getItem("explorateurPage"); if(mem && $("page-"+mem)){ depart = mem; } } catch(e) {}
+  if(window.__ETAT__ && window.__ETAT__.page && $("page-"+window.__ETAT__.page)){ depart = window.__ETAT__.page; }
+  goPage(depart);
+  pret = true;
+  RENDUS.forEach(function(r){ if(r[0]===pageCourante) animer(r[1]); });
+}
+if(document.readyState === "loading"){ document.addEventListener("DOMContentLoaded", demarrer); } else { demarrer(); }
+</script>
+
+</body>
+</html>

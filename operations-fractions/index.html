@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Opérations et fractions visualisées – Mathématiques 5e année</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ============ Base ============ */
+:root{
+  color-scheme: light;
+  --papier:#EDF3F7;
+  --carte:#FFFFFF;
+  --encre:#1C2A4A;
+  --sous-texte:#42536E;
+  --trait:#C9D4E0;
+  --grille:#DFE8EF;
+  --teal:#0A5C68;
+  --teal-pale:#DDEDEE;
+  --accent:#D9480F;
+  --accent-pale:#FCEBDF;
+  --f1:#3B6FD9;
+  --f1-pale:#E5EDFB;
+  --f2:#2B8A3E;
+  --f2-pale:#E9F5EB;
+  --amber:#92400E;
+  --amber-pale:#FDF0DC;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{
+  font:500 1rem/1.45 "Nunito",sans-serif;
+  color:var(--encre);
+  background:var(--papier);
+  background-image:
+    linear-gradient(var(--grille) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grille) 1px, transparent 1px);
+  background-size:32px 32px;
+}
+[hidden]{display:none !important}
+button{font-family:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.app{height:100%;max-width:1180px;margin:0 auto;display:flex;flex-direction:column}
+
+/* ============ En-tête ============ */
+header{flex:none;display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--carte);border-bottom:2px solid var(--trait)}
+.logo{flex:none;width:52px;height:52px;background:var(--carte);border:2px solid var(--trait);border-radius:14px;display:flex;align-items:center;justify-content:center;color:var(--encre)}
+.logo svg{width:38px;height:38px}
+.titre h1{margin:0;font:600 clamp(1.1rem,2.6vw,1.55rem) "Fredoka",sans-serif;color:var(--encre)}
+.titre p{margin:2px 0 0;font-weight:800;font-size:.8rem;color:var(--teal)}
+.boutons-tete{margin-left:auto;display:flex;gap:10px;align-items:center}
+.btn{
+  min-height:54px;padding:0 18px;border:2px solid var(--trait);border-radius:14px;
+  background:var(--carte);color:var(--encre);font:600 1rem "Fredoka",sans-serif;
+  cursor:pointer;box-shadow:0 3px 0 rgba(28,42,74,.18);
+}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn-plein{display:flex;align-items:center;gap:8px;background:var(--teal);border-color:var(--teal);color:#fff}
+.btn-plein svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+/* ============ Onglets ============ */
+nav.onglets{flex:none;display:flex;gap:8px;padding:10px 16px;background:var(--carte);border-bottom:2px solid var(--trait);overflow-x:auto}
+.onglet{
+  flex:none;display:flex;align-items:center;gap:8px;min-height:54px;padding:0 18px;
+  border:2px solid var(--trait);border-radius:14px;background:var(--carte);
+  font:600 1rem "Fredoka",sans-serif;color:var(--encre);cursor:pointer;white-space:nowrap;
+}
+.onglet svg{width:22px;height:22px;stroke:var(--teal);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.onglet.actif{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 3px 0 rgba(10,92,104,.35)}
+.onglet.actif svg{stroke:#fff}
+.onglet:active{transform:translateY(2px)}
+
+/* ============ Contenu ============ */
+main{flex:1;overflow-y:auto;padding:18px 16px 26px}
+.carte{background:var(--carte);border:2px solid var(--trait);border-radius:18px;padding:20px;margin:0 auto 16px;max-width:920px}
+.carte-tete{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.carte-tete h2{margin:0 auto 0 0;font:600 1.4rem "Fredoka",sans-serif;color:var(--teal)}
+.consigne{margin:4px 0 16px;font-weight:800;color:var(--sous-texte)}
+
+/* Curriculum */
+.intro-chapeau{margin:6px 0 16px;font-weight:800;color:var(--sous-texte)}
+ul.curr{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+ul.curr li{display:flex;gap:12px;align-items:flex-start}
+.code-chip{flex:none;font:700 .8rem "Fredoka",sans-serif;background:var(--teal);color:#fff;padding:5px 12px;border-radius:999px;margin-top:2px}
+.code-chip.chip-ambre{background:#B45309}
+ul.curr b{color:var(--encre)}
+.ou{color:var(--sous-texte)}
+.vers{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;max-width:920px;margin:0 auto}
+.vers button{
+  display:flex;flex-direction:column;gap:10px;min-height:54px;padding:16px;text-align:left;
+  background:var(--carte);border:2px solid var(--trait);border-top:6px solid var(--teal);
+  border-radius:16px;cursor:pointer;box-shadow:0 3px 0 rgba(28,42,74,.15);
+}
+.vers button:active{transform:translateY(2px);box-shadow:none}
+.vers button:hover{border-top-color:var(--accent)}
+.vers .v-titre{font:600 1.1rem "Fredoka",sans-serif;color:var(--encre)}
+.vers .v-texte{font-weight:700;color:var(--sous-texte);font-size:.92rem;margin:0}
+.vers svg{width:100%;height:56px;flex:none}
+#vers-mult{border-top-color:var(--f1)}
+#vers-div{border-top-color:var(--f2)}
+
+/* Contrôles de fractions */
+.zone-ctrl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:18px;padding:16px;background:var(--papier);border:2px solid var(--grille);border-radius:18px;margin-bottom:20px}
+.frac-box{display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--carte);border:2px solid var(--trait);border-radius:16px;padding:14px 16px}
+.frac-label{margin:0;font:800 .8rem "Nunito";text-transform:uppercase;letter-spacing:.05em}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepe{width:54px;height:54px;min-height:54px;padding:0;font:700 1.5rem "Fredoka",sans-serif;border-radius:12px}
+.champ{
+  width:66px;height:54px;text-align:center;border:2px solid var(--trait);border-radius:12px;
+  font:600 1.4rem "Fredoka",sans-serif;color:var(--encre);font-variant-numeric:tabular-nums;
+}
+.champ::-webkit-outer-spin-button,.champ::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.champ{-moz-appearance:textfield;appearance:textfield}
+.c-f1{color:#2A53A5}
+.c-f2{color:#226B33}
+.c-res{color:#B03A0A}
+.c-blanc{color:#fff}
+.grosse-opp{font:600 3rem "Fredoka",sans-serif;line-height:1;padding:0 4px}
+.grosse-opp.c-plus{color:#2A53A5}
+.grosse-opp.c-moins{color:#A61E4D}
+.toggle-op{display:flex;border:2px solid var(--trait);border-radius:14px;overflow:hidden}
+.btn-op{min-height:54px;padding:0 20px;border:none;background:var(--carte);font:600 1rem "Fredoka",sans-serif;color:var(--sous-texte);cursor:pointer}
+.btn-op.actif-plus{background:var(--f1);color:#fff}
+.btn-op.actif-moins{background:#A61E4D;color:#fff}
+
+/* Barres */
+.zone-viz{display:flex;flex-direction:column;gap:14px;background:var(--carte);border:2px solid var(--trait);border-radius:18px;padding:18px;margin-bottom:16px}
+.ligne-bar{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center}
+.etq{text-align:right;font-weight:700;font-size:.95rem;color:var(--encre);font-variant-numeric:tabular-nums}
+.etq .petit{display:block;font-size:.78rem;color:var(--sous-texte)}
+.etq b{font:600 1.15rem "Fredoka",sans-serif}
+.opp{font:600 1.4rem "Fredoka",sans-serif;color:var(--sous-texte)}
+.barres{display:flex;flex-direction:column;gap:6px}
+.bar{display:flex;height:46px;border:2px solid var(--encre);border-radius:8px;overflow:hidden;background:#EEF3F8}
+.seg{flex:1;border-right:1px solid rgba(28,42,74,.25)}
+.seg:last-child{border-right:none}
+.s-f1{background:var(--f1)}
+.s-f2{background:var(--f2)}
+.s-res{background:var(--accent)}
+.s-ret{background:repeating-linear-gradient(45deg,#E56FA4 0 7px,#D94E8C 7px 14px)}
+.bar-vide{height:46px;border:2px dashed #A61E4D;border-radius:8px;display:flex;align-items:center;justify-content:center;font:600 1.5rem "Fredoka",sans-serif;color:#A61E4D}
+.sep{border-top:3px double var(--trait);margin:2px 0}
+
+/* Équation et messages */
+.eq{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;padding:6px 0 2px;font:600 2rem "Fredoka",sans-serif;font-variant-numeric:tabular-nums}
+.frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1.08;font-size:1em}
+.frac .n{padding:0 .3em;border-bottom:3px solid currentColor}
+.frac .d{padding:0 .3em}
+.fi{white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums}
+.inconnu{color:#A61E4D}
+.aviss{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.avis{margin:0;padding:12px 16px;border-radius:12px;font-weight:700}
+.av-teal{background:var(--teal-pale);color:#064A55;border:2px solid #B7D7DB}
+.av-ambre{background:var(--amber-pale);color:var(--amber);border:2px solid #EDD9B4}
+.av-rose{background:#FCE7EF;color:#831543;border:2px solid #F0BFD4}
+.av-accent{background:var(--accent-pale);color:#8F2E06;border:2px solid #F3C9AF}
+
+/* Multiplication */
+.mu-zone{display:grid;grid-template-columns:1fr 400px;gap:24px;align-items:start}
+.legend{display:flex;align-items:flex-start;gap:8px;margin:0 0 10px;font-weight:700;color:var(--sous-texte)}
+.pastille{flex:none;width:20px;height:20px;border-radius:5px;margin-top:1px}
+.pastille.f1p{background:var(--f1-pale);border:2px solid var(--f1)}
+.pastille.f2p{background:var(--f2-pale);border:2px solid var(--f2)}
+.pastille.acp{background:var(--accent);border:2px solid var(--accent)}
+.mu-resultat{margin-top:14px;background:var(--papier);border:2px solid var(--trait);border-radius:16px;padding:14px}
+.mu-note{margin:6px 0 0;font-weight:700;font-size:.9rem;color:var(--sous-texte)}
+.grille-svg{width:100%;height:auto;display:block;background:#fff;border:3px solid var(--encre);border-radius:12px;box-shadow:6px 6px 0 rgba(28,42,74,.14)}
+.gc{fill:#fff;stroke:#B9C7DB;stroke-width:1}
+.gc.f1r{fill:var(--f1-pale)}
+.gc.f2r{fill:var(--f2-pale)}
+.inter{fill:var(--accent);stroke:#fff;stroke-width:1;opacity:.88}
+
+/* Division */
+.reponse-cle{background:var(--amber-pale);border-left:6px solid #B45309;color:var(--amber);border-radius:0 12px 12px 0;padding:12px 16px;font-weight:800;margin:6px 0 18px}
+.paquets-titre{margin:18px 0 8px;font:600 1.1rem "Fredoka",sans-serif;color:var(--teal)}
+.paquets{display:flex;gap:6px;height:64px}
+.paquet{
+  position:relative;display:flex;align-items:center;justify-content:center;min-width:36px;
+  background:var(--f2);border:2px solid #1E5F2E;border-radius:8px;color:#fff;
+  font:600 1.1rem "Fredoka",sans-serif;
+}
+.paquet.partiel{background:var(--accent-pale);border:2px dashed var(--accent);color:#8F2E06}
+.dv-resultat{background:var(--accent);color:#fff;border-radius:16px;padding:16px 20px;text-align:center;max-width:560px;margin:18px auto 0}
+.dv-ligne{margin:6px 0;font:600 1.3rem "Fredoka",sans-serif;font-variant-numeric:tabular-nums}
+.dv-ligne .frac{font-size:1em}
+.dv-phrase{margin:6px 0;font-weight:800}
+.dv-decimal{margin:6px 0 0;font-weight:800;color:#FFE0CE}
+
+/* Pied de page */
+footer{flex:none;text-align:center;padding:9px 12px;font:800 .78rem "Nunito";color:var(--sous-texte);border-top:2px solid var(--trait);background:var(--carte)}
+
+/* Grand écran (repli) */
+body.grand footer{display:none}
+body.grand .app{max-width:none}
+
+/* Accessibilité */
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important;animation:none !important}
+}
+
+/* Petits écrans */
+@media (max-width:620px){
+  .ligne-bar{grid-template-columns:76px 1fr}
+  .etq{font-size:.85rem}
+  .eq{font-size:1.5rem}
+  .mu-zone{grid-template-columns:1fr}
+  main{padding:12px 10px 20px}
+  .carte{padding:14px}
+  .btn-op{padding:0 12px}
+}
+@media (max-width:620px){nav.onglets{flex-wrap:wrap;overflow:visible}nav.onglets .onglet{flex:1 1 40%}main{flex:none;overflow:visible}html,body{height:auto;overflow:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 48 48">
+        <rect x="5" y="13" width="38" height="24" rx="4" fill="none" stroke="#1C2A4A" stroke-width="2.5"/>
+        <rect x="7.5" y="15.5" width="8.75" height="19" fill="#0A5C68"/>
+        <rect x="16.25" y="15.5" width="8.75" height="19" fill="#0A5C68"/>
+        <rect x="25" y="15.5" width="8.75" height="19" fill="#0A5C68"/>
+        <line x1="16.25" y1="15" x2="16.25" y2="35" stroke="#1C2A4A" stroke-width="1.5"/>
+        <line x1="25" y1="15" x2="25" y2="35" stroke="#1C2A4A" stroke-width="1.5"/>
+        <line x1="33.75" y1="15" x2="33.75" y2="35" stroke="#1C2A4A" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <div class="titre">
+      <h1>Opérations et fractions visualisées</h1>
+      <p>Mathématiques 5e année · Curriculum de l'Ontario (2020) · Domaine B : Nombre</p>
+    </div>
+    <div class="boutons-tete">
+      <button type="button" id="plein" class="btn btn-plein">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        <span id="plein-txt">Plein écran</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="onglets" aria-label="Sections de l'outil">
+    <button type="button" id="ong-intro" class="onglet">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C10 4.6 7.6 4 4 4v14c3.6 0 6 .6 8 2 2-1.4 4.4-2 8-2V4c-3.6 0-6 .6-8 2z"/><path d="M12 6v14"/></svg>
+      Curriculum
+    </button>
+    <button type="button" id="ong-addsub" class="onglet">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+      Addition et soustraction
+    </button>
+    <button type="button" id="ong-mult" class="onglet">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      Multiplication
+    </button>
+    <button type="button" id="ong-div" class="onglet">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/><circle cx="12" cy="6" r="1.7"/><circle cx="12" cy="18" r="1.7"/></svg>
+      Division
+    </button>
+  </nav>
+
+  <main>
+
+    <!-- ============ CURRICULUM ============ -->
+    <section id="sec-intro">
+      <div class="carte">
+        <h2>Lien avec le curriculum de l'Ontario (2020)</h2>
+        <p class="intro-chapeau">Cet outil fait <b>voir</b> les fractions avec des barres et des grilles, avant de les calculer. Choisis une section ci-dessous pour commencer.</p>
+        <ul class="curr">
+          <li>
+            <span class="code-chip">B1.3</span>
+            <div><b>Représenter des fractions équivalentes</b> (des demis aux douzièmes), à l'aide d'outils et de dessins, dans divers contextes. <span class="ou">Dans l'outil : quand les barres ne sont pas découpées pareil, on les redécoupe au même dénominateur, et on le voit en couleurs.</span></div>
+          </li>
+          <li>
+            <span class="code-chip">B2.5</span>
+            <div><b>Additionner et soustraire des fractions</b> ayant des dénominateurs communs, dans divers contextes. <span class="ou">Dans l'outil : l'onglet « Addition et soustraction », avec des barres de même longueur.</span></div>
+          </li>
+          <li>
+            <span class="code-chip chip-ambre">Enrichissement</span>
+            <div><b>Multiplication et division de fractions :</b> ces concepts arrivent plus tard au palier élémentaire. Ici, ils sont montrés seulement en images (grille d'aire et paquets), pour bâtir l'intuition sans imposer de procédure.</div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="vers">
+        <button type="button" id="vers-addsub">
+          <svg viewBox="0 0 120 60" aria-hidden="true">
+            <rect x="2" y="4" width="116" height="20" rx="4" fill="#EEF3F8" stroke="#1C2A4A" stroke-width="2"/>
+            <rect x="3" y="5" width="76" height="18" fill="#3B6FD9"/>
+            <line x1="41" y1="4" x2="41" y2="24" stroke="#1C2A4A" stroke-width="1.4"/>
+            <line x1="79" y1="4" x2="79" y2="24" stroke="#1C2A4A" stroke-width="1.4"/>
+            <text x="60" y="36" text-anchor="middle" font-size="16" font-weight="700" fill="#2A53A5">+</text>
+            <rect x="2" y="38" width="116" height="20" rx="4" fill="#EEF3F8" stroke="#1C2A4A" stroke-width="2"/>
+            <rect x="3" y="39" width="37" height="18" fill="#2B8A3E"/>
+            <line x1="41" y1="38" x2="41" y2="58" stroke="#1C2A4A" stroke-width="1.4"/>
+          </svg>
+          <span class="v-titre">Addition et soustraction</span>
+          <p class="v-texte">On assemble ou on retire des morceaux de la même taille, avec des barres.</p>
+        </button>
+        <button type="button" id="vers-mult">
+          <svg viewBox="0 0 120 60" aria-hidden="true">
+            <rect x="30" y="4" width="60" height="52" fill="#fff" stroke="#1C2A4A" stroke-width="2"/>
+            <rect x="30" y="4" width="20" height="52" fill="#E5EDFB"/>
+            <rect x="30" y="4" width="60" height="26" fill="#E9F5EB"/>
+            <rect x="30" y="4" width="20" height="26" fill="#D9480F"/>
+            <line x1="50" y1="4" x2="50" y2="56" stroke="#1C2A4A" stroke-width="1.4"/>
+            <line x1="70" y1="4" x2="70" y2="56" stroke="#1C2A4A" stroke-width="1.4"/>
+            <line x1="30" y1="30" x2="90" y2="30" stroke="#1C2A4A" stroke-width="1.4"/>
+          </svg>
+          <span class="v-titre">Multiplication</span>
+          <p class="v-texte">Une fraction d'une fraction : le croisement des deux couleurs dans une grille.</p>
+        </button>
+        <button type="button" id="vers-div">
+          <svg viewBox="0 0 120 60" aria-hidden="true">
+            <rect x="2" y="18" width="116" height="26" rx="4" fill="#3B6FD9" stroke="#1C2A4A" stroke-width="2"/>
+            <rect x="2" y="18" width="38" height="26" fill="#2B8A3E" stroke="#1C2A4A" stroke-width="2"/>
+            <rect x="42" y="18" width="38" height="26" fill="#2B8A3E" stroke="#1C2A4A" stroke-width="2"/>
+            <rect x="82" y="18" width="19" height="26" fill="#FCEBDF" stroke="#D9480F" stroke-width="2" stroke-dasharray="4 3"/>
+            <text x="60" y="12" text-anchor="middle" font-size="13" font-weight="700" fill="#226B33">paquets ?</text>
+          </svg>
+          <span class="v-titre">Division</span>
+          <p class="v-texte">Combien de fois le paquet vert rentre-t-il dans le tout bleu ?</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============ ADDITION / SOUSTRACTION ============ -->
+    <section id="sec-addsub" hidden>
+      <div class="carte">
+        <div class="carte-tete">
+          <h2>Additionner et soustraire avec des barres</h2>
+          <div class="toggle-op" role="group" aria-label="Choisir l'opération">
+            <button type="button" id="op-plus" class="btn-op">+ Additionner</button>
+            <button type="button" id="op-moins" class="btn-op">− Soustraire</button>
+          </div>
+          <button type="button" id="as-reset" class="btn">Recommencer</button>
+        </div>
+        <p class="consigne">On assemble ou on retire des morceaux de la même taille. Les barres se redécoupent toutes seules quand c'est nécessaire.</p>
+
+        <div class="zone-ctrl">
+          <div class="frac-box" id="as-f1"></div>
+          <div class="grosse-opp c-plus" id="as-opp">+</div>
+          <div class="frac-box" id="as-f2"></div>
+        </div>
+
+        <div class="zone-viz">
+          <div class="ligne-bar"><div class="etq" id="as-l1"></div><div class="barres" id="as-b1"></div></div>
+          <div class="ligne-bar"><div class="etq" id="as-l2"></div><div class="barres" id="as-b2"></div></div>
+          <div class="sep"></div>
+          <div class="ligne-bar"><div class="etq" id="as-lres"></div><div class="barres" id="as-bres"></div></div>
+        </div>
+
+        <div class="eq" id="as-eq"></div>
+        <div class="aviss" id="as-msg" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ============ MULTIPLICATION ============ -->
+    <section id="sec-mult" hidden>
+      <div class="carte">
+        <div class="carte-tete">
+          <h2>Multiplier avec un modèle d'aire</h2>
+          <button type="button" id="mu-reset" class="btn">Recommencer</button>
+        </div>
+        <p class="consigne">Multiplier, c'est prendre <b>une fraction d'une fraction</b>. On colore les colonnes en bleu, les lignes en vert, et le croisement donne la réponse.</p>
+
+        <div class="zone-ctrl">
+          <div class="frac-box" id="mu-f1"></div>
+          <div class="grosse-opp c-plus" aria-hidden="true">×</div>
+          <div class="frac-box" id="mu-f2"></div>
+        </div>
+
+        <div class="mu-zone">
+          <div>
+            <p class="legend"><span class="pastille f1p"></span><span id="mu-t1"></span></p>
+            <p class="legend"><span class="pastille f2p"></span><span id="mu-t2"></span></p>
+            <p class="legend"><span class="pastille acp"></span><span id="mu-t3"></span></p>
+            <div class="mu-resultat">
+              <div class="eq" id="mu-res"></div>
+              <p class="mu-note">Le numérateur compte les cases oranges. Le dénominateur compte toutes les cases du grand carré.</p>
+            </div>
+          </div>
+          <div id="mu-grille"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DIVISION ============ -->
+    <section id="sec-div" hidden>
+      <div class="carte">
+        <div class="carte-tete">
+          <h2>Diviser en cherchant des paquets</h2>
+          <button type="button" id="dv-reset" class="btn">Recommencer</button>
+        </div>
+        <div class="reponse-cle">La grande question : <b>combien de fois le paquet vert rentre-t-il dans le tout bleu ?</b></div>
+
+        <div class="zone-ctrl">
+          <div class="frac-box" id="dv-f1"></div>
+          <div class="grosse-opp c-plus" aria-hidden="true">÷</div>
+          <div class="frac-box" id="dv-f2"></div>
+        </div>
+
+        <div class="zone-viz">
+          <div class="ligne-bar"><div class="etq" id="dv-l1"></div><div class="barres" id="dv-b1"></div></div>
+          <div class="ligne-bar"><div class="etq" id="dv-l2"></div><div class="barres" id="dv-b2"></div></div>
+        </div>
+
+        <div class="aviss" id="dv-msg" aria-live="polite"></div>
+
+        <p class="paquets-titre">Les paquets qu'on peut former :</p>
+        <div class="paquets" id="dv-paquets"></div>
+
+        <div class="dv-resultat" id="dv-res"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>Outil conçu par M. Rodrigue Oligny, EAO</footer>
+</div>
+
+<script>
+var SOURCE = "";
+try { SOURCE = "<!doctype html>\n" + document.documentElement.outerHTML; } catch (e) {}
+
+function $(id) { return document.getElementById(id); }
+
+/* ================= État ================= */
+function copie(o) {
+  var r = {}, k;
+  for (k in o) {
+    if (Object.prototype.hasOwnProperty.call(o, k)) {
+      r[k] = (typeof o[k] === "object" && o[k] !== null) ? copie(o[k]) : o[k];
+    }
+  }
+  return r;
+}
+var DEFAUT = {
+  onglet: "intro",
+  as: { op: "+", f1: { n: 1, d: 2 }, f2: { n: 1, d: 4 } },
+  mu: { f1: { n: 1, d: 2 }, f2: { n: 2, d: 3 } },
+  dv: { f1: { n: 3, d: 4 }, f2: { n: 1, d: 4 } }
+};
+var etat = copie(DEFAUT);
+
+function appliquerEtatInitial() {
+  var s = null;
+  try { s = window.ETAT_INITIAL; } catch (e) { s = null; }
+  if (!s) { return; }
+  try {
+    if (s.onglet) { etat.onglet = s.onglet; }
+    if (s.as && s.as.f1 && s.as.f2) {
+      etat.as.op = (s.as.op === "-") ? "-" : "+";
+      etat.as.f1 = copie(s.as.f1);
+      etat.as.f2 = copie(s.as.f2);
+    }
+    if (s.mu && s.mu.f1 && s.mu.f2) {
+      etat.mu.f1 = copie(s.mu.f1);
+      etat.mu.f2 = copie(s.mu.f2);
+    }
+    if (s.dv && s.dv.f1 && s.dv.f2) {
+      etat.dv.f1 = copie(s.dv.f1);
+      etat.dv.f2 = copie(s.dv.f2);
+    }
+  } catch (e) {}
+}
+
+/* ================= Outils math ================= */
+function pgcd(a, b) {
+  a = Math.abs(a); b = Math.abs(b);
+  while (b) { var t = b; b = a % b; a = t; }
+  return a || 1;
+}
+function ppcm(a, b) { return Math.round((a * b) / pgcd(a, b)); }
+function simplifie(n, d) { var g = pgcd(n, d); return { n: n / g, d: d / g }; }
+function arr3(x) { return Math.round(x * 1000) / 1000; }
+function decimalTexte(x) { return String(Math.round(x * 100) / 100).replace(".", ","); }
+function fracInline(n, d) { return (d === 1) ? String(n) : "<span class='fi'>" + n + "/" + d + "</span>"; }
+function fracHTML(n, d, c) {
+  return "<span class='frac " + (c || "") + "'><span class='n'>" + n + "</span><span class='d'>" + d + "</span></span>";
+}
+function mixteTexte(n, d) {
+  var s = simplifie(n, d);
+  if (s.d === 1) { return String(s.n); }
+  if (s.n > s.d) {
+    var e = Math.floor(s.n / s.d), r = s.n % s.d;
+    return e + " et " + r + "/" + s.d;
+  }
+  return s.n + "/" + s.d;
+}
+
+/* ================= Contrôles de fractions ================= */
+var FRACTIONS = [];
+function borner(f, opt) {
+  f.d = Math.round(Number(f.d));
+  f.n = Math.round(Number(f.n));
+  if (!isFinite(f.d) || f.d < 1) { f.d = 1; }
+  if (f.d > opt.maxD) { f.d = opt.maxD; }
+  if (!isFinite(f.n) || f.n < opt.minN) { f.n = opt.minN; }
+  if (f.n > f.d * opt.maxFois) { f.n = f.d * opt.maxFois; }
+}
+function majZone(cle) {
+  if (cle === "as") { majAddsub(); }
+  else if (cle === "mu") { majMult(); }
+  else if (cle === "dv") { majDiv(); }
+}
+function ajouteStepper(box, cle, num, cible, opt) {
+  var rng = document.createElement("div");
+  rng.className = "stepper";
+
+  var bMoins = document.createElement("button");
+  bMoins.type = "button";
+  bMoins.className = "btn stepe";
+  bMoins.textContent = "−";
+  bMoins.setAttribute("aria-label", (cible === "n" ? "Numérateur : diminuer" : "Dénominateur : diminuer"));
+
+  var champ = document.createElement("input");
+  champ.type = "number";
+  champ.className = "champ";
+  champ.setAttribute("inputmode", "numeric");
+  champ.setAttribute("aria-label", (cible === "n" ? "Numérateur" : "Dénominateur"));
+
+  var bPlus = document.createElement("button");
+  bPlus.type = "button";
+  bPlus.className = "btn stepe";
+  bPlus.textContent = "+";
+  bPlus.setAttribute("aria-label", (cible === "n" ? "Numérateur : augmenter" : "Dénominateur : augmenter"));
+
+  rng.appendChild(bMoins);
+  rng.appendChild(champ);
+  rng.appendChild(bPlus);
+  box.appendChild(rng);
+
+  function fixe(v) {
+    etat[cle][num][cible] = v;
+    borner(etat[cle][num], opt);
+    champ.value = String(etat[cle][num][cible]);
+    majZone(cle);
+  }
+  bMoins.addEventListener("click", function () { fixe(etat[cle][num][cible] - 1); });
+  bPlus.addEventListener("click", function () { fixe(etat[cle][num][cible] + 1); });
+  champ.addEventListener("change", function () {
+    var v = parseInt(champ.value, 10);
+    if (isNaN(v)) { v = 0; }
+    fixe(v);
+  });
+  return champ;
+}
+function fabriqueFraction(idBox, cle, num, opt) {
+  var box = $(idBox);
+  var f = etat[cle][num];
+  var lab = document.createElement("p");
+  lab.className = "frac-label c-" + opt.couleur;
+  lab.textContent = opt.label;
+  box.innerHTML = "";
+  box.appendChild(lab);
+  var chN = ajouteStepper(box, cle, num, "n", opt);
+  chN.value = String(f.n);
+  var chD = ajouteStepper(box, cle, num, "d", opt);
+  chD.value = String(f.d);
+  FRACTIONS.push({ cle: cle, num: num, opt: opt, chN: chN, chD: chD });
+}
+function syncWidgets(cle) {
+  var i, w, f;
+  for (i = 0; i < FRACTIONS.length; i++) {
+    w = FRACTIONS[i];
+    if (cle && w.cle !== cle) { continue; }
+    f = etat[w.cle][w.num];
+    w.chN.value = String(f.n);
+    w.chD.value = String(f.d);
+  }
+}
+
+/* ================= Onglets ================= */
+var ONGLETS = ["intro", "addsub", "mult", "div"];
+function setOnglet(id) {
+  etat.onglet = id;
+  var i, o, b, act;
+  for (i = 0; i < ONGLETS.length; i++) {
+    o = ONGLETS[i];
+    $("sec-" + o).hidden = (o !== id);
+    b = $("ong-" + o);
+    act = (o === id);
+    if (act) { b.classList.add("actif"); } else { b.classList.remove("actif"); }
+    b.setAttribute("aria-pressed", act ? "true" : "false");
+  }
+  majZone("as"); majZone("mu"); majZone("dv");
+}
+
+/* ================= Addition / soustraction ================= */
+function majOpVisuel() {
+  var plus = $("op-plus"), moins = $("op-moins"), opp = $("as-opp");
+  if (etat.as.op === "+") {
+    plus.classList.add("actif-plus");
+    moins.classList.remove("actif-moins");
+    opp.textContent = "+";
+    opp.className = "grosse-opp c-plus";
+  } else {
+    moins.classList.add("actif-moins");
+    plus.classList.remove("actif-plus");
+    opp.textContent = "−";
+    opp.className = "grosse-opp c-moins";
+  }
+}
+function setOp(o) {
+  etat.as.op = (o === "-") ? "-" : "+";
+  majOpVisuel();
+  majAddsub();
+}
+function etiquette(f, cd) {
+  if (f.d === cd) { return "<b>" + f.n + "/" + f.d + "</b>"; }
+  return "<span class='petit'>" + f.n + "/" + f.d + " =</span> <b>" + (f.n * cd / f.d) + "/" + cd + "</b>";
+}
+function barresHTML(cd, rempli, classe) {
+  var nb = Math.max(1, Math.ceil(rempli / cd));
+  var out = "", b, i, abs, segs;
+  for (b = 1; b <= nb; b++) {
+    segs = "";
+    for (i = 1; i <= cd; i++) {
+      abs = (b - 1) * cd + i;
+      segs += "<div class='seg" + (abs <= rempli ? " " + classe : "") + "'></div>";
+    }
+    out += "<div class='bar'>" + segs + "</div>";
+  }
+  return out;
+}
+function majAddsub() {
+  var S = etat.as;
+  var cd = ppcm(S.f1.d, S.f2.d);
+  var e1 = S.f1.n * (cd / S.f1.d);
+  var e2 = S.f2.n * (cd / S.f2.d);
+  var res = (S.op === "+") ? (e1 + e2) : (e1 - e2);
+  var ok = (res >= 0);
+
+  $("as-b1").innerHTML = barresHTML(cd, e1, "s-f1");
+  $("as-b2").innerHTML = barresHTML(cd, e2, (S.op === "+") ? "s-f2" : "s-ret");
+  $("as-l1").innerHTML = etiquette(S.f1, cd);
+  $("as-l2").innerHTML = etiquette(S.f2, cd);
+  $("as-bres").innerHTML = ok ? barresHTML(cd, res, "s-res") : "<div class='bar-vide'>?</div>";
+  $("as-lres").innerHTML = ok ? "<span class='opp'>=</span> <b>" + res + "/" + cd + "</b>" : "";
+
+  $("as-eq").innerHTML =
+    fracHTML(S.f1.n, S.f1.d, "c-f1") +
+    "<span class='opp'>" + (S.op === "-" ? "−" : "+") + "</span>" +
+    fracHTML(S.f2.n, S.f2.d, "c-f2") +
+    "<span class='opp'>=</span>" +
+    (ok ? fracHTML(res, cd, "c-res") : "<span class='inconnu'>?</span>");
+
+  var m = "";
+  if (!ok) {
+    m = "<p class='avis av-rose'><b>Impossible pour nous :</b> on ne peut pas retirer plus de morceaux qu'on en a. Garde la fraction 1 plus grande que la fraction 2.</p>";
+  } else if (S.f1.d !== S.f2.d) {
+    m = "<p class='avis av-ambre'>Les barres ne sont pas découpées pareil. On redécoupe tout en <b>" + cd + "</b> parties égales : " +
+        fracInline(S.f1.n, S.f1.d) + " devient <b>" + e1 + "/" + cd + "</b>, et " +
+        fracInline(S.f2.n, S.f2.d) + " devient <b>" + e2 + "/" + cd + "</b>.</p>";
+  } else {
+    m = "<p class='avis av-teal'>Même dénominateur : les morceaux ont la même taille. On " +
+        (S.op === "+" ? "additionne" : "soustrait") + " les numérateurs : <b>" +
+        e1 + (S.op === "+" ? " + " : " − ") + e2 + " = " + res + "</b>.</p>";
+  }
+  if (ok && res > 0 && pgcd(res, cd) > 1) {
+    var g = pgcd(res, cd);
+    m += "<p class='avis av-accent'>On peut simplifier : <b>" + fracInline(res, cd) + " = " + fracInline(res / g, cd / g) + "</b>.</p>";
+  }
+  if (ok && res > cd) {
+    m += "<p class='avis av-accent'>C'est plus qu'un tout : <b>" + mixteTexte(res, cd) + "</b>.</p>";
+  }
+  $("as-msg").innerHTML = m;
+}
+
+/* ================= Multiplication ================= */
+function majMult() {
+  var M = etat.mu;
+  var n1 = M.f1.n, d1 = M.f1.d, n2 = M.f2.n, d2 = M.f2.d;
+  var w1 = 200 / d1, h2 = 200 / d2;
+  var s = "<svg class='grille-svg' viewBox='0 0 200 200' shape-rendering='crispEdges' role='img' aria-label='Grille du modèle d’aire'>";
+  var c, r;
+  for (c = 1; c <= d1; c++) {
+    s += "<rect class='gc" + (c <= n1 ? " f1r" : "") + "' x='" + arr3(w1 * (c - 1)) + "' y='0' width='" + arr3(w1) + "' height='200'></rect>";
+  }
+  for (r = 1; r <= d2; r++) {
+    s += "<rect class='gc" + (r <= n2 ? " f2r" : "") + "' x='0' y='" + arr3(h2 * (r - 1)) + "' width='200' height='" + arr3(h2) + "'></rect>";
+  }
+  for (c = 1; c <= n1; c++) {
+    for (r = 1; r <= n2; r++) {
+      s += "<rect class='inter' x='" + arr3(w1 * (c - 1)) + "' y='" + arr3(h2 * (r - 1)) + "' width='" + arr3(w1) + "' height='" + arr3(h2) + "'></rect>";
+    }
+  }
+  s += "</svg>";
+  $("mu-grille").innerHTML = s;
+
+  var num = n1 * n2, den = d1 * d2;
+  var sp = simplifie(num, den);
+  $("mu-t1").innerHTML = "Colonnes bleues : " + fracInline(n1, d1) + " du grand carré.";
+  $("mu-t2").innerHTML = "Lignes vertes : " + fracInline(n2, d2) + " du grand carré.";
+  $("mu-t3").innerHTML = "Cases oranges : le croisement des deux. Il y a <b>" + num + "</b> case" + (num > 1 ? "s" : "") + " orange" + (num > 1 ? "s" : "") + " sur <b>" + den + "</b> cases au total.";
+  var res = fracHTML(num, den, "c-res");
+  if (sp.n !== num || sp.d !== den) {
+    res += "<span class='opp'>=</span>" + fracHTML(sp.n, sp.d, "c-res");
+  }
+  $("mu-res").innerHTML = res;
+}
+
+/* ================= Division ================= */
+function majDiv() {
+  var D = etat.dv;
+  var cd = ppcm(D.f1.d, D.f2.d);
+  var p1 = D.f1.n * (cd / D.f1.d);
+  var p2 = D.f2.n * (cd / D.f2.d);
+  var k = Math.floor(p1 / p2);
+  var reste = p1 - k * p2;
+
+  $("dv-b1").innerHTML = barresHTML(cd, p1, "s-f1");
+  $("dv-b2").innerHTML = barresHTML(cd, p2, "s-f2");
+  $("dv-l1").innerHTML = etiquette(D.f1, cd);
+  $("dv-l2").innerHTML = etiquette(D.f2, cd);
+
+  var pk = "", i;
+  for (i = 1; i <= k; i++) {
+    pk += "<div class='paquet' style='width:" + arr3(p2 * 100 / p1) + "%'><span>" + i + "</span></div>";
+  }
+  if (reste > 0) {
+    pk += "<div class='paquet partiel' style='width:" + arr3(reste * 100 / p1) + "%'><span>" + reste + "/" + p2 + "</span></div>";
+  }
+  $("dv-paquets").innerHTML = pk || "<div class='paquet partiel'><span>0</span></div>";
+
+  var gros, phrase;
+  if (k >= 1 && reste === 0) {
+    gros = "<b>" + k + "</b>";
+    phrase = "Le paquet vert rentre exactement <b>" + k + " fois</b> dans le tout.";
+  } else if (k >= 1) {
+    gros = "<b>" + k + " et " + fracHTML(reste, p2, "c-blanc") + "</b>";
+    phrase = "Le paquet vert rentre <b>" + k + " fois</b>, et il reste <b>" + reste + "</b> morceau" + (reste > 1 ? "s" : "") + " sur les <b>" + p2 + "</b> du paquet.";
+  } else {
+    gros = "<b>" + fracHTML(p1, p2, "c-blanc") + "</b>";
+    phrase = "Le paquet est trop grand : il rentre moins d'une fois. On a seulement <b>" + p1 + "</b> morceau" + (p1 > 1 ? "s" : "") + " sur les <b>" + p2 + "</b> du paquet.";
+  }
+  $("dv-res").innerHTML =
+    "<p class='dv-ligne'>" + fracInline(D.f1.n, D.f1.d) + " ÷ " + fracInline(D.f2.n, D.f2.d) + " = " + gros + "</p>" +
+    "<p class='dv-phrase'>" + phrase + "</p>" +
+    "<p class='dv-decimal'>En décimal : " + decimalTexte(p1 / p2) + "</p>";
+
+  var m;
+  if (D.f1.d !== D.f2.d) {
+    m = "<p class='avis av-ambre'>Pour comparer, on découpe tout en <b>" + cd + "</b> parties égales : le tout devient <b>" + p1 + "/" + cd + "</b> et le paquet devient <b>" + p2 + "/" + cd + "</b>.</p>";
+  } else {
+    m = "<p class='avis av-teal'>Avec des morceaux de <b>1/" + cd + "</b> : le tout, c'est <b>" + p1 + "</b> morceaux ; un paquet, c'est <b>" + p2 + "</b> morceaux.</p>";
+  }
+  $("dv-msg").innerHTML = m;
+}
+
+/* ================= Recommencer ================= */
+function reinitialise(cle) {
+  etat[cle] = copie(DEFAUT[cle]);
+  borner(etat[cle].f1, optDe(cle, "f1"));
+  borner(etat[cle].f2, optDe(cle, "f2"));
+  syncWidgets(cle);
+  if (cle === "as") { majOpVisuel(); }
+  majZone(cle);
+}
+function optDe(cle, num) {
+  var i;
+  for (i = 0; i < FRACTIONS.length; i++) {
+    if (FRACTIONS[i].cle === cle && FRACTIONS[i].num === num) { return FRACTIONS[i].opt; }
+  }
+  return { maxD: 12, maxFois: 1, minN: 0 };
+}
+
+/* ================= Plein écran (fonctionne dans Google Sites) ================= */
+var bPlein = null;
+function estPlein() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement) || document.body.classList.contains("grand");
+}
+function majPlein() {
+  $("plein-txt").textContent = estPlein() ? "Quitter" : "Plein écran";
+}
+function secours() {
+  var dansCadre = false, html, url, w = null;
+  try { dansCadre = window.self !== window.top; } catch (e) { dansCadre = true; }
+  if (dansCadre && SOURCE && window.Blob && window.URL) {
+    html = SOURCE.replace("<head>", "<head><script>window.ETAT_INITIAL = " + JSON.stringify(etat) + ";<\/script>");
+    try { url = URL.createObjectURL(new Blob([html], { type: "text/html" })); w = window.open(url, "_blank"); } catch (e) { w = null; }
+    if (w) { return; }
+  }
+  document.body.classList.add("grand");
+  majPlein();
+}
+function branchePleinEcran() {
+  bPlein = $("plein");
+  bPlein.addEventListener("click", function () {
+    var de = document.documentElement;
+    var req = de.requestFullscreen || de.webkitRequestFullscreen;
+    var sortie, res;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      sortie = document.exitFullscreen || document.webkitExitFullscreen;
+      sortie.call(document);
+      return;
+    }
+    if (document.body.classList.contains("grand")) {
+      document.body.classList.remove("grand");
+      majPlein();
+      return;
+    }
+    if (!req) { secours(); return; }
+    try {
+      res = req.call(de);
+      if (res && res.then) { res.then(null, secours); }
+    } catch (e) { secours(); }
+  });
+  document.addEventListener("fullscreenchange", majPlein);
+  document.addEventListener("webkitfullscreenchange", majPlein);
+}
+
+/* ================= Démarrage ================= */
+function init() {
+  appliquerEtatInitial();
+
+  fabriqueFraction("as-f1", "as", "f1", { label: "Fraction 1", couleur: "f1", maxD: 12, maxFois: 3, minN: 0 });
+  fabriqueFraction("as-f2", "as", "f2", { label: "Fraction 2", couleur: "f2", maxD: 12, maxFois: 3, minN: 0 });
+  fabriqueFraction("mu-f1", "mu", "f1", { label: "Colonnes (bleu)", couleur: "f1", maxD: 10, maxFois: 1, minN: 0 });
+  fabriqueFraction("mu-f2", "mu", "f2", { label: "Lignes (vert)", couleur: "f2", maxD: 10, maxFois: 1, minN: 0 });
+  fabriqueFraction("dv-f1", "dv", "f1", { label: "Le tout", couleur: "f1", maxD: 10, maxFois: 2, minN: 1 });
+  fabriqueFraction("dv-f2", "dv", "f2", { label: "Le paquet", couleur: "f2", maxD: 10, maxFois: 2, minN: 1 });
+
+  var i, o;
+  for (i = 0; i < ONGLETS.length; i++) {
+    (function (id) {
+      $("ong-" + id).addEventListener("click", function () { setOnglet(id); });
+    })(ONGLETS[i]);
+  }
+  $("vers-addsub").addEventListener("click", function () { setOnglet("addsub"); });
+  $("vers-mult").addEventListener("click", function () { setOnglet("mult"); });
+  $("vers-div").addEventListener("click", function () { setOnglet("div"); });
+
+  $("op-plus").addEventListener("click", function () { setOp("+"); });
+  $("op-moins").addEventListener("click", function () { setOp("-"); });
+  $("as-reset").addEventListener("click", function () { reinitialise("as"); });
+  $("mu-reset").addEventListener("click", function () { reinitialise("mu"); });
+  $("dv-reset").addEventListener("click", function () { reinitialise("dv"); });
+
+  branchePleinEcran();
+  majOpVisuel();
+  setOnglet(etat.onglet);
+
+  try { window.ETAT_TEST = etat; } catch (e) {}
+}
+init();
+</script>
+</body>
+</html>

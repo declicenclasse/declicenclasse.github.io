@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+html
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>L'Odyssée des Pionniers · 5e Année Ontario</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --parchemin:#f2e8d0;--parchemin2:#e8d9b5;--parchemin3:#d4bf8a;
+  --encre:#2c1a0e;--encre2:#4a2e1a;
+  --or:#b8860b;--or2:#daa520;
+  --bordeaux:#6b1a1a;--bordeaux2:#8b2020;
+  --vert:#2d4a1e;--vert2:#3d6128;
+  --sienne:#8b4513;--bleu:#1a3a5c;
+  --rouge-danger:#dc2626;--gris:#6b5a45;
+  --ombre:0 8px 32px rgba(44,26,14,.25);
+  --ombre-lg:0 16px 60px rgba(44,26,14,.3);
+  --classe-bg:#0a0f1e;--classe-accent:#3b82f6;--classe-or:#fbbf24;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'Crimson Text',Georgia,serif;
+  background:#1a0f05;color:var(--encre);
+  min-height:100vh;overflow-x:hidden;
+  background-image:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.08'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 30% 20%,#3d2008 0%,#1a0f05 60%),
+    radial-gradient(ellipse at 70% 80%,#2a1508 0%,#1a0f05 60%);
+}
+/* ── HEADER ── */
+#header{text-align:center;padding:32px 20px 20px;}
+.header-ornament{font-family:'Cinzel',serif;font-size:.68rem;letter-spacing:4px;text-transform:uppercase;color:var(--or);opacity:.7;margin-bottom:8px;}
+.header-title{font-family:'Cinzel Decorative',serif;font-size:clamp(1.7rem,5vw,3rem);font-weight:900;color:var(--or2);text-shadow:0 0 40px rgba(218,165,32,.4),2px 2px 0 rgba(0,0,0,.5);line-height:1.1;margin-bottom:5px;}
+.header-sub{font-family:'Cinzel',serif;font-size:.72rem;color:var(--parchemin3);letter-spacing:3px;text-transform:uppercase;opacity:.55;}
+.header-rule{display:flex;align-items:center;gap:12px;margin:14px auto 0;max-width:360px;}
+.header-rule::before,.header-rule::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--or),transparent);}
+.header-rule span{color:var(--or2);}
+
+#classe-badge{display:none;position:fixed;top:12px;right:12px;z-index:500;background:var(--classe-accent);color:#fff;font-family:'Cinzel',serif;font-size:.6rem;letter-spacing:2px;text-transform:uppercase;padding:5px 12px;border-radius:50px;box-shadow:0 4px 20px rgba(59,130,246,.4);animation:pulseBadge 2s ease infinite alternate;}
+@keyframes pulseBadge{from{box-shadow:0 4px 16px rgba(59,130,246,.3)}to{box-shadow:0 4px 28px rgba(59,130,246,.7)}}
+
+#main{max-width:860px;margin:0 auto;padding:0 14px 60px;}
+
+/* ── JAUGES ── */
+#resources-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+.res-gauge{background:var(--encre2);border:2px solid var(--or);border-radius:11px;padding:12px 10px;text-align:center;position:relative;box-shadow:0 4px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(218,165,32,.2);}
+.res-gauge::before{content:'';position:absolute;inset:2px;border-radius:9px;background:linear-gradient(180deg,rgba(218,165,32,.07) 0%,transparent 100%);pointer-events:none;}
+.res-icon{font-size:1.4rem;display:block;margin-bottom:3px;}
+.res-name{font-family:'Cinzel',serif;font-size:.55rem;letter-spacing:2px;text-transform:uppercase;color:var(--parchemin3);opacity:.65;margin-bottom:7px;}
+.res-bar-track{height:7px;background:rgba(0,0,0,.4);border-radius:4px;overflow:hidden;border:1px solid rgba(218,165,32,.15);margin-bottom:5px;}
+.res-bar-fill{height:100%;border-radius:4px;transition:width .7s cubic-bezier(.34,1.56,.64,1),background .5s;}
+.res-value{font-family:'Cinzel',serif;font-size:1rem;font-weight:700;color:var(--or2);text-shadow:0 0 8px rgba(218,165,32,.5);}
+.res-delta{font-size:.78rem;font-weight:600;margin-left:4px;animation:deltaFloat .8s ease forwards;}
+@keyframes deltaFloat{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-14px)}}
+.res-gauge.danger{border-color:var(--rouge-danger);animation:dangerPulse 1s ease infinite alternate;}
+@keyframes dangerPulse{from{box-shadow:0 4px 14px rgba(0,0,0,.4)}to{box-shadow:0 4px 22px rgba(220,38,38,.45)}}
+
+/* FLAGS */
+#flags-bar{display:none;flex-wrap:wrap;gap:6px;margin-bottom:10px;padding:8px 12px;background:rgba(184,134,11,.06);border:1px solid rgba(184,134,11,.18);border-radius:9px;}
+.flag-pill{font-family:'Cinzel',serif;font-size:.55rem;letter-spacing:1.5px;text-transform:uppercase;padding:3px 9px;border-radius:50px;display:flex;align-items:center;gap:4px;animation:flagPop .3s cubic-bezier(.34,1.56,.64,1);}
+@keyframes flagPop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+.flag-pill.alliance{background:rgba(45,74,30,.15);color:var(--vert2);border:1px solid rgba(45,74,30,.3);}
+.flag-pill.commerce{background:rgba(184,134,11,.15);color:var(--or);border:1px solid rgba(184,134,11,.3);}
+.flag-pill.abri{background:rgba(26,58,92,.15);color:#60a5fa;border:1px solid rgba(26,58,92,.3);}
+.flag-pill.medecin{background:rgba(107,26,26,.15);color:var(--bordeaux2);border:1px solid rgba(107,26,26,.3);}
+.flag-pill.communaute{background:rgba(139,69,19,.15);color:var(--sienne);border:1px solid rgba(139,69,19,.3);}
+.flag-pill.ingenierie{background:rgba(75,75,75,.2);color:#94a3b8;border:1px solid rgba(75,75,75,.3);}
+
+/* ── CARTE DE JEU ── */
+#game-card{background:var(--parchemin);border:3px solid var(--or);border-radius:18px;box-shadow:var(--ombre-lg),inset 0 0 50px rgba(180,130,50,.07);position:relative;overflow:hidden;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n2'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n2)' opacity='.04'/%3E%3C/svg%3E");}
+#game-card::before,#game-card::after{content:'✦';position:absolute;font-size:1.1rem;color:var(--or);opacity:.35;}
+#game-card::before{top:11px;left:15px;}
+#game-card::after{bottom:11px;right:15px;}
+.card-inner{padding:24px 28px 28px;}
+@media(max-width:520px){.card-inner{padding:18px 16px 22px;}}
+
+/* Notice flag impact */
+#flag-impact-notice{display:none;background:rgba(45,74,30,.09);border:1.5px solid rgba(45,74,30,.25);border-radius:9px;padding:9px 13px;margin-bottom:12px;font-size:.87rem;color:var(--vert2);font-style:italic;animation:feedIn .3s ease;}
+#flag-impact-notice.show{display:flex;gap:7px;align-items:center;}
+
+/* Bandeau saison */
+#season-banner{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap;}
+.season-pill{font-family:'Cinzel',serif;font-size:.64rem;letter-spacing:2px;text-transform:uppercase;padding:3px 12px;border-radius:50px;border:1.5px solid var(--or);color:var(--or);background:rgba(184,134,11,.08);}
+.day-pip{display:flex;gap:4px;margin-left:auto;}
+.pip{width:9px;height:9px;border-radius:50%;background:rgba(184,134,11,.2);border:1.5px solid rgba(184,134,11,.35);transition:all .4s;}
+.pip.done{background:var(--or2);border-color:var(--or2);box-shadow:0 0 5px rgba(218,165,32,.5);}
+.pip.current{background:var(--bordeaux2);border-color:var(--bordeaux);animation:pipPulse 1s ease infinite alternate;}
+@keyframes pipPulse{from{transform:scale(1)}to{transform:scale(1.25)}}
+
+/* Illustration */
+#scenario-illustration{width:100%;height:118px;border-radius:10px;margin-bottom:18px;overflow:hidden;border:2px solid var(--parchemin3);position:relative;display:flex;align-items:center;justify-content:center;}
+.illus-emoji{font-size:3.8rem;z-index:2;position:relative;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3));animation:illusFloat 3s ease-in-out infinite alternate;}
+@keyframes illusFloat{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+.illus-bg{position:absolute;inset:0;background-size:cover;opacity:.15;}
+
+#scenario-title{font-family:'Cinzel Decorative',serif;font-size:clamp(1.1rem,3vw,1.6rem);font-weight:700;color:var(--bordeaux);margin-bottom:10px;line-height:1.25;text-shadow:1px 1px 0 rgba(255,255,255,.5);}
+#scenario-desc{font-size:1.05rem;line-height:1.72;color:var(--encre2);margin-bottom:18px;font-style:italic;}
+
+/* ── CHOIX — sans coûts visibles ── */
+#choices-container{display:flex;flex-direction:column;gap:9px;}
+.choice-btn{
+  width:100%;text-align:left;padding:13px 16px;border-radius:11px;
+  border:2px solid var(--parchemin3);background:rgba(255,255,255,.5);
+  font-family:'Crimson Text',serif;font-size:1.03rem;font-weight:600;
+  color:var(--encre2);cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;gap:11px;position:relative;overflow:hidden;
+}
+.choice-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(184,134,11,.07),transparent);opacity:0;transition:opacity .2s;}
+.choice-btn:hover{border-color:var(--or);transform:translateX(3px);}
+.choice-btn:hover::before{opacity:1;}
+.choice-btn:hover .choice-arrow{opacity:1;transform:translateX(0);}
+.choice-ico{font-size:1.35rem;flex-shrink:0;}
+.choice-text{flex:1;line-height:1.35;}
+.choice-subtitle{font-size:.82rem;color:var(--gris);font-weight:400;margin-top:2px;font-style:italic;}
+.choice-arrow{font-size:1rem;color:var(--or);opacity:0;transform:translateX(-4px);transition:all .2s;flex-shrink:0;}
+.choice-btn:disabled{opacity:.35;cursor:not-allowed;transform:none;}
+
+/* Mode classe vote */
+#vote-panel{display:none;background:var(--classe-bg);border:2px solid var(--classe-accent);border-radius:12px;padding:14px 18px;margin-bottom:12px;box-shadow:0 0 26px rgba(59,130,246,.18);}
+.vote-title{font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:3px;text-transform:uppercase;color:var(--classe-accent);margin-bottom:10px;display:flex;align-items:center;gap:7px;}
+.vote-dot{width:7px;height:7px;border-radius:50%;background:var(--classe-accent);display:inline-block;animation:pulseDot .8s ease infinite alternate;}
+@keyframes pulseDot{from{opacity:1;transform:scale(1)}to{opacity:.3;transform:scale(.6)}}
+.vote-results{display:flex;flex-direction:column;gap:7px;}
+.vote-row{display:flex;align-items:center;gap:9px;}
+.vote-label{font-size:.84rem;color:#94a3b8;min-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vote-track{flex:1;height:9px;background:rgba(255,255,255,.07);border-radius:5px;overflow:hidden;}
+.vote-track-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--classe-accent),#60a5fa);transition:width .5s cubic-bezier(.34,1.56,.64,1);}
+.vote-pct{font-family:'Cinzel',serif;font-size:.68rem;color:var(--classe-or);min-width:34px;text-align:right;}
+.vote-n{font-size:.68rem;color:rgba(148,163,184,.45);min-width:36px;}
+.vote-progress-row{display:flex;align-items:center;gap:7px;margin-top:9px;font-family:'Cinzel',serif;font-size:.57rem;letter-spacing:2px;text-transform:uppercase;color:#475569;}
+.vote-progress-track{flex:1;height:3px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden;}
+.vote-progress-fill{height:100%;background:var(--classe-accent);border-radius:2px;transition:width .4s;}
+#btn-apply-vote{display:none;width:100%;margin-top:10px;padding:10px;border-radius:9px;border:none;background:linear-gradient(135deg,var(--classe-accent),#2563eb);color:#fff;font-family:'Cinzel',serif;font-size:.7rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .2s;box-shadow:0 4px 14px rgba(59,130,246,.3);}
+#btn-apply-vote:hover{filter:brightness(1.1);transform:translateY(-1px);}
+
+/* ── FENÊTRE DÉCISIONNELLE (overlay conseiller) ── */
+#decision-overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(26,15,5,.88);backdrop-filter:blur(5px);
+  display:none;align-items:flex-start;justify-content:center;
+  padding:20px;overflow-y:auto;
+  animation:fadeIn .22s ease;
+}
+#decision-overlay.show{display:flex;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.dec-box{
+  background:var(--parchemin);border:3px solid var(--or);border-radius:18px;
+  padding:0;max-width:540px;width:100%;
+  box-shadow:var(--ombre-lg);
+  margin:auto;
+  overflow:hidden;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n3'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n3)' opacity='.04'/%3E%3C/svg%3E");
+  animation:slideUp .25s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+/* Header fenêtre */
+.dec-header{
+  background:linear-gradient(135deg,var(--bordeaux2),var(--bordeaux));
+  padding:16px 22px;
+}
+.dec-header-label{font-family:'Cinzel',serif;font-size:.6rem;letter-spacing:3px;text-transform:uppercase;color:rgba(242,232,208,.6);margin-bottom:4px;}
+.dec-choice-title{font-family:'Cinzel Decorative',serif;font-size:1.05rem;color:var(--parchemin);line-height:1.3;}
+/* Corps */
+.dec-body{padding:20px 22px;}
+/* Conseillers */
+.dec-advisors-title{font-family:'Cinzel',serif;font-size:.6rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--or);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.dec-advisors-title::after{content:'';flex:1;height:1px;background:rgba(184,134,11,.2);}
+.advisor-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px;}
+@media(max-width:440px){.advisor-cards{grid-template-columns:1fr;}}
+.advisor-card{
+  border-radius:10px;padding:11px 10px;text-align:center;
+  border:1.5px solid;
+  position:relative;
+}
+.advisor-card.prudent{background:rgba(26,58,92,.07);border-color:rgba(26,58,92,.25);}
+.advisor-card.optimiste{background:rgba(45,74,30,.07);border-color:rgba(45,74,30,.25);}
+.advisor-card.sceptique{background:rgba(107,26,26,.07);border-color:rgba(107,26,26,.2);}
+.adv-avatar{font-size:1.6rem;display:block;margin-bottom:5px;}
+.adv-name{font-family:'Cinzel',serif;font-size:.57rem;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px;}
+.advisor-card.prudent .adv-name{color:var(--bleu);}
+.advisor-card.optimiste .adv-name{color:var(--vert2);}
+.advisor-card.sceptique .adv-name{color:var(--bordeaux2);}
+.adv-quote{font-size:.84rem;font-style:italic;color:var(--encre2);line-height:1.45;}
+/* Imprévus note */
+.dec-imprev-note{
+  background:rgba(139,69,19,.07);border:1.5px dashed rgba(139,69,19,.25);
+  border-radius:9px;padding:10px 13px;margin-bottom:16px;
+  display:flex;gap:9px;align-items:flex-start;
+}
+.dec-imprev-ico{font-size:1.2rem;flex-shrink:0;margin-top:1px;}
+.dec-imprev-text{font-size:.88rem;font-style:italic;color:var(--gris);line-height:1.5;}
+/* Boutons */
+.dec-btns{display:flex;gap:9px;}
+.btn-dec{flex:1;padding:12px;border-radius:9px;border:none;font-family:'Cinzel',serif;font-size:.74rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .18s;}
+.btn-dec.confirm{background:var(--bordeaux2);color:var(--parchemin);box-shadow:0 4px 14px rgba(107,26,26,.3);}
+.btn-dec.confirm:hover{background:var(--bordeaux);filter:brightness(1.1);}
+.btn-dec.back{background:rgba(184,134,11,.1);color:var(--or);border:1.5px solid rgba(184,134,11,.25);}
+.btn-dec.back:hover{background:rgba(184,134,11,.18);}
+
+/* ── RÉVÉLATION DES CONSÉQUENCES ── */
+#reveal-overlay{
+  position:fixed;inset:0;z-index:300;
+  background:rgba(26,15,5,.92);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;
+  padding:20px;
+}
+#reveal-overlay.show{display:flex;}
+.reveal-box{
+  background:var(--parchemin);border:3px solid var(--or);border-radius:18px;
+  max-width:520px;width:100%;
+  box-shadow:var(--ombre-lg);overflow:hidden;
+}
+.reveal-header{padding:14px 22px;border-bottom:2px solid var(--parchemin3);display:flex;align-items:center;gap:10px;}
+.reveal-header-ico{font-size:1.8rem;}
+.reveal-header-text{font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--or);}
+.reveal-body{padding:20px 22px;}
+/* Imprévus animés */
+.imprev-banner{
+  display:none;border-radius:10px;padding:13px 15px;margin-bottom:14px;
+  animation:imprevPop .4s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes imprevPop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.imprev-banner.bon{background:rgba(45,74,30,.1);border:2px solid rgba(45,74,30,.3);}
+.imprev-banner.mauvais{background:rgba(107,26,26,.1);border:2px solid rgba(107,26,26,.25);}
+.imprev-banner.neutre{background:rgba(184,134,11,.08);border:2px dashed rgba(184,134,11,.3);}
+.imprev-banner.show{display:flex;gap:10px;align-items:flex-start;}
+.imprev-ico-big{font-size:1.8rem;flex-shrink:0;}
+.imprev-label{font-family:'Cinzel',serif;font-size:.58rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:3px;}
+.imprev-banner.bon .imprev-label{color:var(--vert2);}
+.imprev-banner.mauvais .imprev-label{color:var(--bordeaux2);}
+.imprev-banner.neutre .imprev-label{color:var(--or);}
+.imprev-desc{font-size:.92rem;color:var(--encre2);font-style:italic;line-height:1.5;}
+/* Compteurs de ressources révélés */
+.reveal-counters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+.reveal-counter{
+  border-radius:10px;padding:12px 8px;text-align:center;
+  border:1.5px solid var(--parchemin3);background:rgba(255,255,255,.4);
+  position:relative;overflow:hidden;
+}
+.reveal-counter.up{border-color:rgba(45,74,30,.4);background:rgba(45,74,30,.07);}
+.reveal-counter.down{border-color:rgba(107,26,26,.3);background:rgba(107,26,26,.06);}
+.reveal-counter.flat{border-color:rgba(107,87,69,.2);}
+.rc-ico{font-size:1.3rem;display:block;margin-bottom:4px;}
+.rc-delta{
+  font-family:'Cinzel',serif;font-size:1.2rem;font-weight:700;
+  display:block;margin-bottom:2px;
+  animation:rcPop .5s cubic-bezier(.34,1.56,.64,1) .1s both;
+}
+@keyframes rcPop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+.reveal-counter.up .rc-delta{color:var(--vert2);}
+.reveal-counter.down .rc-delta{color:var(--rouge-danger);}
+.reveal-counter.flat .rc-delta{color:var(--gris);}
+.rc-total{font-family:'Cinzel',serif;font-size:.68rem;color:var(--gris);}
+/* Résultat narratif */
+.reveal-narrative{font-size:1.02rem;color:var(--encre2);font-style:italic;line-height:1.68;margin-bottom:14px;}
+.reveal-narrative strong{font-style:normal;color:var(--bordeaux);}
+/* Nouveau flag */
+.reveal-flag{display:none;background:linear-gradient(135deg,rgba(184,134,11,.1),rgba(45,74,30,.08));border:2px solid rgba(184,134,11,.35);border-radius:9px;padding:10px 14px;margin-bottom:12px;gap:9px;align-items:center;}
+.reveal-flag.show{display:flex;}
+.reveal-flag-label{font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--or);}
+.btn-reveal-next{width:100%;padding:13px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--bordeaux2),var(--bordeaux));color:var(--parchemin);font-family:'Cinzel',serif;font-size:.78rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .2s;box-shadow:0 4px 14px rgba(107,26,26,.3);}
+.btn-reveal-next:hover{filter:brightness(1.1);transform:translateY(-2px);}
+
+/* ── FEEDBACK HISTORIQUE ── */
+#feedback-zone{border-top:2px solid var(--parchemin3);padding:18px 28px;display:none;animation:feedIn .35s ease;}
+@keyframes feedIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.hist-fact{background:linear-gradient(135deg,rgba(45,74,30,.08),rgba(184,134,11,.05));border:1.5px solid rgba(45,74,30,.22);border-radius:11px;padding:13px 16px;display:flex;gap:11px;align-items:flex-start;margin-bottom:12px;}
+.hist-ico{font-size:1.3rem;flex-shrink:0;margin-top:1px;}
+.hist-label{font-family:'Cinzel',serif;font-size:.58rem;letter-spacing:2px;text-transform:uppercase;color:var(--vert2);margin-bottom:3px;font-weight:700;}
+.hist-text{font-size:.93rem;line-height:1.6;color:var(--encre2);}
+/* Mini-quiz */
+#mini-quiz{display:none;margin-bottom:13px;animation:feedIn .3s ease;}
+.quiz-box{background:rgba(107,26,26,.05);border:1.5px solid rgba(107,26,26,.18);border-radius:10px;padding:13px 16px;}
+.quiz-label{font-family:'Cinzel',serif;font-size:.58rem;letter-spacing:2px;text-transform:uppercase;color:var(--bordeaux2);margin-bottom:7px;}
+.quiz-q{font-size:.98rem;color:var(--encre2);margin-bottom:9px;font-weight:600;}
+.quiz-opts{display:flex;flex-direction:column;gap:5px;}
+.quiz-opt{padding:8px 12px;border-radius:8px;border:1.5px solid var(--parchemin3);background:rgba(255,255,255,.4);font-family:'Crimson Text',serif;font-size:.93rem;cursor:pointer;transition:all .16s;text-align:left;color:var(--encre2);}
+.quiz-opt:hover{border-color:var(--or);background:rgba(255,255,255,.7);}
+.quiz-opt.correct{background:rgba(45,74,30,.1);border-color:var(--vert2);color:var(--vert);}
+.quiz-opt.wrong{background:rgba(107,26,26,.08);border-color:var(--bordeaux2);color:var(--bordeaux2);}
+.quiz-result{font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:1px;text-transform:uppercase;margin-top:7px;padding:5px 10px;border-radius:7px;display:none;}
+.quiz-result.ok{background:rgba(45,74,30,.1);color:var(--vert2);}
+.quiz-result.ko{background:rgba(107,26,26,.07);color:var(--bordeaux2);}
+.reflect-box{background:rgba(107,26,26,.05);border:1.5px solid rgba(107,26,26,.18);border-radius:10px;padding:12px 16px;margin-bottom:13px;}
+.reflect-label{font-family:'Cinzel',serif;font-size:.58rem;letter-spacing:2px;text-transform:uppercase;color:var(--bordeaux2);margin-bottom:4px;}
+.reflect-q{font-size:.95rem;color:var(--encre2);font-style:italic;line-height:1.52;}
+.btn-next{width:100%;padding:13px;border-radius:11px;border:none;background:linear-gradient(135deg,var(--bordeaux2),var(--bordeaux));color:var(--parchemin);font-family:'Cinzel',serif;font-size:.78rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .2s;box-shadow:0 4px 14px rgba(107,26,26,.28);}
+.btn-next:hover{filter:brightness(1.1);transform:translateY(-2px);}
+
+/* Journal */
+#journal{background:var(--encre);border:2px solid rgba(184,134,11,.28);border-radius:14px;padding:18px 22px;margin-top:14px;}
+.journal-title{font-family:'Cinzel',serif;font-size:.64rem;letter-spacing:3px;text-transform:uppercase;color:var(--parchemin3);opacity:.55;margin-bottom:10px;display:flex;align-items:center;gap:7px;}
+.journal-title::after{content:'';flex:1;height:1px;background:rgba(184,134,11,.18);}
+.journal-entry{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:.85rem;color:var(--parchemin3);opacity:.78;}
+.journal-day{font-family:'Cinzel',serif;font-size:.58rem;color:var(--or);letter-spacing:1px;flex-shrink:0;margin-top:2px;min-width:48px;}
+.journal-imprev{font-size:.75rem;color:rgba(218,165,32,.5);font-style:italic;}
+
+/* ── ÉCRAN FIN ── */
+#end-screen{display:none;text-align:center;}
+.end-inner{background:var(--parchemin);border:3px solid var(--or);border-radius:18px;padding:36px 28px;position:relative;overflow:hidden;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n4'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n4)' opacity='.04'/%3E%3C/svg%3E");}
+.end-emoji{font-size:4.5rem;display:block;margin-bottom:14px;animation:illusFloat 2s ease-in-out infinite alternate;}
+.end-title{font-family:'Cinzel Decorative',serif;font-size:clamp(1.3rem,4vw,2rem);color:var(--bordeaux);margin-bottom:8px;text-shadow:1px 1px 0 rgba(255,255,255,.5);}
+.end-subtitle{font-family:'Cinzel',serif;font-size:.68rem;letter-spacing:3px;text-transform:uppercase;color:var(--or);margin-bottom:18px;}
+.end-desc{font-size:1.05rem;line-height:1.72;color:var(--encre2);font-style:italic;margin-bottom:24px;max-width:480px;margin-left:auto;margin-right:auto;}
+.end-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:22px;}
+.end-stat{background:rgba(184,134,11,.07);border:1.5px solid rgba(184,134,11,.22);border-radius:10px;padding:12px 7px;text-align:center;}
+.end-stat-val{font-family:'Cinzel',serif;font-size:1.4rem;font-weight:700;color:var(--or2);display:block;margin-bottom:2px;}
+.end-stat-lbl{font-size:.65rem;color:var(--gris);font-family:'Cinzel',serif;letter-spacing:1px;text-transform:uppercase;}
+.end-journal-recap{background:rgba(44,26,14,.05);border:1.5px solid var(--parchemin3);border-radius:10px;padding:14px 18px;margin-bottom:20px;text-align:left;}
+.end-recap-title{font-family:'Cinzel',serif;font-size:.6rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--or);margin-bottom:9px;}
+.end-recap-item{font-size:.88rem;color:var(--encre2);padding:5px 0;border-bottom:1px solid rgba(180,130,50,.13);display:flex;gap:7px;align-items:flex-start;}
+.end-recap-item:last-child{border-bottom:none;}
+.erc-ico{flex-shrink:0;}
+.end-btn-row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;}
+.btn-end{padding:13px 26px;border-radius:50px;border:none;font-family:'Cinzel',serif;font-size:.74rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+.btn-end.primary{background:var(--bordeaux2);color:var(--parchemin);box-shadow:0 4px 14px rgba(107,26,26,.28);}
+.btn-end.primary:hover{filter:brightness(1.1);transform:translateY(-2px);}
+.btn-end.secondary{background:rgba(184,134,11,.09);color:var(--or2);border:2px solid rgba(184,134,11,.28);}
+.btn-end.secondary:hover{background:rgba(184,134,11,.18);}
+#export-btn{display:inline-flex;align-items:center;gap:7px;padding:11px 22px;border-radius:50px;border:2px solid rgba(184,134,11,.35);background:rgba(184,134,11,.07);color:var(--or2);font-family:'Cinzel',serif;font-size:.68rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+#export-btn:hover{background:rgba(184,134,11,.16);}
+
+/* ── ÉCRAN DIFFICULTÉ ── */
+#difficulty-screen{text-align:center;padding:18px 0 26px;}
+.diff-title{font-family:'Cinzel',serif;font-size:.68rem;letter-spacing:3px;text-transform:uppercase;color:var(--parchemin3);opacity:.65;margin-bottom:12px;}
+.diff-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:460px;margin:0 auto 18px;}
+@media(max-width:420px){.diff-grid{grid-template-columns:1fr;}}
+.diff-card{background:var(--encre);border:2px solid rgba(184,134,11,.22);border-radius:11px;padding:14px 10px;cursor:pointer;transition:all .2s;text-align:center;}
+.diff-card:hover,.diff-card.selected{border-color:var(--or);background:rgba(184,134,11,.07);transform:translateY(-2px);}
+.diff-ico{font-size:1.7rem;margin-bottom:5px;}
+.diff-name{font-family:'Cinzel',serif;font-size:.67rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--parchemin3);margin-bottom:3px;}
+.diff-desc{font-size:.75rem;color:rgba(212,191,138,.45);line-height:1.35;}
+.mode-sep{font-family:'Cinzel',serif;font-size:.6rem;letter-spacing:3px;text-transform:uppercase;color:var(--parchemin3);opacity:.35;margin:14px 0 9px;text-align:center;}
+.classe-toggle-btn{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 auto;padding:11px 26px;border-radius:50px;border:2px solid rgba(59,130,246,.35);background:rgba(59,130,246,.07);color:#60a5fa;font-family:'Cinzel',serif;font-size:.67rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+.classe-toggle-btn:hover{background:rgba(59,130,246,.13);}
+.classe-toggle-btn.active{background:rgba(59,130,246,.18);border-color:var(--classe-accent);color:#93c5fd;}
+
+/* Événement aléatoire entre scénarios */
+#random-event-overlay{display:none;position:fixed;inset:0;z-index:250;background:rgba(26,15,5,.91);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px;}
+#random-event-overlay.show{display:flex;}
+.re-box{background:var(--parchemin);border:3px solid var(--or2);border-radius:18px;padding:28px;max-width:480px;width:100%;box-shadow:var(--ombre-lg);text-align:center;}
+.re-emoji{font-size:3.2rem;display:block;margin-bottom:10px;animation:illusFloat 2s ease-in-out infinite alternate;}
+.re-title{font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:3px;text-transform:uppercase;color:var(--or);margin-bottom:7px;}
+.re-desc{font-size:1.05rem;line-height:1.68;color:var(--encre2);font-style:italic;margin-bottom:18px;}
+.re-choices{display:flex;flex-direction:column;gap:7px;}
+.re-choice-btn{padding:10px 14px;border-radius:9px;border:1.5px solid var(--parchemin3);background:rgba(255,255,255,.5);font-family:'Crimson Text',serif;font-size:.98rem;font-weight:600;color:var(--encre2);cursor:pointer;transition:all .17s;text-align:left;display:flex;align-items:center;gap:9px;}
+.re-choice-btn:hover{border-color:var(--or);background:rgba(255,255,255,.8);}
+
+/* Confetti */
+.cf{position:fixed;pointer-events:none;z-index:999;border-radius:2px;animation:cffall linear forwards;}
+@keyframes cffall{to{transform:translateY(110vh) rotate(720deg);opacity:0;}}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:rgba(255,255,255,.04);}
+::-webkit-scrollbar-thumb{background:rgba(184,134,11,.28);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<div id="classe-badge">🏫 Mode Classe Actif</div>
+
+<div id="header">
+  <div class="header-ornament">Activité interactive · Histoire · 5e année Ontario</div>
+  <div class="header-title">L'Odyssée des Pionniers</div>
+  <div class="header-sub">La vie en Ontario colonial · 1789–1792</div>
+  <div class="header-rule"><span>✦</span></div>
+</div>
+
+<div id="main">
+
+  <!-- ÉCRAN DIFFICULTÉ -->
+  <div id="difficulty-screen">
+    <div class="diff-title">Choisis ton défi</div>
+    <div class="diff-grid">
+      <div class="diff-card selected" onclick="selectDiff('facile',this)">
+        <div class="diff-ico">🌱</div><div class="diff-name">Novice</div>
+        <div class="diff-desc">Ressources abondantes · 4 scénarios</div>
+      </div>
+      <div class="diff-card" onclick="selectDiff('normal',this)">
+        <div class="diff-ico">⚔️</div><div class="diff-name">Pionnier</div>
+        <div class="diff-desc">Ressources réalistes · 5 scénarios</div>
+      </div>
+      <div class="diff-card" onclick="selectDiff('difficile',this)">
+        <div class="diff-ico">❄️</div><div class="diff-name">Survivant</div>
+        <div class="diff-desc">Conditions sévères · 6 scénarios</div>
+      </div>
+    </div>
+    <div class="mode-sep">— Options pédagogiques —</div>
+    <button id="classe-toggle" class="classe-toggle-btn" onclick="toggleClasseMode()">🏫 Mode Classe (vote collectif)</button>
+    <br><br>
+    <button class="btn-next" style="max-width:230px;margin:0 auto;display:block;" onclick="startGame()">✦ Commencer l'aventure ✦</button>
+  </div>
+
+  <!-- RESSOURCES -->
+  <div id="resources-bar" style="display:none;">
+    <div class="res-gauge" id="gauge-food">
+      <span class="res-icon">🍞</span><div class="res-name">Vivres</div>
+      <div class="res-bar-track"><div class="res-bar-fill" id="bar-food" style="background:#d97706;width:100%"></div></div>
+      <div class="res-value"><span id="val-food">100</span></div>
+    </div>
+    <div class="res-gauge" id="gauge-wood">
+      <span class="res-icon">🪵</span><div class="res-name">Bois</div>
+      <div class="res-bar-track"><div class="res-bar-fill" id="bar-wood" style="background:#8b4513;width:50%"></div></div>
+      <div class="res-value"><span id="val-wood">50</span></div>
+    </div>
+    <div class="res-gauge" id="gauge-moral">
+      <span class="res-icon">😊</span><div class="res-name">Moral</div>
+      <div class="res-bar-track"><div class="res-bar-fill" id="bar-moral" style="background:#2d4a1e;width:80%"></div></div>
+      <div class="res-value"><span id="val-moral">80</span>%</div>
+    </div>
+  </div>
+
+  <!-- FLAGS -->
+  <div id="flags-bar"></div>
+
+  <!-- CARTE DE JEU -->
+  <div id="game-card" style="display:none;">
+    <div class="card-inner">
+      <div id="flag-impact-notice" class=""><span>⚡</span><span id="flag-impact-text"></span></div>
+      <div id="season-banner">
+        <div class="season-pill" id="season-label">🍂 Automne 1789</div>
+        <div class="day-pip" id="day-pips"></div>
+      </div>
+      <div id="scenario-illustration">
+        <div class="illus-bg" id="illus-bg"></div>
+        <div class="illus-emoji" id="illus-emoji">🏕️</div>
+      </div>
+      <h2 id="scenario-title"></h2>
+      <p id="scenario-desc"></p>
+      <!-- Vote classe -->
+      <div id="vote-panel">
+        <div class="vote-title"><span class="vote-dot"></span>Vote en cours — la classe choisit</div>
+        <div class="vote-results" id="vote-results"></div>
+        <div class="vote-progress-row">
+          <span id="vote-count-label">0 votes</span>
+          <div class="vote-progress-track"><div class="vote-progress-fill" id="vote-progress-fill" style="width:0%"></div></div>
+          <span id="vote-target-label">Cible : 20</span>
+        </div>
+        <button id="btn-apply-vote" onclick="applyClasseVote()">✦ Appliquer le choix de la classe</button>
+      </div>
+      <div id="choices-container"></div>
+    </div>
+    <!-- Feedback historique (après révélation) -->
+    <div id="feedback-zone">
+      <div class="hist-fact">
+        <span class="hist-ico" id="hist-ico">📜</span>
+        <div>
+          <div class="hist-label">Fait historique</div>
+          <div class="hist-text" id="hist-text"></div>
+        </div>
+      </div>
+      <div id="mini-quiz">
+        <div class="quiz-box">
+          <div class="quiz-label">🎯 Mini-quiz — réponds pour gagner des ressources</div>
+          <div class="quiz-q" id="quiz-q"></div>
+          <div class="quiz-opts" id="quiz-opts"></div>
+          <div class="quiz-result" id="quiz-result"></div>
+        </div>
+      </div>
+      <div class="reflect-box">
+        <div class="reflect-label">🤔 Question de réflexion</div>
+        <div class="reflect-q" id="reflect-q"></div>
+      </div>
+      <button class="btn-next" onclick="nextScenario()">Tourner la page →</button>
+    </div>
+  </div>
+
+  <!-- JOURNAL -->
+  <div id="journal" style="display:none;">
+    <div class="journal-title">Journal de bord</div>
+    <div id="journal-entries"></div>
+  </div>
+
+  <!-- FIN -->
+  <div id="end-screen">
+    <div class="end-inner">
+      <span class="end-emoji" id="end-emoji">🏰</span>
+      <h2 class="end-title" id="end-title"></h2>
+      <div class="end-subtitle" id="end-subtitle"></div>
+      <p class="end-desc" id="end-desc"></p>
+      <div class="end-stats">
+        <div class="end-stat"><span class="end-stat-val" id="es-food">—</span><span class="end-stat-lbl">Vivres restants</span></div>
+        <div class="end-stat"><span class="end-stat-val" id="es-wood">—</span><span class="end-stat-lbl">Bois restant</span></div>
+        <div class="end-stat"><span class="end-stat-val" id="es-moral">—</span><span class="end-stat-lbl">Moral final</span></div>
+      </div>
+      <div class="end-journal-recap">
+        <div class="end-recap-title">Tes décisions et leurs imprévus</div>
+        <div id="recap-choices"></div>
+      </div>
+      <div class="end-btn-row">
+        <button id="export-btn" onclick="exportJournal()">📄 Exporter</button>
+        <button class="btn-end primary" onclick="restartGame()">↺ Rejouer</button>
+        <button class="btn-end secondary" onclick="showDiffSelect()">Changer de difficulté</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══ FENÊTRE DÉCISIONNELLE (conseiller) ═══ -->
+<div id="decision-overlay">
+  <div class="dec-box">
+    <div class="dec-header">
+      <div class="dec-header-label">✦ Ton choix ✦</div>
+      <div class="dec-choice-title" id="dec-choice-title"></div>
+    </div>
+    <div class="dec-body">
+      <div class="dec-advisors-title">Ce que disent tes conseillers</div>
+      <div class="advisor-cards">
+        <div class="advisor-card prudent">
+          <span class="adv-avatar">🧓</span>
+          <div class="adv-name">Le Sage</div>
+          <div class="adv-quote" id="adv-prudent"></div>
+        </div>
+        <div class="advisor-card optimiste">
+          <span class="adv-avatar">👩</span>
+          <div class="adv-name">L'Optimiste</div>
+          <div class="adv-quote" id="adv-optimiste"></div>
+        </div>
+        <div class="advisor-card sceptique">
+          <span class="adv-avatar">🧔</span>
+          <div class="adv-name">Le Sceptique</div>
+          <div class="adv-quote" id="adv-sceptique"></div>
+        </div>
+      </div>
+      <div class="dec-imprev-note">
+        <span class="dec-imprev-ico">🎲</span>
+        <span class="dec-imprev-text">Rappelle-toi : même la meilleure décision peut être touchée par le destin. La nature, la chance et les autres colons ont leur mot à dire.</span>
+      </div>
+      <div class="dec-btns">
+        <button class="btn-dec back" onclick="closeDecision()">← Reconsidérer</button>
+        <button class="btn-dec confirm" onclick="confirmDecision()">Confirmer ma décision ✦</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ RÉVÉLATION DES CONSÉQUENCES ═══ -->
+<div id="reveal-overlay">
+  <div class="reveal-box">
+    <div class="reveal-header">
+      <span class="reveal-header-ico" id="reveal-ico">📜</span>
+      <span class="reveal-header-text">— Ce qui s'est vraiment passé —</span>
+    </div>
+    <div class="reveal-body">
+      <!-- Imprévu -->
+      <div class="imprev-banner" id="imprev-banner">
+        <span class="imprev-ico-big" id="imprev-ico-big">⚡</span>
+        <div>
+          <div class="imprev-label" id="imprev-label">Imprévu</div>
+          <div class="imprev-desc" id="imprev-desc"></div>
+        </div>
+      </div>
+      <!-- Compteurs -->
+      <div class="reveal-counters" id="reveal-counters"></div>
+      <!-- Nouveau flag -->
+      <div class="reveal-flag" id="reveal-flag">
+        <span style="font-size:1.3rem" id="reveal-flag-ico">⚡</span>
+        <div>
+          <div class="reveal-flag-label" id="reveal-flag-text"></div>
+          <div style="font-size:.78rem;color:var(--gris);margin-top:2px;" id="reveal-flag-desc"></div>
+        </div>
+      </div>
+      <!-- Narration -->
+      <div class="reveal-narrative" id="reveal-narrative"></div>
+      <button class="btn-reveal-next" onclick="closeReveal()">Voir le bilan historique →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ÉVÉNEMENT ALÉATOIRE ENTRE SCÉNARIOS -->
+<div id="random-event-overlay">
+  <div class="re-box">
+    <span class="re-emoji" id="re-emoji">⚡</span>
+    <div class="re-title">— Événement imprévu —</div>
+    <p class="re-desc" id="re-desc"></p>
+    <div class="re-choices" id="re-choices"></div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════
+   SYSTÈME DE FLAGS
+══════════════════════════════════════════════ */
+var FLAGS = {
+  ALLIANCE:  { id:'ALLIANCE',  label:'🤝 Alliance Anishinaabe', type:'alliance', desc:'Accès aux savoirs traditionnels', effect:'Soins et survie hivernale facilités.' },
+  ABRI:      { id:'ABRI',      label:'🏠 Abris solides',        type:'abri',     desc:'Constructions bien isolées',     effect:'Résistance accrue aux blizzards.' },
+  CBH:       { id:'CBH',       label:'🏪 Partenaire CBH',        type:'commerce', desc:'Réseau commercial établi',       effect:'Bonus de vivres en été.' },
+  SOLIDARITE:{ id:'SOLIDARITE',label:'❤️ Esprit communautaire', type:'communaute',desc:'Cohésion sociale forte',        effect:'Le moral ne peut pas s\'effondrer complètement.' },
+  MEDECINE:  { id:'MEDECINE',  label:'🌿 Médecine traditionnelle',type:'medecin', desc:'Connaissances médicinales',     effect:'Maladies soignées à moindre coût.' },
+  INGENIERIE:{ id:'INGENIERIE',label:'⚙️ Génie pionnier',        type:'ingenierie',desc:'Compétences en construction',   effect:'Crues et sinistres gérés efficacement.' }
+};
+
+/* ══════════════════════════════════════════════
+   IMPRÉVUS : modificateurs aléatoires post-décision
+   Chaque imprévu est tiré après le choix et
+   amplifie ou diminue les effets réels.
+   type : 'bon' | 'mauvais' | 'neutre' | null
+══════════════════════════════════════════════ */
+var IMPREVUS = {
+  /* Imprévus généraux */
+  bons: [
+    { ico:'🌞', label:'Chance du destin', desc:'Le temps était étonnamment clément ce jour-là. Tout s\'est mieux passé que prévu.', food:10, wood:5, moral:8 },
+    { ico:'🦌', label:'Chasse miraculeuse', desc:'En chemin, un chasseur a trouvé du gibier inespéré. Les vivres sont renfloués.', food:20, wood:0, moral:5 },
+    { ico:'🛶', label:'Visiteur inattendu', desc:'Un coureur des bois de passage a partagé ses provisions et ses connaissances.', food:15, wood:0, moral:12 },
+    { ico:'🌿', label:'Récolte surprise', desc:'Des baies comestibles oubliées étaient mûres au bord de la rivière — une aubaine !', food:12, wood:0, moral:6 },
+    { ico:'🪵', label:'Arbre tombé', desc:'Une grande tempête de la nuit précédente a abattu plusieurs arbres secs. Du bois gratuit !', food:0, wood:18, moral:4 },
+    { ico:'👐', label:'Aide des voisins', desc:'Une famille de la colonie voisine a entendu votre situation et est venue aider spontanément.', food:5, wood:5, moral:15 }
+  ],
+  mauvais: [
+    { ico:'🐀', label:'Invasion de rongeurs', desc:'Des souris ont grignoté une partie des réserves pendant la nuit. Perte imprévue.', food:-18, wood:0, moral:-8 },
+    { ico:'🌧️', label:'Pluie diluvienne', desc:'Une pluie inattendue a gâché une partie du travail accompli. Les efforts ont été freinés.', food:-5, wood:-10, moral:-10 },
+    { ico:'🤒', label:'Malaise soudain', desc:'Deux membres du groupe ont été frappés d\'un malaise inattendu, ralentissant tout le monde.', food:-8, wood:-5, moral:-12 },
+    { ico:'🐻', label:'Ours affamé', desc:'Un ours a rôdé autour du camp et causé des dégâts dans les réserves avant d\'être chassé.', food:-15, wood:0, moral:-8 },
+    { ico:'❄️', label:'Gel précoce', desc:'Le froid est arrivé plus tôt que prévu. Certains travaux n\'ont pas pu être terminés.', food:-6, wood:-8, moral:-6 },
+    { ico:'🌊', label:'Inondation partielle', desc:'La rivière a monté brusquement et inondé une partie du camp pendant la nuit.', food:-10, wood:-12, moral:-10 }
+  ],
+  neutres: [
+    { ico:'🌫️', label:'Brume persistante', desc:'Un brouillard dense a enveloppé le camp plusieurs jours. Rien de dramatique, mais tout a pris plus de temps.', food:-3, wood:-3, moral:-3 },
+    { ico:'🔀', label:'Coup du sort inattendu', desc:'Les événements ont pris une tournure surprenante — ni catastrophique, ni idéale. La vie de pionnier est imprévisible !', food:0, wood:0, moral:0 },
+    { ico:'🌪️', label:'Vent violent', desc:'Des vents forts ont retardé les travaux mais dispersé aussi les insectes nuisibles. Équilibre inattendu.', food:2, wood:-4, moral:0 }
+  ]
+};
+
+/* ══════════════════════════════════════════════
+   CONSEILS par type de choix
+   Chaque scénario-choix a un objet "advisors"
+   avec les 3 points de vue (prudent, optimiste, sceptique)
+══════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════
+   BANQUE DE SCÉNARIOS
+══════════════════════════════════════════════ */
+var ALL_SCENARIOS = [
+{
+  id:'A1', season:'🍂 Automne 1789', emoji:'🏕️',
+  bgColor:'linear-gradient(135deg,#8b4513,#d2691e)',
+  title:'L\'arrivée au bord de la rivière Thames',
+  desc:'Votre groupe de colons loyalistes vient d\'arriver en Ontario après un long voyage. L\'hiver approche. Chaque décision compte.',
+  choices:[
+    { ico:'🏗️', text:'Construire des abris solides en priorité',
+      subtitle:'Protéger le groupe contre le froid qui arrive',
+      advisors:{ prudent:'"La priorité est d\'assurer un toit solide avant les premières neiges. Sans abri, tout le reste devient inutile."', optimiste:'"Bonne idée ! Des abris solides maintenant, c\'est moins de soucis tout l\'hiver. L\'investissement en vaut la peine."', sceptique:'"Mais si on passe tout notre temps à construire, qui s\'occupe des vivres ? On risque de manquer de nourriture avant janvier."' },
+      food:-10, wood:-30, moral:15, grantsFlag:'ABRI',
+      flagEffect:{ ABRI:{ wood:8 } },
+      imprevChance:.35,
+      msg:'Les abris sont construits à temps. La communauté se sent en sécurité.',
+      histFact:'Les colons loyalistes qui arrivèrent en Ontario après 1783 reçurent des lots de terre du gouvernement britannique. Ils durent construire leurs premières maisons en bois rond, isolées avec de la mousse et de la boue.',
+      histIco:'🏠', reflect:'Pourquoi était-il si important pour les pionniers d\'avoir un abri avant l\'hiver ? Que risquaient-ils sinon ?',
+      quiz:{ q:'Quel matériau utilisaient surtout les pionniers pour construire leurs premières maisons ?', opts:['Pierre taillée','Bois rond (rondins)','Briques d\'argile','Acier importé'], correct:1, bonus:{food:5} }
+    },
+    { ico:'🎣', text:'Chasser et pêcher pour remplir les réserves',
+      subtitle:'S\'assurer d\'avoir assez à manger avant l\'hiver',
+      advisors:{ prudent:'"Sans nourriture, peu importe la qualité des abris. L\'estomac vide affaiblit tout le monde — commençons par manger."', optimiste:'"Excellente idée ! Une bonne réserve de vivres nous donnera la force de tout le reste ensuite."', sceptique:'"Et si l\'hiver arrive avant qu\'on ait fini les abris ? Dormir dehors par -20°C avec un estomac plein... ce n\'est pas une consolation."' },
+      food:40, wood:0, moral:-10, imprevChance:.3,
+      msg:'Les réserves sont bien remplies. Mais vous dormez sous des abris de fortune.',
+      histFact:'La pêche et la chasse étaient essentielles. Les colons apprirent les techniques de conservation des aliments auprès des nations autochtones — comme le fumage du poisson.',
+      histIco:'🐟', reflect:'Quels problèmes peut-il y avoir à dormir sous des abris insuffisants lors des premiers froids ?',
+      quiz:{ q:'Quelle technique autochtone permettait de conserver la viande tout l\'hiver ?', opts:['La mise en bocaux','Le fumage et le séchage','La congélation en caves','Le salage uniquement'], correct:1, bonus:{food:8} }
+    },
+    { ico:'🗺️', text:'Explorer le territoire pour connaître les environs',
+      subtitle:'Cartographier les ressources et les dangers proches',
+      advisors:{ prudent:'"Connaître son territoire, c\'est la sagesse même. On ne peut pas décider sans information. Une journée d\'exploration nous évitera des semaines d\'erreurs."', optimiste:'"On pourrait trouver des ressources inespérées — une source d\'eau, du bois mort, peut-être des voisins amicaux !"', sceptique:'"Pendant qu\'on se promène, ni les abris ni les vivres n\'avancent. Le temps, c\'est notre ressource la plus précieuse en automne."' },
+      food:-5, wood:10, moral:5, imprevChance:.25,
+      msg:'Vous avez trouvé du bois mort et repéré une source d\'eau pure. Cette connaissance sera précieuse.',
+      histFact:'Les colons et les coureurs des bois exploraient les rivières pour trouver les meilleures terres. L\'Ontario fut cartographié par Samuel de Champlain dès le XVIIe siècle.',
+      histIco:'🗺️', reflect:'Pourquoi est-il important de bien connaître le territoire avant de s\'y installer ?',
+      quiz:{ q:'Quel explorateur français a cartographié une grande partie du territoire ontarien ?', opts:['Jacques Cartier','Samuel de Champlain','Louis Jolliet','René-Robert de La Salle'], correct:1, bonus:{moral:5} }
+    }
+  ]
+},
+{
+  id:'A2', season:'🍂 Automne 1789', emoji:'🤝',
+  bgColor:'linear-gradient(135deg,#2d4a1e,#5a7a3a)',
+  title:'La rencontre avec les Anishinaabe',
+  desc:'Un groupe d\'Anishinaabe passe près de votre campement. Ils connaissent parfaitement ce territoire depuis des générations. Comment réagissez-vous ?',
+  scenFlagEffect:{ ABRI:{ food:5, moral:5, note:'Vos constructions solides inspirent confiance — l\'échange est plus facile.' } },
+  choices:[
+    { ico:'🔄', text:'Échanger des outils contre des connaissances locales',
+      subtitle:'Créer une alliance mutuellement bénéfique',
+      advisors:{ prudent:'"Ces gens connaissent ce territoire depuis des millénaires. Leur savoir vaut plus que n\'importe quel outil que nous possédons."', optimiste:'"Brillant ! Un échange équitable — nos outils en métal contre leurs connaissances uniques. Tout le monde y gagne !"', sceptique:'"Méfions-nous quand même. Nous ne connaissons pas leurs intentions, et donner nos outils nous affaiblit si les relations tournent mal."' },
+      food:20, wood:5, moral:20, grantsFlag:'ALLIANCE', grantsFlag2:'MEDECINE', imprevChance:.2,
+      msg:'L\'échange est bénéfique pour les deux groupes. Vous apprenez quelles plantes sont comestibles en hiver.',
+      histFact:'Les Anishinaabe transmettaient des savoirs essentiels à la survie : plantes médicinales, techniques de chasse, lecture des saisons. Ces échanges ont sauvé de nombreuses vies pionnières.',
+      histIco:'🤝', reflect:'En quoi les connaissances des peuples autochtones étaient-elles indispensables aux nouveaux colons ?',
+      quiz:{ q:'Quel peuple autochtone habitait principalement la région de l\'Ontario à l\'arrivée des Loyalistes ?', opts:['Les Iroquois','Les Anishinaabe (Ojibwés)','Les Cris','Les Hurons-Wendat'], correct:1, bonus:{moral:8} }
+    },
+    { ico:'🌿', text:'Demander des conseils pour les plantes médicinales',
+      subtitle:'Apprendre à soigner sans médecin européen',
+      advisors:{ prudent:'"La santé est notre priorité absolue. Connaître les remèdes locaux peut faire la différence entre la vie et la mort en hiver."', optimiste:'"Ces connaissances médicales pourraient nous sauver de maladies que nos médecins ne savent pas soigner !"', sceptique:'"Un échange partiel — on apprend la médecine, mais on passe à côté de toutes leurs autres connaissances. Pourquoi ne pas aller plus loin ?"' },
+      food:15, wood:0, moral:10, grantsFlag:'MEDECINE', imprevChance:.25,
+      msg:'Vous savez maintenant traiter les infections et éviter les plantes dangereuses.',
+      histFact:'La médecine traditionnelle autochtone était très avancée. L\'écorce de bouleau, le thé des bois et la racine d\'échinacée avaient des propriétés médicinales reconnues bien avant l\'arrivée des Européens.',
+      histIco:'🌿', reflect:'Comment cela remet-il en question l\'idée que les Européens "civilisaient" un territoire "sauvage" ?',
+      quiz:{ q:'Quelle plante riche en vitamine C sauva des explorateurs européens du scorbut ?', opts:['La menthe sauvage','Le cèdre blanc','L\'épinette rouge','Le sumac'], correct:1, bonus:{food:10} }
+    },
+    { ico:'🛡️', text:'Rester sur vos gardes et éviter tout contact',
+      subtitle:'Protéger le groupe par prudence',
+      advisors:{ prudent:'"La prudence est toujours sage avec des inconnus. Nous ne connaissons pas leurs intentions — mieux vaut attendre."', optimiste:'"Je comprends la prudence, mais peut-être qu\'un simple signe de paix suffirait pour commencer ? Le contact n\'a pas besoin d\'être total."', sceptique:'"Cette méfiance nous coûtera cher. Nous passons à côté de connaissances que des millénaires ont accumulées. C\'est une erreur que nos enfants paieront."' },
+      food:0, wood:0, moral:-15, imprevChance:.4,
+      msg:'La méfiance crée des tensions. Votre groupe se sent isolé. L\'hiver sera plus difficile sans cette alliance.',
+      histFact:'La méfiance entre colons et peuples autochtones contribua à de nombreux conflits évitables. Les communautés qui refusaient tout échange survivaient statistiquement moins bien.',
+      histIco:'⚠️', reflect:'Qu\'auraient pu perdre les deux groupes à cause de cette méfiance ?',
+      quiz:{ q:'Quel terme désigne la politique canadienne qui cherchait à éliminer les cultures autochtones au XIXe siècle ?', opts:['La politique de la porte ouverte','La politique d\'assimilation','L\'Acte de l\'Union','La Confédération'], correct:1, bonus:{moral:5} }
+    }
+  ]
+},
+{
+  id:'A3', season:'🍂 Automne avancé', emoji:'🌾',
+  bgColor:'linear-gradient(135deg,#8b6914,#c4941e)',
+  title:'Les dernières récoltes',
+  desc:'Les premières gelées approchent. Vous avez une dernière chance de préparer vos réserves pour l\'hiver. Les ressources commencent à se faire rares.',
+  scenFlagEffect:{ SOLIDARITE:{ food:10, wood:5, note:'L\'esprit communautaire déjà établi rend la corvée encore plus efficace.' } },
+  choices:[
+    { ico:'🌾', text:'Organiser une grande corvée communautaire',
+      subtitle:'Travailler ensemble pour ramasser plus en moins de temps',
+      advisors:{ prudent:'"L\'union fait la force — en automne comme en tout. Ce que dix mains font ensemble, cent mains le font dix fois mieux."', optimiste:'"Une corvée, c\'est aussi l\'occasion de renforcer les liens entre les familles avant le long hiver. Excellent pour le moral !"', sceptique:'"Organiser vingt personnes prend du temps et de l\'énergie. Et si certains ne font pas leur part ? Cela peut créer des conflits."' },
+      food:35, wood:15, moral:20, grantsFlag:'SOLIDARITE', imprevChance:.25,
+      msg:'Ensemble, vous avez ramassé bien plus que séparément. L\'esprit de communauté renforce les liens.',
+      histFact:'Les corvées ("bee" en anglais) étaient essentielles aux pionniers canadiens. Les voisins se réunissaient pour construire une grange, récolter ensemble. Cette solidarité était indispensable à la survie.',
+      histIco:'🤜', reflect:'Pourquoi la coopération était-elle si importante dans les communautés pionnières ?',
+      quiz:{ q:'Comment appelait-on en anglais ces rassemblements collectifs de travail ?', opts:['"Gathering"','"Bee"','"Rally"','"Husking"'], correct:1, bonus:{moral:8} }
+    },
+    { ico:'💰', text:'Commercer avec la Compagnie de la Baie d\'Hudson',
+      subtitle:'Obtenir des provisions en échange de fourrures',
+      advisors:{ prudent:'"La CBH a des ressources que nous n\'avons pas. Mais méfions-nous — leurs prix sont élevés et leurs contrats désavantageux à long terme."', optimiste:'"Un partenariat avec la CBH nous ouvre des portes commerciales pour les années à venir. C\'est un investissement !"', sceptique:'"S\'endetter auprès de la CBH, c\'est commencer sur le mauvais pied. Nous leur appartiendrons avant la fin de l\'hiver."' },
+      food:20, wood:0, moral:-5, grantsFlag:'CBH', imprevChance:.3,
+      msg:'Vous obtenez de bonnes vivres, mais votre groupe est maintenant endetté envers la Compagnie.',
+      histFact:'La Compagnie de la Baie d\'Hudson, fondée en 1670, avait le monopole du commerce sur d\'immenses territoires. Elle créait souvent des dépendances économiques chez les colons et les peuples autochtones.',
+      histIco:'🏛️', reflect:'Qu\'est-ce que la CBH représentait pour les colons ? Pour les Autochtones ?',
+      quiz:{ q:'En quelle année la Compagnie de la Baie d\'Hudson a-t-elle été fondée ?', opts:['1620','1670','1701','1750'], correct:1, bonus:{food:5} }
+    },
+    { ico:'🏠', text:'Finir les abris avant tout',
+      subtitle:'Privilégier le logement sur les provisions',
+      advisors:{ prudent:'"Un abri parfait avec peu à manger vaut-il mieux qu\'un abri imparfait avec des réserves pleines ? Je l\'ignore honnêtement."', optimiste:'"Au moins on sera à l\'abri. La chasse et la pêche peuvent continuer pendant l\'hiver si on est bien protégés du froid."', sceptique:'"On approche de l\'hiver et les abris ne sont toujours pas finis ? C\'est inquiétant. Mais sacrifier les vivres est peut-être encore pire."' },
+      food:0, wood:0, moral:5, imprevChance:.35,
+      msg:'Les abris sont solides. Mais vos réserves alimentaires restent insuffisantes pour un long hiver.',
+      histFact:'Les maisons pionnières étaient isolées avec de la mousse, de la boue et des peaux d\'animaux. Certaines familles ne survivaient que grâce à leurs réserves accumulées à l\'automne.',
+      histIco:'🏚️', reflect:'Si tu devais prioriser entre nourriture et abri pour survivre à un hiver rude, que choisirais-tu ?',
+      quiz:{ q:'Avec quoi les pionniers isolaient-ils leurs cabanes en rondins ?', opts:['Laine de mouton importée','Mousse, boue et peaux d\'animaux','Briques de tourbe','Feuilles de maïs séchées'], correct:1, bonus:{wood:8} }
+    }
+  ]
+},
+{
+  id:'H1', season:'❄️ Hiver 1789-1790', emoji:'🌨️',
+  bgColor:'linear-gradient(135deg,#1a3a5c,#2d6090)',
+  title:'Le premier grand blizzard',
+  desc:'Une tempête de neige violente frappe la région pendant trois jours. La visibilité est nulle, le vent est glacial et la température chute dangereusement.',
+  scenFlagEffect:{ ABRI:{ wood:10, note:'Vos abris solides résistent mieux au blizzard — vous consommez moins de bois.' } },
+  choices:[
+    { ico:'🔥', text:'Brûler plus de bois pour maintenir la chaleur',
+      subtitle:'Chauffer intensément pour protéger tout le monde',
+      advisors:{ prudent:'"Il faut absolument maintenir la chaleur. L\'hypothermie tue en quelques heures. Le bois peut être remplacé, une vie non."', optimiste:'"En gardant tout le monde au chaud, on préserve les forces de travail pour quand la tempête sera passée !"', sceptique:'"À ce rythme, nos réserves de bois seront épuisées avant la fin janvier. Et l\'hiver dure jusqu\'en mars..."' },
+      food:0, wood:-25, moral:15, imprevChance:.4,
+      msg:'La chaleur est maintenue, mais votre réserve de bois disparaît à une vitesse inquiétante.',
+      histFact:'Les hivers canadiens étaient souvent mortels pour les colons mal préparés. Les températures pouvaient descendre à -30°C dans certaines régions. Le bois de chauffage était aussi précieux que la nourriture.',
+      histIco:'❄️', reflect:'Comment les pionniers géraient-ils le compromis entre confort immédiat et ressources à long terme ?',
+      quiz:{ q:'À quelle température minimale pouvait-il faire en Ontario en hiver au XVIIIe siècle ?', opts:['-10°C','-20°C','-30°C','-40°C'], correct:2, bonus:{moral:5} }
+    },
+    { ico:'🏠', text:'Se regrouper dans un seul abri pour partager la chaleur',
+      subtitle:'Économiser les ressources grâce à la solidarité',
+      advisors:{ prudent:'"La chaleur humaine partagée, c\'est l\'une des plus vieilles stratégies de survie qui soit. Et elle fonctionne."', optimiste:'"Brillant ! On économise du bois ET on renforce les liens entre les familles. Deux problèmes résolus en même temps !"', sceptique:'"Vingt personnes dans un même espace... si quelqu\'un est malade, tout le monde l\'attrapera. Risque sanitaire réel."' },
+      food:-5, wood:-5, moral:25, grantsFlag:'SOLIDARITE', imprevChance:.2,
+      msg:'En partageant la chaleur, le groupe consomme moins de ressources ET renforce ses liens.',
+      histFact:'La solidarité communautaire était une nécessité de survie pour les pionniers. Se regrouper et partager les ressources n\'était pas seulement une valeur morale — c\'était une stratégie éprouvée.',
+      histIco:'🤝', reflect:'En quoi la solidarité peut-elle être à la fois une valeur morale et une stratégie pratique de survie ?',
+      quiz:{ q:'Quelle maladie touchait les pionniers en hiver à cause d\'un manque de vitamine C ?', opts:['Le diabète','Le scorbut','L\'anémie','La malaria'], correct:1, bonus:{food:8} }
+    },
+    { ico:'🍞', text:'Rationner sévèrement la nourriture',
+      subtitle:'Préserver les vivres en acceptant la faim',
+      advisors:{ prudent:'"Le rationnement est douloureux mais mathématiquement nécessaire. Mieux vaut souffrir maintenant que manquer en mars."', optimiste:'"Si tout le monde accepte le sacrifice, les vivres tiendront jusqu\'au printemps sans problème !"', sceptique:'"Un groupe affamé est un groupe démoralisé. Et un groupe démoralisé fait de mauvaises décisions. Le prix moral sera élevé."' },
+      food:20, wood:0, moral:-20, imprevChance:.35,
+      msg:'Les réserves sont préservées, mais le moral est au plus bas. Des tensions apparaissent dans la communauté.',
+      histFact:'La famine hivernale était une réalité pour beaucoup de communautés pionnières. Les familles rationnaient parfois si sévèrement qu\'elles souffraient de malnutrition. Le scorbut était une maladie courante.',
+      histIco:'🌿', reflect:'Comment le manque de nourriture affecte-t-il les relations dans un groupe ?',
+      quiz:{ q:'Quelle carence nutritionnelle causait le scorbut chez les pionniers ?', opts:['Vitamine A','Vitamine B12','Vitamine C','Vitamine D'], correct:2, bonus:{food:10} }
+    }
+  ]
+},
+{
+  id:'H2', season:'❄️ Hiver 1789-1790', emoji:'🤒',
+  bgColor:'linear-gradient(135deg,#4a1a1a,#8b2020)',
+  title:'La maladie frappe le camp',
+  desc:'Plusieurs membres de la colonie tombent malades — fièvre, toux persistante. Le groupe est affaibli au pire moment.',
+  scenFlagEffect:{
+    MEDECINE:{ food:-5, moral:15, note:'Vos connaissances médicinales traditionnelles réduisent considérablement le coût des soins.' },
+    ALLIANCE:{ food:5,  moral:5,  note:'Vos alliés Anishinaabe envoient des remèdes supplémentaires.' }
+  },
+  choices:[
+    { ico:'🌿', text:'Préparer des remèdes avec les plantes apprises des Anishinaabe',
+      subtitle:'Soigner avec les connaissances traditionnelles',
+      advisors:{ prudent:'"Ces remèdes ont prouvé leur efficacité pendant des millénaires. Il serait imprudent de les ignorer."', optimiste:'"Et si ça marche vraiment bien ? On économise nos vivres ET on guérit tout le monde. C\'est la solution idéale !"', sceptique:'"Nous ne sommes pas des guérisseurs. Si nous utilisons mal ces plantes, on risque d\'empirer les choses. Connaissons-nous vraiment les bonnes doses ?"' },
+      food:-10, wood:0, moral:20, imprevChance:.3,
+      msg:'Les remèdes fonctionnent remarquablement bien. La communauté réalise la valeur des savoirs autochtones.',
+      histFact:'Le thé de cèdre, riche en vitamine C, sauva des explorateurs français du scorbut en 1535. Jacques Cartier vit son équipage guérir grâce aux Iroquoiens.',
+      histIco:'🌲', reflect:'Pourquoi les savoirs médicinaux autochtones ont-ils mis si longtemps à être reconnus par la science ?',
+      quiz:{ q:'Quel explorateur français vit son équipage guéri du scorbut grâce à un remède autochtone en 1535 ?', opts:['Samuel de Champlain','Jacques Cartier','Jean Talon','Louis Hébert'], correct:1, bonus:{food:8} }
+    },
+    { ico:'🍎', text:'Partager les dernières réserves de fruits et baies',
+      subtitle:'Sacrifier les vivres pour restaurer la santé',
+      advisors:{ prudent:'"Une communauté en bonne santé peut refaire ses réserves. Une communauté malade ne peut rien faire du tout."', optimiste:'"Le sacrifice sera récompensé ! Des gens en bonne santé travailleront plus efficacement au printemps."', sceptique:'"Nos réserves sont déjà fragiles. Les dépenser maintenant pourrait nous condamner à la famine en mars."' },
+      food:-25, wood:0, moral:15, imprevChance:.35,
+      msg:'Tout le monde guérit. Mais vos réserves alimentaires sont maintenant dangereusement basses.',
+      histFact:'Les maladies hivernales étaient souvent causées par le scorbut et les infections respiratoires. Les communautés qui conservaient des aliments riches en vitamines survivaient beaucoup mieux.',
+      histIco:'🍎', reflect:'Face à la maladie d\'un membre de ta communauté, jusqu\'où irais-tu dans le partage ?',
+      quiz:{ q:'Quelle vitamine absente en hiver causait le scorbut chez les pionniers ?', opts:['A','B12','C','D'], correct:2, bonus:{food:10} }
+    },
+    { ico:'⛏️', text:'Travailler malgré tout pour ne pas perdre de temps',
+      subtitle:'Maintenir la productivité coûte que coûte',
+      advisors:{ prudent:'"Forcer des malades à travailler, c\'est les condamner à empirer. On perdra bien plus de temps ensuite à les soigner."', optimiste:'"Peut-être que le mouvement et le travail les aideront à récupérer plus vite ? Une légère activité peut être bénéfique..."', sceptique:'"C\'est une erreur grave. Des gens malades font des erreurs de jugement dangereuses. Et si un accident survient ?"' },
+      food:0, wood:15, moral:-25, imprevChance:.45,
+      msg:'Certains se surmenent et leur état s\'aggrave. La productivité de court terme coûte cher à long terme.',
+      histFact:'La pression de la survie poussait certains pionniers à travailler au-delà de leurs limites. Les archives montrent un taux de mortalité élevé dans les premières années en colonie.',
+      histIco:'⛏️', reflect:'Que se passe-t-il quand on ignore les besoins de santé pour "rester productif" ?',
+      quiz:{ q:'Quelle était la principale cause de mortalité dans les premières colonies ontariennes ?', opts:['Les attaques d\'animaux','Les conflits armés','Les maladies et hivers rigoureux','Les crues printanières'], correct:2, bonus:{moral:8} }
+    }
+  ]
+},
+{
+  id:'P1', season:'🌸 Printemps 1790', emoji:'🌱',
+  bgColor:'linear-gradient(135deg,#2d4a1e,#4a7a2e)',
+  title:'Les premières semences',
+  desc:'L\'hiver est survécu ! Le printemps arrive avec ses promesses. Il faut planter pour assurer la nourriture de l\'été.',
+  scenFlagEffect:{ ALLIANCE:{ food:15, note:'Vos alliés Anishinaabe vous enseignent les meilleures techniques de semis pour ce territoire.' } },
+  choices:[
+    { ico:'🌽', text:'Planter les Trois Sœurs : maïs, courge, haricot',
+      subtitle:'Utiliser l\'agriculture autochtone durable',
+      advisors:{ prudent:'"Cette technique a nourri des peuples pendant 3000 ans sur ce territoire précis. La sagesse de l\'expérience mérite le respect."', optimiste:'"Ces trois plantes ensemble, c\'est comme une équipe parfaite ! Elles se protègent mutuellement et enrichissent le sol en même temps."', sceptique:'"Nous ne maîtrisons pas vraiment cette technique. Si nous la faisons mal, nous risquons une mauvaise récolte au pire moment."' },
+      food:0, wood:0, moral:15, imprevChance:.25,
+      msg:'La technique des Trois Sœurs fonctionne à merveille ! Ces trois plantes se soutiennent mutuellement.',
+      histFact:'La technique des Trois Sœurs est une méthode agricole autochtone vieille de 3000 ans. Le maïs sert de tuteur aux haricots qui fixent l\'azote, et la courge protège le sol de l\'érosion.',
+      histIco:'🌽', reflect:'En quoi cette technique est-elle plus durable que de planter une seule culture ?',
+      quiz:{ q:'Quel rôle jouent les haricots dans la technique des Trois Sœurs ?', opts:['Fournir de l\'ombre','Fixer l\'azote dans le sol','Repousser les insectes','Retenir l\'eau'], correct:1, bonus:{food:15} }
+    },
+    { ico:'🌾', text:'Planter du blé comme en Europe',
+      subtitle:'Utiliser des méthodes familières et connues',
+      advisors:{ prudent:'"Ce que nous connaissons, nous le faisons bien. Le blé a nourri nos familles pendant des générations en Europe."', optimiste:'"Le blé pousse partout dans le monde ! Et nous savons exactement quoi en faire — de la farine, du pain, tout ce qui nous manque."', sceptique:'"Ce sol, ce climat, ces insectes — rien n\'est identique à l\'Europe. Les méthodes qui fonctionnaient là-bas ne fonctionneront peut-être pas ici."' },
+      food:0, wood:0, moral:5, imprevChance:.35,
+      msg:'Le blé pousse correctement, mais le sol s\'appauvrit vite. Les méthodes européennes s\'adaptent mal.',
+      histFact:'De nombreux colons essayèrent de reproduire les pratiques agricoles européennes avec des résultats mitigés. Le sol, le climat et les insectes étaient différents. Ceux qui s\'adaptèrent réussirent mieux.',
+      histIco:'🌾', reflect:'Pourquoi les techniques qui fonctionnent dans un endroit ne fonctionnent-elles pas toujours ailleurs ?',
+      quiz:{ q:'Pourquoi les méthodes agricoles européennes étaient-elles moins efficaces en Ontario ?', opts:['Les graines ne germaient pas','Le sol, le climat et les insectes étaient différents','Les pionniers ne savaient pas planter','La religion interdisait certaines cultures'], correct:1, bonus:{food:8} }
+    },
+    { ico:'🐄', text:'Priorité à l\'élevage — animaux pour la viande et le lait',
+      subtitle:'Miser sur une source régulière d\'alimentation animale',
+      advisors:{ prudent:'"L\'élevage fournit du lait, de la viande, des œufs — une variété nutritionnelle que les cultures seules ne donnent pas."', optimiste:'"Des vaches et des chèvres, c\'est de la nourriture assurée tous les jours ! Beaucoup plus fiable que les caprices des récoltes."', sceptique:'"Les animaux consomment aussi des ressources — de la nourriture, du temps, des soins. Et s\'ils tombent malades ?"' },
+      food:15, wood:0, moral:10, imprevChance:.3,
+      msg:'L\'élevage apporte une source régulière de nourriture. Mais le sol n\'est pas encore cultivé.',
+      histFact:'L\'élevage bovin et ovin introduit par les colons européens en Ontario transforma les paysages locaux et eut un impact important sur la végétation indigène.',
+      histIco:'🐄', reflect:'Quels avantages et inconvénients y a-t-il à dépendre principalement de l\'élevage ?',
+      quiz:{ q:'Quel impact l\'introduction de bovins et de moutons eut-elle sur l\'Ontario ?', opts:['Aucun','Ils enrichirent le sol','Ils transformèrent les paysages et affectèrent la végétation','Ils chassèrent les animaux sauvages'], correct:2, bonus:{food:5} }
+    }
+  ]
+},
+{
+  id:'P2', season:'🌸 Printemps 1790', emoji:'⚖️',
+  bgColor:'linear-gradient(135deg,#1a3a5c,#1a5c5c)',
+  title:'La question des terres',
+  desc:'Des représentants du gouvernement britannique arrivent pour délimiter officiellement les terres. Des tensions émergent sur les droits territoriaux.',
+  scenFlagEffect:{ ALLIANCE:{ moral:10, note:'Grâce à votre alliance, des représentants Anishinaabe participent aux négociations.' } },
+  choices:[
+    { ico:'📜', text:'Réclamer formellement vos terres selon la loi britannique',
+      subtitle:'Protéger vos droits légaux dans le système colonial',
+      advisors:{ prudent:'"Les lois existent pour une raison. Nos titres de propriété garantissent notre sécurité juridique à long terme."', optimiste:'"Une fois nos terres légalement enregistrées, personne ne pourra nous les enlever. La sécurité avant tout !"', sceptique:'"Ce système légal ne reconnaît pas les droits des peuples qui vivent ici depuis des millénaires. Sommes-nous à l\'aise avec ça ?"' },
+      food:0, wood:0, moral:10, imprevChance:.25,
+      msg:'Vos titres de propriété sont reconnus. Mais ce système ne prend pas en compte les droits autochtones antérieurs.',
+      histFact:'Après 1783, des milliers de Loyalistes reçurent des terres en Ontario (le Haut-Canada) sans tenir compte des droits ancestraux des nations autochtones.',
+      histIco:'📜', reflect:'Comment se peut-il que le gouvernement donne des terres qui n\'étaient pas vraiment "disponibles" ?',
+      quiz:{ q:'Quel nom portait l\'Ontario sous le régime britannique colonial ?', opts:['La Nouvelle-France','Le Bas-Canada','Le Haut-Canada','Le Territoire du Nord-Ouest'], correct:2, bonus:{moral:5} }
+    },
+    { ico:'🤝', text:'Négocier directement avec les chefs autochtones',
+      subtitle:'Trouver une solution respectueuse pour tous',
+      advisors:{ prudent:'"Une entente directe et respectueuse vaut mieux que mille lois imposées. Elle tiendra dans le temps."', optimiste:'"Ce pourrait être un modèle pour toute la colonie ! Une cohabitation équitable qui profite à tout le monde."', sceptique:'"Les gouvernements n\'aiment pas les accords privés. Cela pourrait créer des complications légales que nous ne maîtrisons pas."' },
+      food:5, wood:5, moral:20, imprevChance:.2,
+      msg:'Une entente de cohabitation est trouvée. Elle reconnaît les droits des deux groupes.',
+      histFact:'Certains colons et nations autochtones établirent des traités de cohabitation. Les réclamations de terres autochtones font encore l\'objet de négociations au Canada aujourd\'hui.',
+      histIco:'🤝', reflect:'Pourquoi est-il important que les accords entre groupes soient équitables et respectés ?',
+      quiz:{ q:'Combien de traités entre le Canada et les nations autochtones sont encore contestés aujourd\'hui ?', opts:['Aucun','Quelques dizaines','Des centaines','Des milliers'], correct:2, bonus:{moral:8} }
+    },
+    { ico:'🙈', text:'Ignorer la question — concentrez-vous sur la survie',
+      subtitle:'Éviter un conflit difficile pour l\'instant',
+      advisors:{ prudent:'"Parfois reporter un problème qu\'on ne peut pas résoudre seul est la sagesse. Mais ce n\'est pas une solution définitive."', optimiste:'"Une chose à la fois. Survivons d\'abord, puis nous réglerons les questions foncières quand nous serons plus forts."', sceptique:'"Les problèmes ignorés ne disparaissent pas — ils grossissent. Ce conflit nous rattrapera, et dans de plus mauvaises conditions."' },
+      food:0, wood:0, moral:-10, imprevChance:.4,
+      msg:'En ignorant le problème, vous évitez un conflit immédiat. Mais les tensions s\'accumulent pour plus tard.',
+      histFact:'L\'ignorance délibérée des droits autochtones caractérisa une grande partie de la politique coloniale. La Loi sur les Indiens de 1876 institutionnalisa cette marginalisation.',
+      histIco:'⚠️', reflect:'Qu\'arrive-t-il quand on ignore un problème plutôt que de le résoudre ?',
+      quiz:{ q:'En quelle année la Loi sur les Indiens fut-elle adoptée au Canada ?', opts:['1867','1876','1890','1920'], correct:1, bonus:{moral:5} }
+    }
+  ]
+},
+{
+  id:'E1', season:'☀️ Été 1790', emoji:'☀️',
+  bgColor:'linear-gradient(135deg,#8b6914,#c4a000)',
+  title:'La prospérité de l\'été',
+  desc:'L\'été amène l\'abondance. Mais il faut déjà penser à l\'hiver prochain. Comment utilisez-vous ce temps précieux ?',
+  scenFlagEffect:{ CBH:{ food:10, note:'Votre partenariat avec la CBH vous donne accès à des provisions estivales supplémentaires.' } },
+  choices:[
+    { ico:'📚', text:'Ouvrir une école pour les enfants de la colonie',
+      subtitle:'Investir dans l\'avenir par l\'éducation',
+      advisors:{ prudent:'"Une communauté instruite prend de meilleures décisions. L\'éducation est l\'investissement le plus durable qui soit."', optimiste:'"Des enfants qui apprennent à lire et calculer deviendront des adultes qui bâtiront une colonie prospère pour les décennies à venir !"', sceptique:'"En plein été, les enfants devraient aider aux champs. Nous manquons de ressources — peut-être que l\'école peut attendre l\'hiver ?"' },
+      food:-10, wood:-15, moral:30, imprevChance:.2,
+      msg:'Les enfants apprennent à lire, écrire et calculer. Investir dans l\'éducation, c\'est investir dans l\'avenir.',
+      histFact:'La Common Schools Act de 1816 organisa le premier réseau d\'écoles publiques du Haut-Canada. L\'alphabétisation était vue comme essentielle à une société démocratique.',
+      histIco:'📚', reflect:'Pourquoi les pionniers ont-ils accordé tant d\'importance à l\'éducation même dans des conditions difficiles ?',
+      quiz:{ q:'Quelle loi organisa le premier réseau d\'écoles publiques du Haut-Canada ?', opts:['L\'Acte constitutionnel de 1791','La Common Schools Act de 1816','La Loi sur l\'instruction publique de 1841','L\'Acte de l\'Union de 1840'], correct:1, bonus:{moral:10} }
+    },
+    { ico:'🏪', text:'Établir un marché commercial avec les villages voisins',
+      subtitle:'Développer l\'économie locale et les échanges',
+      advisors:{ prudent:'"Le commerce, c\'est la sécurité. Avoir des voisins avec qui échanger, c\'est avoir un filet de sécurité pour les mauvaises années."', optimiste:'"Un marché régional, c\'est la naissance d\'une économie ! Notre village pourrait devenir le carrefour de toute la région."', sceptique:'"Les marchés créent aussi des dépendances. Si les voisins manquent, nous manquerons aussi. Attention à ne pas mettre tous nos œufs dans le même panier."' },
+      food:25, wood:10, moral:15, grantsFlag:'CBH', imprevChance:.25,
+      msg:'Les échanges enrichissent tout le monde. Votre village devient un carrefour économique régional.',
+      histFact:'Le commerce entre communautés pionnières en Ontario permit le développement de l\'économie coloniale. Les marchés locaux et les moulins à eau créèrent les premières économies régionales.',
+      histIco:'🏪', reflect:'Quels sont les avantages du commerce entre communautés différentes ?',
+      quiz:{ q:'Quelles villes ontariennes ont des moulins historiques encore préservés ?', opts:['Toronto et Ottawa','Guelph et Kitchener','Kingston et Brockville','Hamilton et London'], correct:1, bonus:{food:8} }
+    },
+    { ico:'🪚', text:'Construire un moulin à eau pour transformer les récoltes',
+      subtitle:'Bâtir une infrastructure productive pour l\'avenir',
+      advisors:{ prudent:'"Un moulin à eau, c\'est une infrastructure qui servira pendant des générations. L\'effort initial est énorme, mais le bénéfice est permanent."', optimiste:'"Avec un moulin, on peut moudre le grain, scier le bois, traiter les récoltes — c\'est révolutionnaire pour notre productivité !"', sceptique:'"Construire un moulin prend des mois et coûte énormément de bois. Si quelque chose tourne mal, on aura tout sacrifié pour rien."' },
+      food:0, wood:-20, moral:20, grantsFlag:'INGENIERIE', imprevChance:.3,
+      msg:'Le moulin sera précieux pour des années. Cette infrastructure transforme la productivité de toute la colonie.',
+      histFact:'Les moulins à eau furent parmi les premières grandes infrastructures des colons en Ontario. Ils permettaient de moudre le grain, scier le bois et fouler les tissus.',
+      histIco:'⚙️', reflect:'Qu\'est-ce qu\'une "infrastructure" et pourquoi est-elle importante pour le développement d\'une communauté ?',
+      quiz:{ q:'À quoi servait un moulin à eau dans les premières colonies ontariennes ?', opts:['Uniquement moudre le grain','Moudre le grain, scier le bois et fouler les tissus','Pomper l\'eau pour l\'irrigation','Fabriquer de l\'électricité'], correct:1, bonus:{wood:10} }
+    }
+  ]
+}
+];
+
+/* ══════════════════════════════════════════════
+   ÉVÉNEMENTS ALÉATOIRES (entre scénarios)
+══════════════════════════════════════════════ */
+var RANDOM_EVENTS = [
+  {
+    emoji:'🐺', desc:'Un loup rôde autour du camp la nuit et a emporté quelques provisions. Que faire ?',
+    choices:[
+      { text:'🏹 Organiser une chasse pour l\'éloigner', food:5, wood:0, moral:10, result:'La chasse est réussie ! Les provisions sont partiellement récupérées.' },
+      { text:'🔦 Monter la garde toute la nuit', food:-5, wood:0, moral:-5, result:'Nuit difficile mais le loup est parti. Tout le monde est épuisé.' }
+    ]
+  },
+  {
+    emoji:'🌿', desc:'Un voyageur solitaire passe par votre camp. Il connaît des raccourcis vers de bonnes terres de chasse.',
+    choices:[
+      { text:'🤝 L\'inviter à partager le repas en échange de ses connaissances', food:-8, wood:0, moral:15, result:'Le voyageur vous enseigne des routes précieuses. L\'échange était profitable.' },
+      { text:'🚪 Le laisser continuer son chemin', food:0, wood:0, moral:-5, result:'Le voyageur repart. Une occasion manquée — plusieurs membres sont déçus.' }
+    ]
+  },
+  {
+    emoji:'⛈️', desc:'Un orage violent a abattu plusieurs grands arbres près du camp.',
+    choices:[
+      { text:'🪚 Récupérer rapidement le bois tombé', food:0, wood:20, moral:5, result:'Bonne initiative ! Le bois de l\'orage vous sera très utile cet hiver.' },
+      { text:'🏠 Vérifier d\'abord les abris', food:0, wood:8, moral:10, result:'Les abris sont intacts. Vous récupérez un peu de bois tout en rassurant le groupe.' }
+    ]
+  },
+  {
+    emoji:'🌸', desc:'Des fleurs sauvages médicinales ont été aperçues dans la forêt voisine.',
+    choices:[
+      { text:'🌿 Récolter et conserver ces plantes', food:10, wood:0, moral:8, result:'Excellente récolte ! Ces plantes serviront de remèdes cet hiver.' },
+      { text:'📝 Noter leur emplacement pour plus tard', food:3, wood:0, moral:4, result:'La carte sera précieuse. Vous savez où trouver des remèdes si besoin.' }
+    ]
+  },
+  {
+    emoji:'🎵', desc:'Une famille organise une soirée musicale improvisée pour remonter le moral.',
+    choices:[
+      { text:'🎶 Tout le monde participe !', food:-5, wood:-3, moral:25, result:'Une soirée mémorable ! Le moral de toute la communauté remonte considérablement.' },
+      { text:'⚒️ Certains continuent à travailler', food:0, wood:5, moral:-8, result:'Le travail avance, mais quelques tensions apparaissent. Le moral avait besoin de cette pause.' }
+    ]
+  },
+  {
+    emoji:'🚜', desc:'Une famille propose d\'échanger du grain contre de l\'aide pour construire leur abri.',
+    choices:[
+      { text:'🤝 Accepter l\'échange', food:12, wood:0, moral:10, result:'Un bon échange équitable. Les deux familles sont satisfaites.' },
+      { text:'❌ Refuser — on manque de temps', food:0, wood:0, moral:-6, result:'La famille est déçue. Une occasion manquée de créer un lien utile.' }
+    ]
+  }
+];
+
+/* ══════════════════════════════════════════════
+   DIFFICULTÉ
+══════════════════════════════════════════════ */
+var DIFFICULTY = {
+  facile:    { food:130, wood:70, moral:90, scenCount:4 },
+  normal:    { food:100, wood:50, moral:80, scenCount:5 },
+  difficile: { food:70,  wood:35, moral:65, scenCount:6 },
+};
+
+/* ══════════════════════════════════════════════
+   ÉTAT
+══════════════════════════════════════════════ */
+var G = {
+  diff:'facile', food:130, wood:70, moral:90,
+  scenarios:[], scenIdx:0, journal:[],
+  pendingChoice:null, activeFlags:{},
+  quizAnswered:false, classeMode:false,
+  classeVotes:[], classeTarget:20, totalVotes:0,
+};
+
+/* ══════════════════════════════════════════════
+   MODE CLASSE
+══════════════════════════════════════════════ */
+function toggleClasseMode() {
+  G.classeMode = !G.classeMode;
+  var btn = document.getElementById('classe-toggle');
+  var badge = document.getElementById('classe-badge');
+  btn.classList.toggle('active', G.classeMode);
+  btn.textContent = G.classeMode ? '✓ Mode Classe activé' : '🏫 Mode Classe (vote collectif)';
+  badge.style.display = G.classeMode ? 'block' : 'none';
+}
+function buildVotePanel(s) {
+  var panel = document.getElementById('vote-panel');
+  if (!G.classeMode) { panel.style.display = 'none'; return; }
+  G.classeVotes = s.choices.map(function(){ return 0; });
+  G.totalVotes = 0;
+  panel.style.display = 'block';
+  var results = document.getElementById('vote-results');
+  results.innerHTML = '';
+  s.choices.forEach(function(c, i) {
+    var row = document.createElement('div'); row.className = 'vote-row';
+    row.innerHTML = '<span class="vote-label">' + c.ico + ' ' + c.text.substring(0,32) + (c.text.length>32?'…':'') + '</span>'
+      + '<div class="vote-track"><div class="vote-track-fill" id="vfill-'+i+'" style="width:0%"></div></div>'
+      + '<span class="vote-pct" id="vpct-'+i+'">0%</span><span class="vote-n" id="vn-'+i+'">(0)</span>';
+    results.appendChild(row);
+  });
+  document.getElementById('vote-target-label').textContent = 'Cible : ' + G.classeTarget;
+  document.getElementById('vote-count-label').textContent = '0 votes';
+  document.getElementById('vote-progress-fill').style.width = '0%';
+  document.getElementById('btn-apply-vote').style.display = 'none';
+}
+function registerVote(idx) {
+  if (!G.classeMode) return;
+  G.classeVotes[idx]++; G.totalVotes++;
+  var total = Math.max(G.totalVotes,1);
+  G.classeVotes.forEach(function(v,i){
+    var pct = Math.round(v/total*100);
+    var f = document.getElementById('vfill-'+i); if(f) f.style.width = pct+'%';
+    var p = document.getElementById('vpct-'+i); if(p) p.textContent = pct+'%';
+    var n = document.getElementById('vn-'+i); if(n) n.textContent = '('+v+')';
+  });
+  document.getElementById('vote-count-label').textContent = G.totalVotes + ' vote' + (G.totalVotes>1?'s':'');
+  document.getElementById('vote-progress-fill').style.width = Math.min(100,Math.round(G.totalVotes/G.classeTarget*100))+'%';
+  if (G.totalVotes >= G.classeTarget) document.getElementById('btn-apply-vote').style.display = 'block';
+}
+function applyClasseVote() {
+  var max = -1, idx = 0;
+  G.classeVotes.forEach(function(v,i){ if(v>max){max=v;idx=i;} });
+  document.getElementById('vote-panel').style.display = 'none';
+  document.getElementById('btn-apply-vote').style.display = 'none';
+  document.querySelectorAll('.choice-btn').forEach(function(b){ b.disabled=true; });
+  openDecisionWindow(G.scenarios[G.scenIdx].choices[idx]);
+}
+
+/* ══════════════════════════════════════════════
+   SÉLECTION + DÉMARRAGE
+══════════════════════════════════════════════ */
+function selectDiff(diff, el) {
+  G.diff = diff;
+  document.querySelectorAll('.diff-card').forEach(function(c){ c.classList.remove('selected'); });
+  el.classList.add('selected');
+}
+function startGame() {
+  var cfg = DIFFICULTY[G.diff];
+  G.food=cfg.food; G.wood=cfg.wood; G.moral=cfg.moral;
+  G.scenIdx=0; G.journal=[]; G.activeFlags={}; G.quizAnswered=false;
+  var pool = ALL_SCENARIOS.slice(); shuffle(pool);
+  var mandatory = pool.filter(function(s){ return s.id==='A1'; });
+  var rest = pool.filter(function(s){ return s.id!=='A1'; });
+  G.scenarios = mandatory.concat(rest).slice(0, cfg.scenCount);
+  document.getElementById('difficulty-screen').style.display='none';
+  document.getElementById('resources-bar').style.display='grid';
+  document.getElementById('game-card').style.display='block';
+  document.getElementById('journal').style.display='block';
+  document.getElementById('flags-bar').style.display='flex';
+  updateResourceUI(null); buildPips(); renderScenario();
+}
+
+/* ══════════════════════════════════════════════
+   PIPS
+══════════════════════════════════════════════ */
+function buildPips() {
+  var c = document.getElementById('day-pips'); c.innerHTML='';
+  for (var i=0;i<G.scenarios.length;i++){
+    var p=document.createElement('div'); p.className='pip'; p.id='pip-'+i; c.appendChild(p);
+  }
+  updatePips();
+}
+function updatePips() {
+  for (var i=0;i<G.scenarios.length;i++){
+    var p=document.getElementById('pip-'+i); if(!p) continue;
+    p.className='pip';
+    if(i<G.scenIdx) p.classList.add('done');
+    else if(i===G.scenIdx) p.classList.add('current');
+  }
+}
+
+/* ══════════════════════════════════════════════
+   RENDU SCÉNARIO
+══════════════════════════════════════════════ */
+function renderScenario() {
+  if (G.scenIdx>=G.scenarios.length){ endGame(); return; }
+  var s = G.scenarios[G.scenIdx];
+  G.quizAnswered=false;
+  document.getElementById('feedback-zone').style.display='none';
+  // Flag notice
+  var notice = document.getElementById('flag-impact-notice');
+  notice.classList.remove('show');
+  var noticeText='';
+  if (s.scenFlagEffect) {
+    for (var fid in s.scenFlagEffect) {
+      if (G.activeFlags[fid] && s.scenFlagEffect[fid].note) noticeText += FLAGS[fid].label + ' — ' + s.scenFlagEffect[fid].note + ' ';
+    }
+  }
+  if (noticeText){ document.getElementById('flag-impact-text').textContent=noticeText.trim(); notice.classList.add('show'); }
+  document.getElementById('illus-emoji').textContent=s.emoji;
+  document.getElementById('illus-bg').style.background=s.bgColor;
+  document.getElementById('season-label').textContent=s.season;
+  document.getElementById('scenario-title').textContent=s.title;
+  document.getElementById('scenario-desc').textContent=s.desc;
+  updatePips(); buildVotePanel(s);
+  var container = document.getElementById('choices-container');
+  container.innerHTML='';
+  s.choices.forEach(function(c,i){
+    var btn=document.createElement('button'); btn.className='choice-btn';
+    btn.innerHTML='<span class="choice-ico">'+c.ico+'</span>'
+      +'<span class="choice-text"><div>'+c.text+'</div>'
+      +(c.subtitle?'<div class="choice-subtitle">'+c.subtitle+'</div>':'')
+      +'</span><span class="choice-arrow">→</span>';
+    btn.onclick=(function(choice,idx){ return function(){
+      if(G.classeMode){ registerVote(idx); var a=this.querySelector('.choice-arrow'); if(a){a.textContent='+1';a.style.opacity='1';} var self=this; setTimeout(function(){var v=self.querySelector('.choice-arrow');if(v){v.textContent='→';}},600); }
+      else { openDecisionWindow(choice); }
+    }; })(c,i);
+    container.appendChild(btn);
+  });
+}
+
+/* ══════════════════════════════════════════════
+   FENÊTRE DÉCISIONNELLE
+══════════════════════════════════════════════ */
+function openDecisionWindow(choice) {
+  G.pendingChoice = choice;
+  document.getElementById('dec-choice-title').textContent = choice.ico + ' ' + choice.text;
+  var adv = choice.advisors || { prudent:'"Agis avec sagesse et prudence."', optimiste:'"Confie-toi en l\'avenir !"', sceptique:'"Méfie-toi des conséquences cachées."' };
+  document.getElementById('adv-prudent').textContent = adv.prudent;
+  document.getElementById('adv-optimiste').textContent = adv.optimiste;
+  document.getElementById('adv-sceptique').textContent = adv.sceptique;
+  document.getElementById('decision-overlay').classList.add('show');
+}
+function closeDecision() {
+  G.pendingChoice = null;
+  document.getElementById('decision-overlay').classList.remove('show');
+}
+function confirmDecision() {
+  document.getElementById('decision-overlay').classList.remove('show');
+  executeChoice(G.pendingChoice);
+}
+
+/* ══════════════════════════════════════════════
+   EXÉCUTION DU CHOIX + IMPRÉVU
+══════════════════════════════════════════════ */
+function executeChoice(choice) {
+  var s = G.scenarios[G.scenIdx];
+  var fd=choice.food, wd=choice.wood, md=choice.moral;
+
+  // Appliquer effets de flags scénario
+  if (s.scenFlagEffect) {
+    for (var fid in s.scenFlagEffect) {
+      if (G.activeFlags[fid]) {
+        var eff = s.scenFlagEffect[fid];
+        if(eff.food) fd+=eff.food; if(eff.wood) wd+=eff.wood; if(eff.moral) md+=eff.moral;
+      }
+    }
+  }
+  // Appliquer effets de flags du choix lui-même
+  if (choice.flagEffect) {
+    for (var fid2 in choice.flagEffect) {
+      if (G.activeFlags[fid2]) {
+        var eff2 = choice.flagEffect[fid2];
+        if(eff2.food) fd+=eff2.food; if(eff2.wood) wd+=eff2.wood; if(eff2.moral) md+=eff2.moral;
+      }
+    }
+  }
+  // SOLIDARITE: plancher moral
+  if (G.activeFlags['SOLIDARITE'] && G.moral+md < 20) md = 20-G.moral;
+
+  // Tirer un imprévu
+  var imprev = null;
+  var chance = choice.imprevChance || 0.3;
+  var roll = Math.random();
+  if (roll < chance) {
+    // Mauvais imprévu
+    var pool = IMPREVUS.mauvais;
+    imprev = pool[Math.floor(Math.random()*pool.length)];
+    imprev = { type:'mauvais', ico:imprev.ico, label:imprev.label, desc:imprev.desc, food:imprev.food, wood:imprev.wood, moral:imprev.moral };
+  } else if (roll < chance*1.8) {
+    // Bon imprévu
+    var pool2 = IMPREVUS.bons;
+    imprev = pool2[Math.floor(Math.random()*pool2.length)];
+    imprev = { type:'bon', ico:imprev.ico, label:imprev.label, desc:imprev.desc, food:imprev.food, wood:imprev.wood, moral:imprev.moral };
+  } else if (roll < chance*2.2) {
+    // Neutre
+    var pool3 = IMPREVUS.neutres;
+    imprev = pool3[Math.floor(Math.random()*pool3.length)];
+    imprev = { type:'neutre', ico:imprev.ico, label:imprev.label, desc:imprev.desc, food:imprev.food, wood:imprev.wood, moral:imprev.moral };
+  }
+
+  // Appliquer imprévu
+  if (imprev) {
+    fd += (imprev.food||0); wd += (imprev.wood||0); md += (imprev.moral||0);
+  }
+
+  // Flags accordés
+  var newFlagId = null;
+  if (choice.grantsFlag && !G.activeFlags[choice.grantsFlag]) { G.activeFlags[choice.grantsFlag]=true; newFlagId=choice.grantsFlag; }
+  if (choice.grantsFlag2 && !G.activeFlags[choice.grantsFlag2]) { G.activeFlags[choice.grantsFlag2]=true; if(!newFlagId) newFlagId=choice.grantsFlag2; }
+
+  // Appliquer aux ressources
+  var prevFood=G.food, prevWood=G.wood, prevMoral=G.moral;
+  G.food  = Math.max(0, Math.min(200, G.food+fd));
+  G.wood  = Math.max(0, Math.min(200, G.wood+wd));
+  G.moral = Math.max(0, Math.min(100, G.moral+md));
+
+  // Journal
+  G.journal.push({ scene:s.title, choice:choice.text, deltas:{food:fd,wood:wd,moral:md}, flagGranted:newFlagId, imprev:imprev });
+
+  // Désactiver boutons
+  document.querySelectorAll('.choice-btn').forEach(function(b){ b.disabled=true; });
+
+  // Montrer la révélation
+  showReveal(choice, fd, wd, md, imprev, newFlagId);
+
+  if (G.food<=0 || G.moral<=0) setTimeout(endGame, 4000);
+}
+
+/* ══════════════════════════════════════════════
+   RÉVÉLATION
+══════════════════════════════════════════════ */
+function showReveal(choice, fd, wd, md, imprev, newFlagId) {
+  document.getElementById('reveal-ico').textContent = choice.ico;
+
+  // Imprévu
+  var banner = document.getElementById('imprev-banner');
+  banner.className = 'imprev-banner';
+  if (imprev) {
+    banner.classList.add('show', imprev.type);
+    document.getElementById('imprev-ico-big').textContent = imprev.ico;
+    var labels = { bon:'✨ Bonne surprise !', mauvais:'⚡ Coup du sort !', neutre:'🎲 Hasard de la vie' };
+    document.getElementById('imprev-label').textContent = labels[imprev.type] || 'Imprévu';
+    document.getElementById('imprev-desc').textContent = imprev.desc;
+  }
+
+  // Compteurs
+  var counters = document.getElementById('reveal-counters');
+  counters.innerHTML = '';
+  function makeCounter(ico, val, label, cur) {
+    var cls = val>0?'up':val<0?'down':'flat';
+    var sign = val>0?'+':'';
+    var div = document.createElement('div'); div.className='reveal-counter '+cls;
+    div.innerHTML='<span class="rc-ico">'+ico+'</span>'
+      +'<span class="rc-delta">'+sign+val+'</span>'
+      +'<span class="rc-total">'+label+' : '+cur+'</span>';
+    counters.appendChild(div);
+  }
+  makeCounter('🍞', fd, 'Vivres', G.food);
+  makeCounter('🪵', wd, 'Bois',   G.wood);
+  makeCounter('😊', md, 'Moral',  G.moral+'%');
+
+  // Nouveau flag
+  var flagDiv = document.getElementById('reveal-flag');
+  if (newFlagId && FLAGS[newFlagId]) {
+    var f = FLAGS[newFlagId];
+    document.getElementById('reveal-flag-ico').textContent = f.label.split(' ')[0];
+    document.getElementById('reveal-flag-text').textContent = 'Alliance acquise : ' + f.label;
+    document.getElementById('reveal-flag-desc').textContent = f.effect;
+    flagDiv.classList.add('show');
+  } else { flagDiv.classList.remove('show'); }
+
+  // Narration
+  document.getElementById('reveal-narrative').innerHTML = '<strong>' + choice.ico + ' ' + choice.text + ' —</strong> ' + choice.msg;
+
+  updateResourceUI(null);
+  updateFlagsBar();
+  updateJournal();
+
+  document.getElementById('reveal-overlay').classList.add('show');
+}
+
+function closeReveal() {
+  document.getElementById('reveal-overlay').classList.remove('show');
+  // Afficher le feedback historique
+  var choice = G.journal[G.journal.length-1];
+  showHistoricalFeedback(G.scenarios[G.scenIdx].choices.find(function(c){ return c.text===choice.choice; }) || G.scenarios[G.scenIdx].choices[0]);
+}
+
+function showHistoricalFeedback(choice) {
+  document.getElementById('hist-ico').textContent = choice.histIco || '📜';
+  document.getElementById('hist-text').textContent = choice.histFact || '';
+  document.getElementById('reflect-q').textContent = choice.reflect || '';
+  var quizDiv = document.getElementById('mini-quiz');
+  if (choice.quiz) {
+    document.getElementById('quiz-q').textContent = choice.quiz.q;
+    var optsDiv = document.getElementById('quiz-opts');
+    optsDiv.innerHTML='';
+    var resultDiv = document.getElementById('quiz-result');
+    resultDiv.style.display='none'; G.quizAnswered=false;
+    choice.quiz.opts.forEach(function(opt, i){
+      var btn=document.createElement('button'); btn.className='quiz-opt'; btn.textContent=opt;
+      btn.onclick=(function(idx){ return function(){
+        if(G.quizAnswered) return; G.quizAnswered=true;
+        document.querySelectorAll('.quiz-opt').forEach(function(b){ b.disabled=true; });
+        var correct = choice.quiz.correct;
+        if(idx===correct){
+          btn.classList.add('correct'); resultDiv.className='quiz-result ok';
+          var msg='✓ Bonne réponse !'; var b=choice.quiz.bonus||{};
+          if(b.food){G.food=Math.min(200,G.food+(b.food||0));msg+=' +'+b.food+' 🍞';}
+          if(b.moral){G.moral=Math.min(100,G.moral+(b.moral||0));msg+=' +'+b.moral+'% 😊';}
+          if(b.wood){G.wood=Math.min(200,G.wood+(b.wood||0));msg+=' +'+b.wood+' 🪵';}
+          resultDiv.textContent=msg; updateResourceUI(null);
+        } else {
+          btn.classList.add('wrong');
+          document.querySelectorAll('.quiz-opt')[correct].classList.add('correct');
+          resultDiv.className='quiz-result ko';
+          resultDiv.textContent='✗ Pas tout à fait. Bonne réponse : '+choice.quiz.opts[correct];
+        }
+        resultDiv.style.display='block';
+      }; })(i);
+      optsDiv.appendChild(btn);
+    });
+    quizDiv.style.display='block';
+  } else { quizDiv.style.display='none'; }
+  document.getElementById('feedback-zone').style.display='block';
+  document.getElementById('feedback-zone').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+/* ══════════════════════════════════════════════
+   RESSOURCES UI
+══════════════════════════════════════════════ */
+function updateResourceUI(deltas) {
+  setGauge('food',G.food,200,'#d97706',deltas?deltas.food:null);
+  setGauge('wood',G.wood,200,'#8b4513',deltas?deltas.wood:null);
+  setGauge('moral',G.moral,100,'#2d4a1e',deltas?deltas.moral:null);
+}
+function setGauge(id,val,max,color,delta) {
+  var pct=Math.round(val/max*100);
+  var fill=document.getElementById('bar-'+id);
+  var valEl=document.getElementById('val-'+id);
+  var gauge=document.getElementById('gauge-'+id);
+  var fc=color;
+  if(pct<=20){fc='#dc2626';gauge.classList.add('danger');}else{gauge.classList.remove('danger');}
+  if(pct>20&&pct<=40) fc='#d97706';
+  fill.style.width=pct+'%'; fill.style.background=fc;
+  valEl.textContent=val;
+  if(delta&&delta!==0){
+    var d=document.createElement('span'); d.className='res-delta';
+    d.style.color=delta>0?'#4ade80':'#f87171';
+    d.textContent=(delta>0?'+':'')+delta;
+    valEl.parentNode.appendChild(d);
+    setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d);},800);
+  }
+}
+
+/* FLAGS BAR */
+function updateFlagsBar() {
+  var bar=document.getElementById('flags-bar'); bar.innerHTML='';
+  var count=0;
+  for(var fid in G.activeFlags){ if(G.activeFlags[fid]&&FLAGS[fid]){
+    var f=FLAGS[fid]; var pill=document.createElement('div');
+    pill.className='flag-pill '+f.type; pill.title=f.desc+' — '+f.effect; pill.textContent=f.label;
+    bar.appendChild(pill); count++;
+  }}
+  bar.style.display=count>0?'flex':'none';
+}
+
+/* JOURNAL */
+function updateJournal() {
+  var c=document.getElementById('journal-entries'); c.innerHTML='';
+  G.journal.forEach(function(e,i){
+    var row=document.createElement('div'); row.className='journal-entry';
+    var d=e.deltas; var ch=[];
+    if(d.food) ch.push((d.food>0?'+':'')+d.food+' 🍞');
+    if(d.wood) ch.push((d.wood>0?'+':'')+d.wood+' 🪵');
+    if(d.moral) ch.push((d.moral>0?'+':'')+d.moral+'% 😊');
+    var imp = e.imprev ? ' <span class="journal-imprev">· '+(e.imprev.type==='bon'?'✨':'⚡')+' '+e.imprev.label+'</span>' : '';
+    var flag = e.flagGranted ? ' <span style="color:var(--or);font-size:.72rem;">⚡ '+FLAGS[e.flagGranted].label+'</span>' : '';
+    row.innerHTML='<span class="journal-day">Étape '+(i+1)+'</span><span>'+e.choice+flag+imp+' <span style="opacity:.45;font-size:.78rem;">'+ch.join(' · ')+'</span></span>';
+    c.appendChild(row);
+  });
+}
+
+/* ══════════════════════════════════════════════
+   NAVIGATION + ÉVÉNEMENTS ALÉATOIRES
+══════════════════════════════════════════════ */
+function nextScenario() {
+  G.scenIdx++;
+  document.getElementById('feedback-zone').style.display='none';
+  if (G.scenIdx<G.scenarios.length && Math.random()<0.35) showRandomEvent();
+  else continueToNext();
+}
+function showRandomEvent() {
+  var ev = RANDOM_EVENTS[Math.floor(Math.random()*RANDOM_EVENTS.length)];
+  document.getElementById('re-emoji').textContent=ev.emoji;
+  document.getElementById('re-desc').textContent=ev.desc;
+  var cd=document.getElementById('re-choices'); cd.innerHTML='';
+  ev.choices.forEach(function(c){
+    var btn=document.createElement('button'); btn.className='re-choice-btn';
+    var tags=[]; if(c.food) tags.push((c.food>0?'+':'')+c.food+' 🍞'); if(c.wood) tags.push((c.wood>0?'+':'')+c.wood+' 🪵'); if(c.moral) tags.push((c.moral>0?'+':'')+c.moral+'% 😊');
+    btn.innerHTML='<span>'+c.text+'</span><span style="opacity:.45;font-size:.8rem;margin-left:auto;">'+tags.join(' ')+'</span>';
+    btn.onclick=(function(ch){ return function(){
+      G.food=Math.max(0,Math.min(200,G.food+(ch.food||0)));
+      G.wood=Math.max(0,Math.min(200,G.wood+(ch.wood||0)));
+      G.moral=Math.max(0,Math.min(100,G.moral+(ch.moral||0)));
+      updateResourceUI(null);
+      document.getElementById('re-desc').textContent=ch.result;
+      document.getElementById('re-choices').innerHTML='<button class="re-choice-btn" style="justify-content:center;font-weight:700;" onclick="closeRandomEvent()">Continuer l\'aventure →</button>';
+    }; })(c);
+    cd.appendChild(btn);
+  });
+  document.getElementById('random-event-overlay').classList.add('show');
+}
+function closeRandomEvent(){ document.getElementById('random-event-overlay').classList.remove('show'); continueToNext(); }
+function continueToNext(){
+  if(G.scenIdx>=G.scenarios.length){endGame();return;}
+  renderScenario(); window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ══════════════════════════════════════════════
+   FIN DE JEU
+══════════════════════════════════════════════ */
+function endGame() {
+  ['resources-bar','game-card','journal','flags-bar','classe-badge'].forEach(function(id){ var el=document.getElementById(id); if(el) el.style.display='none'; });
+  document.getElementById('end-screen').style.display='block';
+  var score=G.food+G.wood+G.moral;
+  var emoji,title,subtitle,desc;
+  if(G.food<=0){emoji='💀';title='La famine a frappé';subtitle='La colonie n\'a pas survécu';desc='Les vivres ont manqué avant le printemps. Votre communauté a dû se disperser. Mais chaque échec enseigne quelque chose de précieux.';}
+  else if(G.moral<=0){emoji='💔';title='L\'esprit est brisé';subtitle='La colonie s\'est fragmentée';desc='Malgré des ressources suffisantes, le moral s\'est effondré. L\'unité est aussi indispensable que les vivres.';}
+  else if(score>=250){emoji='🏰';title='Un village prospère';subtitle='✦ La colonie a prospéré ✦';desc='Félicitations ! Vos décisions équilibrées ont mené votre colonie vers la prospérité. En 1810, votre village est devenu l\'un des plus importants de la région.';confetti(30);}
+  else if(score>=150){emoji='🌱';title='La survie assurée';subtitle='Un avenir incertain mais possible';desc='Vous avez survécu à cette première année difficile, mais de justesse. Le printemps arrive avec ses défis.';}
+  else{emoji='❄️';title='Un hiver rude';subtitle='La colonie tient à peine';desc='Les conditions ont été très difficiles. L\'histoire des pionniers était pleine d\'échecs et de recommencements — comme la vie.';}
+  document.getElementById('end-emoji').textContent=emoji;
+  document.getElementById('end-title').textContent=title;
+  document.getElementById('end-subtitle').textContent=subtitle;
+  document.getElementById('end-desc').textContent=desc;
+  document.getElementById('es-food').textContent=G.food;
+  document.getElementById('es-wood').textContent=G.wood;
+  document.getElementById('es-moral').textContent=G.moral+'%';
+  var recap=document.getElementById('recap-choices'); recap.innerHTML='';
+  G.journal.forEach(function(e,i){
+    var row=document.createElement('div'); row.className='end-recap-item';
+    var imp=e.imprev?'<span style="font-size:.8rem;color:var(--gris);"> ('+(e.imprev.type==='bon'?'✨ '+e.imprev.label:'⚡ '+e.imprev.label)+')</span>':'';
+    row.innerHTML='<span class="erc-ico">📌</span><span><strong>'+e.scene+' :</strong> '+e.choice+imp+'</span>';
+    recap.appendChild(row);
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* EXPORT */
+function exportJournal() {
+  var lines=['L\'ODYSSÉE DES PIONNIERS — Journal de bord','Date : '+new Date().toLocaleDateString('fr-CA'),'Mode : '+(G.classeMode?'Classe (vote collectif)':'Individuel'),'Difficulté : '+G.diff,''];
+  lines.push('── DÉCISIONS ──');
+  G.journal.forEach(function(e,i){
+    lines.push('\nÉtape '+(i+1)+' : '+e.scene);
+    lines.push('Choix : '+e.choice);
+    var d=e.deltas; var ch=[];
+    if(d.food) ch.push((d.food>0?'+':'')+d.food+' vivres');
+    if(d.wood) ch.push((d.wood>0?'+':'')+d.wood+' bois');
+    if(d.moral) ch.push((d.moral>0?'+':'')+d.moral+'% moral');
+    lines.push('Conséquences réelles : '+ch.join(', '));
+    if(e.imprev) lines.push('Imprévu : '+(e.imprev.type==='bon'?'✨':e.imprev.type==='mauvais'?'⚡':'🎲')+' '+e.imprev.label+' — '+e.imprev.desc);
+    if(e.flagGranted) lines.push('Alliance acquise : '+FLAGS[e.flagGranted].label);
+  });
+  lines.push('\n── RÉSULTATS FINAUX ──');
+  lines.push('Vivres : '+G.food+' | Bois : '+G.wood+' | Moral : '+G.moral+'%');
+  lines.push('\n── QUESTIONS DE RÉFLEXION POUR LA CLASSE ──');
+  lines.push('1. Quel imprévu vous a le plus surpris·e ? Était-il évitable ?');
+  lines.push('2. Y a-t-il un choix "évidemment" bon ? Pourquoi est-ce si difficile en réalité ?');
+  lines.push('3. Quels parallèles avec la société ontarienne d\'aujourd\'hui ?');
+  var blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'});
+  var url=URL.createObjectURL(blob); var a=document.createElement('a');
+  a.href=url; a.download='journal_pionniers.txt'; a.click(); URL.revokeObjectURL(url);
+}
+
+/* RESTART */
+function restartGame(){
+  document.getElementById('end-screen').style.display='none';
+  document.getElementById('difficulty-screen').style.display='block';
+  document.querySelectorAll('.diff-card').forEach(function(c){c.classList.remove('selected');});
+  document.querySelector('.diff-card').classList.add('selected');
+  G.diff='facile'; G.activeFlags={};
+}
+function showDiffSelect(){ restartGame(); }
+
+/* UTILS */
+function shuffle(arr){ for(var i=arr.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=arr[i];arr[i]=arr[j];arr[j]=t;} }
+function confetti(n){
+  var cols=['#b8860b','#daa520','#8b4513','#2d4a1e','#6b1a1a','#f2e8d0'];
+  for(var i=0;i<n;i++){ (function(j){ setTimeout(function(){
+    var el=document.createElement('div'); el.className='cf';
+    el.style.cssText='left:'+Math.random()*100+'vw;top:-8px;width:'+(Math.random()*8+4)+'px;height:'+(Math.random()*8+4)+'px;background:'+cols[j%cols.length]+';animation-duration:'+(Math.random()*2+1.5)+'s;border-radius:'+(Math.random()>.5?'50%':'2px')+';';
+    document.body.appendChild(el); setTimeout(function(){el.remove();},3500);
+  },j*40);})(i); }
+}
+</script>
+</body>
+</html>

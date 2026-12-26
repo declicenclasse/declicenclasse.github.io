@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'Œil du correcteur</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Mise en page : une feuille de cahier lignée à gauche (le texte à corriger), le pupitre du correcteur à droite. Thème clair unique, voulu pour le TBI. */
+:root{
+  color-scheme:light;
+  --paper:#EEF3FA; --sheet:#FFFFFF; --ink:#17233F; --muted:#55627F; --line:#D3DDEC;
+  --pen:#2B4BD8; --pen-soft:#E4EAFE; --err:#DD3352; --err-soft:#FFE8EC;
+  --ok:#0B7F57; --ok-soft:#DCF5E9; --hl:#FFE36E; --hl-soft:#FFF4BF; --margin:#F2AEBB;
+  --display:"Fredoka","Nunito","Trebuchet MS",sans-serif;
+  --body:"Nunito","Segoe UI",Arial,sans-serif;
+  --fs:clamp(1.2rem,1rem + 0.85vw,1.7rem);
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.5;overflow-x:hidden}
+#app{max-width:1280px;margin:0 auto;padding-inline:20px;padding-block:18px 28px;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.15}
+p{margin:0}
+button{font-family:inherit;font-size:1rem;color:inherit;cursor:pointer}
+button:focus-visible,.can:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;min-height:54px;text-align:left}
+.brand .eye{width:46px;height:46px;border-radius:50%;background:var(--pen);display:grid;place-items:center;flex:none}
+.brand .eye i{width:18px;height:18px;border-radius:50%;background:var(--sheet);border:5px solid var(--ink);display:block}
+.brand b{font-family:var(--display);font-size:1.5rem;font-weight:700}
+.rank{background:var(--sheet);border:2px solid var(--line);border-radius:999px;padding:8px 18px;font-weight:800;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rank span{color:var(--pen)}
+.stars{color:#E0A100;letter-spacing:2px;font-size:1.15em}
+
+.hero{display:flex;flex-direction:column;gap:10px;max-width:46rem}
+.hero h1{font-size:clamp(2rem,1.4rem + 2.6vw,3.4rem)}
+.hero h1 u{text-decoration:underline wavy var(--err);text-decoration-thickness:3px;text-underline-offset:8px}
+.hero p{font-size:1.2rem;color:var(--muted)}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px}
+.grade{background:var(--sheet);border:2px solid var(--line);border-radius:18px;padding:20px;text-align:left;display:flex;flex-direction:column;gap:10px;min-height:54px;transition:transform .15s,border-color .15s}
+.grade:hover{border-color:var(--pen);transform:translateY(-3px)}
+.grade strong{font-family:var(--display);font-size:2rem;color:var(--pen)}
+.grade small{font-size:.95rem;color:var(--muted);line-height:1.4}
+.grade em{font-style:normal;font-weight:800}
+
+.back{background:var(--sheet);border:2px solid var(--line);border-radius:14px;min-height:54px;padding:0 20px;font-weight:800}
+.back:hover{border-color:var(--pen)}
+.ghead{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.ghead h2{font-size:2.1rem}
+.focus{color:var(--muted);max-width:52rem}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.lvl{background:var(--sheet);border:2px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.lvl h3{font-size:1.45rem}
+.lvl .n{font-family:var(--display);color:var(--pen);font-weight:600;font-size:.95rem;letter-spacing:.06em;text-transform:uppercase}
+.lvl p{color:var(--muted);font-size:1rem}
+.txt{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:62px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--paper);text-align:left;width:100%}
+.txt:hover{border-color:var(--pen);background:var(--pen-soft)}
+.txt b{display:block;font-weight:800}
+.txt i{font-style:normal;font-size:.85rem;color:var(--muted)}
+
+.pbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.pbar h2{font-size:1.5rem;flex:1 1 14rem;min-width:0}
+.pbar h2 small{display:block;font-family:var(--body);font-size:.9rem;color:var(--muted);font-weight:700}
+.count{background:var(--ink);color:var(--sheet);border-radius:999px;padding:10px 18px;font-weight:800;font-variant-numeric:tabular-nums}
+.ink{background:var(--pen-soft);color:var(--pen);border-radius:999px;padding:10px 18px;font-weight:800;font-variant-numeric:tabular-nums}
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,390px);gap:18px;align-items:start}
+.sheet{background-color:var(--sheet);border-radius:6px 18px 18px 6px;box-shadow:0 2px 0 var(--line),0 10px 24px rgba(23,35,63,.08);
+  font-size:var(--fs);line-height:2.3;font-weight:700;padding:0 1.1em 1em 2.7em;min-width:0;
+  background-image:linear-gradient(90deg,transparent 1.9em,var(--margin) 1.9em,var(--margin) calc(1.9em + 2px),transparent calc(1.9em + 2px)),
+  repeating-linear-gradient(transparent 0,transparent calc(2.3em - 1px),var(--line) calc(2.3em - 1px),var(--line) 2.3em)}
+.w{border-radius:6px;padding:0 1px}
+.sent{border-radius:8px;transition:opacity .2s;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.sheet.inq .sent{opacity:.5}
+.sheet.inq .sent.cur{opacity:1;background:var(--hl-soft)}
+.sheet.hunt .sent.cur .can{cursor:pointer}
+.sheet.hunt .sent.cur .can:hover{background:var(--pen-soft)}
+.sus{text-decoration:underline wavy var(--err);text-decoration-thickness:2.5px;text-underline-offset:7px}
+.hl{background:var(--hl-soft)}
+.w.sel,.sheet.hunt .sent.cur .w.sel:hover{background:var(--hl)}
+.fixed{color:var(--ok);background:var(--ok-soft);font-weight:800;padding:0 5px}
+.okw{text-decoration:underline dotted var(--ok);text-underline-offset:7px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.w.shake{display:inline-block}
+
+.desk{background:var(--sheet);border:2px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px;position:sticky;top:12px;min-width:0}
+.desk h3{font-size:1.3rem}
+.msg{background:var(--pen-soft);border-radius:12px;padding:12px 14px;font-weight:700}
+.msg.bad{background:var(--err-soft)}
+.msg.good{background:var(--ok-soft)}
+.steps{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{display:flex;gap:12px;align-items:center;counter-increment:s}
+.steps li::before{content:counter(s);font-family:var(--display);font-weight:700;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--sheet);display:grid;place-items:center;flex:none}
+.codes{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--ink);border-radius:999px;padding:3px 12px 3px 4px;font-weight:800;font-size:.95rem}
+.chip b{font-family:var(--display);background:var(--ink);color:var(--sheet);border-radius:999px;min-width:28px;height:28px;display:grid;place-items:center;padding:0 6px}
+.word{font-family:var(--display);font-size:1.6rem;font-weight:600;background:var(--hl);border-radius:10px;padding:4px 12px;align-self:flex-start;overflow-wrap:anywhere}
+.q{font-weight:800;font-size:1.1rem}
+.choices{display:flex;flex-direction:column;gap:10px}
+.choice{min-height:56px;border-radius:14px;border:2px solid var(--pen);background:var(--sheet);font-weight:800;font-size:1.2rem;padding:8px 16px;text-align:left}
+.choice:hover:not(:disabled){background:var(--pen-soft)}
+.choice.no{border-color:var(--err);background:var(--err-soft);color:var(--muted);text-decoration:line-through}
+.choice.yes{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.choice:disabled{cursor:default}
+.go{min-height:56px;border-radius:14px;border:0;background:var(--pen);color:var(--sheet);font-weight:800;font-size:1.15rem;padding:0 22px}
+.go:hover{filter:brightness(1.1)}
+.go.alt{background:var(--sheet);color:var(--ink);border:2px solid var(--line)}
+#rep{width:100%;min-height:58px;border-radius:14px;border:2px solid var(--pen);padding:0 14px;font:800 1.3rem var(--body);color:var(--ink);background:var(--sheet)}
+.keys{display:flex;flex-wrap:wrap;gap:6px}
+.keys button{width:54px;height:54px;border-radius:12px;border:2px solid var(--line);background:var(--paper);font-weight:800;font-size:1.25rem}
+.fix{font-size:1.35rem;font-weight:800;overflow-wrap:anywhere}
+.fix del{color:var(--err);text-decoration-thickness:2px}
+.fix ins{color:var(--ok);text-decoration:none;background:var(--ok-soft);border-radius:8px;padding:2px 8px}
+.proof{border-left:5px solid var(--ok);padding-left:12px}
+.proof small{display:block;font-weight:800;color:var(--ok);text-transform:uppercase;letter-spacing:.06em;font-size:.8rem}
+details{border-top:2px solid var(--line);padding-top:10px}
+summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.trucs{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.98rem;margin-top:6px}
+.trucs b{color:var(--pen)}
+
+.end{background:var(--sheet);border:2px solid var(--line);border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:18px;max-width:52rem;margin:0 auto;width:100%}
+.end h2{font-size:2.2rem}
+.big{font-size:3.4rem;color:#E0A100;letter-spacing:8px;line-height:1}
+.log{display:flex;flex-direction:column;gap:8px}
+.log div{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:8px}
+.log .fix{font-size:1.1rem;flex:1 1 14rem;min-width:0}
+.tag{font-size:.85rem;font-weight:800;border-radius:999px;padding:3px 10px;background:var(--ok-soft);color:var(--ok)}
+.tag.rev{background:var(--err-soft);color:var(--err)}
+.tag.mid{background:var(--hl-soft);color:var(--ink)}
+.zone{display:flex;flex-direction:column;gap:12px}
+.vocab{display:flex;flex-direction:column;gap:6px;font-size:1rem}
+.vocab b{color:var(--pen)}
+.listen{align-self:flex-start;min-height:54px}
+.repsent{font-size:1.45rem;font-weight:800;line-height:1.6;background:var(--paper);border-radius:12px;padding:12px 14px}
+.repsent mark{background:var(--hl);color:inherit;border-radius:6px;padding:0 4px;text-decoration:underline wavy var(--err);text-underline-offset:6px}
+.go.alt:hover{border-color:var(--pen);filter:none}
+.gram{position:fixed;inset:0;z-index:8;background:var(--paper);overflow:auto;padding:18px 20px 48px}
+.gram-in{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{min-height:54px;padding:0 18px;border-radius:14px;border:2px solid var(--line);background:var(--sheet);font-weight:800}
+.tab.on{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.gbody{display:flex;flex-direction:column;gap:12px}
+.gh{font-size:1.5rem;margin-top:10px}
+details.fiche{background:var(--sheet);border:2px solid var(--line);border-radius:16px;padding:4px 18px}
+details.fiche[open]{border-color:var(--pen)}
+.fiche summary{min-height:58px;gap:12px;justify-content:space-between}
+.ft{font-family:var(--display);font-size:1.25rem;font-weight:600}
+.yr{font-size:.85rem;font-weight:800;color:var(--muted);white-space:nowrap}
+.fbody{display:flex;flex-direction:column;gap:14px;padding:6px 0 18px}
+.rule{font-size:1.35rem;font-weight:800;line-height:1.4}
+.box{border-radius:12px;padding:10px 14px;background:var(--paper);font-size:1.15rem;font-weight:700}
+.box small{display:block;font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.box.tr{background:var(--ok-soft)}
+.box.an{background:var(--err-soft)}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;color:var(--muted);font-size:.9rem;align-items:center}
+footer button{background:none;border:0;text-decoration:underline;color:var(--muted);min-height:44px}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+@media (max-width:980px){.grid3{grid-template-columns:1fr}.play{grid-template-columns:1fr}.desk{position:static}}
+@media (max-width:520px){#app{padding-inline:16px}.sheet{padding-left:2.3em;padding-right:.7em;background-image:linear-gradient(90deg,transparent 1.5em,var(--margin) 1.5em,var(--margin) calc(1.5em + 2px),transparent calc(1.5em + 2px)),repeating-linear-gradient(transparent 0,transparent calc(2.3em - 1px),var(--line) calc(2.3em - 1px),var(--line) 2.3em)}}
+@media (prefers-reduced-motion:reduce){.sent{transition:none}.shake{animation:none}.grade{transition:none}}
+</style>
+</head>
+<body style="margin:0">
+
+<div id="app">
+  <div class="top">
+    <button class="brand" id="home-btn" type="button" aria-label="Retour à l'accueil"><span class="eye"><i></i></span><b>L'Œil du correcteur</b></button>
+    <div class="rank" id="rank"></div>
+  </div>
+
+  <section id="s-home">
+    <div style="display:flex;flex-direction:column;gap:22px">
+      <div class="hero">
+        <h1>Lis comme un <u>correcteur</u>.</h1>
+        <p>Un correcteur ne devine jamais. Il lit, il doute d'un mot, il trouve une preuve, puis il corrige. Choisis ton année et commence ton premier texte.</p>
+      </div>
+      <div><button class="go alt" id="gram-open" type="button">Ouvrir Ma grammaire</button></div>
+      <div class="grid4" id="grades"></div>
+    </div>
+  </section>
+
+  <section id="s-grade" hidden>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="ghead"><button class="back" id="g-back" type="button">← Années</button><h2 id="g-title"></h2><button class="back" id="gram-open2" type="button">Ma grammaire</button></div>
+      <p class="focus" id="g-focus"></p>
+      <div class="grid3" id="levels"></div>
+    </div>
+  </section>
+
+  <section id="s-play" hidden>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="pbar">
+        <button class="back" id="p-back" type="button">← Défis</button>
+        <h2 id="p-title"></h2>
+        <div class="ink" id="p-ink"></div>
+        <div class="count" id="p-count"></div>
+      </div>
+      <div class="play">
+        <div class="sheet" id="sheet"></div>
+        <div class="desk" id="desk"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-end" hidden><div class="end" id="end"></div></section>
+
+  <footer><span>Outil conçu par M. Rodrigue Oligny, EAO</span><button type="button" id="reset">Effacer mes étoiles</button></footer>
+</div>
+<div class="gram" id="gram" hidden><div class="gram-in">
+  <div class="ghead"><button class="back" id="gram-close" type="button">← Fermer</button><h2>Ma grammaire</h2></div>
+  <div class="tabs" id="gram-tabs"></div>
+  <div class="gbody" id="gram-body"></div>
+</div></div>
+<canvas id="confetti"></canvas>
+
+<script>
+var DATA = {
+2:{focus:"En 2e année, le correcteur surveille la majuscule et le point, un ou une, le ou la, le verbe avec il et elle, et les petits verbes est et a.",
+ levels:[[
+ {t:"Le papillon",m:"Sciences · les animaux",v:"chenille=petit animal long qui devient un papillon;cocon=petite maison que la chenille fabrique",q:"Que devient la chenille?|Un papillon|Une feuille|Un oiseau",
+  x:"Le papillon pond des œufs sur une feuille. {un|Un|UN;Une|ponc|Une phrase commence toujours par une majuscule.} œuf devient une chenille. La chenille {manges|mange|mangent;manger|conj|La chenille, donc elle : elle mange.} beaucoup de feuilles. Ensuite, elle fabrique {un|=|Cocon est un nom masculin : un cocon. Le mot est bien écrit.} cocon. Un jour, {une|un|des;la|acc|Papillon est un nom masculin : un papillon.} papillon sort du cocon."},
+ {t:"Liquide ou solide?",m:"Sciences · les liquides et les solides",v:"liquide=matière qui coule, comme l'eau;solide=matière qui garde sa forme, comme une roche",q:"Qu'est-ce qui coule?|Un liquide|Un solide|Une roche",
+  x:"L'eau est un liquide. Elle coule dans mon verre. Une roche {et|est|es;ai|homo|Remplace par était : une roche était un solide. Ça fonctionne, donc on écrit est.} un solide. Elle garde sa forme. Le jus {est|=|On peut dire était : le jus était aussi un liquide. Le mot est bien écrit.} aussi un liquide. J'aime {la|le|un;les|acc|Jus est un nom masculin : le jus.} jus de pomme. {mon|Mon|Mont;MON|ponc|Une phrase commence toujours par une majuscule.} glaçon est un solide très froid."},
+ {t:"La fête chez grand-maman",m:"Études sociales · les traditions",v:"tradition=chose que la famille refait chaque année;tourtière=pâté à la viande",q:"Qui prépare la tourtière?|Grand-maman|Mon frère|Le chat",
+  x:"Chaque hiver, ma famille va chez grand-maman. Elle prépare {un|une|des;le|acc|Tourtière est un nom féminin : une tourtière.} tourtière. {Je suis|J'ai|Je fais;J'es|angl|En anglais, on dit I am seven. En français, on utilise le verbe avoir : j'ai sept ans.} sept ans et j'aide à mettre la table. Ma tante {arrivent|arrive|arrives;arriver|conj|Ma tante, donc elle : elle arrive.} à midi. Nous chantons {des|=|Chansons est au pluriel, donc des est le bon mot.} chansons. C'est ma tradition préférée."}
+ ],[
+ {t:"Mon chien grandit",m:"Sciences · les animaux",v:"chiot=bébé chien;grandir=devenir plus grand",q:"Comment s'appelle le chiot?|Biscuit|Caramel|Minou",
+  x:"Mon chiot s'appelle Biscuit. Il {as|a|à;ah|conj|Avec il, le verbe avoir s'écrit a.} quatre pattes blanches. Il boit du lait et il dort beaucoup. {chaque|Chaque|Chac;Chaques|ponc|Une phrase commence toujours par une majuscule.} jour, il grandit un peu. Il aime jouer dans {le|la|un;les|acc|Cour est un nom féminin : la cour.} cour. Bientôt, {biscuit|Biscuit|Biscui;biscui|ponc|Le nom d'un animal prend une majuscule : Biscuit.} sera un grand chien."},
+ {t:"Le vent et l'eau",m:"Sciences · l'air et l'eau",v:"nuage=masse blanche ou grise dans le ciel;flaque=petite mare d'eau sur le sol",q:"Que fait le soleil avec la flaque?|Il la fait sécher|Il la fait grossir|Il la fait geler",
+  x:"Ce matin, le vent pousse les nuages. La pluie tombe sur {le|la|un;les|acc|Rue est un nom féminin : la rue.} rue. Il y a une grosse flaque devant ma maison. Mon ami {et|est|es;ai|homo|Remplace par était : mon ami était content. On écrit est.} content, car il a ses bottes. {plus|Plus|Plu;Plusse|ponc|Une phrase commence toujours par une majuscule.} tard, le soleil revient. La flaque sèche et l'eau {montes|monte|montent;monter|conj|L'eau, donc elle : elle monte.} dans les nuages."},
+ {t:"Une amie du Kenya",m:"Études sociales · les communautés du monde",v:"pays=grand territoire, comme le Canada;léger=qui ne pèse pas beaucoup",q:"Où habite Amara?|Au Kenya|Au Canada|En France",
+  x:"Amara habite au Kenya. Dans son pays, il fait très chaud. Elle {marches|marche|marchent;marcher|conj|Elle : le verbe se termine par e, elle marche.} pour aller à l'école. Elle porte {un|une|des;le|acc|Robe est un nom féminin : une robe.} robe légère. Le soir, {son|sa|ses;sont|acc|Famille est un nom féminin : sa famille.} famille mange du riz. {amara|Amara|Amarra;amarra|ponc|Le nom d'une personne prend toujours une majuscule.} aime jouer au soccer avec ses amis."}
+ ],[
+ {t:"La grenouille",m:"Sciences · les animaux",v:"têtard=bébé grenouille qui vit dans l'eau;étang=petit lac",q:"Où vit le têtard?|Dans l'eau|Dans un arbre|Dans le sable",
+  x:"La grenouille pond ses œufs dans un étang. Un têtard sort de chaque œuf. Il a {un|une||acc|Queue est un nom féminin : une queue.} longue queue. Il nage avec les {poisson|poissons||acc|Les annonce le pluriel : poissons prend un s.}. Après quelques semaines, il a quatre pattes. {le|Le||ponc|Une phrase commence par une majuscule.} têtard devient une grenouille. Elle {et|est||homo|Remplace par était : elle était verte. On écrit est.} verte et elle saute très haut."},
+ {t:"Pousser et tirer",m:"Sciences · le mouvement",v:"pousser=faire avancer devant soi;tirer=faire venir vers soi;luge=petit traîneau pour glisser",q:"Que fait Léo avec le traîneau?|Il le tire|Il le lance|Il le cache",
+  x:"En hiver, je joue dehors avec Léo. Je pousse {le|la||acc|Luge est un nom féminin : la luge.} luge sur la neige. Léo tire son traîneau avec une corde. Nous glissons très vite. La côte {et|est||homo|Remplace par était : la côte était haute. On écrit est.} haute. Mes {mitaine|mitaines||acc|Mes annonce le pluriel : mitaines prend un s.} sont mouillées. {Je suis froid|J'ai froid|Je fais froid;Je suis frette|angl|En anglais, on dit I am cold. En français, on dit j'ai froid.}, alors je rentre."},
+ {t:"Mon argent",m:"Mathématiques · l'argent",v:"pièce=argent rond en métal;coûter=avoir un prix;caissière=personne qui reçoit l'argent au magasin",q:"Combien coûte la balle?|Trois dollars|Dix dollars|Un dollar",
+  x:"J'ai cinq dollars dans ma poche. Je veux acheter {un|une||acc|Balle est un nom féminin : une balle.} balle. La balle coûte trois {dollar|dollars||acc|Trois annonce le pluriel : dollars prend un s.}. Je donne mes pièces à la caissière. Elle me rend deux dollars. {je|Je||ponc|Une phrase commence par une majuscule.} suis content. Ma balle est {petit|petite||acc|Balle est un nom féminin : petite.} et rouge."}
+ ]]},
+3:{focus:"En 3e année, le correcteur surveille l'orthographe des mots (lettres muettes, m devant b et p, ç, ss, eau), la majuscule, le genre et le nombre des noms, les verbes avec ils et elles, et les mots a/à, et/est, on/ont, son/sont.",
+ levels:[[
+ {t:"La graine de haricot",m:"Sciences · les plantes",v:"graine=petite partie d'une plante qui donne une nouvelle plante;tige=partie longue qui porte les feuilles;racine=partie de la plante qui pousse dans la terre",q:"De quoi la graine a-t-elle besoin?|D'eau, de lumière et de chaleur|De neige et de vent|De sable et de sel",
+  x:"Dans notre classe, nous avons planté {un|une|des;le|acc|Graine est un nom féminin : une graine.} graine de haricot dans un {po|pot|peau;pos|orth|La dernière lettre est muette. Pense à un mot de la même famille : poterie. On écrit pot.}. La graine {a|=|On peut dire avait : la graine avait besoin. Le mot est bien écrit, sans accent.} besoin d'eau, de lumière et de chaleur. Après quelques {jour|jours|joures;joure|acc|Quelques annonce le pluriel : jours prend un s.}, une petite tige sort du sol. Les racines boivent l'eau dans la terre. Les feuilles {pousse|poussent|pousses;poussons|conj|Qui est-ce qui pousse? Les feuilles. On peut dire elles : elles poussent, avec ent.} vers le soleil."},
+ {t:"Les aimants",m:"Sciences · les forces",v:"aimant=objet qui attire le fer;attirer=faire venir vers soi;trombone=petite attache en métal pour le papier",q:"Qu'est-ce que l'aimant attire?|Les trombones|Le papier|Le bois",
+  x:"Un aimant {et|est|es;ai|homo|Remplace par était : un aimant était un objet. Ça fonctionne, donc c'est le verbe est.} un objet qui attire le fer. Mon ami Malik {a|=|On peut dire avait : Malik avait deux aimants. Le mot est bien écrit.} deux aimants dans son sac. Les aimants {attire|attirent|attires;attirons|conj|Qui est-ce qui attire? Les aimants, donc ils : ils attirent.} les {tronbones|trombones|trombonnes;tronbonnes|orth|Devant b et p, on écrit m et non n : trombones.}, mais pas le papier. Chaque aimant a deux {pôle|pôles|pôlent;pôlles|acc|Deux annonce le pluriel : pôles prend un s.}. Je trouve cette expérience très amusante!"},
+ {t:"Mon quartier",m:"Études sociales · ma communauté",v:"quartier=partie d'une ville où l'on habite;emprunter=prendre pour un moment, puis rapporter;épicerie=magasin où l'on achète la nourriture",q:"Pourquoi l'enfant va-t-il à la bibliothèque?|Pour emprunter des livres|Pour acheter du pain|Pour jouer au parc",
+  x:"{Je suis|J'ai|Je fais;J'es|angl|En anglais, on dit I am eight. En français, on utilise le verbe avoir : j'ai huit ans.} huit ans et j'habite à Rockland. Dans mon quartier, il y a {un|une|des;le|acc|École est un nom féminin : une école.} école, un {grand|=|Parc est masculin et le d à la fin est muet : un grand parc. Le mot est bien écrit.} parc et une épicerie. Le samedi, je vais à la {librairie|bibliothèque|bibliotèque;livrerie|angl|Faux ami! Library se dit bibliothèque. Une librairie est un magasin qui vend des livres.} pour emprunter des livres. Mes voisins {son|sont|sons;ont|homo|Remplace par étaient : mes voisins étaient gentils. C'est le verbe être : sont.} très gentils. Ma communauté est un bel endroit pour grandir."}
+ ],[
+ {t:"Une structure solide",m:"Sciences · les structures",v:"structure=construction, comme un pont ou une tour;solide=qui ne brise pas facilement;stable=qui ne tombe pas",q:"Pourquoi le pont est-il stable?|Sa base est large|Il est très haut|Il est en papier",
+  x:"Hier, notre équipe a construit un pont avec des {bâton|bâtons|bâtonts;bâtont|acc|Des annonce le pluriel : bâtons prend un s.} de bois. Le triangle est une forme très solide. Les élèves {place|placent|places;plaçons|conj|Qui est-ce qui place? Les élèves, donc ils : ils placent.} des livres sur le pont pour le tester. Notre pont {et|est|es;ai|homo|Remplace par était : notre pont était stable. C'est le verbe est.} stable parce que sa base est large. Marie et Omar {on|ont|sont;ons|homo|Remplace par avaient : Marie et Omar avaient ajouté. C'est le verbe avoir : ont.} ajouté de la colle. Nous sommes fiers de notre travail."},
+ {t:"Le sol du jardin",m:"Sciences · les sols",v:"sol=la terre sous nos pieds;ver de terre=petit animal long qui vit dans la terre;creuser=faire un trou",q:"Que font les vers de terre?|Ils creusent des tunnels|Ils mangent le sable|Ils arrosent le jardin",
+  x:"Le sol est rempli de vie. Dans la terre, on trouve des vers, des {insecte|insectes|insects;insectent|acc|Des annonce le pluriel : insectes. Attention, en anglais on écrit insects, sans e.} et des racines. Les vers de terre {creuse|creusent|creuses;creusons|conj|Qui est-ce qui creuse? Les vers de terre, donc ils : ils creusent.} de petits tunnels. L'eau descend alors jusqu'aux racines. Le sable, l'argile {est|et|es;ai|homo|On peut dire et puis : le sable, l'argile et puis le terreau. C'est le petit mot et.} le {terro|terreau|terrau;terrot|orth|À la fin d'un mot, le son o s'écrit souvent eau : terreau.} sont trois sortes de sol. Mon grand-père a un jardin derrière sa maison."},
+ {t:"La vie des pionniers",m:"Études sociales · les communautés de 1780 à 1850",v:"pionniers=premières familles venues habiter un endroit;chandelle=bougie;bois rond=troncs d'arbres entiers",q:"Comment les pionniers s'éclairent-ils?|Avec une chandelle|Avec une lampe électrique|Avec un téléphone",
+  x:"Au temps des pionniers, la vie est très différente. Les familles {habite|habitent|habites;habitons|conj|Qui est-ce qui habite? Les familles, donc elles : elles habitent.} dans des maisons en bois rond. Il n'y a pas d'électricité, alors on s'éclaire avec {un|une|des;le|acc|Chandelle est un nom féminin : une chandelle.} chandelle. Les enfants marchent longtemps pour aller à l'école. Le père coupe des arbres pour chauffer la maison. Tout le monde {à|a|as;ah|homo|Remplace par avait : tout le monde avait du travail.} du travail à faire. En hiver, les {garcons|garçons|garsons;garssons|orth|Devant a, o et u, il faut une cédille pour entendre le son s : garçons.} et les filles jouent dans la neige."}
+ ],[
+ {t:"Compter son argent",m:"Mathématiques · l'argent",v:"tirelire=petite boîte où l'on garde son argent;économiser=garder son argent pour plus tard;patient=capable d'attendre",q:"Combien coûte le livre?|Dix dollars|Trois dollars|Deux dollars",
+  x:"Je veux acheter un {bo|beau||orth|À la fin d'un mot, le son o s'écrit souvent eau : beau.} livre qui coûte dix {dollar|dollars||acc|Dix annonce le pluriel : dollars prend un s.}. Dans ma tirelire, j'ai trois pièces de deux dollars. Ma sœur {et|est||homo|Remplace par était : ma sœur était gentille.} gentille et elle me donne un dollar. Il me manque encore trois dollars, alors je vais {sauver de l'argent|économiser|sauver mon argent;sauver des sous|angl|En anglais, on dit to save money. En français, on économise de l'argent. On sauve une personne en danger!}. Mes parents {on|ont||homo|Remplace par avaient : mes parents avaient dit. C'est le verbe avoir.} dit que je dois être patient. Bientôt, le livre sera à moi!"},
+ {t:"Les besoins des plantes",m:"Sciences · les plantes",v:"arroser=donner de l'eau à une plante;transporter=amener d'un endroit à un autre;abeille=insecte qui fabrique le miel",q:"Qui aide les plantes?|Les abeilles|Les chats|Les poissons",
+  x:"Les plantes {on|ont||homo|Remplace par avaient : les plantes avaient besoin.} besoin de lumière pour grandir. Dans notre {clase|classe||orth|Entre deux voyelles, le son s s'écrit avec deux s : classe.}, nous arrosons les plants de tomates chaque matin. {Le|La||acc|Tige est un nom féminin : la tige.} tige transporte l'eau jusqu'aux feuilles. Les fleurs {devienne|deviennent||conj|Qui est-ce qui devient? Les fleurs, donc elles : elles deviennent.} ensuite des fruits. Hier, j'ai {demandé une question|posé une question|demandé pour une question;questionné une question|angl|En anglais, on dit to ask a question. En français, on pose une question.} à mon enseignante. Elle a répondu que les abeilles aident les plantes. C'est incroyable!"},
+ {t:"Vivre en Ontario",m:"Études sociales · vivre et travailler en Ontario",v:"province=grande partie d'un pays;mine=endroit où l'on creuse pour trouver des métaux;ferme=endroit où l'on élève des animaux et cultive des plantes",q:"Où habite la tante?|À Toronto|Dans une mine|Au nord",
+  x:"L'Ontario {et|est||homo|Remplace par était : l'Ontario était une grande province.} une grande province du Canada. Au nord, il y a beaucoup de {forêt|forêts||acc|Beaucoup de annonce plusieurs forêts : c'est le pluriel.} et de lacs. Des gens {travaille|travaillent||conj|Des gens, donc ils : ils travaillent.} dans les mines et dans les fermes. Au sud, les villes sont plus grandes. Ma tante habite à {toronto|Toronto||ponc|Le nom d'une ville est un nom propre : il prend une majuscule.}. Le matin, elle {attend pour l'autobus|attend l'autobus|attend pour le autobus;attend à l'autobus|angl|En anglais, on dit to wait for. En français, on attend quelque chose, sans le mot pour.} près de chez elle. Elle aime sa ville."}
+ ]]},
+4:{focus:"En 4e année, le correcteur ajoute l'accord de l'adjectif, les pluriels en aux, le participe passé avec être, l'imparfait, la majuscule des peuples et des lieux, la négation ne… pas et les mots ou/où, ce/se, ces/ses, mes/mais, peu/peut.",
+ levels:[[
+ {t:"L'habitat du castor",m:"Sciences · habitats et communautés",v:"habitat=endroit où vit un animal;hutte=maison du castor;barrage=mur qui retient l'eau;écorce=peau de l'arbre",q:"Que mangent les castors?|De l'écorce et des feuilles|Des poissons|Des roches",
+  x:"Le castor vit près des rivières {et|=|On peut dire et puis : près des rivières et puis des lacs. Le mot est bien écrit.} des lacs. Avec ses dents {pointu|pointues|pointus;pointue|acc|Dents est féminin pluriel : l'adjectif s'accorde, pointues.}, il coupe des arbres. Il construit une hutte {ou|où|oû;ous|homo|On ne peut pas dire ou bien. Ce mot indique un endroit : où, avec un accent.} sa famille dort en sécurité. Les castors {mange|mangent|manges;mangeons|conj|Les castors, donc ils : ils mangent.} de l'écorce et des feuilles. Leur barrage crée un étang pour d'autres {animals|animaux|animeaux;animales|acc|Les noms en al font leur pluriel en aux : un animal, des animaux. Animals est le pluriel anglais.}."},
+ {t:"La lumière et le son",m:"Sciences · lumière et son",v:"se refléter=rebondir sur une surface, comme sur un miroir;vibration=mouvement très rapide de va-et-vient;voyager=se déplacer",q:"Que fait la lumière sur un miroir?|Elle se reflète|Elle disparaît|Elle fait du bruit",
+  x:"La lumière voyage en ligne {droit|droite|droites;droits|acc|Ligne est féminin singulier : une ligne droite.}. Quand elle frappe un miroir, elle {ce|se|ceux;ses|homo|Devant un verbe, on écrit se : elle se reflète.} reflète. Le son, lui, {est|=|On peut dire était : le son était une vibration. Le mot est bien écrit.} une vibration. {Ses|Ces|C'est;Sais|homo|On peut dire ces vibrations-là : c'est le déterminant ces. Ses veut dire que la chose appartient à quelqu'un.} vibrations voyagent dans l'air jusqu'à nos oreilles. Dans l'espace, il n'y a pas d'air, {mes|mais|mets;mai|homo|On peut dire cependant : c'est le mot mais. Mes veut dire que les choses sont à moi.} la lumière peut quand même voyager."},
+ {t:"Les pyramides d'Égypte",m:"Études sociales · les sociétés anciennes",v:"pharaon=roi de l'Égypte ancienne;fleuve=très grande rivière;monument=grande construction ancienne et importante",q:"À quoi servait le Nil?|À donner de l'eau pour les cultures|À construire des routes|À cacher les pyramides",
+  x:"Il y a très longtemps, les {égyptiens|Égyptiens|Égiptiens;égiptiens|ponc|Le nom d'un peuple prend une majuscule : les Égyptiens.} {vivait|vivaient|vivais;vivaits|conj|Les Égyptiens, donc ils : à l'imparfait, ils vivaient.} près du Nil. Ce fleuve {donnait|=|Le sujet est ce fleuve (il). À l'imparfait, avec il, le verbe se termine par ait. Le mot est bien écrit.} de l'eau pour les cultures. Les pharaons faisaient construire de {grande|grandes|grands;grandent|acc|Pyramides est féminin pluriel : de grandes pyramides.} pyramides. Des milliers de travailleurs transportaient les pierres. Aujourd'hui, on {peu|peut|peux;peus|homo|Remplace par pouvait : on pouvait visiter. C'est le verbe pouvoir : on peut.} encore visiter ces monuments."}
+ ],[
+ {t:"Poulies et engrenages",m:"Sciences · poulies et engrenages",v:"poulie=roue avec une corde qui aide à soulever;engrenage=roues avec des dents qui tournent ensemble;soulever=lever vers le haut",q:"À quoi sert une poulie?|À soulever des objets lourds|À couper du bois|À faire de la lumière",
+  x:"Les machines simples nous aident à travailler. Une poulie est une roue {ou|où|oû;ous|homo|On ne peut pas dire ou bien : ce mot indique un endroit, où.} passe une corde. Grâce à elle, on peut soulever des objets très {lourd|lourds|lourdes;lourde|acc|Objets est masculin pluriel : lourds.}. Les engrenages sont des roues {denté|dentées|dentés;dentée|acc|Roues est féminin pluriel : dentées.} qui tournent ensemble. Mon vélo a plusieurs engrenages. Quand je pédale, ils {tourne|tournent|tournes;tournons|conj|Avec ils, le verbe se termine par ent.} et la roue avance. Hier, la chaîne est {tombé|tombée|tomber;tombés|acc:e|Avec être, le participe passé s'accorde avec le sujet : la chaîne, féminin, tombée.}!"},
+ {t:"Roches et minéraux",m:"Sciences · roches et minéraux",v:"minéral=matière naturelle qui forme les roches;fossile=trace très ancienne d'un animal ou d'une plante dans la roche;calcaire=sorte de roche pâle",q:"Qu'est-ce qu'un fossile?|La trace d'un animal très ancien|Une roche très dure|Un minéral qui brille",
+  x:"Notre classe étudie les roches. Les roches {sont pas|ne sont pas|sont ne pas;sont pas ne|syn|À l'écrit, la négation a deux mots : ne… pas. Les roches ne sont pas toutes pareilles.} toutes pareilles. Le granite est une roche très {dur|dure|durs;dures|acc|Roche est féminin singulier : dure.}. Certains {minéral|minéraux|minérals;minéreaux|acc|Certains annonce le pluriel. Les noms en al font aux : des minéraux.} brillent à la lumière. En classe, nous avons {regardé pour|cherché|regardé après;cherché pour|angl|En anglais, on dit to look for. En français, un seul verbe suffit : chercher.} des fossiles dans le calcaire. Les fossiles sont des traces d'animaux très anciens. J'ai {trouver|trouvé|trouvée;trouvez|conj:m|Remplace par mordu : j'ai mordu. On entend u, donc c'est le participe passé en é.} une coquille dans ma roche!"},
+ {t:"Les régions du Canada",m:"Études sociales · les régions du Canada",v:"territoire=grande région du nord du Canada;cultiver=faire pousser des plantes;côte=bord de la mer",q:"Que cultive-t-on dans les Prairies?|Du blé|Des bananes|Du riz",
+  x:"Le Canada compte dix provinces et trois {territoire|territoires|territoirs;territoirent|acc|Trois annonce le pluriel : territoires.}. Les Prairies sont des régions {plate|plates|plats;plat|acc|Régions est féminin pluriel : plates.} où l'on cultive le blé. Sur la côte ouest, les montagnes touchent presque l'océan. L'été prochain, ma famille va {visité|visiter|visitée;visitez|conj:m|Remplace par mordre : ma famille va mordre. On entend re, donc le verbe reste à l'infinitif.} les Maritimes. Nous irons {à|au|en;à le|syn|Devant un nom de province masculin, on dit au : au Nouveau-Brunswick.} Nouveau-Brunswick voir la baie de {fundy|Fundy|fundie;Fundie|ponc|Fundy est le nom propre d'un lieu : majuscule.}. J'ai très hâte de partir."}
+ ],[
+ {t:"Une chaîne alimentaire",m:"Sciences · habitats et communautés",v:"chaîne alimentaire=suite d'êtres vivants où chacun mange le précédent;lièvre=animal qui ressemble à un gros lapin;biologiste=personne qui étudie les êtres vivants",q:"Qui chasse le lièvre?|Le renard|La plante|La biologiste",
+  x:"Dans un habitat, tous les êtres {vivant|vivants||acc|Êtres est masculin pluriel : vivants.} sont liés. Les plantes utilisent la lumière du soleil pour grandir. Le lièvre mange {c'est|ces||homo|On peut dire ces plantes-là : c'est le déterminant ces.} plantes, puis le renard chasse le lièvre. C'est une chaîne alimentaire. Si un animal disparaît, toute la chaîne est en danger. Les humains {doive|doivent||conj|Les humains, donc ils : ils doivent.} donc protéger la nature. Hier, au parc, un guide nous a {introduit|présenté|introduisé;introduit à|angl|Faux ami! To introduce someone se dit présenter quelqu'un.} une biologiste. Elle protège les {animal|animaux||acc|Un animal, des animaux.} de la forêt."},
+ {t:"Les Mayas",m:"Études sociales · les sociétés anciennes",v:"temple=bâtiment pour prier;calendrier=outil pour compter les jours et les mois;descendants=enfants, petits-enfants et ceux qui suivent",q:"Qu'ont inventé les Mayas?|Un calendrier|Le téléphone|La roue de vélo",
+  x:"Les Mayas {habitait|habitaient||conj|Les Mayas, donc ils : ils habitaient.} en Amérique centrale il y a très longtemps. Ils cultivaient le maïs, les haricots et les courges. Leurs villes étaient {immense|immenses||acc|Villes est au pluriel : immenses.}, avec des temples en pierre. Les Mayas connaissaient très bien les étoiles. Ils {on|ont||homo|Remplace par avaient : ils avaient inventé.} même inventé un calendrier. {aujourd'hui|Aujourd'hui||ponc|Majuscule au début de la phrase.}, leurs descendants vivent encore au Mexique et au Guatemala. Mon projet sur les Mayas est {dû pour|à remettre|dû à;du pour|angl|Due for copie l'anglais. En français, un travail est à remettre vendredi.} vendredi."},
+ {t:"Des fractions de pizza",m:"Mathématiques · les fractions",v:"fraction=partie d'un tout;équivalent=qui a la même valeur;huitième=une part quand on coupe en huit",q:"En combien de morceaux chaque pizza est-elle coupée?|Huit|Quatre|Deux",
+  x:"Pour la fête de la classe, madame Lavoie {à|a||homo|Remplace par avait : madame Lavoie avait commandé.} commandé quatre pizzas. Chaque pizza est {coupé|coupée||acc:e|Avec être, on accorde avec le sujet : la pizza, féminin, coupée.} en huit morceaux {égal|égaux||acc|Morceaux est masculin pluriel. Égal devient égaux.}. Si je mange deux morceaux, j'ai mangé deux huitièmes de la pizza. Deux huitièmes, c'est la même chose qu'un quart. {Ça fait du sens|C'est logique|Ça fait le sens;Ça fait de sens|angl|It makes sense se dit c'est logique, ou encore ça a du sens.}, car ce sont des fractions équivalentes. Je ne sais pas {ou|où||homo|Ce mot indique un endroit : où, avec un accent.} est passée la dernière pointe!"}
+ ]]},
+5:{focus:"En 5e année, le correcteur vérifie le participe passé avec être, le choix entre é et er, le futur simple, l'élision (parce qu'il), la majuscule des peuples et les mots leur/leurs, tout/tous, la/là, ce/se, ça/sa. Le sujet caché derrière d'autres mots est réservé au défi 3.",
+ levels:[[
+ {t:"Respirer",m:"Sciences · le corps humain",v:"poumons=deux organes qui servent à respirer;oxygène=gaz de l'air dont le corps a besoin;sang=liquide rouge qui circule dans le corps",q:"À quoi servent les poumons?|À respirer|À digérer|À marcher",
+  x:"Nous respirons sans y penser. L'air entre par le nez {est|et|es;ait|homo|On peut dire et puis : par le nez et puis par la bouche. C'est le petit mot et.} par la bouche. Il descend ensuite dans les deux {poumon|poumons|poumont;poumonts|acc|Deux annonce le pluriel : poumons.}. Les poumons {donne|donnent|donnes;donnons|conj|Les poumons, donc ils : ils donnent.} de l'oxygène au sang. Quand je cours, je respire {plus|=|Plus est un mot invariable : il ne change jamais. Le mot est bien écrit.} vite. Mon corps {à|a|as;ah|homo|On peut dire avait : mon corps avait besoin.} besoin de plus d'oxygène."},
+ {t:"Le village wendat",m:"Études sociales · Premières Nations et Européens",v:"maison longue=grande maison où vivaient plusieurs familles;récolte=ce qu'on ramasse dans les champs;cultiver=faire pousser des plantes",q:"Que cultivaient les Wendat?|Le maïs, les haricots et les courges|Le blé et le riz|Les pommes",
+  x:"Les Wendat vivaient dans de {grande|grandes|grands;grandent|acc|Maisons est féminin pluriel : de grandes maisons.} maisons longues. Plusieurs familles {habitait|habitaient|habitais;habité|conj|Plusieurs familles, donc elles : elles habitaient.} ensemble. Les femmes cultivaient le maïs, les haricots {et|=|On peut dire et puis : les haricots et puis les courges. Le mot est bien écrit.} les courges. Les hommes chassaient et pêchaient. À l'automne, tout le village préparait {c'est|ses|s'est;sais|homo|Les récoltes appartiennent au village. On peut dire mes récoltes, donc ses récoltes.} récoltes pour l'hiver. Les enfants {on|ont|sont;ons|homo|On peut dire avaient : les enfants avaient appris.} appris en regardant les adultes."},
+ {t:"Le système digestif",m:"Sciences · le corps humain",v:"estomac=poche du ventre où vont les aliments;broyer=écraser en petits morceaux;nutriments=bonnes parties des aliments que le corps utilise",q:"Que fait l'intestin grêle?|Il absorbe les nutriments|Il coupe la nourriture|Il pompe le sang",
+  x:"Les aliments {voyage|voyagent|voyages;voyageons|conj|Qui est-ce qui voyage? Les aliments, donc ils : ils voyagent.} longtemps dans ton corps. L'estomac continue de {broyé|broyer|broyez;broyait|conj:m|Remplace par mordre : continue de mordre. On entend re, donc infinitif en er.} les aliments. Ensuite, l'intestin grêle absorbe les nutriments, {ce|=|On peut dire cela : cela donne de l'énergie. Le mot est bien écrit.} qui donne de l'énergie au corps. {Sa|Ça|Sas;Ca|homo|On peut dire cela prend plusieurs heures : c'est ça. Sa veut dire que la chose appartient à quelqu'un.} prend plusieurs heures! Voilà pourquoi il faut bien mâcher {c'est|ses|s'est;sais|homo|Les aliments sont à la personne qui mange. On peut dire mes aliments, donc ses aliments.} aliments."},
+ {t:"La matière change",m:"Sciences · propriétés et changements de la matière",v:"réversible=qui peut revenir comme avant;état=forme de la matière, solide, liquide ou gaz;cendre=poudre grise qui reste après le feu",q:"Quel changement est réversible?|La glace qui fond|Le papier qui brûle|Le bois qui devient cendre",
+  x:"L'eau peut exister sous trois {état|états|étas;étaient|acc|Trois annonce le pluriel : états.}, soit solide, liquide et gazeux. Quand on chauffe de la glace, elle {fonds|fond|font;fonts|conj|Verbe fondre avec elle : elle fond. Font vient du verbe faire.}. {Ce|=|On peut dire ce changement-là : c'est le déterminant ce. Le mot est bien écrit.} changement est réversible, car l'eau peut redevenir de la glace. Par contre, quand on brûle du papier, il est {transformer|transformé|transformez;transformait|conj:m|Remplace par mordu : il est mordu. On entend u, donc participe passé en é.} en cendre. On ne peut pas revenir en arrière, {parce que il|parce qu'il|parceque il;parce qu'ile|orth:g|Devant il, parce que perd son e : parce qu'il. C'est l'élision.} ne reste plus de papier."},
+ {t:"La Nouvelle-France",m:"Études sociales · Premières Nations et Européens",v:"colon=personne qui part habiter un nouveau territoire;fourrure=peau d'animal avec ses poils;échanger=donner une chose pour en recevoir une autre",q:"Qui a aidé les Français à survivre à l'hiver?|Les Wendat|Les colons|Les marchands",
+  x:"Au dix-septième siècle, des colons français {sont arrivé|sont arrivés|sont arrivées;sont arriver|acc:e|Avec être, le participe passé s'accorde avec le sujet : des colons, masculin pluriel, arrivés.} dans la vallée du Saint-Laurent. Les Premières Nations {vivait|vivaient|vivais;vivaits|conj|Les Premières Nations, donc elles : elles vivaient.} déjà sur ce territoire depuis des milliers d'années. Les Wendat ont montré aux {français|Français|Françait;francais|ponc|Le nom d'un peuple prend une majuscule : les Français. L'adjectif n'en prend pas : un colon français.} comment survivre à {leur|=|Il y a un seul premier hiver : leur reste au singulier. Le mot est bien écrit.} premier hiver. Les deux peuples échangeaient des fourrures et des outils. {Ses|Ces|C'est;Sais|homo|On peut dire ces échanges-là : c'est le déterminant ces.} échanges ont changé la vie de tout le monde."}
+ ],[
+ {t:"Économiser l'énergie",m:"Sciences · la conservation de l'énergie",v:"renouvelable=qui ne s'épuise pas, comme le vent ou le soleil;éolienne=grande hélice qui produit de l'électricité avec le vent;s'épuiser=finir par manquer",q:"Comment les élèves peuvent-ils aider?|En éteignant les lumières|En achetant des piles|En ouvrant les fenêtres",
+  x:"L'énergie fait fonctionner nos maisons et nos écoles. Chaque jour, nous utilisons de l'énergie sans y {pensé|penser|pensée;pensez|conj:m|Après un mot comme sans, le verbe reste à l'infinitif. Test : sans mordre.}. L'électricité de l'Ontario est {produit|produite|produits;produites|acc:e|Avec être, on accorde avec le sujet : l'électricité, féminin singulier, produite.} par des barrages, des centrales nucléaires et des éoliennes. Les énergies renouvelables ne s'épuisent pas. À l'école, {tout|tous|toute;toutes|acc|Élèves est masculin pluriel : tous les élèves.} les élèves peuvent aider. Il suffit d'éteindre les lumières quand personne n'est {la|là|l'a;las|homo|On peut dire ici : personne n'est ici. C'est là, avec un accent, qui indique un endroit.}. Notre classe {supporte|appuie|supporte pour;est supportant|angl|Faux ami! To support une idée se dit appuyer. En français, supporter veut dire endurer.} ce projet."},
+ {t:"Le gouvernement du Canada",m:"Études sociales · gouvernement et citoyenneté",v:"citoyen=personne qui fait partie d'un pays;député=personne élue pour représenter les gens;loi=règle que tout le pays doit suivre",q:"Où travaillent le premier ministre et les députés?|À Ottawa|À Toronto|À Québec",
+  x:"Au Canada, les citoyens {élise|élisent|élises;élit|conj|Les citoyens, donc ils : ils élisent.} des personnes pour les représenter. Le premier ministre et les députés {travaille|travaillent|travaillons;travailles|conj|Il y a deux sujets, donc ils : ils travaillent.} à Ottawa. Les lois touchent toute la population. Chaque province a aussi {sont|son|sons;ont|homo|On peut dire mon gouvernement : c'est le déterminant son.} propre gouvernement. Ma cousine veut {appliquer pour|postuler à|appliquer à;appliquer sur|angl|To apply for a job se dit postuler à un emploi.} un emploi au Parlement. Quand j'aurai dix-huit ans, je {pourra|pourrai|pourras;pourrez|conj:t|Au futur simple, avec je, le verbe se termine par ai : je pourrai.} voter moi aussi. Voter est un droit important."},
+ {t:"Des structures qui résistent",m:"Sciences · les forces et les structures",v:"compression=force qui écrase;tension=force qui étire;ingénieur=personne qui conçoit des ponts, des machines ou des bâtiments",q:"Que fait la tension?|Elle étire les matériaux|Elle écrase les matériaux|Elle chauffe les matériaux",
+  x:"Un pont doit résister à plusieurs forces. Les ingénieurs {étudie|étudient|étudies;étudions|conj|Les ingénieurs, donc ils : ils étudient.} les forces avant de construire un pont. La compression écrase les matériaux, tandis que la tension les étire. Les ponts {suspendu|suspendus|suspendue;suspendues|acc|Ponts est masculin pluriel : suspendus.} utilisent de longs câbles d'acier. {Leur|Leurs|Leures;Leure|acc|Il y a plusieurs tours : leurs prend un s.} tours doivent être très solides. En classe, nous avons bâti une tour en spaghettis. Elle est {resté|restée|restés;rester|acc:e|Avec être, le participe passé s'accorde avec le sujet : elle, féminin, restée.} debout deux minutes."},
+ {t:"Le squelette",m:"Sciences · le corps humain",v:"squelette=ensemble des os du corps;articulation=endroit où deux os se rejoignent, comme le genou;protéger=mettre à l'abri du danger",q:"Que protège le crâne?|Le cerveau|Le cœur|Les genoux",
+  x:"Ton squelette compte plus de deux cents os. Les os {soutienne|soutiennent|soutiennes;soutenons|conj|Les os, donc ils : ils soutiennent.} ton corps et protègent tes organes. Le crâne, par exemple, protège le cerveau. Les articulations te permettent de {plié|plier|pliez;pliés|conj:m|Remplace par mordre : permettent de mordre. On entend re, donc infinitif en er.} les bras et les jambes. Hier, ma cousine est {tombé|tombée|tombés;tomber|acc:e|Avec être, on accorde avec le sujet : ma cousine, féminin, tombée.} à vélo. Elle {à|a|as;ah|homo|On peut dire avait : elle avait cassé.} cassé son poignet. Le médecin lui a dit de boire du lait pour avoir des os {solide|solides|solident;solids|acc|Des os : c'est le pluriel, solides.}."},
+ {t:"Le conseil municipal",m:"Études sociales · gouvernement et citoyenneté",v:"municipal=qui concerne la ville;mairesse=femme élue pour diriger la ville;conseiller=personne élue qui aide à décider pour la ville",q:"Qui prend les décisions pour la ville?|Les conseillers et la mairesse|Le premier ministre|Les élèves",
+  x:"Chaque ville a un conseil municipal. Les conseillers et la mairesse {prenne|prennent|prends;prenons|conj|Il y a deux sujets, donc ils : ils prennent.} des décisions pour les citoyens. Ils s'occupent des parcs, des rues et des bibliothèques. L'an prochain, les conseillers {construira|construiront|construirons;construirez|conj:t|Au futur simple, avec ils, le verbe se termine par ont : ils construiront.} un nouveau parc. {Tout|Tous|Toute;Toutes|acc|Citoyens est masculin pluriel : tous les citoyens.} les citoyens peuvent assister aux réunions. Notre classe est {allé|allée|allés;aller|acc:e|Avec être, on accorde avec le sujet : notre classe, féminin singulier, allée.} à l'hôtel de ville en mai. J'ai {demandé une question|posé une question|demandé pour une question;questionné une question|angl|To ask a question se dit poser une question.} à la mairesse."}
+ ],[
+ {t:"Le cœur, une pompe",m:"Sciences · le corps humain",v:"battement=chaque coup que donne le cœur;vaisseaux=petits tuyaux qui transportent le sang;pulsations=battements du cœur qu'on peut compter",q:"Pourquoi le cœur bat-il plus vite quand tu cours?|Les muscles demandent plus d'énergie|Le sang devient froid|Les poumons s'arrêtent",
+  x:"Le cœur est un muscle qui {travail|travaille||conj|Ici, c'est le verbe travailler, et son sujet est qui (le muscle) : il travaille. Le travail, sans e, est un nom.} sans arrêt. À chaque battement, il envoie du sang dans {tout|tous||acc|Vaisseaux est masculin pluriel : tous les vaisseaux.} les vaisseaux. Le sang transporte l'oxygène que les poumons ont capté. Quand tu cours, ton cœur bat plus vite, car tes muscles {demande|demandent||conj|Tes muscles, donc ils : ils demandent.} plus d'énergie. Hier, en éducation physique, nous avons {compter|compté||conj:m|Test : nous avons mordu. C'est le participe passé en é.} nos pulsations. Les miennes étaient très rapides! J'étais {excité à propos de|emballé par|excité à propos pour;excité sur|angl|Excited about copie l'anglais. On dit : emballé par cette expérience.} cette expérience."},
+ {t:"Samuel de Champlain",m:"Études sociales · Premières Nations et Européens",v:"fonder=créer une ville ou un pays;poste de traite=endroit où l'on échangeait des fourrures;alliance=entente entre deux peuples pour s'aider",q:"Quelle ville Champlain a-t-il fondée?|Québec|Ottawa|Montréal",
+  x:"En 1608, Samuel de Champlain {à|a||homo|Remplace par avait : Champlain avait fondé.} fondé la ville de Québec. Il {voulais|voulait||conj|Avec il, l'imparfait se termine par ait.} établir un poste de traite des fourrures. Champlain et ses hommes ont rencontré les Innus et les Algonquins. Ces nations les {aidait|aidaient||conj|Attention au mot les devant le verbe : ce n'est pas le sujet. Ce sont ces nations (elles) qui aidaient.} à survivre à l'hiver. Les alliances {signé|signées||acc|Alliances est féminin pluriel : signées.} à cette époque ont marqué l'histoire. {Éventuellement|Finalement|Éventuelement;Possiblement|angl|Faux ami! Eventually veut dire finalement. En français, éventuellement veut dire peut-être.}, d'autres colons sont {venu|venus||acc:e|Avec être, on accorde avec le sujet : d'autres colons, venus.} s'installer. La Nouvelle-France venait de naître."},
+ {t:"Mélange ou solution?",m:"Sciences · propriétés et changements de la matière",v:"se dissoudre=disparaître dans un liquide, comme le sel dans l'eau;s'évaporer=se changer en vapeur;cristaux=petits morceaux solides et brillants",q:"Qu'arrive-t-il au sel dans l'eau chaude?|Il disparaît dans l'eau|Il flotte|Il devient du sable",
+  x:"Hier, notre groupe a {fais|fait||conj:f|Participe passé du verbe faire. Au féminin, on entend le t : faite. On écrit donc fait.} une expérience. Nous avons versé du sel dans un verre d'eau {chaud|chaude||acc|Eau est féminin : chaude.}. Après quelques secondes, le sel a disparu. Le sable, lui, est resté au fond. Pour {séparé|séparer||conj:m|Après pour, le verbe reste à l'infinitif. Test : pour mordre.} le sel de l'eau, il faut la faire évaporer. Notre enseignante nous a dit de {checker|vérifier|chèquer;tchéquer|angl|Checker vient de l'anglais to check. Le verbe français est vérifier.} le verre le lendemain. Les cristaux de sel étaient {revenu|revenus||acc:e|Avec être, on accorde avec le sujet : les cristaux, revenus.}!"},
+ {t:"Une éolienne à l'école",m:"Sciences · la conservation de l'énergie",v:"éolienne=grande hélice qui produit de l'électricité avec le vent;maquette=petit modèle d'un objet;pale=chacune des ailes de l'éolienne",q:"Qu'est-ce qui fait tourner les pales?|Le vent|Le soleil|Une pile",
+  x:"Mon équipe et moi {ont|avons||conj|Mon équipe et moi, c'est nous : nous avons.} construit la maquette d'une éolienne. Les pales de notre éolienne {tourne|tournent||conj|Le sujet est les pales, pas notre éolienne : elles tournent.} grâce au vent. Nous avons utilisé du carton et un petit moteur. {Leur|Leurs||acc|Il y a plusieurs formes : leurs prend un s.} formes courbées attrapent bien le vent. Je crois {que il|qu'il||orth:g|Devant il, que perd son e : qu'il. C'est l'élision.} faut un vent fort pour allumer l'ampoule. Notre enseignante était très contente. Elle a dit que notre projet était {définitivement|certainement|définitivment;définitement|angl|Definitely se dit certainement. En français, définitivement veut dire pour toujours.} réussi."},
+ {t:"Les filles du Roi",m:"Études sociales · Premières Nations et Européens",v:"filles du Roi=jeunes femmes venues de France pour vivre en Nouvelle-France;traversée=voyage en bateau d'un bord à l'autre de l'océan;fonder une famille=avoir des enfants",q:"Combien de temps durait la traversée?|Environ deux mois|Deux jours|Un an",
+  x:"Entre 1663 et 1673, environ huit cents jeunes femmes sont {venu|venues||acc:e|Avec être, on accorde avec le sujet : les jeunes femmes, féminin pluriel, venues.} en Nouvelle-France. On les appelait les filles du Roi. La traversée de l'océan durait environ deux mois. Les passagers du bateau {mangeait|mangeaient||conj|Le sujet est les passagers, pas le bateau : ils mangeaient.} des biscuits secs et du poisson salé. Plusieurs femmes sont {tombé|tombées||acc:e|Avec être, on accorde avec le sujet : plusieurs femmes, féminin pluriel, tombées.} malades pendant le voyage. À Québec, elles ont {rencontrer|rencontré||conj:m|Test : elles ont mordu. C'est le participe passé en é.} leur futur mari. {Éventuellement|Finalement|Éventuelement;Possiblement|angl|Faux ami! Eventually veut dire finalement. En français, éventuellement veut dire peut-être.}, la plupart ont fondé une grande famille. Beaucoup de familles d'aujourd'hui descendent de ces femmes."}
+ ]]},
+6:{focus:"En 6e année, le correcteur repère le sujet séparé du verbe par un écran, accorde l'attribut du sujet, utilise le subjonctif et le conditionnel, et déjoue les faux amis de l'anglais. Le subjonctif, le conditionnel et le participe passé avec avoir sont réservés au défi 3.",
+ levels:[[
+ {t:"Les oiseaux en hiver",m:"Sciences · la biodiversité",v:"mésange=petit oiseau qui reste ici l'hiver;mangeoire=petit abri où l'on met des graines pour les oiseaux;espèce=sorte d'animal",q:"Pourquoi certains oiseaux partent-ils vers le sud?|Pour trouver de la nourriture|Pour voir la mer|Pour fuir les chats",
+  x:"À l'automne, plusieurs oiseaux {quitte|quittent|quittes;quittons|conj|Plusieurs oiseaux, donc ils : ils quittent.} l'Ontario. Ils volent vers le sud pour trouver de la nourriture. D'autres espèces, comme la mésange, {restent|=|Le sujet est d'autres espèces : elles restent. Le mot est bien écrit.} ici tout l'hiver. Elles mangent des graines {est|et|es;ait|homo|On peut dire et puis : des graines et puis des petits fruits. C'est le petit mot et.} des petits fruits. Notre classe a {installer|installé|installez;installait|conj:m|Test : notre classe a mordu. C'est le participe passé en é.} une mangeoire dans la cour. Chaque matin, des mésanges {curieuse|curieuses|curieux;curieusent|acc|Mésanges est féminin pluriel : curieuses.} viennent nous voir."},
+ {t:"Une lampe de poche",m:"Sciences · l'électricité",v:"pile=petit objet qui fournit de l'électricité;interrupteur=bouton qui ouvre ou ferme le circuit;ampoule=petite lampe en verre",q:"Que fait l'interrupteur?|Il ouvre ou ferme le circuit|Il recharge la pile|Il change la couleur",
+  x:"Une lampe de poche contient un circuit très simple. Les piles {fournisse|fournissent|fournis;fournissons|conj|Les piles, donc elles : elles fournissent.} l'électricité. Le courant passe dans un fil jusqu'à l'ampoule. Quand j'appuie sur l'interrupteur, le circuit {ce|se|ceux;ses|homo|Devant un verbe, on écrit se : le circuit se ferme.} ferme et l'ampoule s'allume. Mes piles {sont|=|On peut dire étaient : mes piles étaient vieilles. Le mot est bien écrit.} vieilles, alors la lumière est {faibles|faible|faiblent;faibless|acc|Lumière est féminin singulier : faible, sans s.}. Je dois acheter des piles {neuve|neuves|neufs;neuf|acc|Piles est féminin pluriel : neuves.}."},
+ {t:"La biodiversité",m:"Sciences · la biodiversité",v:"biodiversité=variété de tous les êtres vivants;espèce=sorte d'animal ou de plante;disparaître=cesser d'exister",q:"Quel groupe est le plus nombreux?|Les insectes|Les forêts|Les scientifiques",
+  x:"Les scientifiques, depuis très longtemps, {classe|classent|classes;classant|conj|Le sujet est les scientifiques. Les mots entre les virgules font écran : ils classent.} les êtres vivants en grands groupes. Les insectes {forme|forment|formes;formons|conj|Les insectes, donc ils : ils forment.} le groupe le plus nombreux. Chaque espèce joue un rôle {important|=|Rôle est masculin singulier : un rôle important. Le mot est bien écrit.}. Lorsque les forêts sont {détruite|détruites|détruits;détruitent|acc:e|Avec être, on accorde avec le sujet les forêts : féminin pluriel.}, des espèces disparaissent. Chacun {doivent|doit|dois;devoir|conj|Chacun est au singulier : chacun doit.} faire sa part."},
+ {t:"L'électricité",m:"Sciences · l'électricité",v:"circuit=chemin fermé que suit le courant;conducteur=matière qui laisse passer le courant;indispensable=dont on ne peut pas se passer",q:"Que se passe-t-il si le circuit est ouvert?|Le courant ne passe plus|L'ampoule brille plus fort|Les piles se rechargent",
+  x:"L'électricité est une forme d'énergie. Elle est {devenu|devenue|devenus;devenut|acc:e|Avec être, le participe passé s'accorde avec le sujet elle : devenue.} indispensable dans nos maisons. Dans un circuit, les électrons {circulent|=|Les électrons, donc ils : ils circulent. Le mot est bien écrit.} dans un fil conducteur. Si le circuit est {ouvers|ouvert|ouvère;ouverts|orth|Participe passé du verbe ouvrir : ouvert. Au féminin, on entend le t : ouverte.}, le courant ne passe plus. Les piles de la lampe de poche {était|étaient|étais;été|conj|Le sujet est les piles, pas la lampe de poche : elles étaient.} pourtant neuves. On {a pas|n'a pas|à pas;n'as pas|syn|La négation a deux mots : ne… pas. Devant une voyelle, ne devient n'.} réussi à allumer l'ampoule du premier coup."},
+ {t:"Le Canada et le monde",m:"Études sociales · le Canada et le monde",v:"exporter=vendre à un autre pays;organisme=groupe de personnes qui travaillent pour une cause;enjeu=question importante pour la société",q:"Que font les organismes canadiens?|Ils aident les populations touchées|Ils vendent des céréales|Ils construisent des pays",
+  x:"Le Canada échange des produits avec de nombreux pays. Les céréales qu'il {exportent|exporte|exportes;exportant|conj|Le sujet est il (le Canada), pas les céréales : il exporte.} nourrissent des millions de personnes. Des organismes {canadien|canadiens|canadiennes;Canadiens|acc|Organismes est masculin pluriel. L'adjectif ne prend pas de majuscule.} aident les populations touchées par des catastrophes. {Quel|=|Rôle est masculin singulier : quel rôle. Le mot est bien écrit.} rôle jouent-ils? Les bénévoles travaillent {s'en|sans|sens;cent|homo|Sans indique l'absence : sans relâche. S'en se place devant un verbe : il s'en va.} relâche. Nous {devont|devons|devon;devez|conj|Avec nous, le verbe se termine par ons : nous devons.} comprendre ces enjeux."}
+ ],[
+ {t:"Voler comme un oiseau",m:"Sciences · le vol",v:"portance=force qui soulève l'avion;planeur=avion sans moteur;motorisé=qui avance avec un moteur",q:"Quelle force permet à l'avion de monter?|La portance|Le poids|La traînée",
+  x:"Quatre forces agissent sur un avion en vol. Les ailes sont {courbé|courbées|courbés;courber|acc:e|Avec être, on accorde avec le sujet : les ailes, féminin pluriel, courbées.} sur le dessus, et l'air qui passe au-dessus d'elles {circulent|circule|circules;circulé|conj|Le sujet est qui, mis pour l'air : singulier.} plus vite. Cette différence crée la portance. Sans cette force, l'avion ne peut pas monter. Les frères Wright ont réalisé le premier vol motorisé en 1903. Les planeurs de notre classe {volait|volaient|volais;volés|conj|Le sujet est les planeurs, pas notre classe : ils volaient.} bien. Le mien a {définitivement|certainement|définitivment;définitement|angl|Faux ami! Definitely veut dire certainement. En français, définitivement veut dire pour toujours.} volé le plus loin!"},
+ {t:"Le système solaire",m:"Sciences · l'espace",v:"sonde=appareil envoyé dans l'espace pour observer;géante gazeuse=très grosse planète faite de gaz;astronaute=personne qui voyage dans l'espace",q:"Que nous transmettent les sondes?|Des images|De la vie|Des planètes",
+  x:"Notre système solaire compte huit planètes qui {tourne|tournent|tournes;tournant|conj|Qui remplace huit planètes : pluriel.} autour du Soleil. La Terre est la seule où l'on a trouvé de la vie. Les sondes envoyées vers Mars nous {transmette|transmettent|transmettes;transmettons|conj|Le sujet est les sondes. Le mot nous, placé devant le verbe, fait écran : elles transmettent.} des images. {Quand|Quant|Qu'en;Quands|homo|Quant à veut dire en ce qui concerne.} à Jupiter, c'est une géante gazeuse. Les astronautes canadiens se sont entraînés pendant des années. Je veux {prendre un cours|suivre un cours|prendre une course;prendre une classe|angl|To take a class se dit suivre un cours.} d'astronomie plus tard. Pour y arriver, je vais {étudié|étudier|étudiez;étudiés|conj:m|Test : je vais mordre. On entend re, donc infinitif en er.} beaucoup de mathématiques!"},
+ {t:"De nouveaux arrivants",m:"Études sociales · les communautés du Canada",v:"arrivant=personne qui vient de s'installer dans un pays;tradition=coutume transmise dans une famille ou un peuple;francophone=qui parle français",q:"Qu'apporte chaque famille?|Sa langue, ses traditions et ses recettes|Des difficultés seulement|Des maisons",
+  x:"Depuis longtemps, des familles venues du monde entier {s'installe|s'installent|s'installes;s'installé|conj|Le sujet est des familles, même si le monde entier est plus près du verbe.} au Canada. Chacune apporte {ça|sa|sà;sas|homo|On peut dire ma langue : c'est le déterminant sa.} langue, ses traditions et ses recettes. Les difficultés étaient {nombreux|nombreuses|nombreuse;nombreus|acc|L'adjectif est attribut du sujet les difficultés : féminin pluriel.}. Plusieurs ont dû apprendre le français, ce qui demande du courage. Peu à peu, elles ont trouvé leur place. Les communautés francophones de l'Ontario sont {devenu|devenues|devenus;devenue|acc:e|Avec être, le participe passé s'accorde avec le sujet : les communautés, féminin pluriel.} plus fortes grâce à elles. Je suis {supposé de|censé|supposé à;supposer|angl|To be supposed to se dit être censé.} présenter l'histoire de ma voisine à la classe demain."},
+ {t:"Les phases de la Lune",m:"Sciences · l'espace",v:"phase=forme que la Lune semble prendre dans le ciel;croissant=forme mince et courbée;télescope=instrument pour observer les astres",q:"Combien de temps la Lune met-elle à tourner autour de la Terre?|Environ un mois|Une journée|Une année",
+  x:"La Lune tourne autour de la Terre en un mois environ. Elle ne produit pas de lumière. Les phases de la Lune {change|changent|changes;changeons|conj|Le sujet est les phases, pas la Lune : elles changent.} chaque soir. Parfois, la Lune est {plein|pleine|pleins;pleines|acc|L'adjectif est attribut du sujet la Lune : féminin singulier, pleine.} et toute ronde. D'autres soirs, on ne voit qu'un mince croissant. Les astronautes sont {allé|allés|allées;aller|acc:e|Avec être, on accorde avec le sujet : les astronautes, masculin pluriel, allés.} sur la Lune pour la première fois en 1969. {Quand|Quant|Qu'en;Quands|homo|Quant à veut dire en ce qui concerne. Quand parle du temps.} à moi, j'aimerais la voir au télescope. Mon oncle va me {montré|montrer|montrez;montrés|conj:m|Test : il va mordre. On entend re, donc infinitif en er.} le sien."},
+ {t:"Le marché du monde",m:"Études sociales · le Canada et le monde",v:"importer=acheter d'un autre pays;exporter=vendre à un autre pays;étiquette=petit papier qui dit d'où vient un produit",q:"D'où viennent les bananes?|D'un autre pays|De l'Ontario|Du nord du Canada",
+  x:"Regarde les étiquettes dans ta cuisine. Les bananes que tu manges {vienne|viennent|viens;venons|conj|Le sujet est les bananes, pas tu : elles viennent.} d'un autre pays. Le Canada importe aussi du café et du cacao. En échange, il exporte du blé, du bois et du sirop d'érable. Les produits {canadien|canadiens|canadiennes;Canadiens|acc|Produits est masculin pluriel. L'adjectif ne prend pas de majuscule.} voyagent partout dans le monde. Ces échanges sont {important|importants|importante;importantes|acc|L'adjectif est attribut du sujet ces échanges : masculin pluriel.} pour notre économie. Je ne savais pas {ou|où|oû;ous|homo|Le mot indique un endroit : où, avec un accent.} poussait le cacao. Hier, j'ai {sauvé|économisé|sauver;sauvegardé|angl|To save money se dit économiser. On sauve une personne en danger.} deux dollars en achetant des pommes de l'Ontario."}
+ ],[
+ {t:"Protéger les pollinisateurs",m:"Sciences · la biodiversité",v:"pollinisateur=insecte qui transporte le pollen d'une fleur à l'autre;pesticide=produit qui tue les insectes;agriculteur=personne qui cultive la terre",q:"Qu'est-ce qui rend les abeilles malades?|Les pesticides|Les fleurs sauvages|Le pollen",
+  x:"Les abeilles que nous avons {observé|observées||acc:e|Avec avoir, on accorde avec le complément direct s'il est placé avant : les abeilles, féminin pluriel.} au jardin de l'école transportaient du pollen. Sans elles, la plupart des fruits disparaîtraient. Les pesticides, {don|dont||syn|On dit se servir de quelque chose : les pesticides dont ils se servent.} certains agriculteurs se servent, les rendent {malade|malades||acc|Les remplace les abeilles : pluriel.}. Il faut que les villes {plante|plantent||conj|Le sujet est les villes : au subjonctif pluriel, qu'elles plantent.} plus de fleurs sauvages. Notre classe {avaient|avait||conj|Le sujet est notre classe (elle), au singulier, même si elle compte plusieurs élèves.} déjà décidé d'agir. Nous allons {faire une différence|changer les choses|faire la différence;faire un différent|angl|To make a difference copie l'anglais. On dit plutôt : changer les choses.}. Chaque petit jardin compte."},
+ {t:"Un circuit en série",m:"Sciences · l'électricité",v:"circuit en série=circuit où le courant suit un seul chemin;circuit en parallèle=circuit où le courant a plusieurs chemins;puissant=très fort",q:"Que se passe-t-il quand on retire une ampoule du circuit en série?|Toutes les autres s'éteignent|Les autres brillent plus|Rien ne change",
+  x:"Hier, mon équipe et moi {ont|avons||conj|Mon équipe et moi, c'est nous : nous avons.} construit un circuit en série. Les ampoules de mon cousin {était|étaient||conj|Le sujet est les ampoules, pas mon cousin : elles étaient.} trop puissantes. Quand on en retirait une, toutes les autres s'éteignaient. Nous avons alors {essayer|essayé||conj:m|Test : nous avons mordu. C'est le participe passé en é.} un circuit en parallèle. Cette fois, chaque ampoule brillait {s'en|sans||homo|Sans indique l'absence : sans dépendre.} dépendre des autres. Mon père va me {rappeler en arrière|rappeler|appeler en arrière;rappeler de retour|angl|To call back se dit simplement rappeler.} ce soir pour m'expliquer la différence. Il faut que je {sais|sache||conj:t|Subjonctif du verbe savoir : que je sache.} la réponse avant demain! Ce projet me passionne."},
+ {t:"Lettre à une députée",m:"Études sociales · le Canada et le monde",v:"députée=femme élue pour représenter les gens;eau potable=eau qu'on peut boire sans danger;filtre=appareil qui nettoie l'eau",q:"Que demande la classe à la députée?|De venir la rencontrer|D'acheter des livres|De fermer l'école",
+  x:"Madame la Députée, je vous {écrit|écris||conj|Avec je, le verbe écrire se termine par s. Le mot vous placé devant n'est pas le sujet.} au nom de ma classe de sixième année. Notre projet porte sur l'eau dans le monde. Les recherches que nous avons {fait|faites||acc:e|Avec avoir, on accorde avec le complément direct s'il est placé avant : les recherches, féminin pluriel.} montrent que des millions d'enfants n'ont pas accès à l'eau potable. Nous croyons que le Canada peut en faire davantage. {Quelque|Quelques||acc|Devant un nom pluriel, on écrit quelques.} dollars suffisent pour offrir un filtre à une famille. Nous aimerions que vous {venez|veniez||conj:t|Après aimer que, on utilise le subjonctif : que vous veniez.} nous rencontrer. Nous {regardons en avant à|avons hâte de|regardons avant de;regardons en avant de|angl|To look forward to copie l'anglais. On dit : avoir hâte de.} recevoir votre réponse. Veuillez agréer, Madame, nos salutations {distingué|distinguées||acc|Salutations est féminin pluriel : distinguées.}."},
+ {t:"Si j'étais astronaute",m:"Sciences · l'espace",v:"station spatiale=grand laboratoire qui tourne autour de la Terre;apesanteur=état où l'on flotte, sans poids;agence=organisation qui s'occupe d'un domaine",q:"Où le narrateur aimerait-il vivre six mois?|Dans la station spatiale|Sur Mars|Dans un sous-marin",
+  x:"Si j'étais astronaute, je {vivrai|vivrais||conj:t|Après si j'étais, on utilise le conditionnel. Avec je : vivrais, avec un s.} six mois dans la station spatiale. Je flotterais en apesanteur du matin au soir. Mes repas {serait|seraient||conj:t|Le sujet est mes repas : au conditionnel, ils seraient.} servis dans de petits sacs. Les astronautes de la station {fait|font||conj|Le sujet est les astronautes, pas la station : ils font.} deux heures d'exercice par jour. Il faudrait que je {suis|sois||conj:t|Après il faudrait que, on utilise le subjonctif : que je sois.} en excellente forme. Ma famille me manquerait beaucoup. Je vais quand même {appliquer pour|postuler à|appliquer à;appliquer sur|angl|To apply for se dit postuler à.} l'Agence spatiale canadienne dans quinze ans."},
+ {t:"Sauver le monarque",m:"Sciences · la biodiversité",v:"monarque=grand papillon orange et noir;asclépiade=plante dont se nourrit la chenille du monarque;menacé=en danger de disparaître",q:"De quelle plante la chenille du monarque a-t-elle besoin?|L'asclépiade|Le blé|Le sapin",
+  x:"Le monarque est un papillon menacé. Chaque automne, des millions de monarques {vole|volent||conj|Le sujet est des millions de monarques : ils volent.} jusqu'au Mexique. Les chenilles ne mangent qu'une seule plante, l'asclépiade. Les champs où elle poussait sont {devenu|devenus||acc:e|Avec être, on accorde avec le sujet : les champs, masculin pluriel, devenus.} des stationnements. Il faut que nous {plantons|plantions||conj:t|Après il faut que, on utilise le subjonctif : que nous plantions.} de l'asclépiade dans nos jardins. J'aimerais que chaque école {fait|fasse||conj:t|Après j'aimerais que, on utilise le subjonctif : que chaque école fasse.} sa part. Les graines que j'ai {semé|semées||acc:e|Avec avoir, on accorde avec le complément direct s'il est placé avant : les graines, féminin pluriel.} ce printemps ont déjà germé. Mon voisin dit que ça ne {fait pas de différence|change rien|fait pas la différence;fait pas un différent|angl|To make a difference copie l'anglais. On dit : ça ne change rien.}, mais je ne suis pas d'accord."}
+ ]]}
+};
+
+var FICHES = [
+{g:2,pk:"p",t:"La phrase commence par une majuscule",r:"Une phrase commence par une majuscule et se termine par un point.",ex:"Le chat dort. Il rêve.",tr:"Trouve le point. Le mot qui suit prend une majuscule.",q:[["Mon chien court. {il|Il|Ile;IL} aime jouer.","Après un point, une nouvelle phrase commence : majuscule."],["{la|La|Là;LA} neige tombe ce matin.","Le premier mot de la phrase prend une majuscule."]]},
+{g:2,pk:"p",t:"Le nom propre",r:"Le nom d'une personne ou d'un animal prend toujours une majuscule.",ex:"Mon amie Sara a un chat. Il s'appelle Pixel.",tr:"Demande-toi : est-ce le nom d'une seule personne ou d'un seul animal?",q:[["Mon frère s'appelle {léo|Léo|Léos;léos}.","C'est le nom d'une personne : majuscule."],["J'ai un {Chien|chien|Chiens;chient} brun.","Chien est un nom commun : pas de majuscule."]]},
+{g:2,pk:"n",t:"Un ou une? Le ou la?",r:"Chaque nom est masculin ou féminin. Le petit mot devant le nom doit avoir le même genre.",ex:"un livre, le livre · une table, la table",tr:"Apprends chaque nom avec son petit mot : une école, un autobus.",an:"En anglais, on dit the et a pour tous les noms. En français, il faut choisir : le ou la, un ou une.",q:[["Je mange {un|une|des;le} pomme.","Pomme est un nom féminin : une pomme."],["{La|Le|Une;Les} soleil brille.","Soleil est un nom masculin : le soleil."]]},
+{g:2,pk:"s",t:"Le verbe suit son sujet",r:"Le verbe change selon son sujet. Avec il ou elle, un verbe comme aimer se termine par e.",ex:"Je joue. Tu joues. Elle joue.",tr:"Demande-toi : qui fait l'action? Remplace ce mot par il ou elle.",q:[["Ma sœur {chantes|chante|chantent;chanter} bien.","Ma sœur, donc elle : elle chante."],["Le chat {dors|dort|dorment;dormir} sur le lit.","Le chat, donc il : il dort."]]},
+{g:2,pk:"r",t:"Est et a : deux petits verbes",r:"Est vient du verbe être. A vient du verbe avoir.",ex:"Mon ami est gentil. Il a un vélo.",tr:"Remplace est par était. Remplace a par avait. Si la phrase se dit bien, c'est le bon mot.",q:[["Ma mère {et|est|es;ai} à la maison.","On peut dire était : ma mère était à la maison."],["Julie {à|a|as;ah} un nouveau sac.","On peut dire avait : Julie avait un sac."]]},
+{g:2,pk:"a",t:"J'ai 7 ans, j'ai faim, j'ai froid",r:"Pour dire son âge, la faim, la soif, le froid, le chaud et la peur, on utilise le verbe avoir.",ex:"J'ai sept ans. J'ai faim. J'ai froid.",tr:"Si tu penses I am en anglais, vérifie : en français, c'est souvent j'ai.",an:"I am seven se dit j'ai sept ans. I am hungry se dit j'ai faim. I am cold se dit j'ai froid.",q:[["{Je suis|J'ai|Je fais;J'es} faim.","I am hungry se dit j'ai faim."],["Mon frère {est|a|et;as} dix ans.","Pour l'âge, on utilise avoir : il a dix ans."]]},
+{g:3,s:2,pk:"n",t:"Le pluriel du nom",r:"Quand il y a plusieurs choses, le nom prend un s. Le s ne s'entend pas.",ex:"un chat, des chats · une fleur, trois fleurs",tr:"Regarde le petit mot devant : les, des, mes, deux, trois, beaucoup de annoncent le pluriel.",an:"En anglais, on entend le s du pluriel. En français, il est muet : il faut y penser en écrivant.",q:[["J'ai deux {crayon|crayons|crayonts;crayont}.","Deux annonce le pluriel : crayons."],["Les {oiseau|oiseaux|oiseaus;oiseaut} chantent.","Les annonce le pluriel. Les noms en eau prennent un x : oiseaux."]]},
+{g:3,s:2,pk:"n",t:"L'adjectif au féminin",r:"L'adjectif prend le genre du nom. Au féminin, on ajoute souvent un e.",ex:"un petit chien, une petite chienne",tr:"Trouve le nom. Est-il féminin? Alors l'adjectif aussi.",q:[["Ma maison est {grand|grande|grands;grandes}.","Maison est féminin : grande."],["Elle porte une robe {vert|verte|verts;vertt}.","Robe est féminin : verte."]]},
+{g:3,pk:"s",t:"Ils et elles : le verbe finit par ent",r:"Quand le sujet est au pluriel, le verbe se termine par ent. On ne l'entend pas.",ex:"Il joue. Ils jouent. Les enfants jouent.",tr:"Remplace le sujet par ils ou elles. Si ça fonctionne, écris ent.",q:[["Les oiseaux {chante|chantent|chantes;chantons} le matin.","Les oiseaux, donc ils : ils chantent."],["Mes amies {arrive|arrivent|arrives;arrivons} bientôt.","Mes amies, donc elles : elles arrivent."]]},
+{g:3,pk:"r",t:"a ou à, et ou est, on ou ont, son ou sont",r:"Ces mots se prononcent pareil, mais ils ne s'écrivent pas pareil. Un truc de remplacement dit lequel choisir.",ex:"Il a faim. Il va à l'école. · Ils ont un chien et un chat.",tr:"a → avait · est → était · ont → avaient · sont → étaient · et → et puis · on → il · son → mon",q:[["Mes parents {on|ont|sont;ons} une auto rouge.","On peut dire avaient : c'est ont."],["Je vais {a|à|as;ah} la piscine.","On ne peut pas dire avait : c'est à, avec un accent."]]},
+{g:3,pk:"p",t:"Majuscule aux pays, aux villes et aux peuples",r:"Le nom d'un pays, d'une province, d'une ville ou d'un peuple prend une majuscule.",ex:"le Canada, l'Ontario, Ottawa, les Français",tr:"Est-ce le nom d'un lieu précis sur la carte, ou le nom d'un peuple? Alors majuscule.",an:"En français, les jours, les mois et les langues ne prennent pas de majuscule. On écrit lundi, octobre, le français.",q:[["J'habite en {ontario|Ontario|Ontarrio;ontarrio}.","Le nom d'une province prend une majuscule."],["Nous partons {Lundi|lundi|Lundis;lundie} matin.","En français, les jours de la semaine s'écrivent sans majuscule."]]},
+{g:3,pk:"f",t:"Les lettres muettes",r:"Beaucoup de mots finissent par une lettre qu'on n'entend pas. Un mot de la même famille aide à la trouver.",ex:"grand → grande · chant → chanter · froid → froide",tr:"Mets le mot au féminin ou cherche un mot de la même famille. La lettre cachée se fait entendre.",q:[["Le lac est {profon|profond|profont;profons}.","Au féminin, on entend le d : profonde."],["Il fait {chau|chaud|chaut;chaux} aujourd'hui.","Au féminin, on entend le d : chaude."]]},
+{g:3,pk:"f",t:"m devant b et p, et la cédille",r:"Devant b et p, on écrit m au lieu de n. Devant a, o et u, le c a besoin d'une cédille pour faire le son s.",ex:"une chambre, une lampe · un garçon, une leçon",tr:"Regarde la lettre qui suit. Est-ce b ou p? Écris m.",q:[["Il pleut, je prends mon {inperméable|imperméable|inpermèable;imperméabble}.","Devant p, on écrit m."],["Voici ma {lecon|leçon|lesson;leson} de piano.","Devant o, il faut une cédille : leçon."]]},
+{g:3,s:2,pk:"g",t:"L'apostrophe : l', j', n', d'",r:"Devant une voyelle ou un h muet, les petits mots le, la, je, ne, de perdent leur voyelle. On met une apostrophe.",ex:"l'école, j'aime, l'hiver, il n'a pas",tr:"Le mot suivant commence-t-il par a, e, i, o, u ou h? Colle le petit mot avec une apostrophe.",q:[["{Je aime|J'aime|J aime;Jaime} le hockey.","Devant une voyelle, je devient j'."],["Elle va à {le hôpital|l'hôpital|la hôpital;le l'hôpital}.","Devant un h muet, le devient l'."]]},
+{g:3,pk:"g",t:"La négation : ne… pas",r:"Pour dire non, il faut deux mots autour du verbe : ne et pas.",ex:"Je ne veux pas partir. Il n'aime pas la pluie.",tr:"Tu vois pas? Cherche le ne devant le verbe.",an:"Quand on parle, on dit souvent je veux pas. À l'écrit, il faut le ne.",q:[["Je {sais pas|ne sais pas|sais ne pas;sais pas ne} la réponse.","À l'écrit, la négation a deux mots : ne… pas."],["Il {a pas|n'a pas|à pas;na pas} de crayon.","Devant une voyelle, ne devient n'."]]},
+{g:3,pk:"a",t:"Des mots copiés de l'anglais",r:"Certaines phrases sont traduites mot à mot de l'anglais. Le français a sa propre façon de le dire.",ex:"poser une question · attendre l'autobus · chercher son crayon",tr:"Traduis la phrase en anglais dans ta tête. Si chaque mot est pareil, méfie-toi.",an:"Ask a question se dit poser une question. Wait for se dit attendre. Look for se dit chercher. Library se dit bibliothèque.",q:[["Je {cherche pour|cherche|regarde pour;cherche après} mon sac.","To look for se dit chercher, sans pour."],["J'emprunte un livre à la {librairie|bibliothèque|livrerie;bibliotèque}.","Library se dit bibliothèque."]]},
+{g:4,s:3,pk:"n",t:"L'adjectif au pluriel",r:"L'adjectif prend le genre et le nombre du nom. Les mots en al font souvent leur pluriel en aux.",ex:"des fleurs rouges · un animal, des animaux · un journal, des journaux",tr:"Trouve le nom. Féminin? Pluriel? L'adjectif prend les mêmes marques.",an:"En anglais, l'adjectif ne change jamais : red flowers. En français, il s'accorde.",q:[["Elle a des souliers {neuf|neufs|neuves;neuve}.","Souliers est masculin pluriel : neufs."],["Les {cheval|chevaux|chevals;cheveaux} courent.","Les noms en al font aux : chevaux."]]},
+{g:4,pk:"m",t:"é ou er? Le truc de mordre",r:"Les verbes en er ont deux finales qui se prononcent pareil : é et er.",ex:"J'ai mangé. Je vais manger.",tr:"Remplace le verbe par mordre ou mordu. Si tu entends mordre, écris er. Si tu entends mordu, écris é.",q:[["Nous allons {joué|jouer|jouez;joués} dehors.","Nous allons mordre : infinitif en er."],["Elle a {regarder|regardé|regardez;regardait} un film.","Elle a mordu : participe passé en é."]]},
+{g:4,pk:"e",t:"Le participe passé avec être",r:"Avec le verbe être, le participe passé s'accorde avec le sujet.",ex:"Il est parti. Elle est partie. Elles sont parties.",tr:"Vois-tu est, sont, était ou étaient? Trouve le sujet et donne son genre et son nombre au participe.",q:[["Ma sœur est {tombé|tombée|tombés;tomber} dans la neige.","Avec être : ma sœur, féminin, tombée."],["Les garçons sont {arrivé|arrivés|arrivées;arriver} tôt.","Avec être : les garçons, masculin pluriel, arrivés."]]},
+{g:4,pk:"r",t:"ou/où, ce/se, ces/ses, mes/mais, peu/peut",r:"Ces mots se prononcent pareil. Un truc de remplacement dit lequel choisir.",ex:"Où vas-tu? · Elle se lève. · Ces livres sont à moi, mais pas ses crayons.",tr:"ou → ou bien · où → un endroit · se → devant un verbe · ces → ces…-là · ses → mes · mais → cependant · peut → pouvait",q:[["Voici la ville {ou|où|oû;ous} je suis né.","Le mot indique un endroit : où."],["Il {peu|peut|peux;peus} venir demain.","On peut dire pouvait : c'est peut."]]},
+{g:4,pk:"s",t:"L'imparfait",r:"L'imparfait raconte ce qui se passait avant. Ses finales sont ais, ais, ait, ions, iez, aient.",ex:"Je jouais. Il jouait. Ils jouaient.",tr:"Trouve le sujet. Avec il ou elle : ait. Avec ils ou elles : aient.",q:[["Quand j'étais petit, mes parents {habitait|habitaient|habitais;habité} à Ottawa.","Mes parents, donc ils : habitaient."],["Autrefois, on {marchais|marchait|marchaient;marché} beaucoup.","Avec on, comme avec il : marchait."]]},
+{g:4,pk:"g",t:"au, aux, du, des",r:"On ne dit jamais à le ni de le. Ces mots se collent : à le devient au, à les devient aux, de le devient du.",ex:"Je vais au parc. Je parle aux élèves. Je reviens du magasin.",tr:"Tu écris à le ou de le? Colle-les.",q:[["Nous allons {à le|au|à la;aux} gymnase.","À le devient au."],["Il joue {de le|du|de la;des} piano.","De le devient du."]]},
+{g:4,pk:"a",t:"Des mots copiés de l'anglais (suite)",r:"Certains mots français ressemblent à un mot anglais, mais ils ne veulent pas dire la même chose.",ex:"présenter un ami · c'est logique · un travail à remettre",tr:"Le mot ressemble à l'anglais? Vérifie son vrai sens en français.",an:"Introduce someone se dit présenter. It makes sense se dit c'est logique. Due se dit à remettre.",q:[["Je vais te {introduire|présenter|introduiser;introduire à} mon cousin.","To introduce someone se dit présenter."],["Mon devoir est {dû pour|à remettre|dû à;du pour} lundi.","Due for se dit à remettre."]]},
+{g:5,pk:"t",t:"Le futur simple",r:"Le futur simple dit ce qui arrivera. Ses finales sont ai, as, a, ons, ez, ont.",ex:"Demain, je finirai. Tu finiras. Elle finira.",tr:"L'action est-elle certaine et dans le futur? Avec je, écris ai, sans s.",q:[["Demain, je {partira|partirai|partiras;partirez} tôt.","Avec je, au futur : partirai."],["Samedi, nous {visiteront|visiterons|visiterez;visitera} le musée.","Avec nous, au futur : visiterons."]]},
+{g:5,pk:"r",t:"la/là, ça/sa, leur/leurs, tout/tous",r:"Ces mots se ressemblent. Il faut regarder leur rôle dans la phrase.",ex:"Sa sœur est là. Ça va bien. · Tous leurs amis sont venus.",tr:"là → ici · ça → cela · sa → ma · leurs → devant un nom au pluriel · tous → devant un nom masculin pluriel",q:[["Mets ton sac {la|là|l'a;las}.","On peut dire ici : là, avec un accent."],["{Tout|Tous|Toute;Toutes} les élèves sont prêts.","Élèves est masculin pluriel : tous."]]},
+{g:5,s:4,pk:"s",t:"Deux sujets, ou « mon ami et moi »",r:"Deux sujets ensemble font un pluriel. Si moi fait partie du sujet, le verbe se met avec nous.",ex:"Léa et Omar jouent. Mon frère et moi jouons.",tr:"Remplace tout le sujet par un seul mot : ils, elles ou nous.",q:[["Le chien et le chat {dort|dorment|dors;dormons} ensemble.","Deux sujets, donc ils : dorment."],["Ma sœur et moi {vont|allons|allez;va} au parc.","Ma sœur et moi, c'est nous : allons."]]},
+{g:5,s:4,pk:"g",t:"L'élision : qu'il, s'il, parce qu'elle",r:"Devant il, elle, on, un et une, les mots que, parce que, lorsque et puisque perdent leur e. Si devient s' devant il seulement.",ex:"Je pense qu'il viendra. Elle rit parce qu'elle est contente. S'il pleut, on reste.",tr:"Le mot suivant commence par une voyelle? Mets l'apostrophe.",q:[["Je crois {que il|qu'il|quil;que'il} neige.","Devant il, que devient qu'."],["{Si il|S'il|Sil;Si'l} fait beau, nous sortirons.","Devant il, si devient s'."]]},
+{g:5,pk:"a",t:"Les faux amis",r:"Un faux ami est un mot qui ressemble à un mot anglais, mais qui a un autre sens en français.",ex:"appuyer une idée · postuler à un emploi · vérifier une réponse",tr:"Le mot ressemble à l'anglais? Demande-toi ce qu'il veut vraiment dire en français.",an:"Support se dit appuyer. Apply for se dit postuler. Eventually se dit finalement. Check se dit vérifier.",q:[["Mes amis {supportent|appuient|supportent pour;sont supportant} mon projet.","To support une idée se dit appuyer."],["Peux-tu {checker|vérifier|chèquer;tchéquer} ma réponse?","To check se dit vérifier."]]},
+{g:6,s:5,pk:"s",t:"Le sujet caché derrière un écran",r:"Parfois, des mots se glissent entre le sujet et le verbe. Le verbe s'accorde quand même avec le sujet.",ex:"Les fleurs du jardin sentent bon. Il nous regarde.",tr:"Demande-toi : qui est-ce qui fait l'action? Enlève les mots entre le sujet et le verbe.",q:[["Les élèves de ma classe {aime|aiment|aimes;aimons} lire.","Le sujet est les élèves, pas ma classe : aiment."],["Mes parents me {donne|donnent|donnes;donné} un conseil.","Le sujet est mes parents. Le mot me fait écran : donnent."]]},
+{g:6,pk:"n",t:"L'attribut du sujet",r:"Après un verbe comme être, sembler ou devenir, l'adjectif s'accorde avec le sujet.",ex:"Les montagnes sont hautes. Ma sœur semble fatiguée.",tr:"Trouve le sujet. Donne son genre et son nombre à l'adjectif.",q:[["Les rivières sont {profond|profondes|profonds;profonde}.","Les rivières : féminin pluriel, profondes."],["Mes voisins semblent {content|contents|contente;contentes}.","Mes voisins : masculin pluriel, contents."]]},
+{g:6,d3:1,pk:"t",t:"Le subjonctif après il faut que",r:"Après il faut que, je veux que ou j'aimerais que, le verbe change de forme : c'est le subjonctif.",ex:"Il faut que je fasse mon travail. Je veux que tu viennes.",tr:"Vois-tu il faut que ou je veux que? Essaie avec le verbe faire : il faut que je fasse.",q:[["Il faut que tu {es|sois|est;être} prêt.","Après il faut que : que tu sois."],["J'aimerais que vous {venez|veniez|venir;viendrez} demain.","Après j'aimerais que : que vous veniez."]]},
+{g:6,d3:1,pk:"t",t:"Le conditionnel présent",r:"Le conditionnel dit ce qui arriverait si une condition était remplie. Ses finales sont ais, ais, ait, ions, iez, aient.",ex:"Si j'avais un chien, je le promènerais.",tr:"Y a-t-il un si dans la phrase, ou un souhait? Avec il ou elle : ait.",q:[["Avec des ailes, il {volerai|volerait|volerais;volera} très haut.","Avec il, au conditionnel : volerait."],["Si j'avais le temps, je {lirai|lirais|lirait;lira} ce livre.","Avec je, au conditionnel : lirais, avec un s."]]},
+{g:6,pk:"r",t:"quel/qu'elle, quand/quant, sans/s'en",r:"Ces mots se prononcent pareil, mais leur rôle est différent.",ex:"Quel beau jour! Je sais qu'elle viendra. · Quant à moi, je reste. · Il part sans son sac.",tr:"qu'elle → qu'il · quant à → en ce qui concerne · sans → l'absence · s'en → devant un verbe",q:[["Je pense {quelle|qu'elle|quel;quelles} a raison.","On peut dire qu'il a raison : qu'elle."],["Il est sorti {s'en|sans|sens;cent} manteau.","Sans indique l'absence."]]},
+{g:6,pk:"a",t:"Les faux amis (suite)",r:"Plus on lit en anglais, plus les faux amis se glissent dans nos textes.",ex:"certainement · suivre un cours · être censé · avoir hâte",tr:"Relis ta phrase : une personne qui ne parle pas anglais la comprendrait-elle?",an:"Definitely se dit certainement. Take a class se dit suivre un cours. Supposed to se dit censé. Look forward to se dit avoir hâte de.",q:[["Je vais {prendre un cours|suivre un cours|prendre une classe;prendre une course} de natation.","To take a class se dit suivre un cours."],["C'est {définitivement|certainement|définitivment;définitement} le meilleur film.","Definitely se dit certainement."]]},
+{g:7,s:6,pk:"e",t:"Le participe passé avec avoir",r:"Avec avoir, le participe passé ne s'accorde jamais avec le sujet. Il s'accorde avec le complément direct seulement si celui-ci est placé avant le verbe.",ex:"Elles ont mangé des pommes. Les pommes qu'elles ont mangées étaient bonnes.",tr:"Pose la question qui? ou quoi? après le verbe. La réponse est-elle écrite avant le verbe? Si oui, accorde.",q:[["Mes sœurs ont {finies|fini|finis;finie} leur travail.","Avec avoir, pas d'accord avec le sujet. Le complément vient après : fini."],["La lettre que j'ai {écrit|écrite|écrits;écrire} est longue.","Le complément direct (la lettre) est placé avant : écrite."]]}
+];
+var CATS = {
+  acc:{c:"A",n:"Accord"},
+  conj:{c:"C",n:"Conjugaison"},
+  homo:{c:"H",n:"Homophone"},
+  orth:{c:"O",n:"Orthographe"},
+  ponc:{c:"M",n:"Majuscule"},
+  angl:{c:"Fr",n:"Piège de l'anglais"},
+  syn:{c:"S",n:"Structure de la phrase"}
+};
+var DEFPK = {acc:"n", conj:"s", homo:"r", orth:"f", ponc:"p", angl:"a", syn:"g"};
+var PROOFS = {
+  s:{g:2,t:"Je trouve le sujet du verbe."},
+  n:{g:2,t:"Je trouve le nom et je regarde son genre et son nombre."},
+  r:{g:2,t:"Je remplace le mot par un autre pour vérifier."},
+  p:{g:2,t:"Je vérifie si c'est un début de phrase ou un nom propre."},
+  f:{g:2,t:"Je pense à un mot de la même famille ou à une règle d'orthographe."},
+  a:{g:2,t:"Je me demande si ces mots sont copiés de l'anglais."},
+  g:{g:2,t:"Je vérifie les petits mots : en manque-t-il un, est-ce le bon?"},
+  m:{g:4,t:"Je remplace le verbe par mordre ou mordu."},
+  e:{g:4,t:"Je regarde l'auxiliaire : être ou avoir?"},
+  t:{g:5,t:"Je regarde le temps ou le mode que la phrase demande."}
+};
+var LEVELS = [
+  {nom:"Apprenti",sous:"Des mots sont soulignés, mais certains sont bien écrits! Décide, prouve, puis corrige."},
+  {nom:"Détective",sous:"Rien n'est souligné. Juge chaque phrase, trouve le mot, prouve, puis corrige."},
+  {nom:"Correcteur en chef",sous:"Comme le Détective, mais tu écris toi-même la correction."}
+];
+var TRUCS = [
+  [2,"lettre muette","mot de la même famille"],[2,"est","était"],[3,"a","avait"],[3,"et","et puis"],[3,"ont","avaient"],[3,"on","il"],[3,"sont","étaient"],[3,"son","mon"],
+  [4,"ou","ou bien"],[4,"où","un endroit"],[4,"ces","ces…-là"],[4,"ses","mes"],[4,"mais","cependant"],[4,"se","devant un verbe"],[4,"peut","pouvait"],
+  [5,"-er","mordre"],[5,"-é","mordu"],[5,"ce","cela"],[5,"ça","cela"],[5,"là","ici"],[5,"leurs","plusieurs choses"],
+  [6,"qu'elle","qu'il"],[6,"quant à","en ce qui concerne"],[6,"sujet","enlève l'écran"],[6,"sans","l'absence"]
+];
+var RANKS = [[0,"Stagiaire"],[12,"Apprenti correcteur"],[35,"Correcteur"],[70,"Correcteur en chef"],[120,"Œil de lynx"]];
+var NIV = ["On revoit les bases", "Les règles de l'année", "Pour aller plus loin"];
+var GRADES = [2, 3, 4, 5, 6];
+
+var KEY = "oeilDuCorrecteur.v3";
+var save = {};
+var S = null;
+var curGrade = 3;
+var resetArmed = false;
+
+function $(id){ return document.getElementById(id); }
+function el(tag, cls, txt){
+  var n = document.createElement(tag);
+  if (cls) { n.className = cls; }
+  if (txt !== undefined && txt !== null) { n.textContent = txt; }
+  return n;
+}
+function btn(cls, txt, fn){
+  var b = el("button", cls, txt);
+  b.type = "button";
+  b.onclick = fn;
+  return b;
+}
+function shuffle(a){
+  var i, j, t;
+  for (i = a.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function loadSave(){
+  try { var s = window.localStorage.getItem(KEY); if (s) { save = JSON.parse(s) || {}; } } catch (e) { save = {}; }
+}
+function storeSave(){
+  try { window.localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {}
+}
+function starStr(n){
+  var s = "", i;
+  for (i = 0; i < 3; i++) { s += (i < n) ? "★" : "☆"; }
+  return s;
+}
+function totalStars(){
+  var k, t = 0;
+  for (k in save) { if (save.hasOwnProperty(k)) { t += save[k]; } }
+  return t;
+}
+function show(id){
+  var ids = ["s-home", "s-grade", "s-play", "s-end"], i;
+  stopSpeak();
+  for (i = 0; i < ids.length; i++) { $(ids[i]).hidden = (ids[i] !== id); }
+  window.scrollTo(0, 0);
+}
+function gradeLabel(g){ return g + "e année"; }
+function maxStars(){
+  var n = 0, i, l;
+  for (i = 0; i < GRADES.length; i++) { for (l = 0; l < 3; l++) { n += DATA[GRADES[i]].levels[l].length; } }
+  return n * 3;
+}
+
+/* ---------- Écoute (aide pour les élèves peu exposés au français) ---------- */
+function canSpeak(){ return !!(window.speechSynthesis && window.SpeechSynthesisUtterance); }
+function stopSpeak(){ try { if (canSpeak()) { window.speechSynthesis.cancel(); } } catch (e) {} }
+function speak(txt){
+  var u, vs, i, pick = null;
+  if (!canSpeak()) { return; }
+  try {
+    window.speechSynthesis.cancel();
+    u = new window.SpeechSynthesisUtterance(txt);
+    u.lang = "fr-CA";
+    u.rate = 0.85;
+    vs = window.speechSynthesis.getVoices() || [];
+    for (i = 0; i < vs.length; i++) {
+      if (vs[i].lang && vs[i].lang.toLowerCase().indexOf("fr-ca") === 0) { pick = vs[i]; break; }
+      if (!pick && vs[i].lang && vs[i].lang.toLowerCase().indexOf("fr") === 0) { pick = vs[i]; }
+    }
+    if (pick) { u.voice = pick; }
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function listenBtn(label, getText){
+  var b = btn("go alt listen", label, function(){ speak(getText()); });
+  if (!canSpeak()) { b.hidden = true; }
+  return b;
+}
+
+/* ---------- Accueil et menus ---------- */
+function renderRank(){
+  var t = totalStars(), name = RANKS[0][1], i, r = $("rank");
+  for (i = 0; i < RANKS.length; i++) { if (t >= RANKS[i][0]) { name = RANKS[i][1]; } }
+  r.innerHTML = "";
+  r.appendChild(el("span", "", name));
+  r.appendChild(el("b", "", t + " ★ sur " + maxStars()));
+}
+function renderHome(){
+  var box = $("grades"), i;
+  box.innerHTML = "";
+  for (i = 0; i < GRADES.length; i++) { box.appendChild(gradeCard(GRADES[i])); }
+  renderRank();
+  show("s-home");
+}
+function gradeCard(g){
+  var got = 0, l, t, b, n = 0;
+  for (l = 0; l < 3; l++) { for (t = 0; t < DATA[g].levels[l].length; t++) { n++; got += (save[g + "-" + l + "-" + t] || 0); } }
+  b = btn("grade", null, function(){ renderGrade(g); });
+  b.appendChild(el("strong", "", gradeLabel(g)));
+  b.appendChild(el("small", "", DATA[g].focus));
+  b.appendChild(el("em", "", n + " textes · " + got + " ★ sur " + (n * 3)));
+  return b;
+}
+function renderGrade(g){
+  var box = $("levels"), l, t, card, list;
+  curGrade = g;
+  $("g-title").textContent = gradeLabel(g);
+  $("g-focus").textContent = DATA[g].focus;
+  box.innerHTML = "";
+  for (l = 0; l < 3; l++) {
+    card = el("div", "lvl");
+    card.appendChild(el("span", "n", "Défi " + (l + 1) + " · " + NIV[l]));
+    card.appendChild(el("h3", "", LEVELS[l].nom));
+    card.appendChild(el("p", "", LEVELS[l].sous));
+    list = DATA[g].levels[l];
+    for (t = 0; t < list.length; t++) { card.appendChild(textBtn(g, l, t)); }
+    box.appendChild(card);
+  }
+  renderRank();
+  show("s-grade");
+}
+function textBtn(g, l, t){
+  var d = DATA[g].levels[l][t], left = el("span"), n = save[g + "-" + l + "-" + t] || 0;
+  var b = btn("txt", null, function(){ startText(g, l, t); });
+  left.appendChild(el("b", "", d.t));
+  left.appendChild(el("i", "", d.m));
+  b.appendChild(left);
+  b.appendChild(el("span", "stars", starStr(n)));
+  return b;
+}
+
+/* ---------- Lecture du texte codé ---------- */
+function parse(x){
+  var items = [], toks = [], sent = 0, re = /\{([^}]*)\}/g, last = 0, m, f, idx, ws, j, it, cp;
+  function addPlain(str){
+    var parts = str.split(/(\s+)/), i;
+    for (i = 0; i < parts.length; i++) {
+      if (parts[i] === "") { continue; }
+      if (/^\s+$/.test(parts[i])) { toks.push({s:" ", ws:true, e:-1, sent:sent}); }
+      else {
+        toks.push({s:parts[i], ws:false, e:-1, sent:sent, click:/[A-Za-zÀ-ÿœŒ]/.test(parts[i])});
+        if (/[.!?]$/.test(parts[i])) { sent++; }
+      }
+    }
+  }
+  while ((m = re.exec(x)) !== null) {
+    addPlain(x.substring(last, m.index));
+    f = m[1].split("|");
+    idx = items.length;
+    if (f[1] === "=") {
+      it = {w:f[0], trap:true, ex:f[2], done:false, sent:sent, fail:false};
+    } else {
+      cp = f[3].split(":");
+      it = {w:f[0], r:f[1], d:(f[2] ? f[2].split(";") : []), cat:cp[0], pk:(cp[1] || DEFPK[cp[0]]), ex:f[4], trap:false, done:false, sent:sent, fail:false};
+    }
+    items.push(it);
+    ws = f[0].split(" ");
+    for (j = 0; j < ws.length; j++) {
+      toks.push({s:ws[j], ws:false, e:idx, sent:sent, click:true});
+      if (j < ws.length - 1) { toks.push({s:" ", ws:true, e:idx, sent:sent}); }
+    }
+    last = re.lastIndex;
+  }
+  addPlain(x.substring(last));
+  return {toks:toks, items:items, nSent:toks[toks.length - 1].sent + 1};
+}
+function countItems(P, trap){
+  var n = 0, i;
+  for (i = 0; i < P.items.length; i++) { if (P.items[i].trap === trap) { n++; } }
+  return n;
+}
+
+/* ---------- Déroulement d'un texte ---------- */
+function startText(g, l, t){
+  var d = DATA[g].levels[l][t], P = parse(d.x), nErr = countItems(P, false), nTrap = countItems(P, true);
+  S = {g:g, l:l, t:t, d:d, P:P, nErr:nErr, pts:0, si:0, hunt:false, ink:nErr + 2, log:[], repUsed:{}};
+  S.max = 2 + (l === 0 ? nTrap + 4 * nErr : (P.nSent + nErr) + 3 * nErr);
+  $("p-title").innerHTML = "";
+  $("p-title").appendChild(document.createTextNode(d.t));
+  $("p-title").appendChild(el("small", "", gradeLabel(g) + " · Défi " + (l + 1) + " " + LEVELS[l].nom + " · " + d.m));
+  renderSheet();
+  updateBar();
+  readPhase();
+  show("s-play");
+}
+function renderSheet(){
+  var sheet = $("sheet"), toks = S.P.toks, i, tok, sp, wraps = [], w;
+  sheet.innerHTML = "";
+  sheet.className = "sheet";
+  for (i = 0; i < toks.length; i++) {
+    tok = toks[i];
+    w = wraps[tok.sent];
+    if (!w) { w = el("span", "sent"); w.setAttribute("data-s", tok.sent); wraps[tok.sent] = w; sheet.appendChild(w); }
+    if (tok.ws && tok.e < 0) { w.appendChild(document.createTextNode(" ")); continue; }
+    sp = el("span", "w", tok.s);
+    if (tok.e >= 0) { sp.setAttribute("data-e", tok.e); }
+    if (!tok.ws && tok.click) { bindTok(sp, i); }
+    w.appendChild(sp);
+  }
+}
+function bindTok(sp, i){
+  sp.className += " can";
+  sp.onclick = function(){ clickTok(i, sp); };
+}
+function sentEl(k){ return $("sheet").querySelector(".sent[data-s=\"" + k + "\"]"); }
+function sheetText(){ return $("sheet").textContent; }
+function groupSpans(i){ return $("sheet").querySelectorAll("[data-e=\"" + i + "\"]"); }
+function updateBar(){
+  var inq = (S.si < S.P.nSent);
+  $("p-count").textContent = inq ? ("Phrase " + (S.si + 1) + " sur " + S.P.nSent) : "Texte corrigé";
+  $("p-ink").hidden = (S.l === 0);
+  $("p-ink").textContent = "Encre : " + S.ink + (S.ink > 1 ? " touches" : " touche");
+}
+function newDesk(title){
+  var desk = $("desk");
+  stopSpeak();
+  desk.innerHTML = "";
+  desk.appendChild(el("h3", "", title));
+  return desk;
+}
+function vocabBox(){
+  var box = el("div", "vocab"), parts = S.d.v.split(";"), i, kv, row;
+  for (i = 0; i < parts.length; i++) {
+    kv = parts[i].split("=");
+    row = el("p");
+    row.appendChild(el("b", "", kv[0]));
+    row.appendChild(document.createTextNode(" : " + kv[1]));
+    box.appendChild(row);
+  }
+  return box;
+}
+function deskFoot(desk){
+  var d1 = el("details"), d2 = el("details"), g = el("div", "trucs"), i;
+  d1.appendChild(el("summary", "", "Les mots à connaître"));
+  d1.appendChild(vocabBox());
+  d2.appendChild(el("summary", "", "Les trucs du correcteur"));
+  for (i = 0; i < TRUCS.length; i++) {
+    if (TRUCS[i][0] <= S.g) { g.appendChild(el("b", "", TRUCS[i][1])); g.appendChild(el("span", "", "→ " + TRUCS[i][2])); }
+  }
+  d2.appendChild(g);
+  desk.appendChild(d1);
+  desk.appendChild(d2);
+}
+function chip(k){
+  var c = el("span", "chip");
+  c.appendChild(el("b", "", CATS[k].c));
+  c.appendChild(document.createTextNode(CATS[k].n));
+  return c;
+}
+function flashMsg(desk, flash, kind){
+  if (flash) { desk.appendChild(el("p", "msg " + (kind || ""), flash)); }
+}
+
+/* Une seule tentative : la question se ferme après le premier choix. */
+function askOnce(zone, label, options, right, mix, cb){
+  var box = el("div", "choices"), k, locked = false, list = mix ? shuffle(options.slice()) : options;
+  zone.appendChild(el("p", "q", label));
+  function make(opt){
+    var b = btn("choice", opt.label, function(){
+      var all, n, ok = (opt.v === right);
+      if (locked) { return; }
+      locked = true;
+      all = box.querySelectorAll("button");
+      for (n = 0; n < all.length; n++) {
+        all[n].disabled = true;
+        if (all[n].getAttribute("data-v") === String(right)) { all[n].className = "choice yes"; }
+      }
+      if (!ok) { b.className = "choice no"; }
+      window.setTimeout(function(){ cb(ok); }, ok ? 550 : 1500);
+    });
+    b.setAttribute("data-v", String(opt.v));
+    return b;
+  }
+  for (k = 0; k < list.length; k++) { box.appendChild(make(list[k])); }
+  zone.appendChild(box);
+}
+
+/* Étape 1 : lire tout le texte et le comprendre. */
+function readPhase(){
+  var desk = newDesk("Lis d'abord tout le texte");
+  desk.appendChild(el("p", "", "Lis le texte au complet, sans rien corriger. Un correcteur doit comprendre l'histoire avant de chercher les erreurs."));
+  desk.appendChild(listenBtn("Écouter le texte", sheetText));
+  desk.appendChild(el("p", "q", "Les mots à connaître"));
+  desk.appendChild(vocabBox());
+  desk.appendChild(btn("go", "J'ai lu le texte", askComp));
+}
+function askComp(){
+  var desk = newDesk("As-tu bien compris?"), q = S.d.q.split("|"), zone = el("div", "zone");
+  desk.appendChild(zone);
+  askOnce(zone, q[0], [{v:1, label:q[1]}, {v:2, label:q[2]}, {v:3, label:q[3]}], 1, true, function(ok){
+    var d2 = newDesk(ok ? "Bonne lecture!" : "Relis le texte");
+    if (ok) { S.pts += 2; d2.appendChild(el("p", "msg good", "Tu as compris le texte. Tu es prêt à le corriger.")); }
+    else { d2.appendChild(el("p", "msg bad", "La bonne réponse était : " + q[1] + ". Relis le texte lentement avant de commencer.")); d2.appendChild(listenBtn("Écouter le texte", sheetText)); }
+    d2.appendChild(btn("go", "Commencer la correction", startInq));
+  });
+}
+
+/* Étape 2 : l'enquête, une phrase à la fois. */
+function startInq(){
+  var i, sp, k;
+  $("sheet").className = "sheet inq";
+  if (S.l === 0) {
+    for (i = 0; i < S.P.items.length; i++) { sp = groupSpans(i); for (k = 0; k < sp.length; k++) { sp[k].className += " sus"; } }
+  }
+  gotoSentence(0, "", "");
+}
+function setCur(k){
+  var a = $("sheet").querySelectorAll(".sent"), i;
+  for (i = 0; i < a.length; i++) { a[i].className = (i === k) ? "sent cur" : "sent"; }
+}
+function nextItem(k){
+  var i;
+  for (i = 0; i < S.P.items.length; i++) { if (S.P.items[i].sent === k && !S.P.items[i].done) { return i; } }
+  return -1;
+}
+function gotoSentence(k, flash, kind){
+  var i;
+  S.si = k;
+  S.hunt = false;
+  $("sheet").className = "sheet inq";
+  if (k >= S.P.nSent) { setCur(-1); $("sheet").className = "sheet"; updateBar(); startReprise(); return; }
+  setCur(k);
+  updateBar();
+  if (S.l === 0) {
+    i = nextItem(k);
+    if (i < 0) { gotoSentence(k + 1, flash, kind); } else { askUnderlined(i, flash, kind); }
+  } else {
+    askVerdict(false, flash, kind);
+  }
+}
+function selectItem(i){
+  var sp = groupSpans(i), k;
+  for (k = 0; k < sp.length; k++) { if (sp[k].className.indexOf(" sel") < 0) { sp[k].className += " sel"; } }
+}
+
+/* Défi 1 : le mot souligné est-il vraiment fautif? */
+function askUnderlined(i, flash, kind){
+  var it = S.P.items[i], desk = newDesk("Mot souligné"), zone = el("div", "zone");
+  selectItem(i);
+  flashMsg(desk, flash, kind);
+  desk.appendChild(el("span", "word", it.w));
+  desk.appendChild(zone);
+  askOnce(zone, "Relis la phrase. Ce mot est-il bien écrit?", [{v:"ok", label:"Il est bien écrit"}, {v:"err", label:"Il contient une erreur"}], it.trap ? "ok" : "err", false, function(ok){
+    if (it.trap) { finishTrap(i, ok); return; }
+    if (ok) { S.pts += 1; proofStep(i); } else { revealErr(i, "Ce mot contenait une erreur"); }
+  });
+  deskFoot(desk);
+}
+function finishTrap(i, ok){
+  var it = S.P.items[i], sp = groupSpans(i), k, desk = newDesk(ok ? "Bien vu, c'était un piège!" : "Ce mot était bien écrit"), proof = el("div", "proof");
+  it.done = true;
+  if (ok) { S.pts += 1; }
+  for (k = 0; k < sp.length; k++) { sp[k].className = "w okw"; }
+  desk.appendChild(el("span", "word", it.w));
+  proof.appendChild(el("small", "", "La preuve du correcteur"));
+  proof.appendChild(el("span", "", it.ex));
+  desk.appendChild(proof);
+  desk.appendChild(btn("go", "Continuer", function(){ gotoSentence(S.si, "", ""); })).focus();
+}
+
+/* Défis 2 et 3 : un verdict sur la phrase avant de toucher un mot. */
+function askVerdict(again, flash, kind){
+  var k = S.si, desk = newDesk("Phrase " + (k + 1) + " sur " + S.P.nSent), zone = el("div", "zone"), rem = nextItem(k);
+  flashMsg(desk, flash, kind);
+  desk.appendChild(listenBtn("Écouter la phrase", function(){ return sentEl(k).textContent; }));
+  desk.appendChild(zone);
+  askOnce(zone, again ? "Relis la phrase corrigée. Est-elle correcte maintenant?" : "Lis la phrase surlignée. Est-elle correcte?", [{v:"ok", label:"Elle est correcte"}, {v:"err", label:"Elle contient une erreur"}], rem < 0 ? "ok" : "err", false, function(ok){
+    if (rem < 0) {
+      if (ok) { S.pts += 1; gotoSentence(k + 1, "Oui, cette phrase était correcte.", "good"); }
+      else { gotoSentence(k + 1, "La phrase précédente était correcte. Il n'y avait rien à corriger.", "bad"); }
+      return;
+    }
+    if (!ok) { revealErr(rem, "Cette phrase contenait une erreur"); return; }
+    S.pts += 1;
+    if (S.ink <= 0) { revealErr(rem, "Tu n'as plus d'encre : voici l'erreur"); return; }
+    huntMode("", "");
+  });
+  deskFoot(desk);
+}
+function huntMode(flash, kind){
+  var desk = newDesk("Trouve le mot");
+  S.hunt = true;
+  $("sheet").className = "sheet inq hunt";
+  flashMsg(desk, flash, kind);
+  desk.appendChild(el("p", "", "Touche, dans la phrase surlignée, le mot qui contient l'erreur. Chaque touche utilise de l'encre."));
+  desk.appendChild(el("p", "q", "Il te reste " + S.ink + (S.ink > 1 ? " touches" : " touche") + " d'encre."));
+  desk.appendChild(btn("go alt", "Je ne trouve pas", function(){ revealErr(nextItem(S.si), "Voici l'erreur"); }));
+  deskFoot(desk);
+}
+function clickTok(i, sp){
+  var tok = S.P.toks[i], rem;
+  if (!S || !S.hunt || tok.sent !== S.si || tok.missed) { return; }
+  if (tok.e >= 0 && S.P.items[tok.e].done) { return; }
+  S.ink--;
+  updateBar();
+  if (tok.e >= 0) { S.hunt = false; $("sheet").className = "sheet inq"; selectItem(tok.e); proofStep(tok.e); return; }
+  tok.missed = true;
+  sp.className = "w okw shake";
+  rem = nextItem(S.si);
+  if (S.ink <= 0) { revealErr(rem, "Tu n'as plus d'encre : voici l'erreur"); return; }
+  huntMode("Ce mot est bien écrit. Relis la phrase lentement avant de toucher un autre mot.", "bad");
+}
+
+/* La preuve avant la correction. */
+function proofOptions(pk){
+  var pool = [], k, o;
+  for (k in PROOFS) { if (PROOFS.hasOwnProperty(k) && k !== pk && PROOFS[k].g <= S.g) { pool.push(k); } }
+  shuffle(pool);
+  o = [{v:pk, label:PROOFS[pk].t}, {v:pool[0], label:PROOFS[pool[0]].t}, {v:pool[1], label:PROOFS[pool[1]].t}];
+  return o;
+}
+function proofStep(i){
+  var it = S.P.items[i], desk = newDesk("Prouve avant de corriger"), zone = el("div", "zone");
+  S.hunt = false;
+  $("sheet").className = "sheet inq";
+  selectItem(i);
+  desk.appendChild(el("span", "word", it.w));
+  desk.appendChild(zone);
+  askOnce(zone, "Comment vas-tu vérifier ce mot?", proofOptions(it.pk), it.pk, true, function(ok){
+    if (ok) { S.pts += 1; } else { it.fail = true; }
+    correctionStep(i, ok);
+  });
+  deskFoot(desk);
+}
+function correctionStep(i, proofOk){
+  var it = S.P.items[i], desk = newDesk("Corrige le mot"), zone = el("div", "zone"), opts, k;
+  desk.appendChild(el("span", "word", it.w));
+  desk.appendChild(el("p", "msg " + (proofOk ? "good" : "bad"), (proofOk ? "Bonne preuve. " : "La bonne preuve était celle-ci. ") + PROOFS[it.pk].t));
+  desk.appendChild(zone);
+  if (S.l < 2 || it.d.length) {
+    opts = [{v:it.r, label:it.r}];
+    for (k = 0; k < it.d.length; k++) { opts.push({v:it.d[k], label:it.d[k]}); }
+    askOnce(zone, "Quelle est la bonne correction?", opts, it.r, true, function(ok){
+      if (ok) { S.pts += 2; } else { it.fail = true; }
+      finishItem(i, ok ? (it.fail ? "Corrigé!" : "Bien corrigé!") : "Voici la correction");
+    });
+  } else {
+    askTyped(zone, i);
+  }
+  deskFoot(desk);
+}
+function norm(s, cs){
+  s = s.replace(/[’‘´]/g, "'").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "").replace(/[.,;!?]+$/, "");
+  return cs ? s : s.toLowerCase();
+}
+function bare(s){
+  try { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); } catch (e) { return s.toLowerCase(); }
+}
+function askTyped(zone, i){
+  var it = S.P.items[i], inp = el("input"), keys = el("div", "keys"), fb = el("p", "msg bad", ""), second = false;
+  var chars = ["é", "è", "ê", "à", "â", "ç", "î", "ô", "ù", "û", "œ", "'"], k, cs = (it.cat === "ponc"), go;
+  fb.hidden = true;
+  inp.id = "rep"; inp.type = "text";
+  inp.setAttribute("autocomplete", "off"); inp.setAttribute("autocapitalize", "off"); inp.setAttribute("spellcheck", "false");
+  inp.setAttribute("aria-label", "Ta correction");
+  zone.appendChild(el("p", "q", "Écris la correction. Tu as un seul essai, alors relis-toi."));
+  zone.appendChild(inp);
+  function addKey(ch){
+    var b = btn("", ch, function(){
+      var a = inp.selectionStart, z = inp.selectionEnd;
+      if (a === null || a === undefined) { a = inp.value.length; z = a; }
+      inp.value = inp.value.substring(0, a) + ch + inp.value.substring(z);
+      inp.focus();
+      inp.setSelectionRange(a + 1, a + 1);
+    });
+    b.setAttribute("aria-label", "Insérer " + ch);
+    keys.appendChild(b);
+  }
+  for (k = 0; k < chars.length; k++) { addKey(chars[k]); }
+  zone.appendChild(keys);
+  function check(){
+    var v = norm(inp.value, cs), r = norm(it.r, cs);
+    if (v === "") { inp.focus(); return; }
+    if (v === r) { S.pts += 2; finishItem(i, it.fail ? "Corrigé!" : "Bien corrigé!"); return; }
+    if (!second && bare(v) === bare(r)) {
+      second = true;
+      fb.hidden = false;
+      fb.textContent = cs ? "Presque! Regarde bien la majuscule." : "Presque! Regarde bien les accents.";
+      inp.focus();
+      return;
+    }
+    it.fail = true;
+    finishItem(i, "Voici la correction");
+  }
+  go = btn("go", "Vérifier", check);
+  inp.onkeydown = function(ev){ if (ev.key === "Enter") { check(); } };
+  zone.appendChild(go);
+  zone.appendChild(fb);
+  inp.focus();
+}
+function fixLine(w, r){
+  var p = el("p", "fix");
+  p.appendChild(el("del", "", w));
+  p.appendChild(document.createTextNode(" → "));
+  p.appendChild(el("ins", "", r));
+  return p;
+}
+function revealErr(i, title){
+  S.P.items[i].fail = true;
+  S.hunt = false;
+  $("sheet").className = "sheet inq";
+  finishItem(i, title);
+}
+function finishItem(i, title){
+  var it = S.P.items[i], sp = groupSpans(i), k, desk = newDesk(title), proof = el("div", "proof");
+  it.done = true;
+  S.log.push(it);
+  for (k = sp.length - 1; k >= 1; k--) { sp[k].parentNode.removeChild(sp[k]); }
+  sp[0].className = "w fixed";
+  sp[0].textContent = it.r;
+  sp[0].onclick = null;
+  desk.appendChild(fixLine(it.w, it.r));
+  desk.appendChild(chip(it.cat));
+  proof.appendChild(el("small", "", "La preuve du correcteur"));
+  proof.appendChild(el("span", "", it.ex));
+  desk.appendChild(proof);
+  desk.appendChild(btn("go", "Continuer", function(){
+    if (S.l === 0) { gotoSentence(S.si, "", ""); } else { askVerdict(true, "", ""); }
+  })).focus();
+  desk.appendChild(btn("go alt", "Revoir la règle dans Ma grammaire", function(){ openGram(S.g, it.pk); }));
+}
+
+/* Étape 3 : la reprise. La même notion revient dans une nouvelle phrase. */
+function pickRep(pk){
+  var c = [], all = [], i, j, f, k;
+  for (i = 0; i < FICHES.length; i++) {
+    f = FICHES[i];
+    if (f.pk !== pk) { continue; }
+    for (j = 0; j < f.q.length; j++) {
+      k = i + "-" + j;
+      if (S.repUsed[k]) { continue; }
+      all.push([k, f.q[j]]);
+      if (f.g <= S.g) { c.push([k, f.q[j]]); }
+    }
+  }
+  if (!c.length) { c = all; }
+  if (!c.length) { return null; }
+  i = Math.floor(Math.random() * c.length);
+  S.repUsed[c[i][0]] = true;
+  return c[i][1];
+}
+function startReprise(){
+  var q = [], i, r;
+  for (i = 0; i < S.log.length && q.length < 3; i++) {
+    if (S.log[i].fail) { r = pickRep(S.log[i].pk); if (r) { q.push({it:S.log[i], r:r}); } }
+  }
+  if (!q.length) { endText(); return; }
+  S.rq = q;
+  S.ri = 0;
+  askReprise();
+}
+function askReprise(){
+  var cur = S.rq[S.ri], m = /^(.*)\{([^}]*)\}(.*)$/.exec(cur.r[0]), f = m[2].split("|"), d = f[2].split(";");
+  var desk = newDesk("Reprise " + (S.ri + 1) + " sur " + S.rq.length), ph = el("p", "repsent"), zone = el("div", "zone");
+  desk.appendChild(el("p", "", "Une erreur t'a échappé plus tôt. Voici le même genre d'erreur dans une nouvelle phrase."));
+  ph.appendChild(document.createTextNode(m[1]));
+  ph.appendChild(el("mark", "", f[0]));
+  ph.appendChild(document.createTextNode(m[3]));
+  desk.appendChild(ph);
+  desk.appendChild(el("p", "msg", "Ton truc : " + PROOFS[cur.it.pk].t));
+  desk.appendChild(zone);
+  askOnce(zone, "Quelle est la bonne correction?", [{v:f[1], label:f[1]}, {v:d[0], label:d[0]}, {v:d[1], label:d[1]}], f[1], true, function(ok){
+    var d2 = newDesk(ok ? "Erreur reprise avec succès!" : "Voici la correction"), proof = el("div", "proof");
+    if (ok) { S.pts += 1; cur.it.redeemed = true; }
+    d2.appendChild(fixLine(f[0], f[1]));
+    proof.appendChild(el("small", "", "La preuve du correcteur"));
+    proof.appendChild(el("span", "", cur.r[1]));
+    d2.appendChild(proof);
+    d2.appendChild(btn("go", "Continuer", function(){
+      S.ri++;
+      if (S.ri < S.rq.length) { askReprise(); } else { endText(); }
+    })).focus();
+  });
+}
+
+/* ---------- Ma grammaire ---------- */
+var G = {g:3, pk:null};
+function openGram(g, pk){
+  G.g = g; G.pk = pk || null;
+  stopSpeak();
+  renderGram();
+  $("gram").hidden = false;
+  $("gram").scrollTop = 0;
+}
+function closeGram(){ $("gram").hidden = true; }
+function miniQuiz(box, q){
+  var m = /^(.*)\{([^}]*)\}(.*)$/.exec(q[0]), f = m[2].split("|"), d = f[2].split(";"), ph = el("p", "repsent"), zone = el("div", "zone");
+  ph.appendChild(document.createTextNode(m[1]));
+  ph.appendChild(el("mark", "", f[0]));
+  ph.appendChild(document.createTextNode(m[3]));
+  box.appendChild(ph);
+  box.appendChild(zone);
+  askOnce(zone, "Quelle est la bonne correction?", [{v:f[1], label:f[1]}, {v:d[0], label:d[0]}, {v:d[1], label:d[1]}], f[1], true, function(ok){
+    zone.appendChild(el("p", "msg " + (ok ? "good" : "bad"), (ok ? "Oui! " : "La bonne réponse est " + f[1] + ". ") + q[1]));
+  });
+}
+function ficheCard(f, open){
+  var d = el("details", "fiche"), s = el("summary"), b = el("div", "fbody"), x, built = false;
+  s.appendChild(el("span", "ft", f.t));
+  s.appendChild(el("span", "yr", (f.g > 6 ? "après la 6e" : f.g + "e année")));
+  d.appendChild(s);
+  d.appendChild(b);
+  function box(cls, label, txt){
+    var n = el("div", "box " + cls);
+    n.appendChild(el("small", "", label));
+    n.appendChild(el("span", "", txt));
+    return n;
+  }
+  function build(){
+    if (built) { return; }
+    built = true;
+    b.appendChild(el("p", "rule", f.r));
+    b.appendChild(box("", "Exemple", f.ex));
+    b.appendChild(box("tr", "Le truc du correcteur", f.tr));
+    if (f.an) { b.appendChild(box("an", "Le piège de l'anglais", f.an)); }
+    b.appendChild(el("p", "q", "Vérifie si tu as compris"));
+    for (x = 0; x < f.q.length; x++) { miniQuiz(b, f.q[x]); }
+  }
+  d.ontoggle = function(){ if (d.open) { build(); } };
+  if (open) { d.open = true; build(); }
+  return d;
+}
+function gramGroup(body, title, note, list, openFirst){
+  var i;
+  if (!list.length) { return; }
+  body.appendChild(el("h3", "gh", title));
+  if (note) { body.appendChild(el("p", "focus", note)); }
+  for (i = 0; i < list.length; i++) { body.appendChild(ficheCard(list[i], openFirst && i === 0)); }
+}
+function renderGram(){
+  var tabs = $("gram-tabs"), body = $("gram-body"), i, now = [], old = [], disc = [], pkl = [], f;
+  tabs.innerHTML = "";
+  body.innerHTML = "";
+  function tab(g){
+    return btn("tab" + (g === G.g ? " on" : ""), gradeLabel(g), function(){ G.g = g; G.pk = null; renderGram(); });
+  }
+  for (i = 0; i < GRADES.length; i++) { tabs.appendChild(tab(GRADES[i])); }
+  for (i = 0; i < FICHES.length; i++) {
+    f = FICHES[i];
+    if (f.g === G.g && !f.d3) { now.push(f); }
+    else if (f.g < G.g) { old.push(f); }
+    else if (f.s === G.g || (f.d3 && f.g === G.g)) { disc.push(f); }
+    if (G.pk && f.pk === G.pk && (f.g <= G.g || f.s === G.g)) { pkl.push(f); }
+  }
+  if (G.pk && pkl.length) {
+    pkl.reverse();
+    gramGroup(body, "Les fiches pour ce truc", PROOFS[G.pk].t, pkl, true);
+    body.appendChild(btn("go alt", "Voir toute la grammaire de la " + gradeLabel(G.g), function(){ G.pk = null; renderGram(); }));
+    return;
+  }
+  gramGroup(body, "J'apprends cette année", "Ce sont les règles à maîtriser en " + gradeLabel(G.g) + ". Ouvre une fiche pour voir la règle, un exemple et le truc.", now, false);
+  old.reverse();
+  gramGroup(body, "Je sais déjà", "Ces règles viennent des années passées. Reviens-y si tu as un doute.", old, false);
+  gramGroup(body, "Je découvre", "Ces règles sont plus difficiles. Tu les rencontres seulement dans le défi 3.", disc, false);
+}
+
+/* Étape 4 : le carnet du correcteur. */
+function endText(){
+  var pct = Math.min(S.pts, S.max) / S.max, stars = pct >= 0.85 ? 3 : (pct >= 0.7 ? 2 : (pct >= 0.55 ? 1 : 0)), key = S.g + "-" + S.l + "-" + S.t;
+  var box = $("end"), log = el("div", "log"), k, row, e, rev = {}, names = [], c, btns, tag, cls;
+  stopSpeak();
+  if (!save[key] || save[key] < stars) { save[key] = stars; storeSave(); }
+  renderRank();
+  box.innerHTML = "";
+  box.appendChild(el("div", "big", starStr(stars)));
+  box.appendChild(el("h2", "", stars === 3 ? "Un vrai œil de correcteur!" : (stars === 2 ? "Beau travail de correction!" : (stars === 1 ? "Texte corrigé!" : "Ce texte est à refaire"))));
+  box.appendChild(el("p", "", "Tu as obtenu " + Math.round(pct * 100) + " % des points dans « " + S.d.t + " ». " + (stars === 0 ? "Il faut au moins 55 % pour gagner une étoile. Prends ton temps et lis chaque phrase avant de répondre." : "Les étoiles récompensent les décisions réfléchies, pas la vitesse.")));
+  for (k = 0; k < S.log.length; k++) {
+    e = S.log[k];
+    row = el("div");
+    row.appendChild(fixLine(e.w, e.r));
+    row.appendChild(chip(e.cat));
+    if (!e.fail) { tag = "du premier coup"; cls = "tag"; }
+    else if (e.redeemed) { tag = "reprise avec succès"; cls = "tag mid"; }
+    else { tag = "à revoir"; cls = "tag rev"; rev[e.cat] = true; }
+    row.appendChild(el("span", cls, tag));
+    log.appendChild(row);
+  }
+  box.appendChild(el("h3", "", "Ton carnet de correcteur"));
+  box.appendChild(log);
+  for (c in rev) { if (rev.hasOwnProperty(c)) { names.push(CATS[c].n.toLowerCase()); } }
+  box.appendChild(el("p", "msg" + (names.length ? "" : " good"), names.length ? "Dans tes propres textes, surveille surtout : " + names.join(", ") + "." : "Aucune erreur ne t'a résisté. Utilise la même démarche quand tu relis tes propres textes."));
+  btns = el("div", "row");
+  btns.appendChild(btn("go", "Texte suivant", function(){ startText(S.g, S.l, (S.t + 1) % DATA[S.g].levels[S.l].length); }));
+  btns.appendChild(btn("go alt", "Refaire ce texte", function(){ startText(S.g, S.l, S.t); }));
+  btns.appendChild(btn("go alt", "Choisir un autre défi", function(){ renderGrade(S.g); }));
+  box.appendChild(btns);
+  show("s-end");
+  if (stars === 3) { confetti(); }
+}
+
+function confetti(){
+  var cv = $("confetti"), ctx, parts = [], i, cols = ["#2B4BD8", "#DD3352", "#0B7F57", "#FFE36E", "#17233F"], t0 = null;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { return; }
+  cv.width = window.innerWidth; cv.height = window.innerHeight;
+  ctx = cv.getContext("2d");
+  for (i = 0; i < 130; i++) {
+    parts.push({x:Math.random() * cv.width, y:-20 - Math.random() * cv.height * 0.5, vx:(Math.random() - 0.5) * 3, vy:2 + Math.random() * 4, s:6 + Math.random() * 8, c:cols[i % cols.length], r:Math.random() * 6});
+  }
+  function frame(ts){
+    var k, p;
+    if (t0 === null) { t0 = ts; }
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    for (k = 0; k < parts.length; k++) {
+      p = parts[k];
+      p.x += p.vx; p.y += p.vy; p.r += 0.1;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore();
+    }
+    if (ts - t0 < 3200) { window.requestAnimationFrame(frame); } else { ctx.clearRect(0, 0, cv.width, cv.height); }
+  }
+  window.requestAnimationFrame(frame);
+}
+
+$("home-btn").onclick = function(){ renderHome(); };
+$("g-back").onclick = function(){ renderHome(); };
+$("gram-open").onclick = function(){ openGram(curGrade, null); };
+$("gram-open2").onclick = function(){ openGram(curGrade, null); };
+$("gram-close").onclick = closeGram;
+$("p-back").onclick = function(){ renderGrade(S ? S.g : curGrade); };
+$("reset").onclick = function(){
+  var b = $("reset");
+  if (!resetArmed) {
+    resetArmed = true;
+    b.textContent = "Touche encore pour tout effacer";
+    window.setTimeout(function(){ resetArmed = false; b.textContent = "Effacer mes étoiles"; }, 4000);
+    return;
+  }
+  resetArmed = false;
+  save = {};
+  storeSave();
+  b.textContent = "Effacer mes étoiles";
+  renderHome();
+};
+loadSave();
+renderHome();
+</script>
+</body>
+</html>

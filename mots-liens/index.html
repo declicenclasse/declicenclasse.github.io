@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le Pont des Mots-Liens</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:ital,wght@0,400;0,700;0,800;1,400&display=swap">
+<style>
+/* Un pont suspendu au-dessus d'une rivière : la phrase a deux rives, il manque une planche au milieu. Fond clair unique, pensé pour le TBI. */
+:root{
+  --fond:#edf4ef; --papier:#ffffff; --encre:#17233b; --doux:#414d68; --trait:#d3dbe6; --creux:#e6ede8;
+  --accent:#c2410c; --eau:#0b7285; --reussi:#15803d; --erreur:#b01c1c; --soleil:#ffc93c;
+  --bois:#8c5a2b; --bois-clair:#d9b98c;
+  --titre:"Fredoka","Nunito","Trebuchet MS",sans-serif;
+  --texte:"Nunito","Trebuchet MS",Verdana,sans-serif;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0}
+body{background:var(--fond);color:var(--encre);font-family:var(--texte);font-size:19px;line-height:1.6;padding-block:22px 48px;padding-inline:16px;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+::focus-visible{outline:3px solid var(--encre);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.app{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+
+/* En-tête : logo pont + titre + bouton plein écran */
+.tete{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.tete .logo{flex:0 0 auto}
+.tete h1{font-family:var(--titre);font-weight:700;font-size:clamp(1.9rem,4.6vw,2.9rem);line-height:1.1}
+.tete h1 span{display:inline-block;background:linear-gradient(transparent 62%,var(--soleil) 62%);padding:0 .12em}
+.tete p{color:var(--doux);flex:1 1 260px;min-width:220px}
+#plein{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;min-height:54px;border:2px solid var(--trait);background:var(--papier);border-radius:14px;padding:8px 16px;font-weight:800;font-size:1rem}
+#plein svg{width:20px;height:20px}
+
+/* Plein écran (mode grand écran de secours) */
+body.grand .app{max-width:none}
+body.grand .tete p,body.grand .pied,body.grand .pour,body.grand .astuce-clavier{display:none}
+body.grand .phrase{font-size:2.5rem}
+body.grand .btn-planche{min-height:84px;font-size:1.8rem}
+
+/* Accueil : consignes courtes + deux modes de traversée */
+.accueil{background:var(--papier);border:2px solid var(--trait);border-radius:24px;padding:24px 26px;display:flex;flex-direction:column;gap:18px}
+.consignes h2{font-family:var(--titre);font-weight:600;font-size:1.35rem;margin-bottom:8px}
+.consignes ol{padding-left:24px;display:grid;gap:6px;font-size:1.08rem}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.mode{min-height:96px;background:var(--papier);border:2px solid var(--trait);border-bottom-width:6px;border-radius:18px;padding:14px 18px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.mode:hover{border-color:var(--bois)}
+.mode:active{transform:translateY(3px);border-bottom-width:3px}
+.mode b{font-family:var(--titre);font-weight:600;font-size:1.3rem;color:var(--accent)}
+.mode span{color:var(--doux);font-size:1.02rem}
+.accueil .avis{color:var(--doux);font-size:1rem}
+
+/* Barre de traversée : rail de progression + pointage */
+.jeu{display:flex;flex-direction:column;gap:18px}
+.barre{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.rail{flex:1;min-width:180px;height:16px;background:var(--creux);border-radius:99px;overflow:hidden}
+.rail-bande{height:100%;width:0%;background:repeating-linear-gradient(90deg,var(--eau) 0 14px,#095a6d 14px 16px);border-radius:99px;transition:width .5s cubic-bezier(.2,1.4,.4,1)}
+.barre b{font-family:var(--titre);font-weight:600;font-variant-numeric:tabular-nums;font-size:1.15rem}
+.pastille{background:var(--papier);border:2px solid var(--trait);border-radius:99px;padding:4px 14px;font-weight:800;font-size:.95rem;font-variant-numeric:tabular-nums}
+
+/* Scène : le pont décoratif, la phrase à deux rives, la planche manquante */
+.scene{position:relative;background:var(--papier);border:2px solid var(--trait);border-radius:24px;padding:6px 26px 24px;overflow:hidden}
+.deco{display:block;width:100%;height:auto;max-height:100px}
+.deco .structure{stroke:var(--trait)}
+.deco .fil{stroke:var(--eau);transition:stroke .4s}
+.scene.ok .deco .fil{stroke:var(--reussi)}
+.phrase{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:clamp(1.35rem,3.2vw,2.25rem);font-weight:800;line-height:1.5;text-align:center;margin-top:4px}
+.rive{min-width:0}
+.trou{display:inline-flex;align-items:center;justify-content:center;min-width:172px;padding:2px 18px;border-radius:14px;background:#fffaf0;border:3px dashed var(--bois-clair);color:var(--accent);font-family:var(--titre);font-weight:600}
+.scene.elide .trou{margin-right:-6px;padding-right:6px}
+.scene.ok .trou{border-style:solid;border-color:var(--reussi);background:#ecf8f0;color:var(--reussi);animation:planche .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes planche{from{transform:translateY(-14px) rotate(-2deg);opacity:0}to{transform:none;opacity:1}}
+.famille{margin:16px auto 0;width:fit-content;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;justify-content:center;background:var(--f,#eef1f7);border:2px solid var(--b,#c3cbdb);border-radius:99px;padding:8px 20px;color:var(--c,#414d68)}
+.famille .etq{font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+.famille b{font-family:var(--titre);font-weight:600;font-size:1.2rem}
+.famille span.phr{font-size:1rem;font-weight:700}
+
+/* Les trois planches proposées */
+.options{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.options.verrou{pointer-events:none}
+.btn-planche{min-height:72px;background:var(--papier);border:2px solid var(--bois-clair);border-bottom-width:7px;border-radius:16px;font-family:var(--titre);font-weight:600;font-size:clamp(1.15rem,2.6vw,1.65rem);padding:10px 14px;transition:transform .1s,border-color .15s,background .15s}
+.btn-planche:hover{border-color:var(--bois)}
+.btn-planche:active{transform:translateY(4px);border-bottom-width:3px}
+.btn-planche.faux{background:#fde9e9;border-color:var(--erreur);border-bottom-color:#7f1414;color:var(--erreur);opacity:.5;transform:none}
+.btn-planche.vrai{background:#ecf8f0;border-color:var(--reussi);border-bottom-color:#0d5c2a;color:var(--reussi)}
+
+/* Retour, indice, bouton continuer */
+.retour{min-height:36px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;font-size:1.15rem;text-align:center}
+.retour svg{width:24px;height:24px;flex:0 0 auto}
+.retour.ok{color:var(--reussi)}
+.retour.non{color:var(--erreur)}
+.retour.astuce{color:#8a5a00}
+.astuce-clavier{color:var(--doux);font-size:.9rem;text-align:center}
+.actions{display:flex;justify-content:center}
+.btn{min-height:54px;border:2px solid var(--trait);background:var(--papier);border-radius:14px;padding:8px 22px;font-weight:800;font-size:1.1rem}
+.btn.va{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.va:active{transform:scale(.97)}
+
+/* Écran de fin */
+.fin{background:var(--papier);border:2px solid var(--trait);border-radius:24px;padding:26px;display:flex;flex-direction:column;gap:18px;text-align:center}
+.fin h2{font-family:var(--titre);font-weight:700;font-size:1.9rem}
+.fin .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.stat{background:var(--creux);border-radius:16px;padding:14px}
+.stat b{display:block;font-family:var(--titre);font-size:1.7rem;font-variant-numeric:tabular-nums}
+.stat span{color:var(--doux);font-weight:700}
+.fin .actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+
+/* Bloc enseignant + crédit */
+.pour{border:2px solid var(--trait);border-radius:18px;background:var(--papier);padding:4px 20px}
+.pour summary{cursor:pointer;font-family:var(--titre);font-weight:600;padding:12px 0}
+.pour div{padding-bottom:16px;display:grid;gap:8px;font-size:.98rem}
+.pied{text-align:center;color:var(--doux);font-size:.95rem}
+
+@media(max-width:620px){
+  .options{grid-template-columns:1fr}
+  .tete{flex-direction:column;align-items:flex-start}
+  .astuce-clavier{display:none}
+}
+#confettis{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="tete">
+    <svg class="logo" width="64" height="44" viewBox="0 0 64 44" aria-hidden="true">
+      <g fill="none" stroke="var(--encre)" stroke-width="2.6" stroke-linecap="round">
+        <path d="M4 32h56"/>
+        <path d="M18 32V12M46 32V12"/>
+        <path d="M4 32Q10 14 18 12Q32 24 46 12Q54 14 60 32"/>
+        <path d="M8 38q6-4 12 0t12 0t12 0t12 0t12 0" opacity=".45"/>
+      </g>
+    </svg>
+    <div>
+      <h1>Le Pont des <span>Mots-Liens</span></h1>
+      <p>Chaque phrase a une rivière au milieu : trouve la bonne planche pour relier les deux idées !</p>
+    </div>
+    <button id="plein" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+      <span id="plein-lib">Plein écran</span>
+    </button>
+  </header>
+
+  <section class="accueil" id="accueil">
+    <div class="consignes">
+      <h2>Comment traverser</h2>
+      <ol>
+        <li>Lis les deux rives : le début et la fin de la phrase.</li>
+        <li>Cherche la planche manquante : le mot-lien qui unit les deux idées.</li>
+        <li>Touche la bonne planche ! Le pont te dira quel lien tu as construit.</li>
+      </ol>
+    </div>
+    <div class="modes">
+      <button class="mode" id="m-ordre" type="button"><b>Dans l'ordre</b><span>Les 50 phrases, de la première à la dernière.</span></button>
+      <button class="mode" id="m-melange" type="button"><b>Mélangées</b><span>Les 50 phrases, dans un ordre surprise à chaque traversée.</span></button>
+    </div>
+    <p class="avis">50 phrases à traverser, 12 familles de mots-liens à découvrir en jouant.</p>
+  </section>
+
+  <section class="jeu" id="jeu" hidden>
+    <div class="barre">
+      <div class="rail"><div class="rail-bande" id="rail"></div></div>
+      <b id="compteur">1 / 50</b>
+      <span class="pastille" id="p-premier">Premier coup : 0 / 50</span>
+      <span class="pastille" id="p-serie">Série : 0</span>
+    </div>
+    <div class="scene" id="scene">
+      <svg class="deco" viewBox="0 0 800 96" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <g fill="none" stroke-linecap="round">
+          <path class="structure" d="M14 70H786" stroke-width="6"/>
+          <path class="structure" d="M140 70V26M660 70V26" stroke-width="5"/>
+          <path class="fil" d="M14 70Q80 32 140 26Q400 58 660 26Q720 32 786 70" stroke-width="4"/>
+          <path class="fil" d="M210 46v24M280 53v17M350 56v14M420 57v13M490 56v14M560 53v17" stroke-width="3" opacity=".4"/>
+          <path d="M30 84q20-8 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0" stroke="#0b7285" stroke-width="3" opacity=".3"/>
+          <path d="M70 91q20-8 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0" stroke="#0b7285" stroke-width="3" opacity=".2"/>
+        </g>
+      </svg>
+      <div class="phrase">
+        <span class="rive" id="rive-g"></span>
+        <span class="trou" id="trou">?</span>
+        <span class="rive" id="rive-d"></span>
+      </div>
+      <p class="famille" id="famille" hidden></p>
+    </div>
+    <div class="options" id="options"></div>
+    <p class="retour" id="retour" aria-live="polite"></p>
+    <p class="astuce-clavier">Astuce : touches 1, 2 et 3 pour choisir une planche, Entrée pour continuer.</p>
+    <div class="actions"><button class="btn va" id="suivant" type="button" hidden>Phrase suivante</button></div>
+  </section>
+
+  <section class="fin" id="fin" hidden>
+    <h2>Traversée complète !</h2>
+    <div class="stats">
+      <div class="stat"><b id="fin-premier">0 / 50</b><span>Réussies du premier coup</span></div>
+      <div class="stat"><b id="fin-erreurs">0</b><span>Planches manquées</span></div>
+      <div class="stat"><b id="fin-meilleure">0</b><span>Meilleure série</span></div>
+    </div>
+    <div class="actions">
+      <button class="btn va" id="re-mel" type="button">Rejouer mélangées</button>
+      <button class="btn" id="re-ordre" type="button">Rejouer dans l'ordre</button>
+      <button class="btn" id="re-accueil" type="button">Retour au départ</button>
+    </div>
+  </section>
+
+  <details class="pour">
+    <summary>Pour l'enseignant</summary>
+    <div>
+      <p>Les marqueurs de relation (mots-liens) assurent la cohérence d'un texte : ils relient deux idées en exprimant une cause, une opposition, le temps, un but, etc. L'élève doit ici choisir le bon marqueur selon le <strong>sens</strong> de la phrase, et non par habitude.</p>
+      <p>Après chaque réussite, la <strong>famille</strong> du marqueur est nommée et expliquée en mots simples : c'est le vocabulaire métalinguistique à réinvestir en lecture et en écriture. Après deux erreurs, un indice donne la famille à chercher, sans révéler la réponse.</p>
+      <p>Familles couvertes : cause, conséquence, opposition, temps, but, addition, explication, choix, négation, comparaison, condition, conclusion.</p>
+      <p>Suggestion d'usage : en modelage au TBI, faire justifier chaque choix à voix haute (« Quel lien cherchons-nous ? »); en pratique guidée, comparer deux marqueurs possibles; en autonomie, relever les familles réussies du premier coup.</p>
+      <p>Lien avec le curriculum de l'Ontario — Français : clarté et cohérence des phrases et des textes; emploi des mots de liaison (marqueurs de relation).</p>
+    </div>
+  </details>
+
+  <footer class="pied">Outil conçu par M. Rodrigue Oligny, EAO</footer>
+</div>
+<canvas id="confettis" hidden></canvas>
+
+<script>
+var SOURCE=""; /* Capture de la page AVANT toute modification du DOM (pour le repli plein écran). */
+try{SOURCE="<!doctype html>\n"+document.documentElement.outerHTML;}catch(e){}
+
+function $(id){return document.getElementById(id);}
+function hasard(a){return a[Math.floor(Math.random()*a.length)];}
+function brasser(a){var i,j,t;for(i=a.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+/* Les 12 familles de mots-liens, en mots simples pour les élèves */
+var FAMILLES={
+  cause:{nom:"la cause",aide:"Il explique pourquoi.",c:"#0b6b64",f:"#dff4f1",b:"#7fcac3"},
+  cons:{nom:"la conséquence",aide:"Il montre le résultat de la première idée.",c:"#15803d",f:"#e8f5ec",b:"#93d4a8"},
+  oppo:{nom:"l'opposition",aide:"Il relie deux idées contraires.",c:"#b01c1c",f:"#fde9e9",b:"#eda0a0"},
+  temps:{nom:"le temps",aide:"Il dit quand les actions se passent.",c:"#075f93",f:"#e2f1fa",b:"#86c0e2"},
+  but:{nom:"le but",aide:"Il explique dans quel but on agit.",c:"#6d2fd0",f:"#f1e9fd",b:"#c0a2f0"},
+  add:{nom:"l'addition",aide:"Il ajoute une idée de plus.",c:"#b3155a",f:"#fde8f1",b:"#ee9bbf"},
+  expl:{nom:"l'explication",aide:"Il précise, explique ou donne un exemple.",c:"#4035c2",f:"#ecebfd",b:"#a9a4ee"},
+  choix:{nom:"le choix",aide:"Il offre une autre possibilité.",c:"#55627c",f:"#eef1f7",b:"#c3cbdb"},
+  nega:{nom:"la négation",aide:"Il enlève ou nie une partie de la phrase.",c:"#0e7490",f:"#e0f5f8",b:"#8fd3dd"},
+  comp:{nom:"la comparaison",aide:"Il compare deux choses pareilles.",c:"#9d3cad",f:"#f6ebfa",b:"#d8a9e3"},
+  cond:{nom:"la condition",aide:"Il pose une condition à respecter.",c:"#8a5a00",f:"#fdf3df",b:"#e3c98a"},
+  conc:{nom:"la conclusion",aide:"Il résume l'idée.",c:"#3f6212",f:"#eef5e4",b:"#b5cf8e"}
+};
+
+/* Les 50 phrases : les deux rives, la réponse et les leurres, la famille du lien */
+var PHRASES=[
+{p1:"Il pleut très fort dehors,",p2:"je prends mon grand parapluie.",rep:"donc",opts:["donc","parce que","mais"],fam:"cons"},
+{p1:"J'aime beaucoup les pommes,",p2:"je déteste les poires.",rep:"cependant",opts:["cependant","car","de plus"],fam:"oppo"},
+{p1:"Il a réussi son examen de mathématiques",p2:"il a étudié toute la fin de semaine.",rep:"parce qu'",opts:["parce qu'","donc","puis"],fam:"cause"},
+{p1:"Nous irons jouer au parc,",p2:"nous mangerons une glace au chocolat.",rep:"ensuite",opts:["ensuite","car","malgré"],fam:"temps"},
+{p1:"J'ai mis mon manteau d'hiver",p2:"ne pas avoir froid en marchant.",rep:"afin de",opts:["afin de","mais","alors"],fam:"but"},
+{p1:"Le soleil brille fort,",p2:"il fait très froid ce matin.",rep:"pourtant",opts:["pourtant","de plus","car"],fam:"oppo"},
+{p1:"Marie aime lire des romans ;",p2:"elle adore écrire ses propres histoires.",rep:"de plus",opts:["de plus","mais","parce que"],fam:"add"},
+{p1:"Le chien n'a pas faim,",p2:"il a déjà mangé toutes ses croquettes.",rep:"car",opts:["car","donc","ensuite"],fam:"cause"},
+{p1:"Tu dois ranger ta chambre",p2:"aller jouer dehors avec tes amis.",rep:"avant d'",opts:["avant d'","mais","donc"],fam:"temps"},
+{p1:"Le chien jappe très fort",p2:"le facteur s'approche de la maison.",rep:"lorsque",opts:["lorsque","pourtant","de plus"],fam:"temps"},
+{p1:"Je voulais aller au cinéma,",p2:"j'ai perdu mon billet dans la rue.",rep:"mais",opts:["mais","car","en effet"],fam:"oppo"},
+{p1:"L'autobus est en retard",p2:"un accident sur la route principale.",rep:"à cause d'",opts:["à cause d'","grâce à","mais"],fam:"cause"},
+{p1:"",p2:"je fais mes devoirs, puis je vais jouer aux jeux vidéo.",rep:"D'abord,",opts:["D'abord,","Finalement,","Cependant,"],fam:"temps"},
+{p1:"Le chat a bu tout son lait,",p2:"il s'est endormi sur le canapé.",rep:"puis",opts:["puis","parce que","malgré"],fam:"temps"},
+{p1:"Elle a gagné la course",p2:"son entraînement rigoureux de tous les jours.",rep:"grâce à",opts:["grâce à","à cause de","pourtant"],fam:"cause"},
+{p1:"Nous restons à la maison",p2:"la grosse tempête de neige commence.",rep:"puisque",opts:["puisque","cependant","ensuite"],fam:"cause"},
+{p1:"Je n'aime pas du tout le brocoli,",p2:"j'adore manger des carottes.",rep:"en revanche",opts:["en revanche","car","donc"],fam:"oppo"},
+{p1:"Il fait très sombre dans la cave,",p2:"j'allume ma lampe de poche.",rep:"c'est pourquoi",opts:["c'est pourquoi","mais","parce que"],fam:"cons"},
+{p1:"L'oiseau bleu s'envole",p2:"le chat s'approche silencieusement.",rep:"dès que",opts:["dès que","cependant","de plus"],fam:"temps"},
+{p1:"J'ai cherché partout dans la maison,",p2:"je n'ai pas trouvé mes clés.",rep:"néanmoins",opts:["néanmoins","car","afin de"],fam:"oppo"},
+{p1:"Tu peux choisir le chandail bleu",p2:"le chandail rouge pour la photo.",rep:"ou",opts:["ou","mais","car"],fam:"choix"},
+{p1:"",p2:"le film soit très long, je ne me suis pas ennuyé du tout.",rep:"Bien que",opts:["Bien que","Parce que","Donc"],fam:"oppo"},
+{p1:"Elle chante merveilleusement bien ;",p2:"elle prend des cours depuis cinq ans.",rep:"en effet",opts:["en effet","mais","avant de"],fam:"expl"},
+{p1:"Je vais t'aider avec tes boîtes",p2:"tu finisses ton déménagement plus vite.",rep:"pour que",opts:["pour que","car","cependant"],fam:"but"},
+{p1:"Il est tombé dans une flaque de boue,",p2:"tous ses vêtements sont sales.",rep:"par conséquent",opts:["par conséquent","mais","parce que"],fam:"cons"},
+{p1:"J'apporte une grande bouteille d'eau",p2:"le long voyage en voiture.",rep:"pour",opts:["pour","mais","parce que"],fam:"but"},
+{p1:"",p2:"maman cuisine le souper, je mets la table proprement.",rep:"Pendant que",opts:["Pendant que","Finalement","Donc"],fam:"temps"},
+{p1:"Le loup est un animal sauvage,",p2:"le chien est un animal domestique.",rep:"alors que",opts:["alors que","car","donc"],fam:"oppo"},
+{p1:"J'ai invité beaucoup d'amis à ma fête,",p2:"Paul, Sarah et mon cousin Thomas.",rep:"notamment",opts:["notamment","mais","pourtant"],fam:"expl"},
+{p1:"Il a oublié son cahier d'exercices,",p2:"il n'a pas pu faire son devoir.",rep:"ainsi",opts:["ainsi","car","mais"],fam:"cons"},
+{p1:"Le magicien a fait sortir un lapin de son chapeau,",p2:"il a fait voler des cartes.",rep:"ensuite",opts:["ensuite","parce que","malgré"],fam:"temps"},
+{p1:"Je ne sors jamais jouer dehors",p2:"mon écharpe chaude en hiver.",rep:"sans",opts:["sans","avec","car"],fam:"nega"},
+{p1:"Le vieil arbre est finalement tombé",p2:"la force incroyable du vent.",rep:"sous",opts:["sous","dans","mais"],fam:"cause"},
+{p1:"Le gâteau au chocolat est enfin prêt,",p2:"nous pouvons le déguster !",rep:"bref",opts:["bref","car","cependant"],fam:"conc"},
+{p1:"Il est grand et très rapide,",p2:"son grand frère.",rep:"de même que",opts:["de même que","parce que","ensuite"],fam:"comp"},
+{p1:"J'ai couru toute la journée et je suis épuisé,",p2:"je vais me coucher tout de suite.",rep:"en somme",opts:["en somme","car","cependant"],fam:"conc"},
+{p1:"",p2:"regarder la télévision à l'intérieur, viens jouer dehors au soleil.",rep:"Au lieu de",opts:["Au lieu de","Parce que","Donc"],fam:"choix"},
+{p1:"J'adore tous les animaux de la ferme,",p2:"les chevaux et les petits moutons.",rep:"par exemple",opts:["par exemple","mais","donc"],fam:"expl"},
+{p1:"La tempête approche à grands pas,",p2:"on entend déjà le tonnerre gronder.",rep:"d'ailleurs",opts:["d'ailleurs","mais","afin de"],fam:"add"},
+{p1:"Je suis venu te visiter aujourd'hui",p2:"nous puissions parler de notre projet.",rep:"afin que",opts:["afin que","car","mais"],fam:"but"},
+{p1:"",p2:"il fait une chaleur magnifique, nous irons nous baigner à la plage.",rep:"Comme",opts:["Comme","Cependant","Ensuite"],fam:"cause"},
+{p1:"Le téléphone de la maison sonne très fort,",p2:"absolument personne ne répond.",rep:"cependant",opts:["cependant","car","de plus"],fam:"oppo"},
+{p1:"Tu auras un beau dessert sucré",p2:"tu manges tous tes légumes verts.",rep:"à condition que",opts:["à condition que","malgré","car"],fam:"cond"},
+{p1:"Le professeur a parlé très fort",p2:"tous les élèves de la classe l'entendent bien.",rep:"de sorte que",opts:["de sorte que","mais","avant de"],fam:"cons"},
+{p1:"L'ours brun dort profondément pendant tout l'hiver,",p2:"il hiberne.",rep:"autrement dit",opts:["autrement dit","car","mais"],fam:"expl"},
+{p1:"Je ferai du vélo avec mes voisins",p2:"le soleil se couche à l'horizon.",rep:"jusqu'à ce que",opts:["jusqu'à ce que","mais","donc"],fam:"temps"},
+{p1:"Mon père a acheté de la farine",p2:"faire des crêpes pour le déjeuner.",rep:"dans le but de",opts:["dans le but de","mais","car"],fam:"but"},
+{p1:"Il est très difficile, il n'aime ni la moutarde",p2:"la mayonnaise dans son sandwich.",rep:"ni",opts:["ni","ou","car"],fam:"nega"},
+{p1:"Le match de soccer est annulé",p2:"le terrain est complètement inondé.",rep:"étant donné que",opts:["étant donné que","mais","donc"],fam:"cause"},
+{p1:"Nous avons marché pendant de longues heures,",p2:"nous sommes arrivés au sommet de la montagne.",rep:"finalement",opts:["finalement","car","malgré"],fam:"temps"}
+];
+
+var st={mode:"ordre",ordre:[],pos:0,premier:0,erreurs:0,serie:0,meilleure:0,tentatives:0,resolu:false};
+var CALME=false;
+try{CALME=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches);}catch(e){}
+
+var BRAVOS=["Bravo ! Le pont est solide et la phrase est logique.","Parfait ! Les deux rives sont bien reliées.","Super ! On comprend le lien entre les deux idées.","Exact ! La phrase coule de source."];
+var OUPS=["Hmm, ce pont ne tient pas. Essaie une autre planche !","Pas tout à fait. Relis les deux rives et réessaie !","Ce lien ne marche pas ici. Choisis une autre planche !"];
+var ICO_OK="<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='M5 13l4 4L19 7'/></svg>";
+var ICO_NON="<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round'><path d='M6 6l12 12M18 6L6 18'/></svg>";
+var ICO_IDEE="<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3a6 6 0 0 0-3.3 11c.8.5 1.3 1.2 1.3 2h4c0-.8.5-1.5 1.3-2A6 6 0 0 0 12 3zM9.7 18.7h4.6M10.6 21.4h2.8'/></svg>";
+
+function exo(){return PHRASES[st.ordre[st.pos]];}
+function majPastilles(){
+  $("p-premier").textContent="Premier coup : "+st.premier+" / "+PHRASES.length;
+  $("p-serie").textContent="Série : "+st.serie;
+}
+
+function charger(){
+  var e=exo(),i,opts,btn,rg;
+  $("compteur").textContent=(st.pos+1)+" / "+PHRASES.length;
+  $("rail").style.width=(st.pos/PHRASES.length*100)+"%";
+  majPastilles();
+  $("scene").className="scene";
+  $("famille").hidden=true;
+  $("trou").textContent="?";
+  rg=$("rive-g");
+  if(e.p1){rg.hidden=false;rg.textContent=e.p1;}else{rg.hidden=true;rg.textContent="";}
+  $("rive-d").textContent=e.p2;
+  $("retour").className="retour";
+  $("retour").innerHTML="";
+  $("suivant").hidden=true;
+  $("options").className="options";
+  st.tentatives=0;
+  st.resolu=false;
+  opts=brasser(e.opts.slice(0));
+  $("options").innerHTML="";
+  for(i=0;i<opts.length;i++){
+    btn=document.createElement("button");
+    btn.className="btn-planche";
+    btn.type="button";
+    btn.textContent=opts[i];
+    btn.setAttribute("data-mot",opts[i]);
+    btn.onclick=(function(m,b){return function(){choisir(m,b);};})(opts[i],btn);
+    $("options").appendChild(btn);
+  }
+}
+
+function choisir(mot,btn){
+  var e=exo(),F,fm;
+  if(st.resolu){return;}
+  if(mot===e.rep){
+    st.resolu=true;
+    btn.className="btn-planche vrai";
+    $("options").className="options verrou";
+    $("scene").className="scene ok";
+    $("trou").textContent=mot;
+    if(mot.slice(-1)==="'"){$("scene").className="scene ok elide";}
+    if(st.tentatives===0){st.premier++;}
+    st.serie++;
+    if(st.serie>st.meilleure){st.meilleure=st.serie;}
+    majPastilles();
+    F=FAMILLES[e.fam];
+    fm=$("famille");
+    fm.style.cssText="--c:"+F.c+";--f:"+F.f+";--b:"+F.b;
+    fm.innerHTML="<span class='etq'>Famille du lien</span><b>"+F.nom+"</b><span class='phr'>"+F.aide+"</span>";
+    fm.hidden=false;
+    $("retour").className="retour ok";
+    $("retour").innerHTML=ICO_OK+"<span>"+hasard(BRAVOS)+"</span>";
+    $("suivant").hidden=false;
+  }else{
+    st.tentatives++;
+    st.erreurs++;
+    st.serie=0;
+    majPastilles();
+    btn.className="btn-planche faux";
+    if(st.tentatives>=2){
+      F=FAMILLES[e.fam];
+      $("retour").className="retour astuce";
+      $("retour").innerHTML=ICO_IDEE+"<span>Indice : ce pont exprime "+F.nom+". "+F.aide+"</span>";
+    }else{
+      $("retour").className="retour non";
+      $("retour").innerHTML=ICO_NON+"<span>"+hasard(OUPS)+"</span>";
+    }
+  }
+}
+
+function suivant(){
+  st.pos++;
+  if(st.pos>=PHRASES.length){terminer();return;}
+  charger();
+}
+
+function terminer(){
+  $("jeu").hidden=true;
+  $("fin").hidden=false;
+  $("fin-premier").textContent=st.premier+" / "+PHRASES.length;
+  $("fin-erreurs").textContent=String(st.erreurs);
+  $("fin-meilleure").textContent=String(st.meilleure);
+  confettis();
+}
+
+function depart(mode){
+  var i;
+  st.mode=mode;
+  st.pos=0;st.premier=0;st.erreurs=0;st.serie=0;st.meilleure=0;
+  st.ordre=[];
+  for(i=0;i<PHRASES.length;i++){st.ordre.push(i);}
+  if(mode==="melange"){brasser(st.ordre);}
+  $("accueil").hidden=true;
+  $("fin").hidden=true;
+  $("jeu").hidden=false;
+  charger();
+}
+
+/* Confettis : le seul vrai moment d'animation, à la fin de la traversée */
+function confettis(){
+  var cv,cx,W,H,p=[],i,t0=null,coul=["#ffc93c","#c2410c","#0b7285","#15803d","#b3155a","#6d2fd0"];
+  if(CALME){return;}
+  cv=$("confettis");
+  cx=cv.getContext("2d");
+  if(!cx){return;}
+  W=cv.width=(window.innerWidth||900);
+  H=cv.height=(window.innerHeight||600);
+  cv.hidden=false;
+  for(i=0;i<120;i++){
+    p.push({x:Math.random()*W,y:-20-Math.random()*140,v:2+Math.random()*3,t:Math.random()*Math.PI,c:coul[i%coul.length],s:6+Math.random()*7});
+  }
+  function pas(t){
+    var j,d;
+    cx.clearRect(0,0,W,H);
+    if(t0===null){t0=t;}
+    for(j=0;j<p.length;j++){
+      d=p[j];
+      d.y+=d.v;d.t+=.12;d.x+=Math.cos(d.t)*1.6;
+      cx.save();cx.translate(d.x,d.y);cx.rotate(d.t);cx.fillStyle=d.c;cx.fillRect(-d.s/2,-d.s/4,d.s,d.s/2);cx.restore();
+    }
+    if(t-t0<3000){window.requestAnimationFrame(pas);}else{cv.hidden=true;}
+  }
+  window.requestAnimationFrame(pas);
+}
+
+/* ---------- Plein écran : motif à trois étages ---------- */
+function estPlein(){return !!(document.fullscreenElement||document.webkitFullscreenElement)||document.body.classList.contains("grand");}
+function majPlein(){$("plein-lib").textContent=estPlein()?"Quitter":"Plein écran";}
+function etatTransfert(){
+  return {mode:st.mode,ordre:st.ordre.slice(0),pos:st.pos,premier:st.premier,erreurs:st.erreurs,serie:st.serie,meilleure:st.meilleure};
+}
+function secours(){
+  var dansCadre=false,html,url,w=null;
+  try{dansCadre=window.self!==window.top;}catch(e){dansCadre=true;}
+  if(dansCadre&&SOURCE&&window.Blob&&window.URL){
+    html=SOURCE.replace("<head>","<head><script>window.ETAT_INITIAL = "+JSON.stringify(etatTransfert())+";<\/script>");
+    try{url=URL.createObjectURL(new Blob([html],{type:"text/html"}));w=window.open(url,"_blank");}catch(e2){w=null;}
+    if(w){return;}
+  }
+  document.body.classList.add("grand");
+  majPlein();
+}
+function restaure(e){
+  var i,ok=false;
+  if(e&&e.ordre&&typeof e.ordre.length==="number"&&e.ordre.length===PHRASES.length){
+    ok=true;
+    for(i=0;i<e.ordre.length;i++){
+      if(typeof e.ordre[i]!=="number"||e.ordre[i]<0||e.ordre[i]>=PHRASES.length||Math.floor(e.ordre[i])!==e.ordre[i]){ok=false;}
+    }
+  }
+  st.mode=(e&&e.mode==="melange")?"melange":"ordre";
+  if(ok){st.ordre=e.ordre.slice(0);}
+  else{
+    st.ordre=[];
+    for(i=0;i<PHRASES.length;i++){st.ordre.push(i);}
+    if(st.mode==="melange"){brasser(st.ordre);}
+  }
+  st.pos=(typeof e.pos==="number"&&e.pos>=0&&e.pos<=PHRASES.length)?Math.floor(e.pos):0;
+  st.premier=(typeof e.premier==="number"&&e.premier>=0)?Math.floor(e.premier):0;
+  st.erreurs=(typeof e.erreurs==="number"&&e.erreurs>=0)?Math.floor(e.erreurs):0;
+  st.serie=(typeof e.serie==="number"&&e.serie>=0)?Math.floor(e.serie):0;
+  st.meilleure=(typeof e.meilleure==="number"&&e.meilleure>=0)?Math.floor(e.meilleure):0;
+  $("accueil").hidden=true;
+  $("fin").hidden=true;
+  if(st.pos>=PHRASES.length){
+    $("jeu").hidden=true;
+    terminer();
+  }else{
+    $("jeu").hidden=false;
+    charger();
+  }
+}
+
+/* ---------- Câblage ---------- */
+$("plein").onclick=function(){
+  var de=document.documentElement,req=de.requestFullscreen||de.webkitRequestFullscreen,sortie,res;
+  if(document.fullscreenElement||document.webkitFullscreenElement){
+    sortie=document.exitFullscreen||document.webkitExitFullscreen;
+    sortie.call(document);
+    return;
+  }
+  if(document.body.classList.contains("grand")){document.body.classList.remove("grand");majPlein();return;}
+  if(!req){secours();return;}
+  try{res=req.call(de);if(res&&res.then){res.then(null,secours);}}catch(e){secours();}
+};
+document.addEventListener("fullscreenchange",majPlein);
+document.addEventListener("webkitfullscreenchange",majPlein);
+$("m-ordre").onclick=function(){depart("ordre");};
+$("m-melange").onclick=function(){depart("melange");};
+$("suivant").onclick=suivant;
+$("re-mel").onclick=function(){depart("melange");};
+$("re-ordre").onclick=function(){depart("ordre");};
+$("re-accueil").onclick=function(){
+  $("jeu").hidden=true;
+  $("fin").hidden=true;
+  $("accueil").hidden=false;
+};
+document.addEventListener("keydown",function(ev){
+  var k=ev.key,boutons,i;
+  if($("jeu").hidden){return;}
+  if(!st.resolu&&(k==="1"||k==="2"||k==="3")){
+    boutons=$("options").children;
+    i=parseInt(k,10)-1;
+    if(boutons[i]&&boutons[i].className.indexOf("faux")<0){boutons[i].onclick();}
+    ev.preventDefault();
+    return;
+  }
+  if(st.resolu&&(k==="Enter"||k===" "||k==="ArrowRight")){
+    suivant();
+    ev.preventDefault();
+  }
+});
+majPlein();
+if(window.ETAT_INITIAL){restaure(window.ETAT_INITIAL);}
+</script>
+</body>
+</html>

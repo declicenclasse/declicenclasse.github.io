@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<title>La corde à linge</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+/* Univers : une cour un matin de lessive. Ciel pâle, poteaux de bois, corde de jute, panier d'osier.
+   Couleur dominante : le bleu d'un linge de coton. Accent rare : la brique des pinces, réservé à « Vérifier ». */
+:root{
+  --ciel:#eaf3f7;
+  --papier:#ffffff;
+  --encre:#13283b;
+  --encre-douce:#35506a;
+  --bleu:#1b4c78;
+  --bleu-pale:#d6e6f2;
+  --bois:#7b4f25;
+  --bois-clair:#b98552;
+  --corde:#a9844f;
+  --osier:#f1e6cf;
+  --osier-bord:#b98c4d;
+  --accent:#9a3412;
+  --accent-fonce:#7c2a0e;
+  --or:#e3a92a;
+  --succes:#16613a;
+  --succes-pale:#dff1e6;
+  --ajuste:#8a4600;
+  --ajuste-pale:#fbecd6;
+  --f-titre:"Grandstander","Nunito","Trebuchet MS",sans-serif;
+  --f-texte:"Nunito","Trebuchet MS","Segoe UI",sans-serif;
+  --cw:96px; --ch:126px; --fs:40px;
+  color-scheme:light;
+}
+html,body{height:100%;margin:0}
+body{background:var(--ciel);color:var(--encre);font-family:var(--f-texte);font-size:22px;overflow:hidden auto;-webkit-font-smoothing:antialiased}
+::selection{background:var(--bleu-pale);color:var(--encre)}
+button,select,textarea{font-family:inherit;color:inherit}
+:focus-visible{outline:4px solid var(--or);outline-offset:3px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+
+#app{height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:10px}
+
+/* En-tête */
+header{display:flex;align-items:center;gap:14px 20px;flex-wrap:wrap}
+h1{font-family:var(--f-titre);font-weight:800;font-size:40px;line-height:1.05;margin:0;color:var(--bleu);letter-spacing:-.01em;white-space:nowrap}
+.vagues{display:flex;flex-wrap:wrap;gap:8px;flex:1;min-width:0}
+.vague{min-height:54px;padding:0 16px;white-space:nowrap;border-radius:27px;border:2px solid var(--bleu);background:var(--papier);
+  font-size:20px;font-weight:800;color:var(--bleu);cursor:pointer;transition:background .15s, color .15s}
+.vague[aria-pressed="true"]{background:var(--bleu);color:#fff}
+.vague:active{transform:translateY(1px)}
+.outils{display:flex;gap:8px;margin-left:auto}
+.btn-icone{min-height:54px;padding:0 16px;border-radius:14px;border:2px solid var(--encre-douce);background:var(--papier);
+  display:inline-flex;align-items:center;gap:8px;font-size:20px;font-weight:800;cursor:pointer;color:var(--encre)}
+.btn-icone:active{background:var(--bleu-pale)}
+svg.ico{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Bande de consigne */
+.consigne{display:flex;align-items:center;gap:14px;background:var(--papier);border-radius:16px;padding:8px 10px 8px 18px;
+  box-shadow:0 1px 3px rgba(19,40,59,.12)}
+.consigne .nom-vague{font-family:var(--f-titre);font-weight:800;font-size:24px;color:var(--bleu);white-space:nowrap}
+#message{flex:1;min-width:0;font-size:24px;font-weight:700;line-height:1.3;display:flex;align-items:center;gap:10px;text-wrap:pretty}
+#message svg.ico{width:30px;height:30px}
+#message[data-type="indice"],#message[data-type="question"]{color:var(--bleu)}
+#message[data-type="succes"]{color:var(--succes)}
+#message[data-type="ajuste"]{color:var(--ajuste)}
+.consigne .aides{display:flex;gap:8px}
+.btn-aide{min-height:54px;padding:0 16px;border-radius:14px;border:2px solid var(--bleu);background:var(--bleu-pale);color:var(--bleu);
+  display:inline-flex;align-items:center;gap:8px;font-size:20px;font-weight:800;cursor:pointer;white-space:nowrap}
+.btn-aide:active{background:#c3d9ea}
+
+/* Scène */
+#scene{flex:1;position:relative;min-height:260px}
+#scene svg.decor{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#visee{position:absolute;top:0;width:0;pointer-events:none;display:none}
+#visee .point{position:absolute;width:22px;height:22px;margin-left:-11px;margin-top:-11px;border-radius:50%;background:var(--or);border:3px solid var(--encre)}
+#visee .trait{position:absolute;left:-1.5px;width:0;border-left:3px dashed var(--encre-douce)}
+
+/* Cartes */
+.carte{width:var(--cw);height:var(--ch);box-sizing:border-box;background:var(--papier);border:3px solid var(--bleu);border-radius:10px;
+  box-shadow:0 4px 10px rgba(19,40,59,.18);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;
+  display:flex;align-items:center;justify-content:center;--fil:0px;flex:none}
+.carte.sur-corde{position:absolute}
+.carte.dans-panier{position:relative}
+.carte.en-main{position:fixed;z-index:1000;cursor:grabbing;transform:scale(1.07) rotate(-3deg);box-shadow:0 14px 28px rgba(19,40,59,.3)}
+.carte.glisse{transition:left .45s cubic-bezier(.22,1,.36,1), top .45s cubic-bezier(.22,1,.36,1)}
+.carte .face{display:flex;align-items:center;justify-content:center;color:var(--encre);font-weight:900;font-size:var(--fs);
+  font-variant-numeric:tabular-nums;line-height:1}
+.carte .entier{font-size:calc(var(--fs) * 1.12);margin-right:.1em}
+.frac{display:inline-flex;flex-direction:column;align-items:center}
+.frac .barre{display:block;align-self:stretch;min-width:1em;height:max(3px, .085em);background:currentColor;border-radius:2px;margin:.09em 0}
+.carte .dos{display:none;flex-direction:column;align-items:center;gap:6px;width:100%;padding:0 7px;box-sizing:border-box}
+.carte .dos .petit{font-size:calc(var(--fs) * .5);font-weight:900;color:var(--encre-douce);font-variant-numeric:tabular-nums}
+.carte .dos svg{width:100%;height:auto;display:block}
+.carte.retournee{background:#f7fbfe}
+.carte.retournee .face{display:none}
+.carte.retournee .dos{display:flex}
+.carte .fil{position:absolute;left:50%;width:2px;margin-left:-1px;bottom:100%;height:var(--fil);background:#6f6250}
+.carte.dans-panier .fil{display:none}
+.carte .pince{position:absolute;left:50%;width:calc(var(--cw) * .2);height:calc(var(--cw) * .37);margin-left:calc(var(--cw) * -.1);
+  top:calc(0px - var(--fil) - var(--cw) * .2);pointer-events:none}
+.carte.dans-panier .pince{top:calc(var(--cw) * -.22)}
+.carte .marque{--m:min(44px, calc(var(--cw) * .42));position:absolute;left:50%;bottom:calc(var(--m) / -2);width:var(--m);height:var(--m);
+  margin-left:calc(var(--m) / -2);border-radius:50%;display:none;place-items:center;border:3px solid #fff;box-sizing:border-box}
+.carte .marque svg{width:62%;height:62%;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.carte.juste{border-color:var(--succes);background:var(--succes-pale)}
+.carte.juste .marque{display:grid;background:var(--succes)}
+.carte.gauche,.carte.droite{border-color:var(--ajuste);background:var(--ajuste-pale)}
+.carte.gauche .marque,.carte.droite .marque{display:grid;background:var(--ajuste)}
+
+/* Bas : panier et actions */
+.bas{display:flex;gap:14px;align-items:stretch}
+.panier{flex:1;min-width:0;background:var(--osier);border:3px solid var(--osier-bord);border-radius:20px;padding:10px 16px 14px;
+  display:flex;flex-direction:column;gap:6px;position:relative}
+.panier .etiquette{font-family:var(--f-titre);font-weight:800;font-size:22px;color:var(--bois);display:flex;align-items:baseline;gap:10px}
+.panier .etiquette span{font-family:var(--f-texte);font-weight:700;font-size:19px;color:var(--encre-douce)}
+#cartesPanier{display:flex;gap:16px;align-items:center;min-height:calc(var(--ch) + 18px);padding-top:16px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+#panierVide{font-size:22px;font-weight:700;color:var(--encre-douce)}
+.actions{display:grid;grid-template-columns:repeat(2, minmax(150px, 1fr));gap:10px;align-content:center;width:min(480px, 36vw)}
+.btn{min-height:58px;border-radius:14px;border:2px solid var(--encre-douce);background:var(--papier);font-size:20px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;padding:0 10px;color:var(--encre);white-space:nowrap}
+.btn:active{background:var(--bleu-pale)}
+.btn.principal{grid-column:1 / -1;background:var(--accent);border-color:var(--accent-fonce);color:#fff;font-size:26px;min-height:66px}
+.btn.principal:active{background:var(--accent-fonce)}
+.credit{grid-column:1 / -1;font-size:15px;font-weight:700;color:var(--encre-douce);text-align:right}
+
+/* Tiroir de l'enseignant */
+#voile{position:fixed;inset:0;background:rgba(19,40,59,.28);z-index:1500;display:none}
+#voile.ouvert{display:block}
+#tiroir{position:fixed;top:0;right:0;bottom:0;width:min(500px, 94vw);background:var(--papier);z-index:1600;box-shadow:-10px 0 30px rgba(19,40,59,.2);
+  transform:translateX(105%);transition:transform .25s cubic-bezier(.22,1,.36,1);overflow-y:auto;box-sizing:border-box;
+  padding:22px max(24px, env(safe-area-inset-right, 0px)) 30px 26px;font-size:18px;line-height:1.5}
+#tiroir.ouvert{transform:none}
+#tiroir h2{font-family:var(--f-titre);font-weight:800;font-size:30px;color:var(--bleu);margin:0;line-height:1.15}
+#tiroir h3{font-size:19px;font-weight:900;color:var(--encre);margin:24px 0 8px}
+#tiroir p{margin:0 0 10px;color:var(--encre);text-wrap:pretty}
+.tete-tiroir{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.programme{background:var(--bleu-pale);border-radius:12px;padding:12px 14px;margin-top:14px}
+.programme p{margin:0 0 6px}
+.programme p:last-child{margin:0}
+.choix{display:flex;gap:8px;flex-wrap:wrap}
+.choix button{min-height:54px;padding:0 18px;border-radius:12px;border:2px solid var(--bleu);background:var(--papier);color:var(--bleu);font-size:19px;font-weight:800;cursor:pointer}
+.choix button[aria-pressed="true"]{background:var(--bleu);color:#fff}
+#tiroir select{min-height:54px;font-size:19px;font-weight:700;border:2px solid var(--bleu);border-radius:12px;padding:0 12px;background:var(--papier);width:100%;accent-color:var(--bleu)}
+.bascule{display:flex;align-items:center;gap:12px;min-height:54px;font-weight:700;cursor:pointer}
+.bascule input{width:30px;height:30px;accent-color:var(--bleu)}
+#tiroir textarea{width:100%;box-sizing:border-box;min-height:90px;font-size:20px;font-weight:700;border:2px solid var(--bleu);border-radius:12px;
+  padding:10px 12px;caret-color:var(--accent);resize:vertical;font-variant-numeric:tabular-nums}
+#erreurPerso{color:var(--ajuste);font-weight:800;min-height:1.5em;margin-top:6px}
+.btn-tiroir{min-height:54px;border-radius:12px;border:2px solid var(--bleu);background:var(--bleu);color:#fff;font-size:19px;font-weight:800;padding:0 18px;cursor:pointer;margin-top:6px}
+.btn-tiroir.second{background:var(--papier);color:var(--bleu)}
+.signature{margin-top:26px;font-weight:800;color:var(--encre-douce)}
+
+#confettis{position:fixed;inset:0;pointer-events:none;z-index:2000;width:100%;height:100%}
+
+/* Grand écran de repli */
+body.grand .vagues,body.grand .credit{display:none}
+body.grand h1{font-size:32px}
+
+@media (max-width: 1100px){
+  .bas{flex-direction:column}
+  .actions{width:auto;grid-template-columns:repeat(4, minmax(0, 1fr))}
+  .btn{font-size:18px}
+  .credit{grid-column:1 / -1}
+  .panier .etiquette span{display:none}
+  .consigne{flex-wrap:wrap}
+  #message{order:3;flex-basis:100%}
+  .consigne .aides{margin-left:auto}
+  .vagues{order:3;flex-basis:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}
+  .vague{min-height:50px;font-size:18px;padding:0 14px}
+  h1{font-size:32px}
+}
+@media (max-width: 640px){
+  .actions{grid-template-columns:repeat(2, minmax(0, 1fr))}
+  .btn.principal{grid-column:1 / -1}
+  #message{font-size:20px}
+  .outils .txt{display:none}
+}
+@media (max-width:640px){.consigne .aides{flex-wrap:wrap;margin-left:0}}
+@media (min-width:1101px) and (max-width:1500px){.vague{min-height:48px;font-size:17px;padding:0 12px}h1{font-size:34px}}
+@media (min-width:1101px) and (max-height:860px){#scene{min-height:330px}#app{height:auto;min-height:100%}#message{font-size:19px;line-height:1.25}.btn{min-height:46px;font-size:18px}.btn.principal{min-height:52px;font-size:22px}.actions{gap:8px}.panier{padding:8px 16px 8px}#cartesPanier{padding-top:12px}}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header>
+    <h1>La corde à linge</h1>
+    <nav class="vagues" id="vagues" aria-label="Choisir une série de cartes"></nav>
+    <div class="outils">
+      <button class="btn-icone" id="btnReglages" type="button" aria-label="Réglages et guide de l’enseignant">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.6v.1"/></svg><span class="txt">Enseignant</span>
+      </button>
+      <button class="btn-icone" id="btnPleinEcran" type="button">
+        <svg class="ico" id="icoPE" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="txt" id="txtPE">Plein écran</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="consigne">
+    <span class="nom-vague" id="nomVague"></span>
+    <div id="message" aria-live="polite"></div>
+    <div class="aides">
+      <button class="btn-aide" id="btnIndice" type="button">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Indice
+      </button>
+      <button class="btn-aide" id="btnQuestion" type="button">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4 4v-4H4z"/></svg>Question à débattre
+      </button>
+    </div>
+  </div>
+
+  <div id="scene">
+    <svg class="decor" id="decor" aria-hidden="true"></svg>
+    <div id="visee"><div class="trait"></div><div class="point"></div></div>
+  </div>
+
+  <div class="bas">
+    <section class="panier" aria-label="Panier de cartes">
+      <div class="etiquette">Le panier <span>Glisse une carte vers la corde. Touche-la pour la retourner.</span></div>
+      <div id="cartesPanier"></div>
+    </section>
+    <div class="actions">
+      <button class="btn principal" id="btnVerifier" type="button">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Vérifier la corde
+      </button>
+      <button class="btn" id="btnIntrus" type="button">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>Jeu de l’intrus
+      </button>
+      <button class="btn" id="btnSolution" type="button">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Solution
+      </button>
+      <button class="btn" id="btnRetourner" type="button">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="6" rx="1"/><path d="M8 6v6M12 6v6M7 17h10M14 15l3 2-3 2"/></svg>Voir les bandes
+      </button>
+      <button class="btn" id="btnRecommencer" type="button">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7"/><path d="M4 4v4h4"/></svg>Recommencer
+      </button>
+      <div class="credit">Outil conçu par M. Rodrigue Oligny, EAO</div>
+    </div>
+  </div>
+</div>
+
+<div id="voile"></div>
+<aside id="tiroir" aria-label="Guide et réglages de l’enseignant">
+  <div class="tete-tiroir">
+    <h2>Guide de l’enseignant</h2>
+    <button class="btn-icone" id="btnFermer" type="button" aria-label="Fermer le guide">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+
+  <div class="programme">
+    <p><strong>Attente B1.</strong> Démontrer une compréhension des nombres et établir des liens avec la façon dont ils sont utilisés dans la vie quotidienne.</p>
+    <p><strong>Contenu B1.3.</strong> Représenter des fractions équivalentes, y compris des fractions impropres et des nombres fractionnaires (séries Équivalentes, Plus que 1 et Défi jusqu’à 3).</p>
+    <p><strong>Contenu B1.4.</strong> Comparer et ordonner des fractions à l’aide de représentations, dont la droite numérique (séries Repères, Même dénominateur, Même numérateur et Mélange).</p>
+  </div>
+
+  <h3>Déroulement suggéré</h3>
+  <p>On commence par l’ancrage. Dans la série Repères, le ½ n’est pas affiché : un élève vient le placer seul, et la classe valide. Ce point devient ensuite la référence de toutes les autres séries.</p>
+  <p>Chaque élève ou chaque équipe reçoit une carte du panier, réfléchit d’abord (plus petite ou plus grande que ½? que 1?), puis vient l’accrocher. Avant de vérifier, la classe débat : on garde, ou on déplace? Le bouton Question à débattre propose des relances adaptées à la série. Une carte touchée se retourne et montre sa bande fractionnaire, ce qui aide les élèves qui ont besoin de voir avant de décider.</p>
+  <p>Le jeu de l’intrus accroche toutes les cartes, dont deux au mauvais endroit. Les élèves les repèrent, les déplacent, puis on vérifie.</p>
+
+  <h3>Précision demandée</h3>
+  <div class="choix" id="choixTolerance">
+    <button type="button" data-tol="0.07" aria-pressed="true">Large</button>
+    <button type="button" data-tol="0.035" aria-pressed="false">Précise</button>
+  </div>
+  <p style="margin-top:8px">Large accepte un écart d’environ un quinzième d’unité; Précise, la moitié. L’ordre des cartes est toujours vérifié.</p>
+
+  <h3>Graduations sur la corde</h3>
+  <select id="selGrad">
+    <option value="0">Aucune graduation</option>
+    <option value="2">En demis</option>
+    <option value="3">En tiers</option>
+    <option value="4">En quarts</option>
+    <option value="5">En cinquièmes</option>
+    <option value="6">En sixièmes</option>
+    <option value="8">En huitièmes</option>
+    <option value="10">En dixièmes</option>
+    <option value="12">En douzièmes</option>
+  </select>
+
+  <h3>Pince de référence</h3>
+  <label class="bascule"><input type="checkbox" id="chkDemi"> Afficher la pince fixe ½</label>
+
+  <h3>Mes fractions</h3>
+  <p>Écris tes cartes séparées par des virgules. Les nombres fractionnaires s’écrivent avec une espace, par exemple 1 3/4. Jusqu’à 3, dénominateur maximal 20.</p>
+  <textarea id="txtPerso" spellcheck="false"></textarea>
+  <div id="erreurPerso"></div>
+  <button class="btn-tiroir" id="btnPerso" type="button">Accrocher mes fractions</button>
+
+  <p class="signature">Outil conçu par M. Rodrigue Oligny, EAO</p>
+</aside>
+
+<canvas id="confettis"></canvas>
+
+<script>
+var SOURCE_HTML = document.documentElement.outerHTML;
+
+var VAGUES = [
+  { nom: "Repères", max: 1, demi: false,
+    cartes: ["1/2", "1/4", "3/4", "1/8", "7/8"],
+    indice: "Trouve d’abord le milieu de la corde, c’est ½. Pour ¼, coupe le chemin entre 0 et ½ en deux parts égales. Pour les huitièmes, coupe chaque quart en deux.",
+    questions: ["Comment as-tu su où placer ½ exactement?", "Pourquoi ¾ est-il exactement à mi-chemin entre ½ et 1?", "⅛ est plus à gauche que ¼, alors que 8 est plus grand que 4. Pourquoi?"] },
+  { nom: "Même dénominateur", max: 1, demi: true,
+    cartes: ["1/5", "2/5", "4/5", "3/8", "5/8", "7/8"],
+    indice: "Quand les parts ont la même grandeur, il suffit de les compter. Plus le numérateur est grand, plus la fraction s’approche de 1.",
+    questions: ["Comment sais-tu que 4/5 est plus grand que 2/5 sans rien calculer?", "Pourquoi 3/8 se place-t-il juste avant ½?", "Lequel est le plus près de 1, 4/5 ou 7/8? Prouve-le."] },
+  { nom: "Même numérateur", max: 1, demi: true,
+    cartes: ["1/3", "1/4", "1/6", "1/8", "1/10", "3/4", "3/8"],
+    indice: "Même nombre de parts, mais pas la même grandeur. Plus le dénominateur est grand, plus chaque part est petite, et plus la fraction reste près de 0.",
+    questions: ["Pourquoi 1/10 est-il plus à gauche que 1/4, alors que 10 est plus grand que 4?", "Si on coupe un gâteau en 8 plutôt qu’en 4, les parts sont-elles plus grosses ou plus petites?", "3/4 et 3/8 ont le même numérateur. Lequel est le plus grand, et pourquoi?"] },
+  { nom: "Équivalentes", max: 1, demi: true,
+    cartes: ["2/4", "4/8", "5/10", "3/6", "1/3", "2/6", "3/4", "6/8"],
+    indice: "Des fractions équivalentes nomment la même quantité. Elles s’accrochent exactement à la même pince.",
+    questions: ["Que remarque-t-on quand on place 3/6?", "Comment prouver que 1/3 et 2/6 vont sur la même pince?", "Trouve une autre fraction qui irait sur la même pince que ¾."] },
+  { nom: "Plus que 1", max: 2, demi: true,
+    cartes: ["5/4", "3/2", "1 1/4", "7/4", "4/3", "6/6", "9/5"],
+    indice: "Si le numérateur dépasse le dénominateur, on a plus qu’un tout, et la carte va après 1. Par exemple, 5/4, c’est 4/4 et encore 1/4.",
+    questions: ["Comment sais-tu tout de suite qu’une fraction va après 1?", "Pourquoi 5/4 et 1 ¼ sont-ils accrochés au même endroit?", "Où va 6/6? Pourquoi?"] },
+  { nom: "Défi jusqu’à 3", max: 3, demi: true,
+    cartes: ["2/3", "3/2", "7/3", "5/2", "10/4", "2 1/4", "11/4"],
+    indice: "Cherche d’abord combien de touts complets se cachent dans la fraction. 7/3, c’est 3/3, encore 3/3, puis 1/3.",
+    questions: ["Combien de tiers faut-il pour faire 2?", "5/2 et 10/4 vont-ils sur la même pince? Prouve-le.", "Entre quels nombres entiers se trouve 7/3?"] },
+  { nom: "Mélange", aleatoire: true, demi: true },
+  { nom: "Mes fractions", perso: true, demi: true }
+];
+var INDICE_GENERAL = "Pour chaque carte, pose-toi deux questions. Plus petite ou plus grande que ½? Plus petite ou plus grande que 1?";
+var QUESTIONS_GENERALES = ["Quelle carte as-tu placée en premier, et pourquoi?", "Quelle carte était la plus difficile à placer?", "Comment le ½ t’a-t-il aidé?", "Quelles cartes partagent la même pince?"];
+var RESERVE = ["1/2", "1/3", "2/3", "1/4", "3/4", "1/5", "3/5", "4/5", "1/6", "5/6", "1/8", "3/8", "5/8", "7/8", "1/10", "3/10", "7/10", "9/10", "2/4", "4/8", "5/10", "3/6", "2/6", "6/8", "5/4", "3/2", "4/3", "7/4", "1 1/2", "1 1/4", "6/5", "5/3"];
+
+var ICO_JUSTE = "<svg viewBox='0 0 24 24'><path d='M5 12.5l4.5 4.5L19 7.5'/></svg>";
+var ICO_GAUCHE = "<svg viewBox='0 0 24 24'><path d='M19 12H6M11 6l-6 6 6 6'/></svg>";
+var ICO_DROITE = "<svg viewBox='0 0 24 24'><path d='M5 12h13M13 6l6 6-6 6'/></svg>";
+var ICO_INDICE = "<svg class='ico' viewBox='0 0 24 24'><path d='M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z'/></svg>";
+var ICO_QUESTION = "<svg class='ico' viewBox='0 0 24 24'><path d='M4 5h16v11H10l-4 4v-4H4z'/></svg>";
+var ICO_SUCCES = "<svg class='ico' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9'/><path d='M8 12.5l3 3 5-6'/></svg>";
+var ICO_AJUSTE = "<svg class='ico' viewBox='0 0 24 24'><path d='M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4'/></svg>";
+var PINCE = "<svg class='pince' viewBox='0 0 24 44' aria-hidden='true'><rect x='4' y='2' width='7' height='40' rx='3' fill='#b98552' stroke='#5e3b19' stroke-width='1.6'/><rect x='13' y='2' width='7' height='40' rx='3' fill='#cf9a66' stroke='#5e3b19' stroke-width='1.6'/><circle cx='12' cy='22' r='4.2' fill='#eaf3f7' stroke='#4b5866' stroke-width='2'/></svg>";
+
+var etat = { vague: 0, tolerance: 0.07, grad: 0, demi: false, perso: ["1/3", "2/3", "5/6", "1 1/2", "4/4", "3/6"], max: 1, iQuestion: -1 };
+var cartes = [];
+var drag = null;
+var cw = 96, ch = 126;
+
+var scene = document.getElementById("scene");
+var decor = document.getElementById("decor");
+var panierEl = document.getElementById("cartesPanier");
+var visee = document.getElementById("visee");
+
+function borne(x, a, b) { return Math.max(a, Math.min(b, x)); }
+function melanger(t) { for (var i = t.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var tmp = t[i]; t[i] = t[j]; t[j] = tmp; } return t; }
+function entierStrict(s) { if (!s.length) return null; for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); if (c < 48 || c > 57) return null; } return parseInt(s, 10); }
+
+function lireFraction(txt) {
+  var t = txt.trim(); if (!t) return null;
+  var morceaux = t.split(" ").filter(function (s) { return s.length > 0; });
+  var entier = null, fr;
+  if (morceaux.length === 2) { entier = entierStrict(morceaux[0]); if (entier === null) return null; fr = morceaux[1]; }
+  else if (morceaux.length === 1) { fr = morceaux[0]; }
+  else { return null; }
+  var nd = fr.split("/"); if (nd.length !== 2) return null;
+  var n = entierStrict(nd[0]), d = entierStrict(nd[1]);
+  if (n === null || d === null || d < 1 || d > 20) return null;
+  if (entier !== null && (n === 0 || n >= d)) return null;
+  var N = (entier || 0) * d + n;
+  if (N / d > 3) return null;
+  return { label: (entier !== null ? entier + " " : "") + n + "/" + d, n: n, d: d, entier: entier, N: N, v: N / d };
+}
+
+function htmlFraction(c) {
+  var h = "";
+  if (c.entier !== null) h += "<span class='entier'>" + c.entier + "</span>";
+  h += "<span class='frac'><span>" + c.n + "</span><span class='barre'></span><span>" + c.d + "</span></span>";
+  return h;
+}
+
+function svgBandes(c) {
+  var touts = Math.max(1, Math.ceil(c.N / c.d - 0.000001));
+  var hb = 22, ec = 8, H = touts * hb + (touts - 1) * ec;
+  var s = "<svg viewBox='-1 -1 102 " + (H + 2) + "' aria-hidden='true'>";
+  for (var t = 0; t < touts; t++) {
+    var y = t * (hb + ec);
+    for (var k = 0; k < c.d; k++) {
+      var idx = t * c.d + k;
+      var x = k * 100 / c.d;
+      s += "<rect x='" + x + "' y='" + y + "' width='" + (100 / c.d) + "' height='" + hb + "' fill='" + (idx < c.N ? "#1b4c78" : "#ffffff") + "' stroke='#13283b' stroke-width='1.4'/>";
+    }
+  }
+  return s + "</svg>";
+}
+
+function creerCarte(f, i) {
+  var c = { id: i, label: f.label, n: f.n, d: f.d, entier: f.entier, N: f.N, v: f.v, p: null, r: false, st: null, el: null };
+  var el = document.createElement("div");
+  el.className = "carte dans-panier";
+  el.setAttribute("role", "button");
+  el.setAttribute("tabindex", "0");
+  el.setAttribute("aria-label", "Carte " + (c.entier !== null ? c.entier + " et " : "") + c.n + " sur " + c.d);
+  el.innerHTML = "<span class='fil'></span>" + PINCE + "<div class='face'>" + htmlFraction(c) + "</div><div class='dos'><span class='petit'>" + c.label + "</span>" + svgBandes(c) + "</div><span class='marque'></span>";
+  el.addEventListener("pointerdown", function (e) { debutPointeur(e, c); });
+  el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); c.r = !c.r; majCarte(c); } });
+  c.el = el;
+  return c;
+}
+
+function majCarte(c) {
+  var el = c.el;
+  el.classList.toggle("retournee", c.r);
+  el.classList.remove("juste", "gauche", "droite");
+  var m = el.querySelector(".marque");
+  if (c.st) { el.classList.add(c.st); m.innerHTML = c.st === "juste" ? ICO_JUSTE : (c.st === "gauche" ? ICO_GAUCHE : ICO_DROITE); }
+  else { m.innerHTML = ""; }
+}
+
+/* ---------- Séries ---------- */
+function construireVagues() {
+  var nav = document.getElementById("vagues");
+  nav.innerHTML = "";
+  VAGUES.forEach(function (v, i) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "vague"; b.textContent = v.nom;
+    b.setAttribute("aria-pressed", i === etat.vague ? "true" : "false");
+    b.addEventListener("click", function () { chargerVague(i); });
+    nav.appendChild(b);
+  });
+}
+
+function listePour(i) {
+  var v = VAGUES[i];
+  if (v.aleatoire) {
+    var res = melanger(RESERVE.slice()), choix = [], vus = {};
+    for (var k = 0; k < res.length && choix.length < 7; k++) { if (!vus[res[k]]) { vus[res[k]] = 1; choix.push(res[k]); } }
+    return choix;
+  }
+  if (v.perso) return etat.perso.slice();
+  return v.cartes.slice();
+}
+
+function chargerVague(i, etiquettes, positions) {
+  etat.vague = i;
+  etat.iQuestion = -1;
+  var liste = etiquettes || listePour(i);
+  var fr = [];
+  liste.forEach(function (l) { var f = lireFraction(l); if (f) fr.push(f); });
+  cartes.forEach(function (c) { if (c.el.parentNode) c.el.parentNode.removeChild(c.el); });
+  cartes = [];
+  var ordre = melanger(fr.slice());
+  ordre.forEach(function (f, k) { cartes.push(creerCarte(f, k)); });
+  if (positions) { cartes.forEach(function (c) { for (var k = 0; k < positions.length; k++) { if (positions[k].l === c.label && !positions[k].pris) { positions[k].pris = 1; c.p = positions[k].p; c.r = !!positions[k].r; break; } } }); }
+  var vmax = 1;
+  cartes.forEach(function (c) { if (c.v > vmax) vmax = c.v; });
+  etat.max = borne(Math.max(VAGUES[i].max || 1, Math.ceil(vmax - 0.000001)), 1, 3);
+  if (!positions) etat.demi = VAGUES[i].demi;
+  document.getElementById("chkDemi").checked = etat.demi;
+  var btns = document.querySelectorAll(".vague");
+  for (var b = 0; b < btns.length; b++) btns[b].setAttribute("aria-pressed", b === i ? "true" : "false");
+  document.getElementById("nomVague").textContent = VAGUES[i].nom;
+  cartes.forEach(majCarte);
+  consigneDeBase();
+  rendre(false);
+}
+
+function consigneDeBase() {
+  var t = etat.demi || etat.vague !== 0
+    ? "Glisse chaque carte du panier jusqu’à sa place sur la corde."
+    : "Place d’abord ½ au milieu de la corde. Les autres cartes viendront ensuite.";
+  message(t, "consigne");
+}
+
+function message(texte, type) {
+  var m = document.getElementById("message");
+  var ico = type === "indice" ? ICO_INDICE : type === "question" ? ICO_QUESTION : type === "succes" ? ICO_SUCCES : type === "ajuste" ? ICO_AJUSTE : "";
+  m.setAttribute("data-type", type);
+  m.innerHTML = ico + "<span>" + texte + "</span>";
+}
+
+/* ---------- Géométrie ---------- */
+function majTailles() {
+  var W = scene.clientWidth, H = scene.clientHeight;
+  cw = Math.round(borne(W * 0.056, 64, 112));
+  if (H < 380) cw = Math.round(Math.max(60, cw * 0.85));
+  ch = Math.round(cw * 1.3);
+  var r = document.documentElement.style;
+  r.setProperty("--cw", cw + "px");
+  r.setProperty("--ch", ch + "px");
+  r.setProperty("--fs", Math.round(cw * 0.4) + "px");
+}
+function geo() {
+  var W = scene.clientWidth, H = scene.clientHeight;
+  var P = Math.round(cw * 0.62 + 18);
+  var y0 = Math.round(Math.max(80, cw * 0.9));
+  return { W: W, H: H, P: P, y0: y0, sag: Math.round(borne(H * 0.03, 8, 26)), L: Math.max(50, W - 2 * P) };
+}
+function xDe(v, g) { return g.P + v / etat.max * g.L; }
+function vDe(x, g) { return borne((x - g.P) / g.L * etat.max, 0, etat.max); }
+function yCorde(x, g) { var t = borne((x - g.P) / g.L, 0, 1); return g.y0 + 4 * g.sag * t * (1 - t); }
+
+function svgFrac(x, y, n, d, taille, couleur) {
+  var s = "<text x='" + x + "' y='" + (y - taille * 0.12) + "' text-anchor='middle' font-family='Nunito, sans-serif' font-weight='900' font-size='" + taille + "' fill='" + couleur + "'>" + n + "</text>";
+  s += "<rect x='" + (x - taille * 0.36) + "' y='" + (y + taille * 0.02) + "' width='" + (taille * 0.72) + "' height='" + Math.max(3, taille * 0.09) + "' rx='1.5' fill='" + couleur + "'/>";
+  s += "<text x='" + x + "' y='" + (y + taille * 0.86) + "' text-anchor='middle' font-family='Nunito, sans-serif' font-weight='900' font-size='" + taille + "' fill='" + couleur + "'>" + d + "</text>";
+  return s;
+}
+
+function dessinerDecor(g) {
+  var s = "";
+  var x0 = g.P, x1 = g.P + g.L;
+  var poteau = Math.max(14, Math.round(cw * 0.17));
+  var haut = g.y0 - Math.round(cw * 0.25);
+  /* poteaux */
+  [x0, x1].forEach(function (x) {
+    s += "<rect x='" + (x - poteau / 2) + "' y='" + haut + "' width='" + poteau + "' height='" + (g.H - haut + 20) + "' rx='4' fill='#9a6633' stroke='#5e3b19' stroke-width='2'/>";
+    s += "<rect x='" + (x - poteau / 2 - 5) + "' y='" + (haut - 6) + "' width='" + (poteau + 10) + "' height='10' rx='3' fill='#5e3b19'/>";
+  });
+  /* corde */
+  s += "<path d='M" + x0 + " " + g.y0 + " Q" + ((x0 + x1) / 2) + " " + (g.y0 + 2 * g.sag) + " " + x1 + " " + g.y0 + "' fill='none' stroke='#7d6038' stroke-width='7' stroke-linecap='round'/>";
+  s += "<path d='M" + x0 + " " + g.y0 + " Q" + ((x0 + x1) / 2) + " " + (g.y0 + 2 * g.sag) + " " + x1 + " " + g.y0 + "' fill='none' stroke='#c9a46a' stroke-width='3' stroke-dasharray='6 5' stroke-linecap='round'/>";
+  /* graduations */
+  if (etat.grad > 0) {
+    var nb = etat.grad * etat.max;
+    for (var k = 1; k < nb; k++) {
+      if (k % etat.grad === 0) continue;
+      var xg = xDe(k / etat.grad, g), yg = yCorde(xg, g);
+      s += "<line x1='" + xg + "' y1='" + (yg - 13) + "' x2='" + xg + "' y2='" + (yg + 13) + "' stroke='#13283b' stroke-width='3' stroke-linecap='round'/>";
+    }
+  }
+  /* nombres entiers */
+  var taille = Math.round(cw * 0.46);
+  for (var e = 0; e <= etat.max; e++) {
+    var xe = xDe(e, g), ye = yCorde(xe, g);
+    if (e > 0 && e < etat.max) {
+      s += "<line x1='" + xe + "' y1='" + (ye - 22) + "' x2='" + xe + "' y2='" + (ye + 18) + "' stroke='#1b4c78' stroke-width='6' stroke-linecap='round'/>";
+    }
+    var yt = (e === 0 || e === etat.max) ? haut - 18 : ye - 30;
+    s += "<text x='" + xe + "' y='" + yt + "' text-anchor='middle' font-family='Nunito, sans-serif' font-weight='900' font-size='" + taille + "' fill='#1b4c78'>" + e + "</text>";
+  }
+  /* pince fixe ½ */
+  if (etat.demi) {
+    var xd = xDe(0.5, g), yd = yCorde(xd, g);
+    var pw = Math.round(cw * 0.2), ph = Math.round(cw * 0.34);
+    s += "<rect x='" + (xd - pw / 2) + "' y='" + (yd - ph / 2) + "' width='" + pw + "' height='" + ph + "' rx='4' fill='#e3a92a' stroke='#13283b' stroke-width='2.5'/>";
+    var tf = Math.round(cw * 0.3);
+    var yh = yd - ph / 2 - tf * 1.7;
+    s += "<rect x='" + (xd - tf * 0.62) + "' y='" + (yh - tf * 1.02) + "' width='" + (tf * 1.24) + "' height='" + (tf * 2.05) + "' rx='8' fill='#ffffff' stroke='#e3a92a' stroke-width='3'/>";
+    s += svgFrac(xd, yh, 1, 2, tf, "#13283b");
+  }
+  decor.innerHTML = s;
+}
+
+/* ---------- Rendu ---------- */
+function rendre(anim) {
+  majTailles();
+  var g = geo();
+  dessinerDecor(g);
+  var sr = scene.getBoundingClientRect();
+  var places = cartes.filter(function (c) { return c.p !== null && !(drag && drag.actif && drag.c === c); });
+  places.sort(function (a, b) { return a.p - b.p; });
+  function assigner(largeur) {
+    var fins = [], nmax = 0;
+    places.forEach(function (c) {
+      var gauche = xDe(c.p, g) - largeur / 2, n = 0;
+      while (fins[n] !== undefined && fins[n] + 8 > gauche) n++;
+      fins[n] = gauche + largeur;
+      c.niveau = n;
+      if (n > nmax) nmax = n;
+    });
+    return nmax;
+  }
+  /* Quand plusieurs cartes partagent la même pince, on les réduit un peu pour que chacune reste lisible. */
+  var dispoTotal = g.H - g.y0 - g.sag - Math.round(cw * 0.24) - 26;
+  var echelle = 1;
+  var niveauMax = assigner(cw);
+  var besoin = (niveauMax + 1) * (ch + 16);
+  if (besoin > dispoTotal) {
+    echelle = borne((dispoTotal / (niveauMax + 1) - 7) / ch, 0.5, 1);
+    niveauMax = assigner(cw * echelle);
+  }
+  var cwe = Math.round(cw * echelle), che = Math.round(ch * echelle);
+  scene.style.setProperty("--cw", cwe + "px");
+  scene.style.setProperty("--ch", che + "px");
+  scene.style.setProperty("--fs", Math.round(cwe * 0.4) + "px");
+  var pas = che + (echelle < 1 ? 7 : 16);
+  if (niveauMax > 0 && pas * niveauMax > dispoTotal - che) pas = Math.max(che * 0.5, (dispoTotal - che) / niveauMax);
+  var aAnimer = [];
+  places.forEach(function (c) {
+    var el = c.el;
+    var x = xDe(c.p, g), yc = yCorde(x, g);
+    var top = yc + Math.round(cwe * 0.24) + c.niveau * pas;
+    if (el.parentNode !== scene) {
+      var r = el.getBoundingClientRect();
+      var etaitVisible = el.parentNode && r.width > 0;
+      el.classList.remove("dans-panier", "en-main");
+      el.classList.add("sur-corde");
+      scene.appendChild(el);
+      if (etaitVisible) { el.style.left = (r.left - sr.left) + "px"; el.style.top = (r.top - sr.top) + "px"; aAnimer.push(c); }
+    } else if (anim) { aAnimer.push(c); }
+    el.style.zIndex = String(60 - c.niveau);
+    el.style.setProperty("--fil", Math.round(top - yc) + "px");
+    c.cible = { left: Math.round(x - cwe / 2), top: Math.round(top) };
+  });
+  places.forEach(function (c) {
+    if (aAnimer.indexOf(c) >= 0) {
+      void c.el.offsetWidth;
+      c.el.classList.add("glisse");
+      (function (el) { setTimeout(function () { el.classList.remove("glisse"); }, 500); })(c.el);
+    }
+    c.el.style.left = c.cible.left + "px";
+    c.el.style.top = c.cible.top + "px";
+  });
+  cartes.forEach(function (c) {
+    if (c.p === null && !(drag && drag.actif && drag.c === c) && c.el.parentNode !== panierEl) {
+      c.el.classList.remove("sur-corde", "en-main", "glisse");
+      c.el.classList.add("dans-panier");
+      c.el.style.left = ""; c.el.style.top = ""; c.el.style.zIndex = "";
+      c.el.style.removeProperty("--fil");
+      panierEl.appendChild(c.el);
+    }
+  });
+  majPanierVide();
+}
+
+function majPanierVide() {
+  var vide = cartes.every(function (c) { return c.p !== null || (drag && drag.actif && drag.c === c); });
+  var msg = document.getElementById("panierVide");
+  if (vide && !msg) {
+    msg = document.createElement("div"); msg.id = "panierVide";
+    msg.textContent = "Le panier est vide. Toutes les cartes sont sur la corde.";
+    panierEl.appendChild(msg);
+  } else if (!vide && msg) { msg.parentNode.removeChild(msg); }
+}
+
+/* ---------- Glisser-déposer ---------- */
+function debutPointeur(e, c) {
+  if (e.button !== undefined && e.button > 0) return;
+  if (drag) return;
+  e.preventDefault();
+  drag = { c: c, id: e.pointerId, x0: e.clientX, y0: e.clientY, actif: false, ox: 0, oy: 0 };
+}
+
+function commencerGlisser(e) {
+  var c = drag.c, el = c.el;
+  var r = el.getBoundingClientRect();
+  drag.ox = drag.x0 - r.left; drag.oy = drag.y0 - r.top;
+  drag.actif = true;
+  c.st = null; majCarte(c);
+  el.classList.remove("dans-panier", "sur-corde", "glisse");
+  el.classList.add("en-main");
+  el.style.zIndex = "";
+  el.style.setProperty("--fil", "0px");
+  document.body.appendChild(el);
+  el.style.left = r.left + "px"; el.style.top = r.top + "px";
+  majPanierVide();
+}
+
+function surCorde(cx, cy) {
+  var sr = scene.getBoundingClientRect(), br = panierEl.parentNode.getBoundingClientRect();
+  return cy < br.top - 4 && cy > sr.top - 60 && cx > sr.left - 40 && cx < sr.right + 40;
+}
+
+window.addEventListener("pointermove", function (e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.actif) {
+    var dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+    if (dx * dx + dy * dy < 49) return;
+    commencerGlisser(e);
+  }
+  var el = drag.c.el;
+  var left = e.clientX - drag.ox, top = e.clientY - drag.oy;
+  el.style.left = left + "px"; el.style.top = top + "px";
+  var cx = left + cw / 2;
+  if (surCorde(cx, e.clientY)) {
+    var g = geo(), sr = scene.getBoundingClientRect();
+    var v = vDe(cx - sr.left, g), x = xDe(v, g), y = yCorde(x, g);
+    visee.style.display = "block";
+    visee.style.left = x + "px";
+    visee.querySelector(".point").style.top = y + "px";
+    var tr = visee.querySelector(".trait");
+    var bas = Math.max(y, top - sr.top);
+    tr.style.top = y + "px"; tr.style.height = Math.max(0, bas - y) + "px";
+  } else { visee.style.display = "none"; }
+});
+
+function finPointeur(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  var c = drag.c;
+  visee.style.display = "none";
+  if (!drag.actif) {
+    drag = null;
+    c.r = !c.r; majCarte(c);
+    return;
+  }
+  var left = e.clientX - drag.ox, cx = left + cw / 2;
+  if (e.type !== "pointercancel" && surCorde(cx, e.clientY)) {
+    var g = geo(), sr = scene.getBoundingClientRect();
+    c.p = vDe(cx - sr.left, g);
+  } else { c.p = null; }
+  drag = null;
+  rendre(false);
+}
+window.addEventListener("pointerup", finPointeur);
+window.addEventListener("pointercancel", finPointeur);
+
+/* ---------- Actions ---------- */
+function verifier() {
+  var places = cartes.filter(function (c) { return c.p !== null; });
+  if (!places.length) { message("Accroche au moins une carte sur la corde avant de vérifier.", "ajuste"); return; }
+  places.forEach(function (c) {
+    var ecart = c.p - c.v;
+    c.st = Math.abs(ecart) <= etat.tolerance ? "juste" : (ecart > 0 ? "gauche" : "droite");
+  });
+  var ordre = false;
+  for (var i = 0; i < places.length; i++) {
+    for (var j = 0; j < places.length; j++) {
+      var a = places[i], b = places[j];
+      if (a.v < b.v - 0.000001 && a.p > b.p + 0.004) {
+        ordre = true;
+        if (a.st === "juste") a.st = "gauche";
+        if (b.st === "juste") b.st = "droite";
+      }
+    }
+  }
+  cartes.forEach(function (c) { if (c.p === null) c.st = null; majCarte(c); });
+  var justes = places.filter(function (c) { return c.st === "juste"; }).length;
+  var reste = cartes.length - places.length;
+  if (justes === places.length && reste === 0) {
+    message("Toute la corde est juste! Chaque carte est à sa place.", "succes");
+    confettis();
+  } else if (justes === places.length) {
+    message("Les " + justes + " cartes accrochées sont bien placées. Il en reste " + reste + " dans le panier.", "succes");
+  } else {
+    var t = justes + " carte" + (justes > 1 ? "s" : "") + " sur " + places.length + " " + (justes > 1 ? "sont" : "est") + " bien placée" + (justes > 1 ? "s" : "") + ". ";
+    t += ordre ? "Attention à l’ordre de certaines cartes. Suis les flèches." : "Suis les flèches pour ajuster les autres.";
+    message(t, "ajuste");
+  }
+}
+
+function solution() {
+  cartes.forEach(function (c) { c.p = c.v; c.st = "juste"; majCarte(c); });
+  rendre(true);
+  message("Voici la corde complète. Quelles cartes partagent la même pince?", "question");
+}
+
+function jeuIntrus() {
+  cartes.forEach(function (c) { c.p = borne(c.v + (Math.random() - 0.5) * etat.tolerance * 0.5, 0, etat.max); c.st = null; c.r = false; majCarte(c); });
+  var paires = [];
+  for (var i = 0; i < cartes.length; i++) for (var j = i + 1; j < cartes.length; j++) {
+    if (Math.abs(cartes[i].v - cartes[j].v) >= 0.2) paires.push([cartes[i], cartes[j]]);
+  }
+  var nb = 0;
+  if (paires.length) {
+    var p = paires[Math.floor(Math.random() * paires.length)];
+    var tmp = p[0].p; p[0].p = p[1].p; p[1].p = tmp; nb = 2;
+  }
+  rendre(true);
+  message(nb ? "Deux cartes sont accrochées au mauvais endroit. Trouve les intruses, déplace-les, puis vérifie." : "Toutes les cartes sont accrochées. Y a-t-il une erreur?", "question");
+}
+
+function recommencer() {
+  chargerVague(etat.vague);
+}
+
+function basculerBandes() {
+  var toutes = cartes.every(function (c) { return c.r; });
+  cartes.forEach(function (c) { c.r = !toutes; majCarte(c); });
+  document.getElementById("btnRetourner").lastChild.textContent = toutes ? "Voir les bandes" : "Voir les fractions";
+}
+
+/* ---------- Confettis ---------- */
+function confettis() {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var cv = document.getElementById("confettis"), ctx = cv.getContext("2d");
+  var W = cv.width = window.innerWidth, H = cv.height = window.innerHeight;
+  var couleurs = ["#1b4c78", "#9a3412", "#e3a92a", "#16613a", "#7fb2d9"];
+  var parts = [];
+  for (var i = 0; i < 170; i++) {
+    parts.push({ x: Math.random() * W, y: -20 - Math.random() * H * 0.4, vx: (Math.random() - 0.5) * 4, vy: 2 + Math.random() * 4,
+      r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3, t: 8 + Math.random() * 8, c: couleurs[i % couleurs.length] });
+  }
+  var debut = null;
+  function pas(ts) {
+    if (!debut) debut = ts;
+    var dt = ts - debut;
+    ctx.clearRect(0, 0, W, H);
+    parts.forEach(function (p) {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.t / 2, -p.t / 4, p.t, p.t / 2);
+      ctx.restore();
+    });
+    if (dt < 3200) requestAnimationFrame(pas); else ctx.clearRect(0, 0, W, H);
+  }
+  requestAnimationFrame(pas);
+}
+
+/* ---------- Plein écran ---------- */
+function etatCourant() {
+  return { v: etat.vague, t: etat.tolerance, g: etat.grad, h: etat.demi, s: etat.perso,
+    c: cartes.map(function (c) { return { l: c.label, p: c.p, r: c.r }; }) };
+}
+function estPleinEcran() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function majBoutonPE() {
+  var actif = estPleinEcran() || document.body.classList.contains("grand");
+  document.getElementById("txtPE").textContent = actif ? "Quitter" : "Plein écran";
+  document.getElementById("icoPE").innerHTML = actif
+    ? "<path d='M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5'/>"
+    : "<path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/>";
+}
+function pleinEcran() {
+  if (estPleinEcran()) { var sortir = document.exitFullscreen || document.webkitExitFullscreen; if (sortir) sortir.call(document); return; }
+  if (document.body.classList.contains("grand")) { document.body.classList.remove("grand"); majBoutonPE(); rendre(false); return; }
+  var dansCadre = false;
+  try { dansCadre = window.self !== window.top; } catch (err) { dansCadre = true; }
+  var el = document.documentElement;
+  var demande = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (demande) {
+    try {
+      var pr = demande.call(el);
+      if (pr && pr.then) { pr.then(function () {}, function () { planB(dansCadre); }); return; }
+      setTimeout(function () { if (!estPleinEcran()) planB(dansCadre); }, 350);
+      return;
+    } catch (err) { planB(dansCadre); return; }
+  }
+  planB(dansCadre);
+}
+function planB(dansCadre) {
+  if (dansCadre) {
+    var fen = null;
+    try {
+      var balise = "scr" + "ipt";
+      var injecte = "<" + balise + ">window.ETAT_INITIAL=" + JSON.stringify(etatCourant()) + ";<" + "/" + balise + ">";
+      var html = SOURCE_HTML;
+      var fin = html.indexOf("<" + "/head>");
+      if (fin >= 0) { html = html.slice(0, fin) + injecte + html.slice(fin); }
+      else { var deb = html.indexOf("<head"); if (deb >= 0) { var j = html.indexOf(">", deb) + 1; html = html.slice(0, j) + injecte + html.slice(j); } else { html = injecte + html; } }
+      var blob = new Blob(["<!doctype html>" + html], { type: "text/html;charset=utf-8" });
+      fen = window.open(URL.createObjectURL(blob), "_blank");
+    } catch (err) { fen = null; }
+    if (fen) return;
+  }
+  document.body.classList.add("grand");
+  majBoutonPE();
+  rendre(false);
+}
+document.addEventListener("fullscreenchange", function () { majBoutonPE(); setTimeout(function () { rendre(false); }, 60); });
+document.addEventListener("webkitfullscreenchange", function () { majBoutonPE(); setTimeout(function () { rendre(false); }, 60); });
+
+/* ---------- Tiroir ---------- */
+function ouvrirTiroir(o) {
+  document.getElementById("tiroir").classList.toggle("ouvert", o);
+  document.getElementById("voile").classList.toggle("ouvert", o);
+  if (o) document.getElementById("btnFermer").focus();
+}
+document.getElementById("btnReglages").addEventListener("click", function () { ouvrirTiroir(true); });
+document.getElementById("btnFermer").addEventListener("click", function () { ouvrirTiroir(false); });
+document.getElementById("voile").addEventListener("click", function () { ouvrirTiroir(false); });
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") ouvrirTiroir(false); });
+
+var boutonsTol = document.querySelectorAll("#choixTolerance button");
+for (var bt = 0; bt < boutonsTol.length; bt++) {
+  boutonsTol[bt].addEventListener("click", function () {
+    etat.tolerance = parseFloat(this.getAttribute("data-tol"));
+    majTolerance();
+    cartes.forEach(function (c) { c.st = null; majCarte(c); });
+  });
+}
+function majTolerance() {
+  for (var i = 0; i < boutonsTol.length; i++) boutonsTol[i].setAttribute("aria-pressed", parseFloat(boutonsTol[i].getAttribute("data-tol")) === etat.tolerance ? "true" : "false");
+}
+document.getElementById("selGrad").addEventListener("change", function () { etat.grad = parseInt(this.value, 10) || 0; rendre(false); });
+document.getElementById("chkDemi").addEventListener("change", function () { etat.demi = this.checked; consigneDeBase(); rendre(false); });
+
+document.getElementById("btnPerso").addEventListener("click", function () {
+  var brut = document.getElementById("txtPerso").value;
+  brut = brut.split(";").join(",").split(String.fromCharCode(10)).join(",");
+  var jetons = brut.split(",").map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+  var bons = [], mauvais = [];
+  jetons.forEach(function (j) { var f = lireFraction(j); if (f) bons.push(f.label); else mauvais.push(j); });
+  var err = document.getElementById("erreurPerso");
+  if (!bons.length) { err.textContent = "Aucune fraction reconnue. Exemple : 2/3, 5/4, 1 1/2"; return; }
+  if (bons.length > 12) { bons = bons.slice(0, 12); }
+  err.textContent = mauvais.length ? "Je n’ai pas compris : " + mauvais.join(", ") : "";
+  etat.perso = bons;
+  chargerVague(VAGUES.length - 1);
+  if (!mauvais.length) ouvrirTiroir(false);
+});
+
+/* ---------- Boutons principaux ---------- */
+document.getElementById("btnVerifier").addEventListener("click", verifier);
+document.getElementById("btnSolution").addEventListener("click", solution);
+document.getElementById("btnIntrus").addEventListener("click", jeuIntrus);
+document.getElementById("btnRecommencer").addEventListener("click", recommencer);
+document.getElementById("btnRetourner").addEventListener("click", basculerBandes);
+document.getElementById("btnPleinEcran").addEventListener("click", pleinEcran);
+document.getElementById("btnIndice").addEventListener("click", function () {
+  message(VAGUES[etat.vague].indice || INDICE_GENERAL, "indice");
+});
+document.getElementById("btnQuestion").addEventListener("click", function () {
+  var qs = VAGUES[etat.vague].questions || QUESTIONS_GENERALES;
+  etat.iQuestion = (etat.iQuestion + 1) % qs.length;
+  message(qs[etat.iQuestion], "question");
+});
+
+var minuterie = null;
+window.addEventListener("resize", function () { clearTimeout(minuterie); minuterie = setTimeout(function () { rendre(false); }, 80); });
+
+/* ---------- Démarrage ---------- */
+construireVagues();
+var depart = window.ETAT_INITIAL;
+if (depart) {
+  etat.tolerance = depart.t || 0.07; etat.grad = depart.g || 0; etat.demi = !!depart.h;
+  if (depart.s && depart.s.length) etat.perso = depart.s;
+  document.getElementById("selGrad").value = String(etat.grad);
+  chargerVague(depart.v || 0, depart.c.map(function (c) { return c.l; }), depart.c);
+} else {
+  chargerVague(0);
+}
+majTolerance();
+document.getElementById("txtPerso").value = etat.perso.join(", ");
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { rendre(false); });
+</script>
+</body>
+</html>

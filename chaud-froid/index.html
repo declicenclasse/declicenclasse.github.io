@@ -1,0 +1,362 @@
+<!DOCTYPE html><meta charset="utf-8">
+<html lang="fr-CA"><head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chaud, froid, ça change!</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@700;800&family=Nunito:wght@500;700;800;900&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+:root{--titre:'Grandstander','Nunito',sans-serif;--fond:#f7efe3;--papier:#fffaf1;--encre:#33231c;--encre2:#5d4a40;--trait:#dccbb4;--dom:#9c2f1b;--accent:#1f6f8b;--surAccent:#fff;--okf:#dcebd3;--okt:#24471b;--nonf:#fbdccb;--nont:#6e2408;--ratio:5/6}
+*{box-sizing:border-box;margin:0}
+html{font-size:clamp(17px,1.2vw,26px);-webkit-text-size-adjust:100%}
+body{font-family:'Nunito',sans-serif;background:var(--fond);color:var(--encre);line-height:1.42;min-height:100vh;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+h1,h2,h3{font-family:var(--titre);line-height:1.12;text-wrap:balance}
+::selection{background:var(--dom);color:#fff}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+input{accent-color:var(--dom)}
+[hidden]{display:none!important}
+.app{display:flex;flex-direction:column;min-height:100vh}
+.haut{display:flex;align-items:center;gap:.6rem 1rem;flex-wrap:wrap;padding:.55rem 1rem;background:var(--papier);border-bottom:2px solid var(--trait)}
+.haut h1{font-size:1.5rem;color:var(--dom);margin-right:auto}
+.onglets{display:flex;gap:.3rem;flex-wrap:wrap}
+.onglets button{min-height:54px;padding:.3rem .95rem;border:0;background:transparent;font-weight:800;border-bottom:5px solid transparent;border-radius:.4rem .4rem 0 0}
+.onglets button[aria-selected=true]{color:var(--dom);border-bottom-color:var(--dom);background:var(--fond)}
+.bt{min-height:54px;padding:.35rem 1rem;border-radius:.55rem;border:2px solid var(--trait);background:var(--papier);font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;transition:transform .15s,background .15s}
+.bt svg{width:1.3em;height:1.3em;flex:none}
+.bt:active{transform:translateY(2px)}
+.bt.p{background:var(--accent);border-color:var(--accent);color:var(--surAccent)}
+.bt[aria-pressed=true]{background:var(--dom);border-color:var(--dom);color:#fff}
+.bt:disabled{opacity:1;background:var(--fond);color:var(--encre2);border-style:dashed;cursor:default}
+.vue{flex:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,29vw,560px);min-height:0}
+.scene{position:relative;min-height:0;min-width:0;overflow:hidden}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cote{padding:.9rem 1.1rem 1rem;background:var(--papier);border-left:2px solid var(--trait);display:flex;flex-direction:column;gap:.8rem;overflow:auto}
+.cote h2{font-size:1.3rem}
+.cote h3{font-size:1.02rem;margin-bottom:.35rem}
+.rang{display:flex;flex-wrap:wrap;gap:.45rem}
+.rang .bt{flex:1 1 auto}
+.rep{padding:.65rem .8rem;border-radius:.55rem;background:var(--fond);text-wrap:pretty}
+.rep b{font-weight:900}
+.rep.ok{background:var(--okf);color:var(--okt)}
+.rep.non{background:var(--nonf);color:var(--nont)}
+.pas{display:flex;align-items:center;gap:.6rem}
+.pas .bt{width:58px;padding:0;font-size:1.4rem}
+.pas output{font-weight:900;font-size:1.25rem;min-width:3ch;text-align:center;font-variant-numeric:tabular-nums}
+.credit{padding:.3rem 1rem;font-size:.78rem;color:var(--encre2);background:var(--papier);border-top:2px solid var(--trait);display:flex;justify-content:space-between;gap:.2rem 1rem;flex-wrap:wrap}
+dialog{border:0;border-radius:.8rem;padding:1.4rem 1.6rem;max-width:44rem;width:calc(100% - 2rem);margin:auto;background:var(--papier);color:var(--encre);box-shadow:0 18px 50px rgba(20,25,30,.35)}
+dialog::backdrop{background:rgba(25,30,35,.55)}
+dialog h2{font-size:1.4rem;color:var(--dom);margin-bottom:.6rem}
+dialog p{margin-bottom:.6rem}
+input[type=range]{width:100%;height:54px;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.3rem .4rem;border-bottom:1px solid var(--trait)}
+@media (min-width:900px) and (min-height:560px){.app{height:100vh}.credit{flex:none}}
+@media (min-width:900px) and (max-height:559px){.scene{min-height:460px}}
+@media (max-width:899px){.vue{display:flex;flex-direction:column}.scene{aspect-ratio:var(--ratio,3/2);width:100%;flex:none}.cote{border-left:0;border-top:2px solid var(--trait);overflow:visible}.haut h1{width:100%;font-size:1.35rem}.haut{padding:.5rem .7rem}.onglets{width:100%;flex-wrap:nowrap}.onglets button{flex:1 1 0;padding:.25rem .3rem;font-size:.9rem;line-height:1.15}.haut .bt{flex:1;font-size:.9rem}.cote{padding:.8rem}}
+.grand .cote{display:none}.grand .vue{display:block}.grand .scene{height:calc(100vh - 8rem)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+@media (min-width:900px) and (max-width:1250px){.haut{gap:.3rem .5rem}.haut h1{font-size:1.2rem}.onglets button{padding:.3rem .55rem;font-size:.88rem}.haut .bt{padding:.3rem .6rem;font-size:.88rem}}
+.bt.p:disabled{background:var(--fond);color:var(--encre2);border-color:var(--trait)}
+
+.vue{grid-template-columns:minmax(0,1fr) clamp(320px,27vw,520px)}
+.chaleur{display:grid;gap:.1rem}.chaleur input{accent-color:var(--dom)}
+.chaleur .bouts{display:flex;justify-content:space-between;font-weight:800;font-size:.9rem}
+.mots{display:grid;grid-template-columns:1fr 1fr;gap:.35rem .5rem;font-weight:800;font-size:.95rem}
+.mots div{padding:.35rem .6rem;border-radius:.45rem;color:var(--encre2);background:var(--fond);transition:background .2s,color .2s}
+.mots div.vif.h{background:var(--dom);color:#fff}.mots div.vif.b{background:var(--accent);color:#fff}
+.mots small{display:block;font-weight:700;font-size:.78rem;line-height:1.2}
+#mission b{display:block}
+</style></head><body>
+<div class="app">
+<header class="haut"><h1>Chaud, froid, ça change!</h1><button class='bt' id='prog'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M12 6c-2-1.600-5-2-8-2v14c3 0 6 .4 8 2 2-1.600 5-2 8-2V4c-3 0-6 .4-8 2zM12 6v14'/></svg>Programme</button><button class='bt' id='plein'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/></svg>Plein écran</button></header>
+<nav class="onglets" hidden><button data-v="labo"></button></nav>
+<main class="vue" id="v-labo">
+ <div class="scene"><canvas id="c" aria-label="Bécher, thermomètre, loupe à particules et graphique de température"></canvas></div>
+ <aside class="cote">
+  <div><h3>La matière</h3><div class="rang" id="mats"></div></div>
+  <div class="chaleur"><h3 id="hl">Chauffer ou refroidir</h3><input type="range" id="h" min="-3" max="3" step="1" value="0" aria-labelledby="hl"><div class="bouts"><span style="color:var(--accent)">refroidir</span><span id="hv">arrêt</span><span style="color:var(--dom)">chauffer</span></div></div>
+  <div class="rang"><button class="bt" id="pause">Mettre sur pause</button><button class="bt" id="zero">Recommencer</button></div>
+  <div class="mots" id="mots"><div class="h" data-m="fusion">Fusion<small>solide → liquide</small></div><div class="b" data-m="solid">Solidification<small>liquide → solide</small></div><div class="h" data-m="vapo">Vaporisation<small>liquide → gaz</small></div><div class="b" data-m="cond">Condensation<small>gaz → liquide</small></div></div>
+  <div class="rep" id="rep" aria-live="polite"></div>
+  <div class="rang" id="choix"></div>
+  <div class="rep" id="mission"></div>
+ </aside>
+</main>
+<footer class="credit"><span>Outil conçu par M. Rodrigue Oligny, EAO</span><span>Sciences et technologie, 5e année, domaine C</span></footer>
+</div>
+<dialog id="dlg"><h2>Les états et les changements de la matière</h2>
+<p><b>Attente C2.</b> Démontrer sa compréhension des propriétés de la matière, des changements d'état ainsi que des changements physiques et chimiques.</p>
+<p><b>C2.2</b> États et propriétés : la loupe à particules.<br><b>C2.3</b> Changements d'état : fusion, solidification, vaporisation, condensation.<br><b>C2.4 et C2.5</b> Le chocolat qui brûle ne redevient pas du chocolat.<br><b>C2.6</b> Énergie thermique absorbée ou libérée : le palier du graphique.</p>
+<p><b>Ce que l'outil calcule.</b> La température suit les vraies quantités d'énergie de l'eau, du fer et de l'azote, à la pression normale. Le temps est accéléré. Les particules sont un modèle : dans la réalité, elles sont bien trop petites et trop nombreuses pour être vues. La cire et le chocolat sont des mélanges, donc ils fondent sur une plage de températures. Le fer liquide, l'azote et la vapeur sont dangereux : ici, c'est l'écran qui prend les risques.</p>
+<button class="bt p" id="ferme">Retourner au labo</button></dialog>
+<script>
+var SOURCE = "<!DOCTYPE html>" + document.documentElement.outerHTML;
+function $(id){ return document.getElementById(id); }
+function borne(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function mel(a, b, t){ return a + (b - a) * t; }
+function nb(v, d){ return v.toFixed(d || 0).replace(".", ","); }
+var CALME = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* Secours : si la bibliothèque GSAP ne se charge pas, l'outil fonctionne quand même. */
+if (!window.gsap){
+  window.gsap = (function(){
+    var vifs = [];
+    function to(cible, v){
+      var t0 = performance.now() + (v.delay || 0) * 1000, dur = (v.duration === undefined ? 0.5 : v.duration) * 1000;
+      var dep = null, cles = Object.keys(v).filter(function(k){ return typeof v[k] === "number" && ["duration","delay","repeat"].indexOf(k) < 0; });
+      var a = { cible: cible, mort: false, kill: function(){ a.mort = true; } };
+      vifs.push(a);
+      function pas(t){
+        if (a.mort) return;
+        if (t < t0){ requestAnimationFrame(pas); return; }
+        var libre = !(cible && cible.nodeType);
+        if (!dep){ dep = {}; cles.forEach(function(k){ dep[k] = libre ? cible[k] : 0; }); }
+        var p = dur ? Math.min(1, (t - t0) / dur) : 1, e = v.ease === "none" ? p : 1 - Math.pow(1 - p, 3);
+        if (libre) cles.forEach(function(k){ cible[k] = dep[k] + (v[k] - dep[k]) * e; });
+        if (v.onUpdate) v.onUpdate();
+        if (p < 1) requestAnimationFrame(pas); else { a.mort = true; if (v.onComplete) v.onComplete(); }
+      }
+      requestAnimationFrame(pas);
+      return a;
+    }
+    return { to: to, from: function(c, v){ return to({}, { duration: v.duration, onComplete: v.onComplete }); },
+      killTweensOf: function(c){ vifs.forEach(function(a){ if (a.cible === c) a.mort = true; }); vifs = vifs.filter(function(a){ return !a.mort; }); } };
+  })();
+}
+var MINI = 0;
+function toile(id, L, H, dessin, cadrage){
+  var c = $(id), x = c.getContext("2d"), o = { c: c, x: x, L: L, H: H, k: 1, dx: 0, dy: 0 };
+  o.tracer = function(){
+    var w = c.clientWidth, h = c.clientHeight; if (!w || !h) return;
+    var d = Math.min(2, window.devicePixelRatio || 1);
+    if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)){ c.width = Math.round(w * d); c.height = Math.round(h * d); }
+    o.k = Math.min(w / o.L, h / o.H); o.dx = (w - o.L * o.k) / 2; o.dy = (h - o.H * o.k) * (cadrage === undefined ? 0.5 : cadrage);
+    x.setTransform(d * o.k, 0, 0, d * o.k, d * o.dx, d * o.dy);
+    o.g = -o.dx / o.k; o.h = -o.dy / o.k; o.d = o.g + w / o.k; o.b = o.h + h / o.k;
+    x.clearRect(o.g, o.h, o.d - o.g, o.b - o.h);
+    MINI = 11.5 / o.k; dessin(x, o);
+  };
+  if (window.ResizeObserver) new ResizeObserver(function(){ o.tracer(); }).observe(c); else window.addEventListener("resize", o.tracer);
+  return o;
+}
+function fleche(x, x1, y1, x2, y2, ep, coul){
+  var a = Math.atan2(y2 - y1, x2 - x1), t = ep * 2.6, l = Math.hypot(x2 - x1, y2 - y1); if (l < 3) return; t = Math.min(t, l * 0.7);
+  x.save(); x.translate(x1, y1); x.rotate(a); x.fillStyle = coul; x.beginPath();
+  x.moveTo(0, -ep / 2); x.lineTo(l - t, -ep / 2); x.lineTo(l - t, -t * 0.62); x.lineTo(l, 0); x.lineTo(l - t, t * 0.62); x.lineTo(l - t, ep / 2); x.lineTo(0, ep / 2); x.closePath(); x.fill(); x.restore();
+}
+function rond(x, a, b, l, h, r){ x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + l, b, a + l, b + h, r); x.arcTo(a + l, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + l, b, r); x.closePath(); }
+function texte(x, t, a, b, taille, coul, al, gras){ taille = Math.max(taille, Math.min(MINI, taille * 1.7)); x.font = (gras || 800) + " " + taille + "px Nunito, sans-serif"; x.fillStyle = coul; x.textAlign = al || "left"; x.textBaseline = "middle"; x.fillText(t, a, b); }
+var ONGLET = "", surOnglet = {};
+function onglet(n){
+  ONGLET = n;
+  Array.prototype.forEach.call(document.querySelectorAll(".onglets button"), function(b){ var s = b.getAttribute("data-v") === n; b.setAttribute("aria-selected", s ? "true" : "false"); $("v-" + b.getAttribute("data-v")).hidden = !s; });
+  if (surOnglet[n]) surOnglet[n]();
+}
+function enPlein(){ return document.fullscreenElement || document.webkitFullscreenElement; }
+function basculerPlein(){
+  var r = document.documentElement;
+  if (enPlein()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  if (document.body.classList.contains("grand")){ document.body.classList.remove("grand"); majPlein(); return; }
+  var f = r.requestFullscreen || r.webkitRequestFullscreen, permis = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+  if (f && permis){ try { var p = f.call(r); if (p && p.catch) p.catch(ouvrirAilleurs); return; } catch (e) {} }
+  ouvrirAilleurs();
+}
+function ouvrirAilleurs(){
+  var w = null;
+  if (window.self !== window.top){
+    try {
+      var bal = "scr" + "ipt", h = SOURCE, i = h.indexOf("<body"), etat = JSON.stringify(etatActuel());
+      h = h.slice(0, i) + "<" + bal + ">window.ETAT=" + etat + ";<" + "/" + bal + ">" + h.slice(i);
+      w = window.open(URL.createObjectURL(new Blob([h], { type: "text/html;charset=utf-8" })), "_blank");
+    } catch (e) { w = null; }
+  }
+  if (!w){ document.body.classList.add("grand"); majPlein(); }
+}
+function majPlein(){ $("plein").lastChild.textContent = (enPlein() || document.body.classList.contains("grand")) ? "Quitter" : "Plein écran"; }
+function demarrer(premier){
+  Array.prototype.forEach.call(document.querySelectorAll(".onglets button"), function(b){ b.onclick = function(){ onglet(b.getAttribute("data-v")); }; });
+  $("plein").onclick = basculerPlein; document.addEventListener("fullscreenchange", majPlein); document.addEventListener("webkitfullscreenchange", majPlein);
+  $("prog").onclick = function(){ $("dlg").showModal(); }; $("ferme").onclick = function(){ $("dlg").close(); };
+  var e = window.ETAT; if (e && restaurer) restaurer(e); onglet(e ? e.onglet : premier);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ onglet(ONGLET); });
+}
+
+/* énergies en kJ par kg; lo-hi : plage de fusion */
+var MAT = {
+  eau: { n: "Eau", cs: 2.1, cl: 4.18, cg: 1.9, lo: 0, hi: 0, lf: 334, eb: 100, lv: 2257, min: -30, max: 130, dep: -20, s: [196,226,240], l: [98,170,214], p: "#2b7fb3", duree: 40, info: "On part d'un glaçon à −20 °C." },
+  cire: { n: "Cire", cs: 2.2, cl: 2.4, cg: 2, lo: 50, hi: 62, lf: 190, eb: null, lv: 0, min: 0, max: 130, dep: 20, s: [244,226,170], l: [232,186,84], p: "#c48a1a", duree: 22, info: "La cire de bougie est un mélange. Cherche s'il y a un palier bien plat." },
+  chocolat: { n: "Chocolat", cs: 1.6, cl: 1.7, cg: 2, lo: 29, hi: 34, lf: 120, eb: null, lv: 0, min: 0, max: 175, dep: 20, brule: 140, s: [104,58,34], l: [82,42,22], p: "#7a4526", duree: 26, info: "Il fond presque dans la main. Et si on chauffe trop?" },
+  fer: { n: "Fer", cs: 0.55, cl: 0.82, cg: 0.6, lo: 1538, hi: 1538, lf: 247, eb: 2862, lv: 6090, min: 0, max: 3050, dep: 20, s: [140,146,152], l: [255,150,40], p: "#59636b", duree: 46, info: "Un clou de fer au départ. Il faut un four très spécial." },
+  azote: { n: "Azote", cs: 1.6, cl: 2.04, cg: 1.04, lo: -210, hi: -210, lf: 25.7, eb: -196, lv: 199, min: -225, max: 30, dep: 20, s: [226,232,240], l: [178,204,226], p: "#6a7fa8", duree: 26, info: "L'azote forme la plus grande partie de l'air. Ici, il est déjà un gaz : refroidis-le." }
+};
+var MOTS = { fusion: "fond", solid: "se solidifie", vapo: "se vaporise", cond: "se condense" };
+var L = { m: "eau", E: 0, T: 0, liq: 0, gaz: 0, h: 0, pause: false, trace: [], t: 0, chg: "", brule: 0, demande: {}, question: false, mi: 0, faites: {}, vals: {}, ballon: { r: 0 } }, PART = [], NP = 48;
+function M(){ return MAT[L.m]; }
+function seuils(m){ var a = m.cs * (m.lo - m.min), b = a + m.lf + (m.hi - m.lo) * (m.cs + m.cl) / 2, c = m.eb === null ? 1e9 : b + m.cl * (m.eb - m.hi), d = c + m.lv; return [a, b, c, d]; }
+function etatDe(m, E){
+  var s = seuils(m);
+  if (E <= s[0]) return { T: m.min + E / m.cs, liq: 0, gaz: 0 };
+  if (E < s[1]){ var f = (E - s[0]) / (s[1] - s[0]); return { T: mel(m.lo, m.hi, f), liq: f, gaz: 0 }; }
+  if (E <= s[2]) return { T: m.hi + (E - s[1]) / m.cl, liq: 1, gaz: 0 };
+  if (E < s[3]) return { T: m.eb, liq: 1, gaz: (E - s[2]) / m.lv };
+  return { T: m.eb + (E - s[3]) / m.cg, liq: 1, gaz: 1 };
+}
+function energieDe(m, T){ var s = seuils(m); if (T <= m.lo) return m.cs * (T - m.min); if (m.eb !== null && T > m.eb) return s[3] + m.cg * (T - m.eb); return s[1] + m.cl * (T - m.hi); }
+function maxE(m){ return energieDe(m, m.max); }
+
+/* Loupe : 48 particules dans un cadre de 340 sur 340 */
+function semer(){
+  PART = []; for (var i = 0; i < NP; i++){ var c = i % 8, r = Math.floor(i / 8); PART.push({ sx: 40 + c * 37 + (r % 2 ? 9 : -9), sy: 318 - r * 33, x: 0, y: 0, vx: 0, vy: 0, o: (r + 1) * 10 + Math.abs(c - 3.5) * -3 }); }
+  var tri = PART.slice().sort(function(a, b){ return b.o - a.o; }); tri.forEach(function(p, k){ p.k = (k + 0.5) / NP; });
+  PART.forEach(function(p){ p.x = p.sx; p.y = p.sy; if (L.gaz >= 1){ p.x = 20 + Math.random() * 300; p.y = 20 + Math.random() * 300; } });
+}
+function bougerParticules(dt){
+  var m = M(), n, i, j, chaud = borne((L.T - m.min) / (m.max - m.min), 0, 1), sous = 2; dt = dt / sous;
+  for (n = 0; n < sous; n++) for (i = 0; i < NP; i++){
+    var p = PART[i], g = L.gaz > p.k, l = L.liq > p.k; p.etat = g ? 2 : (l ? 1 : 0);
+    if (p.etat === 0){ var a = 1.2 + 5 * borne((L.T - m.min) / Math.max(1, m.lo - m.min), 0, 1); p.vx += ((p.sx - p.x) * 160 - p.vx * 9) * dt + (Math.random() - 0.5) * a * 11; p.vy += ((p.sy - p.y) * 160 - p.vy * 9) * dt + (Math.random() - 0.5) * a * 11; }
+    else if (p.etat === 1){ p.vy += 300 * dt; p.vx += (Math.random() - 0.5) * (22 + 26 * chaud); p.vy += (Math.random() - 0.5) * (22 + 26 * chaud); p.vx *= 1 - 2.2 * dt; p.vy *= 1 - 2.2 * dt; }
+    else { var v = Math.hypot(p.vx, p.vy) || 1, vise = 250 + 150 * chaud; if (v < 5){ p.vx = Math.random() - 0.5; p.vy = -1; v = 1; } p.vx *= 1 + (vise / v - 1) * 0.08; p.vy *= 1 + (vise / v - 1) * 0.08; }
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.x < 17){ p.x = 17; p.vx = Math.abs(p.vx) * (g ? 1 : 0.4); } if (p.x > 323){ p.x = 323; p.vx = -Math.abs(p.vx) * (g ? 1 : 0.4); }
+    if (p.y < 17){ p.y = 17; p.vy = Math.abs(p.vy); } if (p.y > 323){ p.y = 323; p.vy = -Math.abs(p.vy) * (g ? 1 : 0.2); }
+    for (j = i + 1; j < NP; j++){ var q = PART[j], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy), mn = 31; if (d < mn && d > 0.01 && !(p.etat === 0 && q.etat === 0)){ var k = (mn - d) / 2 * 0.95; dx /= d; dy /= d; if (p.etat){ p.x -= dx * k; p.y -= dy * k; } if (q.etat){ q.x += dx * k; q.y += dy * k; } var r = (p.vx - q.vx) * dx + (p.vy - q.vy) * dy; if (r > 0 && p.etat === 2 && q.etat === 2){ p.vx -= r * dx; p.vy -= r * dy; q.vx += r * dx; q.vy += r * dy; } } }
+  }
+}
+function tx(a){ return "rgb(" + a.map(Math.round).join(",") + ")"; }
+function melc(a, b, t){ return a.map(function(v, i){ return mel(v, b[i], t); }); }
+function couleurMat(){
+  var m = M(), c = melc(m.s, m.l, L.liq);
+  if (L.m === "fer"){ var t = borne((L.T - 500) / 1000, 0, 1); c = t < 0.5 ? melc([140,146,152], [196,52,26], t * 2) : melc([196,52,26], [255,170,60], t * 2 - 1); if (L.T > 1538) c = melc([255,170,60], [255,232,150], borne((L.T - 1538) / 1300, 0, 1)); }
+  if (L.brule) c = melc(c, [24, 20, 18], L.brule); return c;
+}
+var COL = { s: "#4b6c9e", l: "#1f6f8b", g: "#9c2f1b" };
+var V = toile("c", 1000, 700, function(x, o){ dessiner(x, o); });
+function vertical(){ var c = $("c"); return c.clientWidth / c.clientHeight < 1; }
+function dessiner(x, o){
+  var ver = vertical();
+  if (ver && V.H !== 1130){ V.L = 940; V.H = 1130; V.tracer(); return; } if (!ver && V.H !== 700){ V.L = 1000; V.H = 700; V.tracer(); return; }
+  x.fillStyle = "#f7efe3"; x.fillRect(o.g, o.h, o.d - o.g, o.b - o.h);
+  x.save(); becher(x); x.restore();
+  x.save(); if (ver) x.translate(-46, 135); loupe(x); x.restore();
+  if (ver) graphique(x, 24, 722, 892, 400); else graphique(x, 584, 418, 408, 274);
+}
+function becher(x){
+  var bx = 130, by = 185, bw = 250, bh = 300, m = M(), f = L.h, t = L.t, i;
+  /* table et support */
+  x.fillStyle = "#d8b98e"; x.fillRect(20, 640, 520, 20); x.fillStyle = "#5b5550"; x.fillRect(92, 497, 326, 12); x.fillRect(104, 505, 12, 136); x.fillRect(394, 505, 12, 136);
+  /* source de chaleur ou de froid */
+  if (f >= 0){ x.fillStyle = "#6d655f"; x.fillRect(205, 604, 100, 36); x.fillStyle = "#413b37"; x.fillRect(222, 590, 66, 16);
+    if (f > 0) for (i = -1; i <= 1; i++){ var h = (26 + f * 17) * (1 + (CALME ? 0 : 0.09 * Math.sin(t * 13 + i * 2))), fx = 255 + i * 24; [["#e2571e", 1], ["#f6a821", 0.66], ["#4f9fd0", 0.32]].forEach(function(q){ x.fillStyle = q[0]; x.beginPath(); x.moveTo(fx - 13 * q[1], 590); x.quadraticCurveTo(fx - 16 * q[1], 590 - h * 0.45 * q[1], fx, 590 - h * q[1]); x.quadraticCurveTo(fx + 16 * q[1], 590 - h * 0.45 * q[1], fx + 13 * q[1], 590); x.fill(); }); }
+  } else { x.fillStyle = "#8a9aa3"; x.fillRect(150, 604, 210, 36); for (i = 0; i < 9; i++){ x.fillStyle = i % 2 ? "#cfe6ef" : "#eef8fb"; x.strokeStyle = "#7fa9ba"; x.lineWidth = 2; x.save(); x.translate(168 + i * 22, 592 - (i % 3) * 9 * (-f) / 2); x.rotate(i); x.fillRect(-13, -13, 26, 26); x.strokeRect(-13, -13, 26, 26); x.restore(); } x.fillStyle = "rgba(140,185,205,.5)"; for (i = 0; i < -f * 4; i++){ var yy = 560 - ((t * 26 + i * 17) % 60); x.beginPath(); x.arc(170 + (i * 47) % 180, yy, 9, 0, 7); x.fill(); } }
+  /* flèches d'énergie */
+  if (f && !L.pause) for (i = 0; i < Math.abs(f); i++){ var ph = (t * 0.9 + i / 3) % 1, ax = 72 - i * 0, py = f > 0 ? 600 - ph * 90 - i * 0 : 510 + ph * 90; x.globalAlpha = Math.sin(ph * Math.PI); fleche(x, 60 + (i % 2) * 388, py, 60 + (i % 2) * 388, py + (f > 0 ? -34 : 34), 13, f > 0 ? "#9c2f1b" : "#1f6f8b"); x.globalAlpha = 1; }
+  /* contenu */
+  var c = couleurMat(), sol = 1 - L.liq, liqu = L.liq * (1 - L.gaz), bas = by + bh - 8, haut = 118 * liqu + (L.brule ? 0 : 0);
+  if (L.gaz > 0){ x.fillStyle = L.m === "fer" ? "rgba(255,190,90," + 0.32 * L.gaz + ")" : "rgba(170,196,214," + 0.22 * L.gaz + ")"; x.fillRect(bx + 6, by, bw - 12, bh - 8); }
+  if (haut > 1){
+    x.fillStyle = tx(c); x.beginPath(); x.moveTo(bx + 6, bas); x.lineTo(bx + 6, bas - haut); var ag = L.chg === "vapo" ? 5 : 1.5; for (i = 0; i <= 12; i++) x.lineTo(bx + 6 + (bw - 12) * i / 12, bas - haut + Math.sin(i * 1.3 + t * (L.chg === "vapo" ? 9 : 2)) * ag); x.lineTo(bx + bw - 6, bas); x.fill();
+    if (L.chg === "vapo"){ x.fillStyle = "rgba(255,255,255,.65)"; for (i = 0; i < 12; i++){ var bp = (t * 0.8 + i * 0.137) % 1; x.beginPath(); x.arc(bx + 24 + (i * 53) % (bw - 48), bas - bp * haut, 3 + 7 * bp, 0, 7); x.fill(); } }
+  }
+  if (sol > 0.01){
+    var e = Math.sqrt(sol), cs = melc(c, [255, 255, 255], L.m === "eau" ? 0.25 : 0.08);
+    x.fillStyle = tx(cs); x.strokeStyle = tx(melc(c, [30, 25, 20], 0.35)); x.lineWidth = 3.5;
+    [[72, 0], [150, 0], [111, -72]].forEach(function(q, k){ var w = 74 * e, px = bx + q[0] + 14, fl = L.m === "eau" ? Math.max(0, haut * 0.92 - w * 0.9) : 0, pyy = bas - w / 2 - fl + q[1] * e; x.save(); x.translate(px, pyy); x.rotate((k - 1) * 0.12 * e); rond(x, -w / 2, -w / 2, w, w, (L.m === "eau" ? 9 : 5) + 12 * (1 - e)); x.fill(); x.stroke(); if (L.m === "chocolat" && w > 30){ x.beginPath(); x.moveTo(-w / 2, 0); x.lineTo(w / 2, 0); x.moveTo(0, -w / 2); x.lineTo(0, w / 2); x.stroke(); } x.restore(); });
+  }
+  if (L.brule > 0.1){ x.fillStyle = "rgba(60,52,48,.4)"; for (i = 0; i < 10; i++){ var sp = (t * 0.4 + i * 0.1) % 1; x.beginPath(); x.arc(bx + 60 + (i * 37) % 140 + Math.sin(sp * 6 + i) * 10, bas - 130 - sp * 230, 9 + sp * 22, 0, 7); x.fill(); } }
+  if (L.chg === "cond"){ x.fillStyle = tx(M().l); for (i = 0; i < 12; i++){ var gp = (t * 0.35 + i * 0.13) % 1; x.beginPath(); x.ellipse(i % 2 ? bx + 14 : bx + bw - 14, by + 30 + gp * 210 * (0.5 + (i % 4) / 7), 5, 8, 0, 0, 7); x.fill(); } }
+  /* verre */
+  x.strokeStyle = "#5c7480"; x.lineWidth = 6; x.lineJoin = "round"; x.beginPath(); x.moveTo(bx, by - 10); x.lineTo(bx, by + bh); x.lineTo(bx + bw, by + bh); x.lineTo(bx + bw, by - 10); x.stroke();
+  /* ballon : il se gonfle quand il y a du gaz */
+  var r = 14 + 62 * L.gaz * (0.86 + 0.14 * borne((L.T - (m.eb || 0)) / 60, 0, 1)); if (m.eb !== null){
+    x.fillStyle = "#5b5550"; rond(x, bx - 8, by - 26, bw + 16, 24, 6); x.fill(); x.fillStyle = "#c5432c"; x.beginPath(); x.moveTo(bx + 62, by - 26); x.lineTo(bx + 70, by - 40); x.lineTo(bx + 88, by - 40); x.lineTo(bx + 96, by - 26); x.fill(); x.beginPath(); if (L.gaz < 0.02) x.ellipse(bx + 88, by - 40, 22, 7, 0.2, 0, 7); else x.ellipse(bx + 79, by - 40 - r * 0.95, r * 0.9, r, 0, 0, 7); x.fill(); if (r > 30){ x.fillStyle = "rgba(255,255,255,.4)"; x.beginPath(); x.ellipse(bx + 79 - r * 0.35, by - 40 - r * 1.35, r * 0.13, r * 0.24, 0.5, 0, 7); x.fill(); } }
+  /* thermomètre */
+  var X = 480, y0 = 175, y1 = 430, p = borne((L.T - m.min) / (m.max - m.min), 0, 1);
+  x.fillStyle = "#fffaf1"; x.strokeStyle = "#5c7480"; x.lineWidth = 5; rond(x, X - 15, y0 - 18, 30, y1 - y0 + 34, 15); x.fill(); x.stroke(); x.beginPath(); x.arc(X, y1 + 28, 27, 0, 7); x.fill(); x.stroke();
+  x.fillStyle = "#c5281c"; x.beginPath(); x.arc(X, y1 + 28, 19, 0, 7); x.fill(); x.fillRect(X - 7, mel(y1, y0, p), 14, y1 + 20 - mel(y1, y0, p));
+  x.strokeStyle = "#33231c"; x.lineWidth = 3; [[m.lo === m.hi ? m.lo : (m.lo + m.hi) / 2, "fusion"], [m.eb, "ébullition"]].forEach(function(q){ if (q[0] === null) return; var yy = mel(y1, y0, (q[0] - m.min) / (m.max - m.min)); x.beginPath(); x.moveTo(X + 17, yy); x.lineTo(X + 34, yy); x.stroke(); });
+  x.fillStyle = "#33231c"; rond(x, X - 72, 86, 144, 58, 10); x.fill(); texte(x, (L.T < -0.05 ? "−" : "") + Math.abs(L.T).toFixed(Math.abs(L.T) >= 100 || L.m === "fer" ? 0 : 1).replace(".", ",") + " °C", X, 117, 32, "#fff", "center", 900);
+  var e2 = L.brule > 0.5 ? "charbon" : (L.gaz >= 1 ? "gaz" : (L.gaz > 0 ? "liquide + gaz" : (L.liq >= 1 ? "liquide" : (L.liq > 0 ? "solide + liquide" : "solide")))); texte(x, e2, 255, 682, 32, "#33231c", "center", 900);
+}
+function loupe(x){
+  var X = 620, Y = 30, R = M(), i; x.save(); if (V.H === 700) x.translate(20, 0); 
+  x.fillStyle = "#fffdf8"; x.strokeStyle = "#9c2f1b"; x.lineWidth = 7; rond(x, X - 6, Y - 6, 352, 352, 26); x.fill(); x.stroke();
+  x.save(); rond(x, X - 3, Y - 3, 346, 346, 23); x.clip();
+  PART.forEach(function(p){ if (p.etat === 0) PART.forEach(function(q){ if (q !== p && q.etat === 0 && q.sx >= p.sx && Math.hypot(q.sx - p.sx, q.sy - p.sy) < 45){ x.strokeStyle = "#c9b9a4"; x.lineWidth = 4; x.beginPath(); x.moveTo(X + p.x, Y + p.y); x.lineTo(X + q.x, Y + q.y); x.stroke(); } }); });
+  PART.forEach(function(p){ x.fillStyle = L.brule > p.k ? "#2b2523" : R.p; x.beginPath(); x.arc(X + p.x, Y + p.y, 15, 0, 7); x.fill(); x.fillStyle = "rgba(255,255,255,.45)"; x.beginPath(); x.arc(X + p.x - 5, Y + p.y - 5, 4, 0, 7); x.fill(); });
+  x.restore(); x.restore();
+}
+function graphique(x, gx, gy, gw, gh){
+  var m = M(), g = 78, b = 34, W = gw - g - 14, H = gh - b - 34, X = gx + g, Y = gy + 34, i, tr = L.trace, t1 = Math.max(30, L.t), t0 = Math.max(0, t1 - 90);
+  function yy(T){ return Y + H - H * (T - m.min) / (m.max - m.min); } function xx(t){ return X + W * (t - t0) / (t1 - t0); }
+  texte(x, "Température au fil du temps", gx + 4, gy + 12, 23, "#33231c", "left", 900);
+  x.fillStyle = "#fffdf8"; x.fillRect(X, Y, W, H); x.strokeStyle = "#e6d8c3"; x.lineWidth = 1.5; for (i = 1; i < 6; i++){ x.beginPath(); x.moveTo(X + W * i / 6, Y); x.lineTo(X + W * i / 6, Y + H); x.stroke(); }
+  [[(m.lo + m.hi) / 2, m.lo === m.hi ? nb(m.lo) : m.lo + "-" + m.hi], [m.eb, m.eb]].forEach(function(q){ if (q[0] === null) return; x.strokeStyle = "#a08a70"; x.lineWidth = 2; x.setLineDash([8, 7]); x.beginPath(); x.moveTo(X, yy(q[0])); x.lineTo(X + W, yy(q[0])); x.stroke(); x.setLineDash([]); texte(x, String(q[1]).replace(/^-/, "−") + "°", X - 8, yy(q[0]) + (m.eb !== null && Math.abs(yy(m.eb) - yy(m.lo)) < 22 ? (q[0] === m.eb ? -11 : 11) : 0), 21, "#33231c", "right", 800); });
+  x.save(); x.beginPath(); x.rect(X, Y - 4, W, H + 8); x.clip(); x.lineWidth = 6; x.lineCap = "round"; x.lineJoin = "round";
+  for (i = 1; i < tr.length; i++){ if (tr[i].t < t0) continue; x.strokeStyle = tr[i].c ? "#c98a00" : [COL.s, COL.l, COL.g][tr[i].e]; x.beginPath(); x.moveTo(xx(tr[i - 1].t), yy(tr[i - 1].T)); x.lineTo(xx(tr[i].t), yy(tr[i].T)); x.stroke(); } x.restore();
+  if (tr.length){ x.fillStyle = "#33231c"; x.beginPath(); x.arc(xx(L.t), yy(L.T), 8, 0, 7); x.fill(); }
+  x.strokeStyle = "#33231c"; x.lineWidth = 3; x.beginPath(); x.moveTo(X, Y - 4); x.lineTo(X, Y + H); x.lineTo(X + W, Y + H); x.stroke();
+  var l = [["solide", COL.s], ["liquide", COL.l], ["gaz", COL.g], ["changement", "#8a5c00"]], px = X; l.forEach(function(q){ if (q[0] === "gaz" && m.eb === null) return; texte(x, q[0], px, Y + H + 20, 19, q[1], "left", 900); px += x.measureText(q[0]).width + 13; });
+}
+
+/* ---------- Questions et missions ---------- */
+var QUEST = {
+  fusion: { q: "La flamme chauffe, mais le thermomètre ne monte plus. À quoi sert l'énergie?", c: [["à défaire les liens entre les particules", 1], ["à rien, la flamme est trop faible", 0], ["à fabriquer une autre matière", 0]], ok: "L'énergie absorbée sert à défaire les liens entre les particules. La température recommencera à monter quand tout aura fondu.", non: "Regarde la loupe : qu'est-ce qui arrive aux traits entre les particules?" },
+  vapo: { q: "Encore un palier! Que font les particules avec l'énergie absorbée?", c: [["elles s'échappent du liquide", 1], ["elles grossissent", 0], ["elles disparaissent", 0]], ok: "Chaque particule qui s'échappe a absorbé de l'énergie. Elle garde sa taille, mais elle vole librement : le ballon se gonfle.", non: "Compare les particules du haut et du bas dans la loupe. Ont-elles changé de taille? En manque-t-il?" },
+  solid: { q: "On refroidit, mais la température ne baisse plus. Que se passe-t-il?", c: [["la matière libère de l'énergie en se solidifiant", 1], ["le thermomètre est brisé", 0], ["la matière absorbe du froid", 0]], ok: "En se liant de nouveau, les particules libèrent de l'énergie thermique. C'est le trajet inverse de la fusion.", non: "Le froid n'est pas une matière qui entre. Dans quel sens va la flèche d'énergie?" }
+};
+var MISSIONS = [
+  { t: "Fais fondre toute la glace.", m: "eau", f: function(){ return L.m === "eau" && L.liq >= 1; } },
+  { t: "Garde un mélange de glace et d'eau : arrête la chaleur au bon moment.", m: "eau", f: function(){ return L.m === "eau" && L.liq > 0.25 && L.liq < 0.8 && L.h === 0; } },
+  { t: "Gonfle le ballon au complet avec de la vapeur, puis fais-la redevenir liquide.", m: "eau", f: function(){ if (L.gaz >= 1) L.vals.plein = true; return L.m === "eau" && L.vals.plein && L.gaz <= 0; } },
+  { t: "Compare la fusion de l'eau et celle de la cire. Laquelle a un palier bien plat?", m: "cire", f: function(){ return L.m === "cire" && L.liq >= 1; } },
+  { t: "Fais fondre le chocolat sans le brûler, puis rends-le solide de nouveau.", m: "chocolat", f: function(){ if (L.m === "chocolat" && L.liq >= 1) L.vals.fondu = true; return L.m === "chocolat" && L.vals.fondu && L.liq <= 0 && !L.brule; } },
+  { t: "Trouve une matière encore liquide à −200 °C.", m: "azote", f: function(){ return L.liq >= 1 && L.gaz <= 0 && L.T <= -198; } }
+];
+function majMission(ok){
+  var z = $("mission"); if (L.mi >= MISSIONS.length){ z.className = "rep ok"; z.innerHTML = "<b>Les six missions sont réussies.</b> Compare maintenant le fer et l'azote : à 20 °C, l'un est solide et l'autre est un gaz."; return; }
+  z.className = "rep"; z.innerHTML = "<b>Mission " + (L.mi + 1) + " sur " + MISSIONS.length + "</b>" + (ok ? "Réussie! La suivante : " : "") + MISSIONS[L.mi].t;
+}
+function dire(h, c){ $("rep").className = "rep " + (c || ""); $("rep").innerHTML = h; }
+function questionner(k){
+  L.demande[k] = 1; L.question = true; $("mission").hidden = true; var q = QUEST[k]; dire("<b>" + q.q + "</b>"); var l = q.c.slice(); for (var i = 2; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; }
+  var z = $("choix"); z.innerHTML = ""; l.forEach(function(c){ var b = document.createElement("button"); b.className = "bt"; b.textContent = c[0]; b.onclick = function(){ if (c[1]){ z.innerHTML = ""; dire("<b>Exact.</b> " + q.ok, "ok"); var r = document.createElement("button"); r.className = "bt p"; r.textContent = "Continuer l'expérience"; r.onclick = function(){ z.innerHTML = ""; L.question = false; $("mission").hidden = false; dire(phrase()); }; z.appendChild(r); } else { b.disabled = true; dire("<b>" + q.q + "</b> " + q.non, "non"); } }; z.appendChild(b); });
+  z.lastChild.scrollIntoView({ block: "nearest", behavior: CALME ? "auto" : "smooth" });
+}
+function phrase(){
+  var m = M(); if (L.brule > 0.5) return "<b>Le chocolat a brûlé : c'est un changement chimique.</b> De la fumée, une odeur, une nouvelle substance noire. Même en refroidissant, il ne redeviendra pas du chocolat.";
+  if (L.chg) return "<b>La matière " + MOTS[L.chg] + ".</b> " + (L.chg === "fusion" || L.chg === "vapo" ? "Elle absorbe de l'énergie thermique." : "Elle libère de l'énergie thermique.") + (m.lo === m.hi || L.gaz > 0 ? " La température reste la même." : " Comme c'est un mélange, la température change encore un peu.");
+  if (!L.h) return m.info; var e = L.gaz >= 1 ? "libres et rapides" : (L.liq >= 1 ? "proches, mais elles glissent les unes sur les autres" : "liées : elles vibrent sur place"); return "Les particules sont " + e + ".";
+}
+var dernier = "";
+function majPhrase(){ if (L.question) return; var p = phrase(); if (p !== dernier){ dernier = p; dire(p, L.brule > 0.5 ? "non" : ""); } }
+function majMots(){ Array.prototype.forEach.call($("mots").children, function(d){ d.classList.toggle("vif", d.getAttribute("data-m") === L.chg); }); }
+
+function lire(){ var e = etatDe(M(), L.E); L.T = e.T; L.liq = e.liq; L.gaz = e.gaz; }
+function choisir(k){
+  gsap.killTweensOf(L); L.m = k; L.E = energieDe(M(), M().dep); L.t = 0; L.trace = []; L.chg = ""; L.brule = 0; L.brulant = false; L.demande = {}; L.question = false; $("mission").hidden = false; L.vals = {}; $("choix").innerHTML = ""; regler(0); if (L.pause) $("pause").click(); lire(); semer(); dernier = ""; majPhrase(); majMots();
+  Array.prototype.forEach.call($("mats").children, function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-k") === k ? "true" : "false"); }); V.tracer();
+}
+function regler(v){ L.h = v; $("h").value = v; $("hv").textContent = v === 0 ? "arrêt" : ["doux", "moyen", "fort"][Math.abs(v) - 1]; }
+var avant = performance.now(), acc = 0;
+function boucle(t){
+  requestAnimationFrame(boucle); var dt = Math.min(0.05, (t - avant) / 1000); avant = t; if (document.hidden) return;
+  if (L.pause || L.question){ if (L.question && !L.pause){ bougerParticules(dt); V.tracer(); } return; }
+  var m = M(), av = L.E, mx = maxE(m); L.E = borne(L.E + L.h * dt * mx / m.duree * 0.42, 0, mx); lire(); L.t += dt;
+  var bouge = L.E !== av, c = ""; if (bouge){ var s = seuils(m); if (L.E > s[0] && L.E < s[1]) c = L.h > 0 ? "fusion" : "solid"; else if (L.E > s[2] && L.E < s[3]) c = L.h > 0 ? "vapo" : "cond"; } if (L.brule > 0.3) c = "";
+  if (c !== L.chg){ L.chg = c; majMots(); }
+  if (m.brule && L.T > m.brule && !L.brulant){ L.brulant = true; gsap.to(L, { brule: 1, duration: 3, ease: "none" }); }
+  acc += dt; if (acc > 0.12){ acc = 0; L.trace.push({ t: L.t, T: L.T, e: L.gaz >= 1 ? 2 : (L.liq >= 1 ? 1 : 0), c: (L.liq > 0 && L.liq < 1) || (L.gaz > 0 && L.gaz < 1) }); if (L.trace.length > 900) L.trace.shift(); majPhrase();
+    if (L.mi < MISSIONS.length && MISSIONS[L.mi].f()){ L.mi++; L.vals = {}; majMission(true); if (!CALME) gsap.from($("mission"), { scale: 0.94, duration: 0.4 }); }
+    if (m.lo === m.hi){ if (c === "fusion" && L.liq > 0.3 && !L.demande.fusion && L.mi !== 1) questionner("fusion"); if (c === "solid" && L.liq < 0.7 && !L.demande.solid) questionner("solid"); } if (c === "vapo" && L.gaz > 0.3 && !L.demande.vapo) questionner("vapo"); }
+  bougerParticules(dt); V.tracer();
+}
+Object.keys(MAT).forEach(function(k){ var b = document.createElement("button"); b.className = "bt"; b.textContent = MAT[k].n; b.setAttribute("data-k", k); b.onclick = function(){ choisir(k); }; $("mats").appendChild(b); });
+$("h").oninput = function(){ regler(Number(this.value)); };
+$("pause").onclick = function(){ L.pause = !L.pause; this.setAttribute("aria-pressed", L.pause ? "true" : "false"); this.textContent = L.pause ? "Reprendre" : "Mettre sur pause"; };
+$("zero").onclick = function(){ choisir(L.m); };
+function etatActuel(){ return { onglet: "labo", m: L.m, mi: L.mi }; }
+function restaurer(e){ L.mi = e.mi; choisir(e.m); }
+surOnglet = { labo: function(){ V.tracer(); } };
+choisir("eau"); demarrer("labo"); majMission(); requestAnimationFrame(boucle);
+</script></body></html>
