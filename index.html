@@ -1,0 +1,312 @@
+<!DOCTYPE html><html lang="fr-CA"><head><meta charset="utf-8">
+<title>Déclic en classe</title>
+<meta name="description" content="Déclic en classe : des outils interactifs pour enseigner en français au primaire, rattachés au curriculum de l'Ontario.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--encre:#14213D;--bleu:#2B3FD6;--jaune:#FFC83D;--gris:#46526E;--trait:#C9D0E2;--marge:clamp(16px,4vw,56px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--encre);font:500 18px/1.5 Nunito,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bricolage Grotesque",Nunito,sans-serif;font-weight:700;letter-spacing:-.015em;text-wrap:balance;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:4px solid var(--jaune);outline-offset:2px;box-shadow:0 0 0 2px var(--encre)}
+::selection{background:var(--jaune);color:var(--encre)}
+.large{max-width:1360px;margin:0 auto;padding-inline:var(--marge)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.tete{background:var(--bleu);color:#fff;overflow:hidden}
+.tete .intro{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;padding-block:clamp(28px,4vw,52px)}
+.tete h1{font-size:clamp(40px,5.6vw,80px);line-height:1}
+.tete p{font-size:clamp(18px,1.6vw,22px);max-width:34em;margin:20px 0 0;text-wrap:pretty}
+.nom-site{font:700 clamp(24px,2.2vw,32px)/1 "Bricolage Grotesque",Nunito,sans-serif;padding-top:26px}
+.demo svg{display:block;width:100%;height:auto;max-height:290px;overflow:visible}
+.demo-bas{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:14px}
+.demo-bas output{font:700 clamp(22px,2vw,28px)/1.1 "Bricolage Grotesque",Nunito,sans-serif;flex:1 1 100%;font-variant-numeric:tabular-nums}
+.btn{min-height:54px;padding:0 22px;border-radius:14px;border:0;font-weight:800;background:var(--jaune);color:var(--encre);transition:transform .15s}
+.btn:active{transform:translateY(2px)}
+.btn.vide{background:transparent;color:#fff;border:2px solid #fff}
+@media(max-width:820px){.tete .intro{grid-template-columns:minmax(0,1fr)}.demo svg{max-height:240px}}
+</style>
+<header class="tete"><div class="large nom-site">Déclic en classe</div><div class="large intro">
+  <div>
+    <h1>Trouve un outil pour ta prochaine leçon</h1>
+    <p>Des outils interactifs en français pour le primaire, rattachés au curriculum de l'Ontario et pensés pour le tableau interactif.</p>
+  </div>
+  <div class="demo">
+    <svg id="blocs" viewBox="0 0 560 250" role="img" aria-label="Des cubes unités qui se fusionnent en une dizaine"></svg>
+    <div class="demo-bas">
+      <output id="legende" aria-live="polite">14 unités</output>
+      <button class="btn" id="fusion" type="button">Fusionner dix unités</button>
+      <button class="btn vide" id="autre" type="button">Autre nombre</button>
+    </div>
+  </div>
+</div></header>
+
+<style>
+.barre{background:#fff;border-bottom:2px solid var(--trait);z-index:5}
+.barre .large{padding-block:16px;display:grid;gap:12px}
+.champs{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:12px}
+.champs input,.champs select{width:100%;height:56px;border:2px solid var(--encre);border-radius:14px;background:#fff;padding:0 16px;font-weight:700}
+.cherche{position:relative}.cherche input{padding-left:52px}
+.cherche svg{position:absolute;left:16px;top:16px;width:24px;height:24px;pointer-events:none}
+.champs input::placeholder{color:var(--gris);opacity:1}
+.moments{display:flex;flex-wrap:wrap;gap:8px}
+.bascule{min-height:54px;padding:0 18px;border-radius:14px;border:2px solid var(--trait);background:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.bascule svg{width:22px;height:22px;flex:none}
+.bascule[aria-pressed=true]{background:var(--encre);border-color:var(--encre);color:#fff}
+@media(min-width:900px) and (min-height:640px){.barre{position:sticky;top:0}}
+@media(max-width:820px){.champs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cherche{grid-column:1/-1}.champs .bascule{grid-column:1/-1}.moments .bascule{flex:1 1 45%;line-height:1.2;padding-block:8px}}
+</style>
+<div class="barre" id="barre" role="search"><div class="large">
+  <div class="champs">
+    <div class="cherche">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      <input id="mot" type="search" autocomplete="off" aria-label="Chercher un outil" placeholder="fractions, accords, énergie…">
+    </div>
+    <select id="matiere" aria-label="Matière"></select>
+    <select id="annee" aria-label="Année"><option value="">Toutes les années</option><option value="1">1re année</option><option value="2">2e année</option><option value="3">3e année</option><option value="4">4e année</option><option value="5">5e année</option><option value="6">6e année</option></select>
+    <button class="bascule" id="favoris" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.6-6 4.6z"/></svg>Mes outils</button>
+  </div>
+  <div class="moments" id="moments" role="group" aria-label="Moment de la leçon"></div>
+</div></div>
+
+<style>
+.catalogue{padding-block:clamp(28px,4vw,52px) clamp(48px,7vw,96px)}
+.catalogue>h2{font-size:clamp(28px,3vw,40px);line-height:1.1;margin-bottom:24px;font-variant-numeric:tabular-nums}
+.mosaique{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:40px 24px}
+.outil{grid-column:span var(--s);position:relative;display:flex;flex-direction:column}
+.scene{height:var(--h);border-radius:18px;overflow:hidden;display:grid;place-items:center;transition:transform .2s cubic-bezier(.22,1,.36,1)}
+.scene svg{width:min(88%,520px);height:86%;overflow:visible}
+.scene text{font-family:"Bricolage Grotesque",Nunito,sans-serif;font-weight:700}
+.outil h3{letter-spacing:.005em;font-size:clamp(22px,1.9vw,27px);line-height:1.15;margin-top:16px;padding-right:8px}
+.outil.grand h3{font-size:clamp(26px,2.5vw,36px)}
+.outil a{color:inherit;text-decoration:none}
+.outil a::after{content:"";position:absolute;inset:0;border-radius:18px}
+.outil a:focus-visible{outline:0;box-shadow:none}.outil a:focus-visible::after{outline:4px solid var(--bleu);outline-offset:4px}
+.outil a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+.outil:active .scene{transform:scale(.985)}
+.outil p{margin:6px 0 0;text-wrap:pretty;max-width:38em}
+.outil .infos{color:var(--gris);font-weight:700;font-size:16px}
+.nom{display:flex;justify-content:space-between;gap:8px}
+.garder{position:relative;z-index:2;flex:none;width:54px;height:54px;margin:6px -10px -8px 0;border:0;border-radius:14px;background:transparent;display:grid;place-items:center}
+.garder svg{width:26px;height:26px;fill:none;stroke:var(--encre);stroke-width:2.2;stroke-linejoin:round}
+.garder[aria-pressed=true] svg{fill:var(--jaune)}
+.rien{grid-column:1/-1;max-width:34em}.rien p{margin:0 0 18px;font-size:21px}
+@media(max-width:980px){.outil{grid-column:span 6}.scene{height:230px}}
+@media(max-width:620px){.champs select{grid-column:1/-1}.outil{grid-column:1/-1}.scene{height:210px}.mosaique{gap:32px}}
+</style>
+<main class="large catalogue" id="catalogue">
+  <h2 id="compte" aria-live="polite">Les outils</h2>
+  <div class="mosaique" id="mosaique"></div>
+</main>
+
+<style>
+.pied{background:var(--encre);color:#fff}
+.pied .large{padding-block:clamp(40px,6vw,80px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 64px;align-items:end}
+.pied h2{font-size:clamp(52px,8.5vw,132px);line-height:.9;letter-spacing:-.04em}
+.pied p{margin:0 0 12px;max-width:34em}
+@media(max-width:820px){.pied .large{grid-template-columns:minmax(0,1fr)}}
+</style>
+<footer class="pied"><div class="large">
+  <h2>Déclic en classe</h2>
+  <div>
+    <p>Des activités originales, conçues à partir du curriculum de l'Ontario pour appuyer l'enseignement. Des erreurs peuvent s'y glisser : les outils sont revus et améliorés régulièrement.</p>
+    <p><strong>Outils conçus par M. Rodrigue Oligny, EAO</strong></p>
+  </div>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+{
+/* =====================================================================
+   POUR AJOUTER OU MODIFIER UN OUTIL
+   Copie un bloc { ... }, change les textes et colle l'adresse dans « url ».
+   Un outil dont « url » est vide ("") reste caché : pratique pour préparer.
+   L'ordre de la liste est l'ordre d'affichage.
+   matiere : maths, francais, sciences, sociales, religion, toutes
+   moments : eveil, presenter, exercer, preparer
+   mots    : mots de recherche qui n'apparaissent pas dans la description
+   ===================================================================== */
+var LA5E = "https://sites.google.com/ecolecatholique.ca/enseignement5e/";
+var OUTILS = [
+  {id:"fusion", nom:"Fusion et éclatement", texte:"L'addition et la soustraction s'animent bloc par bloc, des dizaines aux dizaines de mille.", matiere:"maths", sujet:"Nombres", annees:[5], moments:["presenter"], mots:"retenue emprunt regroupement base dix calcul", url:LA5E+"mathématiques/outils-mathématiques/manipulation/fusion-et-éclatement"},
+  {id:"correcteur", nom:"L'Œil du correcteur", texte:"L'élève lit, doute d'un mot, trouve une preuve, puis corrige.", matiere:"francais", sujet:"Grammaire", annees:[2,3,4,5,6], moments:["exercer"], mots:"accords orthographe révision correction verbe pluriel", url:LA5E+"français/outils-français/loeil-du-correcteur"},
+  {id:"chaud", nom:"Chaud, froid, ça change!", texte:"On chauffe de l'eau, du chocolat ou du fer et on observe les particules.", matiere:"sciences", sujet:"Matière", annees:[5], moments:["presenter","exercer"], mots:"états solide liquide gaz fusion vaporisation température", url:LA5E+"sciences/outils-sciences/c-laboratoire-de-chauffage"},
+  {id:"train", nom:"Le train des fractions", texte:"Compter, comparer et construire des fractions, wagon par wagon, sur une droite.", matiere:"maths", sujet:"Fractions", annees:[5], moments:["presenter","exercer"], mots:"équivalentes droite numérique nombres", url:LA5E+"mathématiques/outils-mathématiques/manipulation/train-des-fractions"},
+  {id:"dingdong", nom:"Ding-Dong", texte:"Les activités d'éveil du matin réunies au même endroit : compte est bon, mot mystère, intrus, énigmes.", matiere:"toutes", sujet:"Routine du matin", annees:[5], moments:["eveil"], mots:"jeu réveil nerdle kakooma connexions calcul", url:LA5E+"accueil/activités-ding-dong"},
+  {id:"demeleur", nom:"Le Démêleur de problèmes", texte:"Quatre étapes, toujours dans le même ordre, pour résoudre un problème sans tirer sur le nœud.", matiere:"maths", sujet:"Résolution de problèmes", annees:[4,5,6], moments:["presenter","exercer"], mots:"stratégies mots-indices pièges démarche", url:"demeleur/"},
+  {id:"zoom", nom:"Le grand zoom", texte:"De l'organisme jusqu'à la cellule. Première de sept leçons sur le corps humain.", matiere:"sciences", sujet:"Corps humain", annees:[5], moments:["presenter"], mots:"organe tissu système vivant", url:LA5E+"sciences/b-systèmes-vivants/b2-1-les-systèmes-du-corps-humain/corps-humain-1-le-grand-zoom"},
+  {id:"tamis", nom:"Le Tamis", texte:"La phrase dictée du jour : on recueille les graphies, puis on élimine en expliquant.", matiere:"francais", sujet:"Orthographe", annees:[5], moments:["eveil","presenter"], mots:"dictée accords homophones participe passé", url:LA5E+"français/outils-français/phrase-du-jour-5e-année-le-tamis"},
+  {id:"dilemmes", nom:"Que ferais-tu?", texte:"Des histoires où il faut choisir : dire la vérité, prendre position, garder le silence.", matiere:"religion", sujet:"Dilemmes moraux", annees:[5], moments:["presenter"], mots:"valeurs discussion éthique honnêteté amitié enseignement religieux", url:LA5E+"enseignement-religieux/dilemmes-moraux"},
+  {id:"questions", nom:"Banque de questions ouvertes", texte:"144 questions de maths classées par domaine, avec indices et exemples de réponse.", matiere:"maths", sujet:"Tous les domaines", annees:[5], moments:["preparer","presenter"], mots:"marian small discussion algèbre données espace littératie financière", url:LA5E+"mathématiques/questions-ouvertes"},
+  {id:"aquarium", nom:"L'Aquarium des nombres", texte:"Les poissons se regroupent pour représenter, comparer et calculer.", matiere:"maths", sujet:"Nombres", annees:[5], moments:["presenter","exercer"], mots:"opérations régularités quantité", url:LA5E+"mathématiques/outils-mathématiques/b-outils-de-nombres/aquarium-de-nombres-v2"},
+  {id:"forces", nom:"Le laboratoire des forces", texte:"Comprimer, étirer, plier et tordre de la mousse, puis éprouver un pont.", matiere:"sciences", sujet:"Structures", annees:[5], moments:["presenter","exercer"], mots:"compression tension flexion torsion cisaillement", url:LA5E+"sciences/outils-sciences/d-labo-des-forces-2"},
+  {id:"pionniers", nom:"L'Odyssée des Pionniers", texte:"Survivre en Ontario colonial, de 1789 à 1792, seul ou par vote de la classe.", matiere:"sociales", sujet:"Histoire", annees:[5], moments:["exercer"], mots:"jeu colonie études sociales", url:LA5E+"études-sociales/outils-études-sociales/odyssée-des-pionniers"},
+  {id:"eclair", nom:"Math Éclair", texte:"Trois, cinq ou dix questions pour raviver les notions déjà vues.", matiere:"maths", sujet:"Révision", annees:[5], moments:["eveil","exercer"], mots:"spiralaire rappel spirale quiz", url:LA5E+"mathématiques/revue-math-spiralaire"},
+  {id:"grille", nom:"Grille d'évaluation adaptée", texte:"Une grille d'une page à remplir par menus, puis à imprimer.", matiere:"toutes", sujet:"Évaluation", annees:[1,2,3,4,5,6], moments:["preparer"], mots:"critères compétences niveaux rubrique", url:"https://sites.google.com/ecolecatholique.ca/cap-ste-kateri-26-27-lead/outils-denseignement/grille-d%C3%A9valuation"},
+  {id:"copies", nom:"Copies et partages", texte:"La multiplication devient des copies; la division, des partages équitables.", matiere:"maths", sujet:"Nombres", annees:[5], moments:["presenter"], mots:"multiplier diviser opérations base dix", url:LA5E+"mathématiques/outils-mathématiques/manipulation/xdivision-copies-et-partages"},
+  {id:"poesie", nom:"Studio de poésie magnétique", texte:"Des mots à glisser et à accorder pour composer un poème.", matiere:"francais", sujet:"Écriture", annees:[5], moments:["exercer"], mots:"vocabulaire accords déterminant création", url:LA5E+"français/outils-français/le-studio-de-poésie-magnétique"},
+  {id:"quartier", nom:"Mon quartier, mon choix", texte:"Un jeu de citoyenneté où chaque décision municipale a des conséquences.", matiere:"sociales", sujet:"Citoyenneté", annees:[5], moments:["exercer"], mots:"gouvernement municipal vote études sociales", url:LA5E+"études-sociales/outils-études-sociales/jeu-mon-quartier-mon-choix"},
+  {id:"ville", nom:"La ville sur le réseau", texte:"Trier les sources d'énergie, alimenter une ville, puis la comparer à l'Ontario.", matiere:"sciences", sujet:"Énergie", annees:[5], moments:["presenter","exercer"], mots:"renouvelable électricité éolienne solaire", url:LA5E+"sciences/outils-sciences/e-ville-à-alimenter"},
+  {id:"questionner", nom:"L'art de questionner", texte:"Huit conseils et trois phases de leçon pour faire parler les élèves de leurs idées en maths.", matiere:"maths", sujet:"Pour l'enseignant", annees:[1,2,3,4,5,6], moments:["preparer"], mots:"formation questionnement discussion", url:LA5E+"astuces-projets-et/stratégies-pour-enseignant/lart-de-questionner-de-façon-efficace-pour-enseignant"},
+  /* En attente d'une adresse : ils apparaîtront dès que « url » sera rempli. */
+  {id:"criteres", nom:"Critères en clair", texte:"De l'intention d'apprentissage à des critères de réussite clairs, avec une banque d'exemples.", matiere:"toutes", sujet:"Enseignement explicite", annees:[1,2,3,4,5,6], moments:["preparer"], mots:"maternelle jardin attentes", url:""},
+  {id:"etabli", nom:"L'Établi", texte:"Les manipulatifs de maths réunis sur un seul plan de travail.", matiere:"maths", sujet:"Manipulatifs", annees:[4,5,6], moments:["presenter","exercer"], mots:"blocs jetons", url:""}
+];
+var MATIERES = {maths:"Mathématiques", francais:"Français", sciences:"Sciences", sociales:"Études sociales", religion:"Enseignement religieux", toutes:"Toutes les matières"};
+var MOMENTS = {eveil:"J'ai cinq minutes", presenter:"Je présente une notion", exercer:"Mes élèves s'exercent", preparer:"Je prépare ou j'évalue"};
+
+/* ---------- Dessins : un par outil ---------- */
+var E = "#14213D", B = "#2B3FD6", J = "#FFC83D";
+function r(x,y,l,h,f,plus){return "<rect x='"+x+"' y='"+y+"' width='"+l+"' height='"+h+"' fill='"+f+"' "+(plus||"")+"/>";}
+function c(x,y,ray,f,plus){return "<circle cx='"+x+"' cy='"+y+"' r='"+ray+"' fill='"+f+"' "+(plus||"")+"/>";}
+function p(d,f,plus){return "<path d='"+d+"' fill='"+(f||"none")+"' "+(plus||"")+"/>";}
+function t(x,y,taille,mot,f,plus){return "<text x='"+x+"' y='"+y+"' font-size='"+taille+"' fill='"+(f||E)+"' text-anchor='middle' "+(plus||"")+">"+mot+"</text>";}
+function trait(coul,l){return "stroke='"+coul+"' stroke-width='"+l+"' stroke-linecap='round' stroke-linejoin='round'";}
+function cubes(x,y,cols,rangs,cote,f){var s="",i,k;for(i=0;i<rangs;i++){for(k=0;k<cols;k++){s+=r(x+k*cote,y+i*cote,cote,cote,f,trait(E,2.5));}}return s;}
+function poisson(x,y,f,sens,k){return "<g transform='translate("+x+" "+y+") scale("+(sens*k)+" "+k+")'>"+p("M-24 0 L-42 -13 L-38 0 L-42 13Z",f,trait(E,2.5))+"<ellipse rx='28' ry='17' fill='"+f+"' "+trait(E,2.5)+"/>"+c(14,-4,4.5,"#fff")+c(15,-4,2.2,E)+"</g>";}
+function sapin(x,y,k){return "<g transform='translate("+x+" "+y+") scale("+k+")'>"+r(-5,-12,10,14,"#6B3F1D")+p("M0 -96 L26 -50 L14 -50 L36 -10 L-36 -10 L-14 -50 L-26 -50Z","#1E5B46")+"</g>";}
+function fraction(x,y,a,b,f){return t(x,y-5,19,a,f)+p("M"+(x-11)+" "+y+"h22","none",trait(f,2.5))+t(x,y+19,19,b,f);}
+var SCENES = {
+  fusion:["#CFDCFF",function(){function u(x,y,n){var s="",i;for(i=0;i<n;i++){s+=cubes(x+(i%4)*26,y+Math.floor(i/4)*26,1,1,20,"#fff");}return s;}return cubes(70,14,10,2,20,J)+u(292,16,3)+t(34,96,44,"+")+cubes(70,74,10,1,20,J)+u(292,68,5)+p("M20 126H400","none",trait(E,5))+cubes(70,146,10,3,20,J)+u(292,150,8);}],
+  correcteur:["#C9371F",function(){return r(30,58,340,104,"#fff","rx='6'")+t(138,121,31,"Les orignaux")+t(312,121,31,"mange")+p("M266 134q8 -8 16 0t16 0t16 0t16 0t16 0t16 0","none",trait("#C9371F",5))+c(316,104,66,"none",trait(E,10))+p("M362 152L408 200","none",trait(E,20));}],
+  chaud:["#FBE3D3",function(){var s=r(-300,196,1000,120,"#E8B98F")+p("M60 60v120q0 14 14 14h112q14 0 14 -14v-120","#fff",trait(E,6))+r(63,112,134,79,"#8CC8F2")+"<g "+trait(E,3)+"><rect x='82' y='94' width='42' height='42' rx='5' fill='#E4F4FF' transform='rotate(-10 103 115)'/><rect x='136' y='100' width='42' height='42' rx='5' fill='#E4F4FF' transform='rotate(12 157 121)'/></g>",i,k;s+=r(238,24,20,142,"#fff","rx='10' "+trait(E,5))+c(248,172,20,"#C9371F",trait(E,5))+r(243,92,10,74,"#C9371F");for(i=0;i<4;i++){for(k=0;k<4;k++){s+=c(300+k*27+(i%2)*9,44+i*32-(3-i)*k*2,9,B);}}return s;}],
+  train:["#CFDCFF",function(){var s=p("M-300 150H700","none",trait(E,6)),i,x;for(i=0;i<3;i++){x=40+i*84;s+=r(x,62,76,68,B,"rx='8' "+trait(E,4))+r(x+22,72,32,48,"#fff","rx='6'")+fraction(x+38,95,"1","4",E)+c(x+20,136,13,E)+c(x+56,136,13,E);}s+=r(292,62,76,68,"none","rx='8' stroke-dasharray='8 10' "+trait(E,3));s+=p("M40 190H368","none",trait(E,4));for(i=0;i<5;i++){s+=p("M"+(40+i*82)+" 180v20","none",trait(E,4));}return s+t(40,226,22,"0")+t(368,226,22,"1");}],
+  dingdong:["#FFC83D",function(){var s=p("M200 14q52 6 56 66q2 34 22 48H122q20 -14 22 -48q4 -60 56 -66Z","#fff",trait(E,6))+c(200,142,13,E)+p("M96 44q-20 30 -6 62M304 44q20 30 6 62","none",trait(E,6)),m=["8","×","3","+","1"],i;for(i=0;i<5;i++){s+=r(38+i*46,176,40,44,"#fff","rx='8' "+trait(E,3.5))+t(58+i*46,207,25,m[i]);}return s+t(282,208,28,"=")+r(302,176,60,44,E,"rx='8'")+t(332,207,25,"25","#fff");}],
+  demeleur:["#14213D",function(){return p("M-300 120C-60 120 0 40 60 60C140 90 40 190 30 130C20 60 150 40 140 120C130 190 60 170 90 100C110 60 170 90 180 120H700","none",trait("#fff",7))+c(210,120,17,"#6E8BFF",trait("#fff",5))+c(260,120,17,J,trait("#fff",5))+c(310,120,17,"#4CC79A",trait("#fff",5))+c(360,120,17,"#FF7A5C",trait("#fff",5));}],
+  zoom:["#0E6B4F",function(){return c(70,130,58,"#fff")+c(70,106,13,E)+p("M70 124v32M50 136h40M70 156l-14 22M70 156l14 22","none",trait(E,9))+c(76,134,6,"#C9371F")+p("M76 134L178 74M76 134L170 172","none",trait("#fff",2.5))+c(192,124,54,"#FFD9CF",trait("#fff",5))+p("M192 156q-44 -28 -30 -54q14 -18 30 2q16 -20 30 -2q14 26 -30 54Z","#C9371F")+c(206,120,5,"#fff")+p("M206 120L288 48M206 120L286 186","none",trait("#fff",2.5))+c(324,116,72,"#FFE9A8",trait("#fff",5))+c(330,108,24,"#7B4FA6",trait(E,3))+c(336,102,8,E)+"<ellipse cx='288' cy='140' rx='15' ry='8' fill='#FF7A5C' transform='rotate(30 288 140)'/><ellipse cx='352' cy='158' rx='15' ry='8' fill='#FF7A5C' transform='rotate(-20 352 158)'/>";}],
+  tamis:["#FFD9CF",function(){var f="#C9371F";return t(130,44,34,"mangé",f,"transform='rotate(-8 130 44)'")+t(262,34,34,"mangez",f,"transform='rotate(6 262 34)'")+t(196,78,34,"manger",E)+p("M92 100H308Q300 164 200 164Q100 164 92 100Z","#fff",trait(E,6))+p("M308 112H384","none",trait(E,12))+p("M126 116h148M144 136h112M150 104v44M175 104v56M200 104v58M225 104v56M250 104v44","none",trait(E,2))+t(200,216,38,"manger",B);}],
+  dilemmes:["#DDD2F3",function(){return p("M170 400L186 150Q180 100 40 70L52 34Q200 62 200 108Q200 62 348 34L360 70Q220 100 214 150L230 400Z","#fff")+r(194,86,12,140,E)+p("M190 96H88L66 118L88 140H190Z",B,trait(E,4))+p("M210 96H312L334 118L312 140H210Z","#7B4FA6",trait(E,4))+c(132,118,13,"#fff")+c(268,118,13,"#fff")+p("M126 120q6 7 12 0M262 123q6 -7 12 0","none",trait(E,2.5))+c(128,114,1.8,E)+c(136,114,1.8,E)+c(264,114,1.8,E)+c(272,114,1.8,E);}],
+  questions:["#2B3FD6",function(){return p("M60 30H280a18 18 0 0 1 18 18V112a18 18 0 0 1 -18 18H130L96 162V130H60a18 18 0 0 1 -18 -18V48a18 18 0 0 1 18 -18Z","#fff")+t(170,100,54,"25 000")+p("M222 150H346a14 14 0 0 1 14 14V200a14 14 0 0 1 -14 14H330V236L304 214H222a14 14 0 0 1 -14 -14V164a14 14 0 0 1 14 -14Z",J)+t(284,192,26,"Des gens?");}],
+  aquarium:["#BFE6EA",function(){return p("M-300 34q25 -14 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0","none",trait("#fff",5))+r(-300,206,1000,150,"#E9D08F")+p("M30 206q-14 -30 0 -56t0 -50M52 206q12 -24 0 -46M362 206q14 -34 0 -60t2 -40","none",trait("#1E7D5E",7))+poisson(120,84,J,1,.95)+poisson(204,70,J,1,.95)+poisson(120,130,J,1,.95)+poisson(204,122,J,1,.95)+poisson(290,104,"#1F7A8C",-1,1)+poisson(280,160,"#1F7A8C",-1,1)+poisson(168,176,"#1F7A8C",1,1)+c(346,62,6,"none",trait("#fff",3))+c(334,40,4,"none",trait("#fff",3));}],
+  forces:["#CDE8DA",function(){var s=p("M118 78Q200 46 282 78V162Q200 194 118 162Z",J,trait(E,4)),i,x,d;for(i=1;i<8;i++){x=118+i*20.5;d=16*(1-Math.pow((x-200)/82,2));s+=p("M"+x+" "+(78-d)+"V"+(162+d),"none",trait(E,1.8));}for(i=1;i<5;i++){d=(i-2.5)/2.5;s+=p("M118 "+(78+i*16.8)+"Q200 "+(78+i*16.8+d*32)+" 282 "+(78+i*16.8),"none",trait(E,1.8));}return s+p("M20 104H70V84L108 120L70 156V136H20Z","#C9371F",trait(E,4))+p("M380 104H330V84L292 120L330 156V136H380Z","#C9371F",trait(E,4));}],
+  pionniers:["#F2CF87",function(){var s=c(318,58,30,"#fff")+p("M-300 190Q0 160 200 186T700 180V400H-300Z","#fff")+sapin(52,196,1.15)+sapin(98,204,.8)+sapin(352,200,1.05),i;for(i=0;i<5;i++){s+=r(144,118+i*17,140,17,"#8A5426","rx='8' "+trait(E,3));}return s+p("M126 122L214 58L302 122Z","#6B3F1D",trait(E,4))+r(240,62,18,34,"#7C808C",trait(E,3))+r(162,142,30,30,J,trait(E,3))+r(220,142,34,61,E)+p("M249 48q-10 -14 2 -24t0 -22","none",trait("#fff",6));}],
+  eclair:["#CFDCFF",function(){return p("M212 10L112 132H176L156 226L272 92H206Z",J,trait(E,6))+t(66,78,34,"½ = ?",E,"transform='rotate(-6 66 78)'")+t(338,70,34,"7 × 8",E,"transform='rotate(5 338 70)'")+t(326,178,34,"0,25",E,"transform='rotate(-4 326 178)'");}],
+  grille:["#14213D",function(){var s=r(56,22,288,198,"#fff","rx='6'"),i,k,choix=[3,2,3];for(i=0;i<4;i++){s+=t(159+i*50,50,20,(i+1)+"");}for(i=0;i<3;i++){s+=r(72,74+i*48,44,8,"#9AA6C4","rx='4'")+r(72,90+i*48,32,8,"#CBD3E6","rx='4'");for(k=0;k<4;k++){s+=r(138+k*50,64+i*48,42,40,k===choix[i]?J:"#E7ECF7","rx='5'");if(k===choix[i]){s+=p("M"+(149+k*50)+" "+(85+i*48)+"l8 8l14 -17","none",trait(E,5));}}}return s;}],
+  copies:["#2B3FD6",function(){var s="",i;for(i=0;i<3;i++){s+=cubes(70,30+i*66,10,1,20,J)+cubes(284,30+i*66,1,1,20,"#fff")+cubes(312,30+i*66,1,1,20,"#fff");}return s+p("M52 26q-14 0 -14 14v144q0 14 14 14","none",trait("#fff",5))+t(12,126,34,"3×","#fff");}],
+  poesie:["#FFD9CF",function(){function m(x,y,l,mot,a){return "<g transform='rotate("+a+" "+x+" "+y+")'>"+r(x-l/2,y-24,l,48,"#fff","rx='5' "+trait(E,3))+t(x,y+11,30,mot)+"</g>";}return m(66,56,58,"la",-5)+m(168,64,118,"neige",3)+m(312,48,120,"danse",-4)+m(140,130,176,"doucement",-2)+m(292,142,76,"sur",5)+m(116,202,66,"les",4)+m(232,206,122,"toits",-3);}],
+  quartier:["#F2CF87",function(){return p("M-300 150L700 90M120 -100L150 400M290 -100L262 400","none",trait("#fff",22))+r(20,30,78,76,"#4F9E72","rx='8'")+c(42,60,12,"#1E5B46")+c(70,78,14,"#1E5B46")+r(162,28,42,64,B)+r(212,46,42,42,"#C9371F")+r(170,160,72,56,"#7C808C")+r(310,130,70,70,"#1F7A8C")+r(26,176,84,44,"#8A5426")+p("M200 22c-34 0 -48 26 -48 46c0 32 48 74 48 74s48 -42 48 -74c0 -20 -14 -46 -48 -46Z","#fff",trait(E,6))+p("M180 70l14 15l26 -30","none",trait(E,9));}],
+  ville:["#0E6B4F",function(){var s=r(-300,204,1000,150,"#0A4B38"),b=[[150,90,48],[202,56,54],[260,112,44],[308,78,58]],i,k,j,n=0;for(i=0;i<4;i++){s+=r(b[i][0],b[i][1],b[i][2],204-b[i][1],"#CDE8DA");for(k=0;k<Math.floor((190-b[i][1])/24);k++){for(j=0;j<2;j++){n++;s+=r(b[i][0]+10+j*(b[i][2]-32),b[i][1]+12+k*24,12,14,n%5===0?"#7FA897":J);}}}function eol(x,y,h,a){return p("M"+x+" "+y+"V"+(y+h),"none",trait("#fff",6))+"<g transform='rotate("+a+" "+x+" "+y+")'>"+p("M"+x+" "+y+"l-5 -44l12 6ZM"+x+" "+y+"l41 17l-11 8ZM"+x+" "+y+"l-35 27l-1 -13Z","#fff")+"</g>"+c(x,y,5,E);}return s+eol(44,86,118,12)+eol(104,122,82,40);}],
+  questionner:["#CFDCFF",function(){return p("M40 24H214a16 16 0 0 1 16 16V84a16 16 0 0 1 -16 16H92L66 126V100H40a16 16 0 0 1 -16 -16V40a16 16 0 0 1 16 -16Z","#fff")+t(127,72,28,"Pourquoi?")+p("M150 126H364a16 16 0 0 1 16 16V190a16 16 0 0 1 -16 16H338V232L310 206H150a16 16 0 0 1 -16 -16V142a16 16 0 0 1 16 -16Z",B)+t(257,174,22,"Comment le sais-tu?","#fff")+t(312,96,92,"?",B);}],
+  criteres:["#14213D",function(){var s="",i;for(i=0;i<3;i++){s+=c(90,60+i*60,20,J)+p("M81 "+(60+i*60)+"l7 8l12 -15","none",trait(E,5))+r(130,50+i*60,[200,160,184][i],20,"#fff","rx='10'");}return s;}],
+  etabli:["#CFDCFF",function(){return r(-300,170,1000,40,"#8A5426")+cubes(70,70,5,5,20,J)+c(240,140,28,"#C9371F",trait(E,4))+p("M290 168L330 90L370 168Z",B,trait(E,4));}]
+};
+
+/* ---------- Catalogue ---------- */
+function $(id){return document.getElementById(id);}
+var accents = new RegExp("[" + String.fromCharCode(768) + "-" + String.fromCharCode(879) + "]", "g");
+function simple(s){return s.toLowerCase().normalize("NFD").replace(accents,"").split("œ").join("oe").split("’").join("'");}
+var visibles = OUTILS.filter(function(o){return o.url;});
+visibles.forEach(function(o){o.cle = simple([o.nom,o.texte,o.sujet,MATIERES[o.matiere],o.mots].join(" "));});
+var favoris = [];
+try{favoris = JSON.parse(localStorage.getItem("declic.favoris")) || [];}catch(e){favoris = [];}
+var etat = {moment:"", favoris:false};
+
+function annees(a){
+  if(a.length === 6){return "1re à 6e année";}
+  function ord(n){return n === 1 ? "1re" : n + "e";}
+  return a.length === 1 ? ord(a[0]) + " année" : ord(a[0]) + " à " + ord(a[a.length-1]) + " année";
+}
+/* Rangées de 2 (7/5 ou 5/7), puis de 3, pour que tout finisse aligné. */
+function gabarit(n){
+  var cases = [], paire = true, tour = 0;
+  if(n === 4){return [[7,330],[5,330],[5,330],[7,330]];}
+  while(n > 0){
+    if(n === 1){cases.push([12,330]); n = 0;}
+    else if(paire || n === 2){cases = cases.concat(tour % 2 ? [[5,330],[7,330]] : [[7,330],[5,330]]); tour++; n -= 2;}
+    else{cases = cases.concat([[4,240],[4,240],[4,240]]); n -= 3;}
+    paire = !paire;
+  }
+  return cases;
+}
+function afficher(){
+  var mots = simple($("mot").value).split(" ").filter(Boolean), mat = $("matiere").value, an = Number($("annee").value);
+  var liste = visibles.filter(function(o){
+    return mots.every(function(m){return o.cle.indexOf(m.length > 4 && m.slice(-1) === "s" ? m.slice(0,-1) : m) > -1;})
+      && (!mat || o.matiere === mat || o.matiere === "toutes")
+      && (!an || o.annees.indexOf(an) > -1)
+      && (!etat.moment || o.moments.indexOf(etat.moment) > -1)
+      && (!etat.favoris || favoris.indexOf(o.id) > -1);
+  });
+  var filtre = mots.length || mat || an || etat.moment || etat.favoris;
+  $("compte").textContent = !liste.length ? "Aucun outil trouvé" : filtre ? liste.length + (liste.length > 1 ? " outils trouvés" : " outil trouvé") : "Les outils";
+  var g = gabarit(liste.length);
+  $("mosaique").innerHTML = liste.length ? liste.map(function(o,i){
+    var garde = favoris.indexOf(o.id) > -1, sc = SCENES[o.id] || ["#CFDCFF",function(){return t(200,150,90,o.nom.charAt(0));}];
+    return "<article class='outil" + (g[i][0] > 5 ? " grand" : "") + "' style='--s:" + g[i][0] + ";--h:" + g[i][1] + "px'>"
+      + "<div class='scene' style='background:" + sc[0] + "'><svg viewBox='0 0 400 240' aria-hidden='true'>" + sc[1]() + "</svg></div>"
+      + "<div class='nom'><h3><a target='_blank' rel='noopener' href='" + encodeURI(decodeURI(o.url)).split("'").join("%27") + "'>" + o.nom + "</a></h3>"
+      + "<button type='button' class='garder' data-id='" + o.id + "' aria-pressed='" + garde + "' aria-label='Garder " + o.nom.split("'").join("&#39;") + " dans mes outils'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M6 3.5h12v17l-6-4.6-6 4.6z'/></svg></button></div>"
+      + "<p>" + o.texte + "</p><p class='infos'>" + (o.matiere === "toutes" ? "" : MATIERES[o.matiere] + ", ") + (o.matiere === "toutes" ? o.sujet : o.sujet.charAt(0).toLowerCase() + o.sujet.slice(1)) + " · " + annees(o.annees).split(" ").join(" ") + "</p></article>";
+  }).join("") : "<div class='rien'><p>" + (etat.favoris && !favoris.length ? "Tu n'as encore rien gardé. Touche le signet sur l'image d'un outil pour le retrouver ici." : "Essaie un mot plus court ou retire un filtre.") + "</p><button type='button' class='btn' id='effacer'>Voir tous les outils</button></div>";
+}
+function remonter(){
+  var haut = $("catalogue").getBoundingClientRect().top + window.pageYOffset - $("barre").offsetHeight;
+  if(getComputedStyle($("barre")).position === "sticky"){window.scrollTo({top:haut, behavior:"auto"});}
+}
+$("matiere").innerHTML = "<option value=''>Toutes les matières</option>" + Object.keys(MATIERES).filter(function(k){return k !== "toutes";}).map(function(k){return "<option value='" + k + "'>" + MATIERES[k] + "</option>";}).join("");
+$("moments").innerHTML = Object.keys(MOMENTS).map(function(k){return "<button type='button' class='bascule' data-m='" + k + "' aria-pressed='false'>" + MOMENTS[k] + "</button>";}).join("");
+function boutons(){
+  Array.prototype.forEach.call($("moments").children,function(b){b.setAttribute("aria-pressed", b.dataset.m === etat.moment);});
+  $("favoris").setAttribute("aria-pressed", etat.favoris);
+}
+function changer(){boutons(); afficher(); remonter();}
+$("mot").addEventListener("input",changer);
+$("matiere").addEventListener("change",changer);
+$("annee").addEventListener("change",changer);
+$("moments").addEventListener("click",function(e){var b = e.target.closest("button"); if(b){etat.moment = etat.moment === b.dataset.m ? "" : b.dataset.m; changer();}});
+$("favoris").addEventListener("click",function(){etat.favoris = !etat.favoris; changer();});
+$("mosaique").addEventListener("click",function(e){
+  if(e.target.closest("#effacer")){$("mot").value = ""; $("matiere").value = ""; $("annee").value = ""; etat.moment = ""; etat.favoris = false; changer(); return;}
+  var b = e.target.closest(".garder"); if(!b){return;}
+  var i = favoris.indexOf(b.dataset.id);
+  if(i > -1){favoris.splice(i,1);}else{favoris.push(b.dataset.id);}
+  try{localStorage.setItem("declic.favoris",JSON.stringify(favoris));}catch(err){}
+  b.setAttribute("aria-pressed", i < 0);
+  if(etat.favoris){afficher();}
+});
+afficher();
+
+/* ---------- Démonstration : dix unités deviennent une dizaine ---------- */
+var COTE = 50, nombre = 14, fusionne = false, elements = [];
+var calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function epars(i){return {x:8 + (i % 7) * 78 + (i * 37 % 17), y:6 + Math.floor(i / 7) * 82 + (i * 53 % 15), rotation:(i * 47 % 31) - 15};}
+function range(i){
+  if(i < 10){return {x:30 + i * COTE, y:40, rotation:0};}
+  return {x:30 + (i - 10) * 56, y:150, rotation:0};
+}
+function placer(i,pos,duree,delai){
+  var el = elements[i];
+  if(window.gsap && duree){window.gsap.to(el,{x:pos.x, y:pos.y, rotation:pos.rotation, transformOrigin:"50% 50%", duration:duree, delay:delai, ease:"back.out(1.3)", overwrite:true});}
+  else if(window.gsap){window.gsap.set(el,{x:pos.x, y:pos.y, rotation:pos.rotation, transformOrigin:"50% 50%"});}
+  else{el.setAttribute("transform","translate(" + pos.x + " " + pos.y + ") rotate(" + pos.rotation + " 25 25)");}
+}
+function batir(){
+  var s = "", i;
+  for(i = 0; i < nombre; i++){s += "<g>" + r(0,0,COTE,COTE,J,trait(E,3)) + "</g>";}
+  $("blocs").innerHTML = s; elements = Array.prototype.slice.call($("blocs").children);
+  fusionne = false; elements.forEach(function(el,i){placer(i,epars(i),0,0);}); legende();
+}
+function legende(){
+  var u = nombre - 10;
+  $("legende").textContent = fusionne ? "1 dizaine et " + u + (u > 1 ? " unités" : " unité") : nombre + " unités";
+  $("fusion").textContent = fusionne ? "Éclater la dizaine" : "Fusionner dix unités";
+}
+function basculer(){
+  fusionne = !fusionne;
+  elements.forEach(function(el,i){placer(i, fusionne ? range(i) : epars(i), calme ? 0 : .6, calme ? 0 : i * .045);});
+  legende();
+}
+var minuterie = 0;
+$("fusion").addEventListener("click",function(){clearTimeout(minuterie); basculer();});
+$("autre").addEventListener("click",function(){clearTimeout(minuterie); var n = nombre; while(n === nombre){n = 11 + Math.floor(Math.random() * 9);} nombre = n; batir();});
+batir();
+minuterie = setTimeout(basculer,1100);
+}
+</script>
+</body></html>
