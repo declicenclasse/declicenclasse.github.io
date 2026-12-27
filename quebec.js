@@ -212,7 +212,7 @@ var LIENS = {
   operfractions:"sFrac ofAdd ofMul", centcarreaux:"dRep dLire dCmp dAssoc", maitrise:"ofEns dAssocP oConv",
   studio:"gCart1 gCart4", arithmos:"nPremier sMul fRep gCart1 mPer mAng", train:"fRole fEquiv fOrdD fDroite",
   demeleur:"sChoix sAdd sMul", questions:"sEgal oReg nComp pPred", trentesous:"dCmp odEcr odMent odDiv",
-  peutetre:"tCol tInt tMoy pPred pHas pTheo", aquarium:"nCmp nPremier sMul oReg oSuite",
+  milieu:"tMoy tInt", peutetre:"tCol tInt tMoy pPred pHas pTheo", aquarium:"nCmp nPremier sMul oReg oSuite",
   eclair:"fEquiv oSuite tInt pPred", explorateur:"nComp oEcrAdd oFaitsMul fEquiv oConv oDivis oChaine",
   grand7:"sMul oEcrMul1", zoomnb:"nDroite dDroite", zoommes:"mLong mLongK", zoomfr:"fTout ofEns fDroite",
   machine:"oReg oSuite gCart1", angles:"mAngC mAng",
