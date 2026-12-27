@@ -1,1446 +1,876 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr-CA">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>L'art de questionner — Formation professionnelle</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,600&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L’art de questionner</title>
+<meta name="description" content="Un élève vient de répondre. Que lui dis-tu? Douze scènes de maths pour s’exercer à questionner, des phrases prêtes pour la classe et une fiche à préparer. De la 1re à la 6e année.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>
-:root {
-  --ink:    #12151E;
-  --ink2:   #3D4259;
-  --muted:  #7A8099;
-  --bg:     #F5F4EF;
-  --white:  #FEFEFE;
-  --line:   #E2E0D8;
+:root{--encre:#1d2b7d;--second:#454f7c;--ton:#1d2b7d;--tonpale:#e6eafb;--jaune:#ffc51f;--fond:#ffffff;--trait:#cbd0e6;--titre:"Baloo 2","Trebuchet MS",sans-serif;--texte:"Nunito","Segoe UI",sans-serif;--main:"Patrick Hand","Comic Sans MS",cursive}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--fond);color:var(--encre);font:400 18px/1.5 var(--texte);min-height:100vh;overflow-x:hidden}
+::selection{background:#ffe59a}
+h1,h2,h3{font-family:var(--titre);font-weight:800;line-height:1.12;text-wrap:balance}
+button,select,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:4px solid #d9480f;outline-offset:3px}
+textarea,input{caret-color:var(--ton)}
+.b{min-height:54px;padding:8px 20px;border:3px solid var(--encre);border-radius:12px;background:#fff;font-weight:800;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-align:center;white-space:nowrap}
+.b svg{width:24px;height:24px;flex:none}
+.b:active{transform:translateY(2px)}
+.b.fort{background:var(--jaune)}
+.b.discret{border-color:#6c76a6}
+.b[aria-pressed=true]{background:var(--ton);border-color:var(--ton);color:#fff}
 
-  --teal:   #1A7A6E; --teal-lt: #E0F2EF;
-  --amber:  #B85C1A; --amber-lt:#FEF0E6;
-  --slate:  #2D4A7A; --slate-lt:#E8EEF8;
-  --rose:   #8B2E4A; --rose-lt: #F8E8EE;
-  --sage:   #3D6B4A; --sage-lt: #E8F3EB;
-  --plum:   #5C3472; --plum-lt: #F0EAF6;
+#tete{background:var(--ton);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:10px clamp(14px,2.6vw,48px)}
+#tete h1{font-size:32px;margin-right:auto}
+#tete nav{display:flex;gap:6px}
+#tete button{min-height:54px;border:0;background:transparent;color:#fff;font-weight:800;font-size:19px;padding:6px 18px;border-radius:12px;white-space:nowrap}
+#tete nav button[aria-current=page]{background:#fff;color:var(--ton)}
+#tete #plein{order:2;border:2px solid #aab4ea;display:inline-flex;align-items:center;gap:8px;font-size:17px}
+#plein svg{width:22px;height:22px}
+main{display:block}
 
-  --sh: 0 2px 16px rgba(18,21,30,.07);
-  --sh2: 0 8px 40px rgba(18,21,30,.12);
-}
+/* bulles */
+.bulle{position:relative;background:#fff;border:3px solid var(--encre);border-radius:24px;padding:12px 20px;font-family:var(--titre);font-weight:700;line-height:1.22}
+.bulle .q{position:absolute;width:36px;height:30px;overflow:visible}
+.bulle.toi{background:var(--ton);border-color:var(--ton);color:#fff}
+.bulle.geste{background:var(--tonpale);border:3px dashed var(--ton);color:var(--ton)}
+.bulle.geste .q{display:none}
 
-*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
-html { scroll-behavior:smooth; }
+/* la classe */
+#classe{padding:18px clamp(14px,2.6vw,48px) 30px}
+#classe>h2{font-size:clamp(30px,3.4vw,58px)}
+#classe>p{font-size:clamp(18px,1.3vw,23px);max-width:90em;margin:4px 0 14px;text-wrap:pretty}
+#places{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px 16px}
+.place{border:0;background:transparent;padding:0;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;border-radius:14px}
+.place .bulle{margin:0 2px 16px;font-size:clamp(17px,1.12vw,22px);padding:10px 14px;text-align:center}
+.place .bulle .q{bottom:-27px;left:50%;margin-left:-14px}
+.place .eleve{width:62%;margin:0 auto;display:block;overflow:visible}
+.deuxe{display:flex;justify-content:center}.deuxe .eleve{width:58%;margin:0 -4%}
+.pupitre{position:relative;display:block;background:#efcf9c;border:3px solid var(--encre);border-radius:8px 8px 14px 14px;padding:8px 6px 9px;margin-top:-8px;font-family:var(--titre);font-weight:800;font-size:23px;line-height:1.1}
+.pupitre small{display:block;font:700 16px/1.3 var(--texte)}
+.place:active .pupitre{background:#ffdf9f}
 
-body {
-  font-family:'DM Sans',sans-serif;
-  background:var(--bg);
-  color:var(--ink);
-  min-height:100vh;
-}
+/* une scène */
+#scene{display:grid;grid-template-columns:minmax(0,34fr) minmax(0,66fr);gap:14px 22px;padding:14px clamp(14px,2.6vw,48px) 20px}
+#barre{grid-column:1/3;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+#barre h2{font-size:30px;margin-right:auto}
+#feuille{background:#fff;border:3px solid var(--encre);border-radius:6px;padding:18px 22px;display:flex;flex-direction:column;gap:10px}
+#feuille .pb{font-weight:800;font-size:clamp(20px,1.5vw,29px);line-height:1.3;text-wrap:pretty}
+#feuille .copie{flex:none;height:220px;width:100%;overflow:visible}
+#feuille details{font-size:16px;line-height:1.45}
+summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center;color:var(--ton);text-decoration:underline;text-underline-offset:4px}
+#feuille details p{margin-top:6px}
+#case{position:relative;border:3px solid var(--encre);border-radius:6px;display:flex;align-items:flex-end;min-height:300px;overflow:hidden}
+#case .persos{width:38%;align-self:flex-end;display:flex;align-items:flex-end;height:100%;padding-top:16px}
+#case .persos svg{width:100%;height:100%;display:block;max-height:480px}
+#case .persos.deux svg{width:58%;margin-right:-8%}
+#case .paroles{width:62%;padding:22px 26px 22px 12px;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:26px}
+#case .toi{align-self:flex-end;font-size:clamp(18px,1.35vw,26px);max-width:92%}
+#case .toi .q{right:26px;bottom:-26px}
+#case .lui{align-self:flex-start;font-size:clamp(24px,2.25vw,43px);padding:18px 28px;border-radius:32px}
+#case .lui .q{left:-29px;top:50%;margin-top:-10px;width:32px}
+#case .lui em{display:block;font:800 17px/1.2 var(--texte);color:var(--ton)}
+.points{display:inline-flex;gap:14px;padding:8px 4px}
+.points i{width:26px;height:26px;border-radius:50%;border:3px solid var(--ton);background:#fff}
+.points i.plein{background:var(--ton)}
+#choix{grid-column:1/3}
+#choix .invite{font-family:var(--titre);font-weight:800;font-size:24px;margin-bottom:8px}
+.options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.options.deux{grid-template-columns:repeat(2,minmax(0,1fr))}
+.option{position:relative;min-height:96px;border:3px solid var(--ton);background:#fff;border-radius:22px;padding:14px 20px;font-family:var(--titre);font-weight:700;font-size:clamp(20px,1.45vw,28px);line-height:1.22;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.option:active{background:var(--tonpale)}
+.option.muet{border-style:dashed;background:var(--tonpale);color:var(--ton)}
+.option small{font:700 16px/1.2 var(--texte);color:var(--second)}
+.option:disabled{cursor:default}
+#choix .fin{display:flex;flex-wrap:wrap;gap:14px}
 
-/* ══ HERO ══ */
-.hero {
-  background:var(--ink);
-  color:white;
-  padding:0;
-  position:relative;
-  overflow:hidden;
-  min-height:340px;
-  display:flex;
-  align-items:flex-end;
-}
-.hero-bg {
-  position:absolute; inset:0;
-  background:
-    radial-gradient(ellipse 60% 80% at 80% 30%, rgba(26,122,110,.35) 0%, transparent 70%),
-    radial-gradient(ellipse 40% 60% at 10% 80%, rgba(45,74,122,.3) 0%, transparent 65%),
-    var(--ink);
-}
-.hero-pattern {
-  position:absolute; inset:0; opacity:.04;
-  background-image: repeating-linear-gradient(
-    45deg,
-    white 0, white 1px,
-    transparent 0, transparent 50%
-  );
-  background-size: 24px 24px;
-}
-.hero-inner {
-  position:relative; z-index:1;
-  max-width:900px; margin:0 auto;
-  padding:56px 32px 48px;
-  width:100%;
-}
-.hero-eyebrow {
-  font-family:'DM Mono',monospace;
-  font-size:.72rem; font-weight:500;
-  letter-spacing:.18em; text-transform:uppercase;
-  color:rgba(255,255,255,.5);
-  margin-bottom:18px;
-  display:flex; align-items:center; gap:10px;
-}
-.hero-eyebrow::before {
-  content:''; width:28px; height:1.5px;
-  background:rgba(255,255,255,.3);
-}
-.hero h1 {
-  font-family:'Playfair Display',serif;
-  font-size:clamp(2rem,5vw,3.2rem);
-  font-weight:900;
-  line-height:1.1;
-  color:white;
-  margin-bottom:16px;
-}
-.hero h1 em {
-  font-style:italic;
-  color:#7ECDC4;
-}
-.hero-sub {
-  font-size:1.05rem; font-weight:300;
-  color:rgba(255,255,255,.65);
-  line-height:1.65;
-  max-width:580px;
-  margin-bottom:32px;
-}
-.hero-meta {
-  display:flex; gap:24px; flex-wrap:wrap;
-}
-.hero-pill {
-  display:flex; align-items:center; gap:7px;
-  font-size:.78rem; font-weight:500;
-  color:rgba(255,255,255,.55);
-}
-.hero-pill span { color:rgba(255,255,255,.85); font-weight:600; }
+/* la bande dessinée */
+#bilan{padding:14px clamp(14px,2.6vw,48px) 40px}
+#bilan .tete{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:14px}
+#bilan h2{font-size:clamp(28px,2.6vw,44px);margin-right:auto}
+#bande{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.vignette{display:flex;flex-direction:column}
+.vignette .dessin{border:3px solid var(--encre);border-radius:6px;padding:16px 14px 0;display:flex;flex-direction:column;gap:20px;height:450px}
+.vignette .bulle{font-size:20px;padding:10px 16px}
+.vignette .toi{align-self:flex-end;margin-left:12%}
+.vignette .toi .q{right:22px;bottom:-26px}
+.vignette .lui{align-self:flex-start;margin-right:6%;min-width:130px}
+.vignette .lui .q{left:42px;bottom:-27px}
+.vignette .bas{flex:1;min-height:110px;display:flex;align-items:flex-end;padding-left:6px}
+.vignette .bas .eleve{height:100%;max-height:250px;width:auto;max-width:60%;display:block}
+.vignette .mini{flex:1;align-self:flex-end;background:#fff;border:3px solid var(--encre);border-radius:4px;padding:8px;margin:0 0 16px 8px;min-width:0}
+.vignette .mini svg{display:block;width:100%;height:auto}
+.vignette .pensee{border-radius:44px;font:700 19px/1.38 var(--texte);padding:20px 24px;text-wrap:pretty}
+.vignette .ronds{display:block;width:70px;height:34px;margin:-14px 0 0 52px}
+.note{padding:12px 4px 0;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.note p{font-size:18px;text-wrap:pretty}
+.note b{font-family:var(--titre);font-weight:800;color:var(--ton);font-size:23px}
+#apres{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px 48px;margin-top:30px;border-top:3px solid var(--encre);padding-top:22px}
+#apres h3{font-size:28px;margin-bottom:8px}
+#apres p{font-size:20px;text-wrap:pretty}
+#apres .appris{margin-bottom:8px}
+#mots{display:flex;height:54px;border:3px solid var(--encre);border-radius:10px;overflow:hidden;font-weight:800;font-variant-numeric:tabular-nums}
+#mots span{display:flex;align-items:center;padding:0 12px;white-space:nowrap;min-width:0}
+#mots .m1{background:var(--ton);color:#fff}
+#mots .m2{background:#ffe59a}
+#legmots{font-size:17px;margin-top:8px}
 
-/* ══ NAV ══ */
-.nav-bar {
-  background:var(--white);
-  border-bottom:2px solid var(--line);
-  position:sticky; top:0; z-index:50;
-  box-shadow:var(--sh);
-}
-.nav-inner {
-  max-width:900px; margin:0 auto;
-  display:flex; overflow-x:auto;
-  scrollbar-width:none;
-}
-.nav-inner::-webkit-scrollbar { display:none; }
-.nav-tab {
-  flex-shrink:0;
-  padding:16px 22px;
-  font-size:.8rem; font-weight:600;
-  color:var(--muted);
-  cursor:pointer;
-  border-bottom:2.5px solid transparent;
-  transition:all .2s;
-  white-space:nowrap;
-  background:none; border-top:none; border-left:none; border-right:none;
-  font-family:'DM Sans',sans-serif;
-}
-.nav-tab:hover { color:var(--ink); }
-.nav-tab.active { color:var(--teal); border-bottom-color:var(--teal); }
+.suite{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 
-/* ══ MAIN ══ */
-.main { max-width:900px; margin:0 auto; padding:40px 24px 80px; }
+/* en classe */
+#direct{display:grid;grid-template-columns:minmax(300px,30fr) minmax(0,70fr);gap:28px;padding:20px clamp(14px,2.6vw,48px) 40px;align-items:start}
+#liste h2{font-size:30px;margin-bottom:8px}
+#liste button{display:block;width:100%;min-height:54px;text-align:left;border:0;border-top:2px solid var(--trait);background:transparent;font-weight:700;font-size:19px;line-height:1.25;padding:10px 14px}
+#liste button:last-child{border-bottom:2px solid var(--trait)}
+#liste button[aria-current=true]{background:var(--ton);color:#fff;border-radius:10px;border-color:var(--ton)}
+#adire h2{font-size:30px;margin-bottom:14px}
+#adire .geante{background:var(--ton);color:#fff;border-radius:40px;padding:clamp(26px,4vw,70px) clamp(24px,4vw,76px);min-height:clamp(230px,38vh,430px);display:flex;align-items:center;position:relative;font-family:var(--titre);font-weight:800;font-size:clamp(33px,4.3vw,82px);line-height:1.12;text-wrap:balance}
+#adire .geante .q{position:absolute;left:80px;bottom:-34px;width:58px;height:44px;overflow:visible}
+#adire .geante.debuts{background:#fff;color:var(--encre);border:4px solid var(--encre);flex-direction:column;align-items:flex-start;justify-content:center;gap:.25em;font-size:clamp(28px,3.3vw,62px)}
+#adire .geante.debuts .q{display:none}
+#adire .geante.silence{background:var(--tonpale);color:var(--ton);flex-direction:column;align-items:flex-start;justify-content:center;gap:24px;font-size:clamp(28px,3vw,56px)}
+#adire .geante.silence .q{display:none}
+.silence .points{gap:clamp(12px,1.6vw,30px)}
+.silence .points i{width:clamp(34px,4.4vw,82px);height:clamp(34px,4.4vw,82px);border-width:5px}
+#gestes{display:flex;flex-wrap:wrap;gap:12px;margin:48px 0 22px}
+#conseil{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 44px}
+#conseil h3{font-size:23px;color:var(--ton);margin-bottom:2px}
+#conseil p{font-size:19px;text-wrap:pretty}
 
-/* ══ SECTION ══ */
-.section { display:none; animation:fadeIn .3s ease; }
-.section.active { display:block; }
-@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+/* la fiche */
+#fiche{padding:22px clamp(14px,2.6vw,48px) 50px}
+#fiche .tete{max-width:1180px;margin:0 auto 14px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+#fiche .tete>div{margin-right:auto;max-width:640px}
+#fiche h2{font-size:38px}
+#papier{max-width:1180px;margin:0 auto;background:#fff;border:3px solid var(--encre);border-radius:6px;padding:clamp(18px,2.6vw,42px)}
+#papier label,#papier .et{display:block;font-family:var(--titre);font-weight:800;font-size:22px;line-height:1.2;margin-bottom:6px}
+#papier textarea,#papier input{display:block;width:100%;border:2px solid #7a83ad;border-radius:8px;background:#fff;padding:10px 14px;font-size:20px;line-height:1.4;resize:vertical}
+#papier input{min-height:54px}
+#papier .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:22px;padding-top:18px;border-top:2px solid var(--trait)}
+#papier select{width:100%;min-height:54px;border:2px solid var(--ton);border-radius:8px;background:var(--tonpale);color:var(--ton);font-weight:800;padding:6px 12px;margin-top:8px}
+.rang{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.oter{border:0;background:transparent;min-height:44px;font-weight:800;color:var(--second);text-decoration:underline;text-underline-offset:4px;padding:0 4px}
+#papier .bloc{margin-top:22px;padding-top:18px;border-top:2px solid var(--trait)}
+#pied{display:flex;flex-wrap:wrap;gap:12px;max-width:1180px;margin:20px auto 0}
+#avis{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--encre);color:#fff;font-weight:800;padding:14px 24px;border-radius:12px;max-width:92vw;z-index:9}
+#imprime{display:none}
 
-/* ══ SECTION HEADER ══ */
-.sec-head {
-  display:flex; align-items:flex-start; gap:18px;
-  margin-bottom:36px; padding-bottom:28px;
-  border-bottom:1.5px solid var(--line);
-}
-.sec-num {
-  font-family:'Playfair Display',serif;
-  font-size:3.5rem; font-weight:900;
-  line-height:1; flex-shrink:0;
-  color:var(--line);
-  margin-top:-4px;
-}
-.sec-title { font-family:'Playfair Display',serif; font-size:1.6rem; font-weight:700; line-height:1.25; margin-bottom:8px; }
-.sec-desc { font-size:.9rem; color:var(--ink2); line-height:1.65; }
+/* repères */
+#reperes{padding:26px clamp(14px,2.6vw,48px) 60px;max-width:900px;margin:0 auto}
+#reperes h2{font-size:42px;margin-bottom:10px}
+#reperes h3{font-size:26px;color:var(--ton);margin:28px 0 4px}
+#reperes p{margin-bottom:10px;font-size:19px;line-height:1.55;text-wrap:pretty}
+#reperes .src p{font-size:16.5px;line-height:1.45;padding-left:1.6em;text-indent:-1.6em}
+#reperes a{color:var(--ton);font-weight:700}
+footer{padding:0 clamp(14px,2.6vw,48px) 28px;font-size:16px;color:var(--second)}
+footer p{max-width:62em}
 
-/* ══ INTRO CARD ══ */
-.intro-card {
-  background:var(--ink);
-  color:white;
-  border-radius:18px;
-  padding:28px 32px;
-  margin-bottom:32px;
-  position:relative; overflow:hidden;
-}
-.intro-card::before {
-  content:''; position:absolute;
-  top:-40px; right:-40px;
-  width:200px; height:200px;
-  border-radius:50%;
-  background:rgba(126,205,196,.08);
-}
-.intro-card blockquote {
-  font-family:'Playfair Display',serif;
-  font-size:1.15rem; font-style:italic;
-  line-height:1.65; color:rgba(255,255,255,.9);
-  margin-bottom:14px;
-}
-.intro-card cite {
-  font-size:.75rem; color:rgba(255,255,255,.45);
-  font-style:normal; font-family:'DM Mono',monospace;
-}
-
-/* ══ CONSEIL GRID ══ */
-.conseils-grid {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:16px;
-}
-@media(max-width:640px){ .conseils-grid { grid-template-columns:1fr; } }
-
-.conseil-card {
-  background:var(--white);
-  border:1.5px solid var(--line);
-  border-radius:16px;
-  padding:22px 22px 20px;
-  cursor:pointer;
-  transition:all .2s;
-  position:relative;
-  overflow:hidden;
-}
-.conseil-card::before {
-  content:'';
-  position:absolute; top:0; left:0;
-  width:4px; height:100%;
-  background:var(--color);
-  opacity:.7;
-}
-.conseil-card:hover {
-  border-color:var(--color);
-  box-shadow:var(--sh);
-  transform:translateY(-2px);
-}
-.conseil-card.open { border-color:var(--color); background:var(--white); }
-.conseil-num {
-  font-family:'DM Mono',monospace;
-  font-size:.68rem; font-weight:500;
-  color:var(--color); letter-spacing:.1em;
-  text-transform:uppercase;
-  margin-bottom:6px;
-}
-.conseil-title {
-  font-family:'Playfair Display',serif;
-  font-size:1rem; font-weight:700;
-  line-height:1.3; margin-bottom:10px;
-}
-.conseil-teaser {
-  font-size:.82rem; color:var(--muted);
-  line-height:1.55;
-}
-.conseil-body {
-  display:none;
-  margin-top:14px; padding-top:14px;
-  border-top:1.5px solid var(--line);
-  font-size:.85rem; color:var(--ink2);
-  line-height:1.65;
-}
-.conseil-card.open .conseil-body { display:block; }
-.conseil-toggle {
-  position:absolute; top:18px; right:18px;
-  width:26px; height:26px; border-radius:50%;
-  background:var(--color); color:white;
-  display:flex; align-items:center; justify-content:center;
-  font-size:1rem; font-weight:700;
-  transition:transform .2s;
-  flex-shrink:0;
-}
-.conseil-card.open .conseil-toggle { transform:rotate(45deg); }
-
-/* ══ EXAMPLE BOX ══ */
-.ex-box {
-  background:var(--bg);
-  border-radius:10px;
-  padding:14px 16px;
-  margin:10px 0 0;
-  font-size:.82rem;
-}
-.ex-label {
-  font-family:'DM Mono',monospace;
-  font-size:.65rem; font-weight:500;
-  text-transform:uppercase; letter-spacing:.1em;
-  margin-bottom:6px;
-}
-.ex-open { color:var(--sage); }
-.ex-closed { color:var(--rose); }
-.ex-row {
-  display:grid; grid-template-columns:1fr 1fr;
-  gap:8px; margin-top:6px;
-}
-@media(max-width:500px){ .ex-row { grid-template-columns:1fr; } }
-.ex-item {
-  padding:10px 12px;
-  border-radius:8px;
-  font-size:.8rem; line-height:1.5;
-}
-.ex-item.closed { background:var(--rose-lt); color:var(--rose); border:1px solid #f0c0cc; }
-.ex-item.open   { background:var(--sage-lt); color:var(--sage); border:1px solid #b0d4ba; }
-.ex-item::before { font-weight:700; display:block; font-size:.68rem; margin-bottom:3px; }
-.ex-item.closed::before { content:'✗ Fermée'; }
-.ex-item.open::before   { content:'✓ Ouverte'; }
-
-/* ══ PHASES ══ */
-.phases-wrap { display:flex; flex-direction:column; gap:20px; }
-.phase-card {
-  background:var(--white);
-  border:1.5px solid var(--line);
-  border-radius:18px;
-  overflow:hidden;
-}
-.phase-header {
-  display:flex; align-items:center; gap:16px;
-  padding:22px 26px;
-  cursor:pointer;
-  transition:background .15s;
-  user-select:none;
-}
-.phase-header:hover { background:var(--bg); }
-.phase-badge {
-  width:48px; height:48px; border-radius:50%;
-  display:flex; align-items:center; justify-content:center;
-  font-family:'Playfair Display',serif;
-  font-size:1.1rem; font-weight:900;
-  color:white; flex-shrink:0;
-  background:var(--col);
-}
-.phase-tag {
-  font-family:'DM Mono',monospace;
-  font-size:.68rem; font-weight:500;
-  text-transform:uppercase; letter-spacing:.1em;
-  color:var(--col);
-  margin-bottom:4px;
-}
-.phase-name {
-  font-family:'Playfair Display',serif;
-  font-size:1.1rem; font-weight:700;
-}
-.phase-chevron {
-  margin-left:auto; font-size:1.1rem; color:var(--muted);
-  transition:transform .25s;
-}
-.phase-card.open .phase-chevron { transform:rotate(180deg); }
-.phase-body {
-  display:none;
-  padding:0 26px 24px;
-  border-top:1.5px solid var(--line);
-}
-.phase-card.open .phase-body { display:block; }
-.phase-intro {
-  font-size:.88rem; color:var(--ink2);
-  line-height:1.65; padding-top:18px; margin-bottom:20px;
-}
-.but-section { margin-bottom:18px; }
-.but-label {
-  font-family:'DM Mono',monospace;
-  font-size:.68rem; font-weight:500;
-  text-transform:uppercase; letter-spacing:.1em;
-  color:var(--muted); margin-bottom:8px;
-}
-.q-list { display:flex; flex-direction:column; gap:6px; }
-.q-item {
-  display:flex; align-items:flex-start; gap:9px;
-  background:var(--bg); border-radius:9px;
-  padding:10px 12px; font-size:.83rem;
-  line-height:1.55; color:var(--ink2);
-}
-.q-item::before {
-  content:'?';
-  width:20px; height:20px;
-  background:var(--col);
-  color:white;
-  border-radius:50%;
-  display:flex; align-items:center; justify-content:center;
-  font-size:.68rem; font-weight:700;
-  flex-shrink:0; margin-top:1px;
-}
-
-/* ══ INTENTIONS GRID ══ */
-.intent-tabs {
-  display:flex; gap:6px; flex-wrap:wrap;
-  margin-bottom:24px;
-}
-.intent-tab {
-  padding:8px 16px; border-radius:99px;
-  border:1.5px solid var(--line);
-  background:var(--white);
-  font-size:.78rem; font-weight:600;
-  color:var(--muted); cursor:pointer;
-  transition:all .15s;
-  font-family:'DM Sans',sans-serif;
-}
-.intent-tab:hover { border-color:var(--ink2); color:var(--ink2); }
-.intent-tab.active { background:var(--ink); color:white; border-color:var(--ink); }
-
-.intent-panel { display:none; }
-.intent-panel.active { display:block; animation:fadeIn .25s ease; }
-
-.intent-card {
-  background:var(--white);
-  border:1.5px solid var(--line);
-  border-radius:16px; overflow:hidden;
-  margin-bottom:16px;
-}
-.intent-head {
-  padding:18px 22px;
-  background:var(--col-lt);
-  display:flex; align-items:center; gap:12px;
-}
-.intent-ico { font-size:1.4rem; }
-.intent-ttl {
-  font-family:'Playfair Display',serif;
-  font-size:.95rem; font-weight:700;
-  color:var(--col);
-}
-.intent-body { padding:18px 22px; }
-.cols { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-@media(max-width:560px){ .cols { grid-template-columns:1fr; } }
-.col-head {
-  font-family:'DM Mono',monospace;
-  font-size:.65rem; font-weight:500;
-  text-transform:uppercase; letter-spacing:.1em;
-  color:var(--muted); margin-bottom:10px;
-}
-.intent-q {
-  display:flex; gap:8px; margin-bottom:7px;
-  font-size:.82rem; line-height:1.5; color:var(--ink2);
-}
-.intent-q::before {
-  content:'→'; color:var(--col);
-  font-weight:700; flex-shrink:0;
-}
-.intent-piste {
-  display:flex; gap:8px; margin-bottom:7px;
-  font-size:.82rem; line-height:1.5; color:var(--ink2);
-}
-.intent-piste::before {
-  content:'…'; color:var(--col);
-  font-weight:700; flex-shrink:0; font-style:italic;
-}
-
-/* ══ SYNTHÈSE ══ */
-.synth-grid {
-  display:grid; grid-template-columns:1fr 1fr;
-  gap:16px; margin-bottom:28px;
-}
-@media(max-width:560px){ .synth-grid { grid-template-columns:1fr; } }
-.synth-card {
-  background:var(--white);
-  border:1.5px solid var(--line);
-  border-radius:14px; padding:20px;
-}
-.synth-ico { font-size:1.6rem; margin-bottom:10px; }
-.synth-title {
-  font-family:'Playfair Display',serif;
-  font-size:.95rem; font-weight:700;
-  margin-bottom:8px;
-}
-.synth-text { font-size:.82rem; color:var(--ink2); line-height:1.6; }
-
-.formula-box {
-  background:var(--ink);
-  border-radius:18px; padding:28px 32px;
-  color:white; margin-bottom:28px;
-}
-.formula-title {
-  font-family:'Playfair Display',serif;
-  font-size:1.1rem; font-weight:700;
-  margin-bottom:18px; color:#7ECDC4;
-}
-.formula-steps {
-  display:grid; grid-template-columns: repeat(3, 1fr);
-  gap:12px;
-}
-@media(max-width:560px){ .formula-steps { grid-template-columns:1fr; } }
-.formula-step {
-  background:rgba(255,255,255,.07);
-  border-radius:12px; padding:16px;
-  border:1px solid rgba(255,255,255,.1);
-}
-.step-num {
-  font-family:'Playfair Display',serif;
-  font-size:2rem; font-weight:900;
-  color:rgba(255,255,255,.15); margin-bottom:4px;
-}
-.step-label {
-  font-size:.82rem; font-weight:600;
-  color:rgba(255,255,255,.85); margin-bottom:6px;
-}
-.step-desc { font-size:.75rem; color:rgba(255,255,255,.45); line-height:1.5; }
-
-.verbes-box {
-  background:var(--white);
-  border:1.5px solid var(--line);
-  border-radius:16px; padding:22px 24px;
-}
-.verbes-title {
-  font-family:'Playfair Display',serif;
-  font-size:.95rem; font-weight:700;
-  margin-bottom:14px;
-}
-.verbes-grid {
-  display:flex; flex-wrap:wrap; gap:7px;
-}
-.verbe-chip {
-  padding:5px 12px; border-radius:99px;
-  font-size:.75rem; font-weight:600;
-  background:var(--col-lt); color:var(--col);
-  border:1px solid var(--col);
-  opacity:.75;
-}
-
-/* ══ PRATIQUE ══ */
-.pratique-intro {
-  background:var(--teal-lt);
-  border:1.5px solid var(--teal);
-  border-radius:14px; padding:18px 22px;
-  font-size:.88rem; color:var(--teal);
-  line-height:1.65; margin-bottom:28px;
-}
-.converter {
-  background:var(--white);
-  border:1.5px solid var(--line);
-  border-radius:18px; padding:26px;
-  margin-bottom:24px;
-}
-.converter-title {
-  font-family:'Playfair Display',serif;
-  font-size:1rem; font-weight:700;
-  margin-bottom:6px;
-}
-.converter-desc { font-size:.82rem; color:var(--muted); margin-bottom:18px; }
-.converter-input {
-  width:100%; padding:12px 16px;
-  border:1.5px solid var(--line);
-  border-radius:10px; resize:vertical;
-  min-height:80px;
-  font-family:'DM Sans',sans-serif;
-  font-size:.9rem; color:var(--ink);
-  background:var(--bg);
-  outline:none; transition:border-color .2s;
-}
-.converter-input:focus { border-color:var(--teal); background:white; }
-.converter-btn {
-  margin-top:12px;
-  padding:10px 22px; border-radius:10px;
-  background:var(--teal); color:white;
-  border:none; cursor:pointer;
-  font-family:'DM Sans',sans-serif;
-  font-size:.85rem; font-weight:600;
-  transition:all .18s;
-}
-.converter-btn:hover { background:#155f56; transform:translateY(-1px); }
-.convert-result {
-  display:none;
-  margin-top:16px; padding:14px 16px;
-  background:var(--sage-lt);
-  border:1.5px solid var(--sage);
-  border-radius:10px;
-  font-size:.85rem; color:var(--sage);
-  line-height:1.65;
-}
-.convert-result.show { display:block; animation:fadeIn .3s ease; }
-
-.checklist-card {
-  background:var(--white);
-  border:1.5px solid var(--line);
-  border-radius:18px; padding:26px;
-}
-.checklist-title {
-  font-family:'Playfair Display',serif;
-  font-size:1rem; font-weight:700; margin-bottom:16px;
-}
-.check-item {
-  display:flex; align-items:flex-start; gap:12px;
-  padding:10px 0; border-bottom:1px solid var(--line);
-  cursor:pointer; transition:opacity .15s;
-  user-select:none;
-}
-.check-item:last-child { border-bottom:none; }
-.check-box {
-  width:20px; height:20px; border-radius:5px;
-  border:2px solid var(--line); flex-shrink:0; margin-top:1px;
-  display:flex; align-items:center; justify-content:center;
-  transition:all .15s; background:white;
-}
-.check-item.checked .check-box {
-  background:var(--teal); border-color:var(--teal); color:white;
-}
-.check-item.checked .check-box::after { content:'✓'; font-size:.75rem; font-weight:700; }
-.check-text { font-size:.83rem; line-height:1.55; color:var(--ink2); }
-.check-item.checked .check-text { color:var(--muted); text-decoration:line-through; }
-.checklist-progress {
-  margin-top:16px; padding-top:14px; border-top:1.5px solid var(--line);
-  display:flex; align-items:center; gap:12px;
-}
-.check-bar-wrap { flex:1; background:var(--line); border-radius:99px; height:6px; overflow:hidden; }
-.check-bar { height:100%; background:var(--teal); border-radius:99px; transition:width .4s ease; width:0%; }
-.check-pct { font-size:.75rem; font-weight:700; color:var(--teal); width:34px; text-align:right; }
-
-/* ══ SHARED ══ */
-.divider { height:1.5px; background:var(--line); margin:28px 0; }
-.label-tag {
-  display:inline-flex; align-items:center; gap:5px;
-  padding:3px 10px; border-radius:99px;
-  font-size:.65rem; font-weight:700;
-  text-transform:uppercase; letter-spacing:.1em;
-  margin-bottom:6px;
-}
-.source-line {
-  font-size:.72rem; color:var(--muted);
-  font-family:'DM Mono',monospace;
-  margin-top:28px; padding-top:14px;
-  border-top:1px dashed var(--line);
+@media (min-width:1100px) and (min-height:680px){
+ #scene{grid-template-rows:auto minmax(0,1fr) auto;height:calc(100vh - 74px);height:calc(100dvh - 74px)}
+ #case .persos svg{max-height:none}
+ #feuille{overflow:auto;min-height:0}
+ #feuille .copie{flex:1;height:auto;min-height:120px}
+}
+@media (max-width:1300px){
+ #places{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #bande{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .vignette .dessin{height:430px}
+}
+@media (max-width:1099px){
+ #direct{grid-template-columns:minmax(0,1fr)}
+ #direct.ouvert #liste{display:none}
+ #direct:not(.ouvert) #adire{display:none}
+ #liste button{font-size:21px;min-height:62px}
+ #liste button[aria-current=true]{background:transparent;color:var(--encre);border-radius:0;border-color:var(--trait)}
+}
+@media (min-width:1100px){#autre{display:none}}
+@media (max-width:820px){
+ #tete{padding:8px 10px 10px;gap:6px 8px}
+ #tete h1{font-size:23px;padding-left:4px}
+ #fiche .tete>div{width:100%;max-width:none}
+ #fiche h2{font-size:32px}
+ #tete nav{order:3;width:100%;gap:2px}
+ #tete nav button{flex:1;font-size:16px;padding:4px 2px;min-height:48px}
+ #tete #plein{min-height:46px;padding:4px 10px;font-size:15px}
+ #places{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 10px}
+ #scene{grid-template-columns:minmax(0,1fr);}
+ #barre,#choix{grid-column:1}
+ #barre h2{font-size:25px;width:100%;order:-1}
+ #barre .b{flex:1;font-size:16px;padding:6px 10px;white-space:normal}
+ #feuille{padding:14px 16px}
+ #feuille .copie{height:150px;flex:none}
+ #case{min-height:270px}
+ #case .persos{width:36%}
+ #case .paroles{width:64%;padding:16px 12px 16px 14px;gap:22px}
+ #case .lui{padding:12px 16px;border-radius:22px;font-size:22px}
+ #case .lui .q{left:-22px;width:24px}
+ .options,.options.deux{grid-template-columns:minmax(0,1fr);gap:12px}
+ .option{min-height:72px}
+ #bande{grid-template-columns:minmax(0,1fr);gap:30px}
+ .vignette .dessin{height:auto}
+ .vignette .bas{height:150px;flex:none}
+ #apres,#conseil,#papier .duo{grid-template-columns:minmax(0,1fr)}
+ #papier .duo{gap:16px}
+ #adire .geante{border-radius:28px;min-height:250px}
+ #adire .geante .q{left:44px}
+ #gestes .b{flex:1 1 100%}
+ #pied .b,.suite .b,#choix .fin .b{flex:1 1 100%}
+}
+@media (max-width:374px){#plein span{display:none}}
+@media (max-width:560px){
+ #places{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media print{
+ body{background:#fff}
+ #tete,main,footer,#avis{display:none!important}
+ #imprime{display:block;font:12pt/1.45 var(--texte)}
+ #imprime h1{font-size:20pt;margin-bottom:8pt}
+ #imprime table{width:100%;border-collapse:collapse;margin:10pt 0}
+ #imprime th,#imprime td{border:1pt solid #333;padding:7pt 9pt;text-align:left;vertical-align:top;width:50%}
 }
 </style>
 </head>
 <body>
-
-<!-- HERO -->
-<div class="hero">
-  <div class="hero-bg"></div>
-  <div class="hero-pattern"></div>
-  <div class="hero-inner">
-    <div class="hero-eyebrow">Formation professionnelle · Mathématiques Ontario</div>
-    <h1>L'art de questionner<br><em>de façon efficace</em></h1>
-    <p class="hero-sub">Susciter la réflexion des élèves et approfondir la compréhension conceptuelle des mathématiques — un guide synthèse pour les enseignantes et enseignants.</p>
-    <div class="hero-meta">
-      <div class="hero-pill">📋 <span>8 conseils</span> pour questionner</div>
-      <div class="hero-pill">🔄 <span>3 phases</span> de la leçon</div>
-      <div class="hero-pill">🛠 <span>Outils</span> pratiques interactifs</div>
-      <div class="hero-pill">📄 Source : <span>Secrétariat, 2011</span></div>
-    </div>
-  </div>
-</div>
-
-<!-- NAV -->
-<div class="nav-bar">
-  <div class="nav-inner">
-    <button class="nav-tab active" onclick="showTab('conseils',this)">① Les 8 conseils</button>
-    <button class="nav-tab" onclick="showTab('phases',this)">② Les 3 phases</button>
-    <button class="nav-tab" onclick="showTab('intentions',this)">③ Questions par intention</button>
-    <button class="nav-tab" onclick="showTab('synthese',this)">④ Synthèse</button>
-    <button class="nav-tab" onclick="showTab('pratique',this)">⑤ Mise en pratique</button>
-  </div>
-</div>
-
-<div class="main">
-
-<!-- ══════════ SECTION 1 : LES 8 CONSEILS ══════════ -->
-<div class="section active" id="sec-conseils">
-  <div class="sec-head">
-    <div class="sec-num">01</div>
-    <div>
-      <div class="sec-title">Huit conseils pour questionner efficacement</div>
-      <div class="sec-desc">Ces stratégies, tirées du document du Secrétariat (2011), permettent d'affiner l'art du questionnement en classe de mathématiques. Cliquez sur chaque conseil pour en apprendre davantage.</div>
-    </div>
-  </div>
-
-  <div class="intro-card">
-    <blockquote>« Ne dites jamais quelque chose qu'un enfant peut dire! Toutes les fois où je suis tenté de dire quelque chose aux élèves, j'essaie plutôt de poser une question. »</blockquote>
-    <cite>— Reinhart, 2000, traduction libre</cite>
-  </div>
-
-  <div class="conseils-grid">
-
-    <div class="conseil-card" style="--color:var(--teal)" onclick="toggleConseil(this)">
-      <div class="conseil-toggle">+</div>
-      <div class="conseil-num">Conseil 01</div>
-      <div class="conseil-title">Anticiper le raisonnement des élèves</div>
-      <div class="conseil-teaser">Résoudre soi-même le problème avant la leçon pour prévoir les approches des élèves.</div>
-      <div class="conseil-body">
-        <p>Avant d'enseigner, résolvez le problème de <strong>plusieurs façons différentes</strong>. Cette préparation vous permettra :</p>
-        <ul style="margin:10px 0 0 16px;line-height:1.8;font-size:.83rem;color:var(--ink2)">
-          <li>d'anticiper les stratégies que les élèves utiliseront;</li>
-          <li>de prévoir les difficultés potentielles;</li>
-          <li>de planifier des questions ciblées pour chaque approche.</li>
-        </ul>
-        <div class="ex-box" style="margin-top:12px;background:var(--teal-lt)">
-          <div class="ex-label" style="color:var(--teal)">🔑 Question clé à se poser</div>
-          <p style="font-size:.82rem;color:var(--teal)">Quelles sont les 3 façons dont mes élèves pourraient aborder ce problème ? Qu'est-ce qui pourrait les bloquer ?</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="conseil-card" style="--color:var(--slate)" onclick="toggleConseil(this)">
-      <div class="conseil-toggle">+</div>
-      <div class="conseil-num">Conseil 02</div>
-      <div class="conseil-title">Relier aux résultats d'apprentissage</div>
-      <div class="conseil-teaser">Ancrer chaque question dans les attentes du programme-cadre Ontario.</div>
-      <div class="conseil-body">
-        <p>Les questions efficaces découlent directement des <strong>attentes du curriculum</strong>. Cette connexion aide les élèves à se concentrer sur les grandes idées mathématiques.</p>
-        <div class="ex-box" style="margin-top:12px;background:var(--slate-lt)">
-          <div class="ex-label" style="color:var(--slate)">📋 Exemple concret</div>
-          <p style="font-size:.82rem;color:var(--slate);margin-bottom:6px"><strong>Grande idée :</strong> un même objet peut être décrit par différents attributs.</p>
-          <p style="font-size:.82rem;color:var(--slate);margin-bottom:6px"><strong>Problème :</strong> Un rectangle a une aire de 36 cm². Dessine tous les rectangles possibles.</p>
-          <p style="font-size:.82rem;color:var(--slate)"><strong>Question :</strong> Quels liens peux-tu établir entre la longueur des côtés et l'aire totale ?</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="conseil-card" style="--color:var(--sage)" onclick="toggleConseil(this)">
-      <div class="conseil-toggle">+</div>
-      <div class="conseil-num">Conseil 03</div>
-      <div class="conseil-title">Poser des questions ouvertes</div>
-      <div class="conseil-teaser">Des questions qui permettent plusieurs stratégies et réponses valides.</div>
-      <div class="conseil-body">
-        <p>Les questions ouvertes permettent à chaque élève de répondre <strong>selon son stade de développement</strong>, favorisant ainsi la différenciation intrinsèque.</p>
-        <div class="ex-box">
-          <div class="ex-row">
-            <div class="ex-item closed">4 + 6, égale ?</div>
-            <div class="ex-item open">Y a-t-il une autre façon d'obtenir 10 ?</div>
-            <div class="ex-item closed">Combien y a-t-il de côtés dans un quadrilatère ?</div>
-            <div class="ex-item open">Que remarques-tu au sujet de ces figures ?</div>
-          </div>
-        </div>
-        <div class="ex-box" style="margin-top:8px;background:var(--sage-lt)">
-          <div class="ex-label" style="color:var(--sage)">💬 Débuts de questions invitant à la réflexion</div>
-          <p style="font-size:.8rem;color:var(--sage);line-height:1.7">
-            <em>Tandis que tu réfléchis à… · Pendant que tu examines… · De quelle manière… · Étant donné ce que tu connais au sujet de… · Lorsque tu penses à…</em>
-          </p>
-        </div>
-      </div>
-    </div>
-
-    <div class="conseil-card" style="--color:var(--amber)" onclick="toggleConseil(this)">
-      <div class="conseil-toggle">+</div>
-      <div class="conseil-num">Conseil 04</div>
-      <div class="conseil-title">Poser des questions auxquelles il faut répondre</div>
-      <div class="conseil-teaser">Éviter les questions rhétoriques qui donnent la réponse avant même qu'on la pose.</div>
-      <div class="conseil-body">
-        <p>Les questions rhétoriques <strong>court-circuitent la réflexion</strong> des élèves. Elles ne leur permettent pas de s'engager dans leur propre raisonnement.</p>
-        <div class="ex-box">
-          <div class="ex-row">
-            <div class="ex-item closed" style="background:var(--amber-lt);color:var(--amber);border-color:#f0c090">
-              <span style="font-weight:700;display:block;font-size:.68rem;margin-bottom:3px">✗ Rhétorique</span>
-              Un carré n'a-t-il pas quatre côtés ?
-            </div>
-            <div class="ex-item open">
-              <span style="font-weight:700;display:block;font-size:.68rem;margin-bottom:3px">✓ Engage la réflexion</span>
-              Qu'est-ce qui distingue un carré des autres quadrilatères ?
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="conseil-card" style="--color:var(--plum)" onclick="toggleConseil(this)">
-      <div class="conseil-toggle">+</div>
-      <div class="conseil-num">Conseil 05</div>
-      <div class="conseil-title">Utiliser des verbes d'action (Bloom)</div>
-      <div class="conseil-teaser">Des verbes qui activent des processus cognitifs élevés : créer, analyser, justifier…</div>
-      <div class="conseil-body">
-        <p>Les verbes d'action incitent les élèves à <strong>communiquer leur raisonnement</strong> et à approfondir leur compréhension. Ils sont directement liés aux niveaux supérieurs de la taxonomie de Bloom.</p>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
-          <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">observer</span>
-          <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">évaluer</span>
-          <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">décider</span>
-          <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">conclure</span>
-          <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">comparer</span>
-          <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">relier</span>
-          <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">prédire</span>
-          <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">justifier</span>
-          <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">expliquer</span>
-          <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">distinguer</span>
-          <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">analyser</span>
-          <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">créer</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="conseil-card" style="--color:var(--rose)" onclick="toggleConseil(this)">
-      <div class="conseil-toggle">+</div>
-      <div class="conseil-num">Conseil 06</div>
-      <div class="conseil-title">Élargir la conversation à la classe</div>
-      <div class="conseil-teaser">Des questions qui dépassent le duo enseignant-élève pour créer un vrai discours mathématique.</div>
-      <div class="conseil-body">
-        <p>Le questionnement doit <strong>ouvrir les grandes idées à la discussion collective</strong>. Les conversations mathématiques doivent se produire entre élèves, pas seulement entre l'enseignant et un élève à la fois.</p>
-        <div class="ex-box" style="margin-top:12px;background:var(--rose-lt)">
-          <div class="ex-label" style="color:var(--rose)">💬 Formulations utiles</div>
-          <p style="font-size:.82rem;color:var(--rose);line-height:1.7">
-            • Qui peut expliquer la stratégie de _____ avec ses propres mots ?<br>
-            • Est-ce que quelqu'un a abordé le problème différemment ?<br>
-            • En quoi la solution de _____ ressemble-t-elle à la tienne ?
-          </p>
-        </div>
-      </div>
-    </div>
-
-    <div class="conseil-card" style="--color:var(--teal)" onclick="toggleConseil(this)">
-      <div class="conseil-toggle">+</div>
-      <div class="conseil-num">Conseil 07</div>
-      <div class="conseil-title">Garder les questions neutres</div>
-      <div class="conseil-teaser">Éviter les qualificatifs comme « facile » ou « difficile » qui influencent les élèves.</div>
-      <div class="conseil-body">
-        <p>Des expressions du visage, des gestes et un ton de voix peuvent aussi <strong>envoyer des signaux non voulus</strong> qui empêchent les élèves de réfléchir en profondeur.</p>
-        <div class="ex-box" style="margin-top:12px;background:var(--teal-lt)">
-          <div class="ex-label" style="color:var(--teal)">⚠️ À éviter</div>
-          <p style="font-size:.82rem;color:var(--teal)">
-            « C'est une question facile… » → décourage les élèves qui ne savent pas.<br>
-            « Voilà une question très difficile ! » → intimide avant même la réflexion.<br>
-            Sourire approbateur trop tôt → confirme avant que l'élève raisonne.
-          </p>
-        </div>
-      </div>
-    </div>
-
-    <div class="conseil-card" style="--color:var(--slate)" onclick="toggleConseil(this)">
-      <div class="conseil-toggle">+</div>
-      <div class="conseil-num">Conseil 08</div>
-      <div class="conseil-title">Allouer un temps de réflexion suffisant</div>
-      <div class="conseil-teaser">Attendre au moins 3 secondes après une question — la qualité des réponses augmente considérablement.</div>
-      <div class="conseil-body">
-        <p>Lorsque les enseignants laissent un <strong>temps de réflexion de 3 secondes ou plus</strong>, ils remarquent que :</p>
-        <ul style="margin:10px 0 0 16px;line-height:1.8;font-size:.83rem;color:var(--ink2)">
-          <li>les élèves moins confiants répondent plus souvent;</li>
-          <li>la qualité et la quantité des réponses augmentent;</li>
-          <li>les élèves formulent leurs pensées avec plus de précision.</li>
-        </ul>
-        <div class="ex-box" style="margin-top:12px;background:var(--slate-lt)">
-          <div class="ex-label" style="color:var(--slate)">🛠 Stratégies</div>
-          <p style="font-size:.82rem;color:var(--slate)">
-            <strong>Pense / Parle / Partage</strong> — temps individuel, puis en paires, puis en grand groupe.<br>
-            <strong>Prendre des tours</strong> — chaque élève s'exprime avant la discussion collective.
-          </p>
-        </div>
-      </div>
-    </div>
-
-  </div>
-  <div class="source-line">Source : Secrétariat de la littératie et de la numératie (2011). L'art de questionner de façon efficace. Édition spéciale du Secrétariat n° 21.</div>
-</div>
-
-<!-- ══════════ SECTION 2 : LES 3 PHASES ══════════ -->
-<div class="section" id="sec-phases">
-  <div class="sec-head">
-    <div class="sec-num">02</div>
-    <div>
-      <div class="sec-title">Le questionnement dans les 3 phases de la leçon</div>
-      <div class="sec-desc">Le but du questionnement varie selon la partie de la leçon. Cliquez sur chaque phase pour explorer les questions associées.</div>
-    </div>
-  </div>
-
-  <div class="phases-wrap">
-
-    <!-- AVANT -->
-    <div class="phase-card" style="--col:var(--amber)">
-      <div class="phase-header" onclick="togglePhase(this.parentElement)">
-        <div class="phase-badge" style="background:var(--amber)">A</div>
-        <div>
-          <div class="phase-tag">Phase 1 · Mise en train</div>
-          <div class="phase-name">Avant — Activer les connaissances</div>
-        </div>
-        <div class="phase-chevron">▾</div>
-      </div>
-      <div class="phase-body">
-        <div class="phase-intro">
-          La mise en train prépare les élèves <strong>cognitivement au problème de la leçon</strong>. L'enseignant cherche à activer les connaissances antérieures, à déterminer l'état de préparation des élèves et à évoquer des stratégies connues.
-        </div>
-        <div class="but-section">
-          <div class="but-label" style="--col:var(--amber)">But : Comprendre la tâche et son contexte</div>
-          <div class="q-list" style="--col:var(--amber)">
-            <div class="q-item">Quelle information vas-tu utiliser pour résoudre ce problème ?</div>
-          </div>
-        </div>
-        <div class="but-section">
-          <div class="but-label" style="--col:var(--amber)">But : Établir des liens avec l'apprentissage antérieur</div>
-          <div class="q-list" style="--col:var(--amber)">
-            <div class="q-item">Quel autre problème similaire à celui-ci as-tu déjà résolu ?</div>
-            <div class="q-item">Notons tout ce que tu sais au sujet de ______.</div>
-            <div class="q-item">Qu'est-ce que ces deux ______ ont en commun ? Qu'est-ce qui est unique à chacun ?</div>
-          </div>
-        </div>
-        <div class="ex-box" style="background:var(--amber-lt);margin-top:6px">
-          <div class="ex-label" style="color:var(--amber)">💡 À retenir</div>
-          <p style="font-size:.82rem;color:var(--amber);line-height:1.6">Une observation attentive à ce stade permet de calibrer le questionnement pour le reste de la leçon. C'est le bon moment pour que les élèves se posent des questions entre eux.</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- PENDANT -->
-    <div class="phase-card" style="--col:var(--teal)">
-      <div class="phase-header" onclick="togglePhase(this.parentElement)">
-        <div class="phase-badge" style="background:var(--teal)">P</div>
-        <div>
-          <div class="phase-tag">Phase 2 · Exploration</div>
-          <div class="phase-name">Pendant — Soutenir le raisonnement</div>
-        </div>
-        <div class="phase-chevron">▾</div>
-      </div>
-      <div class="phase-body">
-        <div class="phase-intro">
-          Les élèves travaillent à la résolution du problème. Les questions servent à <strong>clarifier le raisonnement, stimuler la communication et guider sans donner la réponse</strong>. Cette phase offre de multiples possibilités d'évaluation au fil de l'enseignement.
-        </div>
-        <div class="but-section">
-          <div class="but-label">But : Clarifier le raisonnement et la compréhension</div>
-          <div class="q-list" style="--col:var(--teal)">
-            <div class="q-item">Comment le sais-tu ?</div>
-            <div class="q-item">Qu'est-ce que cette partie représente dans ta solution ?</div>
-            <div class="q-item">Comment sais-tu que ta réponse est raisonnable ?</div>
-          </div>
-        </div>
-        <div class="but-section">
-          <div class="but-label">But : Accent sur la communication</div>
-          <div class="q-list" style="--col:var(--teal)">
-            <div class="q-item">Que pourrais-tu ajouter à ta solution pour la rendre plus claire pour le lecteur ?</div>
-            <div class="q-item">Comment peux-tu représenter ton raisonnement ?</div>
-          </div>
-        </div>
-        <div class="but-section">
-          <div class="but-label">But : Faire une hypothèse</div>
-          <div class="q-list" style="--col:var(--teal)">
-            <div class="q-item">Que se passerait-il si… ?</div>
-            <div class="q-item">Est-ce que cela fonctionne à tout coup ? Peux-tu penser à des exemples où cela ne fonctionnerait pas ?</div>
-          </div>
-        </div>
-        <div class="ex-box" style="background:var(--teal-lt);margin-top:6px">
-          <div class="ex-label" style="color:var(--teal)">⚠️ Important</div>
-          <p style="font-size:.82rem;color:var(--teal);line-height:1.6">Il peut arriver que le questionnement ne soit <strong>pas approprié</strong> — les élèves ont parfois besoin de temps pour persévérer dans leur raisonnement sans interruption. Commencer par écouter activement avant d'intervenir.</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- APRÈS -->
-    <div class="phase-card" style="--col:var(--slate)">
-      <div class="phase-header" onclick="togglePhase(this.parentElement)">
-        <div class="phase-badge" style="background:var(--slate)">O</div>
-        <div>
-          <div class="phase-tag">Phase 3 · Objectivation</div>
-          <div class="phase-name">Après — Consolider et généraliser</div>
-        </div>
-        <div class="phase-chevron">▾</div>
-      </div>
-      <div class="phase-body">
-        <div class="phase-intro">
-          L'enseignant coordonne le <strong>partage des solutions</strong> (bansho, échange mathématique, galerie des stratégies). Les questions guident les élèves pour établir des liens explicites entre solutions, concepts et stratégies, et formuler des généralisations.
-        </div>
-        <div class="but-section">
-          <div class="but-label">But : Clarifier les stratégies et la compréhension</div>
-          <div class="q-list" style="--col:var(--slate)">
-            <div class="q-item">Comment peux-tu arriver à la même réponse, mais d'une façon différente ?</div>
-            <div class="q-item">Comment pourrais-tu expliquer ce que _____ vient de nous dire avec tes propres mots ?</div>
-            <div class="q-item">Persuade-nous !</div>
-          </div>
-        </div>
-        <div class="but-section">
-          <div class="but-label">But : Raisonner mathématiquement</div>
-          <div class="q-list" style="--col:var(--slate)">
-            <div class="q-item">As-tu trouvé toutes les possibilités ? Comment le sais-tu ?</div>
-          </div>
-        </div>
-        <div class="but-section">
-          <div class="but-label">But : Comparer les solutions</div>
-          <div class="q-list" style="--col:var(--slate)">
-            <div class="q-item">En quoi cette solution est-elle similaire ou différente des autres ?</div>
-          </div>
-        </div>
-        <div class="but-section">
-          <div class="but-label">But : Synthétiser l'apprentissage</div>
-          <div class="q-list" style="--col:var(--slate)">
-            <div class="q-item">Qu'as-tu découvert au sujet de _____ tout en résolvant ce problème ?</div>
-            <div class="q-item">Qu'as-tu appris aujourd'hui ?</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- Quand donner de l'info -->
-  <div class="divider"></div>
-  <div style="background:var(--white);border:1.5px solid var(--line);border-radius:16px;padding:24px;margin-bottom:8px">
-    <div style="font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;margin-bottom:14px">🤔 Quand peut-on donner de l'information directement ?</div>
-    <p style="font-size:.85rem;color:var(--ink2);line-height:1.65;margin-bottom:14px">Selon Hiebert (2003), il y a 3 situations où l'enseignant peut transmettre de l'information sans compromettre le raisonnement :</p>
-    <div style="display:flex;flex-direction:column;gap:10px">
-      <div style="display:flex;gap:12px;background:var(--bg);border-radius:10px;padding:12px 14px">
-        <div style="font-family:'DM Mono',monospace;font-size:.75rem;font-weight:700;color:var(--teal);flex-shrink:0;padding-top:2px">①</div>
-        <div style="font-size:.83rem;color:var(--ink2);line-height:1.55"><strong>Notations conventionnelles</strong> — quand les élèves ont besoin du vocabulaire pour communiquer leur raisonnement (ex. : « Tu décris un triangle scalène »).</div>
-      </div>
-      <div style="display:flex;gap:12px;background:var(--bg);border-radius:10px;padding:12px 14px">
-        <div style="font-family:'DM Mono',monospace;font-size:.75rem;font-weight:700;color:var(--teal);flex-shrink:0;padding-top:2px">②</div>
-        <div style="font-size:.83rem;color:var(--ink2);line-height:1.55"><strong>Méthodes alternatives</strong> — lors de l'objectivation, présenter une stratégie non suggérée par les élèves, comme une <em>autre possibilité</em>, non la stratégie préférée.</div>
-      </div>
-      <div style="display:flex;gap:12px;background:var(--bg);border-radius:10px;padding:12px 14px">
-        <div style="font-family:'DM Mono',monospace;font-size:.75rem;font-weight:700;color:var(--teal);flex-shrink:0;padding-top:2px">③</div>
-        <div style="font-size:.83rem;color:var(--ink2);line-height:1.55"><strong>Concepts enchâssés</strong> — annoter les solutions des élèves pour rendre visibles les idées mathématiques implicites.</div>
-      </div>
-    </div>
-  </div>
-  <div class="source-line">Source : Hiebert, James (2003). Signposts for teaching mathematics through problem-solving.</div>
-</div>
-
-<!-- ══════════ SECTION 3 : INTENTIONS ══════════ -->
-<div class="section" id="sec-intentions">
-  <div class="sec-head">
-    <div class="sec-num">03</div>
-    <div>
-      <div class="sec-title">Questions et pistes selon l'intention pédagogique</div>
-      <div class="sec-desc">Ces banques de questions sont organisées par intention. Choisissez une catégorie pour explorer les questions et les pistes de réflexion pour les élèves.</div>
-    </div>
-  </div>
-
-  <div class="intent-tabs">
-    <button class="intent-tab active" onclick="showIntent('repres',this)">🖊 Représenter</button>
-    <button class="intent-tab" onclick="showIntent('objectiver',this)">🔍 Objectiver</button>
-    <button class="intent-tab" onclick="showIntent('liens',this)">🔗 Établir des liens</button>
-    <button class="intent-tab" onclick="showIntent('sentiments',this)">❤️ Attitudes</button>
-    <button class="intent-tab" onclick="showIntent('rapporter',this)">📣 Rapporter</button>
-    <button class="intent-tab" onclick="showIntent('predire',this)">🔮 Prédire / Inventer</button>
-  </div>
-
-  <!-- Représenter -->
-  <div class="intent-panel active" id="ip-repres">
-    <div class="intent-card" style="--col:var(--teal);--col-lt:var(--teal-lt)">
-      <div class="intent-head">
-        <div class="intent-ico">🖊</div>
-        <div>
-          <div class="intent-ttl">Amener les élèves à créer et partager leurs représentations mathématiques</div>
-        </div>
-      </div>
-      <div class="intent-body">
-        <p style="font-size:.8rem;color:var(--muted);margin-bottom:14px;font-style:italic">Ces questions aident les élèves à <strong>partager, montrer, décrire, démontrer et représenter</strong>.</p>
-        <div class="cols">
-          <div>
-            <div class="col-head">Questions de l'enseignant</div>
-            <div class="intent-q">Comment as-tu représenté ta réflexion (dessin, modèle, expression numérique) ?</div>
-            <div class="intent-q">Quelle est la meilleure façon de représenter ce que tu sais ?</div>
-            <div class="intent-q">Quelle stratégie as-tu utilisée ?</div>
-            <div class="intent-q">Comment vas-tu faire pour t'en souvenir la prochaine fois ?</div>
-            <div class="intent-q">Comment as-tu fait pour le montrer ?</div>
-          </div>
-          <div>
-            <div class="col-head">Pistes de réflexion pour les élèves</div>
-            <div class="intent-piste">J'ai décidé d'utiliser un(e)…</div>
-            <div class="intent-piste">___ est la meilleure façon de représenter la situation parce que…</div>
-            <div class="intent-piste">Je pourrais rendre cela plus clair en utilisant…</div>
-            <div class="intent-piste">Je peux m'en souvenir en…</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Objectiver -->
-  <div class="intent-panel" id="ip-objectiver">
-    <div class="intent-card" style="--col:var(--slate);--col-lt:var(--slate-lt)">
-      <div class="intent-head">
-        <div class="intent-ico">🔍</div>
-        <div><div class="intent-ttl">Amener les élèves à objectiver</div></div>
-      </div>
-      <div class="intent-body">
-        <p style="font-size:.8rem;color:var(--muted);margin-bottom:14px;font-style:italic">Ces questions aident les élèves à <strong>analyser, comparer, opposer, tester, sonder, classer</strong>.</p>
-        <div class="cols">
-          <div>
-            <div class="col-head">Questions de l'enseignant</div>
-            <div class="intent-q">Sur quelles opérations mathématiques portait ta recherche ?</div>
-            <div class="intent-q">Quelles questions t'es-tu posées pendant le travail ?</div>
-            <div class="intent-q">Pourquoi as-tu pris cette décision ou choisi cette stratégie ?</div>
-            <div class="intent-q">Quelles modifications as-tu faites pour résoudre le problème ?</div>
-            <div class="intent-q">Comment le sais-tu ?</div>
-          </div>
-          <div>
-            <div class="col-head">Pistes de réflexion pour les élèves</div>
-            <div class="intent-piste">Je me suis demandé…</div>
-            <div class="intent-piste">Je me sentais vraiment…</div>
-            <div class="intent-piste">Quand j'ai décidé de ___, je pensais…</div>
-            <div class="intent-piste">J'ai trouvé difficile de ___ parce que…</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Liens -->
-  <div class="intent-panel" id="ip-liens">
-    <div class="intent-card" style="--col:var(--sage);--col-lt:var(--sage-lt)">
-      <div class="intent-head">
-        <div class="intent-ico">🔗</div>
-        <div><div class="intent-ttl">Amener les élèves à établir des liens</div></div>
-      </div>
-      <div class="intent-body">
-        <p style="font-size:.8rem;color:var(--muted);margin-bottom:14px;font-style:italic">Ces questions aident les élèves à <strong>établir des liens, relier des idées, imaginer, identifier, comparer</strong>.</p>
-        <div class="cols">
-          <div>
-            <div class="col-head">Questions de l'enseignant</div>
-            <div class="intent-q">À quoi cela te fait-il penser ?</div>
-            <div class="intent-q">Peux-tu relier cela à d'autres idées mathématiques ?</div>
-            <div class="intent-q">Quand as-tu utilisé cette opération à la maison ? à l'école ? ailleurs ?</div>
-            <div class="intent-q">En quoi cela ressemble-t-il à quelque chose que tu as déjà fait ?</div>
-          </div>
-          <div>
-            <div class="col-head">Pistes de réflexion pour les élèves</div>
-            <div class="intent-piste">Cette nouvelle idée mathématique ressemble à…</div>
-            <div class="intent-piste">J'ai pensé à…</div>
-            <div class="intent-piste">J'ai déjà fait quelque chose comme cela avant quand…</div>
-            <div class="intent-piste">Je me rappelle quand nous…</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Sentiments -->
-  <div class="intent-panel" id="ip-sentiments">
-    <div class="intent-card" style="--col:var(--rose);--col-lt:var(--rose-lt)">
-      <div class="intent-head">
-        <div class="intent-ico">❤️</div>
-        <div><div class="intent-ttl">Partager sentiments, attitude et opinions envers les maths</div></div>
-      </div>
-      <div class="intent-body">
-        <p style="font-size:.8rem;color:var(--muted);margin-bottom:14px;font-style:italic">Ces questions aident les élèves à <strong>partager, réfléchir, décrire, comparer et raconter</strong>.</p>
-        <div class="cols">
-          <div>
-            <div class="col-head">Questions de l'enseignant</div>
-            <div class="intent-q">Qu'est-ce que tu aimerais savoir sur… ?</div>
-            <div class="intent-q">Qu'est-ce que tu penses des mathématiques ?</div>
-            <div class="intent-q">À quoi te font penser les mathématiques ?</div>
-            <div class="intent-q">Comment décrirais-tu les mathématiques ?</div>
-          </div>
-          <div>
-            <div class="col-head">Pistes de réflexion pour les élèves</div>
-            <div class="intent-piste">Si les mathématiques étaient un animal, ce serait…</div>
-            <div class="intent-piste">Ce que j'aime le plus dans les maths, c'est…</div>
-            <div class="intent-piste">J'ai besoin d'aide pour ___ parce que…</div>
-            <div class="intent-piste">Aujourd'hui, je me suis senti(e)…</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Rapporter -->
-  <div class="intent-panel" id="ip-rapporter">
-    <div class="intent-card" style="--col:var(--amber);--col-lt:var(--amber-lt)">
-      <div class="intent-head">
-        <div class="intent-ico">📣</div>
-        <div><div class="intent-ttl">Amener les élèves à rapporter leurs expériences</div></div>
-      </div>
-      <div class="intent-body">
-        <p style="font-size:.8rem;color:var(--muted);margin-bottom:14px;font-style:italic">Ces questions aident les élèves à <strong>raconter, décrire, expliquer, illustrer et résumer</strong>.</p>
-        <div class="cols">
-          <div>
-            <div class="col-head">Questions de l'enseignant</div>
-            <div class="intent-q">Comment as-tu résolu le problème ?</div>
-            <div class="intent-q">Quelle stratégie as-tu utilisée ?</div>
-            <div class="intent-q">Ta stratégie a-t-elle fonctionné ?</div>
-            <div class="intent-q">Qu'as-tu appris aujourd'hui ?</div>
-            <div class="intent-q">Que signifie pour toi le/la ___ ?</div>
-          </div>
-          <div>
-            <div class="col-head">Pistes de réflexion pour les élèves</div>
-            <div class="intent-piste">J'ai résolu le problème en…</div>
-            <div class="intent-piste">Ma stratégie a fonctionné parce que…</div>
-            <div class="intent-piste">À un petit enfant, je lui expliquerais que…</div>
-            <div class="intent-piste">Je peux représenter la situation par…</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Prédire -->
-  <div class="intent-panel" id="ip-predire">
-    <div class="intent-card" style="--col:var(--plum);--col-lt:var(--plum-lt)">
-      <div class="intent-head">
-        <div class="intent-ico">🔮</div>
-        <div><div class="intent-ttl">Prédire un résultat, inventer ou résoudre un problème</div></div>
-      </div>
-      <div class="intent-body">
-        <p style="font-size:.8rem;color:var(--muted);margin-bottom:14px;font-style:italic">Ces questions aident les élèves à <strong>créer, planifier, prédire, justifier, défendre, explorer et débattre</strong>.</p>
-        <div class="cols">
-          <div>
-            <div class="col-head">Questions de l'enseignant</div>
-            <div class="intent-q">Qu'arriverait-il si… ?</div>
-            <div class="intent-q">De quelle autre manière peux-tu résoudre le problème ?</div>
-            <div class="intent-q">Est-ce que ce serait la même chose si on utilisait des nombres différents ?</div>
-            <div class="intent-q">Comment pourrais-tu nous convaincre que… ?</div>
-            <div class="intent-q">Quelles sont les ressemblances entre l'addition et la multiplication ?</div>
-          </div>
-          <div>
-            <div class="col-head">Pistes de réflexion pour les élèves</div>
-            <div class="intent-piste">D'après la régularité, je pense que…</div>
-            <div class="intent-piste">Avec cet instrument, je pourrais…</div>
-            <div class="intent-piste">Un ___ ressemble à un ___ parce que…</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="source-line">Tiré du Guide d'enseignement efficace des mathématiques, de la maternelle à la 6e année, Fascicule 2, p. 111-114.</div>
-</div>
-
-<!-- ══════════ SECTION 4 : SYNTHÈSE ══════════ -->
-<div class="section" id="sec-synthese">
-  <div class="sec-head">
-    <div class="sec-num">04</div>
-    <div>
-      <div class="sec-title">Synthèse — L'essentiel à retenir</div>
-      <div class="sec-desc">Un résumé visuel des concepts clés pour ancrer votre pratique réflexive.</div>
-    </div>
-  </div>
-
-  <div class="formula-box">
-    <div class="formula-title">La structure d'une bonne question (Huinker et Freckman, 2004)</div>
-    <div class="formula-steps">
-      <div class="formula-step">
-        <div class="step-num">1</div>
-        <div class="step-label">Une invitation à réfléchir</div>
-        <div class="step-desc">Un début de question qui ouvre un espace de réflexion : « Pendant que tu examines… », « Lorsque tu penses à… »</div>
-      </div>
-      <div class="formula-step">
-        <div class="step-num">2</div>
-        <div class="step-label">Un processus cognitif</div>
-        <div class="step-desc">Un verbe d'action qui active la pensée : comparer, justifier, prédire, analyser, relier, expliquer…</div>
-      </div>
-      <div class="formula-step">
-        <div class="step-num">3</div>
-        <div class="step-label">Un sujet particulier</div>
-        <div class="step-desc">Le contenu mathématique spécifique lié aux grandes idées du programme-cadre.</div>
-      </div>
-    </div>
-    <div style="margin-top:18px;padding:14px;background:rgba(255,255,255,.07);border-radius:10px;font-size:.82rem;color:rgba(255,255,255,.65);line-height:1.6;border:1px solid rgba(255,255,255,.1)">
-      <em>« L'ordre des trois parties peut varier, mais toutes les trois sont nécessaires pour formuler une question efficace qui favorise la réflexion. »</em>
-    </div>
-  </div>
-
-  <div class="synth-grid">
-    <div class="synth-card">
-      <div class="synth-ico">🎯</div>
-      <div class="synth-title">Le but du questionnement</div>
-      <div class="synth-text">Non pas diriger vers une solution prédéterminée, mais aider les élèves à <strong>préciser leur raisonnement</strong> et à voir les liens entre les idées mathématiques.</div>
-    </div>
-    <div class="synth-card">
-      <div class="synth-ico">👂</div>
-      <div class="synth-title">L'écoute active d'abord</div>
-      <div class="synth-text">Commencer par écouter activement plutôt que de demander immédiatement aux élèves d'expliquer. Cela révèle davantage sur leur raisonnement (Storeygard, 2010).</div>
-    </div>
-    <div class="synth-card">
-      <div class="synth-ico">🌱</div>
-      <div class="synth-title">Une compétence qui se développe</div>
-      <div class="synth-text">L'acquisition de compétences en questionnement prend du temps et exige de la pratique. Le résultat est une compréhension approfondie des concepts par les élèves.</div>
-    </div>
-    <div class="synth-card">
-      <div class="synth-ico">⚖️</div>
-      <div class="synth-title">Questions fermées vs ouvertes</div>
-      <div class="synth-text">Les questions fermées freinent la communication. Les questions ouvertes favorisent <strong>intrinsèquement la différenciation</strong> — chaque élève répond selon son développement.</div>
-    </div>
-  </div>
-
-  <div class="verbes-box">
-    <div class="verbes-title">📚 Verbes d'action pour des questions de haut niveau (Bloom)</div>
-    <div class="verbes-grid">
-      <span class="verbe-chip" style="--col:var(--teal);--col-lt:var(--teal-lt)">observer</span>
-      <span class="verbe-chip" style="--col:var(--slate);--col-lt:var(--slate-lt)">évaluer</span>
-      <span class="verbe-chip" style="--col:var(--sage);--col-lt:var(--sage-lt)">décider</span>
-      <span class="verbe-chip" style="--col:var(--amber);--col-lt:var(--amber-lt)">conclure</span>
-      <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">remarquer</span>
-      <span class="verbe-chip" style="--col:var(--rose);--col-lt:var(--rose-lt)">résumer</span>
-      <span class="verbe-chip" style="--col:var(--teal);--col-lt:var(--teal-lt)">visualiser</span>
-      <span class="verbe-chip" style="--col:var(--slate);--col-lt:var(--slate-lt)">comparer</span>
-      <span class="verbe-chip" style="--col:var(--sage);--col-lt:var(--sage-lt)">relier</span>
-      <span class="verbe-chip" style="--col:var(--amber);--col-lt:var(--amber-lt)">contraster</span>
-      <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">prédire</span>
-      <span class="verbe-chip" style="--col:var(--rose);--col-lt:var(--rose-lt)">examiner</span>
-      <span class="verbe-chip" style="--col:var(--teal);--col-lt:var(--teal-lt)">interpréter</span>
-      <span class="verbe-chip" style="--col:var(--slate);--col-lt:var(--slate-lt)">distinguer</span>
-      <span class="verbe-chip" style="--col:var(--sage);--col-lt:var(--sage-lt)">expliquer</span>
-      <span class="verbe-chip" style="--col:var(--amber);--col-lt:var(--amber-lt)">décrire</span>
-      <span class="verbe-chip" style="--col:var(--plum);--col-lt:var(--plum-lt)">justifier</span>
-      <span class="verbe-chip" style="--col:var(--rose);--col-lt:var(--rose-lt)">analyser</span>
-      <span class="verbe-chip" style="--col:var(--teal);--col-lt:var(--teal-lt)">créer</span>
-      <span class="verbe-chip" style="--col:var(--slate);--col-lt:var(--slate-lt)">déduire</span>
-    </div>
-  </div>
-  <div class="source-line">Huinker et Freckman (2004). Focusing conversations to promote teacher thinking. Teaching Children Mathematics.</div>
-</div>
-
-<!-- ══════════ SECTION 5 : PRATIQUE ══════════ -->
-<div class="section" id="sec-pratique">
-  <div class="sec-head">
-    <div class="sec-num">05</div>
-    <div>
-      <div class="sec-title">Mise en pratique</div>
-      <div class="sec-desc">Outils interactifs pour transférer ces apprentissages dans votre classe.</div>
-    </div>
-  </div>
-
-  <div class="pratique-intro">
-    💡 <strong>Rappel :</strong> Les questions ouvertes indiquent aux élèves qu'on s'attend à une variété de réponses — et que c'est valorisé. En revanche, les questions oui/non fournissent peu d'information sur le niveau de compréhension.
-  </div>
-
-  <!-- Convertisseur -->
-  <div class="converter">
-    <div class="converter-title">🔄 Convertir une question fermée en question ouverte</div>
-    <div class="converter-desc">Entrez une question fermée (typique d'un manuel) et obtenez des suggestions pour la transformer en question ouverte favorisant la réflexion.</div>
-    <textarea class="converter-input" id="closedQ" placeholder="Ex. : Combien font 3 × 4 ?&#10;Ex. : Un quadrilatère a combien de côtés ?&#10;Ex. : 0,5 est-il plus grand que 0,25 ?"></textarea>
-    <br>
-    <button class="converter-btn" onclick="convertQuestion()">✦ Transformer en question ouverte</button>
-    <div class="convert-result" id="convertResult"></div>
-  </div>
-
-  <!-- Checklist -->
-  <div class="checklist-card">
-    <div class="checklist-title">✅ Liste de vérification — Avant ma leçon</div>
-    <div id="checkItems">
-      <div class="check-item" onclick="toggleCheck(this)">
-        <div class="check-box"></div>
-        <div class="check-text">J'ai résolu le problème de la leçon de plusieurs façons différentes.</div>
-      </div>
-      <div class="check-item" onclick="toggleCheck(this)">
-        <div class="check-box"></div>
-        <div class="check-text">J'ai identifié les grandes idées du programme-cadre que ce problème sollicite.</div>
-      </div>
-      <div class="check-item" onclick="toggleCheck(this)">
-        <div class="check-box"></div>
-        <div class="check-text">J'ai planifié au moins 3 questions ouvertes liées aux résultats d'apprentissage.</div>
-      </div>
-      <div class="check-item" onclick="toggleCheck(this)">
-        <div class="check-box"></div>
-        <div class="check-text">Mes questions utilisent des verbes d'action (comparer, justifier, prédire…).</div>
-      </div>
-      <div class="check-item" onclick="toggleCheck(this)">
-        <div class="check-box"></div>
-        <div class="check-text">J'ai prévu des questions pour chacune des 3 phases (avant, pendant, après).</div>
-      </div>
-      <div class="check-item" onclick="toggleCheck(this)">
-        <div class="check-box"></div>
-        <div class="check-text">Mes questions sont neutres (sans qualificatifs comme « facile » ou « difficile »).</div>
-      </div>
-      <div class="check-item" onclick="toggleCheck(this)">
-        <div class="check-box"></div>
-        <div class="check-text">J'ai prévu un temps de réflexion suffisant (≥ 3 secondes) après chaque question.</div>
-      </div>
-      <div class="check-item" onclick="toggleCheck(this)">
-        <div class="check-box"></div>
-        <div class="check-text">J'ai prévu des stratégies pour élargir la conversation à toute la classe.</div>
-      </div>
-    </div>
-    <div class="checklist-progress">
-      <div class="check-bar-wrap"><div class="check-bar" id="checkBar"></div></div>
-      <div class="check-pct" id="checkPct">0 %</div>
-    </div>
-  </div>
-
-</div>
-
-</div><!-- /main -->
-
+<header id="tete">
+ <h1>L’art de questionner</h1>
+ <button type="button" id="plein" aria-label="Plein écran"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Plein écran</span></button>
+ <nav aria-label="Parties de l’outil">
+  <button type="button" data-va="classe">S’exercer</button>
+  <button type="button" data-va="direct">En classe</button>
+  <button type="button" data-va="fiche">Préparer</button>
+  <button type="button" data-va="reperes">Repères</button>
+ </nav>
+</header>
+<main id="ici"></main>
+<footer id="credit"><p>Outil conçu par M. Rodrigue Oligny, EAO. Les élèves et leurs paroles sont inventés. Attentes et contenus d’apprentissage : Le curriculum de l’Ontario, Mathématiques (2020).</p></footer>
+<div id="avis" role="status" hidden></div>
+<div id="imprime"></div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script>
-"use strict";
+var PROG = {
+  "1re C2.3": ["C2. Démontrer sa compréhension des variables, des expressions, des égalités et des inégalités et mettre en application cette compréhension dans divers contextes.", "C2.3 déterminer et utiliser des relations d’équivalence comprenant des nombres naturels jusqu’à 50, dans divers contextes."],
+  "1re E1.1": ["E1. Décrire et représenter la forme, la position et le déplacement en se servant de propriétés géométriques et de relations spatiales pour s’orienter dans le monde qui l’entoure.", "E1.1 classer des solides et des figures planes selon un attribut à la fois et déterminer le critère de classement utilisé."],
+  "2e E2.3": ["E2. Comparer, estimer et déterminer des mesures dans divers contextes.", "E2.3 mesurer et tracer des longueurs en centimètres et en mètres en utilisant un instrument de mesure, et reconnaître les conséquences du choix d’un point de départ autre que zéro."],
+  "2e B2.3": ["B2. Utiliser ses connaissances des nombres et des opérations pour résoudre des problèmes mathématiques de la vie quotidienne.", "B2.3 utiliser des stratégies de calcul mental, y compris l’estimation, pour additionner des nombres naturels dont la somme est égale ou inférieure à 50 et pour soustraire des nombres égaux ou inférieurs à 50, et expliquer les stratégies utilisées."],
+  "3e B2.6": ["B2. Utiliser ses connaissances des nombres et des opérations pour résoudre des problèmes mathématiques de la vie quotidienne.", "B2.6 représenter la multiplication de nombres jusqu’à 10 × 10 et la division de nombres jusqu’à 100 ÷ 10, à l’aide d’une variété d’outils et de schémas, y compris des dispositions rectangulaires."],
+  "3e B1.6": ["B1. Démontrer sa compréhension des nombres et établir des liens avec leur utilisation dans la vie quotidienne.", "B1.6 utiliser des schémas pour représenter et résoudre des problèmes de partage équitable d’un tout pouvant comprendre jusqu’à 20 éléments entre 2, 3, 4, 5, 6, 8 et 10 personnes, incluant des problèmes dont le résultat est un nombre naturel, un nombre fractionnaire ou une fraction, et comparer les résultats."],
+  "4e B1.5": ["B1. Démontrer sa compréhension des nombres et établir des liens avec leur utilisation dans la vie quotidienne.", "B1.5 utiliser des schémas et des modèles pour représenter, comparer et ordonner des fractions représentant les portions individuelles provenant de deux scénarios de partage équitable d’une quantité entre n’importe quel regroupement de 2, 3, 4, 5, 6, 8 et 10 personnes."],
+  "4e E2.5": ["E2. Comparer, estimer et déterminer des mesures dans divers contextes.", "E2.5 utiliser la structure en rangées et en colonnes d’une disposition rectangulaire pour mesurer l’aire d’un rectangle et pour démontrer que l’aire d’un rectangle peut être calculée en multipliant sa base par sa hauteur."],
+  "5e B1.5": ["B1. Démontrer sa compréhension des nombres et établir des liens avec leur utilisation dans la vie quotidienne.", "B1.5 lire, représenter, comparer et ordonner des nombres décimaux jusqu’aux centièmes, dans divers contextes."],
+  "5e E2.6": ["E2. Comparer, estimer et déterminer des mesures dans divers contextes.", "E2.6 démontrer que des figures planes ayant la même aire peuvent avoir des périmètres différents et résoudre des problèmes connexes."],
+  "6e B2.10": ["B2. Utiliser ses connaissances des nombres et des opérations pour résoudre des problèmes mathématiques de la vie quotidienne.", "B2.10 diviser des nombres naturels par des fractions propres, à l’aide d’une variété d’outils et de stratégies."],
+  "6e B2.12": ["B2. Utiliser ses connaissances des nombres et des opérations pour résoudre des problèmes mathématiques de la vie quotidienne.", "B2.12 résoudre des problèmes comprenant des rapports, y compris des pourcentages et des taux, à l’aide d’outils et de stratégies appropriés."]
+};
 
-// ── Navigation tabs ──
-function showTab(name, btn) {
-  document.querySelectorAll('.section').forEach(function(s){ s.classList.remove('active'); });
-  document.querySelectorAll('.nav-tab').forEach(function(b){ b.classList.remove('active'); });
-  document.getElementById('sec-' + name).classList.add('active');
-  btn.classList.add('active');
-  window.scrollTo({ top: document.querySelector('.nav-bar').offsetTop - 2, behavior:'smooth' });
-}
+/* Un choix : g geste, d ce que dit l'enseignant, e réponse de l'élève, h humeur, a ce qu'on apprend, n commentaire, s la suite, q qui répond (nom, si ce n'est pas l'élève de la scène) */
+var SCENES = [
+{ id: "nora", nom: "Nora", an: "1re", code: "C2.3", pb: "Quel nombre va dans la case?", ouv: "C’est 8! 5 plus 3, ça fait 8.", h0: "content",
+  cache: "Le signe =, ça dit « écris la réponse ici ». J’ai calculé 5 + 3, j’ai écrit 8. Le + 2 qui reste, je ne sais pas à quoi il sert.",
+  c: [
+  { g: "explorer", d: "Raconte-moi ce que le signe égal te demande de faire ici.", e: "Il me dit d’écrire combien ça fait. Après le égal, c’est la place de la réponse.", h: "neutre", a: "Pour elle, le signe = veut dire « écris la réponse ».", n: "La question porte sur le signe, là où sa pensée se joue. Elle répond avec ses mots, pas avec les tiens.", s: [
+    { g: "explorer", d: "Et le + 2 qui reste là, qu’est-ce qu’il fait?", e: "Ben… je sais pas. Ah, attends. Avec lui, ça ferait 10 de ce côté-là!", h: "surpris", a: "Elle voit elle-même que les deux côtés ne valent pas la même chose.", n: "Tu ne lui dis pas qu’il y a une erreur. Tu pointes ce qu’elle a laissé de côté, et c’est elle qui trouve le 10." },
+    { g: "dire", d: "Le signe égal veut dire « pareil des deux côtés ». Donc, il faut un 6.", e: "OK. J’écris 6.", h: "neutre", a: "", n: "L’information est juste, et le sens d’un symbole, ça peut se dire. Mais en donnant aussi le 6, tu lui enlèves l’occasion de s’en servir." }
+  ] },
+  { g: "diriger", d: "5 plus 3, ça fait combien? Bon. Et combien plus 2, ça fait 8?", e: "Euh… 6?", h: "pense", a: "Elle sait trouver ce qui manque pour faire 8.", n: "Elle arrive à 6, par ton chemin. Elle a répondu à deux petits calculs sans savoir pourquoi ils vont ensemble.", s: [
+    { g: "explorer", d: "Pourquoi 6, et pas 8 comme tantôt?", e: "Parce que tu as dit plus 2. Mais moi, je pensais que la réponse allait tout de suite après le égal.", h: "neutre", a: "Elle croit que la réponse va tout de suite après le signe =.", n: "Tu reviens à sa première idée sans la lui reprocher. La vraie conversation commence là." },
+    { g: "juger", d: "Bravo! Le suivant : 4 + 5 = ☐ + 3.", e: "9!", h: "content", a: "Rien n’a bougé : la même idée revient au numéro suivant.", n: "Le 9 te le montre bien : elle avait suivi tes questions, pas changé d’idée." }
+  ] },
+  { g: "juger", d: "Presque. Regarde encore comme il faut.", e: "C’est pas 8? … 9? 10?", h: "gene", a: "", n: "« Presque » lui dit qu’elle se trompe, sans lui dire où regarder. Alors elle devine.", s: [
+    { g: "explorer", d: "Lis-moi toute la ligne à voix haute, jusqu’au bout.", e: "5 plus 3 égale… la case… plus 2. Ah, il y a un plus 2 après!", h: "surpris", a: "Elle s’était arrêtée au signe =. Le + 2 ne comptait pas pour elle.", n: "Relire ne donne aucune réponse. Pourtant, elle voit maintenant l’égalité au complet." },
+    { g: "diriger", d: "Compte sur tes doigts : 5, puis 3.", e: "6, 7, 8. C’est 8, je l’avais!", h: "gene", a: "Elle additionne bien.", n: "Tu vérifies un calcul qui était déjà bon. Le signe =, lui, attend toujours." }
+  ] } ] },
 
-// ── Conseil cards ──
-function toggleConseil(card) {
-  var wasOpen = card.classList.contains('open');
-  document.querySelectorAll('.conseil-card').forEach(function(c){ c.classList.remove('open'); });
-  if (!wasOpen) card.classList.add('open');
-}
+{ id: "theo", nom: "Théo", an: "1re", code: "E1.1", pb: "Mets ensemble les figures qui vont ensemble.", ouv: "Ça, c’est les triangles. Lui, c’en est pas un, il est à l’envers.", h0: "neutre",
+  cache: "Un triangle, c’est une pointe en haut et du plat en bas, comme un toit. Je n’ai pas pensé à compter les côtés pour décider.",
+  c: [
+  { g: "explorer", d: "Qu’est-ce qu’il faut pour être dans ta famille des triangles?", e: "Il faut une pointe en haut, comme un toit. Et c’est plat en bas.", h: "neutre", a: "Sa règle : une pointe en haut, du plat en bas.", n: "Il a un critère. Ce n’est pas celui des mathématiques, mais il est clair, et tu ne l’aurais pas deviné.", s: [
+    { g: "explorer", d: "Je tourne la feuille. Est-ce que ta famille change?", e: "Là, lui, il a un toit! Mais les autres sont tombés… C’est les mêmes cartes, pourtant.", h: "surpris", a: "Il remarque que tourner une figure ne devrait pas la changer.", n: "Un geste, une question. Son propre critère se met à l’embêter, sans que tu le contredises." },
+    { g: "dire", d: "Un triangle, c’est trois côtés droits qui se referment. Compte ceux de cette carte-là.", e: "1, 2, 3. OK, c’est un triangle.", h: "neutre", a: "Il sait compter les côtés d’une figure.", n: "Le nom et la définition, ça se dit : personne ne les invente. Reste à voir si la pointe en haut compte encore pour lui." }
+  ] },
+  { g: "diriger", d: "Combien de côtés a-t-il? Et les autres? Alors, c’est un…?", e: "Trois… trois… triangle?", h: "pense", a: "Il sait compter les côtés d’une figure.", n: "Ta phrase à compléter fait presque tout le travail. Son point d’interrogation te demande si c’est ça que tu voulais.", s: [
+    { g: "explorer", d: "Tu avais une raison de le mettre à part. C’était quoi?", e: "Il est à l’envers. Il tient pas debout.", h: "neutre", a: "La position de la figure compte dans son classement.", n: "Tu prends sa première idée au sérieux, et il te la donne tout de suite." },
+    { g: "attendre", d: "Tu ne dis rien.", e: "Triangle… mais il est quand même à l’envers, lui.", h: "pense", a: "Le mot « triangle » n’a pas effacé son idée : à l’envers, ça le dérange encore.", n: "Tu n’as rien dit, et il a ajouté la partie qui comptait." }
+  ] },
+  { g: "elargir", d: "Montre ton classement à ta voisine. Est-ce qu’elle ferait pareil?", e: "Elle dit que c’en est un, parce qu’il a trois pointes. Moi, je trouve qu’il tombe.", h: "pense", a: "Il y a deux critères sur la table : le nombre de pointes et la position.", n: "L’autre idée arrive d’un autre élève. Théo peut la discuter, ce qu’il ferait moins avec toi.", s: [
+    { g: "explorer", d: "Vous avez deux règles. Laquelle marche encore si je tourne la feuille?", e: "Trois pointes, ça marche. La mienne, ça dépend comment on la tient.", h: "surpris", a: "Il compare deux critères et garde celui qui tient.", n: "Tu proposes un test, pas un verdict. C’est lui qui tranche." },
+    { g: "juger", d: "Elle a raison, Théo.", e: "Ah. OK.", h: "gene", a: "", n: "La discussion venait de partir. Ton verdict la ferme, et Théo range son idée sans l’avoir examinée." }
+  ] } ] },
 
-// ── Phase cards ──
-function togglePhase(card) {
-  card.classList.toggle('open');
-}
+{ id: "malik", nom: "Malik", an: "2e", code: "E2.3", pb: "Quelle est la longueur du crayon?", ouv: "9 centimètres.", h0: "content",
+  cache: "Je regarde où le crayon finit et je lis le nombre. D’habitude, ça marche! Personne ne m’a jamais donné un crayon qui ne partait pas de 0.",
+  c: [
+  { g: "explorer", d: "Montre-moi avec ton doigt où tu vois les 9 centimètres.", e: "Ici. Le crayon arrive au 9.", h: "neutre", a: "Il lit le nombre où le crayon finit.", n: "Tu lui demandes de montrer plutôt que d’expliquer. Pour un élève qui cherche ses mots, c’est souvent plus facile.", s: [
+    { g: "explorer", d: "Et il part d’où, ce crayon?", e: "Du 2… Ah! Il y a pas de crayon ici. Faut enlever ce bout-là.", h: "surpris", a: "Il voit que le point de départ compte autant que l’arrivée.", n: "Une question courte, collée à ce qu’il vient de montrer. Il se corrige tout seul." },
+    { g: "diriger", d: "Compte les espaces entre 2 et 9.", e: "1, 2, 3, 4, 5, 6, 7. C’est 7.", h: "neutre", a: "Il sait compter les centimètres un à un.", n: "La réponse est bonne et la méthode aussi, mais c’est toi qui as remarqué le 2. La prochaine règle mal placée dira s’il le voit." }
+  ] },
+  { g: "dire", d: "Attention, il faut toujours placer le zéro au bout du crayon.", e: "OK. Je recommence… 7.", h: "neutre", a: "Il sait bien placer sa règle.", n: "Le conseil est utile. Il contourne pourtant le problème : que fera Malik d’une règle cassée?", s: [
+    { g: "explorer", d: "Tantôt 9, maintenant 7. C’est le même crayon, non?", e: "Oui… Tantôt, il partait du 2. J’en ai compté 2 de trop!", h: "surpris", a: "Il explique lui-même l’écart entre ses deux réponses.", n: "Deux réponses pour un seul crayon, ça intrigue. Tu le laisses régler l’énigme." },
+    { g: "juger", d: "Parfait. Fais la même chose pour les autres.", e: "OK.", h: "neutre", a: "", n: "Il mesurera sans doute bien. Tu ne sais pas encore ce qu’il pense quand le crayon ne part pas de 0." }
+  ] },
+  { g: "juger", d: "Es-tu certain?", e: "Euh… 10?", h: "gene", a: "", n: "Quand on pose cette question seulement après une erreur, l’élève comprend le code : il change sa réponse.", s: [
+    { g: "explorer", d: "Je demande ça même quand c’est juste. Comment as-tu trouvé 9?", e: "J’ai regardé où le crayon finit. C’est écrit 9.", h: "neutre", a: "Il lit le nombre où le crayon finit.", n: "Tu désamorces le piège, puis tu reviens à sa première réponse, celle qui avait une raison." },
+    { g: "diriger", d: "Non. Regarde où ça commence.", e: "Ah, au 2. Donc… 9 moins 2, 7?", h: "pense", a: "Une fois le départ montré, il sait l’enlever.", n: "Tu as pointé l’endroit exact. Il a su s’en servir, mais il n’a pas eu à le remarquer." }
+  ] } ] },
 
-// ── Intent tabs ──
-function showIntent(name, btn) {
-  document.querySelectorAll('.intent-panel').forEach(function(p){ p.classList.remove('active'); });
-  document.querySelectorAll('.intent-tab').forEach(function(b){ b.classList.remove('active'); });
-  document.getElementById('ip-' + name).classList.add('active');
-  btn.classList.add('active');
-}
+{ id: "ines", nom: "Inès", an: "2e", code: "B2.3", pb: "Calcule de tête.", ouv: "43.", h0: "neutre",
+  cache: "J’ai pris 2 dans le 15 pour faire 30, puis j’ai ajouté 13. Ma réponse est bonne… mais je n’ai pas fait les colonnes. C’est peut-être tricher?",
+  c: [
+  { g: "explorer", d: "Qu’est-ce qui s’est passé dans ta tête pour arriver là?", e: "J’ai pris 2 dans le 15, pour faire 30. Après, 30 plus 13.", h: "neutre", a: "Elle complète la dizaine : 28 + 2, puis + 13.", n: "Une bonne réponse mérite autant de curiosité qu’une mauvaise. Tu viens de trouver une stratégie à partager.", s: [
+    { g: "explorer", d: "Ton idée marcherait-elle avec 39 + 24?", e: "Oui! J’en prends 1, ça fait 40, plus 23. 63!", h: "content", a: "Elle choisit combien déplacer selon le nombre.", n: "Tu ne vérifies pas la réponse, tu éprouves la stratégie. Elle la transpose sans aide." },
+    { g: "elargir", d: "Qui peut redire l’idée d’Inès dans ses mots?", e: "Samuel dit que j’ai volé 2 au 15 pour le donner au 28. C’est ça! C’est pas tricher?", h: "surpris", a: "Elle se demandait si sa façon de faire était permise.", n: "La stratégie passe à la classe. Une inquiétude sort aussi, qu’aucune question sur le calcul n’aurait révélée." }
+  ] },
+  { g: "juger", d: "Bravo! Excellent!", e: "Merci.", h: "content", a: "", n: "Elle est contente, toi aussi. Tu ne sais pas comment elle a fait, et elle n’a pas eu à se le dire.", s: [
+    { g: "explorer", d: "Et si quelqu’un te disait que c’est 33, tu lui répondrais quoi?", e: "Que ça se peut pas. 28, c’est presque 30, et il reste encore 13.", h: "content", a: "Elle se sert de 30 comme repère pour juger une réponse.", n: "Il n’est pas trop tard. Défendre sa réponse devant une autre l’amène à sortir son raisonnement." },
+    { g: "attendre", d: "Tu restes là, sans rien dire.", e: "… J’ai fait 30 plus 13. C’est correct, faire ça?", h: "gene", a: "Elle complète la dizaine et se demande si c’est permis.", n: "Après un bravo, on s’en va d’habitude. Cette fois tu restes, et elle continue." }
+  ] },
+  { g: "diriger", d: "As-tu mis ta retenue au-dessus des dizaines?", e: "Euh… j’ai pas fait de retenue.", h: "gene", a: "Elle n’a pas posé le calcul en colonnes.", n: "Ta question suppose ta méthode. Elle comprend surtout que la sienne n’était pas celle qu’on attendait.", s: [
+    { g: "explorer", d: "Tant mieux, je veux voir la tienne. Par quoi as-tu commencé?", e: "Par le 28. Je voulais faire 30, alors j’ai pris 2 dans le 15.", h: "content", a: "Elle complète la dizaine : 28 + 2, puis + 13.", n: "Tu te rattrapes en une phrase. « Par quoi as-tu commencé? » est une porte facile à pousser." },
+    { g: "diriger", d: "Fais-le en colonnes, pour être sûre.", e: "OK… 8 plus 5, 13, je retiens 1… 43. Pareil.", h: "neutre", a: "Elle sait aussi se servir de l’algorithme.", n: "Tu confirmes la réponse et tu perds la stratégie. La prochaine fois, elle gardera peut-être sa façon de faire pour elle." }
+  ] } ] },
 
-// ── Checklist ──
-function toggleCheck(item) {
-  item.classList.toggle('checked');
-  updateCheckProgress();
-}
+{ id: "samuel", nom: "Samuel", an: "3e", code: "B2.6", pb: "6 × 7", ouv: "41. Je savais 5 × 7, alors j’en ai ajouté.", h0: "neutre",
+  cache: "5 × 7, je le sais : 35. Pour 6 × 7, il en faut un peu plus. Comme on dit « 6 fois », j’ai ajouté 6. Je n’ai pas vu que c’étaient des rangées de 7.",
+  c: [
+  { g: "explorer", d: "Dessine-moi ton 5 × 7. Où est ce que tu as ajouté?", e: "Là, 5 rangées de 7. Puis en dessous, ma rangée de 6… Hé, elle est trop courte!", h: "surpris", a: "Il ajoutait 6. Le dessin lui montre que les rangées comptent 7.", n: "Le dessin pose la question à ta place. Il voit la rangée trop courte par lui-même.", s: [
+    { g: "explorer", d: "Alors, qu’est-ce qu’on ajoute quand on passe de 5 à 6 rangées?", e: "Une rangée au complet. 7. Donc 42.", h: "content", a: "Il relie « une fois de plus » à une rangée entière.", n: "Tu l’amènes à dire la règle qu’il vient de voir. C’est elle qui resservira pour 6 × 8." },
+    { g: "juger", d: "C’est ça, 42! Tu vois, quand on dessine, c’est plus facile.", e: "Oui. Je vais toujours dessiner.", h: "content", a: "", n: "Il retient qu’il faut dessiner. L’idée de la rangée entière était juste là, et c’est toi qui as conclu." }
+  ] },
+  { g: "diriger", d: "5 × 7, c’est 35. On ajoute un groupe de 7. Donc, 35 plus 7…?", e: "42.", h: "neutre", a: "Il sait additionner 35 et 7.", n: "Tu as posé la question et donné la réponse dans le même souffle. Il restait une addition.", s: [
+    { g: "explorer", d: "Essaie 6 × 8, en partant de 5 × 8.", e: "40… plus 6? Non, plus 8. C’est des groupes de 8.", h: "pense", a: "Il hésite encore entre 6 et 8, puis se reprend.", n: "Un cas voisin te dit ce que le premier 42 ne disait pas : l’idée se forme, elle n’est pas encore solide." },
+    { g: "attendre", d: "Tu ne dis rien.", e: "42… Mais pourquoi 7? Moi, j’avais mis 6.", h: "pense", a: "Il avait ajouté 6 et ne sait pas pourquoi c’est 7.", n: "Le silence lui laisse le temps de ne pas comprendre, et de le dire." }
+  ] },
+  { g: "explorer", d: "Partir de 5 × 7, bonne idée. Qu’est-ce que tu as ajouté, et pourquoi?", e: "6, parce que c’est « 6 fois ». Il m’en manquait.", h: "neutre", a: "Il ajoute 6 parce que la question dit « 6 fois ».", n: "Tu nommes ce qui est solide dans sa démarche, puis tu demandes la suite. Il te donne la raison exacte.", s: [
+    { g: "explorer", d: "6 fois quoi?", e: "6 fois… 7. Des paquets de 7! Il manque un paquet.", h: "surpris", a: "Il relie « une fois de plus » à un paquet entier de 7.", n: "La question la plus courte de la scène est celle qui débloque tout." },
+    { g: "dire", d: "Il fallait ajouter 7, pas 6.", e: "Ah oui. 42.", h: "neutre", a: "", n: "Il dit « ah oui » et corrige. Rien ne t’indique qu’il a compris pourquoi." }
+  ] } ] },
 
-function updateCheckProgress() {
-  var items = document.querySelectorAll('.check-item');
-  var done  = document.querySelectorAll('.check-item.checked').length;
-  var pct   = Math.round(done / items.length * 100);
-  document.getElementById('checkBar').style.width = pct + '%';
-  document.getElementById('checkPct').textContent = pct + '\u00A0%';
-}
+{ id: "jade", nom: "Jade", an: "3e", code: "B1.6", pb: "Quatre amis se partagent 3 carrés aux dattes. Chacun en reçoit autant. Combien?", ouv: "…", h0: "gene",
+  cache: "J’ai compris l’histoire. Mais 3 carrés pour 4 amis, il y en a un qui n’aura rien. Partager, c’est en donner un chacun. Est-ce qu’on a le droit de les couper?",
+  c: [
+  { g: "attendre", d: "Tu te places à sa hauteur et tu attends.", e: "… Y en a pas assez.", h: "gene", a: "Ce qui la bloque : il y a moins de carrés que d’amis.", n: "Une toute petite phrase, et c’est le cœur du problème. Une question de plus l’aurait peut-être couverte.", s: [
+    { g: "explorer", d: "Pas assez pour quoi?", e: "Pour en donner un chacun. Il y en a 3, et ils sont 4.", h: "neutre", a: "Partager, pour elle, c’est donner un carré entier à chacun.", n: "Tu reprends ses mots à elle. Tu sais maintenant ce que « partager » veut dire pour Jade." },
+    { g: "dire", d: "Tu peux couper les carrés, tu sais.", e: "Ah! On a le droit?", h: "surpris", a: "Elle ne savait pas qu’elle pouvait couper.", n: "Une permission, ça se donne. Tout le problème reste à résoudre, et c’est elle qui le fera." }
+  ] },
+  { g: "explorer", d: "Raconte-moi l’histoire dans tes mots.", e: "Il y a 4 amis. Ils ont 3 carrés. Ils veulent tous la même chose.", h: "neutre", a: "Elle a compris la situation.", n: "Devant un silence, commence par l’histoire et non par la solution. C’est une question à laquelle elle peut répondre.", s: [
+    { g: "explorer", d: "Et où est-ce que ça bloque?", e: "Ça marche pas. Il y en a un qui en aurait pas.", h: "gene", a: "Elle bloque parce qu’elle donne un carré entier à chacun.", n: "Tu lui demandes de situer le blocage. Le nommer, c’est déjà avancer." },
+    { g: "diriger", d: "Bien. Coupe chaque carré en 4, maintenant.", e: "OK… J’ai 12 morceaux.", h: "neutre", a: "Elle sait couper en quarts.", n: "Elle comprenait la situation. Couper en 4, c’était l’idée à trouver, et tu l’as trouvée pour elle." }
+  ] },
+  { g: "diriger", d: "Qu’est-ce qu’on fait quand on partage? On di…?", e: "On divise?", h: "pense", a: "", n: "Elle a complété ton mot. Ça ressemble à une réponse; c’est une devinette réussie.", s: [
+    { g: "explorer", d: "Montre-moi avec les carrés ce que ça voudrait dire, ici.", e: "Un pour elle, un pour lui, un pour lui… et elle, elle en a pas.", h: "gene", a: "Elle distribue des carrés entiers et voit que ça bloque.", n: "Tu passes du mot au geste. Le blocage devient visible, pour elle et pour toi." },
+    { g: "diriger", d: "C’est ça! Alors, 3 divisé par 4?", e: "…", h: "gene", a: "", n: "Cette question-là est plus difficile que le problème de départ. Jade retourne au silence." }
+  ] } ] },
 
-// ── Question converter ──
-var CONVERSIONS = [
-  { closed: /\bcombien font\b/i, open: 'Donne-moi au moins trois façons différentes d\'obtenir {n}. Explique ton raisonnement.' },
-  { closed: /\bcombien\b.*(côtés|angles)/i, open: 'Que remarques-tu au sujet des côtés et des angles de cette figure ? En quoi est-elle différente des autres figures que tu connais ?' },
-  { closed: /\best-il.*(plus grand|plus petit|égal)/i, open: 'Comment peux-tu décider lequel de ces deux nombres est le plus grand ? Représente ta réponse de deux façons différentes.' },
-  { closed: /\bgraphique\b.*\bcombien\b/i, open: 'Que remarques-tu dans ce graphique ? Quelles questions ce graphique te pose-t-il ?' },
-  { closed: /\bquelle\b.*(est la réponse|est le résultat)/i, open: 'Y a-t-il plus d\'une réponse possible ? Comment le sais-tu ? Justifie ta réponse.' },
-  { closed: /\bcalcule\b/i, open: 'Montre au moins deux stratégies différentes pour résoudre ce problème. Laquelle te semble la plus efficace ? Pourquoi ?' },
-  { closed: /\bvrai\b.*\bfaux\b|\bfaux\b.*\bvrai\b/i, open: 'Est-ce que cet énoncé est toujours vrai ? Dans quelles situations est-il vrai ou faux ? Donne des exemples.' },
-  { closed: /\bquels\b.*\bnombres\b|\bquel\b.*\bnombre\b/i, open: 'Quels nombres correspondraient à cette description ? Y en a-t-il plusieurs ? Comment peux-tu les trouver tous ?' },
+{ id: "yasmine", nom: "Yasmine", an: "4e", code: "B1.5", pb: "Deux tables, deux pizzas pareilles. À quelle table reçoit-on la plus grosse part?", ouv: "La table de 6. Un sixième, c’est plus gros.", h0: "content",
+  cache: "6, c’est plus grand que 4, donc un sixième est plus grand qu’un quart. Je sais aussi que plus on est de monde, moins on a de pizza. Je n’ai juste pas mis les deux idées ensemble.",
+  c: [
+  { g: "explorer", d: "Dessine les deux pizzas. Où est la part d’une personne?", e: "J’en coupe une en 6, l’autre en 4… Ah ben. Celle-là est plus mince.", h: "surpris", a: "Elle sait représenter un sixième et un quart.", n: "Tu ne lui dis pas que sa réponse cloche. Son dessin s’en charge.", s: [
+    { g: "explorer", d: "Ton dessin et ta réponse ne disent pas la même chose. Lequel crois-tu?", e: "Le dessin. 6, c’est le nombre de morceaux. Plus il y en a, plus ils sont petits.", h: "content", a: "Elle donne un sens au nombre du bas.", n: "Tu nommes la contradiction et tu la lui laisses. C’est elle qui formule la règle." },
+    { g: "diriger", d: "Donc, plus le nombre du bas est grand, plus la part est…?", e: "Petite.", h: "neutre", a: "", n: "La règle est de toi; elle n’a ajouté qu’un mot. Saurait-elle l’expliquer demain?" }
+  ] },
+  { g: "explorer", d: "Tu as très faim. À quelle table t’assois-tu?", e: "À celle de 4! On est moins… Oh. Mais 6, c’est plus grand.", h: "pense", a: "Elle sait que moins on est nombreux, plus on en a.", n: "Tu pars de ce que la vie lui a appris. Ses deux idées se rencontrent enfin.", s: [
+    { g: "attendre", d: "Tu la laisses démêler ça.", e: "6, c’est les personnes. Un sixième, c’est ma part si on est 6. C’est plus petit!", h: "content", a: "Elle relie le nombre du bas au nombre de personnes.", n: "Le plus dur était de ne pas finir la phrase pour elle." },
+    { g: "dire", d: "Exact, donc un quart est plus grand qu’un sixième.", e: "OK, un quart.", h: "neutre", a: "", n: "Tu arrives à la conclusion une phrase avant elle." }
+  ] },
+  { g: "juger", d: "Non. Avec les fractions, rappelle-toi, c’est le contraire.", e: "Ah oui, c’est toujours le contraire.", h: "gene", a: "Elle retient une règle : « c’est toujours le contraire ».", n: "Le truc règle ce numéro et en gâchera d’autres. Entre 5/6 et 3/4, par exemple, la plus grande a le plus gros nombre en bas.", s: [
+    { g: "explorer", d: "Toujours? Essaie avec 5/6 et 1/4.", e: "5/6, c’est presque toute la pizza. C’est plus grand! Donc… pas toujours.", h: "surpris", a: "Elle voit que le nombre du haut compte aussi.", n: "Un seul contre-exemple, et elle limite elle-même la règle que tu avais donnée trop vite." },
+    { g: "juger", d: "Voilà. Retiens-le bien pour le test.", e: "OK. Le contraire.", h: "neutre", a: "", n: "Elle part avec un truc. Il marchera jusqu’au jour où les nombres du haut seront différents." }
+  ] } ] },
+
+{ id: "leo", nom: "Léo", an: "4e", code: "E2.5", pb: "Quelle est l’aire de ce rectangle?", ouv: "J’ai fini! 24. C’est bon?", h0: "content",
+  cache: "L’aire, c’est toujours « fois ». Je prends les nombres sur les côtés et je multiplie. 24 quoi? Euh… Et si la figure avait plus de côtés, je multiplierais tout?",
+  c: [
+  { g: "explorer", d: "Où est-ce qu’on peut voir le 4 et le 6 dans ta figure?", e: "Ben, sur les côtés. C’est écrit.", h: "neutre", a: "Pour lui, 4 et 6 sont des étiquettes posées sur les côtés.", n: "Tu ne réponds pas à « c’est bon? », tu lui donnes de quoi chercher. Sa réponse est courte, et elle t’en dit long.", s: [
+    { g: "explorer", d: "Dessine ce que tu comptes quand tu dis 24.", e: "Des carrés. Il y en a 6 par rangée… et 4 rangées. C’est pour ça, « fois »!", h: "surpris", a: "Il relie la multiplication aux rangées de carrés.", n: "Il découvre pourquoi la formule marche. Il s’en souviendra mieux que d’un rappel." },
+    { g: "explorer", d: "24 quoi?", e: "24 centimètres.", h: "neutre", a: "Il parle de centimètres : il ne pense pas encore à une surface.", n: "Une question fermée peut rendre service. Celle-là te montre, en deux mots, ce qui manque." }
+  ] },
+  { g: "juger", d: "Oui, c’est bon!", e: "Yé! Je fais quoi, là?", h: "content", a: "", n: "Il a obtenu ce qu’il voulait : passer au suivant. A-t-il compris l’aire, ou multiplié deux nombres? Tu ne le sais pas.", s: [
+    { g: "explorer", d: "Prépare une preuve pour quelqu’un qui n’a jamais entendu parler de l’aire.", e: "Je lui dirais : fais fois. … Mais il va me demander pourquoi. Attends.", h: "pense", a: "Il connaît la règle et s’aperçoit qu’il ne peut pas l’expliquer.", n: "L’élève qui a fini reçoit une vraie tâche, et non une feuille de plus. Il trouve le trou lui-même." },
+    { g: "diriger", d: "Fais les numéros 3 à 8.", e: "OK. Facile, c’est toujours fois.", h: "content", a: "Sa règle : « l’aire, c’est toujours fois ».", n: "Six numéros de plus pour pratiquer la même recette. Au moins, il vient de te la dire." }
+  ] },
+  { g: "explorer", d: "À toi de me le dire. Comment pourrais-tu vérifier autrement?", e: "Je pourrais… compter les carrés? Il y en a pas, sur la feuille.", h: "pense", a: "Il sait que l’aire a un rapport avec des carrés.", n: "Tu lui rends le jugement. Tant que tu es la seule façon de savoir, il devra toujours te le demander.", s: [
+    { g: "explorer", d: "Qu’est-ce qu’il te faudrait pour les compter?", e: "Faudrait que je les trace… 6 dans une rangée, 4 rangées. Ah, 4 fois 6!", h: "surpris", a: "Il relie la multiplication aux rangées de carrés.", n: "Il ne manquait pas grand-chose, et c’est lui qui l’a trouvé." },
+    { g: "juger", d: "Laisse faire, c’est bon, 24.", e: "Je le savais!", h: "content", a: "", n: "Il commençait à chercher. La réponse est arrivée juste au moment où la question se mettait à travailler." }
+  ] } ] },
+
+{ id: "aicha", nom: "Aïcha", an: "5e", code: "B1.5", pb: "Quel nombre est le plus grand?", ouv: "0,7 est plus grand.", h0: "content",
+  cache: "Des dixièmes, c’est plus gros que des centièmes. Donc un nombre avec un seul chiffre après la virgule est toujours plus grand. Entre 0,2 et 0,45? Je dirais 0,2!",
+  c: [
+  { g: "explorer", d: "Que répondrais-tu à quelqu’un qui pense que c’est 0,45?", e: "Que 45, c’est des centièmes, c’est tout petit. 7, c’est des dixièmes, c’est plus gros.", h: "content", a: "Elle compare la taille des parts, sans parler de leur nombre.", n: "L’explication a l’air juste. Écoute bien : elle parle de la grosseur des morceaux, jamais de combien il y en a.", s: [
+    { g: "explorer", d: "Et entre 0,2 et 0,45, tu dirais quoi?", e: "0,2. C’est des dixièmes.", h: "content", a: "Sa règle : des dixièmes, c’est toujours plus grand.", n: "Un seul autre exemple, bien choisi, et l’idée cachée sort au grand jour. Sans lui, tu passais au numéro suivant." },
+    { g: "juger", d: "Exactement, les dixièmes sont plus gros.", e: "OK!", h: "content", a: "", n: "Tu as entendu la partie vraie et confirmé tout le reste avec elle. Son idée en sort renforcée." }
+  ] },
+  { g: "diriger", d: "Oui! Et pourquoi? Parce que 0,7, c’est comme 0,70, hein?", e: "Oui, c’est ça.", h: "neutre", a: "", n: "Tu poses la question, tu y réponds et tu demandes son accord. Elle est polie : elle dit oui.", s: [
+    { g: "explorer", d: "Oublie ce que je viens de dire. Toi, tu avais regardé quoi?", e: "Combien il y a de chiffres. Quand il y en a juste un, c’est plus grand.", h: "neutre", a: "Sa règle : moins il y a de chiffres, plus le nombre est grand.", n: "Tu retires ta réponse pour retrouver la sienne. Une phrase suffit." },
+    { g: "diriger", d: "Alors, entre 0,70 et 0,45?", e: "0,70, parce que 70 est plus grand que 45.", h: "neutre", a: "Elle compare bien deux nombres qui ont autant de chiffres.", n: "Tu as réécrit le nombre pour elle. Elle compare 70 et 45, ce qui ne te dit rien de sa façon de lire 0,7." }
+  ] },
+  { g: "explorer", d: "Place-les tous les deux sur une droite, de 0 à 1.", e: "0,7 ici… 0,45, hum, proche de zéro, je pense. C’est des centièmes.", h: "pense", a: "Elle place 0,45 près de zéro : pour elle, des centièmes, c’est presque rien.", n: "La réponse était bonne; la droite raconte autre chose. Une représentation questionne parfois mieux qu’un pourquoi.", s: [
+    { g: "explorer", d: "Où irait 0,5?", e: "Au milieu. Et 0,45… c’est 45 sur 100, presque la moitié! Je l’ai mis trop loin.", h: "surpris", a: "Elle se sert de 0,5 comme repère et corrige 0,45.", n: "Tu ajoutes un repère, pas la réponse. Elle s’en sert pour se corriger." },
+    { g: "dire", d: "Non, 0,45 va presque au milieu.", e: "Ah. Ici?", h: "gene", a: "", n: "Elle déplace son point. Tu ne sais pas ce qui a changé dans sa tête." }
+  ] } ] },
+
+{ id: "olivier", nom: "Olivier", duo: "Maëlle", an: "5e", code: "E2.6", pb: "Fais un rectangle avec 12 carreaux. Quel est son périmètre?", ouv: "Maëlle s’est trompée. Elle a 16, moi, 14. On a 12 carreaux tous les deux!", h0: "neutre",
+  cache: "On a la même grandeur, 12 carreaux, donc on a forcément le même tour. Si Maëlle arrive à 16, c’est qu’elle a mal compté.",
+  c: [
+  { g: "elargir", d: "Maëlle, qu’est-ce qu’Olivier pense, d’après toi?", q: "Maëlle", e: "Il pense que 12 carreaux, ça donne toujours 14. Mais regarde comme le mien est long!", h: "neutre", a: "Maëlle met l’idée d’Olivier en mots, et la conteste.", n: "Pour redire l’idée de l’autre, il faut l’avoir écoutée. Et ce n’est déjà plus à toi qu’elle parle.", s: [
+    { g: "explorer", d: "Olivier, trouve un autre rectangle de 12 carreaux, pour voir.", e: "1 sur 12… Son tour fait 26! Ça change, finalement.", h: "surpris", a: "Olivier constate que le périmètre change et que l’aire reste.", n: "Tu ne tranches pas : tu lui donnes de quoi trancher. Il trouve un cas qui règle le débat." },
+    { g: "juger", d: "Maëlle a raison.", e: "Ah bon.", h: "gene", a: "", n: "Ils commençaient à se parler. Les voilà tournés vers toi, et ils attendront ton avis au prochain désaccord." }
+  ] },
+  { g: "diriger", d: "Recomptons le tour de Maëlle : 6, plus 2, plus 6, plus 2…", e: "16. OK, elle a bien compté. C’est bizarre.", h: "pense", a: "Il accepte le compte de Maëlle et le trouve étrange.", n: "Le calcul est réglé. « C’est bizarre » est une porte ouverte; encore faut-il entrer.", s: [
+    { g: "explorer", d: "Qu’est-ce qui te paraît bizarre?", e: "C’est la même grandeur, 12 et 12. Le tour devrait être pareil.", h: "neutre", a: "Olivier croit qu’une même aire donne un même périmètre.", n: "Tu attrapes son mot au vol. Voilà l’idée qu’il fallait entendre." },
+    { g: "dire", d: "C’est normal, l’aire et le périmètre, ce n’est pas la même chose.", e: "OK, si tu le dis.", h: "neutre", a: "", n: "C’est vrai, et ça ne l’aide pas. Il te croit sur parole, son idée intacte." }
+  ] },
+  { g: "explorer", d: "Et si vous aviez bien compté tous les deux? Comment ça se pourrait?", q: "Maëlle", e: "Ben… on aurait la même chose en dedans, mais pas le même tour?", h: "pense", a: "Maëlle envisage que l’aire reste et que le périmètre change.", n: "Tu enlèves le perdant de l’histoire. Ils cherchent à expliquer au lieu de se défendre.", s: [
+    { g: "elargir", d: "Qui, dans la classe, a un rectangle différent des vôtres?", e: "Karim a 1 sur 12. Son tour fait 26! Plus c’est long, plus ça grandit.", h: "surpris", a: "Olivier voit une régularité : plus le rectangle s’allonge, plus le tour grandit.", n: "La question sort de votre petit trio. Un autre exemple arrive, et une régularité avec lui." },
+    { g: "attendre", d: "Tu ne dis rien.", e: "Dans le mien, les carreaux sont plus collés. Dans le sien, il y a plus de côtés dehors.", h: "surpris", a: "Olivier explique l’écart : des côtés se touchent, d’autres sont dehors.", n: "Voilà une explication que tu n’aurais pas pensé à demander." }
+  ] } ] },
+
+{ id: "karim", nom: "Karim", an: "6e", code: "B2.10", pb: "Calcule.", ouv: "3. C’est la moitié de 6.", h0: "neutre",
+  cache: "« Divisé par un demi », j’entends « divisé en deux ». Et de toute façon, une division, ça donne plus petit. Si j’arrivais à 12, je penserais que je me suis trompé.",
+  c: [
+  { g: "explorer", d: "Invente une histoire qui irait avec ce calcul.", e: "J’ai 6 biscuits, j’en donne la moitié à mon frère. Il m’en reste 3.", h: "content", a: "Il lit « divisé par un demi » comme « la moitié de ».", n: "L’histoire montre l’opération qu’il a en tête. Il a bien calculé… 6 ÷ 2.", s: [
+    { g: "explorer", d: "Quel calcul écrirais-tu pour 6 biscuits partagés entre 2 personnes?", e: "6 divisé par 2. Hé, c’est pas le même! Alors, « par un demi », ça veut dire quoi?", h: "surpris", a: "Il distingue les deux calculs et se demande ce que veut dire l’autre.", n: "Tu places son histoire à côté du calcul voisin. La question qui suit, c’est lui qui la pose." },
+    { g: "dire", d: "Pour diviser par une fraction, tu multiplies par l’inverse.", e: "6 fois 2, 12. OK, c’est facile.", h: "neutre", a: "Il sait appliquer la règle.", n: "La règle est bonne. Donnée maintenant, elle enterre la vraie question : comment une division peut-elle donner plus?" }
+  ] },
+  { g: "diriger", d: "Combien de demies peut-on placer dans 6?", e: "2 dans chaque… 12. Mais c’est une division, ça peut pas donner plus que 6!", h: "pense", a: "Il croit qu’une division donne toujours un résultat plus petit.", n: "Tu lui as soufflé un bon sens de la division. Le « mais » qui suit vaut plus que le 12.", s: [
+    { g: "explorer", d: "Ah bon? Pourquoi est-ce que ça ne pourrait pas donner plus?", e: "Parce que diviser, c’est partager. À moins que… les morceaux soient plus petits que 1. Là, il y en a plus!", h: "surpris", a: "Il explique dans quel cas une division peut donner plus.", n: "Tu t’intéresses à son objection au lieu de l’écarter. Il la démonte tout seul." },
+    { g: "juger", d: "Oui, c’est bien 12. Avec les fractions, c’est comme ça.", e: "Bizarre. OK.", h: "gene", a: "", n: "Il avait une vraie raison de douter. « C’est comme ça » lui apprend à ne plus chercher de sens." }
+  ] },
+  { g: "juger", d: "Attention au piège! Relis le calcul.", e: "6 divisé par… un demi. La moitié. 3?", h: "pense", a: "Il entend « la moitié » quand il lit « un demi ».", n: "Il a relu, et il a entendu la même chose. Quand les mots l’amènent ailleurs, relire ne suffit pas.", s: [
+    { g: "explorer", d: "« Divisé par un demi » et « divisé en deux », pour toi, c’est pareil?", e: "Ben… oui? Non. En deux, ça fait deux gros paquets. Par un demi, ça ferait des petits morceaux.", h: "surpris", a: "Il commence à séparer les deux expressions.", n: "Tu mets côte à côte les deux phrases qu’il confondait. Le nœud était dans la langue, pas dans le calcul." },
+    { g: "juger", d: "Voyons, on a fait ça hier.", e: "Je m’en souviens pas.", h: "gene", a: "", n: "Il apprend qu’il devrait déjà savoir. Demain, il hésitera à te dire ce qui reste flou." }
+  ] } ] },
+
+{ id: "noemie", nom: "Noémie", an: "6e", code: "B2.12", pb: "Le magasin augmente le prix de 10 %, puis le baisse de 10 %. Quel est le prix à la fin?", ouv: "100 $. Ça monte de 10, ça redescend de 10.", h0: "content",
+  cache: "10 %, c’est 10. Plus 10, moins 10, on revient au départ. Je ne me suis pas demandé : 10 % de quoi?",
+  c: [
+  { g: "explorer", d: "Fais-moi le film du prix : au début, au milieu, à la fin.", e: "100, après 110, après… 100.", h: "neutre", a: "Elle calcule la hausse et suppose que la baisse l’annule.", n: "Tu ralentis l’histoire sans dire où ça accroche. Il y a maintenant un 110 sur la table.", s: [
+    { g: "explorer", d: "À 110 $, l’affiche dit « 10 % de rabais ». Tu calcules quoi?", e: "10 % de… 110. C’est 11! Donc 99. Le 10 % a changé?", h: "surpris", a: "Elle voit que 10 % dépend du prix de départ.", n: "Tu restes dans son histoire, à l’endroit qu’elle avait sauté. Sa dernière question est meilleure que la tienne." },
+    { g: "dire", d: "Mais 10 % de 110, ça fait 11 $. Donc, 99 $.", e: "Ah oui. 99.", h: "neutre", a: "", n: "La question à poser était « 10 % de quoi? ». Tu l’as sautée pour donner la réponse." }
+  ] },
+  { g: "explorer", d: "Beaucoup de gens diraient ça. Comment pourrait-on le vérifier?", e: "En calculant pour vrai. 110, moins 10 %, c’est 11… 99? J’ai perdu un dollar!", h: "surpris", a: "Elle sait calculer 10 % de 110 quand elle prend le temps.", n: "Elle n’a pas l’impression de s’être trompée. Elle a une idée à vérifier, et elle la vérifie.", s: [
+    { g: "attendre", d: "Tu ne dis rien.", e: "C’est parce que le deuxième 10 %, il est sur un plus gros prix!", h: "content", a: "Elle explique l’écart : les deux 10 % ne portent pas sur le même prix.", n: "Elle avait le résultat. Trois secondes de plus, et elle a la raison." },
+    { g: "explorer", d: "Et si le rabais venait en premier?", e: "90, plus 9… 99 encore! C’est drôle.", h: "surpris", a: "Elle constate que l’ordre ne change rien, et s’en étonne.", n: "Une variante au lieu d’un bravo. Elle repart avec une énigme." }
+  ] },
+  { g: "juger", d: "C’est ce que tout le monde répond. Évidemment, c’est faux.", e: "Ah.", h: "gene", a: "", n: "« Évidemment » lui annonce que c’était un piège et qu’elle est tombée dedans. Elle se tait.", s: [
+    { g: "explorer", d: "J’ai mal dit ça. Ton idée se tient. D’où vient-elle?", e: "Ben, plus 10, moins 10, ça fait zéro. Avec des dollars, ça marche.", h: "neutre", a: "Elle traite 10 % comme une quantité fixe, comme 10 $.", n: "Tu répares, et ça prend une phrase. Elle te dit exactement d’où vient son idée." },
+    { g: "elargir", d: "Qui peut l’aider?", e: "…", h: "gene", a: "", n: "Ouvrir à la classe est souvent une bonne idée. Juste après « c’est faux », ça ressemble à un remplacement." }
+  ] } ] }
 ];
 
-function convertQuestion() {
-  var q = document.getElementById('closedQ').value.trim();
-  var result = document.getElementById('convertResult');
-  if (!q) {
-    result.className = 'convert-result show';
-    result.innerHTML = '<strong>⚠️ Entrez d\'abord une question fermée.</strong>';
-    return;
-  }
+var GESTES = {
+  explorer: ["Explorer", "tu pars de ce que l’élève pense"],
+  diriger: ["Diriger", "tu l’amènes, pas à pas, vers ta façon de faire"],
+  juger: ["Juger", "tu dis si c’est bon ou non"],
+  dire: ["Dire", "tu donnes l’information"],
+  attendre: ["Attendre", "tu laisses un silence"],
+  elargir: ["Élargir", "tu fais entrer un autre élève dans la conversation"]
+};
 
-  var suggestion = null;
-  for (var i = 0; i < CONVERSIONS.length; i++) {
-    if (CONVERSIONS[i].closed.test(q)) {
-      suggestion = CONVERSIONS[i].open;
-      break;
-    }
-  }
+var MOMENTS = [
+ { t: "La bonne réponse, sans un mot de plus", p: ["Qu’est-ce qui t’a fait penser à ça?", "Que répondrais-tu à quelqu’un qui n’a pas la même chose que toi?", "Change un nombre. Ton idée marche-t-elle encore?", "Par quoi as-tu commencé?", "Où est-ce qu’on le voit dans ton dessin?"],
+   w: "Une bonne réponse peut cacher une mauvaise raison. C’est aussi le moment où l’on pense le moins à poser une question.", x: "« Bravo! » tout de suite. La conversation finit là.", m: ["J’ai commencé par…", "Je le sais parce que…", "Ça marche aussi quand…"] },
+ { t: "Une réponse fausse", p: ["Montre-moi le chemin que tu as suivi.", "Ce nombre-là, il représente quoi dans l’histoire?", "Fais-moi un dessin de ce que tu viens de dire.", "Essaie la même idée avec des nombres plus petits. Ça donne quoi?", "Est-ce que ta réponse a du bon sens? Qu’est-ce qui te le dit?"],
+   w: "Il y a presque toujours une idée derrière l’erreur. Tant que tu ne la connais pas, tu corriges à l’aveugle.", x: "« Es-tu certain? » quand tu ne le demandes qu’aux erreurs. Les élèves décodent vite.", m: ["J’ai pensé que…", "Ce nombre représente…", "Je veux changer… parce que…"] },
+ { t: "Le silence complet", p: ["Prends ton temps, je reste là.", "Raconte-moi l’histoire du problème dans tes mots.", "Quelle partie est claire pour toi?", "Montre-moi du doigt où ça arrête.", "Veux-tu le dire, le dessiner ou me le montrer avec du matériel?"],
+   w: "Un silence peut vouloir dire « je réfléchis », « je cherche le mot en français » ou « je ne sais pas par où commencer ». Attends un peu avant de décider lequel.", x: "Reformuler la question trois fois de suite. Chaque version remet la réflexion à zéro.", m: ["Je comprends que…", "Je bloque quand…", "Je peux te montrer…"] },
+ { t: "« Je comprends pas »", p: ["Lis-moi le problème jusqu’à l’endroit où ça se brouille.", "Qu’est-ce qu’on cherche, là-dedans?", "Qu’est-ce que tu as essayé, même si ça n’a pas marché?", "Si les nombres étaient 2 et 3, tu ferais quoi?", "Quel mot te mélange?"],
+   w: "« Je comprends pas » est un couvercle. Tes questions servent à trouver ce qu’il y a dessous, et c’est parfois un seul mot.", x: "Tout réexpliquer depuis le début. Tu travailles fort, et l’élève attend.", m: ["Je comprends jusqu’à…", "Le mot qui me mélange, c’est…", "J’ai essayé de…"] },
+ { t: "« J’ai fini! »", p: ["Trouve une deuxième façon. Laquelle garderais-tu?", "Quelle erreur quelqu’un pourrait-il faire ici?", "Invente un problème voisin, un peu plus coriace.", "As-tu toutes les réponses possibles? Prouve-le.", "Qu’est-ce qui changerait si on doublait ce nombre?"],
+   w: "Finir vite, ce n’est pas finir de penser. Une question qui prolonge le même problème vaut mieux que six numéros de plus.", x: "« Va aider quelqu’un. » L’élève ira surtout donner la réponse.", m: ["Une autre façon serait…", "Quelqu’un pourrait se tromper en…", "Si on change…, alors…"] },
+ { t: "Une explication embrouillée", p: ["Je pense que tu dis que… Est-ce bien ça?", "Redis-moi juste la première étape.", "Quand tu dis « ça », tu parles de quoi?", "Recommence avec ton doigt sur le dessin.", "Quel mot de maths pourrait nous aider ici?"],
+   w: "L’idée est souvent plus claire que la phrase. Redis ce que tu as compris, puis laisse l’élève te corriger.", x: "Finir la phrase à sa place. Tu entendrais ton idée, pas la sienne.", m: ["Premièrement, j’ai…", "Ce que je veux dire, c’est…", "Dans mon dessin, on voit…"] },
+ { t: "Deux élèves qui ne s’entendent pas", p: ["Avant de répondre, redis l’idée de l’autre.", "Qu’est-ce qui te ferait changer d’avis?", "Sur quoi êtes-vous d’accord, au moins?", "Trouvez un exemple qui départage vos deux idées.", "Se peut-il que vous ayez raison tous les deux?"],
+   w: "Un désaccord donne enfin aux élèves une raison de justifier. Si tu tranches, ils n’en ont plus besoin.", x: "« C’est elle qui a raison. » Le débat finit, et la preuve aussi.", m: ["Je suis d’accord avec… parce que…", "Je vois ça autrement :", "Ton idée marche, sauf quand…"] },
+ { t: "Toujours les trois mêmes mains", p: ["Dites-le d’abord à votre voisin. Je vous écoute.", "Qui peut redire cette idée-là dans ses mots?", "Qui a fait autrement?", "Mains baissées. On pense, puis je choisis.", "Écris une idée sur ton ardoise. On compare ensuite."],
+   w: "Un moment à deux donne à chacun le temps de trouver ses mots, surtout quand le français n’est pas la langue de la maison.", x: "Prendre la première main levée. Pour les autres, la question vient de se terminer.", m: ["Mon partenaire pense que…", "J’ajouterais que…", "Moi, j’ai fait autrement :"] },
+ { t: "Une recette appliquée sans savoir pourquoi", p: ["Pourquoi est-ce que ça marche?", "Le petit 1 que tu as écrit là, il vaut combien?", "Fais-le sans la règle, avec un dessin.", "Cherche un cas où ta méthode ne marcherait pas.", "Comment l’expliquerais-tu à un élève plus jeune?"],
+   w: "Savoir faire et savoir pourquoi ne viennent pas toujours ensemble. Un dessin ou un cas limite te montre lequel des deux manque.", x: "« C’est la règle. » L’élève retient qu’il n’y a rien à comprendre.", m: ["Ça marche parce que…", "Cette étape sert à…", "Ça ne marcherait pas si…"] },
+ { t: "« C’est bon, ça? »", p: ["Toi, qu’en penses-tu?", "Comment pourrais-tu le vérifier sans moi?", "Quel bout te fait douter?", "À peu près combien ça devrait donner?", "Compare avec quelqu’un. Arrivez-vous à la même chose?"],
+   w: "Si tu es la seule façon de savoir, l’élève reviendra à chaque numéro. Rends-lui le jugement, avec un moyen de vérifier.", x: "Le hochement de tête, le sourire, le sourcil. Ton visage répond souvent avant toi.", m: ["Je pense que c’est bon parce que…", "J’ai vérifié en…", "J’ai un doute sur…"] },
+ { t: "Personne n’a la stratégie que j’espérais", p: ["Voici ce qu’un élève d’une autre classe a fait. Quelle était son idée?", "Qu’est-ce que vos solutions ont en commun?", "Y a-t-il une façon plus courte? Qu’est-ce qu’on y perd?", "Regardez ces deux solutions. Où voit-on la même chose?", "Laquelle choisiriez-vous avec des nombres énormes?"],
+   w: "Tu as le droit d’apporter une stratégie. Présente-la comme une possibilité de plus à examiner, pas comme celle qu’il fallait trouver.", x: "Questionner jusqu’à ce que quelqu’un devine. Tout le monde sent que tu attends un mot précis.", m: ["Les deux solutions se ressemblent, car…", "Cette façon est plus courte, mais…", "Je choisirais… parce que…"] },
+ { t: "La fin de la leçon", p: ["Qu’est-ce que tu sais maintenant que tu ne savais pas en entrant?", "Quelle idée de quelqu’un d’autre vas-tu garder?", "Qu’est-ce qui marche à tout coup? Qu’est-ce qui dépend des nombres?", "Si tu refaisais le problème, par où commencerais-tu?", "Quelle question te reste-t-il?"],
+   w: "C’est ici que les trouvailles de quelques-uns servent à tout le monde. C’est aussi le moment qu’on coupe en premier quand la cloche approche.", x: "« Tout le monde a compris? » Peu d’élèves lèveront la main pour dire non.", m: ["Aujourd’hui, j’ai découvert que…", "Je garde l’idée de…", "Je me demande encore…"] }
+];
 
-  // Generic transformation tips
-  var tips = [
-    'Remplacez la demande d\'un résultat unique par : <em>« Y a-t-il plus d\'une réponse ? »</em>',
-    'Ajoutez : <em>« Explique comment tu le sais »</em> pour activer la métacognition.',
-    'Transformez en : <em>« Donne-moi deux nombres qui satisfont cette condition »</em>.',
-    'Demandez : <em>« Représente ta réponse de deux façons différentes »</em>.',
-    'Commencez par : <em>« Pendant que tu examines ce problème, qu\'est-ce que tu remarques ? »</em>',
-  ];
+var E = "#1d2b7d";
+function P(d, f, plus) { return "<path d='" + d + "' fill='" + (f || "none") + "' " + (plus || "") + "/>"; }
+function T(l, c) { return "stroke='" + (c || E) + "' stroke-width='" + (l || 4) + "' stroke-linecap='round' stroke-linejoin='round'"; }
+function C(x, y, r, f, plus) { return "<circle cx='" + x + "' cy='" + y + "' r='" + r + "' fill='" + (f || "none") + "' " + (plus || "") + "/>"; }
+function R(x, y, l, h, f, plus) { return "<rect x='" + x + "' y='" + y + "' width='" + l + "' height='" + h + "' fill='" + (f || "none") + "' " + (plus || "") + "/>"; }
+function M(x, y, t, m, plus) { return "<text x='" + x + "' y='" + y + "' font-size='" + t + "' font-family='Patrick Hand, Comic Sans MS, cursive' text-anchor='middle' fill='" + CRAYON + "' " + (plus || "") + ">" + m + "</text>"; }
+function I(x, y, t, m, plus) { return "<text x='" + x + "' y='" + y + "' font-size='" + t + "' font-family='Nunito, sans-serif' font-weight='800' text-anchor='middle' fill='" + E + "' " + (plus || "") + ">" + m + "</text>"; }
+var CRAYON = "#5a5b66";
 
-  var html = '<strong>✦ Votre question :</strong><br>';
-  html += '<span style="color:var(--rose);font-style:italic">' + q + '</span>';
-  html += '<br><br><strong>💡 Version ouverte suggérée :</strong><br>';
-
-  if (suggestion) {
-    html += '<span style="color:var(--sage);font-weight:600">' + suggestion + '</span>';
-  } else {
-    // Generic suggestion
-    html += '<span style="color:var(--sage);font-weight:600">';
-    if (q.indexOf('?') >= 0) {
-      var stripped = q.replace(/\?.*$/, '').trim();
-      html += 'Pendant que tu réfléchis à ce problème — ' + stripped.toLowerCase() + ' — explique ta stratégie et montre si plusieurs réponses sont possibles.';
-    } else {
-      html += 'Pendant que tu examines cette situation, quelles observations peux-tu faire ? Y a-t-il plus d\'une façon d\'y répondre ? Justifie.';
-    }
-    html += '</span>';
-  }
-
-  html += '<br><br><strong>🛠 Stratégies de transformation :</strong><ul style="margin:8px 0 0 16px;line-height:1.9;font-size:.8rem">';
-  tips.forEach(function(t){ html += '<li>' + t + '</li>'; });
-  html += '</ul>';
-
-  result.innerHTML = html;
-  result.className = 'convert-result show';
+var TRAITS = {
+  nora:    { p: "#f6d3b8", c: "#8a3b1c", s: "#ffcf4d", t: "couettes", f: "#ffe9d6" },
+  theo:    { p: "#f3c9a6", c: "#e0b04a", s: "#3f7fd0", t: "pics", f: "#dcebfb" },
+  malik:   { p: "#a86d45", c: "#1c1a22", s: "#e8623a", t: "court", f: "#e3f2dc" },
+  ines:    { p: "#e6b690", c: "#2b1d1a", s: "#7fc8b4", t: "long", f: "#fdeec4" },
+  samuel:  { p: "#f6d3b8", c: "#6b4226", s: "#c9d64a", t: "court", l: 1, f: "#e2e8f8" },
+  jade:    { p: "#f2cda8", c: "#17161c", s: "#ef8fa0", t: "carre", f: "#e0f1ee" },
+  yasmine: { p: "#d39a6c", c: "#33201a", s: "#f08a3c", t: "tresses", f: "#fde3dd" },
+  leo:     { p: "#f3c9a6", c: "#a8501f", s: "#4aa36b", t: "frise", f: "#fdf0cf" },
+  aicha:   { p: "#96603d", c: "#17141a", s: "#f4c33d", t: "chignon", l: 1, f: "#dff0f7" },
+  olivier: { p: "#f6d3b8", c: "#3a2a20", s: "#5a8fd6", t: "pics", f: "#ffe9d6" },
+  maelle:  { p: "#f2cda8", c: "#c27a32", s: "#d96a8c", t: "long", f: "#ffe9d6" },
+  karim:   { p: "#c98d5e", c: "#1d1716", s: "#2f9a94", t: "frise", f: "#ece9dc" },
+  noemie:  { p: "#e6b690", c: "#5b2f1c", s: "#8fb6e8", t: "chignon", f: "#e3f2dc" }
+};
+function boules(l, coul) {
+  var s = "", i;
+  for (i = 0; i < l.length; i++) { s += C(l[i][0], l[i][1], l[i][2], coul, T(5)); }
+  for (i = 0; i < l.length; i++) { s += C(l[i][0], l[i][1], l[i][2] - 2, coul); }
+  return s;
 }
+function tresse(x, coul, sens) {
+  var s = "", i;
+  for (i = 0; i < 4; i++) { s += "<ellipse cx='" + (x + sens * i * 4) + "' cy='" + (150 + i * 27) + "' rx='17' ry='17' fill='" + coul + "' " + T(5) + "/>"; }
+  return s + C(x + sens * 15, 252, 9, "#d9480f", T(4));
+}
+/* l'élève, de face, à son pupitre */
+function eleve(qui, h) {
+  var t = TRAITS[qui], c = t.c, der = "", dev = "", y, o = "", calotte;
+  calotte = P("M87 126C80 74 112 52 150 52S220 74 213 126C205 100 184 88 150 86S95 100 87 126Z", c, T(5));
+  if (t.t === "couettes") { der = C(72, 92, 33, c, T(5)) + C(228, 92, 33, c, T(5)); dev = calotte + C(95, 84, 7, "#d9480f", T(4)) + C(205, 84, 7, "#d9480f", T(4)); }
+  if (t.t === "chignon") { der = C(150, 40, 30, c, T(5)); dev = calotte; }
+  if (t.t === "tresses") { der = tresse(82, c, -1) + tresse(218, c, 1); dev = P("M88 128C80 74 114 52 150 52S220 74 212 128C206 102 182 88 150 66C118 88 94 102 88 128Z", c, T(5)); }
+  if (t.t === "long") { der = P("M150 44C94 44 74 88 76 148C78 196 70 222 64 246H236C230 222 222 196 224 148C226 88 206 44 150 44Z", c, T(5)); dev = P("M88 124C82 74 116 54 150 54S218 74 212 124C196 114 178 100 168 80C150 102 114 116 88 124Z", c, T(5)); }
+  if (t.t === "carre") { der = P("M150 46C94 46 76 92 78 148C78 176 82 192 88 204H212C218 192 222 176 222 148C224 92 206 46 150 46Z", c, T(5)); dev = P("M89 120C82 74 114 54 150 54S218 74 211 120C192 108 108 108 89 120Z", c, T(5)); }
+  if (t.t === "court") { dev = P("M85 128C76 66 114 46 154 48C196 46 224 72 215 128C210 110 204 100 192 92C170 102 128 100 108 92C96 100 90 112 85 128Z", c, T(5)); }
+  if (t.t === "pics") { dev = P("M85 126L74 96L94 92L92 62L118 72L132 42L152 66L178 42L186 72L212 64L208 92L226 98L215 126C208 106 200 98 188 94C162 102 126 100 108 94C96 102 90 110 85 126Z", c, T(5)); }
+  if (t.t === "frise") { dev = boules([[90, 108, 19], [96, 82, 23], [122, 62, 25], [152, 54, 26], [182, 64, 25], [204, 84, 23], [210, 108, 19]], c) + P("M100 102Q150 90 200 102L196 62H104Z", c); }
+  /* yeux, sourcils, bouche */
+  function oeil(x, dx, dy, r) { return C(x, 138, r || 11, "#fff", T(3)) + C(x + dx, 138 + dy, 5.5, E); }
+  if (h === "content") { y = P("M117 140Q127 126 137 140M163 140Q173 126 183 140", "", T(5)); o = P("M126 164Q150 170 174 164Q168 190 150 190T126 164Z", "#7a1f1f", T(4)) + P("M133 167Q150 172 167 167L165 174Q150 178 135 174Z", "#fff"); }
+  else if (h === "pense") { y = oeil(127, 4, -4) + oeil(173, 4, -4) + P("M114 118Q126 112 138 119M162 112Q174 104 187 111", "", T(5)); o = P("M138 175Q150 170 163 174", "", T(5)); }
+  else if (h === "gene") { y = oeil(127, -3, 4) + oeil(173, -3, 4) + P("M113 121Q124 113 138 112M162 112Q176 113 187 121", "", T(5)); o = P("M135 178Q142 170 150 176T165 173", "", T(5)); }
+  else if (h === "surpris") { y = oeil(127, 0, 0, 13) + oeil(173, 0, 0, 13) + P("M113 112Q126 102 139 110M161 110Q174 102 187 112", "", T(5)); o = "<ellipse cx='150' cy='177' rx='10' ry='12' fill='#7a1f1f' " + T(4) + "/>"; }
+  else { y = oeil(127, 1, 1) + oeil(173, 1, 1) + P("M115 117Q126 112 137 117M163 117Q174 112 185 117", "", T(5)); o = P("M134 171Q150 183 166 171", "", T(5)); }
+  if (t.l) { y += R(107, 120, 39, 35, "none", "rx='12' " + T(4)) + R(154, 120, 39, 35, "none", "rx='12' " + T(4)) + P("M146 134Q150 130 154 134", "", T(4)); }
+  return "<svg class='eleve' viewBox='20 0 260 300' preserveAspectRatio='xMidYMax meet' aria-hidden='true'>" + der +
+    R(130, 188, 40, 40, t.p, T(5)) + P("M34 304C36 240 84 218 126 214Q150 234 174 214C216 218 264 240 266 304Z", t.s, T(5)) +
+    C(87, 142, 12, t.p, T(5)) + C(213, 142, 12, t.p, T(5)) + "<ellipse cx='150' cy='138' rx='62' ry='65' fill='" + t.p + "' " + T(5) + "/>" +
+    dev + y + P("M149 148Q156 157 147 159", "", T(4)) + o + "</svg>";
+}
+
+/* les copies d'élèves */
+function carreaux(x, y, col, rang, cote, f) { var s = "", i, k; for (i = 0; i < rang; i++) { for (k = 0; k < col; k++) { s += R(x + k * cote, y + i * cote, cote, cote, f, T(3)); } } return s; }
+function fraction(x, y, a, b, t, f) { return f(x, y - 8, t, a) + P("M" + (x - t * .45) + " " + y + "h" + (t * .9), "", T(4, f === M ? CRAYON : E)) + f(x, y + t * .86, t, b); }
+var COPIES = {
+  nora: function () { return I(138, 128, 62, "5 + 3 =") + R(260, 76, 66, 66, "#fff", T(4)) + M(293, 130, 62, "8") + I(380, 128, 62, "+ 2"); },
+  theo: function () {
+    return P("M22 122C18 44 80 26 150 28S270 50 268 118S214 216 142 214S26 196 22 122Z", "", T(4, CRAYON) + " stroke-dasharray='2 11'") +
+      P("M70 170L104 92L138 170Z", "#ffcf4d", T(4)) + P("M130 96L166 44L202 96Z", "#7fc8b4", T(4)) + P("M164 184L196 118L232 184Z", "#e8623a", T(4)) + P("M308 88L386 88L347 162Z", "#8fb6e8", T(4)) + M(347, 208, 36, "non"); },
+  malik: function () {
+    var s = "", i, x;
+    s += P("M92 74H290L332 90L290 106H92Z", "#ffcf4d", T(4)) + P("M290 74L332 90L290 106Z", "#f3d9b4", T(4)) + P("M320 85.500L332 90L320 94.500Z", E, T(3)) + R(84, 74, 22, 32, "#ef8fa0", T(4));
+    s += R(6, 120, 416, 62, "#efcf9c", "rx='4' " + T(4));
+    for (i = 0; i <= 11; i++) { x = 16 + i * 35.1; s += P("M" + x + " 120v18", "", T(3)) + I(x, 166, 21, i); if (i < 11) { s += P("M" + (x + 17.5) + " 120v10", "", T(2)); } }
+    return s + I(398, 200, 17, "cm") + M(120, 236, 46, "9 cm"); },
+  ines: function () { return I(150, 132, 66, "28 + 15 =") + M(350, 134, 70, "43"); },
+  samuel: function () { return M(215, 72, 52, "5 × 7 = 35") + M(215, 136, 52, "35 + 6 = 41") + M(215, 208, 58, "6 × 7 = 41") + P("M109 222H323", "", T(4, CRAYON)); },
+  jade: function () {
+    var s = "", i, k;
+    for (i = 0; i < 3; i++) { s += R(62 + i * 104, 26, 74, 74, "#8a5426", "rx='6' " + T(4)); for (k = 0; k < 5; k++) { s += P("M" + (76 + i * 104 + k * 11) + " " + (44 + (k * 17) % 42) + "l7 4", "", T(3, "#e9c893")); } }
+    for (i = 0; i < 4; i++) { s += C(52 + i * 99, 172, 32, ["#f6d3b8", "#a86d45", "#e6b690", "#f3c9a6"][i], T(4)) + C(41 + i * 99, 166, 3.5, E) + C(63 + i * 99, 166, 3.5, E) + P("M" + (41 + i * 99) + " 181q11 9 22 0", "", T(4)); }
+    return s; },
+  yasmine: function () {
+    function pz(x) { return C(x, 104, 76, "#d99a4e", T(4)) + C(x, 104, 62, "#ffd873") + C(x - 26, 84, 11, "#d1452f") + C(x + 24, 78, 11, "#d1452f") + C(x + 4, 116, 11, "#d1452f") + C(x - 30, 128, 11, "#d1452f") + C(x + 34, 126, 11, "#d1452f"); }
+    return pz(106) + pz(314) + I(106, 216, 26, "6 personnes") + I(314, 216, 26, "4 personnes") + P("M12 206C6 178 60 184 108 184S212 180 206 208S160 234 106 232S16 234 12 206Z", "", T(4, CRAYON)); },
+  leo: function () { return R(56, 44, 210, 140, "#cfe6f7", T(4)) + I(161, 216, 28, "6 cm") + I(314, 122, 28, "4 cm") + M(161, 128, 44, "4 × 6 = 24"); },
+  aicha: function () { return I(82, 138, 74, "0,7") + C(194, 112, 38, "#fff", T(4)) + M(194, 130, 58, "&gt;") + I(334, 138, 74, "0,45"); },
+  olivier: function () { return carreaux(28, 44, 4, 3, 38, "#cfdff5") + M(104, 208, 40, "14") + I(104, 28, 22, "Olivier") + carreaux(218, 62, 6, 2, 32, "#f6cfda") + M(314, 208, 40, "16") + I(314, 28, 22, "Maëlle"); },
+  karim: function () { return I(104, 136, 68, "6 ÷") + fraction(196, 112, "1", "2", 50, I) + I(256, 136, 68, "=") + M(320, 138, 74, "3"); },
+  noemie: function () {
+    function e(x, prix, f) { return P("M" + (x - 52) + " 76L" + (x - 30) + " 46H" + (x + 52) + "V108H" + (x - 30) + "Z", "#fff", T(4)) + C(x - 34, 77, 5, E) + f(x + 10, 87, f === M ? 32 : 27, prix); }
+    return e(66, "100 $", I) + e(216, "110 $", M) + e(366, "100 $", M) + P("M124 77H156M148 68L158 77L148 86M274 77H306M298 68L308 77L298 86", "", T(4)) + I(140, 158, 26, "+ 10 %") + I(290, 158, 26, "− 10 %"); }
+};
+function copie(id) { return "<svg class='copie' viewBox='0 0 430 246' role='img' aria-label='Ce que l’élève a écrit ou dessiné'>" + COPIES[id]() + "</svg>"; }
+
+var ICI = document.getElementById("ici"), CALME = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var ordre = {}, minuteries = [], partie = null, indice = 0, phraseNo = 0;
+var CLE = "art-de-questionner";
+var memoire = lire();
+
+function lire() { var m = null; try { m = JSON.parse(localStorage.getItem(CLE)); } catch (x) { m = null; } if (!m || typeof m !== "object") { m = {}; } if (!m.vus) { m.vus = {}; } if (!m.fiche) { m.fiche = ficheVide(); } return m; }
+function garder() { try { localStorage.setItem(CLE, JSON.stringify(memoire)); } catch (x) { return; } }
+function ficheVide() { return { titre: "", pb: "", fin: "", r: [{ q: "Une réponse juste", a: "", d: "" }, { q: "Une erreur que je vois venir", a: "", d: "" }, { q: "Un blocage", a: "", d: "" }] }; }
+function sel(s, d) { return (d || document).querySelector(s); }
+function tous(s, d) { return Array.prototype.slice.call((d || document).querySelectorAll(s)); }
+function net(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+/* espaces insécables avant ; : ? ! % $ » et après « */
+function fr(t) { return t.replace(/ (:|;|%|»|[$])/g, " $1").replace(/« /g, "« "); }
+function scene(id) { return SCENES.filter(function (s) { return s.id === id; })[0]; }
+function plusTard(f, ms) { minuteries.push(setTimeout(f, ms)); }
+function arreter() { minuteries.forEach(clearTimeout); minuteries = []; }
+function anime(cible, de) { if (window.gsap && !CALME && cible) { window.gsap.from(cible, de); } }
+function melange(n) { var l = [], i, j, k; for (i = 0; i < n; i++) { l.push(i); } for (i = n - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); k = l[i]; l[i] = l[j]; l[j] = k; } return l; }
+function mots(t) { return t.split(/[ ’]/).filter(function (m) { return /[0-9A-Za-zÀ-ÿ]/.test(m); }).length; }
+function avis(t) { var a = sel("#avis"); a.textContent = t; a.hidden = false; clearTimeout(avis.m); avis.m = setTimeout(function () { a.hidden = true; }, 3200); }
+function queue(sens, vert) { return "<svg class='q' viewBox='0 0 36 30' aria-hidden='true'><path d='" + (sens === "g" ? "M36 1L3 21L36 25" : sens === "d" ? "M4 0L28 27L30 0" : "M4 0L8 27L30 0") + "' fill='" + (vert ? "#1d2b7d' stroke='#1d2b7d'" : "#fff' stroke='#1d2b7d'") + " stroke-width='3' stroke-linejoin='round'/></svg>"; }
+function points(n, plein) { var s = "", i; for (i = 0; i < n; i++) { s += "<i" + (i < plein ? " class='plein'" : "") + "></i>"; } return "<span class='points'>" + s + "</span>"; }
+function pictos(d) { return "<svg class='i' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='#1d2b7d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='" + d + "'/></svg>"; }
+var RETOUR = pictos("M15 5l-7 7 7 7"), REPRENDRE = pictos("M5 12a7 7 0 1 0 2.500-5.300M4 4v5h5");
+
+/* adresses : #classe, #scene/nora, #direct/3, #fiche, #reperes */
+function aller(h) { if (location.hash === "#" + h) { montrer(); } else { location.hash = h; } }
+function montrer() {
+  var p = (location.hash || "#classe").slice(1).split("/"), v = p[0], onglet;
+  arreter();
+  if (v === "scene" && scene(p[1])) { if (!partie || partie.id !== p[1]) { commencer(p[1]); } vueScene(); }
+  else if (v === "direct") { indice = MOMENTS[+p[1]] && p[1] !== undefined ? +p[1] : 0; phraseNo = 0; vueDirect(p[1] !== undefined); }
+  else if (v === "fiche") { vueFiche(); }
+  else if (v === "reperes") { vueReperes(); }
+  else { v = "classe"; vueClasse(); }
+  if (v !== "scene") { partie = null; }
+  onglet = v === "scene" ? "classe" : v;
+  tous("#tete nav button").forEach(function (b) { if (b.getAttribute("data-va") === onglet) { b.setAttribute("aria-current", "page"); } else { b.removeAttribute("aria-current"); } });
+  sel("#credit").hidden = v === "scene";
+  window.scrollTo(0, 0);
+}
+
+/* ---------- la classe ---------- */
+function chemins(s) { var n = 0; s.c.forEach(function (c) { n += c.s.length; }); return n; }
+function vus(s) { return Object.keys(memoire.vus).filter(function (k) { return k.indexOf(s.id + ".") === 0; }).length; }
+function vueClasse() {
+  ICI.innerHTML = "<section id='classe'><h2>Ils viennent de répondre. Tu dis quoi?</h2><p>La question de départ est posée. Ici, on travaille la suivante, celle qu’on improvise. Choisis un élève, parle-lui, puis découvre ce qu’il pensait vraiment.</p><div id='places'>" +
+    SCENES.map(function (s) {
+      var n = vus(s), t = chemins(s);
+      return "<button type='button' class='place' data-id='" + s.id + "'><span class='bulle'>" + fr(net(s.ouv)) + queue("b") + "</span>" + (s.duo ? "<span class='deuxe'>" + eleve(s.id, s.h0) + eleve("maelle", "gene") + "</span>" : eleve(s.id, s.h0)) +
+        "<span class='pupitre'>" + s.nom + (s.duo ? " et " + s.duo : "") + "<small>" + s.an + " année" + (n ? " · " + (n === t ? "tout essayé" : n + (n > 1 ? " chemins" : " chemin") + " sur " + t) : "") + "</small></span></button>";
+    }).join("") + "</div></section>";
+  tous(".place").forEach(function (b) { b.onclick = function () { partie = null; aller("scene/" + b.getAttribute("data-id")); }; });
+}
+
+/* ---------- une scène ---------- */
+function commencer(id) { ordre = {}; partie = { id: id, pas: [], bilan: false, montre: !memoire.equipe }; }
+function choixDe(s, pas) { return pas.length === 0 ? s.c : pas.length === 1 ? s.c[pas[0]].s : null; }
+function dernier(s, pas) { return pas.length === 0 ? null : pas.length === 1 ? s.c[pas[0]] : s.c[pas[0]].s[pas[1]]; }
+function bulleToi(x) { return x.g === "attendre" ? "<div class='bulle toi geste'>" + fr(net(x.d)) + "</div>" : "<div class='bulle toi'>" + fr(net(x.d)) + queue("d", true) + "</div>"; }
+function bulleLui(s, texte, qui, sens) { return "<div class='bulle lui'>" + (s.duo ? "<em>" + (qui || s.nom) + "</em>" : "") + fr(net(texte)) + queue(sens) + "</div>"; }
+function persos(s, x) {
+  var h = x ? x.h : s.h0, deux = "";
+  if (s.duo) { deux = eleve(s.id, x && x.q ? "pense" : h) + eleve("maelle", x && x.q ? h : "neutre"); }
+  return deux || eleve(s.id, h);
+}
+function entete(s) {
+  return "<button type='button' class='b discret' id='sortir'>" + RETOUR + "Toute la classe</button><h2>" + s.nom + (s.duo ? " et " + s.duo : "") + ", " + s.an + " année</h2>";
+}
+function vueScene(attente) {
+  var s = scene(partie.id), x, c, k, o, pr = PROG[s.an + " " + s.code];
+  if (partie.bilan) { vueBilan(); return; }
+  x = dernier(s, partie.pas); c = choixDe(s, partie.pas); k = "p" + partie.pas.join(".");
+  if (c && !ordre[k]) { ordre[k] = melange(c.length); }
+  o = "<section id='scene'><div id='barre'>" + entete(s) + "<button type='button' class='b discret' id='equipe' aria-pressed='" + !!memoire.equipe + "'>En équipe : cacher les phrases</button></div>" +
+    "<div id='feuille'><p class='pb'>" + fr(net(s.pb)) + "</p>" + copie(s.id) + "<details><summary>Au programme : " + s.code + "</summary><p>" + net(pr[0]) + "</p><p>" + net(pr[1]) + "</p></details></div>" +
+    "<div id='case' style='background:" + TRAITS[s.id].f + "'><div class='persos" + (s.duo ? " deux" : "") + "'>" + persos(s, attente ? { h: "pense" } : x) + "</div><div class='paroles' aria-live='polite'>" + (x ? bulleToi(x) : "") +
+    (attente ? "<div class='bulle lui attend'>" + points(3, 0) + queue("g") + "</div>" : bulleLui(s, x ? x.e : s.ouv, x && x.q, "g")) + "</div></div><div id='choix'>" + (attente ? "" : zoneChoix(s, c, k)) + "</div></section>";
+  ICI.innerHTML = o;
+  sel("#sortir").onclick = function () { aller("classe"); };
+  sel("#equipe").onclick = function () { memoire.equipe = !memoire.equipe; garder(); partie.montre = !memoire.equipe; arreter(); vueScene(); };
+  brancherChoix(s);
+}
+function zoneChoix(s, c, k) {
+  if (!c) { return "<div class='fin'><button type='button' class='b fort' id='voir'>Voir ce que " + s.nom + " pensait</button></div>"; }
+  if (!partie.montre) { return "<p class='invite'>Que dirais-tu? Dites-le entre vous, mot pour mot, avant de regarder.</p><div class='fin'><button type='button' class='b fort' id='montre'>Montrer " + (c.length === 3 ? "trois" : "deux") + " phrases</button></div>"; }
+  return "<p class='invite'>" + (partie.pas.length ? "Et maintenant?" : "Tu lui dis quoi?") + "</p><div class='options" + (c.length === 2 ? " deux" : "") + "'>" + ordre[k].map(function (n) {
+    var x = c[n], deja = essaye(s, partie.pas.concat(n));
+    return "<button type='button' class='option" + (x.g === "attendre" ? " muet" : "") + "' data-n='" + n + "'>" + fr(net(x.d)) + (deja ? "<small>déjà essayé</small>" : "") + "</button>";
+  }).join("") + "</div>";
+}
+function essaye(s, pas) { var d = s.id + "." + pas.join("."); return Object.keys(memoire.vus).some(function (k) { return k === d || k.indexOf(d + ".") === 0; }); }
+function brancherChoix(s) {
+  tous(".option").forEach(function (b) { b.onclick = function () { choisir(s, +b.getAttribute("data-n")); }; });
+  if (sel("#montre")) { sel("#montre").onclick = function () { partie.montre = true; vueScene(); }; }
+  if (sel("#voir")) { sel("#voir").onclick = function () { partie.bilan = true; vueScene(); window.scrollTo(0, 0); }; }
+}
+function choisir(s, n) {
+  var x, i, pts;
+  partie.pas.push(n); partie.montre = !memoire.equipe;
+  if (partie.pas.length === 2) { memoire.vus[s.id + "." + partie.pas.join(".")] = 1; garder(); }
+  x = dernier(s, partie.pas);
+  vueScene(true);
+  sel("#case").scrollIntoView({ block: "nearest" });
+  anime(sel("#case .toi"), { scale: .7, opacity: .2, transformOrigin: "100% 100%", duration: .3, ease: "back.out(1.6)" });
+  pts = tous("#case .attend .points i");
+  /* le silence choisi dure trois vraies secondes; sinon, l'élève réfléchit un instant */
+  for (i = 0; i < 3; i++) { allumer(pts[i], (i + 1) * (x.g === "attendre" ? 1000 : 260)); }
+  plusTard(function () {
+    vueScene();
+    anime(sel("#case .lui"), { scale: .75, opacity: .2, transformOrigin: "0% 70%", duration: .35, ease: "back.out(1.6)" });
+    if (window.innerWidth <= 820) { sel("#case").scrollIntoView({ block: "start" }); }
+    var f = sel(".option") || sel("#montre") || sel("#voir"); if (f) { f.focus({ preventScroll: true }); }
+  }, x.g === "attendre" ? 3300 : 1050);
+}
+function allumer(p, ms) { plusTard(function () { if (p) { p.className = "plein"; anime(p, { scale: .3, duration: .3, ease: "back.out(2)" }); } }, ms); }
+
+/* ---------- la bande dessinée de la conversation ---------- */
+function vignette(s, haut, qui, note) { return "<article class='vignette'><div class='dessin' style='background:" + TRAITS[s.id].f + "'>" + haut + "<div class='bas'>" + qui + "</div></div><div class='note'>" + note + "</div></article>"; }
+function vueBilan() {
+  var s = scene(partie.id), x1 = s.c[partie.pas[0]], x2 = x1.s[partie.pas[1]], toi = 0, lui = 0, appris, suivant = SCENES[(SCENES.indexOf(s) + 1) % SCENES.length], part, eux = s.duo ? "Eux" : s.nom;
+  [x1, x2].forEach(function (x) { if (x.g !== "attendre") { toi += mots(x.d); } lui += mots(x.e); });
+  appris = [x1.a, x2.a].filter(function (a, i, l) { return a && l.indexOf(a) === i; });
+  part = Math.round(100 * toi / Math.max(1, toi + lui));
+  function acte(x) { return "<b>" + GESTES[x.g][0] + "</b><p>" + fr(net(x.n)) + "</p>"; }
+  function tete(x) { return x.q ? eleve("maelle", x.h) : eleve(s.id, x.h); }
+  ICI.innerHTML = "<section id='bilan'><div class='tete'>" + entete(s).replace(/<h2>.*<[/]h2>/, "<h2>" + (appris.length ? "Voici ce que ta conversation a fait sortir" : "La conversation n’a pas fait sortir grand-chose") + "</h2>") + "</div><div id='bande'>" +
+    vignette(s, bulleLui(s, s.ouv, "", "b"), eleve(s.id, s.h0) + "<span class='mini'>" + copie(s.id) + "</span>", "<b>Au départ</b><p>" + fr(net(s.pb)) + "</p>") +
+    vignette(s, bulleToi(x1) + bulleLui(s, x1.e, x1.q, "b"), tete(x1), acte(x1) + "<button type='button' class='b discret' data-rep='0'>" + REPRENDRE + "Dire autre chose ici</button>") +
+    vignette(s, bulleToi(x2) + bulleLui(s, x2.e, x2.q, "b"), tete(x2), acte(x2) + "<button type='button' class='b discret' data-rep='1'>" + REPRENDRE + "Dire autre chose ici</button>") +
+    vignette(s, "<div class='bulle pensee'>" + fr(net(s.cache)) + "</div><svg class='ronds' viewBox='0 0 70 34' aria-hidden='true'><circle cx='16' cy='9' r='8' fill='#fff' stroke='#1d2b7d' stroke-width='3'/><circle cx='28' cy='25' r='5' fill='#fff' stroke='#1d2b7d' stroke-width='3'/></svg>", eleve(s.id, "pense"), "<b>Dans la tête de " + s.nom + "</b><p>Compare avec ce que tu as réussi à savoir.</p>") +
+    "</div><div id='apres'><div><h3>Ce que tu sais maintenant</h3>" + (appris.length ? appris.map(function (a) { return "<p class='appris'>" + fr(net(a)) + "</p>"; }).join("") : "<p>Rien de plus qu’au début. Reprends la scène à l’endroit de ton choix et dis autre chose.</p>") +
+    "</div><div><h3>Qui a parlé?</h3><div id='mots'><span class='m1' style='width:" + part + "%'>" + (part > 9 ? toi : "") + "</span><span class='m2' style='width:" + (100 - part) + "%'>" + lui + "</span></div><p id='legmots'>Toi, " + toi + (toi > 1 ? " mots" : " mot") + ". " + eux + ", " + lui + (lui > 1 ? " mots" : " mot") + ".</p></div></div>" +
+    "<div class='suite'><button type='button' class='b fort' id='suivant'>Parler à " + suivant.nom + "</button><button type='button' class='b' id='recom'>Recommencer avec " + s.nom + "</button></div></section>";
+  sel("#sortir").onclick = function () { aller("classe"); };
+  tous("[data-rep]").forEach(function (b) { b.onclick = function () { partie.pas = partie.pas.slice(0, +b.getAttribute("data-rep")); partie.bilan = false; partie.montre = !memoire.equipe; vueScene(); window.scrollTo(0, 0); }; });
+  sel("#suivant").onclick = function () { partie = null; aller("scene/" + suivant.id); };
+  sel("#recom").onclick = function () { commencer(s.id); vueScene(); window.scrollTo(0, 0); };
+  anime(sel(".pensee"), { scale: .8, opacity: .3, transformOrigin: "20% 100%", duration: .5, delay: .25, ease: "back.out(1.4)" });
+}
+
+/* ---------- en classe ---------- */
+function vueDirect(ouvert) {
+  ICI.innerHTML = "<section id='direct'" + (ouvert ? " class='ouvert'" : "") + "><div id='liste'><h2>Qu’est-ce qui se passe?</h2>" + MOMENTS.map(function (m, i) { return "<button type='button' data-i='" + i + "'" + (i === indice ? " aria-current='true'" : "") + ">" + fr(net(m.t)) + "</button>"; }).join("") + "</div><div id='adire'></div></section>";
+  tous("#liste button").forEach(function (b) { b.onclick = function () { aller("direct/" + b.getAttribute("data-i")); }; });
+  dire("phrase");
+}
+function dire(mode) {
+  var m = MOMENTS[indice], z = sel("#adire"), grand;
+  arreter();
+  if (mode === "debuts") { grand = "<div class='geante debuts'>" + m.m.map(function (d) { return "<span>" + fr(net(d)) + "</span>"; }).join("") + "</div>"; }
+  else if (mode === "silence") { grand = "<div class='geante silence' role='status'><span id='sil'>Tu attends.</span>" + points(5, 0) + "</div>"; }
+  else { grand = "<div class='geante' aria-live='polite'><span>" + fr(net(m.p[phraseNo])) + "</span><svg class='q' viewBox='0 0 58 44' aria-hidden='true'><path d='M0 0L6 44L48 0Z' fill='#1d2b7d'/></svg></div>"; }
+  z.innerHTML = "<h2>" + fr(net(m.t)) + "</h2>" + grand + "<div id='gestes'>" +
+    (mode === "phrase" ? "<button type='button' class='b fort' id='autrep'>Une autre phrase</button>" : "<button type='button' class='b fort' id='revenir'>Revenir à la phrase</button>") +
+    "<button type='button' class='b' id='silence'>" + (mode === "silence" ? "Attendre encore 5 secondes" : "Attendre 5 secondes") + "</button>" +
+    (mode === "debuts" ? "" : "<button type='button' class='b' id='debuts'>Débuts de phrase pour l’élève</button>") +
+    (mode === "phrase" ? "<button type='button' class='b' id='surfiche'>Mettre sur ma fiche</button>" : "") + "<button type='button' class='b discret' id='autre'>" + RETOUR + "Changer de situation</button></div>" +
+    "<div id='conseil'><div><h3>Pourquoi</h3><p>" + fr(net(m.w)) + "</p></div><div><h3>À éviter</h3><p>" + fr(net(m.x)) + "</p></div></div>";
+  if (sel("#autrep")) { sel("#autrep").onclick = function () { phraseNo = (phraseNo + 1) % m.p.length; dire("phrase"); anime(sel(".geante span"), { y: 18, opacity: .2, duration: .25, ease: "power2.out" }); sel("#autrep").focus({ preventScroll: true }); }; }
+  if (sel("#revenir")) { sel("#revenir").onclick = function () { dire("phrase"); }; }
+  if (sel("#debuts")) { sel("#debuts").onclick = function () { dire("debuts"); }; }
+  if (sel("#surfiche")) { sel("#surfiche").onclick = function () { surFiche(m.p[phraseNo]); }; }
+  sel("#silence").onclick = function () { dire("silence"); attendre5(); };
+  sel("#autre").onclick = function () { aller("direct"); };
+}
+function attendre5() {
+  var p = tous(".silence .points i"), i;
+  for (i = 0; i < 5; i++) { allumer(p[i], (i + 1) * 1000); }
+  plusTard(function () { sel("#sil").textContent = "L’élève cherche encore? Reste là."; }, 5400);
+}
+function surFiche(phrase) {
+  var f = memoire.fiche, l = f.r.filter(function (r) { return !r.d; })[0];
+  if (!l) { l = { q: "Une autre possibilité", a: "", d: "" }; f.r.push(l); }
+  l.d = phrase; garder(); avis("C’est sur ta fiche, à « " + l.q + " ».");
+}
+
+/* ---------- la fiche ---------- */
+function menuPhrases(i) {
+  return "<select data-phrase='" + i + "' aria-label='Choisir une phrase toute prête'><option value=''>Choisir une phrase toute prête</option>" + MOMENTS.map(function (m) { return "<optgroup label='" + net(fr(m.t)) + "'>" + m.p.map(function (p) { return "<option>" + fr(net(p)) + "</option>"; }).join("") + "</optgroup>"; }).join("") + "</select>";
+}
+function ficheRemplie() { var f = memoire.fiche; return !!(f.titre || f.pb || f.fin || f.r.some(function (r) { return r.a || r.d; })); }
+function vueFiche() {
+  var f = memoire.fiche;
+  ICI.innerHTML = "<section id='fiche'><div class='tete'><div><h2>Ma fiche de questions</h2><p>Résous le problème toi-même, imagine trois réponses d’élèves et décide tout de suite quoi leur dire. Demain, tu n’auras qu’à écouter.</p></div>" +
+    (ficheRemplie() ? "" : "<button type='button' class='b discret' id='exemple'>Voir un exemple</button>") + "</div><div id='papier'><label for='f-titre'>Leçon</label><input id='f-titre' type='text' data-c='titre' value='" + net(f.titre) + "'>" +
+    "<div class='bloc'><label for='f-pb'>Le problème ou la question de départ</label><textarea id='f-pb' rows='3' data-c='pb'>" + net(f.pb) + "</textarea></div>" +
+    f.r.map(function (r, i) {
+      return "<div class='duo'><div><div class='rang'><label for='a" + i + "'>" + net(r.q) + "</label>" + (i > 2 ? "<button type='button' class='oter' data-oter='" + i + "'>Retirer</button>" : "") + "</div><textarea id='a" + i + "' rows='3' data-r='" + i + "' data-k='a' placeholder='Ce que l’élève pourrait dire ou écrire'>" + net(r.a) + "</textarea></div>" +
+        "<div><label for='d" + i + "'>Je lui dis</label><textarea id='d" + i + "' rows='2' data-r='" + i + "' data-k='d'>" + net(r.d) + "</textarea>" + menuPhrases(i) + "</div></div>";
+    }).join("") + "<div class='bloc'><button type='button' class='b discret' id='plus'>Ajouter une réponse possible</button></div>" +
+    "<div class='bloc'><label for='f-fin'>Pour finir la leçon, je demande à tous</label><textarea id='f-fin' rows='2' data-c='fin'>" + net(f.fin) + "</textarea></div></div>" +
+    "<div id='pied'><button type='button' class='b fort' id='copier'>Copier pour Google Docs</button><button type='button' class='b' id='imprimer'>Imprimer</button><button type='button' class='b discret' id='vider'>Vider la fiche</button></div>" +
+    "<p style='max-width:1180px;margin:16px auto 0'>La fiche reste sur cet appareil. Il te manque un problème de départ? <a href='https://declicenclasse.ca/grand-ouvert/' target='_blank' rel='noopener' style='color:var(--ton);font-weight:800'>Grand ouvert</a> en propose 90.</p></section>";
+  tous("[data-c]").forEach(function (z) { z.oninput = function () { f[z.getAttribute("data-c")] = z.value; garder(); }; });
+  tous("[data-r]").forEach(function (z) { z.oninput = function () { f.r[+z.getAttribute("data-r")][z.getAttribute("data-k")] = z.value; garder(); }; });
+  tous("[data-phrase]").forEach(function (z) { z.onchange = function () { var i = +z.getAttribute("data-phrase"); if (!z.value) { return; } f.r[i].d = (f.r[i].d ? f.r[i].d + " " : "") + z.value; garder(); sel("#d" + i).value = f.r[i].d; z.value = ""; }; });
+  tous("[data-oter]").forEach(function (b) { b.onclick = function () { f.r.splice(+b.getAttribute("data-oter"), 1); garder(); vueFiche(); }; });
+  sel("#plus").onclick = function () { f.r.push({ q: "Une autre possibilité", a: "", d: "" }); garder(); vueFiche(); sel("#a" + (f.r.length - 1)).focus(); };
+  if (sel("#exemple")) { sel("#exemple").onclick = function () { memoire.fiche = exemple(); garder(); vueFiche(); }; }
+  sel("#copier").onclick = copier;
+  sel("#imprimer").onclick = function () { sel("#imprime").innerHTML = ficheHtml(); window.print(); };
+  sel("#vider").onclick = function () { var b = sel("#vider"); if (b.getAttribute("data-sur")) { memoire.fiche = ficheVide(); garder(); vueFiche(); window.scrollTo(0, 0); } else { b.setAttribute("data-sur", "1"); b.textContent = "Oui, tout effacer"; plusTard(function () { if (sel("#vider")) { sel("#vider").removeAttribute("data-sur"); sel("#vider").textContent = "Vider la fiche"; } }, 5000); } };
+}
+function exemple() {
+  return { titre: "Comparer des nombres décimaux (5e année, B1.5)", pb: "Place 0,7 et 0,45 sur une droite numérique. Lequel est le plus grand? Convaincs ton voisin.", fin: "Qu’est-ce qui marche à tout coup pour comparer deux nombres décimaux?",
+    r: [{ q: "Une réponse juste", a: "« 0,7, parce que des dixièmes, c’est plus gros. » À vérifier : l’élève pense-t-il que c’est toujours vrai?", d: "Et entre 0,2 et 0,45, tu dirais quoi?" }, { q: "Une erreur que je vois venir", a: "« 0,45, parce que 45 est plus grand que 7. »", d: "Montre-moi ces deux nombres sur la grille de cent carreaux." }, { q: "Un blocage", a: "La droite reste vide.", d: "Où irait 0,5?" }] };
+}
+function ficheHtml() {
+  var f = memoire.fiche;
+  function v(t) { return net(t).split(String.fromCharCode(10)).join("<br>") || "&nbsp;"; }
+  return "<h1>" + (net(f.titre) || "Ma fiche de questions") + "</h1><p><b>Le problème ou la question de départ</b><br>" + v(f.pb) + "</p><table border='1' style='border-collapse:collapse;width:100%'><tr><th style='padding:7px;text-align:left'>Ce que l’élève pourrait dire</th><th style='padding:7px;text-align:left'>Je lui dis</th></tr>" +
+    f.r.map(function (r) { return "<tr><td style='padding:7px;vertical-align:top'><b>" + net(r.q) + "</b><br>" + v(r.a) + "</td><td style='padding:7px;vertical-align:top'>" + v(r.d) + "</td></tr>"; }).join("") + "</table><p><b>Pour finir la leçon, je demande à tous</b><br>" + v(f.fin) + "</p>";
+}
+function ficheTexte() {
+  var f = memoire.fiche;
+  return [f.titre || "Ma fiche de questions", "Le problème ou la question de départ : " + f.pb].concat(f.r.map(function (r) { return r.q + " : " + r.a + " | Je lui dis : " + r.d; }), ["Pour finir la leçon, je demande à tous : " + f.fin]).join(String.fromCharCode(10, 10));
+}
+function copier() {
+  function fait() { avis("Copié. Colle-la dans ton document."); }
+  function secours() {
+    var d = document.createElement("div"), s = window.getSelection(), r = document.createRange(), ok = false;
+    d.innerHTML = ficheHtml(); d.style.cssText = "position:fixed;left:-9999px;top:0;background:#fff;color:#000"; document.body.appendChild(d);
+    r.selectNodeContents(d); s.removeAllRanges(); s.addRange(r);
+    try { ok = document.execCommand("copy"); } catch (x) { ok = false; }
+    s.removeAllRanges(); document.body.removeChild(d);
+    if (ok) { fait(); } else { avis("La copie est bloquée ici. Essaie Imprimer."); }
+  }
+  if (navigator.clipboard && window.ClipboardItem) {
+    try { navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([ficheHtml()], { type: "text/html" }), "text/plain": new Blob([ficheTexte()], { type: "text/plain" }) })]).then(fait, secours); } catch (x) { secours(); }
+  } else { secours(); }
+}
+
+/* ---------- repères ---------- */
+function vueReperes() {
+  ICI.innerHTML = "<section id='reperes'><h2>D’où viennent ces conseils</h2>" +
+    "<p>Rien ici n’est une recette. Ce sont les idées qui ont guidé l’écriture des scènes, avec leurs sources, pour que tu puisses aller voir par toi-même et ne pas être d’accord.</p>" +
+    "<h3>Suivre sa pensée ou l’amener vers la tienne</h3><p>Herbel-Eisenmann et Breyfogle (2005) distinguent deux façons d’enchaîner les questions. Dans la première, chaque question rapproche l’élève de la solution que l’enseignant a en tête; l’élève répond, mais c’est l’adulte qui pense. Dans la seconde, la question suivante dépend de ce que l’élève vient de dire. L’outil appelle la première « diriger » et la seconde « explorer ». Diriger n’est pas une faute. C’est un choix qui coûte de l’information, et mieux vaut le savoir quand on le fait.</p>" +
+    "<h3>S’intéresser aussi aux bonnes réponses</h3><p>Jacobs et Empson (2016) ont observé des enseignants qui réagissent sur le moment à ce que disent les enfants. Selon leur étude, la conversation qui suit une bonne réponse est trop peu exploitée, alors qu’elle peut mener l’élève plus loin. Inès, Léo et Aïcha sont là pour ça.</p>" +
+    "<h3>Se taire, mais pas au chronomètre</h3><p>Depuis les travaux de Mary Budd Rowe, on recommande d’attendre au moins trois secondes, parce que les réponses deviennent alors plus longues et mieux expliquées. Ingram et Elliott (2016), qui ont étudié des classes de mathématiques, nuancent : attendre mécaniquement n’est pas une bonne stratégie, et la durée utile dépend de la question. Le silence qui suit la réponse compte aussi : c’est souvent là que l’élève ajoute son raisonnement. Le bouton « Attendre 5 secondes » sert surtout à ne pas parler trop vite.</p>" +
+    "<h3>Faire parler les élèves entre eux</h3><p>Demander de redire l’idée d’un autre, d’ajouter un bout, de se positionner : ces gestes viennent des travaux de Chapin, O’Connor et Anderson sur la discussion en mathématiques. Ils aident encore plus quand les mots manquent en français, d’où les débuts de phrase à projeter.</p>" +
+    "<h3>Dire les choses, parfois</h3><p>Hiebert (2003), repris par le ministère de l’Éducation de l’Ontario, propose trois moments où l’enseignant peut donner l’information sans penser à la place de l’élève : pour un mot ou un symbole que personne ne peut inventer, pour présenter une stratégie de plus, sans en faire la bonne, et pour faire ressortir l’idée mathématique cachée dans une solution d’élève.</p>" +
+    "<h3>S’exercer avant d’être devant la classe</h3><p>Lampert et ses collègues (2013) ont décrit des répétitions où de futurs enseignants s’exercent à réagir à des réponses d’élèves, jouées par un formateur. Les scènes s’en inspirent. L’étude décrit ce qui se passe pendant ces répétitions; elle ne démontre pas leur effet en classe. À deux ou trois collègues, le bouton « En équipe » cache les phrases, le temps que chacun propose la sienne.</p>" +
+    "<h3>Les six gestes nommés dans l’outil</h3><p>" + Object.keys(GESTES).map(function (g) { return "<b>" + GESTES[g][0] + "</b>, " + GESTES[g][1]; }).join("; ") + ". Aucun n’est interdit, et tous servent dans une journée.</p>" +
+    "<h3>Sources</h3><div class='src'>" +
+    "<p>Chapin, S. H., O’Connor, C. et Anderson, N. C. (2009). <i>Classroom Discussions: Using Math Talk to Help Students Learn, Grades K-6</i>. Math Solutions.</p>" +
+    "<p>Herbel-Eisenmann, B. A. et Breyfogle, M. L. (2005). Questioning Our Patterns of Questioning. <i>Mathematics Teaching in the Middle School</i>, 10(9), 484-489.</p>" +
+    "<p>Hiebert, J. (2003). Signposts for Teaching Mathematics Through Problem Solving. NCTM. Repris dans la monographie de 2011 ci-dessous.</p>" +
+    "<p>Ingram, J. et Elliott, V. (2016). <a href='https://ora.ox.ac.uk/objects/uuid:86174d4a-c191-404e-ab49-e80b5e6718ad' target='_blank' rel='noopener'>A critical analysis of the role of wait time in classroom interactions</a>. <i>Cambridge Journal of Education</i>, 46(1).</p>" +
+    "<p>Jacobs, V. R. et Empson, S. B. (2016). <a href='https://link.springer.com/article/10.1007/s11858-015-0740-1' target='_blank' rel='noopener'>Responding to children’s mathematical thinking in the moment</a>. <i>ZDM</i>, 48.</p>" +
+    "<p>Lampert, M. et autres (2013). Keeping It Complex: Using Rehearsals to Support Novice Teacher Learning of Ambitious Teaching. <i>Journal of Teacher Education</i>, 64(3), 226-243.</p>" +
+    "<p>Secrétariat de la littératie et de la numératie de l’Ontario (2011). L’art de questionner de façon efficace. Édition spéciale nº 21. En anglais : <i>Asking Effective Questions</i>.</p></div></section>";
+}
+
+/* ---------- plein écran ---------- */
+var SOURCE = document.documentElement.outerHTML;
+function pleinActif() { return document.fullscreenElement || document.webkitFullscreenElement; }
+sel("#plein").onclick = function () {
+  var r = document.documentElement, f = r.requestFullscreen || r.webkitRequestFullscreen, p;
+  if (pleinActif()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  function bloque() {
+    var o = null;
+    if (window.self !== window.top) { try { o = window.open(URL.createObjectURL(new Blob(["<!DOCTYPE html>" + SOURCE], { type: "text/html;charset=utf-8" })), "_blank"); } catch (x) { o = null; } }
+    if (!o) { avis("Cet appareil ne permet pas le plein écran."); }
+  }
+  if (!f) { bloque(); return; }
+  try { p = f.call(r); if (p && p.catch) { p.catch(bloque); } } catch (x) { bloque(); }
+};
+function etiquettePlein() { sel("#plein span").textContent = pleinActif() ? "Quitter" : "Plein écran"; }
+document.addEventListener("fullscreenchange", etiquettePlein);
+document.addEventListener("webkitfullscreenchange", etiquettePlein);
+
+tous("#tete nav button").forEach(function (b) { b.onclick = function () { partie = null; aller(b.getAttribute("data-va")); }; });
+window.addEventListener("hashchange", montrer);
+montrer();
+
 </script>
 </body>
 </html>
