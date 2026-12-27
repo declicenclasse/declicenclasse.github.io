@@ -594,20 +594,22 @@ function caClient() {
   else { CA.mode = "total"; l = melanger(CA_ART).slice(0, hasard(3, 4)); CA.art = l; CA.prixs = l.map(function () { return hasard(2, 14) * 100; }); CA.prix = somme(CA.prixs); CA.billet = [2000, 5000, 10000].filter(function (x) { return x > CA.prix; })[0] || 10000; }
   caMaj();
 }
+/* 1re et 2e année, pièces en cents : tout reste en cents (125 ¢), comme au programme (F1.1) */
+function caSous(c) { return CA.an <= 2 && CA.sorte == "sous" ? c + NB + "¢" : sous(c); }
 function caTas() { return somme(CA.main); }
 function caListe() { return CA.main.slice().sort(function (a, b) { return b - a; }); }
 function caDit() {
   var a = CA.art[0][0];
   if (CA.mode == "nom") { return "Peux-tu me montrer " + CA_NOMS[CA.cible] + "?"; }
   if (CA.mode == "plus") { return "Lequel des deux vaut le plus?"; }
-  if (CA.mode == "payer") { return "Je voudrais " + a + ". Ça coûte " + sous(CA.prix) + ". Aide-moi à payer juste."; }
-  if (CA.mode == "facons") { return "Voici " + a + " à " + sous(CA.prix) + ". Trouve trois façons différentes de payer juste."; }
-  if (CA.mode == "rendre") { return "Je prends " + a + " à " + sous(CA.prix) + ". Voici " + sous(CA.billet) + "."; }
+  if (CA.mode == "payer") { return "Je voudrais " + a + ". Ça coûte " + caSous(CA.prix) + ". Aide-moi à payer juste."; }
+  if (CA.mode == "facons") { return "Voici " + a + " à " + caSous(CA.prix) + ". Trouve trois façons différentes de payer juste."; }
+  if (CA.mode == "rendre") { return "Je prends " + a + " à " + caSous(CA.prix) + ". Voici " + caSous(CA.billet) + "."; }
   return CA.et === 0 ? "Combien pour le tout?" : "Voici " + argent(CA.billet) + ". Combien me rends-tu?";
 }
 function caTirer(v) {
   if (CA.fini) { return; }
-  if (CA.mode == "nom" || CA.mode == "plus") { if (v == CA.cible) { caBravo(CA.mode == "plus" ? sous(v) + ", c'est plus que " + sous(Math.min(CA.offre[0], CA.offre[1])) + "." : "Oui, c'est " + CA_NOMS[v] + "."); } else { CA.hum = 0; CA.msg = (v >= 500 ? "Celui-ci, c'est " : "Celle-ci, c'est ") + CA_NOMS[v] + (CA.mode == "plus" ? ". L'autre vaut davantage." : "."); bruit("non"); caMaj(); } return; }
+  if (CA.mode == "nom" || CA.mode == "plus") { if (v == CA.cible) { caBravo(CA.mode == "plus" ? caSous(v) + ", c'est plus que " + caSous(Math.min(CA.offre[0], CA.offre[1])) + "." : "Oui, c'est " + CA_NOMS[v] + "."); } else { CA.hum = 0; CA.msg = (v >= 500 ? "Celui-ci, c'est " : "Celle-ci, c'est ") + CA_NOMS[v] + (CA.mode == "plus" ? ". L'autre vaut davantage." : "."); bruit("non"); caMaj(); } return; }
   if (CA.main.length >= 24) { dire("Le comptoir est plein. Utilise de plus grosses valeurs."); return; }
   CA.main.push(v); CA.msg = ""; CA.hum = 1; bruit("sou"); caMaj();
 }
@@ -618,9 +620,9 @@ function caVerifier() {
   if (CA.mode == "facons") {
     cle = caListe().join(",");
     if (CA.facons.indexOf(cle) >= 0) { CA.msg = "Tu as déjà trouvé cette façon. Change une pièce ou un billet."; CA.hum = 0; bruit("non"); caMaj(); return; }
-    CA.facons.push(cle); CA.main = []; if (CA.facons.length >= 3) { caBravo("Trois façons, et toujours " + sous(CA.prix) + "!"); return; } CA.hum = 2; CA.msg = "Une autre façon?"; bruit("sou"); caMaj(); return;
+    CA.facons.push(cle); CA.main = []; if (CA.facons.length >= 3) { caBravo("Trois façons, et toujours " + caSous(CA.prix) + "!"); return; } CA.hum = 2; CA.msg = "Une autre façon?"; bruit("sou"); caMaj(); return;
   }
-  caBravo(CA.mode == "payer" ? "Le compte est juste. Merci!" : sous(CA.prix) + " + " + sous(but) + " = " + sous(CA.billet) + ". Merci!");
+  caBravo(CA.mode == "payer" ? "Le compte est juste. Merci!" : caSous(CA.prix) + " + " + caSous(but) + " = " + caSous(CA.billet) + ". Merci!");
 }
 function caMaj() {
   var g = [], but = CA.billet - CA.prix, s = caTas(), rend = CA.mode == "rendre" || (CA.mode == "total" && CA.et == 1), tir, choix = [];
@@ -632,19 +634,19 @@ function caMaj() {
       if (t == "←") { CA.pav = CA.pav.slice(0, -1); } else if (t == "OK") { if (Number(CA.pav) * 100 == CA.prix) { CA.et = 1; CA.msg = CA.prixs.map(function (x) { return x / 100; }).join(" + ") + " = " + CA.prix / 100 + ". C'est bien ça."; CA.hum = 2; bruit("bon"); } else { CA.hum = 0; CA.msg = "Regroupe d'abord deux prix faciles, puis ajoute les autres."; bruit("non"); } } else if (CA.pav.length < 3) { CA.pav += t; bruit("pas"); } caMaj(); })])]));
   } else {
     if (rend && CA.an == 3 && CA.est === null) {
-      g.push(h("div.estimC", [h("p", "D'abord, estime : environ combien vas-tu rendre?"), h("div.choix", caEstimes(but).map(function (v) { return bt("Environ " + sous(v), "", function () { CA.est = v; CA.msg = ""; bruit("pas"); caMaj(); }); }))]));
+      g.push(h("div.estimC", [h("p", "D'abord, estime : environ combien vas-tu rendre?"), h("div.choix", caEstimes(but).map(function (v) { return bt("Environ " + caSous(v), "", function () { CA.est = v; CA.msg = ""; bruit("pas"); caMaj(); }); }))]));
     } else {
       g.push(h("div.plateau", [h("div.tas", CA.main.length ? CA.main.map(function (v, i) { return h("button.rends", { on: function () { if (!CA.fini) { CA.main.splice(i, 1); bruit("pas"); caMaj(); } }, "aria-label": "Retirer " + NOMARG[v] }, pieceS(v)); }) : h("p.mini", rend ? "Prends dans le tiroir la monnaie à rendre." : "Prends l'argent dans le tiroir.")),
-        rend ? caMonte(s) : h("output.somme", s ? sous(s) : " ")]));
+        rend ? caMonte(s) : h("output.somme", s ? caSous(s) : " ")]));
       if (CA.facons.length) { g.push(h("div.facons", CA.facons.map(function (f) { return h("div", f.split(",").map(function (v) { return pieceS(Number(v), "pte"); })); }))); }
     }
   }
   tir = CA.mode == "nom" || CA.mode == "plus" || (CA.mode == "total" && CA.et === 0) ? null : h("div.tiroir", { "aria-label": "Le tiroir-caisse" }, (CA.an == 4 ? [100, 200, 500, 1000, 2000, 5000] : (CA.an == 3 ? (CA.sorte == "sous" ? [5, 10, 25, 100] : CA_TIROIR.tout.slice(0, 8)) : (CA.sorte == "sous" ? (CA.an == 1 ? [5, 10, 25, 50] : [5, 10, 25, 50, 100, 200]) : CA_TIROIR.dollars.slice(0, CA.an == 1 ? 6 : 7)))).map(function (v) { return pieceB(v, function () { caTirer(v); }); }));
-  rendre(CA.z, [h("div.depan", [h("div.client", [des(gens(CA.qui, CA.hum), "buste"), h("div.achats", CA.art.map(function (a, i) { return CA.mode == "nom" || CA.mode == "plus" ? null : h("div", [des(obj(a[1]), "ico"), h("b.etiq", CA.prixs && CA.mode == "total" ? argent(CA.prixs[i]) : sous(CA.prix))]); })), rend ? h("div.donne", [h("span", "Il te donne".replace("Il", GENS[CA.qui].n)), pieceS(CA.billet)]) : null]), h("div.zoneC", g)]), tir,
+  rendre(CA.z, [h("div.depan", [h("div.client", [des(gens(CA.qui, CA.hum), "buste"), h("div.achats", CA.art.map(function (a, i) { return CA.mode == "nom" || CA.mode == "plus" ? null : h("div", [des(obj(a[1]), "ico"), h("b.etiq", CA.prixs && CA.mode == "total" ? argent(CA.prixs[i]) : caSous(CA.prix))]); })), rend ? h("div.donne", [h("span", "Il te donne".replace("Il", GENS[CA.qui].n)), pieceS(CA.billet)]) : null]), h("div.zoneC", g)]), tir,
     h("div.actions", [h("div.seg", choix), tir && !CA.fini && CA.main.length ? bt("Vider le comptoir", "", function () { CA.main = []; CA.msg = ""; caMaj(); }) : null, CA.fini ? bt("Client suivant", "gros", function () { CA.n += 1; caClient(); }) : (tir && !(rend && CA.an == 3 && CA.est === null) ? bt(CA.mode == "facons" ? "Garder cette façon" : "Donner", "gros", caVerifier, { disabled: !CA.main.length }) : bt("Passer ce client", "", function () { CA.n += 1; caClient(); }))])]);
 }
 /* rendre la monnaie en montant à partir du prix */
-function caMonte(s) { return h("div.monte", [h("span", ["Prix ", h("b", sous(CA.prix))]), h("i", "+"), h("span", ["Monnaie ", h("b", s ? sous(s) : "…")]), CA.fini || CA.aide ? h("i", "=") : null, CA.fini || CA.aide ? h("span", h("b", sous(CA.prix + s))) : null]); }
+function caMonte(s) { return h("div.monte", [h("span", ["Prix ", h("b", caSous(CA.prix))]), h("i", "+"), h("span", ["Monnaie ", h("b", s ? caSous(s) : "…")]), CA.fini || CA.aide ? h("i", "=") : null, CA.fini || CA.aide ? h("span", h("b", caSous(CA.prix + s))) : null]); }
 function caEstimes(b) { var g = b <= 100 ? [10, 30] : (b <= 300 ? [50, 100] : (b <= 1000 ? [100, 300] : [500, 1000])), p = g[0], k = g[1], r = Math.max(p, Math.round(b / p) * p); return [r, r + k, r > k ? r - k : r + 2 * k].sort(function (x, y) { return x - y; }); }
 
 /* ---------- LA BOULE DE NEIGE : épargner ou emprunter ---------- */
