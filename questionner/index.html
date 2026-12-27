@@ -71,12 +71,14 @@ summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:
 #case .persos{width:38%;align-self:flex-end;display:flex;align-items:flex-end;height:100%;padding-top:16px}
 #case .persos svg{width:100%;height:100%;display:block;max-height:480px}
 #case .persos.deux svg{width:58%;margin-right:-8%}
+#case .parle1>svg:last-child,#case .parle2>svg:first-child{opacity:.38}
 #case .paroles{width:62%;padding:22px 26px 22px 12px;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:26px}
 #case .toi{align-self:flex-end;font-size:clamp(18px,1.35vw,26px);max-width:92%}
 #case .toi .q{right:26px;bottom:-26px}
 #case .lui{align-self:flex-start;font-size:clamp(24px,2.25vw,43px);padding:18px 28px;border-radius:32px}
 #case .lui .q{left:-29px;top:50%;margin-top:-10px;width:32px}
-#case .lui em{display:block;font:800 17px/1.2 var(--texte);color:var(--ton)}
+#case .lui em{display:block;font:800 19px/1.2 var(--texte);color:var(--ton)}
+.vignette .lui em{display:block;font:800 17px/1.25 var(--texte)}
 .points{display:inline-flex;gap:14px;padding:8px 4px}
 .points i{width:26px;height:26px;border-radius:50%;border:3px solid var(--ton);background:#fff}
 .points i.plein{background:var(--ton)}
@@ -159,7 +161,7 @@ summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:
 .oter{border:0;background:transparent;min-height:44px;font-weight:800;color:var(--second);text-decoration:underline;text-underline-offset:4px;padding:0 4px}
 #papier .bloc{margin-top:22px;padding-top:18px;border-top:2px solid var(--trait)}
 #pied{display:flex;flex-wrap:wrap;gap:12px;max-width:1180px;margin:20px auto 0}
-#avis{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--encre);color:#fff;font-weight:800;padding:14px 24px;border-radius:12px;max-width:92vw;z-index:9}
+#avis{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--encre);color:#fff;font-weight:800;padding:14px 24px;border-radius:12px;width:max-content;max-width:92vw;z-index:9}
 #imprime{display:none}
 
 /* repères */
@@ -184,6 +186,9 @@ footer p{max-width:62em}
  .vignette .dessin{height:430px}
 }
 @media (max-width:1099px){
+ #tete{column-gap:14px}
+ #tete h1{font-size:28px}
+ #tete button{font-size:18px;padding:6px 13px}
  #direct{grid-template-columns:minmax(0,1fr)}
  #direct.ouvert #liste{display:none}
  #direct:not(.ouvert) #adire{display:none}
@@ -216,6 +221,8 @@ footer p{max-width:62em}
  #bande{grid-template-columns:minmax(0,1fr);gap:30px}
  .vignette .dessin{height:auto}
  .vignette .bas{height:150px;flex:none}
+ .vignette .mini{flex:none;margin-left:auto}
+ .vignette .mini svg{height:104px;width:auto;max-width:52vw}
  #apres,#conseil,#papier .duo{grid-template-columns:minmax(0,1fr)}
  #papier .duo{gap:16px}
  #adire .geante{border-radius:28px;min-height:250px}
@@ -614,7 +621,7 @@ function arreter() { minuteries.forEach(clearTimeout); minuteries = []; }
 function anime(cible, de) { if (window.gsap && !CALME && cible) { window.gsap.from(cible, de); } }
 function melange(n) { var l = [], i, j, k; for (i = 0; i < n; i++) { l.push(i); } for (i = n - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); k = l[i]; l[i] = l[j]; l[j] = k; } return l; }
 function mots(t) { return t.split(/[ ’]/).filter(function (m) { return /[0-9A-Za-zÀ-ÿ]/.test(m); }).length; }
-function avis(t) { var a = sel("#avis"); a.textContent = t; a.hidden = false; clearTimeout(avis.m); avis.m = setTimeout(function () { a.hidden = true; }, 3200); }
+function avis(t) { var a = sel("#avis"); a.textContent = fr(t); a.hidden = false; clearTimeout(avis.m); avis.m = setTimeout(function () { a.hidden = true; }, 3200); }
 function queue(sens, vert) { return "<svg class='q' viewBox='0 0 36 30' aria-hidden='true'><path d='" + (sens === "g" ? "M36 1L3 21L36 25" : sens === "d" ? "M4 0L28 27L30 0" : "M4 0L8 27L30 0") + "' fill='" + (vert ? "#1d2b7d' stroke='#1d2b7d'" : "#fff' stroke='#1d2b7d'") + " stroke-width='3' stroke-linejoin='round'/></svg>"; }
 function points(n, plein) { var s = "", i; for (i = 0; i < n; i++) { s += "<i" + (i < plein ? " class='plein'" : "") + "></i>"; } return "<span class='points'>" + s + "</span>"; }
 function pictos(d) { return "<svg class='i' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='#1d2b7d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='" + d + "'/></svg>"; }
@@ -656,6 +663,7 @@ function choixDe(s, pas) { return pas.length === 0 ? s.c : pas.length === 1 ? s.
 function dernier(s, pas) { return pas.length === 0 ? null : pas.length === 1 ? s.c[pas[0]] : s.c[pas[0]].s[pas[1]]; }
 function bulleToi(x) { return x.g === "attendre" ? "<div class='bulle toi geste'>" + fr(net(x.d)) + "</div>" : "<div class='bulle toi'>" + fr(net(x.d)) + queue("d", true) + "</div>"; }
 function bulleLui(s, texte, qui, sens) { return "<div class='bulle lui'>" + (s.duo ? "<em>" + (qui || s.nom) + "</em>" : "") + fr(net(texte)) + queue(sens) + "</div>"; }
+function elide(mot, nom) { return "AÂEÉIOUaâeéiou".indexOf(nom.charAt(0)) < 0 ? mot + " " + nom : mot.slice(0, -1) + "’" + nom; }
 function persos(s, x) {
   var h = x ? x.h : s.h0, deux = "";
   if (s.duo) { deux = eleve(s.id, x && x.q ? "pense" : h) + eleve("maelle", x && x.q ? h : "neutre"); }
@@ -671,7 +679,7 @@ function vueScene(attente) {
   if (c && !ordre[k]) { ordre[k] = melange(c.length); }
   o = "<section id='scene'><div id='barre'>" + entete(s) + "<button type='button' class='b discret' id='equipe' aria-pressed='" + !!memoire.equipe + "'>En équipe : cacher les phrases</button></div>" +
     "<div id='feuille'><p class='pb'>" + fr(net(s.pb)) + "</p>" + copie(s.id) + "<details><summary>Au programme : " + s.code + "</summary><p>" + net(pr[0]) + "</p><p>" + net(pr[1]) + "</p></details></div>" +
-    "<div id='case' style='background:" + TRAITS[s.id].f + "'><div class='persos" + (s.duo ? " deux" : "") + "'>" + persos(s, attente ? { h: "pense" } : x) + "</div><div class='paroles' aria-live='polite'>" + (x ? bulleToi(x) : "") +
+    "<div id='case' style='background:" + TRAITS[s.id].f + "'><div class='persos" + (s.duo ? " deux" + (attente ? "" : x && x.q ? " parle2" : " parle1") : "") + "'>" + persos(s, attente ? { h: "pense" } : x) + "</div><div class='paroles' aria-live='polite'>" + (x ? bulleToi(x) : "") +
     (attente ? "<div class='bulle lui attend'>" + points(3, 0) + queue("g") + "</div>" : bulleLui(s, x ? x.e : s.ouv, x && x.q, "g")) + "</div></div><div id='choix'>" + (attente ? "" : zoneChoix(s, c, k)) + "</div></section>";
   ICI.innerHTML = o;
   sel("#sortir").onclick = function () { aller("classe"); };
@@ -679,9 +687,9 @@ function vueScene(attente) {
   brancherChoix(s);
 }
 function zoneChoix(s, c, k) {
-  if (!c) { return "<div class='fin'><button type='button' class='b fort' id='voir'>Voir ce que " + s.nom + " pensait</button></div>"; }
-  if (!partie.montre) { return "<p class='invite'>Que dirais-tu? Dites-le entre vous, mot pour mot, avant de regarder.</p><div class='fin'><button type='button' class='b fort' id='montre'>Montrer " + (c.length === 3 ? "trois" : "deux") + " phrases</button></div>"; }
-  return "<p class='invite'>" + (partie.pas.length ? "Et maintenant?" : "Tu lui dis quoi?") + "</p><div class='options" + (c.length === 2 ? " deux" : "") + "'>" + ordre[k].map(function (n) {
+  if (!c) { return "<div class='fin'><button type='button' class='b fort' id='voir'>Voir ce " + elide("que", s.nom) + " pensait</button></div>"; }
+  if (!partie.montre) { return "<p class='invite'>Que diriez-vous? Dites-le entre vous, mot pour mot, avant de regarder.</p><div class='fin'><button type='button' class='b fort' id='montre'>Montrer " + (c.length === 3 ? "trois" : "deux") + " phrases</button></div>"; }
+  return "<p class='invite'>" + (partie.pas.length ? "Et maintenant?" : s.duo ? "Tu leur dis quoi?" : "Tu lui dis quoi?") + "</p><div class='options" + (c.length === 2 ? " deux" : "") + "'>" + ordre[k].map(function (n) {
     var x = c[n], deja = essaye(s, partie.pas.concat(n));
     return "<button type='button' class='option" + (x.g === "attendre" ? " muet" : "") + "' data-n='" + n + "'>" + fr(net(x.d)) + (deja ? "<small>déjà essayé</small>" : "") + "</button>";
   }).join("") + "</div>";
@@ -725,7 +733,7 @@ function vueBilan() {
     vignette(s, bulleLui(s, s.ouv, "", "b"), eleve(s.id, s.h0) + "<span class='mini'>" + copie(s.id) + "</span>", "<b>Au départ</b><p>" + fr(net(s.pb)) + "</p>") +
     vignette(s, bulleToi(x1) + bulleLui(s, x1.e, x1.q, "b"), tete(x1), acte(x1) + "<button type='button' class='b discret' data-rep='0'>" + REPRENDRE + "Dire autre chose ici</button>") +
     vignette(s, bulleToi(x2) + bulleLui(s, x2.e, x2.q, "b"), tete(x2), acte(x2) + "<button type='button' class='b discret' data-rep='1'>" + REPRENDRE + "Dire autre chose ici</button>") +
-    vignette(s, "<div class='bulle pensee'>" + fr(net(s.cache)) + "</div><svg class='ronds' viewBox='0 0 70 34' aria-hidden='true'><circle cx='16' cy='9' r='8' fill='#fff' stroke='#1d2b7d' stroke-width='3'/><circle cx='28' cy='25' r='5' fill='#fff' stroke='#1d2b7d' stroke-width='3'/></svg>", eleve(s.id, "pense"), "<b>Dans la tête de " + s.nom + "</b><p>Compare avec ce que tu as réussi à savoir.</p>") +
+    vignette(s, "<div class='bulle pensee'>" + fr(net(s.cache)) + "</div><svg class='ronds' viewBox='0 0 70 34' aria-hidden='true'><circle cx='16' cy='9' r='8' fill='#fff' stroke='#1d2b7d' stroke-width='3'/><circle cx='28' cy='25' r='5' fill='#fff' stroke='#1d2b7d' stroke-width='3'/></svg>", eleve(s.id, "pense"), "<b>Dans la tête " + elide("de", s.nom) + "</b><p>Compare avec ce que tu as réussi à savoir.</p>") +
     "</div><div id='apres'><div><h3>Ce que tu sais maintenant</h3>" + (appris.length ? appris.map(function (a) { return "<p class='appris'>" + fr(net(a)) + "</p>"; }).join("") : "<p>Rien de plus qu’au début. Reprends la scène à l’endroit de ton choix et dis autre chose.</p>") +
     "</div><div><h3>Qui a parlé?</h3><div id='mots'><span class='m1' style='width:" + part + "%'>" + (part > 9 ? toi : "") + "</span><span class='m2' style='width:" + (100 - part) + "%'>" + lui + "</span></div><p id='legmots'>Toi, " + toi + (toi > 1 ? " mots" : " mot") + ". " + eux + ", " + lui + (lui > 1 ? " mots" : " mot") + ".</p></div></div>" +
     "<div class='suite'><button type='button' class='b fort' id='suivant'>Parler à " + suivant.nom + "</button><button type='button' class='b' id='recom'>Recommencer avec " + s.nom + "</button></div></section>";
