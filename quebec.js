@@ -227,7 +227,7 @@ var LIENS = {
   detectives:"cInf cMots cRes cBris", hamburger:"xPar xIntro xOrd", pont:"xMarq hSub", lumi:"rVoc rGN rSuj lHomo",
   tamis:"rGN rSuj rMuet lHomo", petitemachine:"hFonc hLieu wAdj rGr", machinephrases:"hSuj hCP hCause hVirg gCN",
   poesie:"jSon jImg rVoc rGN",
-  chaud:"mEtats mEau mPhys", etats:"mEtats mEau mPhys", zoom:"vSyst", respiration:"vBes vSyst jResp jReac",
+  chaud:"mEtats mEau mPhys", etats:"mEtats mEau mPhys", zoom:"vSyst", plantes:"vBes vAdapt", respiration:"vBes vSyst jResp jReac",
   coeur:"vSyst jCoeur jPouls", demarche:"zHyp zCom tMoy", forces:"xForce xStruct tPhen", ponts:"xForce xStruct",
   ingenieurs:"vAdapt xStruct", rayon:"eRayon", vol:"xGrav xPress xComb vLoc yTransp",
   electricite:"xStat eCond eCirc tMoyens tNon", assiette:"vAlim", maison:"eConso eLim eIsol tNon", ville:"eSrc tRen tMoyens tNon",
