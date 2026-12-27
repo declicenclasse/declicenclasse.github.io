@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html data-cadre="declic" lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L’Atelier des mots | Déclic en classe</title>
+<meta name="description" content="Préfixes, bases et suffixes de la 1re à la 6e année : on scie, on assemble et on comprend les mots. Outil interactif rattaché au curriculum de l’Ontario.">
+<meta name="theme-color" content="#F4F6FD">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='8' width='14' height='17' rx='2' fill='%23B93E0A'/%3E%3Cpath d='M15 12l4-2v13l-4-2z' fill='%23B93E0A'/%3E%3Cpath d='M19 8h12v17H15l4-2V10z' fill='%230B6568'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@700;800&family=Nunito:wght@600;700;800&display=swap">
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+/* Univers : un atelier d’assemblage. Le mot arrive en bois brut, on le scie, on le peint.
+   Orange = préfixe, sarcelle = base, violet = suffixe. La queue d’aronde montre par quel côté un morceau se colle. */
+:root{
+  --fond:#F4F6FD;--feuille:#FFFFFF;--encre:#1B2559;--encre2:#46507F;--trait:#C5CCDD;
+  --pre:#B93E0A;--base:#0B6568;--suf:#5636BE;--brut:#F2D19B;--brut2:#C98F43;
+  --etabli:#E7AE5E;--etabli2:#B97A2C;--bon:#17703C;--bon-f:#DDF3E4;--non:#A62B22;--non-f:#FBE4E1;--info-f:#FFF1C9;--or:#F5B800;
+  --affiche:"Grandstander","Trebuchet MS",sans-serif;--texte:"Nunito","Segoe UI",sans-serif;
+  color-scheme:light;accent-color:var(--encre);
+}
+*{box-sizing:border-box}
+html{font-size:16px;height:100%}
+@media (min-width:900px) and (min-height:560px){html{font-size:clamp(13px,min(1.12vw,1.88vh),32px)}}
+body{margin:0;min-height:100%;display:flex;flex-direction:column;background:var(--fond);color:var(--encre);font-family:var(--texte);font-weight:600;font-size:1.2rem;line-height:1.45;overflow-x:hidden}
+::selection{background:var(--or);color:var(--encre)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:.25rem solid var(--encre);outline-offset:.2rem;border-radius:.6rem}
+button[disabled]{cursor:default;opacity:.45}
+h1,h2,h3{font-family:var(--affiche);font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+.ico{width:1.5em;height:1.5em;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* barre du haut */
+.haut{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.7rem 1.5rem}
+.haut>div{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.bt{min-height:max(54px,3.2rem);display:inline-flex;align-items:center;justify-content:center;gap:.55rem;padding:0 1.1rem;border:2px solid var(--trait);border-radius:.9rem;background:var(--feuille);font-weight:800;font-size:1.05rem;text-decoration:none;color:var(--encre)}
+.bt:active{transform:translateY(2px)}
+.bt[aria-pressed=true]{border-color:var(--encre);background:var(--encre);color:#fff}
+.bt.fort{background:var(--encre);border-color:var(--encre);color:#fff;font-family:var(--affiche);font-weight:700;font-size:1.35rem;padding:.2rem 1.7rem 0;min-height:max(56px,3.7rem)}
+.bt.doux{background:transparent}
+.points{display:flex;gap:.5rem}
+.eq{min-height:54px;padding:.2rem 1rem;border:2px solid var(--trait);border-radius:.9rem;background:var(--feuille);font-weight:800;font-size:1.05rem;display:inline-flex;align-items:center;gap:.6rem}
+.eq b{font-family:var(--affiche);font-size:1.5rem;font-variant-numeric:tabular-nums;line-height:1;padding-top:.2em}
+.eq.tour{border-color:var(--encre);box-shadow:inset 0 -.35rem 0 var(--or)}
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+
+/* morceaux de bois */
+.mot{display:inline-flex;align-items:center;justify-content:center;font-family:var(--affiche);font-weight:800;line-height:1;font-size:min(var(--max,5rem),calc(88vw / var(--n,10)));white-space:nowrap}
+.pc{position:relative;display:inline-flex;align-items:center;background:var(--c);color:#fff;padding:.3em .3em .16em;height:1.5em;border:0;border-radius:.14em;box-shadow:inset 0 -.1em 0 rgba(0,0,0,.2)}
+.pc.pre{--c:var(--pre);padding-right:.22em;z-index:2}
+.pc.base{--c:var(--base);z-index:1}
+.pc.suf{--c:var(--suf);padding-left:.22em;z-index:2}
+.pc.base.avecp{padding-left:.5em}
+.pc.base.avecs{padding-right:.5em}
+.pc.pre{border-top-right-radius:0;border-bottom-right-radius:0}
+.pc.suf{border-top-left-radius:0;border-bottom-left-radius:0}
+.queue{position:absolute;top:.33em;width:.3em;height:.84em;pointer-events:none}
+.queue polygon{fill:var(--c)}
+.pc.pre .queue{left:calc(100% - 1px)}
+.pc.suf .queue{right:calc(100% - 1px)}
+.creux polygon{fill:var(--sous,var(--fond))}
+.creux.g{left:-1px}.creux.d{right:-1px}
+.mot.sep{column-gap:.75em}
+.pc .et{position:absolute;left:50%;top:calc(100% + .6rem);transform:translateX(-50%);font:800 max(15px,1.05rem)/1.15 var(--texte);color:var(--c);opacity:0;white-space:nowrap;text-align:center}
+.mot.sep .pc .et{opacity:1}
+.mot.etiq{margin-bottom:2.6rem}
+.chute,.pousse{display:inline-block}
+.pc.brut{--c:var(--brut);color:var(--encre);box-shadow:inset 0 -.1em 0 var(--brut2)}
+.pc.brut .et{color:var(--encre2)}
+button.pc{font:inherit;font-weight:800}
+button.pc.brut{cursor:pointer}
+.pc.appel{outline:.09em solid var(--encre);outline-offset:.06em}
+
+/* accueil */
+.accueil{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:1fr auto;column-gap:3rem;padding-top:.5rem}
+.ac-g{padding-left:4rem;align-self:center}
+.ac-g h1{font-size:4.3rem;letter-spacing:-.01em}
+.ac-g>p{font-size:1.45rem;max-width:27em;margin:1rem 0 1.6rem}
+.annees{display:flex;gap:.6rem;flex-wrap:wrap}
+.an{width:4.1rem;min-width:54px;height:4.1rem;min-height:54px;border-radius:50%;border:3px solid var(--etabli2);background:var(--brut);font-family:var(--affiche);font-weight:800;font-size:1.5rem;padding:.2em 0 0;line-height:1;box-shadow:0 .2rem 0 var(--etabli2)}
+.an sup{font-size:.55em;line-height:0}
+.an[aria-pressed=true]{background:var(--encre);border-color:var(--encre);color:#fff;box-shadow:none;transform:translateY(.2rem)}
+.lbl-an{display:block;font-weight:800;margin-bottom:.6rem}
+.ac-morceaux{margin-top:1.3rem;font-size:1.15rem;color:var(--encre2);max-width:34em}
+.ac-d{align-self:center;justify-self:stretch;margin-right:4rem;display:flex;flex-direction:column;align-items:center;gap:1.1rem;text-align:center}
+.vitrine{width:100%;min-height:14.5rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem}
+.vitrine p{font-size:1.5rem;min-height:2.9em;max-width:24em}
+.rang{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center;align-items:center}
+.tablette{grid-column:1/-1;position:relative;margin-top:.5rem;background:linear-gradient(var(--fond) 0 8.2rem,var(--etabli) 8.2rem calc(100% - .7rem),var(--etabli2) calc(100% - .7rem))}
+.outils{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;padding:0 3rem}
+.outil{border:0;background:none;padding:0 .4rem 1rem;display:flex;flex-direction:column;align-items:center;text-align:center;border-radius:.8rem;color:var(--encre)}
+.outil svg{height:8.8rem;width:auto;max-width:100%;margin-bottom:.55rem;overflow:visible}
+.outil b{font-family:var(--affiche);font-weight:800;font-size:1.55rem;line-height:1.1}
+.outil span{font-size:1.08rem;line-height:1.3;font-weight:700;max-width:17em}
+.outil:active svg{transform:translateY(-.3rem)}
+.fait{display:inline-flex;align-items:center;gap:.25rem;vertical-align:middle;color:var(--bon);margin-left:.35rem}
+.credit{padding:0 3rem 1rem;font-size:1rem;font-weight:700;text-align:center}
+
+/* activités */
+.act{flex:1;display:flex;flex-direction:column;align-items:center;width:100%;max-width:88rem;margin:0 auto;padding:.2rem 2rem 1rem;gap:.8rem}
+.suivi{display:flex;gap:.45rem;align-items:center;justify-content:center;flex-wrap:wrap}
+.suivi i{width:1.7rem;height:.75rem;border-radius:.2rem;background:#CBD2E0}
+.suivi i.ok{background:var(--bon)}.suivi i.rate{background:var(--etabli2)}.suivi i.la{background:var(--encre);transform:scaleY(1.5)}
+.tour-de{font-weight:800}.tour-de b{background:var(--or);padding:.15rem .8rem;border-radius:.5rem}
+.consigne{text-align:center;max-width:46em}
+.consigne p{font-size:1.4rem}
+.consigne h2{font-size:2.7rem;margin-top:.25rem}
+.scene{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4rem;min-height:0}
+.retour{width:100%;max-width:64rem;border-radius:1rem;padding:1rem 1.4rem;display:flex;gap:1rem;align-items:center;min-height:6.4rem;background:transparent}
+.retour.ok{background:var(--bon-f)}.retour.non{background:var(--non-f)}.retour.info{background:var(--info-f)}
+.retour>.ico{width:2.6rem;height:2.6rem}
+.retour.ok>.ico{color:var(--bon)}.retour.non>.ico{color:var(--non)}
+.retour div{flex:1;font-size:1.3rem;font-weight:700}
+.retour .ph{display:block;font-weight:600;margin-top:.2rem}
+.ph mark{background:none;color:inherit;font-weight:800;border-bottom:.16em solid var(--or)}
+.retour:not(.ok):not(.non):not(.info) div{text-align:center}
+.actions{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center}
+
+/* machine */
+.machine{--sous:#DCE3F1;position:relative;width:100%;max-width:70rem;background:#DCE3F1;border-radius:1.4rem;padding:3.4rem 1.2rem 1.4rem;margin-top:.8rem;border:3px solid #A9B4CF}
+.presse{position:absolute;left:50%;top:-1.4rem;width:15rem;margin-left:-7.5rem;height:5rem}
+.rail{position:relative;display:flex;justify-content:center;align-items:center;gap:1.1rem;min-height:7.6rem}
+.fente{min-width:7.4rem;height:6.2rem;border:3px dashed;border-radius:.8rem;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;padding:0;font-weight:800;font-size:1.1rem}
+.fente.pre{border-color:var(--pre);color:var(--pre)}.fente.suf{border-color:var(--suf);color:var(--suf)}
+.fente.plein{border-color:transparent;background:none}
+.machine .mot{--max:4.1rem}
+.bacs{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;width:100%;max-width:70rem}
+.bacs.un{grid-template-columns:1fr;max-width:46rem}
+.bac{display:flex;flex-direction:column;gap:.5rem}
+.bac>span{font-weight:800;font-size:1.15rem}
+.bac.p>span{color:var(--pre)}.bac.s>span{color:var(--suf)}
+.bac>div{display:flex;flex-wrap:wrap;gap:.9rem 1.3rem;padding:.9rem 1rem;background:var(--etabli);border-radius:.8rem;box-shadow:inset 0 -.4rem 0 var(--etabli2);min-height:5.8rem;align-items:center;--sous:var(--etabli)}
+.bac .mot{--max:2.5rem;font-size:max(30px,2.4rem)}
+.bac .pc{min-width:54px;min-height:54px;justify-content:center;touch-action:none}
+.bac .pc.pris{opacity:.25}
+.bac .pc.montre{outline:.14em solid var(--encre);outline-offset:.08em}
+
+/* scie */
+.planche{position:relative;display:inline-flex;background:var(--brut);border-radius:.2em;box-shadow:inset 0 -.14em 0 var(--brut2);font-family:var(--affiche);font-weight:800;font-size:min(6rem,calc(88vw / var(--n,10)));line-height:1;padding:.34em .24em .3em}
+.planche .l{min-width:.66em;text-align:center;padding-top:.12em}
+.planche .trait{position:absolute;top:-.32em;bottom:-.32em;width:.66em;padding:0;border:0;background:none;transform:translateX(-50%);z-index:3}
+.planche .trait::before{content:"";position:absolute;left:50%;top:.18em;bottom:.18em;border-left:.035em dashed #A06B22;opacity:.55}
+.planche .trait[aria-pressed=true]::before{border-left:.1em solid var(--fond);margin-left:-.05em;opacity:1;top:.3em;bottom:.3em}
+.planche .trait .lame{position:absolute;left:50%;top:-.62em;width:.8em;height:.8em;margin-left:-.4em;opacity:0}
+.planche .trait[aria-pressed=true] .lame{opacity:1}
+
+/* familles */
+.arbre{position:relative;width:100%;max-width:66rem;flex:1;min-height:21rem;max-height:32rem}
+.arbre>svg{position:absolute;inset:0;width:100%;height:100%}
+.feuille{position:absolute;transform:translate(-50%,-50%);min-height:58px;padding:.5rem 1.2rem .25rem;border:3px solid #2F6B3B;background:#F3FAEF;border-radius:2.2rem .5rem 2.2rem .5rem;font-family:var(--affiche);font-weight:700;font-size:1.75rem;line-height:1.1;color:var(--encre);white-space:nowrap}
+.feuille.reste{background:#CFEBC9}
+.feuille mark{background:none;color:var(--base);text-decoration:underline;text-decoration-thickness:.12em;text-underline-offset:.12em}
+.feuille.tombe{visibility:hidden}
+.tronc{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);--sous:#A56B2A;text-align:center}
+.tronc .mot{--max:3rem}
+
+/* défi */
+.sablier{width:100%;max-width:58rem;height:1.1rem;border-radius:.55rem;background:#D5DBE8;overflow:hidden}
+.sablier i{display:block;height:100%;width:100%;background:var(--base);transform-origin:0 50%}
+.sablier.vite i{background:var(--pre)}
+.choix{display:grid;gap:.8rem;width:100%;max-width:52rem}
+.choix.larges{grid-template-columns:repeat(3,1fr)}
+.rep{min-height:max(64px,4.6rem);border:3px solid var(--trait);border-radius:.9rem;background:var(--feuille);font-weight:800;font-size:1.5rem;padding:.4rem 1.4rem;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.larges .rep{justify-content:center;text-align:center;font-family:var(--affiche);font-size:2rem;padding-top:.7rem}
+.rep:active{border-color:var(--encre)}
+.rep.ok{background:var(--bon-f);border-color:var(--bon)}.rep.non{background:var(--non-f);border-color:var(--non)}
+.trou{display:inline-block;min-width:3.4em;border-bottom:.12em solid var(--encre);margin:0 .1em}
+.serie{font-family:var(--affiche);font-weight:800;color:var(--pre);font-size:1.5rem;min-height:1.6em}
+
+/* leçon */
+.phases{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;justify-content:center}
+.phases span{padding:.25rem 1rem .1rem;border-radius:.5rem;font-family:var(--affiche);font-weight:700;font-size:1.2rem;color:var(--encre2)}
+.phases span.la{background:var(--encre);color:#fff}
+.lecon h2{font-size:3rem;text-align:center}
+.lecon .dit{font-size:1.55rem;text-align:center;max-width:38em;min-height:2.9em}
+.but{display:grid;grid-template-columns:1.15fr 1fr;gap:3.4rem;align-items:center;width:100%;max-width:76rem}
+.but h2{text-align:left;font-size:3.5rem}
+.but .grand{font-size:1.7rem;margin-top:1.1rem}
+.officiel{background:var(--feuille);border-radius:1rem;padding:1.5rem 1.7rem;font-size:1.12rem;line-height:1.5}
+.officiel h3{font-size:1.3rem;margin-bottom:.5rem}
+.officiel p+p{margin-top:.8rem}
+.outillage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:2.4rem;width:100%;align-items:center;flex:1}
+.ratelier{display:flex;flex-wrap:wrap;gap:1rem 1.6rem;align-items:center;justify-content:center}
+.ratelier .mot{font-size:max(28px,2.5rem)}
+.ratelier .pc{min-width:54px;min-height:54px;justify-content:center}
+.ratelier .vu .pc{opacity:.72}
+.ratelier .choisi .pc{outline:.12em solid var(--encre);outline-offset:.1em;opacity:1}
+.vue{background:var(--feuille);--sous:var(--feuille);border-radius:1.2rem;padding:2rem 1.4rem;min-height:21rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;text-align:center}
+.vue .mot{--max:3.7rem;font-size:min(var(--max),calc(80vw / var(--n,10)))}
+.vue h3{font-size:2rem}
+.vue p{font-size:1.4rem}
+.duo{display:flex;flex-wrap:wrap;gap:2rem 4rem;justify-content:center}
+.duo>div{text-align:center;display:flex;flex-direction:column;align-items:center;gap:.5rem}
+.duo .mot{--max:3.9rem}
+
+/* bilan */
+.bilan{justify-content:center;text-align:center}
+.bilan h2{font-size:3.4rem}
+.etoiles svg{width:6.4rem;height:6.4rem;fill:#D3D9E6}.etoiles svg.on{fill:var(--or)}
+.revoir{display:flex;flex-wrap:wrap;justify-content:center;gap:1.1rem 3rem;width:100%;max-width:70rem;text-align:left}
+.revoir .mot{--max:2rem;font-size:2rem}
+.revoir p{font-size:1.1rem;margin-top:.35rem}
+.podium{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.podium div{padding:.7rem 1.6rem;border-radius:.8rem;background:var(--feuille);font-weight:800;font-size:1.35rem}
+.podium div.un{box-shadow:inset 0 -.4rem 0 var(--or)}
+
+/* coin de l’enseignant */
+.coin{width:100%;max-width:78rem;margin:0 auto;padding:.4rem 2rem 3rem;font-size:max(17px,1.05rem)}
+.coin h2{font-size:2.6rem;margin-bottom:.4rem}
+.coin section{display:grid;grid-template-columns:15rem minmax(0,1fr);gap:.6rem 2.4rem;padding:1.6rem 0;border-top:2px solid var(--trait)}
+.coin section:first-of-type{margin-top:1.3rem}
+.coin h3{font-size:1.4rem}
+.coin .note{font-size:max(16px,1rem);color:var(--encre2)}
+.coin section>div>*+*{margin-top:.9rem}
+.ligne{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.bascule{min-height:54px;border:2px solid var(--trait);background:var(--feuille);border-radius:.8rem;padding:.2rem .9rem;font-weight:800;display:inline-flex;gap:.5rem;align-items:center}
+.bascule b{font-family:var(--affiche);font-size:1.25em;padding-top:.15em}
+.bascule small{font-weight:700;font-size:.9em;color:var(--encre2)}
+.bascule[aria-pressed=true]{border-color:var(--encre);background:#E3E8F6}
+.bascule[aria-pressed=false] b{text-decoration:line-through;color:var(--encre2)}
+.champs{display:grid;grid-template-columns:repeat(12,1fr);gap:.8rem}
+.champs label{display:flex;flex-direction:column;gap:.25rem;font-weight:800;grid-column:span 4}
+.champs label.large{grid-column:span 6}
+.champs input,.liens input,.noms input{min-height:54px;border:2px solid var(--encre2);border-radius:.7rem;background:var(--feuille);padding:0 .9rem;font-weight:700;width:100%}
+.noms{display:flex;gap:.7rem;flex-wrap:wrap}.noms input{width:13rem}
+.liens{display:flex;gap:.7rem}.liens .bt{flex:none;white-space:nowrap}
+.mien{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;padding:.7rem 0;border-bottom:1px solid var(--trait)}
+.mien .mot{--max:1.7rem;font-size:1.7rem}
+.erreur{color:var(--non);font-weight:800}
+#copeaux{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+
+/* tablette et petites fenêtres */
+@media (max-width:899px),(max-height:559px){
+  body{font-size:18px}
+  .haut{padding:.5rem .8rem}
+  .bt .mt{display:none}.bt.seul{padding:0;width:54px}
+  .accueil{display:flex;flex-direction:column;padding-top:0}
+  .ac-g,.ac-d{margin:0;padding:.4rem 1.2rem 0;align-self:stretch}
+  .ac-g h1{font-size:clamp(2.3rem,9.5vw,4rem)}
+  .ac-g>p{font-size:1.15rem;margin:.7rem 0 1rem}
+  .annees{gap:.4rem}.an{width:54px;height:54px}
+  .ac-d{margin-top:1.4rem}.vitrine{min-height:11rem}.vitrine p{font-size:1.15rem}
+  .tablette{background:none;margin-top:1.2rem}
+  .outils{grid-template-columns:1fr;padding:0 .8rem;gap:0;background:var(--etabli);box-shadow:inset 0 -.6rem 0 var(--etabli2);padding-bottom:1rem}
+  .outil{display:grid;grid-template-columns:7rem 1fr;column-gap:1rem;text-align:left;align-items:center;padding:.6rem .3rem;border-bottom:2px solid var(--etabli2);border-radius:0;min-height:6.4rem}
+  .outil:last-child{border-bottom:0}
+  .outil svg{height:5.4rem;grid-row:1/3;justify-self:center;margin:0}
+  .outil b{align-self:end;font-size:1.45rem}.outil span{align-self:start;max-width:none}
+  .credit{padding:1rem 1rem 1.4rem}
+  .act{padding:.2rem 1rem 1.4rem;gap:.9rem}
+  .consigne p{font-size:1.1rem}.consigne h2{font-size:clamp(1.55rem,5.6vw,2.4rem)}
+  .retour{padding:.8rem 1rem;min-height:0}.retour div{font-size:1.1rem}.retour>.ico{width:2rem;height:2rem}
+  .bt.fort{font-size:1.2rem;padding:.2rem 1.2rem 0}
+  .machine{padding:3rem .6rem 1.2rem;margin-top:1.4rem}
+  .rail{gap:.45rem;min-height:5.4rem}.fente{min-width:4.6rem;height:4.4rem;font-size:.95rem}
+  .machine .mot{--max:3rem}
+  .bacs{grid-template-columns:1fr;gap:.8rem}
+  .bac .mot{font-size:27px}.bac>div{gap:.7rem 1.1rem;padding:.7rem .8rem 1rem}
+  .planche{font-size:min(4.4rem,calc(90vw / var(--n,10)))}
+  .arbre{min-height:25rem;max-height:42rem}.feuille{font-size:1.2rem;padding:.4rem .8rem .15rem}
+  .tronc .mot{--max:2.1rem}
+  .choix.larges{grid-template-columns:1fr}
+  .rep{font-size:1.15rem}.larges .rep{font-size:1.6rem}
+  .lecon h2{font-size:clamp(1.7rem,6vw,2.6rem)}.lecon .dit{font-size:1.2rem}
+  .but{grid-template-columns:1fr;gap:1.4rem}.but h2{font-size:clamp(1.8rem,6.6vw,2.8rem)}.but .grand{font-size:1.25rem}
+  .outillage{grid-template-columns:1fr;gap:1.2rem;align-items:start}
+  .ratelier .mot{font-size:27px}.vue{min-height:15rem;padding:1.3rem .8rem}.vue p{font-size:1.15rem}.vue h3{font-size:1.5rem}
+  .etoiles svg{width:4.4rem;height:4.4rem}.bilan h2{font-size:2.2rem}
+  .coin{padding:.4rem 1.1rem 3rem}.coin section{grid-template-columns:1fr}
+  .champs label,.champs label.large{grid-column:span 12}
+}
+@media (max-width:899px) and (min-width:600px){
+  .choix.larges{grid-template-columns:repeat(3,1fr)}
+  .champs label{grid-column:span 4}.champs label.large{grid-column:span 6}
+}
+@media (max-width:520px){
+  .eq{padding:.1rem .6rem;font-size:.95rem}
+  .phases span{font-size:1rem;padding:.2rem .6rem .05rem}
+  .liens{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.mot.brutes{column-gap:.16em}
+#apercu:empty{display:none}
+
+.insec{white-space:nowrap}
+@media (max-width:899px){
+  .haut{flex-wrap:wrap;justify-content:flex-end;gap:.4rem}.haut>div{display:contents}
+  #btRetour{margin-right:auto}
+  .points{flex-wrap:wrap;justify-content:center}.points:has(.eq+.eq){flex-basis:100%;order:5}
+}
+@media (max-width:520px){
+  #btRetour,#btEquipe,#btCoin{padding:0;width:54px}.haut{gap:.3rem;padding:.5rem .7rem}#btRetour span,#btPlein{display:none}
+  .annees{display:grid;grid-template-columns:repeat(6,1fr);max-width:22rem}.an{width:100%;min-width:0;border-radius:1.4rem}
+  .feuille{font-size:1.08rem;padding:.4rem .65rem .15rem}
+}
+@media (min-width:900px) and (min-height:560px) and (max-height:719px){
+  .act{gap:.55rem;padding-bottom:.6rem}
+  .machine{padding:3.1rem 1.2rem 1rem;margin-top:.6rem}.rail{min-height:6.6rem}
+  .bac>div{min-height:0;padding:.55rem .9rem .8rem}
+  .retour{padding:.6rem 1.2rem;min-height:5.4rem}
+}
+
+</style>
+<link rel="stylesheet" href="../commun/declic.css?v=2">
+</head>
+<body>
+<header class="haut"><div id="gauche"></div><div id="droite"></div></header>
+<main id="scene"></main>
+<canvas id="copeaux" aria-hidden="true"></canvas>
+<script>
+/* ===================== CONTENU =====================
+   Un mot par ligne :
+   mot|préfixe|base|suffixe|mot d’origine|classe|sens|phrase|années|note
+   - classe : v verbe, n nom, a adjectif, d adverbe
+   - ___ marque la place du mot dans la phrase
+   - années : chiffres collés (345 = 3e, 4e et 5e)
+   - * après un morceau : même orthographe, autre sens (voir MORCEAUX)
+   ==================================================== */
+var LIGNES = [
+"refaire|re|faire|||v|faire de nouveau|Mon dessin est raté, je vais le ___.|12|",
+"relire|re|lire|||v|lire de nouveau|J'aime tellement ce livre que je veux le ___.|123|",
+"rejouer|re|jouer|||v|jouer de nouveau|La partie est finie, mais on veut ___!|123|",
+"redire|re|dire|||v|dire de nouveau|Je n'ai pas compris. Peux-tu le ___?|12|",
+"revenir|re|venir|||v|venir de nouveau|Mamie est partie, mais elle va ___ demain.|12|",
+"remonter|re|monter|||v|monter de nouveau|La glissade est amusante, je veux ___!|12|",
+"recoller|re|coller|||v|coller de nouveau|L'étoile est tombée, il faut la ___.|12|",
+"recommencer|re|commencer|||v|commencer de nouveau|Notre tour de blocs est tombée, on va ___.|23|",
+"redessiner|re|dessiner|||v|dessiner de nouveau|J'ai effacé le chat, je vais le ___.|23|",
+"remettre|re|mettre|||v|mettre de nouveau|J'ai froid, je vais ___ ma tuque.|3|",
+"relancer|re|lancer|||v|lancer de nouveau|Attrape la balle, puis tu peux la ___.|3|",
+"défaire|dé|faire|||v|séparer ce qui était fait ou attaché|Mon lacet est coincé : aide-moi à ___ le nœud.|123|",
+"décoller|dé|coller|||v|enlever ce qui est collé|Pour changer l'affiche, il faut ___ l'ancienne.|123|",
+"déplier|dé|plier|||v|ouvrir ce qui est plié|Pour lire la carte au trésor, il faut la ___.|12|",
+"dégeler|dé|geler|||v|cesser d'être gelé|Au printemps, le lac va ___.|123|",
+"démonter|dé|monter|||v|séparer les morceaux de ce qui est monté|Le camping est fini, on va ___ la tente.|123|",
+"dérouler|dé|rouler|||v|étendre ce qui est roulé|On va ___ le tapis pour s'asseoir.|12|",
+"débrancher|dé|brancher|||v|retirer de la prise|Il faut ___ le grille-pain avant de le nettoyer.|23|",
+"dégonfler|dé|gonfler|||v|faire sortir l'air|On va ___ le matelas de camping pour le ranger.|23|",
+"déplacer|dé|placer|||v|changer de place|On va ___ les pupitres pour faire de la place.|34|",
+"découvrir|dé|couvrir|||v|enlever ce qui couvre|Tu as chaud? Tu peux te ___.|3|",
+"inutile|in|utile|||a|qui n'est pas utile|Un parapluie percé, c'est ___.|123|",
+"injuste|in|juste|||a|qui n'est pas juste|Tu as eu deux tours et moi, aucun : c'est ___!|123|",
+"incapable|in|capable|||a|qui n'est pas capable|Le bébé est encore ___ de marcher.|123|",
+"invisible|in|visible|||a|qu'on ne peut pas voir|Le vent est ___, mais on le sent.|123|",
+"inconnu|in|connu|||a|qu'on ne connaît pas|Un numéro ___ s'affiche au téléphone.|23|",
+"inactif|in|actif|||a|qui n'est pas actif|Pendant l'hiver, l'ours est presque ___.|34|",
+"fillette||fill|ette|fille|n|une petite fille|La ___ saute à la corde.|123|",
+"clochette||cloch|ette|cloche|n|une petite cloche|Le chat porte une ___ à son collier.|123|",
+"maisonnette||maisonn|ette|maison|n|une petite maison|On joue dans la ___ du parc.|123|On double le n de « maison ».",
+"pochette||poch|ette|poche|n|une petite poche|Je range ma clé dans la ___ de mon sac.|123|",
+"boulette||boul|ette|boule|n|une petite boule|Papa roule une ___ de viande.|12|",
+"planchette||planch|ette|planche|n|une petite planche|On coupe le fromage sur une ___.|23|",
+"camionnette||camionn|ette|camion|n|un petit camion|Le plombier range ses outils dans sa ___.|23|On double le n de « camion ».",
+"chanteur||chant|eur|chanter|n|celui qui chante|Le ___ tient son micro.|123|",
+"nageur||nag|eur|nager|n|celui qui nage|Le ___ saute dans la piscine.|123|",
+"danseur||dans|eur|danser|n|celui qui danse|Le ___ tourne sur la scène.|123|",
+"joueur||jou|eur|jouer|n|celui qui joue|Chaque ___ lance le dé à son tour.|123|",
+"dormeur||dorm|eur|dormir|n|celui qui dort|Chut! Le ___ ronfle.|12|",
+"coureur||cour|eur|courir|n|celui qui court|Le ___ franchit la ligne d'arrivée.|23|",
+"vendeur||vend|eur|vendre|n|celui qui vend|Le ___ me remet mon reçu.|23|",
+"patineur||patin|eur|patiner|n|celui qui patine|Le ___ glisse sur le canal.|34|",
+"danseuse||dans|euse|danser|n|celle qui danse|La ___ porte un costume doré.|23|",
+"chanteuse||chant|euse|chanter|n|celle qui chante|La ___ salue le public.|23|",
+"nageuse||nag|euse|nager|n|celle qui nage|La ___ a gagné une médaille.|23|",
+"joueuse||jou|euse|jouer|n|celle qui joue|La ___ compte un but.|23|",
+"coiffeuse||coiff|euse|coiffer|n|celle qui coiffe|La ___ prend ses ciseaux.|23|",
+"fleuriste||fleur|iste||n|la personne qui vend des fleurs|La ___ prépare un gros bouquet.|123|",
+"dentiste||dent|iste||n|la personne qui soigne les dents|La ___ me dit d'ouvrir la bouche.|123|",
+"artiste||art|iste||n|la personne qui fait de l'art|L'___ peint un grand tableau.|123|",
+"pianiste||pian|iste|piano|n|la personne qui joue du piano|La ___ joue sans regarder ses mains.|23|",
+"guitariste||guitar|iste|guitare|n|la personne qui joue de la guitare|Le ___ change une corde.|23|",
+"journaliste||journal|iste||n|la personne qui prépare les nouvelles|La ___ pose des questions au maire.|234|",
+"cycliste||cycl|iste|cycle|n|la personne qui fait du vélo|Le ___ attache son casque.|34|",
+"impossible|im|possible|||a|qui n'est pas possible|Toucher la lune avec sa main, c'est ___.|234|",
+"impoli|im|poli|||a|qui n'est pas poli|Parler la bouche pleine, c'est ___.|23|",
+"impatient|im|patient|||a|qui n'est pas patient|Je suis ___ d'ouvrir mon cadeau.|23|",
+"immobile|im|mobile|||a|qui ne bouge pas|Le lièvre reste ___ dans la neige.|234|",
+"imparfait|im|parfait|||a|qui n'est pas parfait|Mon cercle est ___, mais je l'aime.|34|",
+"imprudent|im|prudent|||a|qui n'est pas prudent|Traverser sans regarder, c'est ___.|34|",
+"prénom|pré|nom|||n|le nom qui vient avant le nom de famille|Écris ton ___ sur ta feuille.|23|",
+"préchauffer|pré|chauffer|||v|chauffer à l'avance|Avant de cuire les biscuits, il faut ___ le four.|23|",
+"prédire|pré|dire|||v|dire avant que ça arrive|Lis le titre et essaie de ___ la suite.|234|",
+"préhistoire|pré|histoire|||n|le temps d'avant l'histoire écrite|Les mammouths vivaient pendant la ___.|34|",
+"prévoir|pré|voir|||v|voir ou organiser à l'avance|On annonce de la neige : il faut ___ des bottes.|34|",
+"lavable||lav|able|laver|a|qu'on peut laver|Ma tuque est ___ à la machine.|234|",
+"jetable||jet|able|jeter|a|qu'on jette après usage|Une assiette en carton, c'est ___.|234|",
+"portable||port|able|porter|a|qu'on peut porter avec soi|J'apporte mon ordinateur ___ à la bibliothèque.|23|",
+"mangeable||mange|able|manger|a|qu'on peut manger|La soupe est trop salée, mais elle est ___.|234|On garde le e pour que le g reste doux.",
+"pliable||pli|able|plier|a|qu'on peut plier|On apporte une chaise ___ au soccer.|234|",
+"lavage||lav|age|laver|n|l'action de laver|Mes mitaines sont au ___.|234|",
+"collage||coll|age|coller|n|l'action de coller, ou son résultat|Mon ___ est fait de papiers déchirés.|234|",
+"coloriage||colori|age|colorier|n|l'action de colorier, ou son résultat|Je termine mon ___ avec le crayon bleu.|23|",
+"bricolage||bricol|age|bricoler|n|l'action de bricoler, ou son résultat|On fait un ___ avec du carton.|23|",
+"patinage||patin|age|patiner|n|l'action de patiner|Le ___ sur le canal Rideau commence quand la glace est épaisse.|234|",
+"réécrire|ré|écrire|||v|écrire de nouveau|Je vais ___ mon texte au propre.|34|",
+"réutiliser|ré|utiliser|||v|utiliser de nouveau|Ne jette pas ce bocal, on peut le ___.|345|",
+"réorganiser|ré|organiser|||v|organiser de nouveau|On va ___ la bibliothèque de la classe.|345|",
+"réapprendre|ré|apprendre|||v|apprendre de nouveau|Après son accident, il a dû ___ à marcher.|34|",
+"désobéir|dés|obéir|||v|ne pas obéir|Mon chien adore ___ quand je l'appelle.|34|",
+"déshabiller|dés|habiller|||v|enlever les vêtements|Avant le bain, on va ___ le bébé.|34|",
+"désordre|dés|ordre|||n|le manque d'ordre|Quel ___ dans ta chambre!|34|",
+"désinfecter|dés|infecter|||v|enlever les microbes|Il faut ___ la blessure avant le pansement.|345|",
+"désagréable|dés|agréable|||a|qui n'est pas agréable|Cette odeur de poisson est ___.|456|",
+"maladroit|mal|adroit|||a|qui n'est pas adroit|Je suis ___ : j'échappe tout!|34|",
+"malpropre|mal|propre|||a|qui n'est pas propre|Le plancher est ___ : il faut le laver.|3|",
+"malchance|mal|chance|||n|le manque de chance|Il pleut le jour du pique-nique : quelle ___!|34|",
+"malhonnête|mal|honnête|||a|qui n'est pas honnête|Tricher à un jeu, c'est ___.|34|",
+"malheureux|mal|heureux|||a|qui n'est pas heureux|Il est ___ depuis que son ami a déménagé.|34|",
+"unicolore|uni|colore||couleur|a|d'une seule couleur|Mon chandail est ___ : il est tout bleu.|345|« Colore » vient de « couleur ».",
+"unilingue|uni|lingue||langue|a|qui parle une seule langue|Elle n'est pas ___ : elle parle français, anglais et arabe.|345|« Lingue » vient de « langue ».",
+"peureux||peur|eux||a|qui a souvent peur|Mon chat ___ se cache sous le lit.|34|",
+"chanceux||chanc|eux|chance|a|qui a de la chance|Tu as gagné le gros lot? Tu es ___!|34|",
+"nuageux||nuag|eux|nuage|a|couvert de nuages|Le ciel est ___ ce matin.|34|",
+"courageux||courag|eux|courage|a|qui a du courage|Le pompier ___ entre dans la fumée.|34|",
+"boueux||bou|eux|boue|a|couvert de boue|Le sentier ___ salit mes bottes.|34|",
+"dangereux||danger|eux||a|qui présente un danger|Marcher sur la glace mince, c'est ___.|34|",
+"pommier||pomm|ier|pomme|n|l'arbre qui donne des pommes|En septembre, on cueille les fruits du ___.|3|",
+"poirier||poir|ier|poire|n|l'arbre qui donne des poires|Un ___ pousse au fond du jardin.|3|",
+"cerisier||ceris|ier|cerise|n|l'arbre qui donne des cerises|Les oiseaux mangent les fruits rouges du ___.|3|",
+"bananier||banan|ier|banane|n|la plante qui donne des bananes|Le ___ pousse dans les pays chauds.|3|",
+"rosier||ros|ier|rose|n|la plante qui donne des roses|Attention aux épines du ___!|34|",
+"incassable|in|cass|able|casser|a|qu'on ne peut pas casser|Il est tombé dix fois : ce verre est ___!|345|",
+"inoubliable|in|oubli|able|oublier|a|qu'on ne peut pas oublier|Quel voyage ___! J'y pense encore.|345|",
+"imbattable|im|batt|able|battre|a|qu'on ne peut pas battre|Aux échecs, ma sœur est ___.|345|",
+"introuvable|in|trouv|able|trouver|a|qu'on n'arrive pas à trouver|J'ai cherché partout : ma mitaine est ___.|345|",
+"immangeable|im|mange|able|manger|a|qu'on ne peut pas manger|Ce gâteau brûlé est ___.|34|On garde le e pour que le g reste doux.",
+"malchanceux|mal|chanc|eux|chance|a|qui n'a pas de chance|Le joueur ___ a frappé trois fois le poteau.|34|",
+"multicolore|multi|colore||couleur|a|de plusieurs couleurs|Un perroquet ___ crie dans l'arbre.|456|« Colore » vient de « couleur ».",
+"multivitamine|multi|vitamine|||n|un comprimé qui contient plusieurs vitamines|Je prends une ___ au déjeuner.|45|",
+"multiculturel|multi|culturel|||a|qui réunit plusieurs cultures|On goûte des plats du monde entier au festival ___.|456|",
+"multimédia|multi|média|||a|qui utilise plusieurs médias, comme l'image et le son|Notre présentation ___ combine des photos et de la musique.|456|",
+"microscope|micro|scope|||n|l'appareil pour regarder ce qui est très petit|On observe une goutte d'eau au ___.|456|« Scope » vient du grec : regarder.",
+"micropuce|micro|puce|||n|une très petite puce électronique|Le vétérinaire lit la ___ du chat.|45|",
+"microclimat|micro|climat|||n|le climat d'un très petit endroit|Cette vallée abritée a son propre ___.|56|",
+"télécommande|télé|commande|||n|l'appareil qui commande à distance|Où est la ___? Je veux monter le son.|45|",
+"téléphone|télé|phone|||n|l'appareil qui transporte la voix à distance|Le ___ sonne, peux-tu répondre?|45|« Phone » vient du grec : voix, son.",
+"télétravail|télé|travail|||n|le travail fait à distance|Ma mère fait du ___ le vendredi.|456|",
+"téléguider|télé|guider|||v|guider à distance|Avec cette manette, on peut ___ le drone.|456|",
+"bicolore|bi|colore||couleur|a|de deux couleurs|Le drapeau franco-ontarien est ___ : vert et blanc.|456|« Colore » vient de « couleur ».",
+"bilingue|bi|lingue||langue|a|qui parle deux langues|Noah parle français et anglais : il est ___.|456|« Lingue » vient de « langue ».",
+"bimoteur|bi|moteur|||n|un avion qui a deux moteurs|Le ___ se pose sur la piste.|56|",
+"superhéros|super|héros|||n|un héros aux pouvoirs extraordinaires|Le ___ porte une cape rouge.|45|",
+"superordinateur|super|ordinateur|||n|un ordinateur extrêmement puissant|Un ___ calcule les prévisions de la météo.|456|",
+"superposer|super|poser|||v|poser par-dessus|On va ___ les feuilles, puis les agrafer.|56|",
+"antivol|anti|vol|||n|l'appareil qui protège contre le vol|Je mets un ___ sur mon vélo.|456|",
+"antigel|anti|gel|||n|le produit qui empêche de geler|En hiver, on ajoute de l'___ dans l'auto.|456|",
+"antirouille|anti|rouille|||a|qui protège contre la rouille|On applique une peinture ___ sur la clôture.|456|",
+"antibruit|anti|bruit|||a|qui protège contre le bruit|Avec mon casque ___, je me concentre mieux.|456|",
+"rapidement||rapide|ment||d|d'une manière rapide|Le chevreuil disparaît ___ dans le bois.|45|",
+"lentement||lente|ment|lent|d|d'une manière lente|La tortue avance ___.|45|On part du féminin : lent, lente, lentement.",
+"doucement||douce|ment|doux|d|d'une manière douce|Ferme la porte ___, le bébé dort.|45|On part du féminin : doux, douce, doucement.",
+"calmement||calme|ment||d|d'une manière calme|Assieds-toi et respire ___.|45|",
+"joyeusement||joyeuse|ment|joyeux|d|d'une manière joyeuse|Les enfants chantent ___.|456|On part du féminin : joyeux, joyeuse, joyeusement.",
+"décoration||décor|ation|décorer|n|l'action de décorer, ou son résultat|On accroche une ___ sur la porte.|45|",
+"invitation||invit|ation|inviter|n|l'action d'inviter|J'ai reçu une ___ à ta fête.|45|",
+"préparation||prépar|ation|préparer|n|l'action de préparer|La ___ du souper prend une heure.|456|",
+"observation||observ|ation|observer|n|l'action d'observer, ou son résultat|Note ton ___ dans ton carnet de sciences.|456|",
+"exploration||explor|ation|explorer|n|l'action d'explorer|L'___ de la grotte commence à midi.|456|",
+"bouchée||bouch|ée|bouche|n|ce qu'on met dans la bouche en une fois|Prends une petite ___ de tourtière.|456|",
+"cuillerée||cuiller|ée|cuillère|n|le contenu d'une cuillère|Ajoute une ___ de sirop d'érable.|456|On peut écrire « cuillère » ou « cuiller ».",
+"gorgée||gorg|ée|gorge|n|la quantité qu'on avale d'un coup|Bois une ___ d'eau.|45|",
+"assiettée||assiett|ée|assiette|n|le contenu d'une assiette|Il a mangé une grosse ___ de pâtes.|456|",
+"boulangerie||boulang|erie|boulanger|n|l'endroit où on fait et vend le pain|Ça sent bon à la ___.|4|",
+"animalerie||animal|erie||n|le magasin où on vend des animaux|On achète la litière du lapin à l'___.|4|",
+"laiterie||lait|erie||n|l'endroit où on prépare le lait|Le camion-citerne arrive à la ___.|4|",
+"jardinier||jardin|ier*||n|la personne qui s'occupe du jardin|Le ___ arrose les tulipes.|4|",
+"fermier||ferm|ier*|ferme|n|la personne qui travaille à la ferme|Le ___ se lève tôt pour la traite.|4|",
+"cuisinier||cuisin|ier*|cuisine|n|la personne qui fait la cuisine|Le ___ goûte la sauce.|4|",
+"prélavage|pré|lav|age|laver|n|un premier lavage, avant le vrai|Ce chandail est très taché : choisis le ___.|456|",
+"extraordinaire|extra|ordinaire|||a|qui sort de l'ordinaire|On a vu une aurore boréale ___.|56|",
+"extraterrestre|extra|terrestre|||n|un être qui vient d'en dehors de la Terre|Dans ce film, un ___ atterrit à Sudbury.|56|",
+"extrascolaire|extra|scolaire|||a|en dehors de l'école|Le club de robotique du samedi est une activité ___.|56|",
+"extrafin|extra|fin|||a|très fin|Elle trace les cils avec un pinceau ___.|56|",
+"hypersensible|hyper|sensible|||a|très sensible|Mon chien a l'ouïe ___ : il entend tout.|56|",
+"hyperréaliste|hyper|réaliste|||a|extrêmement réaliste|Ce dessin ___ ressemble à une photo.|56|",
+"postsecondaire|post|secondaire|||a|qui vient après le secondaire|Le collège offre un programme ___ en cuisine.|56|",
+"postproduction|post|production|||n|le travail fait après le tournage|On ajoute la musique du film en ___.|56|",
+"postglaciaire|post|glaciaire|||a|qui vient après la période glaciaire|Les géologues étudient ce lac ___.|6|",
+"subaquatique|sub|aquatique|||a|qui se trouve ou se fait sous l'eau|Le plongeur prend une photo ___.|56|",
+"subdiviser|sub|diviser|||v|diviser ce qui est déjà divisé|On peut ___ chaque chapitre en sections.|56|",
+"exporter|ex|porter|||v|vendre et envoyer hors du pays|Le Canada produit assez de sirop d'érable pour en ___.|56|",
+"exposer|ex|poser|||v|placer à la vue de tous|On va ___ nos toiles dans le corridor.|56|",
+"importer|im*|porter|||v|faire entrer dans le pays|Il ne pousse pas de mangues ici : on doit les ___.|56|Ici, im- veut dire « dans ».",
+"coéquipier|co|équipier|||n|celui qui est dans la même équipe|Fais une passe à ton ___!|56|",
+"copilote|co|pilote|||n|la personne qui pilote avec une autre|Le ___ vérifie les instruments de l'avion.|56|",
+"cohabiter|co|habiter|||v|habiter ensemble|Mon chien et mon chat réussissent à ___.|56|",
+"équidistant|équi|distant|||a|à la même distance|Le centre du cercle est ___ de tous les points du bord.|56|",
+"équilatéral|équi|latéral|||a|dont les côtés sont égaux|Ce triangle ___ a trois côtés de 5 cm.|56|« Latéral » veut dire « sur le côté ».",
+"illisible|il|lisible|||a|qu'on ne peut pas lire|La pluie a rendu la lettre ___.|56|",
+"illégal|il|légal|||a|qui n'est pas permis par la loi|Dans ce lac, pêcher sans permis est ___.|56|",
+"illogique|il|logique|||a|qui n'est pas logique|Mettre un manteau à la plage, c'est ___.|56|",
+"irréel|ir|réel|||a|qui ne semble pas réel|Dans la brume, le paysage était ___.|56|",
+"irrégulier|ir|régulier|||a|qui n'est pas régulier|« Aller » est un verbe ___.|56|",
+"irresponsable|ir|responsable|||a|qui n'est pas responsable|Laisser un feu de camp allumé, c'est ___.|56|",
+"lisible||lis|ible|lire|a|qu'on peut lire|Ton écriture est bien ___.|56|",
+"divisible||divis|ible|diviser|a|qu'on peut diviser|Le nombre 12 est ___ par 3.|56|",
+"convertible||convert|ible|convertir|a|qu'on peut transformer|Ce sofa ___ devient un lit.|56|",
+"changement||change|ment*|changer|n|l'action de changer|Il y a un ___ d'horaire demain.|56|",
+"classement||classe|ment*|classer|n|l'action de classer, ou son résultat|Notre équipe est première au ___.|56|",
+"entraînement||entraîne|ment*|entraîner|n|l'action de s'entraîner|L'___ de basketball commence à 16 h.|56|",
+"courageusement||courageuse|ment|courageux|d|d'une manière courageuse|Elle a ___ défendu son amie.|56|On part du féminin : courageux, courageuse.",
+"recyclage||recycl|age|recycler|n|l'action de recycler|Le bac bleu sert au ___.|56|",
+"arrosage||arros|age|arroser|n|l'action d'arroser|Le potager a besoin d'un bon ___.|56|",
+"sculpteur||sculpt|eur|sculpter|n|celui qui sculpte|Le ___ taille un bloc de glace à Bal de Neige.|56|",
+"plongeur||plong|eur|plonger|n|celui qui plonge|Le ___ explore une épave.|56|",
+"programmeuse||programm|euse|programmer|n|celle qui programme|La ___ corrige un bogue dans le jeu.|56|",
+"chercheuse||cherch|euse|chercher|n|celle qui fait de la recherche|La ___ étudie les bélugas.|56|",
+"biologiste||biolog|iste|biologie|n|la personne qui étudie les êtres vivants|Le ___ compte les grenouilles du marais.|56|",
+"scénariste||scénar|iste|scénario|n|la personne qui écrit des scénarios|La ___ invente la suite de la série.|56|",
+"renouvelable||renouvel|able|renouveler|a|qui peut se renouveler|Le vent est une source d'énergie ___.|56|",
+"inflammable|in*|flamm|able|flamme|a|qui peut prendre feu|Éloigne le briquet : l'essence est ___!|56|Ici, in- veut dire « dans » : en flammes. Le contraire est « ininflammable ».",
+"réutilisable|ré|utilis|able|utiliser|a|qu'on peut utiliser de nouveau|Je remplis ma bouteille ___ chaque matin.|56|",
+"irréparable|ir|répar|able|réparer|a|qu'on ne peut pas réparer|L'écran est en miettes : la tablette est ___.|56|",
+"impardonnable|im|pardonn|able|pardonner|a|qu'on ne peut pas pardonner|Oublier ta fête, ce serait ___!|56|",
+"inépuisable|in|épuis|able|épuiser|a|qui ne s'épuise jamais|Ma petite sœur a une énergie ___.|56|",
+"interscolaire|inter|scolaire|||a|entre plusieurs écoles|On participe au tournoi ___ de volleyball.|6|",
+"interchangeable|inter|change|able|changer|a|qu'on peut échanger l'un contre l'autre|Chaque roue de ce chariot est ___.|6|On garde le e pour que le g reste doux.",
+"transporter|trans|porter|||v|porter d'un endroit à un autre|Ce train peut ___ mille personnes.|6|",
+"transplanter|trans|planter|||v|planter ailleurs|En mai, on va ___ les semis dans le jardin.|6|",
+"transpercer|trans|percer|||v|percer de part en part|L'aiguille peut ___ le cuir.|6|",
+"solidité||solid|ité|solide|n|la qualité de ce qui est solide|On teste la ___ du pont avec des poids.|6|",
+"rapidité||rapid|ité|rapide|n|la qualité de ce qui est rapide|Sa ___ impressionne l'entraîneuse.|6|",
+"fragilité||fragil|ité|fragile|n|l'état de ce qui est fragile|La ___ du verre nous oblige à l'emballer.|6|",
+"humidité||humid|ité|humide|n|l'état de ce qui est humide|En juillet, l'___ rend la chaleur étouffante.|6|",
+"réorganisation|ré|organis|ation|organiser|n|l'action d'organiser de nouveau|La ___ du local a pris deux heures.|6|"
+];
+
+/* t = texte du morceau, s = sens, r = rôle, x = exemple préféré, h = 1 si le morceau n’est pas nommé dans les annexes A et B */
+var MORCEAUX = {
+"re":{r:"pre",s:"de nouveau",x:"rejouer"},
+"ré":{r:"pre",s:"de nouveau",x:"réécrire"},
+"dé":{r:"pre",s:"l’action inverse, enlever",x:"décoller"},
+"dés":{r:"pre",s:"le contraire, enlever",x:"désordre"},
+"in":{r:"pre",s:"pas, le contraire",x:"invisible"},
+"im":{r:"pre",s:"pas, le contraire",x:"impossible"},
+"il":{r:"pre",s:"pas, le contraire",x:"illisible",h:1},
+"ir":{r:"pre",s:"pas, le contraire",x:"irrégulier",h:1},
+"in*":{r:"pre",s:"dans, vers l’intérieur",x:"inflammable"},
+"im*":{r:"pre",s:"dans, vers l’intérieur",x:"importer"},
+"mal":{r:"pre",s:"mal, le contraire",x:"maladroit",h:1},
+"pré":{r:"pre",s:"avant",x:"préhistoire"},
+"post":{r:"pre",s:"après",x:"postsecondaire"},
+"uni":{r:"pre",s:"un seul",x:"unicolore"},
+"bi":{r:"pre",s:"deux",x:"bicolore"},
+"multi":{r:"pre",s:"plusieurs",x:"multicolore"},
+"équi":{r:"pre",s:"égal",x:"équilatéral"},
+"micro":{r:"pre",s:"très petit",x:"microscope"},
+"télé":{r:"pre",s:"à distance",x:"télécommande"},
+"super":{r:"pre",s:"très grand, au-dessus",x:"superhéros"},
+"hyper":{r:"pre",s:"très, beaucoup",x:"hyperréaliste"},
+"extra":{r:"pre",s:"très, ou en dehors de",x:"extraordinaire"},
+"anti":{r:"pre",s:"contre",x:"antivol"},
+"co":{r:"pre",s:"avec, ensemble",x:"copilote"},
+"sub":{r:"pre",s:"sous",x:"subaquatique"},
+"ex":{r:"pre",s:"hors de",x:"exporter"},
+"inter":{r:"pre",s:"entre",x:"interscolaire",h:1},
+"trans":{r:"pre",s:"à travers, d’un lieu à un autre",x:"transporter",h:1},
+"ette":{r:"suf",s:"petit, petite",x:"clochette"},
+"eur":{r:"suf",s:"celui qui fait l’action",x:"chanteur"},
+"euse":{r:"suf",s:"celle qui fait l’action",x:"danseuse"},
+"iste":{r:"suf",s:"la personne qui s’occupe de",x:"fleuriste"},
+"ier":{r:"suf",s:"l’arbre ou la plante qui donne",x:"pommier",h:1},
+"ier*":{r:"suf",s:"la personne qui travaille à",x:"jardinier",h:1},
+"erie":{r:"suf",s:"le lieu où on fait ou vend",x:"boulangerie",h:1},
+"able":{r:"suf",s:"qu’on peut",x:"lavable"},
+"ible":{r:"suf",s:"qu’on peut",x:"lisible",h:1},
+"eux":{r:"suf",s:"qui a, plein de",x:"peureux",h:1},
+"age":{r:"suf",s:"l’action de",x:"lavage"},
+"ation":{r:"suf",s:"l’action de",x:"exploration"},
+"ment":{r:"suf",s:"d’une manière",x:"lentement"},
+"ment*":{r:"suf",s:"l’action de",x:"changement"},
+"ée":{r:"suf",s:"le contenu de",x:"cuillerée"},
+"ité":{r:"suf",s:"la qualité ou l’état de ce qui est",x:"solidité",h:1}
+};
+/* Morceaux de même sens dont l’orthographe change selon la lettre voisine. */
+var VARIANTES = [
+{l:["re","ré"],m:"Devant une voyelle, on écrit souvent ré- : réécrire, réutiliser."},
+{l:["dé","dés"],m:"Devant une voyelle ou un h muet, on écrit dés- : désobéir, déshabiller."},
+{l:["in","im","il","ir"],m:"La lettre qui suit décide : im- devant p, b et m, il- devant l, ir- devant r, et in- ailleurs."},
+{l:["eur","euse"],m:"Regarde bien la définition : « celui qui » donne -eur, « celle qui » donne -euse."},
+{l:["able","ible"],m:"Les deux veulent dire « qu’on peut ». Ici, c’est l’autre orthographe."}
+];
+/* Familles : [base, sens de la base, mots de la famille, intrus : raison, années] */
+var FAMILLES = [
+["fleur","la fleur",["fleuriste","fleurir","fleurette"],[["fleuve","un fleuve, c’est un grand cours d’eau"],["flûte","une flûte, c’est un instrument de musique"]],"1"],
+["pomme","la pomme",["pommier","pommette","pommeraie"],[["pompier","le pompier éteint les feux"],["poumon","les poumons servent à respirer"]],"1"],
+["dent","la dent",["dentiste","dentifrice","dentier"],[["danse","la danse, c’est bouger sur la musique"],["dedans","dedans veut dire « à l’intérieur »"]],"12"],
+["saut","le saut",["sauter","sauteur","sursauter"],[["sauce","la sauce se verse sur les aliments"],["saucisse","la saucisse se mange"]],"12"],
+["jour","le jour",["journée","bonjour","journal"],[["jouer","jouer, c’est s’amuser"],["joue","la joue est une partie du visage"]],"12"],
+["lait","le lait",["laitier","laiterie","allaiter"],[["laid","laid veut dire « pas beau »"],["laine","la laine vient du mouton"]],"12"],
+["école","l’école",["écolier","écolière","scolaire"],[["colle","la colle sert à coller"],["écologie","l’écologie étudie la nature"]],"2"],
+["neige","la neige",["neiger","enneigé","déneiger","neigeux"],[["nager","nager, c’est avancer dans l’eau"],["neuf","neuf, c’est un nombre"]],"23"],
+["chant","chanter",["chanteur","chanson","chantonner","chanteuse"],[["champ","un champ, c’est un terrain"],["chantier","un chantier, c’est un lieu de construction"]],"23"],
+["terre","la terre",["terrain","enterrer","terrier","terrestre"],[["terrible","terrible veut dire « qui fait très peur »"],["terminer","terminer, c’est finir"]],"234"],
+["danse","la danse",["danser","danseur","danseuse","dansant"],[["dans","dans indique un lieu"],["dense","dense veut dire « épais, serré »"]],"3"],
+["peur","la peur",["peureux","apeuré","peureusement"],[["peu","peu veut dire « pas beaucoup »"],["vapeur","la vapeur, c’est de l’eau devenue gaz"]],"3"],
+["chaud","la chaleur",["chaudement","chauffage","réchauffer","chaudière"],[["chausson","le chausson se porte au pied"],["chauve","chauve veut dire « sans cheveux »"]],"34"],
+["graphe","écrire, tracer (du grec)",["autographe","photographe","orthographe","graphique"],[["agrafe","une agrafe tient des feuilles ensemble"],["girafe","la girafe est un animal"]],"34"],
+["heureux","le bonheur",["malheureux","bonheur","heureusement","malheureusement"],[["heure","l’heure mesure le temps"],["heurter","heurter, c’est frapper contre quelque chose"]],"4"],
+["phone","la voix, le son (du grec)",["téléphone","microphone","francophone","saxophone"],[["phoque","le phoque est un animal marin"],["siphon","un siphon est un tuyau recourbé"]],"45"],
+["mètre","la mesure (du grec)",["kilomètre","thermomètre","périmètre","centimètre"],[["maître","le maître enseigne ou dirige"],["mettre","mettre, c’est placer"]],"45"],
+["porter","porter",["transporter","importer","porteur","portable"],[["portrait","un portrait, c’est l’image d’une personne"],["porc-épic","le porc-épic est un animal à piquants"]],"456"],
+["nage","la nage",["nager","nageur","nageoire","natation"],[["ménage","le ménage, c’est le nettoyage de la maison"],["neige","la neige tombe en hiver"]],"5"],
+["flamme","la flamme",["inflammable","enflammé","flammèche","flamber"],[["flan","le flan est un dessert"],["femme","une femme est une adulte"]],"56"],
+["nature","la nature",["naturel","naturaliste","naturellement","dénaturer"],[["natation","la natation, c’est la nage"],["nourriture","la nourriture, c’est ce qu’on mange"]],"56"],
+["géo","la terre (du grec)",["géographie","géologue","géométrie","géothermique"],[["géant","un géant est très grand"],["orange","une orange est un fruit"]],"56"],
+["plante","la plante",["planter","plantation","transplanter","planteur"],[["planète","une planète tourne autour d’une étoile"],["plancher","le plancher est sous nos pieds"]],"6"],
+["bio","la vie (du grec)",["biologie","biographie","biodégradable","antibiotique"],[["bison","le bison est un animal"],["bobine","une bobine sert à enrouler du fil"]],"6"],
+["spect","regarder (du latin)",["spectateur","spectacle","inspecter","rétrospective"],[["aspirateur","l’aspirateur avale la poussière"],["espérer","espérer, c’est souhaiter"]],"6"],
+["dict","dire (du latin)",["dictée","dictionnaire","prédiction","dicton"],[["direction","la direction indique où aller"],["discret","discret veut dire « qui ne se fait pas remarquer »"]],"6"]
+];
+var ATTENTE = "B2. Notions fondamentales de la lecture et de l’écriture : démontrer sa compréhension des connaissances et des habiletés langagières fondamentales et mettre en application cette compréhension lors de la lecture et de l’écriture de textes.";
+/* Textes officiels des contenus d’apprentissage (français, 2023). */
+var ANNEES = {
+1:{nom:"1re",code:"B2.6",cont:"développer et mettre en application ses connaissances du sens des mots et des composantes des mots, comme les bases, les préfixes et les suffixes, pour lire et orthographier des mots.",voc:"B2.7",
+ vocab:"démontrer sa compréhension du sens des mots courants, acquérir et utiliser le vocabulaire explicitement enseigné dans divers contextes, y compris les contextes relatifs à d’autres matières, et développer et mettre en application sa connaissance de la morphologie pour analyser et comprendre les mots nouveaux dans leur contexte.",
+ but:"trouver le petit morceau qui change le sens d’un mot",modele:["rejouer","fillette"],nous:["décoller","chanteur","invisible"],nb:5,tps:0,coupe:"pieces",choix:2,
+ regle:{t:"Le e s’envole",d:"Quand le suffixe commence par une voyelle, le e à la fin de la base tombe.",mots:["fillette","clochette"]}},
+2:{nom:"2e",code:"B2.3",cont:"développer et mettre en application sa connaissance du sens des mots et des composantes des mots, comme les bases, les préfixes fréquents et les suffixes, pour lire et orthographier des mots.",voc:"B2.4",
+ vocab:"démontrer sa compréhension du sens de divers mots, acquérir et utiliser le vocabulaire explicitement enseigné dans divers contextes, y compris le vocabulaire propre à d’autres matières, et développer et mettre en application sa connaissance de la morphologie pour analyser et comprendre des mots nouveaux en contexte.",
+ but:"utiliser les préfixes et les suffixes pour comprendre un mot",modele:["impossible","lavable"],nous:["prédire","danseuse","dégonfler"],nb:6,tps:0,coupe:"pieces",choix:3,
+ regle:{t:"in- devient im-",d:"Devant p, b et m, on écrit im-. Ailleurs, on écrit in-.",mots:["inutile","impoli"]}},
+3:{nom:"3e",code:"B2.3",cont:"développer et mettre en application sa connaissance du sens des mots et des composantes des mots, comme les bases, les préfixes fréquents et les suffixes, pour lire et orthographier des mots.",voc:"B2.4",
+ vocab:"démontrer sa compréhension du sens de divers mots, acquérir et utiliser le vocabulaire explicitement enseigné dans divers contextes, y compris le vocabulaire propre à d’autres matières, et développer et mettre en application sa connaissance de la morphologie pour analyser et comprendre des mots nouveaux en contexte.",
+ but:"démonter un mot en morceaux pour comprendre son sens",modele:["désobéir","courageux","incassable"],nous:["préhistoire","nuageux","introuvable"],nb:8,tps:25,coupe:"scie",choix:4,
+ regle:{t:"Le préfixe s’ajuste à la lettre qui suit",d:"Devant une voyelle ou un h muet, dé- devient dés-. Devant p, b et m, in- devient im-.",mots:["désordre","imbattable"]}},
+4:{nom:"4e",code:"B2.1",cont:"mettre en application sa connaissance du sens des mots et des composantes des mots, comme les bases, les préfixes fréquents et les suffixes, pour lire et orthographier des mots.",voc:"B2.2",
+ vocab:"démontrer sa compréhension du sens de divers mots, acquérir et utiliser le vocabulaire explicitement enseigné dans divers contextes, y compris le vocabulaire propre à d’autres matières, et mettre en application sa connaissance de la morphologie pour analyser et comprendre des mots nouveaux en contexte.",
+ but:"trouver le sens d’un mot nouveau grâce à ses morceaux",modele:["multicolore","exploration","incassable"],nous:["antivol","lentement","prélavage"],nb:8,tps:25,coupe:"scie",choix:4,
+ regle:{t:"-ment se colle au féminin",d:"Pour écrire un adverbe en -ment, on part de l’adjectif au féminin.",mots:["lentement","joyeusement"]}},
+5:{nom:"5e",code:"B2.1",cont:"mettre en application sa connaissance généralisée du sens des mots et des composantes des mots, comme les bases, les préfixes et les suffixes, pour lire et orthographier des mots avec précision et automaticité.",voc:"B2.2",
+ vocab:"démontrer sa compréhension du sens de divers mots, acquérir et utiliser le vocabulaire explicitement enseigné dans divers contextes, y compris le vocabulaire propre à d’autres matières, et mettre en application sa connaissance généralisée de la morphologie pour analyser et comprendre des mots nouveaux en contexte.",
+ but:"analyser un mot inconnu à partir de sa base et de ses affixes",modele:["subaquatique","changement","irréparable"],nous:["équidistant","divisible","réutilisable"],nb:10,tps:20,coupe:"scie",choix:5,
+ regle:{t:"Un préfixe, quatre orthographes",d:"Pour dire « pas » : im- devant p, b et m, il- devant l, ir- devant r, in- ailleurs.",mots:["illogique","irrégulier"]}},
+6:{nom:"6e",code:"B2.1",cont:"mettre en application sa connaissance généralisée du sens des mots et des composantes des mots, comme les bases, les préfixes fréquents et les suffixes, pour lire et orthographier des mots avec précision et automaticité.",voc:"B2.2",
+ vocab:"démontrer sa compréhension du sens d’une variété de mots, acquérir et utiliser le vocabulaire explicitement enseigné dans divers contextes, y compris le vocabulaire propre à d’autres matières, et mettre en application sa connaissance de la morphologie généralisée pour analyser et comprendre des mots nouveaux en contexte.",
+ but:"analyser un mot inconnu et vérifier son sens dans la phrase",modele:["transplanter","fragilité","réorganisation"],nous:["postglaciaire","humidité","interchangeable"],nb:10,tps:20,coupe:"scie",choix:5,
+ regle:{t:"Attention, in- a deux sens",d:"In- veut souvent dire « pas », mais parfois « dans ». La phrase aide à décider.",mots:["inépuisable","inflammable"]}}
+};
+
+/* ===================== OUTILS DE BASE ===================== */
+function $(id){return document.getElementById(id);}
+function tous(sel,dans){return Array.prototype.slice.call((dans||document).querySelectorAll(sel));}
+function esc(x){return String(x===undefined||x===null?"":x).split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;").split("'").join("&#39;").split('"').join("&quot;");}
+function melanger(a){var b=a.slice(),i,j,t;for(i=b.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=b[i];b[i]=b[j];b[j]=t;}return b;}
+function auHasard(a){return a[Math.floor(Math.random()*a.length)];}
+function guil(x){return "« "+x+" »";}
+function maj(x){return x.charAt(0).toUpperCase()+x.slice(1);}
+function borne(x,a,b){return Math.max(a,Math.min(b,x));}
+/* Typographie : apostrophes courbes, espaces insécables autour des guillemets et des deux-points. */
+var INS=String.fromCharCode(160);
+function typo(t){return t.split("'").join("’").split("« ").join("«"+INS).split(" »").join(INS+"»").split(" :").join(INS+":").split(" %").join(INS+"%");}
+function soigner(el){
+  var w=document.createTreeWalker(el,4),n,t;
+  while((n=w.nextNode())){t=typo(n.nodeValue);if(t!==n.nodeValue){n.nodeValue=t;}}
+}
+
+/* ===================== MOTS ===================== */
+var MOTS=LIGNES.map(function(l){
+  var f=l.split("|");
+  return {m:f[0],p:f[1],b:f[2],s:f[3],o:f[4],c:f[5],d:f[6],ph:f[7],a:f[8],note:f[9]};
+});
+function txt(k){return k?k.split("*").join(""):"";}
+function morceau(k){return C.sens[k]||MORCEAUX[k]||null;}
+function etiquette(k){var m=morceau(k);return m&&m.r==="suf"?"-"+txt(k):txt(k)+"-";}
+function sensDe(k){var m=morceau(k);return m?m.s:"";}
+function trouver(x){var i,l=MOTS.concat(C.perso);for(i=0;i<l.length;i++){if(l[i].m===x){return l[i];}}return null;}
+
+/* ===================== RÉGLAGES ===================== */
+var CLE="atelier-des-mots-2";
+function reglagesNeufs(){return {an:3,sans:[],nb:0,tps:-1,coupe:"",terme:"base",eq:0,noms:["Équipe Érable","Équipe Bouleau","Équipe Pin","Équipe Chêne"],son:true,perso:[],sens:{},seuls:false};}
+var C=reglagesNeufs();
+var PARTAGE=false;
+var S={score:0,pts:[0,0,0,0],tour:0,faits:{},vus:{},minuteurs:[]};
+function an(){return ANNEES[C.an];}
+function nbMots(){return C.nb||an().nb;}
+function temps(){return C.tps<0?an().tps:C.tps;}
+function coupe(){return C.coupe||an().coupe;}
+function nomRole(r){return r==="pre"?"préfixe":(r==="suf"?"suffixe":C.terme);}
+function leRole(r){return r==="pre"?"le préfixe":(r==="suf"?"le suffixe":(C.terme==="base"?"la base":"le "+C.terme));}
+function garder(){
+  if(PARTAGE){return;}
+  try{localStorage.setItem(CLE,JSON.stringify(C));}catch(e){}
+}
+function chaine(x,max){return typeof x==="string"?x.slice(0,max):"";}
+/* Toute donnée venue d’un lien ou du navigateur est revérifiée ici avant de servir. */
+function accepter(o){
+  var n=reglagesNeufs(),k;
+  if(!o||typeof o!=="object"){return n;}
+  if(ANNEES[o.an]){n.an=Number(o.an);}
+  if(Array.isArray(o.sans)){n.sans=o.sans.filter(function(x){return typeof x==="string";}).slice(0,60);}
+  if([5,6,8,10,12,15].indexOf(o.nb)>=0){n.nb=o.nb;}
+  if([0,15,20,25,40].indexOf(o.tps)>=0){n.tps=o.tps;}
+  if(o.coupe==="pieces"||o.coupe==="scie"){n.coupe=o.coupe;}
+  if(["base","mot de base","radical"].indexOf(o.terme)>=0){n.terme=o.terme;}
+  if([0,2,3,4].indexOf(o.eq)>=0){n.eq=o.eq;}
+  if(Array.isArray(o.noms)){n.noms=n.noms.map(function(x,i){return chaine(o.noms[i],22)||x;});}
+  n.son=o.son!==false;n.seuls=o.seuls===true;
+  if(o.sens&&typeof o.sens==="object"){
+    for(k in o.sens){if(Object.prototype.hasOwnProperty.call(o.sens,k)&&!MORCEAUX[k]&&k.length<13&&o.sens[k]){n.sens[k]={r:o.sens[k].r==="suf"?"suf":"pre",s:chaine(o.sens[k].s,70)};}}
+  }
+  if(Array.isArray(o.perso)){
+    n.perso=o.perso.slice(0,60).map(function(w){
+      w=w||{};
+      return {m:"",p:chaine(w.p,12),b:chaine(w.b,20),s:chaine(w.s,12),o:chaine(w.o,20),c:"x",d:chaine(w.d,120),ph:chaine(w.ph,160),a:"123456",note:"",mien:true};
+    }).filter(function(w){w.m=txt(w.p)+w.b+txt(w.s);return w.b&&w.d&&(w.p||w.s);});
+    n.perso.forEach(function(w){
+      if(w.p&&!MORCEAUX[w.p]&&!n.sens[w.p]){n.sens[w.p]={r:"pre",s:""};}
+      if(w.s&&!MORCEAUX[w.s]&&!n.sens[w.s]){n.sens[w.s]={r:"suf",s:""};}
+    });
+  }
+  return n;
+}
+function versLien(){
+  var o=JSON.parse(JSON.stringify(C)),j,b;
+  o.perso=o.perso.map(function(w){return {p:w.p,b:w.b,s:w.s,o:w.o,d:w.d,ph:w.ph};});
+  j=JSON.stringify(o);
+  b=btoa(unescape(encodeURIComponent(j))).split("+").join("-").split("/").join("_").split("=").join("");
+  return location.href.split("#")[0]+"#atelier="+b;
+}
+function charger(){
+  var h=location.hash,j;
+  if(h.indexOf("#atelier=")===0){
+    try{
+      j=h.slice(9).split("-").join("+").split("_").join("/");
+      while(j.length%4){j+="=";}
+      C=accepter(JSON.parse(decodeURIComponent(escape(atob(j)))));PARTAGE=true;return;
+    }catch(e){}
+  }
+  try{j=localStorage.getItem(CLE);if(j){C=accepter(JSON.parse(j));}}catch(e){}
+}
+
+/* ===================== CHOIX DES MOTS ===================== */
+function motsAnnee(){return MOTS.filter(function(w){return w.a.indexOf(String(C.an))>=0;});}
+function morceauxAnnee(){
+  var vus={},l=[];
+  motsAnnee().concat(C.perso).forEach(function(w){[w.p,w.s].forEach(function(k){if(k&&!vus[k]){vus[k]=1;l.push(k);}});});
+  var ordre=Object.keys(MORCEAUX);
+  return l.sort(function(a,b){var x=ordre.indexOf(a),y=ordre.indexOf(b);return (x<0?99:x)-(y<0?99:y);});
+}
+function morceauxActifs(){return morceauxAnnee().filter(function(k){return C.sans.indexOf(k)<0;});}
+function banque(){
+  var l=(C.seuls&&C.perso.length?[]:motsAnnee()).concat(C.perso).filter(function(w){return C.sans.indexOf(w.p)<0&&C.sans.indexOf(w.s)<0;});
+  return l.length?l:motsAnnee();
+}
+/* Une manche varie les morceaux et évite les mots déjà vus tant qu’il en reste de nouveaux. */
+function tirer(n){
+  var l=melanger(banque()),pris=[],compte={},i,meilleur,note,mn;
+  if(l.filter(function(w){return !S.vus[w.m];}).length<n){l.forEach(function(w){delete S.vus[w.m];});}
+  while(pris.length<n&&l.length){
+    meilleur=0;mn=1e9;
+    for(i=0;i<l.length;i++){
+      note=(compte[l[i].p]||0)*(l[i].p?2:0)+(compte[l[i].s]||0)*(l[i].s?2:0)+(S.vus[l[i].m]?50:0)-(l[i].mien?1:0)+(l[i].p?(compte.P||0):(compte.S||0))*0.6;
+      if(note<mn){mn=note;meilleur=i;}
+    }
+    var w=l.splice(meilleur,1)[0];
+    pris.push(w);S.vus[w.m]=1;
+    if(w.p){compte[w.p]=(compte[w.p]||0)+1;compte.P=(compte.P||0)+1;}else{compte.S=(compte.S||0)+1;}
+    if(w.s){compte[w.s]=(compte[w.s]||0)+1;}
+  }
+  return melanger(pris);
+}
+
+/* ===================== DESSINS ===================== */
+var TRACES={
+ retour:"<path d='M15 5l-7 7 7 7'/>",
+ son:"<path d='M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z'/><path d='M15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11'/>",
+ muet:"<path d='M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z'/><path d='M16 9.500l5 5M21 9.500l-5 5'/>",
+ equipe:"<circle cx='8' cy='8.500' r='3'/><circle cx='16.500' cy='9.500' r='2.500'/><path d='M2.500 19c.5-3.500 2.500-5 5.500-5s5 1.500 5.500 5M15 14.500c3.500-.5 6 1 6.500 4.500'/>",
+ plein:"<path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/>",
+ reglage:"<path d='M4 7h9M17 7h3M4 17h3M11 17h9'/><circle cx='15' cy='7' r='2'/><circle cx='9' cy='17' r='2'/>",
+ ecoute:"<path d='M5 14v-2a7 7 0 0 1 14 0v2'/><rect x='3.500' y='13.500' width='4' height='6' rx='1.500'/><rect x='16.500' y='13.500' width='4' height='6' rx='1.500'/>",
+ oui:"<path d='M4.500 12.500l5 5 10-11'/>",
+ non:"<circle cx='12' cy='12' r='8.500'/><path d='M12 7.500v5.500M12 16.300v.2'/>",
+ info:"<path d='M9 17.500h6M10 20.500h4M8 14.500a6 6 0 1 1 8 0c-.7.700-1 1.500-1 3H9c0-1.500-.3-2.300-1-3z'/>"
+};
+function ico(n){return "<svg class='ico' viewBox='0 0 24 24' aria-hidden='true'>"+TRACES[n]+"</svg>";}
+var N="#1B2559";
+var DESSINS={
+lecon:"<path d='M62 118l-12 26M138 118l12 26M100 118v22' stroke='"+N+"' stroke-width='5' stroke-linecap='round'/><rect x='26' y='14' width='148' height='106' rx='8' fill='#fff' stroke='"+N+"' stroke-width='5'/><path d='M46 48h34v-3l9-6v36l-9-6v-3H46z' fill='#B93E0A' transform='translate(0 8)'/><path d='M96 48h54v32H96v-5l9 6V47l-9 6z' fill='#0B6568'/><path d='M50 100h58M118 100h24' stroke='#A9B4CF' stroke-width='5' stroke-linecap='round'/>",
+machine:"<path d='M36 142V40a8 8 0 0 1 8-8h112a8 8 0 0 1 8 8v102' fill='none' stroke='"+N+"' stroke-width='8'/><rect x='56' y='20' width='88' height='26' rx='5' fill='#F5B800' stroke='"+N+"' stroke-width='5'/><path d='M100 46v20' stroke='"+N+"' stroke-width='12'/><rect x='66' y='64' width='68' height='18' rx='4' fill='#A9B4CF' stroke='"+N+"' stroke-width='5'/><path d='M22 142h156' stroke='"+N+"' stroke-width='8' stroke-linecap='round'/><rect x='48' y='106' width='30' height='32' fill='#B93E0A'/><rect x='78' y='106' width='44' height='32' fill='#0B6568'/><rect x='122' y='106' width='30' height='32' fill='#5636BE'/><circle cx='76' cy='33' r='4' fill='"+N+"'/>",
+detective:"<rect x='14' y='84' width='172' height='46' rx='6' fill='#F2D19B' stroke='"+N+"' stroke-width='5'/><path d='M30 98h34M30 114h22M132 100h36M120 116h30' stroke='#C98F43' stroke-width='4' stroke-linecap='round'/><path d='M92 126L74 44l74-26 8 16z' fill='#fff' stroke='"+N+"' stroke-width='5' stroke-linejoin='round'/><path d='M91 118l8-3-5-8 8-3-5-8 8-4-5-8 8-4-4-8 8-4-4-8 9-5-4-8 9-4-3-8 9-5' fill='none' stroke='"+N+"' stroke-width='3.500' stroke-linejoin='round'/><path d='M74 44L54 20q-4-10 8-13l26-3q10 0 13 9l4 20z' fill='#B93E0A' stroke='"+N+"' stroke-width='5' stroke-linejoin='round'/><circle cx='78' cy='22' r='7' fill='#EEF2F0' stroke='"+N+"' stroke-width='4'/>",
+famille:"<path d='M92 142c4-22 4-36-2-54M108 142c-4-24-2-40 4-54M100 100C84 88 70 84 58 80M102 96c14-10 26-14 40-18' fill='none' stroke='#8A5620' stroke-width='11' stroke-linecap='round'/><circle cx='58' cy='58' r='32' fill='#7CBF6B' stroke='"+N+"' stroke-width='5'/><circle cx='144' cy='56' r='32' fill='#7CBF6B' stroke='"+N+"' stroke-width='5'/><circle cx='100' cy='38' r='34' fill='#96D184' stroke='"+N+"' stroke-width='5'/><path d='M84 38h32M100 26v24M46 60h24M132 58h24' stroke='"+N+"' stroke-width='4.500' stroke-linecap='round'/><path d='M66 142h68' stroke='#8A5620' stroke-width='8' stroke-linecap='round'/>",
+defi:"<rect x='88' y='4' width='24' height='16' rx='4' fill='"+N+"'/><path d='M150 34l12-12' stroke='"+N+"' stroke-width='9' stroke-linecap='round'/><circle cx='100' cy='82' r='58' fill='#fff' stroke='"+N+"' stroke-width='7'/><path d='M100 36v8M100 120v8M54 82h8M138 82h8' stroke='"+N+"' stroke-width='5' stroke-linecap='round'/><path d='M108 46L78 88h20l-8 32 34-46h-20z' fill='#F5B800' stroke='"+N+"' stroke-width='5' stroke-linejoin='round'/>"
+};
+function dessin(k){return "<svg viewBox='0 0 200 150' fill='none' aria-hidden='true'>"+DESSINS[k]+"</svg>";}
+var ETOILE="<path d='M12 2.600l2.900 6 6.500.900-4.700 4.600 1.100 6.500L12 17.500l-5.800 3.100 1.100-6.500L2.600 9.500l6.500-.9z'/>";
+var DROITE="0,6 10,0 10,28 0,22",GAUCHE="10,6 0,0 0,28 10,22";
+function queue(pts,cls){return "<svg class='queue "+(cls||"")+"' viewBox='0 0 10 28' preserveAspectRatio='none' aria-hidden='true'><polygon points='"+pts+"'/></svg>";}
+
+/* ===================== MORCEAUX À L’ÉCRAN ===================== */
+function largeur(w,sep){
+  var n=(w.p?1:0)+1+(w.s?1:0),l=(txt(w.p)+w.b+txt(w.s)).length;
+  return Math.round((l*0.6+n*0.85+(sep?(n-1)*0.75:0.2))*10)/10;
+}
+/* o : sep, etiq, brut (liste de rôles non peints), boutons, dedans (contenu de la base), cls */
+function motHTML(w,o){
+  o=o||{};
+  var h="",brut=o.brut||[],bal=o.boutons?"button":"span";
+  function pc(r,t,extra,cls){
+    return "<"+bal+" class='pc "+r+(cls||"")+(brut.indexOf(r)>=0?" brut":"")+"' data-r='"+r+"'>"+extra+"<span class='tx'>"+t+"</span>"+(o.etiq?"<span class='et'>"+esc(nomRole(r))+"</span>":"")+"</"+bal+">";
+  }
+  if(w.p){h+=pc("pre",esc(txt(w.p)),queue(DROITE));}
+  h+=pc("base",o.dedans||esc(w.b),(w.p?queue(DROITE,"creux g"):"")+(w.s?queue(GAUCHE,"creux d"):""),(w.p?" avecp":"")+(w.s?" avecs":""));
+  if(w.s){h+=pc("suf",esc(txt(w.s)),queue(GAUCHE));}
+  return "<span class='mot"+(o.sep?" sep":"")+(o.etiq?" etiq":"")+(o.cls?" "+o.cls:"")+"' style='--n:"+(largeur(w,o.sep)+(o.plus||0))+"' role='group' aria-label='"+esc(w.m||txt(w.p)+w.b+txt(w.s))+"'>"+h+"</span>";
+}
+function planche(m){
+  return "<span class='planche' style='--n:"+(m.length*0.68+0.8).toFixed(1)+"'>"+m.split("").map(function(l){return "<span class='l'>"+esc(l)+"</span>";}).join("")+"</span>";
+}
+/* La base telle qu’elle change en se collant : fille + ette perd son e, lent + ment en gagne un. */
+function baseVivante(w){
+  if(!w.o||w.o===w.b){return esc(w.b);}
+  if(w.o.indexOf(w.b)===0){return esc(w.b)+"<span class='chute'>"+esc(w.o.slice(w.b.length))+"</span>";}
+  if(w.b.indexOf(w.o)===0){return esc(w.o)+"<span class='pousse'>"+esc(w.b.slice(w.o.length))+"</span>";}
+  return esc(w.b);
+}
+function phrase(w,trou){
+  if(!w.ph){return "";}
+  var t=trou?"<span class='trou'></span>":"<mark>"+esc(w.m)+"</mark>";
+  return esc(w.ph).split("___").join(t);
+}
+function decompte(w){
+  var l=[];
+  if(w.p&&sensDe(w.p)){l.push(etiquette(w.p)+" : "+sensDe(w.p));}
+  if(w.s&&sensDe(w.s)){l.push(etiquette(w.s)+" : "+sensDe(w.s));}
+  return l.join(". ")+(l.length?".":"");
+}
+
+/* ===================== MOUVEMENT ===================== */
+var DOUX=false;
+try{DOUX=window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}
+function bouge(){return !!window.gsap&&!DOUX;}
+function apres(ms,f){var id=setTimeout(f,DOUX?Math.min(ms,250):ms);S.minuteurs.push(id);return id;}
+function toutArreter(){
+  S.minuteurs.forEach(function(id){clearTimeout(id);clearInterval(id);});S.minuteurs=[];
+  if(window.gsap){gsap.globalTimeline.getChildren(true,true,true).forEach(function(t){t.kill();});}
+  taire();
+}
+function separer(el){
+  if(!el||!bouge()){return;}
+  gsap.fromTo(el,{columnGap:"0em"},{columnGap:"0.75em",duration:0.7,ease:"elastic.out(1,0.65)",clearProps:"columnGap"});
+  gsap.from(tous(".et",el),{opacity:0,duration:0.3,delay:0.25,clearProps:"opacity"});
+}
+function coller(el,duree){
+  if(!el){return;}
+  var c=el.querySelector(".chute"),p=el.querySelector(".pousse");
+  if(!bouge()){if(c){c.parentNode.removeChild(c);}return;}
+  gsap.fromTo(el,{columnGap:"1.1em"},{columnGap:"0em",duration:duree||0.45,ease:"back.in(1.4)",clearProps:"columnGap"});
+  if(c){
+    gsap.to(c,{y:"2.2em",rotation:70,opacity:0,duration:0.55,ease:"power2.in"});
+    gsap.to(c,{width:0,duration:0.2,delay:0.4,onComplete:function(){if(c.parentNode){c.parentNode.removeChild(c);}}});
+  }
+  if(p){gsap.from(p,{scale:0,y:"-0.8em",duration:0.4,delay:0.35,ease:"back.out(2)"});}
+}
+function secouer(el){if(el&&bouge()){gsap.fromTo(el,{x:-9},{x:0,duration:0.5,ease:"elastic.out(1.4,0.25)",clearProps:"transform"});}}
+/* Copeaux de bois : le seul moment de fête, réservé à une réussite. */
+var toile=null,crayon=null,copeaux=[],boucle=null;
+function fete(el,n){
+  if(DOUX||!toile||!crayon){return;}
+  var r=el?el.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/3,width:0,height:0},i,a,v,cols=["#E7AE5E","#F2D19B","#B93E0A","#0B6568","#5636BE","#F5B800"];
+  toile.width=innerWidth;toile.height=innerHeight;
+  for(i=0;i<n;i++){
+    a=-Math.PI*(0.1+Math.random()*0.8);v=6+Math.random()*11;
+    copeaux.push({x:r.left+Math.random()*r.width,y:r.top+r.height/2,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:9+Math.random()*13,c:cols[i%6],r:Math.random()*6,vr:(Math.random()-0.5)*0.35,k:1+Math.random()*1.6,vie:80+Math.random()*50});
+  }
+  if(!boucle){boucle=requestAnimationFrame(volee);}
+}
+function volee(){
+  crayon.clearRect(0,0,toile.width,toile.height);
+  copeaux=copeaux.filter(function(p){return p.vie>0&&p.y<toile.height+40;});
+  copeaux.forEach(function(p){
+    p.vy+=0.3;p.x+=p.vx;p.y+=p.vy;p.vx*=0.985;p.r+=p.vr;p.vie--;
+    crayon.save();crayon.translate(p.x,p.y);crayon.rotate(p.r);crayon.globalAlpha=Math.min(1,p.vie/25);
+    crayon.strokeStyle=p.c;crayon.lineWidth=p.t*0.34;crayon.beginPath();crayon.arc(0,0,p.t*0.55,0,Math.PI*p.k*0.7);crayon.stroke();crayon.restore();
+  });
+  if(copeaux.length){boucle=requestAnimationFrame(volee);}else{boucle=null;}
+}
+
+/* ===================== SONS ET VOIX ===================== */
+var ac=null;
+function audio(){
+  if(!C.son){return null;}
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended"){ac.resume();}return ac;}catch(e){return null;}
+}
+function note(f,d,v,quand,type){
+  var a=audio();if(!a){return;}
+  var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(quand||0);
+  o.type=type||"triangle";o.frequency.setValueAtTime(f,t);
+  g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+0.05);
+}
+function souffle(freq,d,v,quand,q){
+  var a=audio();if(!a){return;}
+  var n=Math.max(1,Math.floor(a.sampleRate*d)),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0),i,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime+(quand||0);
+  for(i=0;i<n;i++){x[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);}
+  s.buffer=b;f.type="bandpass";f.frequency.value=freq;f.Q.value=q||4;g.gain.value=v;
+  s.connect(f);f.connect(g);g.connect(a.destination);s.start(t);
+}
+var SON={
+  toc:function(){souffle(900,0.07,0.9,0,5);note(240,0.07,0.1,0,"sine");},
+  scie:function(){var i;for(i=0;i<4;i++){souffle(i%2?2600:1900,0.13,0.5,i*0.14,1.5);}},
+  presse:function(){souffle(300,0.3,0.7,0,2);note(90,0.18,0.3,0.42,"sine");souffle(700,0.09,1.2,0.42,3);},
+  oui:function(){note(523,0.2,0.13);note(659,0.2,0.13,0.09);note(784,0.32,0.13,0.18);},
+  non:function(){note(294,0.16,0.1,0,"sine");note(247,0.24,0.1,0.13,"sine");},
+  tombe:function(){note(420,0.12,0.09,0,"sine");note(280,0.14,0.09,0.1,"sine");souffle(500,0.09,0.9,0.36,3);},
+  fin:function(){[523,659,784,1046].forEach(function(f,i){note(f,0.34,0.12,i*0.11);});}
+};
+var voix=null;
+function chercherVoix(){
+  try{
+    var l=speechSynthesis.getVoices().filter(function(v){return v.lang.toLowerCase().indexOf("fr")===0;});
+    l.sort(function(a,b){function s(v){return (v.lang.toLowerCase().indexOf("ca")>0?4:0)+(v.name.indexOf("Natural")>=0||v.name.indexOf("Online")>=0?3:0)+(v.name.indexOf("Google")>=0?1:0);}return s(b)-s(a);});
+    voix=l[0]||null;
+    tous(".lire").forEach(function(b){b.hidden=!voix;});
+  }catch(e){voix=null;}
+}
+function taire(){try{speechSynthesis.cancel();}catch(e){}}
+function lire(t){
+  if(!voix){return;}
+  taire();
+  try{var u=new SpeechSynthesisUtterance(t.split("___").join("quelque chose"));u.voice=voix;u.lang=voix.lang;u.rate=C.an<3?0.82:0.92;speechSynthesis.speak(u);}catch(e){}
+}
+function btLire(t){return "<button class='bt lire seul' data-lire='"+esc(t)+"' aria-label='Écouter la consigne'"+(voix?"":" hidden")+">"+ico("ecoute")+"</button>";}
+
+/* ===================== ÉCRANS ET BARRE DU HAUT ===================== */
+var A=null,ICI="accueil";
+function ecran(nom,html){
+  toutArreter();ICI=nom;
+  var m=$("scene");m.innerHTML=html;soigner(m);barre();
+  try{window.scrollTo(0,0);}catch(e){}
+  tous("[data-lire]",m).forEach(function(b){b.onclick=function(){lire(b.getAttribute("data-lire"));};});
+}
+function barre(){
+  var g=$("gauche"),d=$("droite"),h="";
+  g.innerHTML=ICI==="accueil"?"":"<button class='bt' id='btRetour' aria-label='Revenir à l’atelier'>"+ico("retour")+"<span>Atelier</span></button>";
+  if(ICI!=="accueil"&&ICI!=="lecon"&&ICI!=="coin"){
+    if(C.eq){C.noms.slice(0,C.eq).forEach(function(n,i){h+="<button class='eq"+(i===S.tour?" tour":"")+"' data-eq='"+i+"' aria-label='Donner le tour à "+esc(n)+"'>"+esc(n)+" <b>"+S.pts[i]+"</b></button>";});}
+    else{h+="<span class='eq' id='pointage'><b>"+S.score+"</b> points</span>";}
+  }
+  d.innerHTML="<div class='points'>"+h+"</div>"+
+    "<button class='bt seul-tel' id='btEquipe' aria-pressed='"+(C.eq>0)+"' aria-label='Équipes'>"+ico("equipe")+"<span class='mt'>Équipes</span></button>"+
+    "<button class='bt seul' id='btSon' aria-label='"+(C.son?"Couper le son":"Mettre le son")+"'>"+ico(C.son?"son":"muet")+"</button>"+
+    "<button class='bt seul plein-ecran' id='btPlein' aria-label='Plein écran'>"+ico("plein")+"</button>"+
+    (ICI==="coin"?"":"<button class='bt' id='btCoin' aria-label='Coin de l’enseignant'>"+ico("reglage")+"<span class='mt'>Coin de l'enseignant</span></button>");
+  soigner(d);
+  if($("btRetour")){$("btRetour").onclick=accueil;}
+  $("btSon").onclick=function(){C.son=!C.son;garder();barre();SON.toc();};
+  $("btEquipe").onclick=function(){C.eq=C.eq?0:2;S.tour=0;garder();if(ICI==="coin"){coin();}else{barre();majTour();}};
+  $("btPlein").onclick=pleinEcran;
+  if($("btCoin")){$("btCoin").onclick=coin;}
+  tous("[data-eq]",d).forEach(function(b){b.onclick=function(){S.tour=Number(b.getAttribute("data-eq"));barre();majTour();};});
+}
+function pleinEcran(){
+  var e=document.documentElement;
+  try{
+    if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}
+    else{(e.requestFullscreen||e.webkitRequestFullscreen).call(e);}
+  }catch(x){}
+}
+function gagner(n){
+  if(C.eq){S.pts[S.tour]+=n;}else{S.score+=n;}
+  A.pts+=n;barre();
+  var b=document.querySelector(".eq.tour b")||document.querySelector("#pointage b");
+  if(b&&bouge()){gsap.fromTo(b,{scale:1.7},{scale:1,duration:0.5,ease:"back.out(2)"});}
+}
+function tourDe(){return "<div class='tour-de' id='tourDe'>"+(C.eq?"Au tour de <b>"+esc(C.noms[S.tour])+"</b>":"")+"</div>";}
+function majTour(){var t=$("tourDe");if(t){t.outerHTML=tourDe();soigner($("tourDe"));}}
+function suivi(){
+  var h="<div class='suivi' role='img' aria-label='Question "+(A.i+1)+" sur "+A.liste.length+"'>",k;
+  for(k=0;k<A.liste.length;k++){h+="<i class='"+(A.res[k]===1?"ok":(A.res[k]===0?"rate":""))+(k===A.i?" la":"")+"'></i>";}
+  return h+"</div>";
+}
+function retour(sorte,html){
+  var r=$("retour");if(!r){return;}
+  r.className="retour "+sorte;
+  r.innerHTML=(sorte?ico(sorte==="ok"?"oui":sorte):"")+"<div>"+html+"</div>";
+  soigner(r);
+  if(sorte&&bouge()){gsap.from(r,{y:12,duration:0.3,ease:"power3.out",clearProps:"transform"});}
+  if(sorte){montrer(r);}
+}
+/* Au téléphone, le retour ou le bouton suivant peut être sous l’écran : on l’amène à la vue. */
+function montrer(el){
+  if(!el){return;}
+  var b=el.getBoundingClientRect();
+  if(b.bottom>innerHeight-8||b.top<0){try{window.scrollBy({top:b.bottom>innerHeight-8?b.bottom-innerHeight+16:b.top-16,behavior:DOUX?"auto":"smooth"});}catch(e){window.scrollBy(0,b.bottom-innerHeight+16);}}
+}
+function zoneRetour(){return "<div class='retour' id='retour' aria-live='polite'></div>";}
+function sensEtPhrase(w,avant){
+  return (avant||"")+"<b>"+maj(esc(w.m))+"</b> : "+esc(w.d)+". "+(w.note?esc(w.note)+" ":"")+(w.ph?"<span class='ph'>"+phrase(w)+"</span>":"");
+}
+function suite(genre,refaire){
+  var fin=A.i>=A.liste.length-1;
+  $("actions").innerHTML="<button class='bt fort' id='suivant'>"+(fin?"Voir mon résultat":(genre==="defi"?"Question suivante":(genre==="famille"?"Arbre suivant":"Mot suivant")))+"</button>";
+  $("suivant").onclick=function(){
+    if(C.eq){S.tour=(S.tour+1)%C.eq;}
+    A.i++;if(A.i>=A.liste.length){bilan(genre);}else{refaire();}
+  };
+  try{$("suivant").focus({preventScroll:true});}catch(e){}
+  montrer($("suivant"));
+}
+function noter(w,ok){A.res[A.i]=ok?1:0;if(!ok&&w){A.rates.push(w);}}
+function partie(genre,liste){return {genre:genre,liste:liste,i:0,pts:0,res:[],rates:[],fini:false,occupe:false};}
+function lancer(k){
+  S.dernier=k;
+  if(k==="lecon"){lecon(0);return;}
+  if(k==="machine"){A=partie(k,tirer(nbMots()));machine();}
+  if(k==="detective"){A=partie(k,tirer(nbMots()));detective();}
+  if(k==="famille"){A=partie(k,melanger(FAMILLES.filter(function(f){return f[4].indexOf(String(C.an))>=0;})).slice(0,4));famille();}
+  if(k==="defi"){A=partie(k,tirer(nbMots()));A.serie=0;A.q=A.liste.map(question);defi();}
+}
+
+/* ===================== ACCUEIL ===================== */
+var STATIONS=[
+ {k:"lecon",t:"La leçon",d:"Je fais, nous faisons, tu fais"},
+ {k:"machine",t:"La machine à mots",d:"Colle les morceaux qui donnent le bon sens"},
+ {k:"detective",t:"Détective",d:""},
+ {k:"famille",t:"L’arbre des familles",d:"Fais tomber les intrus"},
+ {k:"defi",t:"Défi éclair",d:""}
+];
+var vitrineI=0;
+function accueil(){
+  var h="<div class='accueil'><section class='ac-g'><h1>L'Atelier des mots</h1><p>On prend un mot, on trouve sa "+(C.terme==="base"?"base":"partie principale")+", on regarde ce qui est collé devant et derrière, et son sens apparaît.</p>"+
+    "<span class='lbl-an' id='lblAn'>Je travaille en</span><div class='annees' role='group' aria-labelledby='lblAn'>",k;
+  for(k=1;k<=6;k++){h+="<button class='an' data-an='"+k+"' aria-pressed='"+(k===C.an)+"' aria-label='"+ANNEES[k].nom+" année'>"+k+"<sup>"+(k===1?"re":"e")+"</sup></button>";}
+  h+="</div><p class='ac-morceaux' id='acMorceaux'></p></section><section class='ac-d'><div class='vitrine' id='vitrine'></div><div class='rang'><button class='bt' id='autre'>Démonter un autre mot</button></div></section>"+
+    "<section class='tablette'><div class='outils'>";
+  STATIONS.forEach(function(s){
+    var d=s.d;
+    if(s.k==="detective"){d=coupe()==="scie"?"Scie le mot au bon endroit":"Touche le bon morceau";}
+    if(s.k==="defi"){d=nbMots()+" questions"+(temps()?", "+temps()+" secondes chacune":", sans minuterie");}
+    h+="<button class='outil' data-k='"+s.k+"'>"+dessin(s.k)+"<b>"+s.t+(S.faits[s.k]?"<span class='fait'>"+ico("oui")+"</span>":"")+"</b><span>"+d+"</span></button>";
+  });
+  h+="</div><p class='credit'>Outil conçu par M. Rodrigue Oligny, EAO</p></section></div>";
+  ecran("accueil",h);
+  (function(){
+    var v={},l=morceauxActifs().filter(function(x){var t=etiquette(x);if(v[t]){return false;}v[t]=1;return true;});
+    $("acMorceaux").innerHTML=typo(an().nom+" année, "+an().code+" : ")+l.map(function(x){return "<span class='insec'>"+esc(etiquette(x))+"</span>";}).join(", ")+".";
+  })();
+  tous(".an").forEach(function(b){b.onclick=function(){
+    C.an=Number(b.getAttribute("data-an"));C.sans=[];S.vus={};garder();SON.toc();accueil();
+    var x=document.querySelector(".an[aria-pressed=true]");if(x){x.focus({preventScroll:true});}
+  };});
+  tous(".outil").forEach(function(b){b.onclick=function(){SON.toc();lancer(b.getAttribute("data-k"));};});
+  $("autre").onclick=function(){vitrineI++;SON.scie();vitrine();};
+  vitrine();
+}
+function vitrine(){
+  var l=an().modele.concat(an().nous).map(trouver),w=l[vitrineI%l.length],v=$("vitrine");
+  v.innerHTML=motHTML(w,{sep:true,etiq:true})+"<p>"+maj(esc(w.d))+"</p>";
+  tous(".mot",v).forEach(function(m){m.style.setProperty("--max","4.3rem");m.style.fontSize="min(var(--max),calc("+(innerWidth>=900?46:86)+"vw / var(--n)))";});
+  soigner(v);separer(v.querySelector(".mot"));
+}
+
+/* ===================== LEÇON ===================== */
+var L={i:0,k:0};
+function etapes(){
+  var e=[{g:"but"}],a=an(),act=morceauxActifs();
+  a.modele.forEach(function(m){e.push({g:"modele",p:0,w:trouver(m)});});
+  if(act.some(function(k){return morceau(k).r==="pre";})){e.push({g:"morceaux",p:0,r:"pre"});}
+  if(act.some(function(k){return morceau(k).r==="suf";})){e.push({g:"morceaux",p:0,r:"suf"});}
+  e.push({g:"regle",p:0});
+  a.nous.forEach(function(m){e.push({g:"nous",p:1,w:trouver(m)});});
+  e.push({g:"fin",p:2});
+  return e;
+}
+function phases(p){
+  return "<div class='phases'>"+["Je fais","Nous faisons","Tu fais"].map(function(t,i){return "<span class='"+(i===p?"la":"")+"'>"+t+"</span>";}).join("")+"</div>";
+}
+function pasModele(w){
+  var r=[{b:["pre","base","suf"],d:"Je vois "+guil(w.m)+". Avant de deviner, je cherche ses morceaux."}],cache=["pre","base","suf"];
+  cache=["pre","suf"];
+  r.push({b:cache.slice(),d:"Je trouve d’abord "+leRole("base")+" : "+(w.o&&w.o!==w.b?"« "+w.b+" » vient de « "+w.o+" ».":"je reconnais « "+w.b+" ».")});
+  if(w.p){cache=cache.filter(function(x){return x!=="pre";});r.push({b:cache.slice(),d:"Devant, il y a "+etiquette(w.p)+". Ce préfixe veut dire « "+sensDe(w.p)+" »."});}
+  if(w.s){cache=cache.filter(function(x){return x!=="suf";});r.push({b:cache.slice(),d:"À la fin, il y a "+etiquette(w.s)+". Ce suffixe veut dire « "+sensDe(w.s)+" »."});}
+  r.push({b:[],fin:true,d:"Je mets les sens ensemble. "+maj(w.m)+" : "+w.d+"."});
+  return r;
+}
+function lecon(i,k){
+  var E=etapes(),e=E[i],h="",a=an(),dernier=false,p,lbl="Continuer";
+  L.i=i;L.k=k||0;
+  h="<div class='act lecon'>"+(e.g==="but"?"":phases(e.p));
+  if(e.g==="but"){
+    h+="<div class='scene'><div class='but'><div><h2>Aujourd'hui, j'apprends à "+a.but+".</h2><p class='grand'>Un mot nouveau me fait moins peur quand je reconnais ses morceaux.</p></div>"+
+      "<div class='officiel'><h3>"+a.nom+" année, français</h3><p><b>Attente</b> "+ATTENTE+"</p><p><b>Contenu "+a.code+"</b> "+a.cont+"</p></div></div></div>";
+    lbl="Commencer";
+  }
+  if(e.g==="modele"){
+    p=pasModele(e.w);dernier=L.k>=p.length-1;
+    h+="<h2>Je pense à voix haute</h2><div class='scene'>"+(L.k===0?planche(e.w.m):motHTML(e.w,{sep:true,etiq:true,brut:p[L.k].b}))+
+      "<p class='dit'>"+esc(p[L.k].d)+(p[L.k].fin?"<span class='ph' style='display:block'>"+phrase(e.w)+"</span>":"")+"</p></div>";
+    if(!dernier){lbl=["Chercher la base","Regarder autour","Continuer","Continuer"][L.k]||"Continuer";if(L.k===p.length-2){lbl="Mettre les sens ensemble";}if(L.k===0&&C.terme!=="base"){lbl="Chercher le "+C.terme;}}
+  }
+  if(e.g==="morceaux"){
+    var l=morceauxActifs().filter(function(x){return morceau(x).r===e.r;});
+    h+="<h2>Les "+nomRole(e.r)+"s à connaître</h2><div class='outillage'><div class='ratelier'>"+l.map(function(x){
+      return "<button class='mot' style='background:none;border:0;padding:0;--sous:var(--fond)' data-m='"+esc(x)+"'><span class='pc "+e.r+"'>"+queue(e.r==="pre"?DROITE:GAUCHE)+"<span class='tx'>"+esc(txt(x))+"</span></span></button>";
+    }).join("")+"</div><div class='vue' id='vue'><h3>Touche un "+nomRole(e.r)+"</h3><p>Son sens et un exemple s'affichent ici.</p></div></div>";
+  }
+  if(e.g==="regle"){
+    h+="<h2>"+a.regle.t+"</h2><div class='scene'><p class='dit'>"+a.regle.d+"</p><div class='duo'>"+a.regle.mots.map(function(m,j){
+      var w=trouver(m);
+      return "<div>"+motHTML(w,{dedans:baseVivante(w),cls:"rg"+j,plus:1})+"<p>"+(w.o&&w.o!==w.b?esc(w.o)+(w.p?"":" + "+etiquette(w.s))+" → ":"")+esc(w.m)+" : "+esc(w.d)+"</p></div>";
+    }).join("")+"</div><button class='bt' id='revoirRegle'>Revoir l'assemblage</button></div>";
+  }
+  if(e.g==="nous"){
+    h+="<h2>Que veut dire "+guil(esc(e.w.m))+"?</h2><div class='scene'>"+motHTML(e.w,{sep:true,etiq:true})+
+      "<p class='dit' id='dit'>"+(L.k===0?"Parlez-en à deux : que dit chaque morceau?":(L.k===1?esc(decompte(e.w)):sensEtPhrase(e.w)))+"</p></div>";
+    lbl=L.k===0?"Rappeler le sens des morceaux":(L.k===1?"Vérifier ensemble":"Continuer");dernier=L.k>=2;
+  }
+  if(e.g==="fin"){
+    h+="<h2>À toi de jouer</h2><div class='scene'><svg viewBox='0 0 200 150' style='height:13rem' fill='none' aria-hidden='true'>"+DESSINS.machine+"</svg><p class='dit'>Dans la machine à mots, lis le sens demandé, puis choisis le préfixe, le suffixe, ou les deux.</p></div>";
+    lbl="Ouvrir la machine à mots";
+  }
+  h+="<div class='actions'>"+(i>0||L.k>0?"<button class='bt' id='avant'>Revenir</button>":"")+"<button class='bt fort' id='suivant'>"+lbl+"</button></div></div>";
+  ecran("lecon",h);
+  if($("avant")){$("avant").onclick=function(){if(L.k>0){lecon(i,L.k-1);}else{lecon(i-1);}};}
+  $("suivant").onclick=function(){
+    if(e.g==="fin"){S.faits.lecon=true;lancer("machine");return;}
+    if((e.g==="modele"||e.g==="nous")&&!dernier){SON.toc();lecon(i,L.k+1);return;}
+    lecon(i+1);
+  };
+  if(e.g==="modele"){
+    if(L.k===1){SON.scie();separer(document.querySelector(".mot"));}
+    else if(L.k>1&&bouge()){gsap.from(tous(".pc:not(.brut)").slice(-1),{scale:1.12,duration:0.4,ease:"back.out(2)",clearProps:"transform"});}
+  }
+  if(e.g==="nous"&&L.k===0){separer(document.querySelector(".mot"));}
+  if(e.g==="regle"){montrerRegle();$("revoirRegle").onclick=function(){lecon(i);};}
+  if(e.g==="morceaux"){
+    tous("[data-m]").forEach(function(b){b.onclick=function(){
+      var x=b.getAttribute("data-m"),w=banque().filter(function(z){return (z.p===x||z.s===x)&&z.m===(MORCEAUX[x]||{}).x;})[0]||banque().filter(function(z){return z.p===x||z.s===x;})[0]||trouver((MORCEAUX[x]||{}).x);
+      tous("[data-m]").forEach(function(z){z.classList.remove("choisi");});b.classList.add("choisi","vu");SON.toc();
+      $("vue").innerHTML="<h3>"+esc(etiquette(x))+" : "+esc(sensDe(x))+"</h3>"+(w?motHTML(w,{dedans:baseVivante(w),plus:1})+"<p>"+sensEtPhrase(w)+"</p>":"");
+      soigner($("vue"));coller($("vue").querySelector(".mot"),0.5);
+    };});
+  }
+}
+function montrerRegle(){
+  if(!bouge()){tous(".chute").forEach(function(c){c.parentNode.removeChild(c);});return;}
+  tous(".duo .mot").forEach(function(m,j){m.style.columnGap="1.1em";apres(700+j*900,function(){m.style.columnGap="";SON.toc();coller(m,0.5);});});
+}
+
+/* ===================== LA MACHINE À MOTS ===================== */
+function choixMorceaux(w,r){
+  var bon=r==="pre"?w.p:w.s,l=morceauxActifs().filter(function(k){return morceau(k).r===r;}),pris=[],vus={},n=an().choix;
+  function ajouter(k){if(k&&!vus[txt(k)]&&pris.length<n){vus[txt(k)]=1;pris.push(k);}}
+  ajouter(bon);
+  if(bon){VARIANTES.forEach(function(v){if(v.l.indexOf(txt(bon))>=0){melanger(l).forEach(function(k){if(v.l.indexOf(txt(k))>=0&&pris.length<2){ajouter(k);}});}});}
+  melanger(l).forEach(ajouter);
+  return pris.sort(function(a,b){return txt(a)<txt(b)?-1:1;});
+}
+function machine(){
+  var w=A.liste[A.i],h,P=choixMorceaux(w,"pre"),X=choixMorceaux(w,"suf"),depart=w.s?(w.o||w.b):w.b;
+  A.sel={p:"",s:""};A.fini=false;A.occupe=false;A.err=0;A.ind=0;A.depart=depart;
+  function bac(l,r,titre){
+    if(!l.length){return "";}
+    return "<div class='bac "+(r==="pre"?"p":"s")+"'><span>"+titre+"</span><div>"+l.map(function(k){
+      return "<span class='mot'><button class='pc "+r+"' data-k='"+esc(k)+"' data-r='"+r+"' aria-pressed='false'>"+queue(r==="pre"?DROITE:GAUCHE)+"<span class='tx'>"+esc(txt(k))+"</span></button></span>";
+    }).join("")+"</div></div>";
+  }
+  h="<div class='act'>"+suivi()+tourDe()+"<div class='consigne'><p>Fabrique le mot qui veut dire</p><h2>"+guil(esc(w.d))+"</h2></div>"+
+    "<div class='scene'><div class='machine' id='machine'><svg class='presse' viewBox='0 0 240 80' aria-hidden='true'><g id='tete'><rect x='98' y='0' width='44' height='44' fill='#8390B5'/><rect x='20' y='34' width='200' height='34' rx='7' fill='#F5B800' stroke='#1B2559' stroke-width='5'/><path d='M44 51h40M156 51h40' stroke='#1B2559' stroke-width='5' stroke-linecap='round'/><circle cx='120' cy='51' r='7' fill='#1B2559'/></g></svg>"+
+    "<div class='rail' id='rail'></div></div>"+
+    "<div class='bacs"+(P.length&&X.length?"":" un")+"'>"+bac(P,"pre","Préfixes, devant")+bac(X,"suf","Suffixes, derrière")+"</div></div>"+zoneRetour()+
+    "<div class='actions' id='actions'>"+btLire("Fabrique le mot qui veut dire : "+w.d)+"<button class='bt' id='indice'>Demander un indice</button><button class='bt' id='passer'>Voir la réponse</button><button class='bt fort' id='faire'>Assembler</button></div></div>";
+  ecran("machine",h);
+  retour("","Touche ou glisse les morceaux qu'il te faut. Un mot peut avoir un préfixe, un suffixe, ou les deux.");
+  dessinerRail();
+  tous(".bac .pc").forEach(function(b){
+    b.onclick=function(){if(b.dataset.glisse){return;}placer(b.getAttribute("data-r"),b.getAttribute("data-k"));};
+    glisser(b);
+  });
+  $("faire").onclick=assembler;$("indice").onclick=indiceMachine;
+  $("passer").onclick=function(){if(A.fini||A.occupe){return;}A.occupe=true;noter(w,false);finirMachine(w,"info","Voici comment on le fabrique. ");};
+}
+function dessinerRail(pop){
+  var w=A.liste[A.i],r=$("rail");
+  function f(cote,k){
+    return k?"<button class='fente plein "+cote+"' data-f='"+cote+"' aria-label='Retirer "+esc(txt(k))+"'><span class='mot'><span class='pc "+cote+"'>"+queue(cote==="pre"?DROITE:GAUCHE)+"<span class='tx'>"+esc(txt(k))+"</span></span></span></button>"
+      :"<div class='fente "+cote+"' data-f='"+cote+"'>"+nomRole(cote)+"?</div>";
+  }
+  r.innerHTML=f("pre",A.sel.p)+"<span class='mot' style='--n:"+(A.depart.length*0.6+7)+"'><span class='pc base avecp avecs'>"+queue(DROITE,"creux g")+queue(GAUCHE,"creux d")+"<span class='tx'>"+esc(A.depart)+"</span></span></span>"+f("suf",A.sel.s);
+  tous(".fente.plein",r).forEach(function(b){b.onclick=function(){if(!A.fini&&!A.occupe){A.sel[b.getAttribute("data-f")==="pre"?"p":"s"]="";SON.toc();dessinerRail();}};});
+  tous(".bac .pc").forEach(function(b){
+    var pris=A.sel[b.getAttribute("data-r")==="pre"?"p":"s"]===b.getAttribute("data-k");
+    b.classList.toggle("pris",pris);b.setAttribute("aria-pressed",pris?"true":"false");
+  });
+  if(pop&&bouge()){gsap.from(r.querySelector("[data-f="+pop+"] .pc"),{y:-24,scale:1.15,duration:0.35,ease:"bounce.out",clearProps:"transform"});}
+}
+function placer(r,k){
+  if(A.fini||A.occupe){return;}
+  var c=r==="pre"?"p":"s";
+  A.sel[c]=A.sel[c]===k?"":k;SON.toc();dessinerRail(A.sel[c]?r:"");
+}
+/* Glisser un morceau jusqu’à la machine, à la souris, au doigt ou au stylet. Toucher suffit aussi. */
+function glisser(b){
+  var x0=0,y0=0,actif=false,id=null;
+  function deplacer(x,y){b.style.transform="translate("+x+"px,"+y+"px)";}
+  b.addEventListener("pointerdown",function(e){if(A.fini||A.occupe){return;}x0=e.clientX;y0=e.clientY;id=e.pointerId;actif=false;try{b.setPointerCapture(id);}catch(x){}});
+  b.addEventListener("pointermove",function(e){
+    if(id===null||e.pointerId!==id){return;}
+    var dx=e.clientX-x0,dy=e.clientY-y0;
+    if(!actif&&Math.abs(dx)+Math.abs(dy)>10){actif=true;b.dataset.glisse="1";b.style.zIndex=30;}
+    if(actif){deplacer(dx,dy);}
+  });
+  function lacher(e){
+    if(id===null){return;}
+    id=null;if(!actif){return;}
+    actif=false;
+    var m=$("machine").getBoundingClientRect(),r=b.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    var dedans=e.type==="pointerup"&&cx>m.left&&cx<m.right&&cy>m.top-20&&cy<m.bottom+20;
+    b.style.zIndex="";
+    if(!dedans&&bouge()){gsap.fromTo(b,{x:e.clientX-x0,y:e.clientY-y0},{x:0,y:0,duration:0.35,ease:"power3.out",clearProps:"transform"});}else{b.style.transform="";}
+    setTimeout(function(){delete b.dataset.glisse;},60);
+    if(dedans){var c=b.getAttribute("data-r")==="pre"?"p":"s";A.sel[c]="";placer(b.getAttribute("data-r"),b.getAttribute("data-k"));}
+  }
+  b.addEventListener("pointerup",lacher);b.addEventListener("pointercancel",lacher);
+}
+function indiceMachine(){
+  if(A.fini||A.occupe){return;}
+  var w=A.liste[A.i];A.ind++;SON.toc();
+  if(A.ind===1){retour("info","Il te faut "+(w.p&&w.s?"un préfixe et un suffixe":(w.p?"un préfixe seulement":"un suffixe seulement"))+".");return;}
+  if(A.ind===2){retour("info","Cherche le morceau qui veut dire "+[w.p,w.s].filter(Boolean).map(function(k){return guil(sensDe(k)||txt(k));}).join(", et celui qui veut dire ")+".");return;}
+  tous(".bac .pc").forEach(function(b){var k=b.getAttribute("data-k");if(k===w.p||k===w.s){b.classList.add("montre");}});
+  retour("info","Les bons morceaux sont encadrés. Lis-les, puis assemble.");
+}
+function presser(w,dedans,ensuite){
+  var r=$("rail");
+  r.innerHTML=motHTML(w,{dedans:dedans,plus:1.5});
+  SON.presse();coller(r.querySelector(".mot"),0.42);
+  if(bouge()){
+    gsap.timeline().to("#tete",{y:46,duration:0.42,ease:"power3.in"}).to("#tete",{y:0,duration:0.5,ease:"power2.out"},"+=0.12");
+    gsap.fromTo("#machine",{y:0},{y:7,duration:0.07,delay:0.42,yoyo:true,repeat:3,clearProps:"transform"});
+  }
+  apres(1000,ensuite);
+}
+function assembler(){
+  if(A.fini||A.occupe){return;}
+  var w=A.liste[A.i],p=A.sel.p,s=A.sel.s;
+  if(!p&&!s){retour("info","Choisis au moins un morceau à coller sur "+guil(esc(A.depart))+".");secouer($("rail"));return;}
+  var juste=txt(p)===txt(w.p)&&txt(s)===txt(w.s);
+  A.occupe=true;
+  if(juste){
+    A.fini=true;noter(w,A.err===0&&A.ind<3);
+    var pts=Math.max(2,10-2*A.err-2*A.ind);
+    presser(w,baseVivante(w),function(){
+      gagner(pts);SON.oui();fete($("rail"),46);finirMachine(w,"ok","",true);
+    });
+    return;
+  }
+  A.err++;
+  var b=s?w.b:A.depart,essai={p:p,b:b,s:s,m:txt(p)+b+txt(s)},existe=trouver(essai.m);
+  presser(essai,s?baseVivante(w):"",function(){
+    var m=[],v="";
+    SON.non();secouer($("rail"));
+    VARIANTES.forEach(function(x){
+      if((w.p&&txt(p)!==txt(w.p)&&x.l.indexOf(txt(p))>=0&&x.l.indexOf(txt(w.p))>=0)||(w.s&&txt(s)!==txt(w.s)&&x.l.indexOf(txt(s))>=0&&x.l.indexOf(txt(w.s))>=0)){v=x.m;}
+    });
+    if(existe){m.push(guil(esc(existe.m))+" existe, mais veut dire "+guil(esc(existe.d))+".");}
+    else{m.push(guil(esc(essai.m))+" ne donne pas le sens demandé.");}
+    if(v){m.push(v);}
+    else if(w.p&&txt(p)===txt(w.p)&&txt(s)!==txt(w.s)){m.push("Garde "+etiquette(w.p)+" : ce préfixe est bon.");}
+    else if(w.s&&txt(s)===txt(w.s)&&txt(p)!==txt(w.p)){m.push("Garde "+etiquette(w.s)+" : ce suffixe est bon.");}
+    else if(p&&sensDe(p)&&!existe){m.push(etiquette(p)+" veut dire "+guil(sensDe(p))+".");}
+    else if(s&&sensDe(s)&&!existe){m.push(etiquette(s)+" veut dire "+guil(sensDe(s))+".");}
+    if(!v&&!w.p&&p){m.push("Ce mot n'a pas besoin de préfixe.");}
+    if(!v&&!w.s&&s){m.push("Ce mot n'a pas besoin de suffixe.");}
+    retour("non",m.join(" "));
+    apres(900,function(){A.occupe=false;dessinerRail();});
+  });
+}
+function finirMachine(w,sorte,avant,fait){
+  A.fini=true;
+  function fin(){
+    $("rail").innerHTML=motHTML(w,{sep:true,etiq:true});separer($("rail").querySelector(".mot"));
+    tous(".bac .pc").forEach(function(b){b.disabled=true;});
+    retour(sorte,sensEtPhrase(w,avant)+(decompte(w)?"<span class='ph'>"+esc(decompte(w))+"</span>":""));
+    suite("machine",machine);
+  }
+  if(fait){apres(650,fin);}else{presser(w,baseVivante(w),fin);}
+}
+
+/* ===================== DÉTECTIVE ===================== */
+function detective(){
+  A.fini=false;A.err=0;A.ind=0;
+  if(coupe()==="scie"){scier();}else{toucher();}
+}
+function toucher(){
+  var w=A.liste[A.i],roles=["base"],c,q;
+  if(w.p){roles.push("pre","pre");}
+  if(w.s){roles.push("suf","suf");}
+  c=auHasard(roles);A.cible=c;
+  q=c==="base"?"Touche "+leRole("base")+" de "+guil(esc(w.m)):"Dans "+guil(esc(w.m))+", quel morceau veut dire "+guil(esc(sensDe(c==="pre"?w.p:w.s)||nomRole(c)))+"?";
+  ecran("detective","<div class='act'>"+suivi()+tourDe()+"<div class='consigne'><h2>"+q+"</h2></div><div class='scene' id='banc'>"+
+    motHTML(w,{brut:["pre","base","suf"],boutons:true,cls:"brutes"})+"</div>"+zoneRetour()+
+    "<div class='actions' id='actions'>"+btLire(q.split("« ").join("").split(" »").join(""))+"<button class='bt' id='passer'>Voir la réponse</button></div></div>");
+  retour("",c==="base"?maj(leRole("base"))+" porte le sens principal du mot.":(c==="pre"?"Un préfixe se colle devant.":"Un suffixe se colle derrière."));
+  tous("#banc .pc").forEach(function(b){b.style.pointerEvents="auto";b.onclick=function(){
+    if(A.fini){return;}
+    if(b.getAttribute("data-r")===c){reussirDetective(w);return;}
+    A.err++;SON.non();secouer(b);
+    var r=b.getAttribute("data-r"),k=r==="pre"?w.p:w.s;
+    retour("non",r==="base"?guil(esc(w.b))+" est "+leRole("base")+" : c'est le sens principal."+(c==="pre"?" Regarde devant.":" Regarde à la fin."):etiquette(k)+" veut dire "+guil(esc(sensDe(k)||nomRole(r)))+". Cherche un autre morceau.");
+    if(A.err>1){tous("#banc .pc").forEach(function(z){if(z.getAttribute("data-r")===c){z.classList.add("appel");}});}
+  };});
+  $("passer").onclick=function(){if(!A.fini){montrerDetective(w,"info","Voici les morceaux. ");noter(w,false);suivreDetective();}};
+}
+function joints(w){var j=[];if(w.p){j.push(txt(w.p).length);}if(w.s){j.push(txt(w.p).length+w.b.length);}return j;}
+function scier(){
+  var w=A.liste[A.i],n=joints(w).length,q=C.an<=3?"Scie "+guil(esc(w.m))+" en "+(n+1)+" morceaux":"Scie "+guil(esc(w.m))+" entre ses morceaux",i,h;
+  A.traits={};
+  h="<div class='act'>"+suivi()+tourDe()+"<div class='consigne'><h2>"+q+"</h2><p>Touche entre deux lettres pour placer la scie. Touche encore pour l'enlever.</p></div><div class='scene' id='banc'><div style='padding:3.4rem 0 1rem'>"+planche(w.m)+"</div></div>"+zoneRetour()+
+    "<div class='actions' id='actions'>"+btLire(w.m+". "+(w.ph?w.ph.split("___").join(w.m):""))+"<button class='bt' id='indice'>Demander un indice</button><button class='bt' id='passer'>Voir la réponse</button><button class='bt fort' id='couper'>Scier</button></div></div>";
+  ecran("detective",h);
+  retour("",w.ph?"<span class='ph'>"+phrase(w)+"</span>":"Lis le mot à voix haute avant de scier.");
+  var pl=document.querySelector(".planche"),L2=tous(".l",pl);
+  function poser(){
+    tous(".trait",pl).forEach(function(t){t.parentNode.removeChild(t);});
+    for(i=1;i<L2.length;i++){(function(k){
+      var t=document.createElement("button");
+      t.className="trait";t.setAttribute("data-t",k);t.setAttribute("aria-pressed",A.traits[k]?"true":"false");
+      t.setAttribute("aria-label","Entre "+w.m.slice(0,k)+" et "+w.m.slice(k));
+      t.style.left=L2[k].offsetLeft+"px";
+      t.innerHTML="<svg class='lame' viewBox='0 0 40 40' aria-hidden='true'><path d='M6 6h28v9L20 38 6 15z' fill='#1B2559'/><circle cx='20' cy='13' r='4' fill='#EEF2F0'/></svg>";
+      t.onclick=function(){
+        if(A.fini){return;}
+        if(A.traits[k]){delete A.traits[k];}else{A.traits[k]=1;}
+        t.setAttribute("aria-pressed",A.traits[k]?"true":"false");SON.toc();
+        if(A.traits[k]&&bouge()){gsap.from(t.querySelector(".lame"),{y:-18,duration:0.3,ease:"bounce.out"});}
+      };
+      pl.appendChild(t);
+    })(i);}
+  }
+  poser();
+  A.replacer=poser;
+  if(document.fonts&&document.fonts.ready){document.fonts.ready.then(function(){if(ICI==="detective"&&!A.fini&&pl.parentNode){poser();}});}
+  $("couper").onclick=function(){verifierCoupe(w);};
+  $("indice").onclick=function(){
+    A.ind++;
+    if(A.ind===1){retour("info","Ce mot a "+(n+1)+" morceaux"+(w.p&&w.s?" : un préfixe, "+leRole("base")+" et un suffixe.":(w.p?" : un préfixe et "+leRole("base")+".":" : "+leRole("base")+" et un suffixe.")));}
+    else{retour("info",maj(leRole("base"))+" vient de "+guil(esc(w.o||w.b))+". "+[w.p,w.s].filter(Boolean).map(function(k){return "Cherche "+etiquette(k)+".";}).join(" "));}
+  };
+  $("passer").onclick=function(){if(!A.fini){montrerDetective(w,"info","Voici où passait la scie. ");noter(w,false);suivreDetective();}};
+}
+function verifierCoupe(w){
+  if(A.fini){return;}
+  var j=joints(w),t=Object.keys(A.traits).map(Number).sort(function(a,b){return a-b;}),bons=t.filter(function(x){return j.indexOf(x)>=0;}),m,mor=[],d=0;
+  if(!t.length){retour("info","Place d'abord la scie : touche entre deux lettres.");return;}
+  if(t.join()===j.join()){reussirDetective(w);return;}
+  A.err++;SON.non();secouer(document.querySelector(".planche"));
+  t.concat([w.m.length]).forEach(function(x){mor.push(guil(esc(w.m.slice(d,x))));d=x;});
+  if(bons.length===t.length){m="Bon début : cette coupe est à la bonne place. Il reste un morceau collé.";}
+  else if(bons.length===j.length){m="Tu as une coupe de trop. Ce mot a "+(j.length+1)+" morceaux.";}
+  else{m="Lis tes morceaux : "+mor.join(", ")+". Reconnais-tu un préfixe ou un suffixe?";}
+  if(A.err>1&&bons.length!==t.length){m+=" "+maj(leRole("base"))+" vient de "+guil(esc(w.o||w.b))+".";}
+  retour("non",m);
+}
+function montrerDetective(w,sorte,avant){
+  A.fini=true;
+  $("banc").innerHTML=motHTML(w,{sep:true,etiq:true});
+  SON.scie();separer($("banc").querySelector(".mot"));
+  retour(sorte,sensEtPhrase(w,avant)+(decompte(w)?"<span class='ph'>"+esc(decompte(w))+"</span>":""));
+}
+function reussirDetective(w){
+  var pts=Math.max(3,10-3*A.err-2*A.ind);
+  montrerDetective(w,"ok","");noter(w,A.err===0);gagner(pts);
+  apres(420,function(){SON.oui();fete($("banc").querySelector(".mot"),46);});
+  suivreDetective();
+}
+function suivreDetective(){suite("detective",detective);}
+
+/* ===================== L’ARBRE DES FAMILLES ===================== */
+function marquer(m,base){
+  var i=m.indexOf(base),b=base;
+  if(i<0&&base.length>3){b=base.slice(0,-1);i=m.indexOf(b);}
+  if(i<0){return esc(m);}
+  return esc(m.slice(0,i))+"<mark>"+esc(b)+"</mark>"+esc(m.slice(i+b.length));
+}
+function placesFeuilles(n){
+  var large=[[17,18],[50,11],[83,18],[14,54],[86,54],[50,44]],etroit=[[27,8],[73,17],[27,29],[73,38],[27,50],[73,59]];
+  return (innerWidth<600?etroit:large).slice(0,n);
+}
+function famille(){
+  var f=A.liste[A.i],feuilles=melanger(f[2].map(function(m){return {m:m};}).concat(f[3].map(function(x){return {m:x[0],pq:x[1]};}))),pl=placesFeuilles(feuilles.length),h;
+  if(innerWidth>=600&&feuilles.length===5){pl=[[17,20],[50,13],[83,20],[15,56],[85,56]];}
+  A.fini=false;A.err=0;A.reste=f[3].length;
+  h="<div class='act'>"+suivi()+tourDe()+"<div class='consigne'><h2>Fais tomber les "+f[3].length+" intrus</h2><p>Les mots de la famille partagent une base et un sens : "+esc(f[1])+".</p></div>"+
+    "<div class='arbre' id='arbre'><svg viewBox='0 0 1000 480' preserveAspectRatio='none' aria-hidden='true'><g fill='#CDE7C4'><ellipse cx='200' cy='180' rx='195' ry='165'/><ellipse cx='800' cy='180' rx='195' ry='165'/><ellipse cx='500' cy='150' rx='330' ry='148'/></g><g fill='none' stroke='#A56B2A' stroke-linecap='round'><path d='M500 480V250' stroke-width='74'/><path d='M500 330C420 290 300 300 190 262M500 330C580 290 700 300 810 262' stroke-width='26'/><path d='M500 270C430 190 300 190 200 110M500 270C570 190 700 190 800 110M500 260V90' stroke-width='18'/></g></svg>"+
+    "<div class='tronc'><span class='mot' style='--n:9'><span class='pc base'><span class='tx'>"+esc(f[0])+"</span></span></span></div>";
+  feuilles.forEach(function(x,i){h+="<button class='feuille' data-i='"+i+"' style='left:"+pl[i][0]+"%;top:"+pl[i][1]+"%'>"+esc(x.m)+"</button>";});
+  h+="</div>"+zoneRetour()+"<div class='actions' id='actions'>"+btLire("Fais tomber les intrus. La famille : "+f[1]+". "+feuilles.map(function(x){return x.m;}).join(", "))+"<button class='bt' id='passer'>Voir la réponse</button></div></div>";
+  ecran("famille",h);
+  retour("","Un intrus peut ressembler aux autres mots. Demande-toi ce qu'il veut dire.");
+  function tomber(b){
+    b.disabled=true;
+    if(!bouge()){b.classList.add("tombe");return;}
+    gsap.to(b,{y:$("arbre").offsetHeight*0.9,rotation:(Math.random()<0.5?-1:1)*50,opacity:0,duration:0.85,ease:"power2.in",onComplete:function(){b.classList.add("tombe");}});
+  }
+  function finir(sorte,avant){
+    A.fini=true;
+    tous(".feuille").forEach(function(b){
+      var x=feuilles[Number(b.getAttribute("data-i"))];
+      if(x.pq){if(!b.disabled){tomber(b);}}else{b.classList.add("reste");b.innerHTML=marquer(x.m,f[0]);b.disabled=true;b.style.opacity=1;}
+    });
+    retour(sorte,avant+"Famille de "+guil(esc(f[0]))+" : "+f[2].map(esc).join(", ")+".");
+    suite("famille",famille);
+  }
+  tous(".feuille").forEach(function(b){b.onclick=function(){
+    var x=feuilles[Number(b.getAttribute("data-i"))];
+    if(A.fini){return;}
+    if(x.pq){
+      A.reste--;SON.tombe();tomber(b);
+      if(A.reste>0){retour("ok",maj(esc(x.pq))+". Il reste "+A.reste+" intrus.");}
+      else{noter(null,A.err===0);gagner(Math.max(3,10-3*A.err));apres(500,function(){SON.oui();fete($("arbre"),46);});finir("ok",maj(esc(x.pq))+". ");}
+    }else{
+      A.err++;SON.non();secouer(b.firstChild&&b);b.classList.add("reste");b.innerHTML=marquer(x.m,f[0]);b.style.transform="";
+      retour("non",guil(esc(x.m))+" est bien de la famille : on y retrouve le sens de "+guil(esc(f[1]))+".");
+    }
+  };});
+  $("passer").onclick=function(){if(!A.fini){noter(null,false);finir("info","Les intrus étaient "+f[3].map(function(x){return guil(esc(x[0]));}).join(" et ")+". ");}};
+}
+
+/* ===================== DÉFI ÉCLAIR ===================== */
+/* Morceaux de sens voisin : jamais proposés ensemble, pour qu’une seule réponse soit bonne. */
+var CLANS=[["re","ré"],["in","im","il","ir","dé","dés","mal","anti"],["in*","im*"],["eur","euse","iste","ier*"],["able","ible"],["age","ation","ment*"],["super","hyper","extra"],["sub","inter","trans","ex"]];
+function clan(k){var i;for(i=0;i<CLANS.length;i++){if(CLANS[i].indexOf(k)>=0){return "clan"+i;}}return "sens "+sensDe(k);}
+function question(w){
+  var sortes=["sens"],s,l=banque(),r,autres,bon,k;
+  if(w.ph&&l.length>5){sortes.push("phrase","phrase");}
+  if((w.p&&sensDe(w.p))||(w.s&&sensDe(w.s))){sortes.push("morceau");}
+  s=auHasard(sortes);
+  if(s==="phrase"){
+    autres=melanger(l.filter(function(x){return x.m!==w.m&&x.b===w.b&&x.b.length>2;})).slice(0,1).concat(melanger(l.filter(function(x){return x.m!==w.m&&x.b!==w.b&&x.c!==w.c;}))).slice(0,2);
+    if(autres.length===2){return {w:w,s:s,q:phrase(w,true),dire:w.ph,opts:melanger([w.m].concat(autres.map(function(x){return x.m;}))),bon:w.m,larges:true};}
+    s="sens";
+  }
+  if(s==="morceau"){
+    k=(w.p&&sensDe(w.p)&&(!w.s||Math.random()<0.5))?w.p:(sensDe(w.s)?w.s:w.p);bon=etiquette(k);
+    var vus={};vus[bon]=1;vus[clan(k)]=1;
+    autres=melanger(morceauxActifs()).filter(function(x){var z=clan(x),t=etiquette(x);if(!sensDe(x)||vus[z]||vus[t]){return false;}vus[z]=1;vus[t]=1;return true;}).slice(0,2).map(etiquette);
+    if(autres.length===2){return {w:w,s:s,q:"Quel morceau veut dire "+guil(esc(sensDe(k)))+"?",dire:"Quel morceau veut dire : "+sensDe(k),opts:melanger([bon].concat(autres)),bon:bon,larges:true};}
+  }
+  autres=melanger((l.length>5?l:l.concat(motsAnnee())).filter(function(x){return x.m!==w.m&&x.d!==w.d;}));
+  autres.sort(function(a,b){return (b.b===w.b||b.p===w.p&&b.p!==""||b.s===w.s&&b.s!==""?1:0)-(a.b===w.b||a.p===w.p&&a.p!==""||a.s===w.s&&a.s!==""?1:0);});
+  autres=autres.slice(0,2).map(function(x){return x.d;});
+  return {w:w,s:"sens",q:"Que veut dire "+guil(esc(w.m))+"?",dire:"Que veut dire "+w.m,opts:melanger([w.d].concat(autres)),bon:w.d,larges:false};
+}
+function defi(){
+  var q=A.q[A.i],T=temps(),h,t0;
+  A.fini=false;
+  h="<div class='act'>"+suivi()+tourDe()+(T?"<div class='sablier' id='sablier'><i></i></div>":"")+"<div class='serie'>"+(A.serie>1?A.serie+" bonnes réponses de suite":"")+"</div><div class='consigne'><h2>"+q.q+"</h2></div>"+
+    "<div class='scene'><div class='choix"+(q.larges?" larges":"")+"'>"+q.opts.map(function(o,i){return "<button class='rep' data-i='"+i+"'><span>"+esc(o)+"</span></button>";}).join("")+"</div></div>"+zoneRetour()+"<div class='actions' id='actions'>"+btLire(q.dire+". "+q.opts.join(", ou "))+"</div></div>";
+  ecran("defi",h);
+  tous(".rep").forEach(function(b){b.onclick=function(){repondre(Number(b.getAttribute("data-i")));};});
+  if(T){
+    t0=Date.now();
+    S.minuteurs.push(setInterval(function(){
+      if(A.fini||ICI!=="defi"){return;}
+      var r=Math.max(0,1-(Date.now()-t0)/(T*1000)),s=$("sablier");
+      if(!s){return;}
+      s.firstChild.style.transform="scaleX("+r+")";s.classList.toggle("vite",r*T<5);
+      if(r<=0){repondre(-1);}
+    },100));
+  }
+}
+function repondre(i){
+  if(A.fini){return;}
+  A.fini=true;
+  var q=A.q[A.i],ok=i>=0&&q.opts[i]===q.bon,pts;
+  tous(".rep").forEach(function(b,k){
+    b.disabled=true;b.style.opacity=1;
+    if(q.opts[k]===q.bon){b.classList.add("ok");b.insertAdjacentHTML("beforeend",ico("oui"));}
+    else if(k===i){b.classList.add("non");}
+  });
+  noter(q.w,ok);
+  if(ok){A.serie++;pts=10+Math.min(A.serie-1,3)*2;gagner(pts);SON.oui();fete(document.querySelector(".rep.ok"),30);}
+  else{A.serie=0;SON.non();}
+  retour(ok?"ok":"non",sensEtPhrase(q.w,i<0?"Le temps est écoulé. ":"")+(decompte(q.w)?"<span class='ph'>"+esc(decompte(q.w))+"</span>":""));
+  suite("defi",defi);
+}
+
+/* ===================== BILAN ===================== */
+function bilan(genre){
+  S.faits[genre]=true;
+  var n=A.liste.length,bons=A.res.filter(function(x){return x===1;}).length,et=bons/n>=0.85?3:(bons/n>=0.5?2:1),h,i,max,vus={};
+  h="<div class='act bilan'><div class='etoiles' role='img' aria-label='"+et+" étoiles sur 3'>";
+  for(i=0;i<3;i++){h+="<svg viewBox='0 0 24 24' class='"+(i<et?"on":"")+"' aria-hidden='true'>"+ETOILE+"</svg>";}
+  h+="</div><h2>"+bons+" sur "+n+" du premier coup</h2>";
+  if(C.eq){
+    max=Math.max.apply(null,S.pts.slice(0,C.eq));
+    h+="<div class='podium'>"+C.noms.slice(0,C.eq).map(function(x,j){return "<div class='"+(S.pts[j]===max?"un":"")+"'>"+esc(x)+" : "+S.pts[j]+" points</div>";}).join("")+"</div>";
+  }else{h+="<p class='dit'>"+A.pts+" points dans cette manche.</p>";}
+  var r=A.rates.filter(function(w){if(vus[w.m]){return false;}vus[w.m]=1;return true;}).slice(0,6);
+  if(r.length){h+="<p><b>Mots à revoir</b></p><div class='revoir'>"+r.map(function(w){return "<div>"+motHTML(w)+"<p>"+esc(w.d)+"</p></div>";}).join("")+"</div>";}
+  else{h+="<p class='dit'>"+(genre==="famille"?"Tu reconnais une famille à son sens, pas seulement à ses lettres.":"Aucun mot à revoir. Essaie de trouver un autre mot avec les mêmes morceaux.")+"</p>";}
+  h+="<div class='actions'><button class='bt' id='autreAct'>Choisir une autre activité</button><button class='bt fort' id='encore'>Refaire une manche</button></div></div>";
+  ecran("bilan",h);
+  $("encore").onclick=function(){lancer(genre);};$("autreAct").onclick=accueil;
+  SON.fin();
+  if(bouge()){gsap.from(".etoiles svg",{scale:0,rotation:-50,duration:0.6,stagger:0.16,ease:"back.out(1.8)"});}
+  if(et===3){apres(500,function(){fete(null,90);});}
+}
+
+/* ===================== COIN DE L’ENSEIGNANT ===================== */
+function coin(){
+  var a=an(),h,k,l=morceauxAnnee(),nb=banque().length;
+  function choix(nom,vals,actuel){return "<div class='ligne' data-g='"+nom+"'>"+vals.map(function(v){return "<button class='bascule' data-v='"+v[0]+"' aria-pressed='"+(String(v[0])===String(actuel))+"'>"+v[1]+"</button>";}).join("")+"</div>";}
+  function compte(x){return motsAnnee().concat(C.perso).filter(function(w){return w.p===x||w.s===x;}).length;}
+  function bascules(r){
+    return "<div class='ligne'>"+l.filter(function(x){return morceau(x).r===r;}).map(function(x){
+      return "<button class='bascule' data-x='"+esc(x)+"' aria-pressed='"+(C.sans.indexOf(x)<0)+"'><b>"+esc(etiquette(x))+(MORCEAUX[x]&&MORCEAUX[x].h?"°":"")+"</b><small>"+esc(sensDe(x)||"ton morceau")+", "+compte(x)+(compte(x)>1?" mots":" mot")+"</small></button>";
+    }).join("")+"</div>";
+  }
+  h="<div class='coin'><h2>Coin de l'enseignant</h2><p>Choisis ton année, garde les morceaux que tu enseignes en ce moment, ajoute tes mots, puis envoie le lien à tes élèves.</p>"+
+   (PARTAGE?"<p class='note'><b>Cet atelier vient d'un lien partagé.</b> Tes changements ne remplacent pas tes propres réglages. <button class='bt' id='adopter'>Garder ces réglages sur cet appareil</button></p>":"")+
+   "<section><h3>Année</h3><div><div class='annees'>";
+  for(k=1;k<=6;k++){h+="<button class='an' data-an='"+k+"' aria-pressed='"+(k===C.an)+"' aria-label='"+ANNEES[k].nom+" année'>"+k+"<sup>"+(k===1?"re":"e")+"</sup></button>";}
+  h+="</div></div></section>"+
+   "<section><h3>Morceaux travaillés</h3><div>"+bascules("pre")+bascules("suf")+"<p id='nbBanque'><b>"+nb+" mots</b> dans l'atelier en ce moment."+(nb<nbMots()?" <span class='erreur'>Une manche en demande "+nbMots()+" : garde plus de morceaux ou réduis la manche.</span>":"")+"</p><p class='note'>° Morceau ajouté : il n'est pas nommé dans les annexes A et B du programme-cadre.</p><button class='bt' id='toutGarder'>Remettre tous les morceaux de la "+a.nom+"</button></div></section>"+
+   "<section><h3>Mes mots</h3><div><form id='formMot' class='champs' autocomplete='off'>"+
+     "<label>Préfixe<input name='p' maxlength='12' placeholder='re'></label><label>Base, comme elle s'écrit dans le mot<input name='b' maxlength='20' placeholder='tourn'></label><label>Suffixe<input name='s' maxlength='12' placeholder='able'></label>"+
+     "<label>Mot d'origine de la base, s'il est différent<input name='o' maxlength='20' placeholder='tourner'></label><label class='large' style='grid-column:span 8'>Sens du mot<input name='d' maxlength='120' placeholder='qu&#39;on peut tourner de nouveau'></label>"+
+     "<label class='large' style='grid-column:span 12'>Phrase, avec ___ à la place du mot (facultatif)<input name='ph' maxlength='160' placeholder='Ce casse-tête est ___.'></label>"+
+     "<label class='large nouveau' hidden>Sens du nouveau préfixe<input name='sp' maxlength='70'></label><label class='large nouveau' hidden>Sens du nouveau suffixe<input name='ss' maxlength='70'></label>"+
+     "</form><div class='ligne'><span id='apercu'></span><button class='bt fort' id='ajouter'>Ajouter ce mot</button><span class='erreur' id='errMot' role='alert'></span></div>"+
+     (C.perso.length?"<div>"+C.perso.map(function(w,i){return "<div class='mien'><span>"+motHTML(w)+"</span><span style='flex:1;min-width:12rem'>"+esc(w.d)+"</span><button class='bt' data-ote='"+i+"'>Retirer</button></div>";}).join("")+"</div>"+choix("seuls",[["non","Mêler mes mots à la banque"],["oui","Utiliser seulement mes mots"]],C.seuls?"oui":"non"):"")+"</div></section>"+
+   "<section><h3>Déroulement</h3><div><p>Mots par manche</p>"+choix("nb",[[0,"Selon l'année ("+a.nb+")"],[5,"5"],[8,"8"],[10,"10"],[12,"12"],[15,"15"]],C.nb)+
+     "<p>Minuterie du défi éclair</p>"+choix("tps",[[-1,"Selon l'année ("+(a.tps?a.tps+" s":"aucune")+")"],[0,"Aucune"],[15,"15 s"],[25,"25 s"],[40,"40 s"]],C.tps)+
+     "<p>Détective</p>"+choix("coupe",[["","Selon l'année ("+(a.coupe==="scie"?"scie":"morceaux déjà coupés")+")"],["pieces","Toucher un morceau déjà coupé"],["scie","Placer la scie soi-même"]],C.coupe)+
+     "<p>Dans ma classe, le morceau principal s'appelle</p>"+choix("terme",[["base","la base (terme du programme)"],["mot de base","le mot de base"],["radical","le radical"]],C.terme)+"</div></section>"+
+   "<section><h3>Équipes</h3><div>"+choix("eq",[[0,"Sans équipes"],[2,"2"],[3,"3"],[4,"4"]],C.eq)+
+     (C.eq?"<div class='noms'>"+C.noms.slice(0,C.eq).map(function(n,i){return "<input data-nom='"+i+"' maxlength='22' aria-label='Nom de l&#39;équipe "+(i+1)+"' value='"+esc(n)+"'>";}).join("")+"</div>":"")+
+     "<button class='bt' id='zero'>Remettre les points à zéro</button></div></section>"+
+   "<section><h3>Lien pour mes élèves</h3><div><p>Le lien contient tous les réglages de cette page, tes mots compris. Rien n'est envoyé ailleurs.</p><div class='liens'><input id='lien' readonly aria-label='Lien à partager' value='"+esc(versLien())+"'><button class='bt fort' id='copier'>Copier le lien</button></div><p class='note' id='copie' role='status'></p></div></section>"+
+   "<section><h3>Curriculum, "+a.nom+" année</h3><div><p><b>Attente</b> "+ATTENTE+"</p><p><b>"+a.code+"</b> "+a.cont+"</p><p><b>"+a.voc+"</b> "+a.vocab+"</p><p class='note'>Le curriculum de l'Ontario, français, de la 1re à la 8e année (2023). Morceaux choisis d'après l'annexe A (continuum, jusqu'en 4e) et l'annexe B (lexique).</p></div></section></div>";
+  ecran("coin",h);
+  function refaire(){var y=window.pageYOffset||0;garder();coin();try{window.scrollTo(0,y);}catch(e){}}
+  tous(".an").forEach(function(b){b.onclick=function(){C.an=Number(b.getAttribute("data-an"));C.sans=[];S.vus={};refaire();};});
+  tous("[data-x]").forEach(function(b){b.onclick=function(){var x=b.getAttribute("data-x"),i=C.sans.indexOf(x);if(i<0){C.sans.push(x);}else{C.sans.splice(i,1);}refaire();};});
+  $("toutGarder").onclick=function(){C.sans=[];refaire();};
+  tous("[data-g]").forEach(function(g){tous("[data-v]",g).forEach(function(b){b.onclick=function(){
+    var n=g.getAttribute("data-g"),v=b.getAttribute("data-v");
+    if(n==="seuls"){C.seuls=v==="oui";}else{C[n]=(n==="nb"||n==="tps"||n==="eq")?Number(v):v;}
+    if(n==="eq"){S.tour=0;}
+    refaire();
+  };});});
+  tous("[data-nom]").forEach(function(i){i.onchange=function(){C.noms[Number(i.getAttribute("data-nom"))]=i.value.trim().slice(0,22)||"Équipe "+(Number(i.getAttribute("data-nom"))+1);garder();$("lien").value=versLien();};});
+  $("zero").onclick=function(){S.score=0;S.pts=[0,0,0,0];S.tour=0;SON.toc();$("zero").textContent="Points remis à zéro";};
+  tous("[data-ote]").forEach(function(b){b.onclick=function(){C.perso.splice(Number(b.getAttribute("data-ote")),1);if(!C.perso.length){C.seuls=false;}refaire();};});
+  if($("adopter")){$("adopter").onclick=function(){PARTAGE=false;try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}refaire();};}
+  $("copier").onclick=function(){
+    var l=$("lien");l.focus();l.select();
+    function dit(ok){$("copie").textContent=ok?"Lien copié. Colle-le dans Classroom ou envoie-le par courriel.":typo("Le lien est sélectionné : appuie sur Ctrl + C pour le copier.");}
+    try{navigator.clipboard.writeText(l.value).then(function(){dit(true);},function(){dit(false);});}catch(e){dit(false);}
+  };
+  var F=$("formMot");
+  function net(x,m){return (x||"").trim().toLowerCase().split("-").join("").slice(0,m);}
+  function lireForm(){
+    var w={p:net(F.elements.p.value,12),b:net(F.elements.b.value,20),s:net(F.elements.s.value,12),o:net(F.elements.o.value,20),d:F.elements.d.value.trim(),ph:F.elements.ph.value.trim(),c:"x",a:"123456",note:"",mien:true};
+    w.m=w.p+w.b+w.s;return w;
+  }
+  F.oninput=function(){
+    var w=lireForm(),n=tous(".nouveau",F);
+    n[0].hidden=!w.p||!!morceau(w.p);n[1].hidden=!w.s||!!morceau(w.s);
+    $("apercu").innerHTML=w.b?motHTML(w):"";
+    tous(".mot",$("apercu")).forEach(function(m){m.style.setProperty("--max","2rem");});
+  };
+  F.onsubmit=function(e){e.preventDefault();$("ajouter").click();};
+  $("ajouter").onclick=function(){
+    var w=lireForm(),e="";
+    if(!w.b){e="Écris la base du mot.";}
+    else if(!w.p&&!w.s){e="Ajoute un préfixe ou un suffixe.";}
+    else if(!w.d){e="Écris le sens du mot : la machine et le défi s'en servent.";}
+    else if(trouver(w.m)&&(C.perso.some(function(x){return x.m===w.m;})||trouver(w.m).a.indexOf(String(C.an))>=0)){e="Ce mot est déjà dans l'atelier de la "+a.nom+".";}
+    else if(w.p&&!morceau(w.p)&&!F.elements.sp.value.trim()){e="Écris le sens du préfixe "+w.p+"-.";}
+    else if(w.s&&!morceau(w.s)&&!F.elements.ss.value.trim()){e="Écris le sens du suffixe -"+w.s+".";}
+    else if(w.ph&&w.ph.indexOf("___")<0){
+      if(w.ph.toLowerCase().indexOf(w.m)>=0){var q=w.ph.toLowerCase().indexOf(w.m);w.ph=w.ph.slice(0,q)+"___"+w.ph.slice(q+w.m.length);}
+      else{e="Mets ___ dans la phrase, à la place du mot.";}
+    }
+    if(e){$("errMot").textContent=typo(e);return;}
+    if(w.p&&!morceau(w.p)){C.sens[w.p]={r:"pre",s:F.elements.sp.value.trim()};}
+    if(w.s&&!morceau(w.s)){C.sens[w.s]={r:"suf",s:F.elements.ss.value.trim()};}
+    if(w.o===w.b){w.o="";}
+    C.perso.push(w);SON.toc();refaire();
+  };
+}
+
+/* ===================== DÉPART ===================== */
+function demarrer(){
+  toile=$("copeaux");try{crayon=toile.getContext("2d");}catch(e){crayon=null;}
+  charger();chercherVoix();
+  try{speechSynthesis.onvoiceschanged=chercherVoix;}catch(e){}
+  var t=null;
+  window.addEventListener("resize",function(){clearTimeout(t);t=setTimeout(function(){
+    if(ICI==="detective"&&A&&A.replacer&&!A.fini&&document.querySelector(".planche")){A.replacer();}
+    if(ICI==="accueil"){vitrine();}
+  },180);});
+  window.addEventListener("hashchange",function(){if(location.hash.indexOf("#atelier=")===0){charger();S.vus={};accueil();}});
+  accueil();
+}
+
+/* L’outil démarre même si la bibliothèque d’animation GSAP ne se charge pas. */
+document.addEventListener("DOMContentLoaded",demarrer);
+</script>
+</body>
+</html>
