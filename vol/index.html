@@ -1,0 +1,2385 @@
+<!DOCTYPE html>
+<html lang="fr" data-cadre="declic" data-fond="sombre">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<title>Le vol · Sciences 6e année · Déclic en classe</title>
+<meta name="description" content="Leçon interactive de sciences de 6e année (Ontario, 2022, domaine D) : propriétés de l’air, quatre forces du vol, soufflerie, gouvernes en 3D, êtres vivants qui volent, planeur à tester et pilote automatique à coder.">
+<meta name="claude:search" content="Leçon interactive de sciences de 6e année (Ontario 2022, domaine D Le vol) pour le tableau blanc interactif et Déclic en classe, en 15 écrans d’enseignement explicite : propriétés de l’air (pression, air chaud, Bernoulli, résistance), les quatre forces et leur équilibre, une soufflerie virtuelle qui montre la portance et le décrochage, un avion 3D avec ses gouvernes, les êtres vivants qui volent, la bio-inspiration, un banc d’essai de planeur, un pilote automatique à coder et l’incidence des avions sur la société et l’environnement.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   LE VOL — thème sombre (par défaut) et clair
+   Chaque force garde sa couleur partout :
+   portance bleu ciel, poids rouge, poussée orange, traînée violet.
+   ========================================================= */
+:root{
+  --bg:#0a0f1e; --bg2:#111827; --bg3:#1a2236; --card:#1e2a42; --card2:#24324f;
+  --border:rgba(255,255,255,.14); --text:#f0f6ff; --muted:#a9b8d6; --ink:#0a0f1e;
+  --jaune:#ffd60a; --vert:#00e676; --rouge:#ff5a72; --band:#121a30; --bandtxt:#f0f6ff;
+  --port:#38c6ff; --poids:#ff5a72; --pous:#ff9f1a; --trai:#c39bff; --air:#5ff0cf; --cin:#38c6ff;
+  --ciel-h:#0b1838; --ciel-b:#1f3f7a; --sol:#1d3b2a; --piste:#2b3242; --nuage:rgba(220,235,255,.55);
+  --soft:rgba(255,255,255,.06); --pense:rgba(255,214,10,.10); --ok:rgba(0,230,118,.14); --bad:rgba(255,90,114,.14);
+    --r:18px;
+}
+:root[data-fond="clair"]{
+  --bg:#f4f7fc; --bg2:#ffffff; --bg3:#eef3fb; --card:#ffffff; --card2:#f3f6fb;
+  --border:rgba(10,20,50,.16); --text:#16203a; --muted:#4a5878; --ink:#ffffff;
+  --jaune:#a46a00; --vert:#0f8a46; --rouge:#c8243f; --band:#1c2b55; --bandtxt:#ffffff;
+  --port:#0a6fc2; --poids:#c8243f; --pous:#c25e00; --trai:#7438c9; --air:#0d8a72; --cin:#0a6fc2;
+  --ciel-h:#7fb8f5; --ciel-b:#dcefff; --sol:#7cbf6a; --piste:#5d6472; --nuage:rgba(255,255,255,.9);
+  --soft:rgba(20,40,90,.05); --pense:rgba(255,196,0,.16); --ok:rgba(15,138,70,.12); --bad:rgba(200,36,63,.10);
+  }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:clamp(15px, .9vw + 6px, 22px)}
+html,body{height:100%}
+body{font-family:"Nunito",sans-serif;background:var(--bg);color:var(--text);overflow:hidden;display:flex;flex-direction:column;line-height:1.45}
+h1,h2,h3,.disp{font-family:"Baloo 2",cursive;line-height:1.15}
+button{font:inherit;color:inherit}
+button:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--jaune);outline-offset:3px}
+#particules{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35}
+:root[data-fond="clair"] #particules{opacity:.18}
+
+/* ---------- Bandeau ---------- */
+header.band{position:relative;z-index:5;background:var(--band);color:var(--bandtxt);display:flex;align-items:center;gap:14px;padding:8px 16px;border-bottom:3px solid var(--jaune);flex-wrap:wrap}
+header.band .titre{font-family:"Baloo 2",cursive;font-weight:800;font-size:1.25rem;white-space:nowrap}
+header.band .titre span{color:#ffd60a}
+#phase{background:#ffd60a;color:#1a1200;font-weight:900;border-radius:99px;padding:4px 16px;font-size:.95rem;white-space:nowrap}
+#dots{display:flex;gap:6px;flex-wrap:wrap;flex:1;justify-content:center}
+#dots button{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:transparent;cursor:pointer;padding:0}
+#dots button.on{background:#ffd60a;border-color:#ffd60a}
+.bbtn{min-height:54px;min-width:54px;padding:8px 18px;border-radius:14px;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08);color:#fff;font-weight:800;cursor:pointer}
+.bbtn:hover{background:rgba(255,255,255,.18)}
+
+/* ---------- Scène et écrans ---------- */
+#scene{position:relative;z-index:1;flex:1;min-height:0;overflow:hidden}
+.slide{position:absolute;inset:0;overflow-y:auto;padding:22px 22px 40px;display:none}
+.slide.on{display:block;animation:monte .35s ease}
+@keyframes monte{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.wrap{max-width:1200px;margin:0 auto}
+.slide h2{font-size:2rem;font-weight:800;margin-bottom:6px}
+.slide .intro{color:var(--muted);font-size:1.05rem;margin-bottom:18px;max-width:62em}
+footer{position:relative;z-index:5;display:flex;align-items:center;justify-content:center;gap:18px;padding:8px;background:var(--band);color:var(--bandtxt)}
+footer .nav{min-height:54px;min-width:150px;border-radius:14px;border:none;background:#ffd60a;color:#1a1200;font-weight:900;font-size:1.05rem;cursor:pointer}
+footer .nav:disabled{opacity:.35;cursor:default}
+#count{font-family:"Baloo 2",cursive;font-size:1.3rem;min-width:4.5em;text-align:center}
+body.grand header.band .titre{display:none}
+
+/* ---------- Blocs communs ---------- */
+.card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:18px}
+.card h3{font-size:1.3rem;margin-bottom:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:820px){.grid2,.grid3{grid-template-columns:1fr}}
+.pense,.remarque,.retiens{border-radius:0 16px 16px 0;padding:14px 18px;margin:12px 0;font-size:1.05rem}
+.pense{border-left:8px solid var(--jaune);background:var(--pense)}
+.remarque{border-left:8px solid var(--cin);background:var(--soft)}
+.retiens{border-left:8px solid var(--vert);background:var(--ok)}
+.pense>b:first-child,.remarque>b:first-child,.retiens>b:first-child{display:block;font-family:"Baloo 2",cursive;font-size:1.1rem;margin-bottom:2px}
+.pense>b:first-child{color:var(--jaune)} .remarque>b:first-child{color:var(--cin)} .retiens>b:first-child{color:var(--vert)}
+.btn{min-height:54px;padding:10px 20px;border-radius:14px;border:2px solid var(--border);background:var(--soft);font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{border-color:var(--jaune)}
+.btn.prim{background:linear-gradient(135deg,#ffd60a,#ff8a00);color:#1a0d00;border-color:transparent}
+.btn.sel{border-color:var(--jaune);background:var(--pense)}
+.rangee{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.small{font-size:.85rem;color:var(--muted)}
+.codes{font-size:.85rem;color:var(--muted);margin-top:14px}
+
+/* étiquettes de formes d’énergie */
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 12px;border-radius:99px;font-weight:900;font-size:.9rem;border:2px solid currentColor;white-space:nowrap}
+.f-cin{color:var(--cin)} .f-pot{color:var(--pot)} .f-ther{color:var(--ther)} .f-lum{color:var(--lum)}
+.f-son{color:var(--son)} .f-chim{color:var(--chim)} .f-elec{color:var(--elec)} .f-nuc{color:var(--nuc)}
+.fleche{font-weight:900;color:var(--muted);margin:0 4px}
+.chaine{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}
+
+/* ---------- Accueil ---------- */
+.hero{text-align:center;padding:10px 0 4px}
+.hero .badge{display:inline-block;border:2px solid var(--jaune);color:var(--jaune);border-radius:99px;padding:4px 16px;font-weight:900;font-size:.85rem;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+.hero h1{font-size:clamp(2.2rem,4.6vw,3.6rem);font-weight:800;background:linear-gradient(135deg,#ffd60a,#ff8a00,#22b8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-fond="clair"] .hero h1{background:linear-gradient(135deg,#b07000,#c94a06,#0a6fc2);-webkit-background-clip:text;background-clip:text}
+.grande-q{font-family:"Baloo 2",cursive;font-size:1.7rem;margin:10px auto 18px;max-width:30em}
+.intention{border:2px solid var(--cin);background:var(--soft);border-radius:var(--r);padding:16px 20px}
+.intention b{font-family:"Baloo 2",cursive;font-size:1.15rem;color:var(--cin)}
+.criteres li{margin:6px 0 6px 1.2em}
+.loi{font-family:"Baloo 2",cursive;font-size:1.4rem;text-align:center;border:2px solid var(--jaune);border-radius:var(--r);padding:16px;background:var(--pense);color:var(--text)}
+
+/* ---------- Votes ---------- */
+.vote{background:var(--card);border:1.5px solid var(--border);border-radius:var(--r);padding:18px}
+.vn{font-size:.85rem;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.vq{font-family:"Baloo 2",cursive;font-size:1.4rem;margin:6px 0 12px}
+.opt{display:flex;gap:8px;margin:8px 0}
+.opt .pick{flex:1;position:relative;overflow:hidden;min-height:58px;display:flex;align-items:center;gap:12px;text-align:left;padding:8px 14px;border-radius:14px;border:2px solid var(--border);background:var(--soft);cursor:pointer;font-weight:800;font-size:1.05rem}
+.opt .pick .bar{position:absolute;left:0;top:0;bottom:0;background:var(--pense);z-index:0;transition:width .3s}
+.opt .pick > span{position:relative;z-index:1}
+.opt .L{width:36px;height:36px;border-radius:50%;background:var(--card2);display:inline-flex;align-items:center;justify-content:center;font-family:"Baloo 2",cursive;flex-shrink:0}
+.opt .e{font-size:1.5rem}
+.opt .n{margin-left:auto;font-family:"Baloo 2",cursive;font-size:1.5rem;min-width:1.5em;text-align:right}
+.opt .minus{width:54px;border-radius:14px;border:2px solid var(--border);background:var(--soft);font-size:1.5rem;font-weight:900;cursor:pointer}
+.opt.bon .pick{border-color:var(--vert);background:var(--ok)}
+.opt.pas .pick{opacity:.55}
+.why{display:none;margin-top:10px;padding:12px 16px;border-radius:12px;background:var(--ok);border-left:6px solid var(--vert);font-size:1.05rem}
+.why.on{display:block}
+.vbar{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.vbar button{min-height:54px;padding:8px 16px;border-radius:14px;border:2px solid var(--border);background:var(--soft);font-weight:800;cursor:pointer}
+.vbar button.reveal{background:linear-gradient(135deg,#ffd60a,#ff8a00);color:#1a0d00;border-color:transparent}
+.vbar button:disabled{opacity:.4;cursor:default}
+.ppp{font-family:"Baloo 2",cursive;font-size:1.6rem;color:var(--jaune);min-width:5em}
+.rep{display:none;margin-top:10px;padding:12px 16px;border-radius:12px;background:var(--ok);border-left:6px solid var(--vert)}
+.rep.on{display:block}
+.ouvert .q{font-family:"Baloo 2",cursive;font-size:1.4rem;margin-bottom:6px}
+
+/* ---------- Simulations ---------- */
+.sim{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:start}
+@media (max-width:900px){.sim{grid-template-columns:1fr}}
+canvas.cv{width:100%;display:block;border-radius:var(--r);border:1.5px solid var(--border);background:var(--bg3)}
+.barres{display:grid;gap:8px;margin:10px 0}
+.barre{display:grid;grid-template-columns:8.5em 1fr 4.2em;gap:8px;align-items:center;font-weight:800}
+.barre .trk{height:26px;border-radius:13px;background:var(--soft);overflow:hidden;border:1px solid var(--border)}
+.barre .fil{height:100%;border-radius:13px;width:0;transition:width .08s linear}
+.barre .val{font-family:"Baloo 2",cursive;font-size:1.2rem;text-align:right}
+.total{display:flex;justify-content:space-between;align-items:center;border-top:2px dashed var(--border);padding-top:8px;font-weight:900}
+.total .val{font-family:"Baloo 2",cursive;font-size:1.5rem;color:var(--jaune)}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.seg button{min-height:54px;padding:6px 14px;border-radius:12px;border:2px solid var(--border);background:var(--soft);font-weight:800;cursor:pointer}
+.seg button.sel{border-color:var(--jaune);background:var(--pense)}
+.etiq{font-size:.9rem;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-top:10px}
+.msg{min-height:1.6em;font-weight:800;color:var(--vert);margin-top:6px}
+input[type=range]{width:100%;height:36px;accent-color:#ffd60a;cursor:pointer}
+/* fenêtre (modal) */
+#modal{position:fixed;inset:0;z-index:500;background:rgba(5,8,20,.82);display:none;align-items:center;justify-content:center;padding:18px}
+#modal.on{display:flex}
+#modalBox{background:var(--card);color:var(--text);border:3px solid var(--jaune);border-radius:22px;max-width:760px;width:100%;max-height:90vh;overflow-y:auto;padding:26px;position:relative}
+#modalX{position:absolute;top:10px;right:10px;width:54px;height:54px;border-radius:50%;border:2px solid var(--border);background:var(--soft);font-size:1.4rem;font-weight:900;cursor:pointer}
+#modalBox h3{font-size:1.8rem;margin:0 50px 8px 0}
+.etape{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;background:var(--soft);border-radius:12px;margin:8px 0;font-size:1.05rem}
+.etape .num{min-width:38px;height:38px;border-radius:50%;background:var(--jaune);color:#1a1200;display:flex;align-items:center;justify-content:center;font-family:"Baloo 2",cursive;font-weight:800;flex-shrink:0}
+.ex{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;background:var(--soft);border-radius:12px;margin:8px 0}
+.ex .ic{font-size:1.6rem;flex-shrink:0}
+
+/* confettis */
+.cf{position:fixed;top:-10px;z-index:900;pointer-events:none;border-radius:3px;animation:tombe linear forwards}
+@keyframes tombe{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+
+/* ---------- Ajouts propres à la leçon sur le vol ---------- */
+.f-port{color:var(--port)} .f-poids{color:var(--poids)} .f-pous{color:var(--pous)} .f-trai{color:var(--trai)} .f-air{color:var(--air)}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 12px;border-radius:99px;font-weight:900;font-size:.9rem;border:2px solid currentColor;white-space:nowrap}
+.hero h1{background:linear-gradient(135deg,#38c6ff,#5ff0cf,#ffd60a)!important;-webkit-background-clip:text!important;background-clip:text!important}
+:root[data-fond="clair"] .hero h1{background:linear-gradient(135deg,#0a6fc2,#0d8a72,#a46a00)!important;-webkit-background-clip:text!important;background-clip:text!important}
+.lire{min-height:54px;min-width:54px;border-radius:14px;border:2px solid var(--border);background:var(--soft);font-weight:800;cursor:pointer;padding:6px 14px;float:right;margin-left:10px}
+.lire.on{border-color:var(--jaune);background:var(--pense)}
+.sim2{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;align-items:start}
+@media (max-width:900px){.sim2{grid-template-columns:1fr}}
+canvas.cv{width:100%;display:block;border-radius:var(--r);border:1.5px solid var(--border);background:var(--bg3);touch-action:none}
+.panneau{background:var(--card);border:1.5px solid var(--border);border-radius:var(--r);padding:16px}
+.ctrl{margin:8px 0}
+.ctrl label{display:flex;justify-content:space-between;font-weight:900;font-size:.95rem}
+.ctrl label output{font-family:"Baloo 2",cursive;font-size:1.1rem;color:var(--jaune)}
+.jauges{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.jauge{border-radius:12px;border:2px solid var(--border);background:var(--soft);padding:6px 10px;text-align:center}
+.jauge small{display:block;font-weight:900;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.6px}
+.jauge b{font-family:"Baloo 2",cursive;font-size:1.45rem}
+.compare{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;font-weight:900;margin:6px 0;text-align:center}
+.compare .sg{font-family:"Baloo 2",cursive;font-size:1.8rem;min-width:1.6em;color:var(--jaune)}
+.compare span.c{border-radius:10px;padding:4px 6px;border:2px solid currentColor}
+.etat{font-family:"Baloo 2",cursive;font-size:1.25rem;text-align:center;padding:8px;border-radius:12px;background:var(--pense);margin-top:8px;min-height:2.4em}
+.defi{border:2px dashed var(--jaune);border-radius:14px;padding:10px 14px;margin-top:10px}
+.defi b{font-family:"Baloo 2",cursive;color:var(--jaune);font-size:1.1rem}
+.progres{height:16px;border-radius:8px;background:var(--soft);overflow:hidden;border:1px solid var(--border);margin-top:6px}
+.progres div{height:100%;width:0;background:linear-gradient(90deg,#00e676,#ffd60a);transition:width .2s}
+
+/* les quatre forces (schéma) */
+.forces4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+@media (max-width:820px){.forces4{grid-template-columns:1fr 1fr}}
+.forces4 button{min-height:76px;border-radius:16px;border:3px solid currentColor;background:var(--soft);font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.05rem}
+.forces4 button .ic{font-size:1.6rem}
+.forces4 button.vue{box-shadow:0 0 0 4px var(--pense)}
+.infoforce{min-height:6.5em;border-left:8px solid var(--border);background:var(--soft);border-radius:0 14px 14px 0;padding:10px 16px;font-size:1.05rem}
+.infoforce h3{margin-bottom:4px}
+svg.schema{width:100%;height:auto;display:block}
+svg.schema .fl{cursor:pointer;transition:opacity .2s}
+svg.schema .fl.pale{opacity:.18}
+
+/* tri par catégories */
+.tri-pile{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;min-height:60px}
+.carte{min-height:58px;border-radius:14px;border:2px solid var(--border);background:var(--card2);font-weight:800;cursor:pointer;text-align:left;padding:8px 14px;display:inline-flex;align-items:center;gap:10px;max-width:100%}
+.carte .ic{font-size:1.5rem}
+.carte.choisie{border-color:var(--jaune);box-shadow:0 0 0 4px var(--pense)}
+.carte.place{cursor:default;opacity:.95}
+.carte.oups{animation:secoue .4s}
+@keyframes secoue{0%,100%{transform:none}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.bacs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:900px){.bacs{grid-template-columns:1fr 1fr}}
+.bac{border:3px solid currentColor;border-radius:16px;padding:8px;min-height:120px;background:var(--soft)}
+.bac h4{font-family:"Baloo 2",cursive;font-size:1.15rem;text-align:center;margin-bottom:6px}
+.bac .zone{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.bac .zone button{min-height:54px;border-radius:12px;border:2px dashed currentColor;background:transparent;font-weight:900;cursor:pointer;color:inherit}
+.bac .zone button.cible{background:var(--pense)}
+.bac ul{list-style:none;margin-top:6px;font-size:.88rem;font-weight:800;color:var(--text)}
+.bac ul li{padding:4px 6px;border-radius:8px;background:var(--card2);margin:4px 0}
+.retro{min-height:3em;margin-top:10px;font-size:1.05rem}
+.quad{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:stretch}
+.quad .h{font-family:"Baloo 2",cursive;font-weight:800;text-align:center;align-self:center}
+.quad .q{border:2.5px dashed var(--border);border-radius:14px;min-height:92px;padding:6px;background:var(--soft);cursor:pointer}
+.quad .q.cible{border-color:var(--jaune);background:var(--pense)}
+.quad .q.plus{border-color:var(--vert)} .quad .q.moins{border-color:var(--rouge)}
+.quad .q li{list-style:none;font-size:.86rem;font-weight:800;background:var(--card2);border-radius:8px;padding:4px 6px;margin:4px 0}
+
+/* jumelage */
+.paires{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.paires .col{display:grid;gap:10px}
+.paires button{min-height:64px;border-radius:14px;border:2px solid var(--border);background:var(--soft);font-weight:800;cursor:pointer;text-align:left;padding:8px 14px;display:flex;align-items:center;gap:10px}
+.paires button .ic{font-size:1.7rem}
+.paires button.choisie{border-color:var(--jaune);background:var(--pense)}
+.paires button.fait{border-color:var(--vert);background:var(--ok);cursor:default}
+.paires button.oups{animation:secoue .4s;border-color:var(--rouge)}
+
+/* êtres vivants */
+.vivants{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:820px){.vivants{grid-template-columns:1fr 1fr}}
+.vivant{min-height:110px;border-radius:16px;border:2.5px solid var(--air);background:var(--soft);cursor:pointer;padding:10px;text-align:center;font-weight:900}
+.vivant .ic{font-size:2.4rem;display:block}
+.vivant small{display:block;font-weight:700;color:var(--muted)}
+.vivant.vue{box-shadow:0 0 0 4px var(--pense)}
+
+/* planeur */
+.essais{width:100%;border-collapse:collapse;font-weight:800;margin-top:6px;font-size:.92rem}
+.essais th,.essais td{border-bottom:1px solid var(--border);padding:5px 6px;text-align:left}
+.essais th{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.5px}
+.essais td.chg{color:var(--jaune)}
+.essais tr.nv td{background:var(--bad)}
+.defis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.defis div{border:2px solid var(--border);border-radius:12px;padding:6px 10px;font-weight:800;font-size:.92rem;background:var(--soft)}
+.defis div.ok{border-color:var(--vert);background:var(--ok)}
+.defis div .ic{font-size:1.2rem;margin-right:4px}
+.seg button.mini{min-height:48px}
+
+/* code */
+.code{font-family:"Nunito",sans-serif;background:var(--bg2);border:2px solid var(--border);border-radius:14px;padding:10px 12px}
+.bloc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-radius:12px;padding:8px 10px;margin:6px 0;font-weight:900;color:#10131c}
+.bloc.rpt{background:#ffd60a}
+.bloc.si{background:#5ff0cf;margin-left:22px}
+.bloc select{min-height:46px;border-radius:10px;border:2px solid rgba(0,0,0,.25);background:#fff;color:#10131c;font:inherit;font-weight:800;padding:2px 6px}
+.bloc .x{min-height:46px;min-width:46px;border-radius:10px;border:none;background:rgba(0,0,0,.15);font-weight:900;cursor:pointer;margin-left:auto}
+.bloc.actif{outline:4px solid #ff9f1a;outline-offset:2px}
+.journal{font-size:.88rem;max-height:7.5em;overflow-y:auto;background:var(--soft);border-radius:10px;padding:6px 10px;margin-top:8px;font-weight:700}
+
+/* 3D */
+#cv3d{height:430px;cursor:grab}
+.commandes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.commandes .gr{border:2px solid var(--border);border-radius:14px;padding:8px;text-align:center}
+.commandes .gr b{display:block;font-family:"Baloo 2",cursive;font-size:1.05rem}
+.commandes .gr small{display:block;color:var(--muted);font-weight:800;margin-bottom:4px}
+.commandes button{min-height:54px;width:100%;margin:3px 0;border-radius:12px;border:2px solid var(--border);background:var(--soft);font-weight:900;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.commandes button.on{border-color:var(--jaune);background:var(--pense)}
+@media (max-width:700px){.commandes{grid-template-columns:1fr}}
+
+/* chronologie / personnes */
+.fiches{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:820px){.fiches{grid-template-columns:1fr}}
+.fiche{min-height:96px;border-radius:16px;border:2.5px solid var(--jaune);background:var(--soft);cursor:pointer;padding:10px 14px;text-align:left;font-weight:800;display:flex;gap:12px;align-items:center}
+.fiche .ic{font-size:2.2rem}
+.fiche b{display:block;font-family:"Baloo 2",cursive;font-size:1.15rem}
+.fiche.vue{box-shadow:0 0 0 4px var(--pense)}
+.signature{text-align:center;font-size:.85rem;color:var(--muted);margin-top:18px}
+#cvAir{height:360px} #cvForces{height:380px} #cvAile{height:400px} #cvOiseau{height:300px} #cvPlaneur{height:340px} #cvPilote{height:330px}
+
+/* Téléphone : un bandeau plus court et des boutons qui tiennent dans la largeur */
+@media (max-width:600px){
+  header.band{gap:6px 8px;padding:12px 10px 8px}
+  header.band .titre{font-size:1.1rem}
+  #dots{display:none}
+  .bbtn{min-height:48px;padding:6px 10px;font-size:.9rem}
+  .slide{padding:16px 12px 32px}
+  .slide h2{font-size:1.6rem}
+  .card,.vote,.panneau{padding:14px}
+  footer{gap:8px;padding:8px 10px}
+  footer .nav{min-width:0;flex:1}
+  #count{min-width:3.6em;font-size:1.1rem}
+}
+</style>
+<link rel="stylesheet" href="../commun/declic.css?v=2">
+</head>
+<body>
+<canvas id="particules" aria-hidden="true"></canvas>
+
+<header class="band">
+  <div class="titre">✈️ Le vol <span>· 6e année</span></div>
+  <div id="phase">Accueil</div>
+  <nav id="dots" aria-label="Écrans de la leçon"></nav>
+  <button type="button" class="bbtn" id="voix" title="Lire l’écran à voix haute">🔊 Lire</button>
+  <button type="button" class="bbtn" id="theme" title="Changer le fond">☀️ Fond clair</button>
+  <button type="button" class="bbtn" id="plein">Plein écran</button>
+</header>
+
+<main id="scene">
+
+<!-- ================= 1. ACCUEIL ================= -->
+<section class="slide on" data-phase="Accueil">
+ <div class="wrap">
+  <div class="hero">
+    <div class="badge">✈️ Sciences et technologie · 6e année · Structures et mécanismes</div>
+    <h1>Le vol : comment l’air nous porte</h1>
+    <p class="grande-q">Grande question : <br>« Comment un avion de plusieurs tonnes peut-il rester dans les airs, et comment le contrôle-t-on? »</p>
+  </div>
+  <div class="grid2">
+    <div>
+      <div class="intention">
+        <b>🎯 Intention d’apprentissage</b>
+        <p>Aujourd’hui, j’apprends comment les propriétés de l’air et les quatre forces du vol (la portance, le poids, la poussée et la traînée) permettent aux machines volantes et à certains êtres vivants de voler et de contrôler leur vol. Je réfléchis aussi à l’effet des avions sur notre monde.</p>
+      </div>
+      <div class="remarque"><b>Comment fonctionne la leçon</b>Chaque écran a une étiquette : <b>Je fais</b> (l’enseignant montre), <b>Nous faisons</b> (on essaie ensemble), <b>Tu fais</b> (tu montres ce que tu sais). Le bouton 🔊 lit l’écran à voix haute.</div>
+    </div>
+    <div class="card" style="margin:0">
+      <h3>✅ Critères de réussite</h3>
+      <ul class="criteres">
+        <li>Je peux <b>nommer</b> des propriétés de l’air et une application de chacune dans le vol.</li>
+        <li>Je peux <b>dessiner</b> les quatre forces du vol et <b>expliquer</b> ce qui arrive quand elles sont en équilibre ou en déséquilibre.</li>
+        <li>Je peux <b>expliquer</b> comment une aile produit la portance.</li>
+        <li>Je peux <b>décrire</b> des méthodes pour modifier chaque force, chez les machines et chez les êtres vivants.</li>
+        <li>Je peux <b>concevoir et tester</b> un planeur en ne changeant qu’une variable à la fois.</li>
+        <li>Je peux <b>analyser</b> des effets positifs et négatifs des avions sur la société et l’environnement.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="codes">Programme-cadre Sciences et technologie (2022), 6e année — domaine D, Le vol : attentes <b>D1</b> et <b>D2</b>, contenus <b>D1.1</b> (incidence des technologies aéronautiques), <b>D2.1</b> (propriétés de l’air), <b>D2.2</b> (quatre forces), <b>D2.3</b> (équilibre et déséquilibre des forces pour contrôler le vol), <b>D2.4</b> (méthodes pour modifier les forces), <b>D2.5</b> (adaptations des organismes qui volent) · liens avec A1.2 (démarche expérimentale), A1.3 (processus de design), A1.5 (communication), A2.1 et A2.2 (codage et technologies émergentes), A3.1 et A3.3 (métiers et contributions).</p>
+  <p class="signature">Outil conçu par M. Rodrigue Oligny, EAO</p>
+ </div>
+</section>
+
+<!-- ================= 2. ACTIVATION ================= -->
+<section class="slide" data-phase="Activation">
+ <div class="wrap">
+  <h2>📄 La feuille et la boule</h2>
+  <p class="intro">Un petit défi avec deux feuilles de papier identiques, pour réveiller ce que tu sais déjà sur l’air.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Défi : prédis, puis observe</h3>
+      <div class="etape"><span class="num">1</span><span>Froisse une feuille en boule. Garde l’autre bien à plat.</span></div>
+      <div class="etape"><span class="num">2</span><span>Les deux feuilles ont la même masse. Laquelle touchera le sol en premier si on les lâche en même temps?</span></div>
+      <div class="etape"><span class="num">3</span><span>Au signal, lâche-les à la même hauteur. Observe et explique.</span></div>
+      <div class="rangee" style="margin-top:12px">
+        <button type="button" class="btn prim" id="btnSignal">▶ Donner le signal</button>
+        <span class="ppp" id="signal" aria-live="polite"></span>
+      </div>
+      <div class="rep" id="repFeuille"><b>Qu’est-ce qu’on remarque?</b> La boule tombe plus vite. La feuille à plat doit pousser beaucoup d’<b>air</b> pour descendre, alors l’air la freine davantage. L’air n’est donc pas « rien » : c’est de la <b>matière</b> qui occupe de l’espace et qui résiste au mouvement. Cette résistance de l’air s’appelle la <span class="tag f-trai">traînée</span>.</div>
+      <div class="vbar"><button type="button" id="btnRepFeuille">Ce qu’on remarque</button></div>
+      <div class="pense"><b>Bonus : la bande de papier</b>Tiens une bande de papier sous ta lèvre inférieure et souffle <u>au-dessus</u>. La bande se soulève! On va comprendre pourquoi un peu plus loin.</div>
+    </div>
+    <div class="vote" id="v-act"></div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= 3. LABO DE L’AIR ================= -->
+<section class="slide" data-phase="Je fais">
+ <div class="wrap">
+  <h2>🌬️ Le labo de l’air : ses propriétés</h2>
+  <p class="intro">L’air semble invisible, mais il est fait de minuscules <b>particules</b> qui bougent sans arrêt. Choisis une propriété, observe la simulation, puis lis comment les machines volantes s’en servent.</p>
+  <div class="seg" id="airModes"></div>
+  <div class="sim2">
+    <canvas class="cv" id="cvAir"></canvas>
+    <div class="panneau">
+      <div id="airCtrl"></div>
+      <div class="jauges" id="airJauges"></div>
+      <div class="etat" id="airEtat" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="pense" id="airPense"><b>Je pense à voix haute</b></div>
+    <div class="retiens" id="airRetiens"><b>Application dans le vol</b></div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= 4. LES QUATRE FORCES ================= -->
+<section class="slide" data-phase="Je fais">
+ <div class="wrap">
+  <h2>⚖️ Les quatre forces du vol</h2>
+  <p class="intro">Une <b>force</b> est une poussée ou une traction. Quatre forces agissent sur tout avion en vol. Touche une flèche ou un bouton pour découvrir chaque force.</p>
+  <div class="grid2">
+    <div class="card" style="margin:0">
+      <svg class="schema" id="schema4" viewBox="0 0 520 330" role="img" aria-label="Avion avec les quatre forces">
+        <defs>
+          <marker id="pt-port" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--port)"/></marker>
+          <marker id="pt-poids" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--poids)"/></marker>
+          <marker id="pt-pous" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--pous)"/></marker>
+          <marker id="pt-trai" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--trai)"/></marker>
+        </defs>
+        <g id="avionSchema" transform="translate(260 170)">
+          <path d="M-150,-6 C-120,-22 90,-22 128,-12 C150,-6 156,4 140,10 C100,22 -120,20 -150,6 Z" style="fill:var(--card2);stroke:var(--text)" stroke-width="3"/>
+          <path d="M-138,-6 L-170,-62 L-148,-62 L-112,-12 Z" style="fill:var(--card2);stroke:var(--text)" stroke-width="3"/>
+          <path d="M-30,2 L-70,40 L-40,40 L20,4 Z" style="fill:var(--card2);stroke:var(--text)" stroke-width="3"/>
+          <circle cx="104" cy="-8" r="4" style="fill:var(--port)"/><circle cx="88" cy="-9" r="4" style="fill:var(--port)"/><circle cx="72" cy="-9" r="4" style="fill:var(--port)"/><circle cx="56" cy="-9" r="4" style="fill:var(--port)"/>
+          <path d="M126,-10 C138,-10 146,-4 146,2 L126,2 Z" style="fill:var(--port);opacity:.5"/>
+        </g>
+        <g class="fl" data-f="port"><line x1="260" y1="150" x2="260" y2="40" style="stroke:var(--port)" stroke-width="9" marker-end="url(#pt-port)"/><text x="272" y="56" style="fill:var(--port)" font-weight="900" font-size="20">Portance</text></g>
+        <g class="fl" data-f="poids"><line x1="260" y1="190" x2="260" y2="300" style="stroke:var(--poids)" stroke-width="9" marker-end="url(#pt-poids)"/><text x="272" y="296" style="fill:var(--poids)" font-weight="900" font-size="20">Poids</text></g>
+        <g class="fl" data-f="pous"><line x1="400" y1="170" x2="505" y2="170" style="stroke:var(--pous)" stroke-width="9" marker-end="url(#pt-pous)"/><text x="410" y="200" style="fill:var(--pous)" font-weight="900" font-size="20">Poussée</text></g>
+        <g class="fl" data-f="trai"><line x1="105" y1="170" x2="15" y2="170" style="stroke:var(--trai)" stroke-width="9" marker-end="url(#pt-trai)"/><text x="14" y="200" style="fill:var(--trai)" font-weight="900" font-size="20">Traînée</text></g>
+      </svg>
+    </div>
+    <div>
+      <div class="forces4" id="forces4"></div>
+      <div class="infoforce" id="infoForce"><h3>Touche une force</h3>Chaque force a une couleur qui revient dans toute la leçon.</div>
+      <div class="retiens"><b>À retenir : deux paires de forces opposées</b>La <span class="tag f-port">portance</span> s’oppose au <span class="tag f-poids">poids</span>. La <span class="tag f-pous">poussée</span> s’oppose à la <span class="tag f-trai">traînée</span>. Quand les forces opposées sont égales, elles sont en <b>équilibre</b> : l’avion garde le même mouvement. Quand une force l’emporte, il y a <b>déséquilibre</b> : le mouvement change.</div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= 5. ÉQUILIBRE ET DÉSÉQUILIBRE ================= -->
+<section class="slide" data-phase="Nous faisons">
+ <div class="wrap">
+  <h2>🎛️ Le simulateur d’équilibre des forces</h2>
+  <p class="intro">Tu es aux commandes. Règle la <b>puissance des moteurs</b>, l’<b>angle des ailes</b> (l’angle d’attaque) et la <b>charge</b>. Observe les flèches : leur longueur montre la grandeur de chaque force.</p>
+  <div class="sim2">
+    <canvas class="cv" id="cvForces"></canvas>
+    <div class="panneau">
+      <div class="ctrl"><label for="fPous">🔥 Puissance des moteurs <output id="oPous"></output></label><input type="range" id="fPous" min="0" max="100" step="5" value="80"></div>
+      <div class="ctrl"><label for="fAng">📐 Angle d’attaque <output id="oAng"></output></label><input type="range" id="fAng" min="-4" max="18" step="0.5" value="5"></div>
+      <div class="ctrl"><label>📦 Charge</label><div class="seg" id="fCharge"></div></div>
+      <div class="compare"><span class="c f-port">Portance</span><span class="sg" id="cmpV">=</span><span class="c f-poids">Poids</span></div>
+      <div class="compare"><span class="c f-pous">Poussée</span><span class="sg" id="cmpH">=</span><span class="c f-trai">Traînée</span></div>
+      <div class="jauges"><div class="jauge"><small>Altitude</small><b id="jAlt">0</b></div><div class="jauge"><small>Vitesse</small><b id="jVit">0</b></div></div>
+      <div class="etat" id="fEtat" aria-live="polite"></div>
+      <div class="defi"><b>🏆 Défi : le vol en palier</b><br>Trouve des réglages pour que l’avion vole à <b>altitude constante</b> et à <b>vitesse constante</b> pendant 8 secondes.<div class="progres"><div id="fProg"></div></div></div>
+      <div class="rangee" style="margin-top:10px"><button type="button" class="btn" id="fPause">⏸ Pause</button><button type="button" class="btn" id="fReset">↺ Recommencer</button></div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="pense"><b>Je remarque</b>Si la portance dépasse le poids, l’avion se met à monter. Si la poussée dépasse la traînée, il accélère (ou il garde sa vitesse en montant, car monter demande de l’énergie). Quand les forces opposées sont égales, elles sont en <b>équilibre</b> : l’avion vole en palier, à vitesse constante. Un <b>déséquilibre</b> fait toujours <b>changer</b> le mouvement.</div>
+    <div class="vote" id="v-forces"></div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= 6. LA SOUFFLERIE ================= -->
+<section class="slide" data-phase="Je fais">
+ <div class="wrap">
+  <h2>💨 La soufflerie : comment l’aile crée la portance</h2>
+  <p class="intro">Une aile a une forme spéciale, le <b>profil aérodynamique</b> : arrondi devant, mince derrière, souvent plus bombé sur le dessus. Dans cette soufflerie virtuelle, chaque point est une petite quantité d’air. Change l’angle et la vitesse.</p>
+  <div class="sim2">
+    <canvas class="cv" id="cvAile"></canvas>
+    <div class="panneau">
+      <div class="ctrl"><label for="aAng">📐 Angle d’attaque <output id="oAAng"></output></label><input type="range" id="aAng" min="-6" max="24" step="1" value="6"></div>
+      <div class="ctrl"><label for="aVit">💨 Vitesse de l’air <output id="oAVit"></output></label><input type="range" id="aVit" min="1" max="5" step="1" value="3"></div>
+      <div class="ctrl"><label>👁️ Afficher</label><div class="seg" id="aVue"></div></div>
+      <div class="rangee"><button type="button" class="btn prim" id="aRangee">🟡 Lancer une rangée de particules</button></div>
+      <div class="jauges"><div class="jauge"><small>Portance</small><b id="jPort" class="f-port">0</b></div><div class="jauge"><small>Traînée</small><b id="jTrai" class="f-trai">0</b></div></div>
+      <div class="etat" id="aEtat" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="grid3" style="margin-top:14px">
+    <div class="pense"><b>1. L’aile dévie l’air vers le bas</b>Regarde derrière l’aile : l’air repart vers le <b>bas</b>. L’aile pousse l’air vers le bas, alors l’air pousse l’aile vers le <b>haut</b>. C’est la portance.</div>
+    <div class="pense"><b>2. Pression basse dessus, haute dessous</b>Sur le dessus, l’air va plus vite et sa <b>pression</b> baisse (en bleu). Dessous, la pression est plus forte (en rouge). L’aile est poussée de la zone de haute pression vers la zone de basse pression : vers le haut. C’est le principe de Bernoulli.</div>
+    <div class="pense"><b>3. Un mythe à oublier</b>On dit parfois que l’air du dessus « doit rejoindre » l’air du dessous au bout de l’aile. C’est faux! Lance une rangée : l’air du dessus arrive <b>avant</b> celui du dessous et ne le retrouve jamais.</div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= 7. VOTES SUR LA PORTANCE ================= -->
+<section class="slide" data-phase="Nous faisons">
+ <div class="wrap">
+  <h2>🙋 On vérifie ensemble : la portance</h2>
+  <p class="intro">Votez à mains levées, puis discutez. La soufflerie de l’écran précédent peut vous aider à vérifier.</p>
+  <div class="grid2">
+    <div class="vote" id="v-port"></div>
+    <div>
+      <div class="card ouvert">
+        <p class="q">🤔 Pense-Parle-Partage : Pourquoi les avions décollent-ils et atterrissent-ils face au vent?</p>
+        <div class="rep"><b>Réponse possible :</b> La portance dépend de la vitesse de l’air sur les ailes, pas de la vitesse au sol. Face au vent, l’air arrive déjà vite sur les ailes. L’avion obtient assez de portance en roulant moins vite au sol, alors il a besoin d’une piste plus courte et il atterrit plus lentement, ce qui est plus sécuritaire.</div>
+      </div>
+      <div class="card ouvert">
+        <p class="q">🤔 Pense-Parle-Partage : Les avions de voltige peuvent voler à l’envers. Comment est-ce possible?</p>
+        <div class="rep"><b>Réponse possible :</b> La portance dépend surtout de l’<b>angle d’attaque</b>, pas seulement de la forme bombée. À l’envers, le pilote pointe le nez assez haut pour que l’aile dévie quand même l’air vers le « bas » (vers le sol). Les ailes de voltige sont souvent symétriques pour bien voler dans les deux sens.</div>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= 8. LES GOUVERNES EN 3D ================= -->
+<section class="slide" data-phase="Je fais">
+ <div class="wrap">
+  <h2>🕹️ Contrôler le vol : les gouvernes et les trois axes</h2>
+  <p class="intro">Les <b>gouvernes</b> sont des parties mobiles des ailes et de la queue. En bougeant, elles changent la forme de la surface, donc les forces de l’air à un endroit précis. Ce <b>déséquilibre</b> fait tourner l’avion. Garde un bouton enfoncé. Glisse sur l’avion pour le voir sous un autre angle.</p>
+  <div class="sim2">
+    <canvas class="cv" id="cv3d"></canvas>
+    <div class="panneau">
+      <div class="commandes" id="cmd3d">
+        <div class="gr"><b>Manche ↔</b><small>ailerons · roulis</small><button type="button" data-c="rg">⟲ Gauche</button><button type="button" data-c="rd">Droite ⟳</button></div>
+        <div class="gr"><b>Manche ↕</b><small>profondeur · tangage</small><button type="button" data-c="tm">⬆ Nez en haut</button><button type="button" data-c="td">⬇ Nez en bas</button></div>
+        <div class="gr"><b>Palonnier</b><small>direction · lacet</small><button type="button" data-c="lg">◀ Gauche</button><button type="button" data-c="ld">Droite ▶</button></div>
+      </div>
+      <div class="etat" id="e3d" aria-live="polite">Garde un bouton enfoncé.</div>
+      <div class="defi"><b>🏆 Défis de pilotage</b><div id="defis3d" class="small" style="font-size:1rem"></div></div>
+      <div class="rangee" style="margin-top:8px"><button type="button" class="btn" id="r3d">↺ Remettre droit</button></div>
+    </div>
+  </div>
+  <div class="grid3" style="margin-top:14px">
+    <div class="remarque"><b>Roulis : les ailerons</b>Manche à droite : l’aileron droit monte, l’aileron gauche descend. L’aile gauche reçoit plus de portance, l’aile droite moins. L’avion s’incline à droite. Pour virer, le pilote incline l’avion : la portance penchée le tire dans le virage.</div>
+    <div class="remarque"><b>Tangage : la gouverne de profondeur</b>Manche vers soi : la gouverne de profondeur, sur la queue, monte. L’air pousse la queue vers le bas, et le nez se lève. L’angle d’attaque augmente.</div>
+    <div class="remarque"><b>Lacet : la gouverne de direction</b>Palonnier droit : la gouverne de direction, sur la dérive, tourne à droite. L’air pousse la queue vers la gauche, et le nez tourne à droite.</div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= 9. MODIFIER LES FORCES ================= -->
+<section class="slide" data-phase="Nous faisons">
+ <div class="wrap">
+  <h2>🔧 Modifier les quatre forces</h2>
+  <p class="intro">Les pilotes, les ingénieurs et les animaux modifient les forces pour décoller, monter, ralentir ou atterrir. Touche une carte, puis touche la force qu’elle change et dans quel sens.</p>
+  <div class="tri-pile" id="triPile"></div>
+  <div class="bacs" id="triBacs"></div>
+  <div class="retro" id="triRetro" aria-live="polite"></div>
+  <div class="rangee"><button type="button" class="btn" id="triReset">↺ Recommencer le tri</button><span class="small" id="triScore"></span></div>
+ </div>
+</section>
+
+<!-- ================= 10. LES VIVANTS QUI VOLENT ================= -->
+<section class="slide" data-phase="Je fais">
+ <div class="wrap">
+  <h2>🦅 Les êtres vivants qui volent</h2>
+  <p class="intro">Bien avant les avions, des animaux et même des graines utilisaient les quatre forces. Observe l’oiseau au ralenti, puis touche un être vivant pour découvrir ses adaptations.</p>
+  <div class="sim2">
+    <canvas class="cv" id="cvOiseau"></canvas>
+    <div class="panneau">
+      <div class="ctrl"><label>Mode de vol</label><div class="seg" id="oMode"></div></div>
+      <div class="ctrl"><label for="oVit">🐢 Ralenti <output id="oOVit"></output></label><input type="range" id="oVit" min="0.1" max="1" step="0.1" value="0.4"></div>
+      <div class="etat" id="oEtat" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="vivants" id="vivants" style="margin-top:14px"></div>
+ </div>
+</section>
+
+<!-- ================= 11. BIO-INSPIRATION ================= -->
+<section class="slide" data-phase="Nous faisons">
+ <div class="wrap">
+  <h2>🧬 La nature inspire les ingénieurs</h2>
+  <p class="intro">Les ingénieurs copient souvent des idées de la nature : c’est la <b>bio-inspiration</b> (ou biomimétisme). Touche une adaptation à gauche, puis la technologie qu’elle a inspirée à droite.</p>
+  <div class="paires">
+    <div class="col" id="pGauche"></div>
+    <div class="col" id="pDroite"></div>
+  </div>
+  <div class="retro" id="pRetro" aria-live="polite"></div>
+  <div class="rangee"><button type="button" class="btn" id="pReset">↺ Recommencer</button></div>
+ </div>
+</section>
+
+<!-- ================= 12. BANC D’ESSAI DU PLANEUR ================= -->
+<section class="slide" data-phase="Tu fais">
+ <div class="wrap">
+  <h2>🛩️ Le banc d’essai du planeur</h2>
+  <p class="intro">Un planeur n’a pas de moteur : pas de poussée! Il échange sa <b>hauteur</b> contre de la <b>vitesse</b>, comme une glissoire invisible. Conçois ton planeur de papier, lance-le et note tes résultats. Pour un test valable, ne change qu’<b>une</b> variable à la fois.</p>
+  <div class="sim2">
+    <div>
+      <canvas class="cv" id="cvPlaneur"></canvas>
+      <table class="essais"><thead><tr><th>#</th><th>Aile</th><th>Trombones</th><th>Angle</th><th>Force</th><th>Distance</th><th>Temps</th></tr></thead><tbody id="gTable"></tbody></table>
+      <div class="msg" id="gTest" aria-live="polite"></div>
+    </div>
+    <div class="panneau">
+      <div class="ctrl"><label>✂️ Forme des ailes</label><div class="seg" id="gAile"></div></div>
+      <div class="ctrl"><label>📎 Trombones <output id="oGN"></output></label><div class="seg" id="gN"></div></div>
+      <div class="ctrl"><label>📍 Position des trombones</label><div class="seg" id="gPos"></div></div>
+      <div class="ctrl"><label for="gAng">📐 Angle de lancer <output id="oGAng"></output></label><input type="range" id="gAng" min="-10" max="40" step="5" value="5"></div>
+      <div class="ctrl"><label for="gF">💪 Force du lancer <output id="oGF"></output></label><input type="range" id="gF" min="1" max="5" step="1" value="3"></div>
+      <div class="rangee"><button type="button" class="btn prim" id="gGo">🚀 Lancer!</button><button type="button" class="btn" id="gEff">🧽 Effacer les essais</button></div>
+      <div class="defis" id="gDefis"></div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= 13. CODE LE PILOTE AUTOMATIQUE ================= -->
+<section class="slide" data-phase="Tu fais">
+ <div class="wrap">
+  <h2>🤖 Code le pilote automatique</h2>
+  <p class="intro">Un <b>pilote automatique</b> est un programme. Il lit des <b>données d’entrée</b> (l’altitude et la vitesse mesurées par des capteurs), puis il bouge les commandes. Le code de départ contient une erreur : l’avion devrait rester à <b>1000 m</b>, mais il descend. Trouve l’erreur, corrige-la, puis active la turbulence!</p>
+  <div class="sim2">
+    <div>
+      <canvas class="cv" id="cvPilote"></canvas>
+      <div class="journal" id="pJournal" aria-live="polite"></div>
+    </div>
+    <div class="panneau">
+      <div class="code" id="pCode"></div>
+      <div class="rangee" style="margin-top:8px"><button type="button" class="btn" id="pAjout">➕ Ajouter une règle</button></div>
+      <div class="rangee" style="margin-top:8px"><button type="button" class="btn prim" id="pGo">▶ Exécuter</button><button type="button" class="btn" id="pTurb">🌪️ Turbulence : non</button><button type="button" class="btn" id="pReset">↺</button></div>
+      <div class="defi"><b>🏆 Mission</b><br>Rester entre 975 m et 1025 m pendant 20 secondes, avec la turbulence.<div class="progres"><div id="pProg"></div></div></div>
+      <div class="etat" id="pEtat" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="remarque"><b>Les technologies émergentes</b>Les drones de livraison, les drones qui surveillent les forêts et les avions modernes utilisent des programmes semblables. Le code ne remplace pas les humains : des pilotes, des techniciennes et techniciens d’entretien d’aéronefs et des contrôleurs aériens vérifient que tout fonctionne.</div>
+    <div class="card ouvert" style="margin:0">
+      <p class="q">🤔 Pense-Parle-Partage : Quelles autres données d’entrée un pilote automatique devrait-il lire pour être sécuritaire?</p>
+      <div class="rep"><b>Réponse possible :</b> La vitesse de l’air, l’angle d’attaque (pour éviter le décrochage), la direction (le cap), la position GPS, la force du vent, la quantité de carburant, la distance des autres avions et du relief, la température (risque de givre sur les ailes).</div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= 14. LES MACHINES VOLANTES ET NOTRE MONDE ================= -->
+<section class="slide" data-phase="Tu fais">
+ <div class="wrap">
+  <h2>🌍 Les machines volantes et notre monde</h2>
+  <p class="intro">Les avions changent la vie des gens et l’environnement, de façon positive et négative. Place chaque carte : est-ce un effet sur la <b>société</b> ou sur l’<b>environnement</b>? Est-il positif ou négatif? Certaines cartes peuvent se discuter!</p>
+  <div class="tri-pile" id="impPile"></div>
+  <div class="quad" id="impQuad">
+    <div></div><div class="h">👥 Société</div><div class="h">🌳 Environnement</div>
+    <div class="h">👍 Positif</div><div class="q plus" data-q="soc+"><ul></ul></div><div class="q plus" data-q="env+"><ul></ul></div>
+    <div class="h">👎 Négatif</div><div class="q moins" data-q="soc-"><ul></ul></div><div class="q moins" data-q="env-"><ul></ul></div>
+  </div>
+  <div class="retro" id="impRetro" aria-live="polite"></div>
+  <div class="grid2" style="margin-top:10px">
+    <div class="card ouvert" style="margin:0">
+      <p class="q">🤔 Perspectives locales et mondiales : comment une personne d’une communauté du Nunavut sans route vers le sud voit-elle les avions? Et une personne qui habite tout près d’un grand aéroport? Et la planète entière?</p>
+      <div class="rep"><b>Réponse possible :</b> Dans une communauté sans route, l’avion est essentiel : il apporte la nourriture fraîche, les médicaments, le courrier, et il transporte les malades vers l’hôpital. Près d’un grand aéroport, on vit plutôt le bruit et la circulation, mais aussi les emplois. À l’échelle mondiale, les vols émettent environ 2,5 % du dioxyde de carbone (CO₂) produit par les humains, ce qui contribue aux changements climatiques. Une même technologie peut donc être vue très différemment selon l’endroit où l’on vit.</div>
+    </div>
+    <div>
+      <div class="fiches" id="fiches" style="grid-template-columns:1fr"></div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= 15. BILLET DE SORTIE ================= -->
+<section class="slide" data-phase="Tu fais">
+ <div class="wrap">
+  <h2>🎟️ Billet de sortie</h2>
+  <p class="intro">Montre ce que tu as appris. Votez, puis revenez à la grande question.</p>
+  <div class="grid2">
+    <div class="vote" id="v-billet"></div>
+    <div>
+      <div class="card ouvert">
+        <p class="q">🧭 Retour à la grande question : Comment un avion de plusieurs tonnes peut-il rester dans les airs, et comment le contrôle-t-on?</p>
+        <div class="rep"><b>Réponse possible :</b> Les moteurs donnent la <span class="tag f-pous">poussée</span>, qui vainc la <span class="tag f-trai">traînée</span> et fait avancer l’avion vite. Les ailes, grâce à leur profil et à leur angle d’attaque, dévient l’air vers le bas : la pression baisse sur le dessus et l’air pousse l’aile vers le haut. Cette <span class="tag f-port">portance</span> équilibre le <span class="tag f-poids">poids</span>. Pour contrôler le vol, le pilote crée des déséquilibres voulus : plus ou moins de puissance, les volets, les aérofreins et les gouvernes (ailerons, profondeur, direction) qui font tourner l’avion sur ses trois axes.</div>
+      </div>
+      <div class="retiens"><b>Je fais le point</b>Relis les critères de réussite de l’accueil. Lequel maîtrises-tu le mieux? Lequel veux-tu revoir? Écris-le sur ton billet.</div>
+    </div>
+  </div>
+  <p class="signature">Outil conçu par M. Rodrigue Oligny, EAO</p>
+ </div>
+</section>
+
+</main>
+
+<footer>
+  <button type="button" class="nav" id="prev">‹ Précédent</button>
+  <span id="count">1 / 15</span>
+  <button type="button" class="nav" id="next">Suivant ›</button>
+</footer>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitre">
+  <div id="modalBox">
+    <button type="button" id="modalX" aria-label="Fermer">✕</button>
+    <div id="modalContenu"></div>
+  </div>
+</div>
+<script>
+var SOURCE = "<!DOCTYPE html>" + document.documentElement.outerHTML;
+var $ = function(id){ return document.getElementById(id); };
+var RM = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var LET = ["A","B","C","D"];
+
+/* ================= Couleurs (lues dans le CSS, selon le thème) ================= */
+var COL = {};
+function lireCouleurs(){
+  var cs = getComputedStyle(document.documentElement);
+  var noms = ["port","poids","pous","trai","air","text","muted","bg3","bg2","card","card2","border","jaune","vert","rouge","ciel-h","ciel-b","sol","piste","nuage"];
+  for (var i = 0; i < noms.length; i++) COL[noms[i]] = cs.getPropertyValue("--" + noms[i]).trim();
+}
+function tag(f, txt){ return "<span class='tag f-" + f + "'>" + txt + "</span>"; }
+function fr(x, dec){ return x.toFixed(dec).replace(".", ","); }
+
+/* ================= Simulations (une seule tourne à la fois) ================= */
+var SIMS = [];
+function redessinerTout(){
+  for (var i = 0; i < SIMS.length; i++) { ajuster($(SIMS[i].cv)); SIMS[i].draw(); }
+}
+
+/* ================= Thème ================= */
+var theme = window.THEME || "sombre";
+function appliquerTheme(){
+  document.documentElement.setAttribute("data-fond", theme);
+  $("theme").textContent = theme === "sombre" ? "☀️ Fond clair" : "🌙 Fond sombre";
+  lireCouleurs();
+  redessinerTout();
+}
+
+/* ================= Navigation ================= */
+var slides = document.querySelectorAll(".slide");
+var cur = 0, d;
+for (d = 0; d < slides.length; d++) {
+  (function(k){
+    var b = document.createElement("button");
+    b.type = "button"; b.setAttribute("aria-label", "Écran " + (k + 1));
+    b.addEventListener("click", function(){ show(k); });
+    $("dots").appendChild(b);
+  })(d);
+}
+function show(i){
+  if (i < 0 || i >= slides.length) return;
+  if (window.arreterVoix) window.arreterVoix();
+  slides[cur].classList.remove("on");
+  cur = i;
+  slides[cur].classList.add("on");
+  slides[cur].scrollTop = 0;
+  var bs = $("dots").children, k;
+  for (k = 0; k < bs.length; k++) bs[k].classList.toggle("on", k === cur);
+  $("phase").textContent = slides[cur].getAttribute("data-phase");
+  $("count").textContent = (cur + 1) + " / " + slides.length;
+  $("prev").disabled = cur === 0;
+  $("next").disabled = cur === slides.length - 1;
+  /* les animations ne tournent que sur leur écran */
+  for (k = 0; k < SIMS.length; k++) {
+    var cv = $(SIMS[k].cv);
+    if (slides[cur].contains(cv)) { ajuster(cv); if (SIMS[k].start) SIMS[k].start(); else SIMS[k].draw(); }
+    else SIMS[k].stop();
+  }
+}
+$("prev").addEventListener("click", function(){ show(cur - 1); });
+$("next").addEventListener("click", function(){ show(cur + 1); });
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape") { fermerModal(); return; }
+  if ($("modal").classList.contains("on")) return;
+  var t = e.target.tagName;
+  if (t === "INPUT" || t === "SELECT" || t === "TEXTAREA") return;
+  if (e.key === "ArrowRight" || e.key === "PageDown") show(cur + 1);
+  if (e.key === "ArrowLeft" || e.key === "PageUp") show(cur - 1);
+});
+
+/* ================= Plein écran (fonctionne aussi dans Google Sites) ================= */
+var fsBtn = $("plein");
+function majFs(){
+  var on = !!(document.fullscreenElement || document.webkitFullscreenElement) || document.body.classList.contains("grand");
+  fsBtn.textContent = on ? "Quitter" : "Plein écran";
+  setTimeout(redessinerTout, 120);
+}
+function repli(){
+  if (window.self !== window.top) {
+    var inj = "<scr" + "ipt>window.DEPART=" + cur + ";window.THEME=" + JSON.stringify(theme) + ";</scr" + "ipt>";
+    var html = SOURCE.replace("</head>", inj + "</head>");
+    if (location.protocol.indexOf("http") === 0) html = html.replace("<head>", "<head><base href='" + location.href.split("#")[0] + "'>");
+    var url = URL.createObjectURL(new Blob([html], {type: "text/html;charset=utf-8"}));
+    var w = null;
+    try { w = window.open(url, "_blank"); } catch (e) { w = null; }
+    if (w) return;
+  }
+  document.body.classList.toggle("grand");
+  majFs();
+}
+fsBtn.addEventListener("click", function(){
+  if (document.body.classList.contains("grand")) { document.body.classList.remove("grand"); majFs(); return; }
+  if (document.fullscreenElement || document.webkitFullscreenElement) {
+    if (document.exitFullscreen) document.exitFullscreen(); else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    return;
+  }
+  var el = document.documentElement;
+  var req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req) { repli(); return; }
+  var p;
+  try { p = req.call(el); } catch (e) { repli(); return; }
+  if (p && p.catch) p.catch(function(){ repli(); });
+});
+document.addEventListener("fullscreenchange", majFs);
+document.addEventListener("webkitfullscreenchange", majFs);
+$("theme").addEventListener("click", function(){ theme = theme === "sombre" ? "clair" : "sombre"; appliquerTheme(); });
+
+/* ================= Fenêtre (modal) ================= */
+var dernierFocus = null;
+function ouvrirModal(html, couleur){
+  dernierFocus = document.activeElement;
+  $("modalContenu").innerHTML = html;
+  $("modalBox").style.borderColor = couleur || "";
+  $("modal").classList.add("on");
+  $("modalBox").scrollTop = 0;
+  $("modalX").focus();
+}
+function fermerModal(){
+  if (!$("modal").classList.contains("on")) return;
+  $("modal").classList.remove("on");
+  if (dernierFocus && dernierFocus.focus) dernierFocus.focus();
+}
+$("modalX").addEventListener("click", fermerModal);
+$("modal").addEventListener("click", function(e){ if (e.target === $("modal")) fermerModal(); });
+
+/* ================= Canevas : taille nette ================= */
+function ajuster(cv){
+  if (!cv) return null;
+  var r = window.devicePixelRatio || 1;
+  var w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return null;
+  if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
+  var ctx = cv.getContext("2d");
+  ctx.setTransform(r, 0, 0, r, 0, 0);
+  return {ctx: ctx, w: w, h: h};
+}
+window.addEventListener("resize", redessinerTout);
+
+/* ================= Particules de fond ================= */
+(function(){
+  var cv = $("particules"), ctx = cv.getContext("2d"), W, H, pts = [], i;
+  var cols = ["#ffffff","#38c6ff","#5ff0cf","#ffd60a"];
+  function taille(){ W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
+  taille(); window.addEventListener("resize", taille);
+  for (i = 0; i < 50; i++) pts.push({x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35, r: Math.random() * 2 + 1, c: cols[i % cols.length], a: Math.random() * .6 + .2});
+  function dessine(){
+    ctx.clearRect(0, 0, W, H);
+    for (var k = 0; k < pts.length; k++) {
+      var p = pts[k];
+      if (!RM) { p.x += p.vx; p.y += p.vy; }
+      if (p.x < 0) p.x = W; if (p.x > W) p.x = 0; if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+      ctx.globalAlpha = p.a; ctx.fillStyle = p.c;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (!RM) requestAnimationFrame(dessine);
+  }
+  dessine();
+})();
+
+/* ================= Confettis ================= */
+function confettis(n){
+  if (RM) return;
+  var cols = ["#ffd60a","#ff7a1a","#22b8ff","#00e676","#c08bff"];
+  for (var i = 0; i < n; i++) {
+    (function(j){
+      setTimeout(function(){
+        var el = document.createElement("div");
+        el.className = "cf";
+        var s = Math.random() * 8 + 5;
+        el.style.cssText = "left:" + (Math.random() * 100) + "vw;width:" + s + "px;height:" + s + "px;background:" + cols[j % cols.length] + ";animation-duration:" + (Math.random() * 1.5 + 1.2) + "s";
+        document.body.appendChild(el);
+        setTimeout(function(){ el.remove(); }, 3000);
+      }, j * 25);
+    })(i);
+  }
+}
+
+
+/* ================= Votes à mains levées ================= */
+/* ================= Votes à mains levées ================= */
+var OUI = {t: "Oui", e: "👍"}, NON = {t: "Non", e: "👎"};
+var VOTES = {
+  "v-act": {items: [
+    {q: "L’air a-t-il une masse?",
+     opts: [OUI, NON], good: 0,
+     why: "Oui! L’air est de la matière : il est fait de particules qui ont une masse. L’air d’une classe ordinaire a une masse d’environ 200 kg, autant que trois adultes! On ne la sent pas parce que l’air nous entoure de tous les côtés."},
+    {q: "Un ballon dégonflé et le même ballon gonflé d’air : lequel a la plus grande masse?",
+     opts: [{t: "Le ballon dégonflé", e: "🎈"}, {t: "Le ballon gonflé", e: "🎈"}, {t: "Ils ont la même masse", e: "🟰"}],
+     good: 1, why: "Le ballon gonflé. On y a ajouté de l’air, et l’air a une masse. La différence est petite, mais une balance très précise la mesure. (Le ballon gonflé est aussi poussé vers le haut par l’air autour; c’est pourquoi on fait l’expérience avec soin.)"},
+    {q: "Pourquoi la feuille à plat tombe-t-elle plus lentement que la boule?",
+     opts: [{t: "Elle est plus légère", e: "🪶"}, {t: "Elle doit pousser plus d’air, qui la freine", e: "🌬️"}, {t: "La gravité est plus faible pour elle", e: "🌍"}],
+     good: 1, why: "Les deux feuilles ont la même masse et la gravité les tire autant. La feuille à plat présente une grande surface : elle doit pousser beaucoup d’air, qui la freine. C’est la résistance de l’air, ou traînée."}
+  ]},
+  "v-forces": {items: [
+    {q: "Un avion vole en ligne droite, à la même altitude et à la même vitesse. Les forces sont…",
+     opts: [{t: "en équilibre", e: "⚖️"}, {t: "en déséquilibre", e: "↗️"}, {t: "toutes égales à zéro", e: "0️⃣"}],
+     good: 0, why: "En équilibre : la portance égale le poids et la poussée égale la traînée. Les forces existent toujours, mais elles s’annulent deux à deux, alors le mouvement ne change pas."},
+    {q: "Sur la piste, au décollage, l’avion accélère. Quelle paire de forces est en déséquilibre?",
+     opts: [{t: "La poussée est plus grande que la traînée", e: "🔥"}, {t: "La traînée est plus grande que la poussée", e: "🪂"}, {t: "Le poids est plus grand que la portance", e: "⬇️"}],
+     good: 0, why: "La poussée l’emporte sur la traînée, alors l’avion accélère. Il roule de plus en plus vite jusqu’à ce que la portance dépasse le poids : il décolle."},
+    {q: "Un planeur n’a pas de moteur. Qu’est-ce qui le fait avancer?",
+     opts: [{t: "Le vent qui souffle derrière lui", e: "🌬️"}, {t: "Il descend doucement : une partie de son poids le tire vers l’avant sur sa pente", e: "📉"}, {t: "La portance le pousse vers l’avant", e: "⬆️"}],
+     good: 1, why: "Le planeur descend toujours un peu, comme sur une glissoire invisible. Une partie de son poids le fait avancer le long de cette pente, ce qui remplace la poussée. Pour rester longtemps en l’air, il cherche de l’air chaud qui monte (les courants ascendants)."},
+    {q: "Une montgolfière monte. Quelle propriété de l’air l’explique?",
+     opts: [{t: "L’air chaud est moins dense que l’air froid", e: "🔥"}, {t: "L’air rapide a une pression plus basse", e: "💨"}, {t: "L’air n’a pas de masse", e: "🫥"}],
+     good: 0, why: "Chauffer l’air fait bouger ses particules plus vite et en fait sortir de l’enveloppe. L’air chaud à l’intérieur est donc plus léger que le même volume d’air froid autour : la montgolfière est poussée vers le haut."}
+  ]},
+  "v-port": {items: [
+    {q: "L’air qui passe au-dessus de l’aile arrive-t-il au bord arrière en même temps que l’air qui passe dessous?",
+     opts: [{t: "Oui, il doit le rejoindre", e: "🤝"}, {t: "Non, il arrive avant", e: "🏁"}, {t: "Non, il arrive après", e: "🐢"}],
+     good: 1, why: "Il arrive <b>avant</b>! Les deux « moitiés » d’air ne se retrouvent jamais. L’idée du « temps de transit égal » est un mythe très répandu, même dans des livres. La soufflerie le montre avec la rangée de particules."},
+    {q: "Selon la soufflerie, que fait l’aile à l’air qui passe?",
+     opts: [{t: "Elle le dévie vers le bas", e: "⬇️"}, {t: "Elle le dévie vers le haut", e: "⬆️"}, {t: "Elle ne change pas sa direction", e: "➡️"}],
+     good: 0, why: "L’aile dévie l’air vers le bas. Quand on pousse sur quelque chose, ça pousse en retour : l’air pousse donc l’aile vers le haut. C’est la portance."},
+    {q: "Que se passe-t-il si l’angle d’attaque devient trop grand (environ 15° ou plus)?",
+     opts: [{t: "La portance augmente sans limite", e: "📈"}, {t: "L’air décolle du dessus de l’aile : la portance chute (décrochage)", e: "⚠️"}, {t: "Rien ne change", e: "😐"}],
+     good: 1, why: "C’est le <b>décrochage</b>. L’air ne suit plus la courbe du dessus de l’aile, il forme des tourbillons. La portance chute d’un coup et la traînée augmente. Les pilotes apprennent à l’éviter et à s’en sortir."},
+    {q: "Pour obtenir plus de portance sans changer d’angle, le pilote peut…",
+     opts: [{t: "voler plus vite", e: "🚀"}, {t: "voler plus lentement", e: "🐌"}, {t: "éteindre un moteur", e: "📴"}],
+     good: 0, why: "Plus l’air passe vite sur l’aile, plus la portance est grande (environ 4 fois plus si la vitesse double). Les volets, qui agrandissent et bombent l’aile, aident aussi à basse vitesse."}
+  ]},
+  "v-billet": {items: [
+    {q: "Quelle force s’oppose au poids?",
+     opts: [{t: "La traînée", e: "🪂"}, {t: "La portance", e: "⬆️"}, {t: "La poussée", e: "🔥"}],
+     good: 1, why: "La portance, produite surtout par les ailes, agit vers le haut et s’oppose au poids, qui tire vers le bas."},
+    {q: "Un avion ralentit en vol. Quelle phrase est vraie?",
+     opts: [{t: "La traînée est plus grande que la poussée", e: "🪂"}, {t: "La poussée est plus grande que la traînée", e: "🔥"}, {t: "Les forces sont en équilibre", e: "⚖️"}],
+     good: 0, why: "Pour ralentir, il faut un déséquilibre où la traînée l’emporte sur la poussée. Le pilote réduit la puissance ou sort les aérofreins."},
+    {q: "Quelle propriété de l’air permet à l’aile de créer la portance?",
+     opts: [{t: "L’air en mouvement a une pression plus basse et peut être dévié", e: "💨"}, {t: "L’air chaud monte", e: "🔥"}, {t: "L’air n’a pas de masse", e: "🫥"}],
+     good: 0, why: "L’aile dévie l’air vers le bas, et l’air qui accélère sur le dessus a une pression plus basse. Ces deux descriptions vont ensemble et expliquent la portance."},
+    {q: "Le pilote sort les volets pour l’atterrissage. Pourquoi?",
+     opts: [{t: "Pour avoir plus de portance à basse vitesse", e: "⬆️"}, {t: "Pour aller plus vite", e: "🚀"}, {t: "Pour être plus léger", e: "🪶"}],
+     good: 0, why: "Les volets agrandissent et bombent l’aile : elle produit assez de portance même lentement. Ils ajoutent aussi de la traînée, ce qui aide à ralentir."},
+    {q: "Pour s’incliner et virer à gauche, le pilote utilise…",
+     opts: [{t: "les ailerons", e: "↔️"}, {t: "le train d’atterrissage", e: "🛞"}, {t: "la puissance des moteurs seulement", e: "🔥"}],
+     good: 0, why: "Les ailerons font rouler l’avion (roulis). La portance inclinée le tire alors dans le virage. La gouverne de direction aide à coordonner le virage."},
+    {q: "Quelle adaptation n’aide <u>pas</u> un oiseau à voler?",
+     opts: [{t: "Des os creux et légers", e: "🦴"}, {t: "De gros muscles de poitrine", e: "💪"}, {t: "Des dents lourdes", e: "🦷"}],
+     good: 2, why: "Les oiseaux n’ont pas de dents : leur bec léger remplace des mâchoires lourdes. Les os creux réduisent le poids et les gros muscles de la poitrine battent les ailes pour la poussée et la portance."},
+    {q: "Dans un test valable avec ton planeur, tu veux savoir si les trombones changent la distance. Tu dois…",
+     opts: [{t: "changer les trombones et l’angle en même temps", e: "🔀"}, {t: "changer seulement les trombones et garder le reste pareil", e: "📐"}, {t: "lancer une seule fois", e: "1️⃣"}],
+     good: 1, why: "On change une seule variable à la fois. Sinon, on ne peut pas savoir laquelle a causé la différence. On répète aussi chaque essai quelques fois."},
+    {q: "Lequel est un effet <b>positif</b> des avions sur la société?",
+     opts: [{t: "Le bruit près des aéroports", e: "🔊"}, {t: "Les vols qui apportent nourriture et soins aux communautés sans route", e: "📦"}, {t: "Les émissions de dioxyde de carbone", e: "🏭"}],
+     good: 1, why: "Pour bien des communautés du Nord, l’avion est le seul lien rapide avec le reste du pays : nourriture fraîche, médicaments, soins et visites. Le bruit et les émissions sont des effets négatifs."}
+  ]}
+};
+
+function renderVote(id){
+  var v = VOTES[id], box = $(id);
+  var it = v.items[v.i], opts = it.opts, t = v.t[v.i], rev = v.r[v.i];
+  var total = 0, k, h = "";
+  for (k = 0; k < t.length; k++) total += t[k];
+  if (v.items.length > 1) h += "<div class='vn'>Question " + (v.i + 1) + " sur " + v.items.length + "</div>";
+  else h += "<div class='vn'>Vote à mains levées</div>";
+  h += "<p class='vq'>" + it.q + "</p>";
+  for (k = 0; k < opts.length; k++) {
+    var cls = rev ? (k === it.good ? " bon" : " pas") : "";
+    var w = total ? Math.round(t[k] / total * 100) : 0;
+    h += "<div class='opt" + cls + "'><button type='button' class='pick' data-k='" + k + "' aria-label='Choix " + LET[k] + " : ajouter une main'><span class='bar' style='width:" + w + "%'></span><span class='L'>" + LET[k] + "</span><span class='e'>" + opts[k].e + "</span><span>" + opts[k].t + "</span><span class='n'>" + t[k] + "</span></button><button type='button' class='minus' data-m='" + k + "' aria-label='Retirer une main'>−</button></div>";
+  }
+  h += "<div class='why" + (rev ? " on" : "") + "'>" + (rev ? "✅ " : "") + it.why + "</div>";
+  h += "<div class='vbar'><button type='button' class='reveal' data-a='rev'>" + (rev ? "Cacher la réponse" : "Dévoiler la réponse") + "</button><button type='button' data-a='zero'>Remettre à zéro</button>";
+  if (v.items.length > 1) h += "<button type='button' data-a='prev'" + (v.i === 0 ? " disabled" : "") + ">‹ Question précédente</button><button type='button' data-a='next'" + (v.i === v.items.length - 1 ? " disabled" : "") + ">Question suivante ›</button>";
+  h += "</div>";
+  box.innerHTML = h;
+}
+function initVote(id){
+  var v = VOTES[id], box = $(id), k, z;
+  v.i = 0; v.t = []; v.r = [];
+  for (k = 0; k < v.items.length; k++) {
+    var zeros = [];
+    for (z = 0; z < v.items[k].opts.length; z++) zeros.push(0);
+    v.t.push(zeros); v.r.push(false);
+  }
+  box.addEventListener("click", function(e){
+    var b = e.target.closest("button"); if (!b) return;
+    var t = v.t[v.i], foc = null;
+    if (b.hasAttribute("data-k")) { t[+b.getAttribute("data-k")]++; foc = "[data-k='" + b.getAttribute("data-k") + "']"; }
+    else if (b.hasAttribute("data-m")) { var m = +b.getAttribute("data-m"); if (t[m] > 0) t[m]--; foc = "[data-m='" + m + "']"; }
+    else {
+      var a = b.getAttribute("data-a");
+      if (a === "rev") { v.r[v.i] = !v.r[v.i]; if (v.r[v.i]) confettis(14); }
+      if (a === "zero") { for (var q = 0; q < t.length; q++) t[q] = 0; v.r[v.i] = false; }
+      if (a === "next" && v.i < v.items.length - 1) v.i++;
+      if (a === "prev" && v.i > 0) v.i--;
+      foc = "[data-a='" + a + "']";
+    }
+    renderVote(id);
+    var nb = foc ? box.querySelector(foc) : null;
+    if (nb && !nb.disabled) nb.focus();
+  });
+  renderVote(id);
+}
+var vid;
+for (vid in VOTES) initVote(vid);
+
+/* ================= Pense-Parle-Partage ================= */
+var pppTimer = null;
+var ouverts = document.querySelectorAll(".ouvert");
+for (d = 0; d < ouverts.length; d++) {
+  (function(o){
+    var bar = document.createElement("div");
+    bar.className = "vbar";
+    bar.innerHTML = "<button type='button' data-p='Pense'>🤔 Pense (30 s)</button><button type='button' data-p='Parle'>🗣️ Parle (30 s)</button><button type='button' data-p='Partage'>🙋 Partage</button><span class='ppp' aria-live='polite'></span><button type='button' class='reveal' data-p='rep'>Réponse possible</button>";
+    o.insertBefore(bar, o.querySelector(".rep"));
+    var aff = bar.querySelector(".ppp"), rep = o.querySelector(".rep");
+    bar.addEventListener("click", function(e){
+      var b = e.target.closest("button"); if (!b) return;
+      var p = b.getAttribute("data-p");
+      if (p === "rep") { rep.classList.toggle("on"); return; }
+      if (pppTimer) clearInterval(pppTimer);
+      if (p === "Partage") { aff.textContent = "On partage!"; return; }
+      var s = 30;
+      aff.textContent = p + " : " + s;
+      pppTimer = setInterval(function(){
+        s--;
+        aff.textContent = s > 0 ? p + " : " + s : (p === "Pense" ? "On parle!" : "On partage!");
+        if (s <= 0) clearInterval(pppTimer);
+      }, 1000);
+    });
+  })(ouverts[d]);
+}
+
+
+/* ================= Outils de dessin ================= */
+var G = 9.8;
+function barre(id, v, max){ $(id).style.width = (max > 0 ? Math.max(0, Math.min(100, v / max * 100)) : 0) + "%"; }
+function rond(ctx, x, y, r, c){ ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = c; ctx.fill(); }
+function texte(ctx, t, x, y, c, taille, align){
+  ctx.fillStyle = c; ctx.font = "800 " + (taille || 14) + "px Nunito, sans-serif";
+  ctx.textAlign = align || "left"; ctx.textBaseline = "middle"; ctx.fillText(t, x, y);
+}
+function regle(ctx, x, yBas, pxm, maxm, pas){
+  ctx.strokeStyle = COL.muted; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x, yBas); ctx.lineTo(x, yBas - maxm * pxm); ctx.stroke();
+  for (var m = 0; m <= maxm + 1e-9; m += pas) {
+    var y = yBas - m * pxm;
+    ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.lineTo(x + 6, y); ctx.stroke();
+    texte(ctx, fr(m, m % 1 ? 1 : 0) + " m", x - 10, y, COL.muted, 12, "right");
+  }
+}
+
+
+
+/* ================= Petits outils ================= */
+function clamp(x, a, b){ return x < a ? a : (x > b ? b : x); }
+function lerp(a, b, t){ return a + (b - a) * t; }
+function melanger(t){ for (var i = t.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = t[i]; t[i] = t[j]; t[j] = x; } return t; }
+function fleche(ctx, x, y, dx, dy, c, ep, lab){
+  var L = Math.sqrt(dx * dx + dy * dy);
+  if (L < 3) return;
+  var ux = dx / L, uy = dy / L, tete = Math.min(16, L * 0.45) + ep;
+  ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = ep; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx - ux * tete * 0.8, y + dy - uy * tete * 0.8); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + dx, y + dy);
+  ctx.lineTo(x + dx - ux * tete - uy * tete * 0.55, y + dy - uy * tete + ux * tete * 0.55);
+  ctx.lineTo(x + dx - ux * tete + uy * tete * 0.55, y + dy - uy * tete - ux * tete * 0.55);
+  ctx.closePath(); ctx.fill();
+  if (lab) texte(ctx, lab, x + dx + ux * 14, y + dy + uy * 14, c, 14, ux < -0.5 ? "right" : (ux > 0.5 ? "left" : "center"));
+}
+function segBoutons(id, liste, sel, fn){
+  var box = $(id); box.innerHTML = "";
+  liste.forEach(function(it, i){
+    var b = document.createElement("button");
+    b.type = "button"; b.innerHTML = it;
+    if (i === sel) b.classList.add("sel");
+    b.addEventListener("click", function(){
+      var bs = box.children; for (var k = 0; k < bs.length; k++) bs[k].classList.toggle("sel", k === i);
+      fn(i);
+    });
+    box.appendChild(b);
+  });
+}
+function nuage(ctx, x, y, s, c){
+  ctx.fillStyle = c;
+  ctx.beginPath();
+  ctx.arc(x, y, 18 * s, 0, Math.PI * 2); ctx.arc(x + 22 * s, y - 10 * s, 22 * s, 0, Math.PI * 2);
+  ctx.arc(x + 48 * s, y, 18 * s, 0, Math.PI * 2); ctx.arc(x + 24 * s, y + 6 * s, 18 * s, 0, Math.PI * 2);
+  ctx.fill();
+}
+function nb(x){
+  var s = Math.abs(Math.round(x)).toString(), r = "";
+  while (s.length > 3) { r = " " + s.slice(-3) + r; s = s.slice(0, -3); }
+  return (x < 0 ? "−" : "") + s + r;
+}
+function sansEmoji(t){
+  var r = "", i, c;
+  for (i = 0; i < t.length; i++) { c = t.charCodeAt(i); if (c < 8592 || c === 8217) r += t.charAt(i); else r += " "; }
+  return r;
+}
+
+/* ================= Activation ================= */
+var chronoS = null;
+$("btnSignal").addEventListener("click", function(){
+  var s = 3;
+  if (chronoS) clearInterval(chronoS);
+  $("signal").textContent = s + "…";
+  chronoS = setInterval(function(){
+    s--;
+    if (s > 0) $("signal").textContent = s + "…";
+    else { clearInterval(chronoS); $("signal").textContent = "Lâchez!"; }
+  }, 1000);
+});
+$("btnRepFeuille").addEventListener("click", function(){ $("repFeuille").classList.toggle("on"); });
+
+/* ================= Lecture à voix haute (synthèse vocale) ================= */
+(function(){
+  var b = $("voix");
+  if (!("speechSynthesis" in window)) { b.style.display = "none"; return; }
+  var parle = false;
+  function voixFr(){
+    var vs = window.speechSynthesis.getVoices(), i, meilleure = null;
+    for (i = 0; i < vs.length; i++) { if (vs[i].lang && vs[i].lang.toLowerCase().indexOf("fr-ca") === 0) return vs[i]; }
+    for (i = 0; i < vs.length; i++) { if (vs[i].lang && vs[i].lang.toLowerCase().indexOf("fr") === 0) { meilleure = vs[i]; break; } }
+    return meilleure;
+  }
+  function arreter(){ window.speechSynthesis.cancel(); parle = false; b.textContent = "🔊 Lire"; }
+  b.addEventListener("click", function(){
+    if (parle) { arreter(); return; }
+    var sl = slides[cur], morceaux = [], el;
+    el = sl.querySelector("h1"); if (el) morceaux.push(el.textContent);
+    el = sl.querySelector(".grande-q"); if (el) morceaux.push(el.textContent);
+    el = sl.querySelector("h2"); if (el) morceaux.push(sansEmoji(el.textContent));
+    el = sl.querySelector(".intro"); if (el) morceaux.push(el.textContent);
+    el = sl.querySelector(".intention p"); if (el) morceaux.push(el.textContent);
+    var u = new SpeechSynthesisUtterance(sansEmoji(morceaux.join(". ")));
+    u.lang = "fr-CA"; u.rate = 0.95;
+    var v = voixFr(); if (v) u.voice = v;
+    u.onend = function(){ parle = false; b.textContent = "🔊 Lire"; };
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+    parle = true; b.textContent = "⏹ Arrêter";
+  });
+  window.arreterVoix = arreter;
+})();
+
+/* ================= Le labo de l’air ================= */
+var AIR = {mode: 0, run: false, raf: 0, last: 0, pts: [], comp: 0, nAir: 70, temp: 20, by: 0, bv: 0, souffle: 3, chute: null, eclairs: []};
+var AIR_TXT = [
+  {pense: "Les particules d’air frappent les parois sans arrêt, dans <b>toutes les directions</b>. Chaque petit choc est une poussée minuscule. Tous ces chocs ensemble forment la <b>pression de l’air</b>. Si je comprime l’air (moins de place) ou si j’en ajoute, les chocs sont plus nombreux : la pression augmente.",
+   retiens: "<b>Application dans le vol</b>L’air a une masse, occupe de l’espace et exerce une pression. Les pneus des avions et les amortisseurs du train d’atterrissage sont remplis d’air ou de gaz comprimé. La cabine est <b>pressurisée</b> : là-haut, l’air est moins dense, alors on y pompe de l’air pour que les passagers respirent bien. L’air comprimé fait aussi fonctionner les réacteurs."},
+  {pense: "Quand je chauffe l’air, ses particules bougent plus vite et s’éloignent les unes des autres. Une partie sort par le bas de l’enveloppe. Il reste moins de particules dedans : l’air chaud est <b>moins dense</b> (plus léger pour le même volume) que l’air froid autour. L’air froid, plus lourd, pousse la montgolfière vers le haut.",
+   retiens: "<b>Application dans le vol</b>L’air chaud monte : c’est ce qui fait voler les montgolfières. Les planeurs, les aigles et les buses montent sans battre des ailes en tournant dans des colonnes d’air chaud qui montent, les <b>courants thermiques</b>. Dans les moteurs, on chauffe l’air pour le faire se dilater et sortir très vite."},
+  {pense: "Dans la partie étroite du tube, l’air doit passer plus vite (la même quantité d’air passe en moins de place). Regarde les colonnes : là où l’air va vite, la <b>pression est plus basse</b>. C’est le <b>principe de Bernoulli</b>. Quand je souffle au-dessus de la bande de papier, la pression baisse au-dessus, et l’air plus calme dessous la pousse vers le haut.",
+   retiens: "<b>Application dans le vol</b>Sur le dessus d’une aile, l’air accélère et sa pression baisse; dessous, la pression reste plus forte. Cette différence de pression pousse l’aile vers le haut : c’est une partie de l’explication de la <b>portance</b>. Le tube de Pitot, une petite sonde sur le nez de l’avion, mesure la vitesse grâce à la pression de l’air."},
+  {pense: "Les trois objets ont la même masse, donc le même poids. Mais plus un objet présente une grande surface à l’air, plus il doit pousser d’air pour avancer : la <b>résistance de l’air</b> (la traînée) est plus grande. En tombant, la traînée augmente avec la vitesse jusqu’à égaler le poids. Les forces sont alors en équilibre : l’objet tombe à vitesse constante, sa <b>vitesse limite</b>.",
+   retiens: "<b>Application dans le vol</b>L’air résiste au mouvement. Les parachutes et les aérofreins augmentent la traînée pour ralentir. Les avions ont une forme <b>profilée</b> (nez arrondi, corps lisse) et rentrent leur train d’atterrissage pour réduire la traînée et économiser du carburant."}
+];
+segBoutons("airModes", ["🧱 L’air exerce une pression", "🔥 L’air chaud monte", "💨 L’air rapide : pression basse", "🪂 L’air résiste"], 0, function(i){ airMode(i); });
+function airMode(i){
+  AIR.mode = i; AIR.pts = []; AIR.eclairs = []; AIR.chute = null;
+  $("airPense").innerHTML = "<b>Je pense à voix haute</b>" + AIR_TXT[i].pense;
+  $("airRetiens").innerHTML = AIR_TXT[i].retiens;
+  var c = $("airCtrl");
+  if (i === 0) {
+    c.innerHTML = "<div class='ctrl'><label for='airComp'>🫸 Comprimer (pousser le piston) <output id='oAirComp'></output></label><input type='range' id='airComp' min='0' max='60' step='5' value='" + AIR.comp + "'></div><div class='ctrl'><label for='airN'>🎈 Quantité d’air (pompe) <output id='oAirN'></output></label><input type='range' id='airN' min='20' max='140' step='10' value='" + AIR.nAir + "'></div>";
+    $("airComp").addEventListener("input", function(){ AIR.comp = +this.value; airMaj(); });
+    $("airN").addEventListener("input", function(){ AIR.nAir = +this.value; airMaj(); });
+  } else if (i === 1) {
+    c.innerHTML = "<div class='ctrl'><label for='airT'>🔥 Brûleur : température de l’air dans l’enveloppe <output id='oAirT'></output></label><input type='range' id='airT' min='20' max='120' step='5' value='" + AIR.temp + "'></div>";
+    $("airT").addEventListener("input", function(){ AIR.temp = +this.value; airMaj(); });
+  } else if (i === 2) {
+    c.innerHTML = "<div class='ctrl'><label for='airS'>💨 Force du souffle <output id='oAirS'></output></label><input type='range' id='airS' min='0' max='5' step='1' value='" + AIR.souffle + "'></div>";
+    $("airS").addEventListener("input", function(){ AIR.souffle = +this.value; airMaj(); });
+  } else {
+    c.innerHTML = "<div class='rangee'><button type='button' class='btn prim' id='airLache'>▶ Lâcher les trois objets</button></div><p class='small' style='margin-top:6px'>Même masse pour les trois : une boule de papier, une feuille à plat, un petit parachute.</p>";
+    $("airLache").addEventListener("click", function(){ AIR.chute = {t: 0, o: [{y: 0, v: 0, k: 0.012, nom: "Boule"}, {y: 0, v: 0, k: 0.09, nom: "Feuille"}, {y: 0, v: 0, k: 0.45, nom: "Parachute"}]}; airStart(); });
+  }
+  airMaj();
+  airStart();
+}
+function airMaj(){
+  var j = $("airJauges"), e = $("airEtat");
+  if (AIR.mode === 0) {
+    var V = 1 - AIR.comp / 100, P = (AIR.nAir / 70) / V;
+    $("oAirComp").textContent = AIR.comp + " %"; $("oAirN").textContent = AIR.nAir + " particules";
+    j.innerHTML = "<div class='jauge'><small>Place pour l’air</small><b>" + Math.round(V * 100) + " %</b></div><div class='jauge'><small>Pression</small><b class='f-air'>" + fr(P, 1) + " ×</b></div>";
+    e.textContent = P > 1.6 ? "Beaucoup de chocs : forte pression!" : (P < 0.7 ? "Peu de chocs : basse pression." : "Pression normale.");
+  } else if (AIR.mode === 1) {
+    var inside = Math.round(60 * 293 / (AIR.temp + 273));
+    $("oAirT").textContent = AIR.temp + " °C";
+    j.innerHTML = "<div class='jauge'><small>Particules dedans</small><b>" + inside + "</b></div><div class='jauge'><small>Air froid autour</small><b>60</b></div>";
+  } else if (AIR.mode === 2) {
+    $("oAirS").textContent = ["aucun", "très doux", "doux", "moyen", "fort", "très fort"][AIR.souffle];
+    j.innerHTML = "<div class='jauge'><small>Vitesse dans la partie large</small><b>" + AIR.souffle + "</b></div><div class='jauge'><small>Vitesse dans la partie étroite</small><b class='f-air'>" + (AIR.souffle * 3) + "</b></div>";
+    e.textContent = AIR.souffle === 0 ? "Sans souffle, la pression est la même partout." : "Partie étroite : air plus rapide, pression plus basse.";
+  } else {
+    j.innerHTML = "";
+    if (!AIR.chute) e.textContent = "Prédis l’ordre d’arrivée, puis lâche les objets.";
+  }
+}
+function airStart(){ if (AIR.run) return; AIR.run = true; AIR.last = 0; AIR.raf = requestAnimationFrame(airBoucle); }
+function airStop(){ AIR.run = false; if (AIR.raf) cancelAnimationFrame(AIR.raf); }
+function airBoucle(ts){
+  if (!AIR.run) return;
+  var dt = AIR.last ? Math.min(0.05, (ts - AIR.last) / 1000) : 0.016; AIR.last = ts;
+  if (RM) dt *= 0.3;
+  dessinerAir(dt);
+  AIR.raf = requestAnimationFrame(airBoucle);
+}
+function dessinerAir(dt){
+  var A = ajuster($("cvAir")); if (!A) return;
+  var ctx = A.ctx, W = A.w, H = A.h, i, p;
+  dt = dt || 0;
+  ctx.clearRect(0, 0, W, H);
+  if (AIR.mode === 0) {
+    var x0 = 30, y0 = 30, w0 = W - 140, h0 = H - 60;
+    var xp = x0 + w0 * (1 - AIR.comp / 100);
+    while (AIR.pts.length < AIR.nAir) AIR.pts.push({x: x0 + 10 + Math.random() * (xp - x0 - 20), y: y0 + 10 + Math.random() * (h0 - 20), a: Math.random() * Math.PI * 2});
+    while (AIR.pts.length > AIR.nAir) AIR.pts.pop();
+    ctx.fillStyle = COL.card; ctx.fillRect(x0, y0, xp - x0, h0);
+    ctx.strokeStyle = COL.text; ctx.lineWidth = 4; ctx.strokeRect(x0, y0, w0 + 10, h0);
+    ctx.fillStyle = COL.muted; ctx.fillRect(xp, y0 + 4, 14, h0 - 8); ctx.fillRect(xp + 14, y0 + h0 / 2 - 6, W - xp - 30, 12);
+    texte(ctx, "piston", xp + 20, y0 + h0 / 2 - 18, COL.muted, 13);
+    var sp = 160;
+    for (i = 0; i < AIR.pts.length; i++) {
+      p = AIR.pts[i];
+      p.x += Math.cos(p.a) * sp * dt; p.y += Math.sin(p.a) * sp * dt;
+      if (p.x < x0 + 4) { p.x = x0 + 4; p.a = Math.PI - p.a; AIR.eclairs.push({x: x0, y: p.y, t: 0.35, dx: -1, dy: 0}); }
+      if (p.x > xp - 4) { p.x = xp - 4; p.a = Math.PI - p.a; AIR.eclairs.push({x: xp, y: p.y, t: 0.35, dx: 1, dy: 0}); }
+      if (p.y < y0 + 4) { p.y = y0 + 4; p.a = -p.a; AIR.eclairs.push({x: p.x, y: y0, t: 0.35, dx: 0, dy: -1}); }
+      if (p.y > y0 + h0 - 4) { p.y = y0 + h0 - 4; p.a = -p.a; AIR.eclairs.push({x: p.x, y: y0 + h0, t: 0.35, dx: 0, dy: 1}); }
+      rond(ctx, p.x, p.y, 4, COL.air);
+    }
+    for (i = AIR.eclairs.length - 1; i >= 0; i--) {
+      var e = AIR.eclairs[i]; e.t -= dt;
+      if (e.t <= 0) { AIR.eclairs.splice(i, 1); continue; }
+      ctx.globalAlpha = e.t / 0.35;
+      fleche(ctx, e.x - e.dx * 2, e.y - e.dy * 2, e.dx * 16, e.dy * 16, COL.jaune, 3);
+      ctx.globalAlpha = 1;
+    }
+    if (AIR.eclairs.length > 400) AIR.eclairs.splice(0, AIR.eclairs.length - 400);
+    texte(ctx, "Chaque flèche jaune : une particule qui pousse sur la paroi", x0, H - 12, COL.muted, 13);
+  } else if (AIR.mode === 1) {
+    var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, COL["ciel-h"]); g.addColorStop(1, COL["ciel-b"]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = COL.sol; ctx.fillRect(0, H - 26, W, 26);
+    var inside = Math.round(60 * 293 / (AIR.temp + 273));
+    var net = (60 - inside) - 6.5;
+    var cible = clamp(net * 11, 0, Math.max(20, H - 100 - 2 * Math.min(90, H * 0.24)));
+    AIR.bv += ((cible - AIR.by) * 2 - AIR.bv * 2.2) * dt; AIR.by += AIR.bv * dt; if (AIR.by < 0) { AIR.by = 0; AIR.bv = 0; }
+    var cx = W / 2, R = Math.min(90, H * 0.24), cy = H - 26 - 58 - R - AIR.by;
+    /* air froid autour */
+    if (!AIR.ext) { AIR.ext = []; for (i = 0; i < 90; i++) AIR.ext.push({x: Math.random(), y: Math.random(), a: Math.random() * 6.28}); }
+    for (i = 0; i < AIR.ext.length; i++) {
+      p = AIR.ext[i]; p.x += Math.cos(p.a) * 0.05 * dt; p.y += Math.sin(p.a) * 0.05 * dt;
+      if (p.x < 0) p.x += 1; if (p.x > 1) p.x -= 1; if (p.y < 0) p.y += 1; if (p.y > 1) p.y -= 1;
+      var px = p.x * W, py = p.y * (H - 30);
+      if ((px - cx) * (px - cx) + (py - cy) * (py - cy) < (R + 8) * (R + 8)) continue;
+      rond(ctx, px, py, 3, "rgba(90,170,255,.75)");
+    }
+    /* enveloppe */
+    ctx.fillStyle = "rgba(255,159,26,.18)"; ctx.strokeStyle = COL.pous; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI * 0.78, Math.PI * 2.22); ctx.lineTo(cx + R * 0.32, cy + R * 1.12); ctx.lineTo(cx - R * 0.32, cy + R * 1.12); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = COL.text; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx - R * 0.32, cy + R * 1.12); ctx.lineTo(cx - 18, cy + R * 1.12 + 34); ctx.moveTo(cx + R * 0.32, cy + R * 1.12); ctx.lineTo(cx + 18, cy + R * 1.12 + 34); ctx.stroke();
+    ctx.fillStyle = "#8b5a2b"; ctx.fillRect(cx - 20, cy + R * 1.12 + 34, 40, 24);
+    if (AIR.temp > 25) { ctx.fillStyle = "#ffb703"; ctx.beginPath(); ctx.moveTo(cx - 8, cy + R * 1.12 + 30); ctx.quadraticCurveTo(cx, cy + R * 1.12 + 6 - AIR.temp / 10, cx + 8, cy + R * 1.12 + 30); ctx.fill(); }
+    /* particules chaudes dedans */
+    while (AIR.pts.length < inside) AIR.pts.push({x: (Math.random() - 0.5) * R, y: (Math.random() - 0.5) * R, a: Math.random() * 6.28, sort: false});
+    var actifs = 0; for (i = 0; i < AIR.pts.length; i++) if (!AIR.pts[i].sort) actifs++;
+    for (i = 0; i < AIR.pts.length && actifs > inside; i++) if (!AIR.pts[i].sort) { AIR.pts[i].sort = true; actifs--; }
+    var v = 30 + AIR.temp * 1.4, chaud = clamp((AIR.temp - 20) / 100, 0, 1);
+    var coul = "rgb(" + Math.round(lerp(90, 255, chaud)) + "," + Math.round(lerp(170, 90, chaud)) + "," + Math.round(lerp(255, 40, chaud)) + ")";
+    for (i = AIR.pts.length - 1; i >= 0; i--) {
+      p = AIR.pts[i];
+      if (p.sort) {
+        p.y += 70 * dt; p.x *= 0.98;
+        if (p.y > R * 1.5) { AIR.pts.splice(i, 1); continue; }
+      } else {
+        p.x += Math.cos(p.a) * v * dt; p.y += Math.sin(p.a) * v * dt;
+        var d = Math.sqrt(p.x * p.x + p.y * p.y);
+        if (d > R - 6) { p.a = Math.atan2(-p.y, -p.x) + (Math.random() - 0.5); p.x *= (R - 7) / d; p.y *= (R - 7) / d; }
+      }
+      rond(ctx, cx + p.x, cy + p.y, 3.5, coul);
+    }
+    var etat = AIR.bv > 3 ? "La montgolfière monte!" : (AIR.by > 5 ? (AIR.bv < -3 ? "Elle redescend." : "Elle flotte.") : "Elle reste au sol : l’air dedans est trop dense.");
+    $("airEtat").textContent = etat;
+    texte(ctx, "Air froid : particules bleues", 12, 18, COL.text, 13);
+  } else if (AIR.mode === 2) {
+    var ty = H * 0.42, l = 30, r = W - 30, larg = function(x){ var t = (x - l) / (r - l); var n = 1 - 0.62 * Math.exp(-Math.pow((t - 0.5) / 0.12, 2)); return 70 * n; };
+    ctx.fillStyle = COL.card; ctx.beginPath();
+    var x;
+    for (x = l; x <= r; x += 4) ctx.lineTo(x, ty - larg(x));
+    for (x = r; x >= l; x -= 4) ctx.lineTo(x, ty + larg(x));
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = COL.text; ctx.lineWidth = 3;
+    ctx.beginPath(); for (x = l; x <= r; x += 4) ctx.lineTo(x, ty - larg(x)); ctx.stroke();
+    ctx.beginPath(); for (x = l; x <= r; x += 4) ctx.lineTo(x, ty + larg(x)); ctx.stroke();
+    while (AIR.pts.length < 120) AIR.pts.push({x: l + Math.random() * (r - l), f: Math.random() * 2 - 1});
+    for (i = 0; i < AIR.pts.length; i++) {
+      p = AIR.pts[i];
+      var lw = larg(p.x);
+      p.x += AIR.souffle * 18 * (70 / lw) * dt;
+      if (p.x > r) { p.x = l; p.f = Math.random() * 2 - 1; }
+      rond(ctx, p.x, ty + p.f * (lw - 6), 3.5, COL.air);
+    }
+    /* colonnes de pression (manomètres) */
+    var pos = [0.18, 0.5, 0.82];
+    for (i = 0; i < 3; i++) {
+      var mx = l + (r - l) * pos[i], lw2 = larg(mx), vit = AIR.souffle * 70 / lw2;
+      var haut = clamp(110 - vit * vit * 0.9, 6, 110);
+      ctx.strokeStyle = COL.text; ctx.lineWidth = 2; ctx.strokeRect(mx - 9, ty - lw2 - 126, 18, 126 - 0);
+      ctx.fillStyle = COL.port; ctx.fillRect(mx - 7, ty - lw2 - haut, 14, haut);
+      texte(ctx, i === 1 ? "pression basse" : "pression", mx, ty - lw2 - 136, i === 1 && AIR.souffle > 0 ? COL.jaune : COL.muted, 13, "center");
+    }
+    /* bande de papier */
+    var bx = W * 0.32, by = H - 52, ang = -clamp(AIR.souffle * 0.17, 0, 0.75);
+    texte(ctx, "😮", bx - 36, by - 4, COL.text, 30, "center");
+    for (i = 0; i < AIR.souffle * 3; i++) { var ox = (performance.now() / 6 + i * 40) % 180; rond(ctx, bx - 10 + ox, by - 12 - i % 3 * 3, 2.5, COL.air); }
+    ctx.strokeStyle = "#f4f1e6"; ctx.lineWidth = 8; ctx.lineCap = "butt";
+    ctx.beginPath(); ctx.moveTo(bx - 14, by);
+    var px2 = bx - 14, py2 = by, a2 = 0.6;
+    for (i = 0; i < 18; i++) { a2 = lerp(0.6, ang, i / 17); px2 += Math.cos(a2) * 9; py2 += Math.sin(a2) * 9; ctx.lineTo(px2, py2); }
+    ctx.stroke(); ctx.lineCap = "round";
+    texte(ctx, "bande de papier", bx + 50, H - 14, COL.muted, 13);
+  } else {
+    var sol = H - 30, top = 40, cols3 = [W * 0.22, W * 0.5, W * 0.78];
+    ctx.fillStyle = COL.sol; ctx.fillRect(0, sol, W, 30);
+    var ch = AIR.chute, hauteur = sol - top - 30;
+    if (ch) {
+      ch.t += dt;
+      var arr = 0;
+      for (i = 0; i < 3; i++) {
+        var o = ch.o[i];
+        if (o.y < 1) { var a = 9.8 - o.k * 60 * o.v * o.v, dtp = dt * 0.6; o.v += a * dtp; o.y += o.v * dtp / 2.2; if (o.y >= 1) { o.y = 1; o.fin = ch.t * 0.6; } }
+        else arr++;
+      }
+      if (arr === 3) $("airEtat").textContent = "Ordre d’arrivée : boule, feuille, parachute.";
+      else $("airEtat").textContent = "Observe les flèches : la traînée grandit avec la vitesse.";
+    }
+    for (i = 0; i < 3; i++) {
+      var ob = ch ? ch.o[i] : {y: 0, v: 0, k: [0.012, 0.09, 0.45][i]};
+      var oy = top + 20 + ob.y * hauteur, ox2 = cols3[i];
+      if (i === 0) rond(ctx, ox2, oy, 14, "#e9e4d4");
+      if (i === 1) { ctx.fillStyle = "#f4f1e6"; ctx.save(); ctx.translate(ox2, oy); ctx.rotate(Math.sin((ch ? ch.t : 0) * 3) * 0.25); ctx.fillRect(-30, -3, 60, 6); ctx.restore(); }
+      if (i === 2) { ctx.fillStyle = "#ff5a72"; ctx.beginPath(); ctx.arc(ox2, oy - 22, 32, Math.PI, 0); ctx.fill(); ctx.strokeStyle = COL.text; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(ox2 - 32, oy - 22); ctx.lineTo(ox2, oy); ctx.lineTo(ox2 + 32, oy - 22); ctx.stroke(); rond(ctx, ox2, oy + 4, 7, "#e9e4d4"); }
+      var wl = 46, dl = ob.y >= 1 ? 0 : Math.min(wl, ob.k * 60 * ob.v * ob.v / 9.8 * wl);
+      if (ob.y < 1) { fleche(ctx, ox2 + 40, oy, 0, wl, COL.poids, 5, "poids"); fleche(ctx, ox2 + 40, oy, 0, -dl, COL.trai, 5, dl > 8 ? "traînée" : ""); }
+      texte(ctx, ["Boule de papier", "Feuille à plat", "Parachute"][i], ox2, sol + 16, COL.text, 14, "center");
+      if (ch && ob.fin) texte(ctx, fr(ob.fin, 1) + " s", ox2, sol - 34, COL.jaune, 16, "center");
+      if (ch && ob.y < 1 && dl > wl * 0.96) texte(ctx, "vitesse limite", ox2 - 38, oy, COL.vert, 13, "right");
+    }
+  }
+}
+SIMS.push({cv: "cvAir", draw: function(){ dessinerAir(0); }, start: airStart, stop: airStop});
+
+/* ================= Le schéma des quatre forces ================= */
+var FORCES = {
+  port: {nom: "Portance", ic: "⬆️", def: "La portance est la force qui pousse l’avion vers le <b>haut</b>. Elle est produite surtout par les ailes, quand l’air passe dessus et dessous.", cause: "Elle dépend de la vitesse de l’air, de l’angle d’attaque, de la forme et de la grandeur des ailes, et de la densité de l’air.", ex: "Un aigle qui plane, les pales d’un hélicoptère (des ailes qui tournent), une graine d’érable."},
+  poids: {nom: "Poids", ic: "⬇️", def: "Le poids est la force de la <b>gravité</b> qui tire l’avion vers le centre de la Terre, donc vers le <b>bas</b>.", cause: "Il dépend de la masse de l’avion : sa structure, les moteurs, le carburant, les passagers et les bagages.", ex: "Quand l’avion brûle du carburant pendant un long vol, il devient plus léger : son poids diminue."},
+  pous: {nom: "Poussée", ic: "➡️", def: "La poussée est la force qui fait <b>avancer</b> l’avion.", cause: "Elle vient des hélices ou des réacteurs, qui poussent l’air vers l’arrière. En retour, l’air pousse l’avion vers l’avant. Chez l’oiseau, ce sont les battements d’ailes.", ex: "Un ballon qu’on lâche sans le nouer : l’air sort par derrière et le ballon file vers l’avant."},
+  trai: {nom: "Traînée", ic: "⬅️", def: "La traînée est la <b>résistance de l’air</b>. Elle agit vers l’<b>arrière</b>, contre le mouvement.", cause: "Elle augmente avec la vitesse, avec la surface qui fait face à l’air et avec une forme peu profilée (carrée, rugueuse).", ex: "Ta main sortie par la fenêtre de l’auto : à plat, elle passe bien; de face, l’air la pousse fort vers l’arrière."}
+};
+(function(){
+  var box = $("forces4"), k;
+  function voir(f){
+    var F = FORCES[f];
+    $("infoForce").style.borderLeftColor = COL[f];
+    $("infoForce").innerHTML = "<h3 class='f-" + f + "'>" + F.ic + " " + F.nom + "</h3>" + F.def + "<br><b>De quoi dépend-elle?</b> " + F.cause + "<br><b>Exemple :</b> " + F.ex;
+    var gs = document.querySelectorAll("#schema4 .fl");
+    for (var i = 0; i < gs.length; i++) gs[i].classList.toggle("pale", gs[i].getAttribute("data-f") !== f);
+    var bs = box.children; for (i = 0; i < bs.length; i++) if (bs[i].getAttribute("data-f") === f) bs[i].classList.add("vue");
+  }
+  for (k in FORCES) {
+    (function(f){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "f-" + f; b.setAttribute("data-f", f);
+      b.innerHTML = "<span class='ic'>" + FORCES[f].ic + "</span>" + FORCES[f].nom;
+      b.addEventListener("click", function(){ voir(f); });
+      box.appendChild(b);
+    })(k);
+  }
+  var gs = document.querySelectorAll("#schema4 .fl");
+  for (k = 0; k < gs.length; k++) (function(g){ g.addEventListener("click", function(){ voir(g.getAttribute("data-f")); }); })(gs[k]);
+})();
+
+/* ================= Modèle de vol (sert au simulateur et au pilote automatique) ================= */
+function CLavion(a){ if (a <= 15) return 0.25 + 0.09 * a; return Math.max(0.7, 1.6 - 0.12 * (a - 15)); }
+function Avion(){
+  this.reset = function(h, v, ang, th){ this.x = 0; this.h = h; this.vx = v; this.vy = 0; this.ang = ang; this.th = th; this.m = 1000; this.F = {L: 0, W: 0, T: 0, D: 0}; this.ax = 0; this.acc = 0; this.rafale = 0; this.decroche = false; };
+  this.pas = function(dt, turb){
+    var V = Math.sqrt(this.vx * this.vx + this.vy * this.vy), gam = Math.atan2(this.vy, this.vx);
+    var ae = this.ang - gam * 180 / Math.PI;
+    var q = 9.6 * V * V, cl = CLavion(ae), L = q * cl, D = q * (0.03 + 0.05 * cl * cl) + (ae > 15 ? q * 0.08 : 0), T = this.th * 2500, W = this.m * 9.8;
+    var ux = this.vx / V, uy = this.vy / V;
+    if (turb) { if (Math.random() < dt * 0.6) this.rafale = (Math.random() - 0.5) * 7; this.rafale *= Math.exp(-dt * 0.7); }
+    else this.rafale = 0;
+    var Fx = T * ux - D * ux - L * uy, Fy = T * uy - D * uy + L * ux - W + this.rafale * this.m;
+    var ax = Fx / this.m, ay = Fy / this.m;
+    this.vx += ax * dt; this.vy += ay * dt; this.x += this.vx * dt; this.h += this.vy * dt;
+    if (this.vx < 15) this.vx = 15;
+    this.F = {L: L, W: W, T: T, D: D, ux: ux, uy: uy};
+    this.acc = ax * ux + ay * uy; this.decroche = ae > 15; this.gam = gam; this.V = V;
+  };
+}
+function dessinerAvionCote(ctx, x, y, s, pitch, couleur){
+  ctx.save(); ctx.translate(x, y); ctx.rotate(-pitch); ctx.scale(s, s);
+  ctx.fillStyle = couleur || "#e9eef7"; ctx.strokeStyle = "#1b2440"; ctx.lineWidth = 2 / s;
+  ctx.beginPath(); ctx.moveTo(-60, -4); ctx.bezierCurveTo(-40, -14, 40, -14, 56, -8); ctx.bezierCurveTo(68, -3, 68, 4, 56, 7); ctx.bezierCurveTo(30, 12, -40, 12, -60, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-52, -4); ctx.lineTo(-68, -32); ctx.lineTo(-56, -32); ctx.lineTo(-38, -6); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#c9d3e6"; ctx.beginPath(); ctx.moveTo(-14, 2); ctx.lineTo(-32, 20); ctx.lineTo(-18, 20); ctx.lineTo(14, 3); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#38c6ff"; for (var i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(36 - i * 11, -5, 2.4, 0, 6.29); ctx.fill(); }
+  ctx.restore();
+}
+
+/* ================= Simulateur d’équilibre des forces ================= */
+var FS = {av: new Avion(), run: false, raf: 0, last: 0, palier: 0, nuages: [], pause: false, gagne: false};
+var CHARGES = [{t: "🪶 Légère", m: 800}, {t: "🧳 Normale", m: 1000}, {t: "📦 Lourde", m: 1300}];
+FS.charge = 1;
+segBoutons("fCharge", CHARGES.map(function(c){ return c.t; }), 1, function(i){ FS.charge = i; FS.av.m = CHARGES[i].m; });
+function fsReset(){
+  FS.av.reset(1000, 50, 5, 0.8); FS.av.m = CHARGES[FS.charge].m;
+  $("fPous").value = 80; $("fAng").value = 5; FS.palier = 0; FS.gagne = false; fsCtrl();
+  FS.nuages = []; for (var i = 0; i < 9; i++) FS.nuages.push({x: Math.random() * 1600, y: 800 + Math.random() * 500, s: 0.6 + Math.random() * 0.9});
+}
+function fsCtrl(){
+  FS.av.th = +$("fPous").value / 100; FS.av.ang = +$("fAng").value;
+  $("oPous").textContent = $("fPous").value + " %"; $("oAng").textContent = fr(+$("fAng").value, 1) + "°";
+}
+$("fPous").addEventListener("input", fsCtrl); $("fAng").addEventListener("input", fsCtrl);
+$("fReset").addEventListener("click", function(){ fsReset(); fsStart(); });
+$("fPause").addEventListener("click", function(){ FS.pause = !FS.pause; this.textContent = FS.pause ? "▶ Reprendre" : "⏸ Pause"; });
+function fsStart(){ if (FS.run) return; FS.run = true; FS.last = 0; FS.raf = requestAnimationFrame(fsBoucle); }
+function fsStop(){ FS.run = false; if (FS.raf) cancelAnimationFrame(FS.raf); }
+function fsBoucle(ts){
+  if (!FS.run) return;
+  var dt = FS.last ? Math.min(0.05, (ts - FS.last) / 1000) : 0.016; FS.last = ts;
+  if (!FS.pause) {
+    var n = 6, k, av = FS.av;
+    for (k = 0; k < n; k++) av.pas(dt * 3 / n, false);
+    if (av.h < 30) { av.h = 30; av.vy = Math.max(0, av.vy); }
+    if (av.h > 3000) { av.h = 3000; av.vy = Math.min(0, av.vy); }
+    var stable = Math.abs(av.vy) < 0.6 && Math.abs(av.acc) < 0.12 && !av.decroche && av.h > 31 && av.h < 2999;
+    FS.stable = stable;
+    FS.palier = stable ? FS.palier + dt : Math.max(0, FS.palier - dt * 2);
+    $("fProg").style.width = clamp(FS.palier / 8 * 100, 0, 100) + "%";
+    if (FS.palier >= 8 && !FS.gagne) { FS.gagne = true; confettis(60); }
+    fsInfos();
+  }
+  dessinerForces();
+  FS.raf = requestAnimationFrame(fsBoucle);
+}
+function signe(a, b){ var r = a / b; return r > 1.025 ? ">" : (r < 0.975 ? "<" : "="); }
+function fsInfos(){
+  var av = FS.av, F = av.F;
+  $("cmpV").textContent = signe(F.L, F.W);
+  $("cmpH").textContent = signe(F.T, F.D);
+  $("jAlt").textContent = nb(av.h) + " m"; $("jVit").textContent = nb(av.V * 3.6) + " km/h";
+  var vert = av.vy > 0.6 ? "monte" : (av.vy < -0.6 ? "descend" : "garde son altitude");
+  var hor = av.acc > 0.12 ? "accélère" : (av.acc < -0.12 ? "ralentit" : "garde sa vitesse");
+  var t = "L’avion " + vert + " et " + hor + ".";
+  if (av.decroche) t = "⚠️ Décrochage! Angle trop grand : l’aile perd sa portance.";
+  if (FS.gagne && FS.stable) t = "🏆 Bravo : vol en palier! Les forces sont en équilibre.";
+  $("fEtat").textContent = t;
+}
+function dessinerForces(){
+  var A = ajuster($("cvForces")); if (!A) return;
+  var ctx = A.ctx, W = A.w, H = A.h, av = FS.av, i;
+  var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, COL["ciel-h"]); g.addColorStop(1, COL["ciel-b"]);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  var pxm = 1.2, cx = W * 0.45, cy = H * 0.5;
+  /* nuages qui défilent (parallaxe) */
+  for (i = 0; i < FS.nuages.length; i++) {
+    var nn = FS.nuages[i];
+    var sx = ((nn.x - av.x * 0.6 * nn.s) % 1600 + 1600) % 1600 - 200, sy = cy - (nn.y - av.h) * pxm * nn.s;
+    if (sy > -60 && sy < H + 60) nuage(ctx, sx * W / 1200, sy, nn.s, COL.nuage);
+  }
+  /* sol */
+  var ySol = cy + av.h * pxm;
+  if (ySol < H) { ctx.fillStyle = COL.sol; ctx.fillRect(0, ySol, W, H - ySol); }
+  /* échelle d’altitude */
+  ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillRect(W - 70, 0, 70, H);
+  var base = Math.floor((av.h - H / 2 / pxm) / 50) * 50;
+  for (var m = base; m < av.h + H / 2 / pxm + 50; m += 50) {
+    var yy = cy - (m - av.h) * pxm;
+    ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(W - 70, yy); ctx.lineTo(W - 58, yy); ctx.stroke();
+    if (m % 100 === 0) texte(ctx, nb(m) + " m", W - 54, yy, "#ffffff", 12);
+  }
+  /* trace */
+  var pitch = (av.ang) * Math.PI / 180;
+  var tremble = av.decroche && !RM ? (Math.random() - 0.5) * 4 : 0;
+  dessinerAvionCote(ctx, cx + tremble, cy + tremble, 1.25, pitch, null);
+  /* flèches de forces, à l’échelle */
+  var F = av.F, s = 95 / F.W, ux = F.ux || 1, uy = F.uy || 0;
+  fleche(ctx, cx, cy, -uy * F.L * s, -ux * F.L * s, COL.port, 7, "portance");
+  fleche(ctx, cx, cy, 0, F.W * s, COL.poids, 7, "poids");
+  fleche(ctx, cx + 70, cy - 10, ux * F.T * s * 2.2, -uy * F.T * s * 2.2, COL.pous, 7, "poussée");
+  fleche(ctx, cx - 70, cy, -ux * F.D * s * 2.2, uy * F.D * s * 2.2, COL.trai, 7, "traînée");
+  texte(ctx, "Les flèches de poussée et de traînée sont agrandies pour être visibles.", 12, H - 14, "#ffffff", 12);
+}
+SIMS.push({cv: "cvForces", draw: dessinerForces, start: fsStart, stop: fsStop});
+fsReset();
+
+/* ================= La soufflerie (écoulement autour d’un profil de Joukowski) =================
+   Modèle d’écoulement idéal autour d’un cylindre avec circulation (condition de Kutta),
+   transformé en profil d’aile. Il montre fidèlement l’air dévié vers le bas, l’air plus rapide
+   sur le dessus et l’arrivée en avance au bord de fuite. Le décrochage est ajouté à part. */
+function Cx(r, i){ return {r: r, i: i}; }
+function cAdd(a, b){ return Cx(a.r + b.r, a.i + b.i); }
+function cSub(a, b){ return Cx(a.r - b.r, a.i - b.i); }
+function cMul(a, b){ return Cx(a.r * b.r - a.i * b.i, a.r * b.i + a.i * b.r); }
+function cDiv(a, b){ var d = b.r * b.r + b.i * b.i; return Cx((a.r * b.r + a.i * b.i) / d, (a.i * b.r - a.r * b.i) / d); }
+function cSqrt(a){ var m = Math.sqrt(Math.sqrt(a.r * a.r + a.i * a.i)), t = Math.atan2(a.i, a.r) / 2; return Cx(m * Math.cos(t), m * Math.sin(t)); }
+function cExp(t){ return Cx(Math.cos(t), Math.sin(t)); }
+var JK = {mu: Cx(-0.09, 0.1)};
+JK.a = Math.sqrt((1 - JK.mu.r) * (1 - JK.mu.r) + JK.mu.i * JK.mu.i);
+JK.beta = Math.atan2(JK.mu.i, 1 - JK.mu.r);
+function jkZeta(z){
+  var s = cSqrt(cSub(cMul(z, z), Cx(4, 0)));
+  var z1 = cDiv(cAdd(z, s), Cx(2, 0)), z2 = cDiv(cSub(z, s), Cx(2, 0));
+  var d1 = cSub(z1, JK.mu), d2 = cSub(z2, JK.mu);
+  return (d1.r * d1.r + d1.i * d1.i) > (d2.r * d2.r + d2.i * d2.i) ? z1 : z2;
+}
+/* vitesse (repère de l’aile) au point z, pour un vent d’angle al et une circulation G */
+function jkVit(z, al, G){
+  var ze = jkZeta(z), d = cSub(ze, JK.mu);
+  if (d.r * d.r + d.i * d.i < JK.a * JK.a * 1.0004) return null;
+  var dF = cAdd(cSub(cExp(-al), cDiv(cMul(Cx(JK.a * JK.a, 0), cExp(al)), cMul(d, d))), cDiv(Cx(0, G / (2 * Math.PI)), d));
+  var dz = cSub(Cx(1, 0), cDiv(Cx(1, 0), cMul(ze, ze)));
+  if (dz.r * dz.r + dz.i * dz.i < 1e-6) return {u: 0, v: 0};
+  var w = cDiv(dF, dz);
+  return {u: w.r, v: -w.i};
+}
+/* contour du profil */
+var JK_CONTOUR = [];
+(function(){
+  for (var k = 0; k <= 120; k++) {
+    var t = k / 120 * Math.PI * 2;
+    var ze = cAdd(JK.mu, Cx(JK.a * Math.cos(t), JK.a * Math.sin(t)));
+    JK_CONTOUR.push(cAdd(ze, cDiv(Cx(1, 0), ze)));
+  }
+})();
+
+var SF = {ang: 6, vit: 3, vue: 2, pts: [], rangee: [], run: false, raf: 0, last: 0, champ: null, champCle: ""};
+segBoutons("aVue", ["Particules", "Pression", "Les deux"], 2, function(i){ SF.vue = i; });
+function sfCtrl(){
+  SF.ang = +$("aAng").value; SF.vit = +$("aVit").value;
+  $("oAAng").textContent = SF.ang + "°"; $("oAVit").textContent = ["", "très lente", "lente", "moyenne", "rapide", "très rapide"][SF.vit];
+  var st = SF.ang > 15;
+  var al = SF.ang * Math.PI / 180, cl = 2 * Math.PI * JK.a * Math.sin(al + JK.beta) / 1;
+  var clMax = 2 * Math.PI * JK.a * Math.sin(15 * Math.PI / 180 + JK.beta);
+  if (st) cl = clMax * Math.max(0.45, 1 - (SF.ang - 15) * 0.07);
+  var cd = 0.03 + 0.03 * cl * cl + (st ? 0.25 + (SF.ang - 15) * 0.04 : 0);
+  var ref = 2 * Math.PI * JK.a * Math.sin(6 * Math.PI / 180 + JK.beta) * 9;
+  SF.cl = cl; SF.cd = cd;
+  $("jPort").textContent = Math.max(0, Math.round(cl * SF.vit * SF.vit / ref * 100));
+  $("jTrai").textContent = Math.round(cd * SF.vit * SF.vit / ref * 100 * 3);
+  var t;
+  if (st) t = "⚠️ Décrochage! L’air décolle du dessus de l’aile et forme des tourbillons. La portance chute, la traînée augmente.";
+  else if (cl < 0.05) t = "Presque pas de portance : l’aile ne dévie presque pas l’air.";
+  else if (SF.ang >= 12) t = "Beaucoup de portance… mais on approche du décrochage!";
+  else t = "L’aile dévie l’air vers le bas : portance vers le haut.";
+  $("aEtat").textContent = t;
+}
+$("aAng").addEventListener("input", sfCtrl); $("aVit").addEventListener("input", sfCtrl);
+$("aRangee").addEventListener("click", function(){ SF.lancerRangee = true; sfStart(); });
+function sfStart(){ if (SF.run) return; SF.run = true; SF.last = 0; SF.raf = requestAnimationFrame(sfBoucle); }
+function sfStop(){ SF.run = false; if (SF.raf) cancelAnimationFrame(SF.raf); }
+function sfBoucle(ts){
+  if (!SF.run) return;
+  var dt = SF.last ? Math.min(0.04, (ts - SF.last) / 1000) : 0.016; SF.last = ts;
+  dessinerSouffle(RM ? dt * 0.35 : dt);
+  SF.raf = requestAnimationFrame(sfBoucle);
+}
+function dessinerSouffle(dt){
+  var A = ajuster($("cvAile")); if (!A) return;
+  var ctx = A.ctx, W = A.w, H = A.h, i, p;
+  dt = dt || 0;
+  var sc = Math.min(W * 0.11, H * 0.19), cx = W * 0.46, cy = H * 0.52;
+  var al = SF.ang * Math.PI / 180, alFlux = Math.min(al, 15 * Math.PI / 180);
+  var G = 4 * Math.PI * JK.a * Math.sin(alFlux + JK.beta);
+  var stall = SF.ang > 15;
+  var ca = Math.cos(al), sa = Math.sin(al);
+  function versAile(X, Y){ var px = (X - cx) / sc, py = -(Y - cy) / sc; return Cx(px * ca - py * sa, px * sa + py * ca); }
+  function versEcran(z){ var px = z.r * ca + z.i * sa, py = -z.r * sa + z.i * ca; return [cx + px * sc, cy - py * sc]; }
+  function vitEcran(X, Y){
+    var z = versAile(X, Y), v = jkVit(z, al, G);
+    if (!v) return null;
+    var vx = v.u * ca + v.v * sa, vy = -v.u * sa + v.v * ca;
+    var m = Math.sqrt(vx * vx + vy * vy); if (m > 3.2) { vx *= 3.2 / m; vy *= 3.2 / m; }
+    if (stall && z.r > -1.2 && z.i > -0.1 && z.i < 1.6 + (SF.ang - 15) * 0.06) {
+      var f = clamp((z.r + 1.2) / 1.5, 0, 1);
+      var tt = performance.now() / 1000;
+      vx = lerp(vx, 0.25 + 0.7 * Math.sin(tt * 3 + Y * 0.05 + X * 0.03), f);
+      vy = lerp(vy, 0.8 * Math.cos(tt * 2.6 + X * 0.06), f);
+    }
+    return {x: vx, y: -vy, z: z};
+  }
+  /* fond */
+  ctx.fillStyle = COL.bg3; ctx.fillRect(0, 0, W, H);
+  /* champ de pression (calculé une fois par réglage) */
+  var cle = SF.ang + "|" + W + "|" + H + "|" + COL.bg3;
+  if (SF.vue > 0) {
+    if (SF.champCle !== cle) {
+      var pas = 6, cw = Math.ceil(W / pas), chh = Math.ceil(H / pas);
+      var off = document.createElement("canvas"); off.width = cw; off.height = chh;
+      var octx = off.getContext("2d"), img = octx.createImageData(cw, chh);
+      for (var gy = 0; gy < chh; gy++) for (var gx = 0; gx < cw; gx++) {
+        var X = gx * pas + pas / 2, Y = gy * pas + pas / 2, z = versAile(X, Y), v = jkVit(z, al, G), o = (gy * cw + gx) * 4;
+        if (!v) { img.data[o + 3] = 0; continue; }
+        var cp = 1 - (v.u * v.u + v.v * v.v);
+        if (stall && z.r > -1.2 && z.i > -0.1 && z.i < 1.6) cp = lerp(cp, -0.35, clamp((z.r + 1.2) / 1.5, 0, 1));
+        cp = clamp(cp, -1.6, 1);
+        if (cp < 0) { img.data[o] = 40; img.data[o + 1] = 120; img.data[o + 2] = 255; img.data[o + 3] = Math.round(clamp(-cp / 1.4, 0, 1) * 190); }
+        else { img.data[o] = 255; img.data[o + 1] = 70; img.data[o + 2] = 70; img.data[o + 3] = Math.round(cp * 170); }
+      }
+      octx.putImageData(img, 0, 0);
+      SF.champ = off; SF.champCle = cle;
+    }
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(SF.champ, 0, 0, W, H);
+  }
+  /* particules */
+  var vPix = SF.vit * sc * 0.42;
+  while (SF.pts.length < 300) SF.pts.push({x: Math.random() * W, y: Math.random() * H});
+  if (SF.lancerRangee) {
+    SF.lancerRangee = false; SF.rangee = [];
+    for (i = 0; i < 34; i++) SF.rangee.push({x: cx - 3.0 * sc, y: cy - H * 0.36 + i * H * 0.72 / 33, cote: 0, vivant: true});
+  }
+  function avance(p){
+    var v1 = vitEcran(p.x, p.y); if (!v1) return false;
+    var mx = p.x + v1.x * vPix * dt / 2, my = p.y + v1.y * vPix * dt / 2;
+    var v2 = vitEcran(mx, my); if (!v2) return false;
+    p.x += v2.x * vPix * dt; p.y += v2.y * vPix * dt; p.z = v2.z;
+    return true;
+  }
+  if (SF.vue !== 1) {
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    for (i = 0; i < SF.pts.length; i++) {
+      p = SF.pts[i];
+      if (!avance(p) || p.x > W + 5 || p.y < -20 || p.y > H + 20) { p.x = -Math.random() * 30; p.y = Math.random() * H; continue; }
+      ctx.fillRect(p.x - 1.6, p.y - 1.6, 3.2, 3.2);
+    }
+  }
+  /* rangée de particules (le mythe du temps de transit égal) */
+  if (SF.rangee.length) {
+    var hauts = [], bas = [];
+    for (i = 0; i < SF.rangee.length; i++) {
+      p = SF.rangee[i];
+      if (!p.vivant) continue;
+      if (!avance(p)) { p.vivant = false; continue; }
+      if (!p.cote && p.z && p.z.r > -2.1) p.cote = p.z.i > 0.05 ? 1 : -1;
+      if (p.x > W + 40) p.vivant = false;
+      if (p.cote === 1) hauts.push(p); else if (p.cote === -1) bas.push(p);
+    }
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#ffd60a"; ctx.beginPath(); hauts.forEach(function(q, k){ if (k) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y); }); ctx.stroke();
+    ctx.strokeStyle = "#ff6fb5"; ctx.beginPath(); bas.forEach(function(q, k){ if (k) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y); }); ctx.stroke();
+    for (i = 0; i < SF.rangee.length; i++) { p = SF.rangee[i]; if (p.vivant) rond(ctx, p.x, p.y, 5, p.cote === -1 ? "#ff6fb5" : "#ffd60a"); }
+    var te = versEcran(Cx(2, 0));
+    if (hauts.length && bas.length && hauts[0].x > te[0] - 40 && hauts[0].x < te[0] + sc * 1.5) texte(ctx, "Le jaune (dessus) arrive avant le rose (dessous)!", 12, 22, "#ffd60a", 15);
+  }
+  /* l’aile */
+  ctx.beginPath();
+  for (i = 0; i < JK_CONTOUR.length; i++) { var e = versEcran(JK_CONTOUR[i]); if (i) ctx.lineTo(e[0], e[1]); else ctx.moveTo(e[0], e[1]); }
+  ctx.closePath(); ctx.fillStyle = "#d9e2f1"; ctx.fill(); ctx.strokeStyle = "#1b2440"; ctx.lineWidth = 2.5; ctx.stroke();
+  /* tourbillons du décrochage */
+  if (stall) {
+    var tt2 = performance.now() / 1000;
+    ctx.strokeStyle = "rgba(255,214,10,.8)"; ctx.lineWidth = 2.5;
+    for (i = 0; i < 4; i++) {
+      var c0 = versEcran(Cx(-0.6 + i * 0.9, 0.55 + 0.2 * Math.sin(i))), r0 = sc * (0.22 + i * 0.05);
+      ctx.beginPath(); ctx.arc(c0[0], c0[1], r0, tt2 * 3 + i, tt2 * 3 + i + 4.4); ctx.stroke();
+    }
+  }
+  /* flèches : portance, traînée, air dévié */
+  var lp = clamp(SF.cl * SF.vit * SF.vit * 7, 0, H * 0.42), dp = clamp(SF.cd * SF.vit * SF.vit * 26, 0, W * 0.25);
+  if (SF.cl > 0.02) fleche(ctx, cx, cy - sc * 0.15, 0, -lp, COL.port, 8, "portance");
+  fleche(ctx, cx + sc * 0.3, cy, dp, 0, COL.trai, 6, dp > 18 ? "traînée" : "");
+  var bf = versEcran(Cx(2.1, 0));
+  if (!stall && SF.cl > 0.1) fleche(ctx, bf[0] + 14, bf[1] + 6, sc * 0.9, sc * 0.9 * Math.tan(clamp(SF.cl * 0.12, 0, 0.6)), COL.air, 5, "air dévié vers le bas");
+  fleche(ctx, 18, cy + H * 0.36, 70, 0, "rgba(255,255,255,.8)", 4, "vent");
+  if (SF.vue > 0) { texte(ctx, "bleu : pression basse", 12, H - 30, "#7fb4ff", 13); texte(ctx, "rouge : pression haute", 12, H - 12, "#ff8a8a", 13); }
+}
+SIMS.push({cv: "cvAile", draw: function(){ dessinerSouffle(0); }, start: sfStart, stop: sfStop});
+sfCtrl();
+
+/* ================= L’avion en 3D : gouvernes et trois axes ================= */
+var P3 = {roll: 0, pitch: 0, yaw: 0, dA: 0, dE: 0, dR: 0, cmd: {}, az: 3.75, el: 0.42, run: false, raf: 0, last: 0, helice: 0, defis: [false, false, false]};
+var DEFIS3D = ["Incline l’avion à gauche de plus de 30°.", "Lève le nez de plus de 15°.", "Tourne le nez vers la droite de plus de 30°."];
+/* x vers l’avant, y vers la gauche, z vers le haut */
+function m3(){ return [[1, 0, 0], [0, 1, 0], [0, 0, 1]]; }
+function mMul(a, b){ var r = m3(), i, j; for (i = 0; i < 3; i++) for (j = 0; j < 3; j++) r[i][j] = a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j]; return r; }
+function rX(t){ var c = Math.cos(t), s = Math.sin(t); return [[1, 0, 0], [0, c, -s], [0, s, c]]; }
+function rY(t){ var c = Math.cos(t), s = Math.sin(t); return [[c, 0, s], [0, 1, 0], [-s, 0, c]]; }
+function rZ(t){ var c = Math.cos(t), s = Math.sin(t); return [[c, -s, 0], [s, c, 0], [0, 0, 1]]; }
+function mV(m, v){ return [m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2], m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2], m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2]]; }
+/* rotation d’un point autour d’un axe (charnière) passant par a et b */
+function autourAxe(p, a, b, t){
+  var k = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.sqrt(k[0] * k[0] + k[1] * k[1] + k[2] * k[2]);
+  k = [k[0] / L, k[1] / L, k[2] / L];
+  var v = [p[0] - a[0], p[1] - a[1], p[2] - a[2]], c = Math.cos(t), s = Math.sin(t);
+  var kv = [k[1] * v[2] - k[2] * v[1], k[2] * v[0] - k[0] * v[2], k[0] * v[1] - k[1] * v[0]], d = k[0] * v[0] + k[1] * v[1] + k[2] * v[2];
+  return [a[0] + v[0] * c + kv[0] * s + k[0] * d * (1 - c), a[1] + v[1] * c + kv[1] * s + k[1] * d * (1 - c), a[2] + v[2] * c + kv[2] * s + k[2] * d * (1 - c)];
+}
+var MAILLAGE = [];
+(function(){
+  var st = [[-4.6, 0.12], [-3.2, 0.42], [-1, 0.6], [2.6, 0.62], [3.9, 0.42], [4.6, 0.12]];
+  var n = 10, i, j;
+  for (i = 0; i < st.length - 1; i++) for (j = 0; j < n; j++) {
+    var a0 = j / n * Math.PI * 2, a1 = (j + 1) / n * Math.PI * 2;
+    var p = function(s, a){ return [st[s][0], Math.cos(a) * st[s][1], Math.sin(a) * st[s][1] * 1.05 + (s === 0 ? 0.25 : 0)]; };
+    var hautVitre = i === 3 && (j === 2 || j === 3);
+    MAILLAGE.push({p: [p(i, a0), p(i + 1, a0), p(i + 1, a1), p(i, a1)], c: hautVitre ? "#2b3e66" : "#eef2f8"});
+  }
+  /* ailes : partie fixe et ailerons (de chaque côté) */
+  [1, -1].forEach(function(cote){
+    var y = function(v){ return v * cote; };
+    MAILLAGE.push({p: [[1.0, 0, -0.1], [1.0, y(2.7), -0.05], [-0.85, y(2.7), -0.05], [-1.0, 0, -0.1]], c: "#d6deec"});
+    MAILLAGE.push({p: [[1.0, y(2.7), -0.05], [0.75, y(4.9), 0.08], [-0.25, y(4.9), 0.08], [-0.4, y(2.7), -0.05]], c: "#d6deec"});
+    MAILLAGE.push({p: [[0.75, y(4.9), 0.08], [0.55, y(5.3), 0.12], [-0.25, y(5.3), 0.12], [-0.25, y(4.9), 0.08]], c: "#ff5a72"});
+    MAILLAGE.push({p: [[-0.4, y(2.7), -0.05], [-0.25, y(4.9), 0.08], [-0.8, y(4.9), 0.08], [-0.85, y(2.7), -0.05]], c: "#ffd60a", sf: cote === 1 ? "aG" : "aD", ax: [[-0.4, y(2.7), -0.05], [-0.25, y(4.9), 0.08]]});
+  });
+  /* stabilisateur horizontal et gouverne de profondeur */
+  MAILLAGE.push({p: [[-3.4, 1.9, 0.25], [-3.4, -1.9, 0.25], [-4.05, -1.9, 0.25], [-4.05, 1.9, 0.25]], c: "#d6deec"});
+  MAILLAGE.push({p: [[-3.2, 0.5, 0.25], [-3.4, 1.9, 0.25], [-3.4, -1.9, 0.25], [-3.2, -0.5, 0.25]], c: "#d6deec"});
+  MAILLAGE.push({p: [[-4.05, 1.9, 0.25], [-4.05, -1.9, 0.25], [-4.6, -1.9, 0.25], [-4.6, 1.9, 0.25]], c: "#38c6ff", sf: "e", ax: [[-4.05, 1.9, 0.25], [-4.05, -1.9, 0.25]]});
+  /* dérive et gouverne de direction */
+  MAILLAGE.push({p: [[-3.1, 0, 0.4], [-3.85, 0, 2.1], [-4.15, 0, 2.1], [-4.15, 0, 0.35]], c: "#d6deec"});
+  MAILLAGE.push({p: [[-4.15, 0, 0.35], [-4.15, 0, 2.1], [-4.55, 0, 2.05], [-4.7, 0, 0.3]], c: "#5ff0cf", sf: "r", ax: [[-4.15, 0, 0.35], [-4.15, 0, 2.1]]});
+})();
+function p3Cmd(c, on){ P3.cmd[c] = on; var bs = document.querySelectorAll("#cmd3d button"); for (var i = 0; i < bs.length; i++) bs[i].classList.toggle("on", !!P3.cmd[bs[i].getAttribute("data-c")]); p3Start(); }
+(function(){
+  var bs = document.querySelectorAll("#cmd3d button"), i;
+  for (i = 0; i < bs.length; i++) (function(b){
+    var c = b.getAttribute("data-c");
+    b.addEventListener("pointerdown", function(e){ e.preventDefault(); p3Cmd(c, true); });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(function(ev){ b.addEventListener(ev, function(){ if (P3.cmd[c]) p3Cmd(c, false); }); });
+    b.addEventListener("keydown", function(e){ if (e.key === " " || e.key === "Enter") { e.preventDefault(); p3Cmd(c, true); } });
+    b.addEventListener("keyup", function(e){ if (e.key === " " || e.key === "Enter") p3Cmd(c, false); });
+  })(bs[i]);
+  var cv = $("cv3d"), glisse = null;
+  cv.addEventListener("pointerdown", function(e){ glisse = {x: e.clientX, y: e.clientY, az: P3.az, el: P3.el}; cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing"; });
+  cv.addEventListener("pointermove", function(e){ if (!glisse) return; P3.az = glisse.az + (e.clientX - glisse.x) * 0.01; P3.el = clamp(glisse.el + (e.clientY - glisse.y) * 0.006, -0.2, 1.3); if (!P3.run) dessiner3D(0); });
+  cv.addEventListener("pointerup", function(){ glisse = null; cv.style.cursor = "grab"; });
+  $("r3d").addEventListener("click", function(){ P3.roll = 0; P3.pitch = 0; P3.yaw = 0; p3Start(); });
+  majDefis3D();
+})();
+function majDefis3D(){
+  var h = "";
+  for (var i = 0; i < 3; i++) h += "<div>" + (P3.defis[i] ? "✅ " : "⬜ ") + DEFIS3D[i] + "</div>";
+  $("defis3d").innerHTML = h;
+}
+function p3Start(){ if (P3.run) return; P3.run = true; P3.last = 0; P3.raf = requestAnimationFrame(p3Boucle); }
+function p3Stop(){ P3.run = false; if (P3.raf) cancelAnimationFrame(P3.raf); }
+function p3Boucle(ts){
+  if (!P3.run) return;
+  var dt = P3.last ? Math.min(0.05, (ts - P3.last) / 1000) : 0.016; P3.last = ts;
+  var c = P3.cmd, R = Math.PI / 180;
+  var tA = (c.rd ? 1 : 0) - (c.rg ? 1 : 0), tE = (c.tm ? 1 : 0) - (c.td ? 1 : 0), tR = (c.ld ? 1 : 0) - (c.lg ? 1 : 0);
+  P3.dA += (tA * 22 * R - P3.dA) * Math.min(1, dt * 8);
+  P3.dE += (tE * 22 * R - P3.dE) * Math.min(1, dt * 8);
+  P3.dR += (tR * 25 * R - P3.dR) * Math.min(1, dt * 8);
+  P3.roll = clamp(P3.roll + P3.dA / (22 * R) * 55 * R * dt, -80 * R, 80 * R);
+  P3.pitch = clamp(P3.pitch + P3.dE / (22 * R) * 28 * R * dt, -35 * R, 35 * R);
+  P3.yaw = clamp(P3.yaw + P3.dR / (25 * R) * 30 * R * dt, -70 * R, 70 * R);
+  P3.helice += dt * 25;
+  var d = P3.defis, chg = false;
+  if (!d[0] && P3.roll < -30 * R) { d[0] = true; chg = true; }
+  if (!d[1] && P3.pitch > 15 * R) { d[1] = true; chg = true; }
+  if (!d[2] && P3.yaw > 30 * R) { d[2] = true; chg = true; }
+  if (chg) { majDefis3D(); confettis(d[0] && d[1] && d[2] ? 70 : 20); }
+  var e = "Roulis " + Math.round(P3.roll / R) + "° · Tangage " + Math.round(P3.pitch / R) + "° · Lacet " + Math.round(P3.yaw / R) + "°";
+  if (tA > 0) e = "Aileron droit ↑, aileron gauche ↓ : l’avion roule vers la droite.";
+  if (tA < 0) e = "Aileron gauche ↑, aileron droit ↓ : l’avion roule vers la gauche.";
+  if (tE > 0) e = "Gouverne de profondeur ↑ : la queue descend, le nez monte.";
+  if (tE < 0) e = "Gouverne de profondeur ↓ : la queue monte, le nez descend.";
+  if (tR > 0) e = "Gouverne de direction à droite : la queue va à gauche, le nez tourne à droite.";
+  if (tR < 0) e = "Gouverne de direction à gauche : la queue va à droite, le nez tourne à gauche.";
+  $("e3d").textContent = e;
+  dessiner3D(dt);
+  P3.raf = requestAnimationFrame(p3Boucle);
+}
+function dessiner3D(){
+  var A = ajuster($("cv3d")); if (!A) return;
+  var ctx = A.ctx, W = A.w, H = A.h, i, j;
+  var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, COL["ciel-h"]); g.addColorStop(1, COL["ciel-b"]);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  /* attitude : roulis autour de x, tangage autour de y (nez haut = négatif), lacet autour de z (nez à droite = négatif) */
+  var Matt = mMul(rZ(-P3.yaw), mMul(rY(-P3.pitch), rX(P3.roll)));
+  var Mcam = mMul(rY(P3.el), rZ(P3.az));
+  var f = Math.min(W, H) * 1.35, D = 15, ecx = W / 2, ecy = H * 0.5;
+  function proj(v){ var w = mV(Mcam, v); var dd = D - w[0]; return [ecx + w[1] * f / dd, ecy - w[2] * f / dd, dd]; }
+  /* ombre au sol */
+  ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.beginPath();
+  for (i = 0; i <= 24; i++) { var t = i / 24 * Math.PI * 2, s = proj([Math.cos(t) * 4.5, Math.sin(t) * 4.5, -3.2]); if (i) ctx.lineTo(s[0], s[1]); else ctx.moveTo(s[0], s[1]); }
+  ctx.fill();
+  var faces = [], L = [0.35, 0.45, 0.82];
+  for (i = 0; i < MAILLAGE.length; i++) {
+    var F = MAILLAGE[i], pts = F.p, ang = 0;
+    if (F.sf === "aG") ang = P3.dA; if (F.sf === "aD") ang = P3.dA; if (F.sf === "e") ang = P3.dE; if (F.sf === "r") ang = P3.dR;
+    var mond = [];
+    for (j = 0; j < pts.length; j++) {
+      var q = pts[j];
+      if (ang && F.ax) q = autourAxe(q, F.ax[0], F.ax[1], F.sf === "r" ? ang : -ang);
+      mond.push(mV(Matt, q));
+    }
+    var u = [mond[1][0] - mond[0][0], mond[1][1] - mond[0][1], mond[1][2] - mond[0][2]], v = [mond[2][0] - mond[0][0], mond[2][1] - mond[0][1], mond[2][2] - mond[0][2]];
+    var nrm = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], nl = Math.sqrt(nrm[0] * nrm[0] + nrm[1] * nrm[1] + nrm[2] * nrm[2]) || 1;
+    var lum = 0.45 + 0.55 * Math.abs((nrm[0] * L[0] + nrm[1] * L[1] + nrm[2] * L[2]) / nl);
+    var sp = [], prof = 0;
+    for (j = 0; j < mond.length; j++) { var pr = proj(mond[j]); sp.push(pr); prof += pr[2]; }
+    faces.push({sp: sp, z: prof / sp.length, c: F.c, l: lum});
+  }
+  faces.sort(function(a, b){ return b.z - a.z; });
+  for (i = 0; i < faces.length; i++) {
+    var fc = faces[i];
+    ctx.beginPath(); for (j = 0; j < fc.sp.length; j++) { if (j) ctx.lineTo(fc.sp[j][0], fc.sp[j][1]); else ctx.moveTo(fc.sp[j][0], fc.sp[j][1]); }
+    ctx.closePath(); ctx.fillStyle = fc.c; ctx.fill();
+    ctx.fillStyle = "rgba(0,0,0," + (1 - fc.l).toFixed(2) + ")"; ctx.fill();
+    ctx.strokeStyle = "rgba(20,30,60,.45)"; ctx.lineWidth = 1; ctx.stroke();
+  }
+  /* hélice */
+  var nez = mV(Matt, [4.75, 0, 0]);
+  ctx.strokeStyle = "rgba(30,30,40,.85)"; ctx.lineWidth = 5;
+  for (i = 0; i < 2; i++) {
+    var aa = P3.helice + i * Math.PI;
+    var b1 = proj(mV(Matt, [4.75, Math.cos(aa) * 1.3, Math.sin(aa) * 1.3])), b2 = proj(mV(Matt, [4.75, -Math.cos(aa) * 1.3, -Math.sin(aa) * 1.3]));
+    ctx.beginPath(); ctx.moveTo(b1[0], b1[1]); ctx.lineTo(b2[0], b2[1]); ctx.stroke();
+  }
+  var pn = proj(nez); rond(ctx, pn[0], pn[1], 5, "#ff9f1a");
+  /* axes */
+  var c = P3.cmd;
+  function axe(a, b, col, nom){ var p1 = proj(mV(Matt, a)), p2 = proj(mV(Matt, b)); ctx.setLineDash([8, 6]); ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke(); ctx.setLineDash([]); texte(ctx, nom, p2[0] + 6, p2[1] - 10, col, 14); }
+  if (c.rg || c.rd) axe([-6.5, 0, 0], [7, 0, 0], "#ffd60a", "axe du roulis");
+  if (c.tm || c.td) axe([0, 6.5, 0], [0, -6.5, 0], "#38c6ff", "axe du tangage");
+  if (c.lg || c.ld) axe([0, 0, -2.8], [0, 0, 3.4], "#5ff0cf", "axe du lacet");
+  /* forces de l’air sur les gouvernes */
+  function forceSur(pt, dir, col){ var p1 = proj(mV(Matt, pt)), p2 = proj(mV(Matt, [pt[0] + dir[0], pt[1] + dir[1], pt[2] + dir[2]])); fleche(ctx, p1[0], p1[1], p2[0] - p1[0], p2[1] - p1[1], col, 5); }
+  var R = Math.PI / 180;
+  if (Math.abs(P3.dA) > 5 * R) { var sgn = P3.dA > 0 ? 1 : -1; forceSur([-0.5, 3.8, 0], [0, 0, 1.6 * sgn], COL.port); forceSur([-0.5, -3.8, 0], [0, 0, -1.6 * sgn], COL.port); }
+  if (Math.abs(P3.dE) > 5 * R) forceSur([-4.3, 0, 0.25], [0, 0, -1.5 * (P3.dE > 0 ? 1 : -1)], COL.port);
+  if (Math.abs(P3.dR) > 5 * R) forceSur([-4.4, 0, 1.1], [0, 1.5 * (P3.dR > 0 ? 1 : -1), 0], COL.port);
+  texte(ctx, "jaune : ailerons · bleu : profondeur · turquoise : direction", 12, H - 14, "#ffffff", 13);
+}
+SIMS.push({cv: "cv3d", draw: function(){ dessiner3D(0); }, start: function(){ dessiner3D(0); }, stop: p3Stop});
+
+/* ================= Tri : modifier les quatre forces ================= */
+var NOMS_F = {port: "Portance", poids: "Poids", pous: "Poussée", trai: "Traînée"};
+var TRI = [
+  {t: "Sortir les volets pour atterrir", ic: "🛬", f: "port", s: 1, why: "Les volets agrandissent et bombent l’aile : plus de portance à basse vitesse. (Ils ajoutent aussi de la traînée, ce qui aide à ralentir.)"},
+  {t: "Sortir le train d’atterrissage", ic: "🛞", f: "trai", s: 1, why: "Les roues sorties dérangent l’écoulement de l’air : la traînée augmente."},
+  {t: "Rentrer le train après le décollage", ic: "📥", f: "trai", s: -1, why: "Les roues rangées dans l’avion laissent une forme plus lisse : moins de traînée."},
+  {t: "Sortir les aérofreins sur les ailes", ic: "🧱", f: "trai", s: 1, why: "Ces plaques se lèvent dans l’écoulement : beaucoup plus de traînée, pour ralentir ou descendre."},
+  {t: "Mettre les moteurs à pleine puissance", ic: "🔥", f: "pous", s: 1, why: "Les hélices ou les réacteurs poussent plus d’air vers l’arrière, plus vite : la poussée augmente."},
+  {t: "Faire le plein et embarquer les bagages", ic: "⛽", f: "poids", s: 1, why: "Plus de masse à bord : la gravité tire plus fort, le poids augmente."},
+  {t: "Construire l’avion en matériaux composites légers", ic: "🧪", f: "poids", s: -1, why: "Des matériaux légers et solides réduisent la masse : le poids diminue, donc il faut moins de portance et de carburant."},
+  {t: "Donner au fuselage un nez arrondi et lisse", ic: "🐟", f: "trai", s: -1, why: "Une forme profilée laisse l’air glisser autour : moins de traînée."},
+  {t: "Lever le nez un peu (sans décrocher)", ic: "📐", f: "port", s: 1, why: "Un plus grand angle d’attaque dévie plus d’air vers le bas : plus de portance, jusqu’à l’angle de décrochage."},
+  {t: "Un avion-citerne largue son eau sur un feu", ic: "💧", f: "poids", s: -1, why: "En larguant des milliers de litres d’eau, l’avion devient beaucoup plus léger : le poids diminue d’un coup."},
+  {t: "L’oiseau bat des ailes plus fort", ic: "🐦", f: "pous", s: 1, why: "Des battements plus puissants poussent plus d’air vers l’arrière et vers le bas : plus de poussée (et de portance)."},
+  {t: "Le faucon replie ses ailes pour piquer", ic: "🦅", f: "trai", s: -1, why: "Ailes collées au corps, le faucon devient très profilé : la traînée diminue et il accélère."}
+];
+var TR = {sel: -1, place: {}};
+function triInit(){
+  TR.sel = -1; TR.place = {};
+  var pile = $("triPile"); pile.innerHTML = "";
+  var ordre = melanger(TRI.map(function(x, i){ return i; }));
+  ordre.forEach(function(i){
+    var c = TRI[i], b = document.createElement("button");
+    b.type = "button"; b.className = "carte"; b.setAttribute("data-i", i);
+    b.innerHTML = "<span class='ic'>" + c.ic + "</span>" + c.t;
+    b.addEventListener("click", function(){
+      if (TR.place[i]) return;
+      TR.sel = TR.sel === i ? -1 : i;
+      var bs = pile.children; for (var k = 0; k < bs.length; k++) bs[k].classList.toggle("choisie", +bs[k].getAttribute("data-i") === TR.sel);
+      var cs = document.querySelectorAll("#triBacs .zone button"); for (k = 0; k < cs.length; k++) cs[k].classList.toggle("cible", TR.sel >= 0);
+    });
+    pile.appendChild(b);
+  });
+  var bacs = $("triBacs"); bacs.innerHTML = "";
+  ["port", "poids", "pous", "trai"].forEach(function(f){
+    var d = document.createElement("div");
+    d.className = "bac f-" + f;
+    d.innerHTML = "<h4>" + NOMS_F[f] + "</h4><div class='zone'><button type='button' data-f='" + f + "' data-s='1'>⬆ augmente</button><button type='button' data-f='" + f + "' data-s='-1'>⬇ diminue</button></div><ul></ul>";
+    bacs.appendChild(d);
+  });
+  $("triRetro").innerHTML = "Touche une carte pour commencer.";
+  $("triScore").textContent = "0 / " + TRI.length;
+}
+$("triBacs").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if (!b || TR.sel < 0) return;
+  var c = TRI[TR.sel], f = b.getAttribute("data-f"), s = +b.getAttribute("data-s");
+  var carte = document.querySelector("#triPile .carte[data-i='" + TR.sel + "']");
+  if (f === c.f && s === c.s) {
+    TR.place[TR.sel] = true;
+    var li = document.createElement("li"); li.textContent = (s > 0 ? "⬆ " : "⬇ ") + c.t;
+    b.parentNode.parentNode.querySelector("ul").appendChild(li);
+    carte.remove();
+    $("triRetro").innerHTML = "✅ <b>" + c.t + "</b> : " + c.why;
+    var n = Object.keys(TR.place).length;
+    $("triScore").textContent = n + " / " + TRI.length;
+    if (n === TRI.length) { confettis(80); $("triRetro").innerHTML += "<br>🏆 Tout est classé! Chaque force peut être augmentée ou diminuée."; }
+    TR.sel = -1;
+    var cs = document.querySelectorAll("#triBacs .zone button"); for (var k = 0; k < cs.length; k++) cs[k].classList.remove("cible");
+  } else {
+    carte.classList.remove("oups"); void carte.offsetWidth; carte.classList.add("oups");
+    $("triRetro").innerHTML = f !== c.f ? "🤔 Pas tout à fait. Quelle force est vraiment touchée? Pense à ce qui change : la masse, la forme, l’air sur les ailes ou les moteurs?" : "🤔 C’est la bonne force, mais dans quel sens change-t-elle?";
+  }
+});
+$("triReset").addEventListener("click", triInit);
+triInit();
+
+/* ================= L’oiseau au ralenti ================= */
+var OI = {mode: 0, t: 0, run: false, raf: 0, last: 0, bouffees: []};
+var OI_TXT = [
+  "Vol battu (pigeon) : en descendant, l’aile pousse l’air vers le bas et vers l’arrière, ce qui donne de la portance et de la poussée. En remontant, l’oiseau replie un peu l’aile et écarte ses plumes pour laisser passer l’air et réduire la traînée.",
+  "Vol plané (aigle) : ailes grandes ouvertes, aucun battement. L’oiseau descend très doucement, comme un planeur. Pour monter sans effort, il tourne dans une colonne d’air chaud qui monte (un courant thermique).",
+  "Piqué (faucon pèlerin) : ailes repliées contre le corps, le faucon devient très profilé. La traînée diminue, le poids le tire vers le bas : il peut dépasser 300 km/h, l’animal le plus rapide du monde.",
+  "Vol stationnaire (colibri à gorge rubis) : les ailes battent environ 50 fois par seconde en dessinant un « 8 » couché. Elles produisent de la portance en allant vers l’avant ET vers l’arrière : le colibri reste sur place devant une fleur, et peut même reculer."
+];
+segBoutons("oMode", ["🕊️ Vol battu", "🦅 Vol plané", "⚡ Piqué", "🌺 Stationnaire"], 0, function(i){ OI.mode = i; OI.bouffees = []; $("oEtat").textContent = OI_TXT[i]; oiStart(); });
+$("oEtat").textContent = OI_TXT[0];
+$("oVit").addEventListener("input", function(){ $("oOVit").textContent = "× " + fr(+this.value, 1); });
+$("oOVit").textContent = "× 0,4";
+function oiStart(){ if (OI.run) return; OI.run = true; OI.last = 0; OI.raf = requestAnimationFrame(oiBoucle); }
+function oiStop(){ OI.run = false; if (OI.raf) cancelAnimationFrame(OI.raf); }
+function oiBoucle(ts){
+  if (!OI.run) return;
+  var dt = OI.last ? Math.min(0.05, (ts - OI.last) / 1000) : 0.016; OI.last = ts;
+  OI.t += dt * +$("oVit").value * (RM ? 0.4 : 1);
+  dessinerOiseau(dt);
+  OI.raf = requestAnimationFrame(oiBoucle);
+}
+function dessinerOiseau(dt){
+  var A = ajuster($("cvOiseau")); if (!A) return;
+  var ctx = A.ctx, W = A.w, H = A.h, i;
+  dt = dt || 0;
+  var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, COL["ciel-h"]); g.addColorStop(1, COL["ciel-b"]);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  var m = OI.mode, t = OI.t, cx = W * 0.42, cy = H * 0.5, s = Math.min(W, H) / 300;
+  /* nuages qui défilent pour montrer l’avance */
+  var vitesse = [60, 40, 260, 0][m];
+  for (i = 0; i < 4; i++) { var nx = ((i * 330 - t * vitesse * 3) % (W + 200) + W + 200) % (W + 200) - 100; nuage(ctx, nx, 40 + i * 55 % (H - 80), 0.7, COL.nuage); }
+  if (m === 2) { ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.lineWidth = 2; for (i = 0; i < 9; i++) { var ly = cy - 60 + i * 15, lx = ((i * 97 + t * 900) % W); ctx.beginPath(); ctx.moveTo(W - lx, ly); ctx.lineTo(W - lx + 60, ly - 30); ctx.stroke(); } }
+  ctx.save(); ctx.translate(cx, cy);
+  var corps = m === 2 ? 0.6 : (m === 3 ? -1.1 : 0.05);
+  ctx.rotate(corps); ctx.scale(s, s);
+  var phi, descend = false, longAile = 95;
+  if (m === 0) { phi = Math.sin(t * 7) * 1.0; descend = Math.cos(t * 7) < 0; }
+  else if (m === 1) { phi = 0.08 + Math.sin(t * 0.8) * 0.03; }
+  else if (m === 2) { phi = 0.25; longAile = 38; }
+  else { phi = Math.sin(t * 30) * 0.9; descend = true; }
+  /* aile du fond */
+  function aile(alpha, lum){
+    var ex = -25 * Math.abs(Math.sin(alpha)) - 10, ey = -longAile * Math.sin(alpha), plie = (m === 0 && !descend) ? 0.55 : 1;
+    ctx.fillStyle = lum;
+    ctx.beginPath(); ctx.moveTo(10, -6); ctx.quadraticCurveTo(ex + 25, ey * 0.5 * plie - 8, ex, ey * plie); ctx.quadraticCurveTo(ex - 30, ey * 0.55 * plie, -18, 0); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+  aile(phi + 0.15, "#6b5a48");
+  /* corps */
+  ctx.fillStyle = "#8a7560";
+  ctx.beginPath(); ctx.ellipse(0, 0, 48, 17, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-40, -4); ctx.lineTo(-78, -14); ctx.lineTo(-80, 10); ctx.lineTo(-40, 6); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.arc(48, -8, 14, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#ffb703"; ctx.beginPath(); ctx.moveTo(60, -10); ctx.lineTo(78, -5); ctx.lineTo(60, -2); ctx.closePath(); ctx.fill();
+  rond(ctx, 52, -11, 2.6, "#111");
+  if (m === 2) { ctx.fillStyle = "#6b5a48"; ctx.beginPath(); ctx.ellipse(-4, -4, 40, 9, 0, 0, Math.PI * 2); ctx.fill(); }
+  else aile(phi, "#a08a72");
+  if (m === 3) { ctx.fillStyle = "#3fbf7f"; ctx.beginPath(); ctx.ellipse(0, 0, 40, 13, 0, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+  /* bouffées d’air poussées par l’aile */
+  if ((m === 0 && descend) || m === 3) { if (Math.random() < 0.5) OI.bouffees.push({x: cx - 20 * s, y: cy + 20 * s, vx: m === 3 ? 0 : -60, vy: 110, v: 1}); }
+  for (i = OI.bouffees.length - 1; i >= 0; i--) {
+    var b = OI.bouffees[i]; b.x += b.vx * dt; b.y += b.vy * dt; b.v -= dt * 0.9;
+    if (b.v <= 0) { OI.bouffees.splice(i, 1); continue; }
+    ctx.globalAlpha = b.v; rond(ctx, b.x, b.y, 4, COL.air); ctx.globalAlpha = 1;
+  }
+  /* forces */
+  var Lf = m === 0 ? (descend ? 70 : 30) : (m === 1 ? 52 : (m === 2 ? 10 : 58)), Tf = m === 0 ? (descend ? 45 : 5) : 0, Df = m === 2 ? 14 : (m === 0 ? 30 : (m === 1 ? 22 : 0)), Wf = 55;
+  var fx = W * 0.8, fy = H * 0.5;
+  texte(ctx, "Les forces", fx, 20, "#ffffff", 15, "center");
+  fleche(ctx, fx, fy, 0, -Lf, COL.port, 6, "portance");
+  fleche(ctx, fx, fy, 0, Wf, COL.poids, 6, "poids");
+  if (Tf) fleche(ctx, fx, fy, Tf, 0, COL.pous, 6, "poussée");
+  fleche(ctx, fx, fy, -Df, 0, COL.trai, 6, "traînée");
+  rond(ctx, fx, fy, 6, "#ffffff");
+}
+SIMS.push({cv: "cvOiseau", draw: function(){ dessinerOiseau(0); }, start: oiStart, stop: oiStop});
+
+/* ================= Fiches des êtres vivants ================= */
+var VIVANTS = [
+  {ic: "🐦", nom: "Les oiseaux", resume: "le vol battu", ad: [["🦴", "Des os creux, renforcés à l’intérieur par de petites entretoises : légers et solides."], ["🪶", "Des plumes légères qui se chevauchent et forment la surface de l’aile. La queue sert de gouvernail et de frein."], ["💪", "D’énormes muscles de la poitrine, les plus gros de l’oiseau, pour battre des ailes."], ["🫁", "Des poumons reliés à des sacs aériens : beaucoup d’oxygène pour un effort intense."], ["🐤", "Un bec léger, sans dents, et une forme profilée."]], forces: "Ils augmentent la poussée en battant plus fort, contrôlent la portance en changeant l’angle et la forme des ailes, tournent en inclinant le corps et la queue, et freinent en écartant la queue et les plumes avant d’atterrir."},
+  {ic: "🦇", nom: "Les chauves-souris", resume: "le seul mammifère qui vole", ad: [["🖐️", "L’aile est une membrane de peau très mince tendue entre des doigts très longs, le corps et les pattes arrière."], ["🔄", "En bougeant ses doigts, la chauve-souris change la forme de son aile : virages très serrés pour attraper des insectes."], ["🪶", "Un corps léger. En Ontario, la petite chauve-souris brune pèse de 5 à 14 g, à peu près le poids d’une ou deux pièces de 1 $."]], forces: "Elle modifie la portance et la traînée à chaque battement en tendant ou en relâchant sa membrane."},
+  {ic: "🐝", nom: "Les insectes", resume: "les premiers à voler", ad: [["🕰️", "Les insectes volaient il y a plus de 300 millions d’années, bien avant les oiseaux."], ["🪟", "Des ailes minces et très légères, renforcées par des nervures."], ["🐝", "Les ailes de l’abeille battent plus de 200 fois par seconde : c’est ce qui fait son bourdonnement."], ["🪰", "La libellule bouge ses quatre ailes séparément : elle vole sur place, à reculons et change de direction d’un coup."]], forces: "Ils créent de la portance pendant tout le battement, en tournant les ailes à chaque changement de direction."},
+  {ic: "🍁", nom: "La samare de l’érable", resume: "la graine hélicoptère", ad: [["🌀", "La graine a une aile mince, plus lourde du côté de la graine : en tombant, elle se met à tourner comme une pale d’hélicoptère."], ["🐢", "En tournant, l’aile produit de la portance et de la traînée qui ralentissent la chute."], ["🌬️", "Plus elle tombe lentement, plus le vent l’emporte loin de l’arbre : les jeunes érables poussent ailleurs, avec plus de lumière."]], forces: "La portance et la traînée de la samare s’opposent presque à tout son poids : elle descend à vitesse lente et constante (équilibre des forces)."},
+  {ic: "🐿️", nom: "Le polatouche", resume: "l’écureuil « volant » de l’Ontario", ad: [["🪂", "Il ne vole pas vraiment : il plane, grâce à une membrane de peau entre ses pattes avant et arrière."], ["🧭", "Sa queue plate sert de gouvernail et de frein, et il incline ses pattes pour tourner."], ["🌲", "Il plane d’un arbre à l’autre sur des dizaines de mètres. L’Ontario compte deux espèces : le grand et le petit polatouche."]], forces: "Comme un planeur, il n’a pas de poussée : il échange sa hauteur contre de la vitesse. Juste avant d’atterrir, il relève le corps pour augmenter la traînée et ralentir."},
+  {ic: "🪿", nom: "La bernache du Canada", resume: "le vol en V", ad: [["✈️", "En formation en V, chaque bernache profite de l’air qui remonte derrière le bout de l’aile de la bernache devant elle."], ["🔋", "Les scientifiques ont mesuré que les grands oiseaux en V dépensent moins d’énergie : utile pour une longue migration."], ["🔁", "Les oiseaux se relaient en tête, la place la plus fatigante."]], forces: "Le courant d’air qui monte aide à produire la portance : l’oiseau a besoin de battre moins fort pour équilibrer son poids."}
+];
+VIVANTS.forEach(function(v){
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "vivant";
+  b.innerHTML = "<span class='ic'>" + v.ic + "</span>" + v.nom + "<small>" + v.resume + "</small>";
+  b.addEventListener("click", function(){
+    b.classList.add("vue");
+    var h = "<h3 id='modalTitre'>" + v.ic + " " + v.nom + "</h3><p class='small' style='margin-bottom:6px'>Ses adaptations pour voler :</p>";
+    v.ad.forEach(function(a){ h += "<div class='ex'><span class='ic'>" + a[0] + "</span><span>" + a[1] + "</span></div>"; });
+    h += "<div class='retiens'><b>Et les quatre forces?</b>" + v.forces + "</div>";
+    ouvrirModal(h, COL.air);
+  });
+  $("vivants").appendChild(b);
+});
+
+/* ================= Bio-inspiration (jumelage) ================= */
+var PAIRES = [
+  {g: ["🍁", "Samare d’érable qui tourne en tombant"], d: ["🚁", "Pales d’hélicoptère"], why: "Si le moteur d’un hélicoptère s’arrête, les pales peuvent continuer de tourner sous l’effet de l’air, comme une samare : c’est l’autorotation, qui permet de descendre doucement."},
+  {g: ["🦅", "Plumes relevées au bout des ailes de l’aigle"], d: ["✈️", "Ailettes relevées au bout des ailes d’avion"], why: "Au bout d’une aile se forme un tourbillon qui gaspille de l’énergie. Les plumes écartées de l’aigle et les ailettes des avions le réduisent : moins de traînée, moins de carburant."},
+  {g: ["🐦", "Oiseau qui replie ses pattes en vol"], d: ["🛞", "Train d’atterrissage rentrant"], why: "Pattes ou roues rangées : la forme reste lisse et la traînée diminue."},
+  {g: ["🌊", "Albatros aux ailes très longues et fines"], d: ["🛩️", "Planeur aux ailes très longues et fines"], why: "Des ailes longues et fines produisent de la portance avec peu de traînée : l’albatros plane des heures au-dessus de l’océan, et le planeur aussi."},
+  {g: ["🪿", "Bernaches qui volent en V"], d: ["🛫", "Avions de ligne testés en vol l’un derrière l’autre"], why: "Des essais ont montré qu’un avion placé dans l’air qui remonte derrière l’aile d’un autre avion consomme moins de carburant, comme une bernache dans le V."},
+  {g: ["🦴", "Os d’oiseau creux, renforcés à l’intérieur"], d: ["🐝", "Panneaux légers en nid d’abeille dans les avions"], why: "Une structure creuse avec des renforts est à la fois légère et solide : on en trouve dans les planchers et les ailes d’avion."}
+];
+var PJ = {g: -1, faits: 0};
+function pairesInit(){
+  PJ.g = -1; PJ.faits = 0;
+  var G = $("pGauche"), D = $("pDroite"); G.innerHTML = ""; D.innerHTML = "";
+  melanger(PAIRES.map(function(x, i){ return i; })).forEach(function(i){
+    var b = document.createElement("button"); b.type = "button"; b.setAttribute("data-i", i);
+    b.innerHTML = "<span class='ic'>" + PAIRES[i].g[0] + "</span>" + PAIRES[i].g[1];
+    b.addEventListener("click", function(){
+      if (b.classList.contains("fait")) return;
+      PJ.g = i; var bs = G.children; for (var k = 0; k < bs.length; k++) bs[k].classList.toggle("choisie", bs[k] === b);
+    });
+    G.appendChild(b);
+  });
+  melanger(PAIRES.map(function(x, i){ return i; })).forEach(function(i){
+    var b = document.createElement("button"); b.type = "button"; b.setAttribute("data-i", i);
+    b.innerHTML = "<span class='ic'>" + PAIRES[i].d[0] + "</span>" + PAIRES[i].d[1];
+    b.addEventListener("click", function(){
+      if (b.classList.contains("fait")) return;
+      if (PJ.g < 0) { $("pRetro").textContent = "Touche d’abord une adaptation à gauche."; return; }
+      var gb = G.querySelector("[data-i='" + PJ.g + "']");
+      if (PJ.g === i) {
+        gb.classList.remove("choisie"); gb.classList.add("fait"); b.classList.add("fait");
+        $("pRetro").innerHTML = "✅ " + PAIRES[i].why; PJ.faits++; PJ.g = -1;
+        if (PJ.faits === PAIRES.length) { confettis(80); $("pRetro").innerHTML += "<br>🏆 Toutes les paires sont trouvées!"; }
+      } else {
+        b.classList.remove("oups"); void b.offsetWidth; b.classList.add("oups");
+        $("pRetro").textContent = "🤔 Pas cette fois. Quelle technologie fait la même chose que cette adaptation?";
+      }
+    });
+    D.appendChild(b);
+  });
+  $("pRetro").textContent = "";
+}
+$("pReset").addEventListener("click", pairesInit);
+pairesInit();
+
+/* ================= Banc d’essai du planeur =================
+   Modèle simplifié mais fidèle aux tendances : l’angle de l’aile suit l’équilibre donné par la
+   position des trombones (centre de gravité); trop à l’arrière, l’aile décroche (vagues);
+   trop à l’avant, le planeur pique. Lancer trop fort fait battre le papier (plus de traînée). */
+var AILES_G = [
+  {nom: "Longue et fine", court: "Fine", S: 0.020, a: 4.6, cd0: 0.075, k: 0.07, st: 11},
+  {nom: "Large et courte", court: "Large", S: 0.026, a: 3.8, cd0: 0.07, k: 0.10, st: 12},
+  {nom: "Delta (triangle)", court: "Delta", S: 0.022, a: 2.9, cd0: 0.075, k: 0.13, st: 18}
+];
+var FORCES_G = [0.7, 1.0, 1.3, 1.7, 2.2], NOMS_FORCE = ["très douce", "douce", "moyenne", "forte", "très forte"];
+var POS_G = [{t: "⬅ Arrière", v: -1}, {t: "Centre", v: 0}, {t: "Avant ➡", v: 1}];
+var GP = {aile: 0, n: 0, pos: 2, essais: [], vols: [], vol: null, run: false, raf: 0, last: 0, defis: [false, false, false, false]};
+try { var dsv = JSON.parse(localStorage.getItem("declic-vol6-defis") || "null"); if (dsv && dsv.length === 4) GP.defis = dsv; } catch (e) {}
+var DEFIS_G = [
+  {ic: "🛫", t: "Vol stable : plus de 8 m sans décrocher", ok: function(r){ return r.d > 8 && !r.st; }},
+  {ic: "🎯", t: "Cible : atterrir entre 6 m et 7 m", ok: function(r){ return r.d >= 6 && r.d <= 7; }},
+  {ic: "🏅", t: "Record : plus de 12 m", ok: function(r){ return r.d > 12; }},
+  {ic: "📎", t: "Planeur lourd : 3 trombones ou plus, plus de 7 m", ok: function(r){ return r.n >= 3 && r.d > 7; }}
+];
+segBoutons("gAile", AILES_G.map(function(a){ return a.nom; }), 0, function(i){ GP.aile = i; });
+segBoutons("gN", ["0", "1", "2", "3", "4"], 0, function(i){ GP.n = i; $("oGN").textContent = i + " × 1 g"; });
+segBoutons("gPos", POS_G.map(function(p){ return p.t; }), 2, function(i){ GP.pos = i; });
+$("oGN").textContent = "0 × 1 g";
+function gCtrl(){ $("oGAng").textContent = $("gAng").value + "°"; $("oGF").textContent = NOMS_FORCE[+$("gF").value - 1]; }
+$("gAng").addEventListener("input", gCtrl); $("gF").addEventListener("input", gCtrl); gCtrl();
+function majDefisG(){
+  var h = "";
+  for (var i = 0; i < 4; i++) h += "<div class='" + (GP.defis[i] ? "ok" : "") + "'><span class='ic'>" + (GP.defis[i] ? "✅" : DEFIS_G[i].ic) + "</span>" + DEFIS_G[i].t + "</div>";
+  $("gDefis").innerHTML = h;
+}
+majDefisG();
+function planeurVol(cfg){
+  var A = AILES_G[cfg.aile], m = 0.005 + 0.001 * cfg.n, g = 9.8, rho = 1.2, R = Math.PI / 180;
+  var pos = cfg.n ? POS_G[cfg.pos].v : 0;
+  var atrD = 10.5 - 2.5 * cfg.n * pos, atr = atrD * R;
+  var clt = A.a * Math.max(Math.min(atr, A.st * R), 0.03), Vt = Math.sqrt(2 * m * g / (rho * A.S * clt));
+  var geq = -Math.atan((A.cd0 + A.k * clt * clt) / clt);
+  var s = {x: 0, y: 1.6, V: Vt * FORCES_G[cfg.f - 1], gam: cfg.ang * R, al: 0, t: 0, ph: 0, st: false, stNow: false, A: A, m: m, atr: atr, atrD: atrD, Vt: Vt, geq: geq, path: [[0, 1.6]], F: {L: 0, D: 0, W: m * 9.8}};
+  return s;
+}
+function planeurPas(s, dt){
+  var A = s.A, R = Math.PI / 180, g = 9.8, rho = 1.2, m = s.m;
+  var target = s.atr, und = Math.max(0, s.atrD - (A.st - 2));
+  if (s.atrD > A.st) { s.ph += dt * 5; target = (A.st + 2) * R + 5 * R * Math.sin(s.ph); }
+  else if (und > 0) { s.ph += dt * 4; target = s.atr + und * 1.6 * R * Math.sin(s.ph); }
+  s.al += (target - s.al) * Math.min(1, dt * 8);
+  var ad = s.al / R, over = ad > A.st || ad < -A.st, cl, cd;
+  if (!over) cl = A.a * s.al; else cl = (s.al > 0 ? 1 : -1) * A.a * A.st * R * Math.max(0.4, 1 - 0.08 * (Math.abs(ad) - A.st));
+  var lowV = s.V < 0.6 * s.Vt; if (lowV) cl *= 0.35;
+  s.stNow = over || lowV; if (s.stNow) s.st = true;
+  cd = A.cd0 + A.k * cl * cl + (over ? 0.6 * Math.pow(Math.sin(s.al), 2) + 0.1 : 0) + 1.2 * Math.pow(Math.max(0, s.V / s.Vt - 1.25), 2) + (lowV ? 0.5 : 0);
+  var q = 0.5 * rho * s.V * s.V * A.S, L = q * cl, D = q * cd;
+  var dV = (-D - m * g * Math.sin(s.gam)) / m, dg = (L - m * g * Math.cos(s.gam)) / (m * Math.max(s.V, 0.3));
+  var kg = s.V > 1.35 * s.Vt ? 0.3 : 2.5;
+  dg += -kg * (s.gam - s.geq) * Math.min(1, s.V / s.Vt);
+  s.V += dV * dt; s.gam += dg * dt; if (s.V < 0.25) s.V = 0.25;
+  s.x += s.V * Math.cos(s.gam) * dt; s.y += s.V * Math.sin(s.gam) * dt; s.t += dt;
+  s.F = {L: L, D: D, W: m * g};
+}
+$("gGo").addEventListener("click", function(){
+  if (GP.vol && !GP.vol.fini) return;
+  var cfg = {aile: GP.aile, n: GP.n, pos: GP.pos, ang: +$("gAng").value, f: +$("gF").value};
+  GP.vol = planeurVol(cfg); GP.vol.cfg = cfg; GP.vol.fini = false;
+  gStart();
+});
+$("gEff").addEventListener("click", function(){ GP.essais = []; GP.vols = []; $("gTable").innerHTML = ""; $("gTest").textContent = ""; dessinerPlaneur(); });
+function gStart(){ if (GP.run) return; GP.run = true; GP.last = 0; GP.raf = requestAnimationFrame(gBoucle); }
+function gStop(){ GP.run = false; if (GP.raf) cancelAnimationFrame(GP.raf); }
+function gBoucle(ts){
+  if (!GP.run) return;
+  var dt = GP.last ? Math.min(0.05, (ts - GP.last) / 1000) : 0.016; GP.last = ts;
+  var v = GP.vol;
+  if (v && !v.fini) {
+    var n = 12, k;
+    for (k = 0; k < n; k++) {
+      planeurPas(v, dt / n);
+      if (v.y <= 0 || v.x >= 16 || v.t > 12) { v.y = Math.max(0, v.y); v.fini = true; break; }
+    }
+    v.path.push([v.x, v.y]);
+    if (v.fini) gFin(v);
+  }
+  dessinerPlaneur();
+  if (!v || v.fini) { GP.run = false; return; }
+  GP.raf = requestAnimationFrame(gBoucle);
+}
+function descr(c){ return {aile: AILES_G[c.aile].court, trom: c.n ? c.n + " " + (POS_G[c.pos].v < 0 ? "arrière" : (POS_G[c.pos].v > 0 ? "avant" : "centre")) : "0", ang: c.ang + "°", f: NOMS_FORCE[c.f - 1]}; }
+function gFin(v){
+  var c = v.cfg, d = Math.min(16, v.x), res = {d: d, t: v.t, st: v.st, n: c.n, cfg: c};
+  GP.vols.push(v.path); if (GP.vols.length > 4) GP.vols.shift();
+  var prev = GP.essais.length ? GP.essais[GP.essais.length - 1].cfg : null;
+  GP.essais.push(res);
+  var D = descr(c), P = prev ? descr(prev) : null, chg = [], cles = ["aile", "trom", "ang", "f"], noms = {aile: "la forme des ailes", trom: "les trombones", ang: "l’angle de lancer", f: "la force du lancer"};
+  if (P) cles.forEach(function(k){ if (D[k] !== P[k]) chg.push(k); });
+  var tr = document.createElement("tr");
+  if (chg.length > 1) tr.className = "nv";
+  tr.innerHTML = "<td>" + GP.essais.length + "</td>" + cles.map(function(k){ return "<td class='" + (chg.indexOf(k) >= 0 ? "chg" : "") + "'>" + D[k] + "</td>"; }).join("") + "<td><b>" + fr(d, 1) + " m</b>" + (v.st ? " ⚠️" : "") + "</td><td>" + fr(v.t, 1) + " s</td>";
+  $("gTable").appendChild(tr);
+  var msg;
+  if (!P) msg = "Premier essai noté. Change une seule variable pour le prochain.";
+  else if (chg.length === 0) msg = "Mêmes réglages : bonne idée de répéter un essai pour vérifier!";
+  else if (chg.length === 1) msg = "✅ Test valable : tu as changé seulement " + noms[chg[0]] + ". Compare avec l’essai précédent.";
+  else msg = "⚠️ Tu as changé " + chg.length + " variables : on ne peut pas savoir laquelle a causé la différence.";
+  if (v.st) msg += c.n ? " Ton planeur a décroché (⚠️) : regarde la position des trombones." : " Ton planeur a décroché (⚠️) : essaie un trombone à l’avant.";
+  $("gTest").textContent = msg;
+  var gagne = false;
+  for (var i = 0; i < 4; i++) if (!GP.defis[i] && DEFIS_G[i].ok(res)) { GP.defis[i] = true; gagne = true; }
+  if (gagne) { confettis(50); majDefisG(); try { localStorage.setItem("declic-vol6-defis", JSON.stringify(GP.defis)); } catch (e) {} }
+}
+function dessinerPlaneur(){
+  var A = ajuster($("cvPlaneur")); if (!A) return;
+  var ctx = A.ctx, W = A.w, H = A.h, i, j;
+  ctx.fillStyle = COL.bg3; ctx.fillRect(0, 0, W, H);
+  var x0 = 46, sol = H - 34, pxm = (W - x0 - 20) / 16, pym = Math.min(pxm, (sol - 20) / 3.6);
+  function X(m){ return x0 + m * pxm; } function Y(m){ return sol - m * pym; }
+  /* gymnase */
+  ctx.fillStyle = "#c98b52"; ctx.fillRect(0, sol, W, H - sol);
+  ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 1;
+  for (i = 0; i <= 16; i++) { ctx.beginPath(); ctx.moveTo(X(i), sol); ctx.lineTo(X(i), sol + (i % 2 ? 6 : 12)); ctx.stroke(); if (i % 2 === 0) texte(ctx, i + " m", X(i), sol + 22, "#ffffff", 12, "center"); }
+  ctx.fillStyle = "rgba(255,214,10,.28)"; ctx.fillRect(X(6), Y(3.4), X(7) - X(6), sol - Y(3.4));
+  texte(ctx, "🎯 cible", X(6.5), Y(3.4) + 12, COL.jaune, 13, "center");
+  ctx.fillStyle = COL.card2; ctx.fillRect(X(16), 0, W - X(16), sol);
+  /* élève qui lance */
+  ctx.strokeStyle = COL.text; ctx.lineWidth = 4; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.arc(X(0) - 14, Y(1.75), 9, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(X(0) - 14, Y(1.6)); ctx.lineTo(X(0) - 14, Y(0.8)); ctx.lineTo(X(0) - 24, sol); ctx.moveTo(X(0) - 14, Y(0.8)); ctx.lineTo(X(0) - 4, sol); ctx.moveTo(X(0) - 14, Y(1.45)); ctx.lineTo(X(0), Y(1.6)); ctx.stroke();
+  /* vols précédents */
+  for (j = 0; j < GP.vols.length; j++) {
+    var p = GP.vols[j]; if (GP.vol && p === GP.vol.path) continue;
+    ctx.strokeStyle = "rgba(180,190,220,.35)"; ctx.lineWidth = 2; ctx.setLineDash([5, 5]); ctx.beginPath();
+    for (i = 0; i < p.length; i++) { if (i) ctx.lineTo(X(p[i][0]), Y(p[i][1])); else ctx.moveTo(X(p[i][0]), Y(p[i][1])); }
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  var v = GP.vol;
+  if (!v) { texte(ctx, "Règle ton planeur, puis touche « Lancer! »", W / 2, H / 3, COL.muted, 16, "center"); return; }
+  ctx.strokeStyle = COL.jaune; ctx.lineWidth = 2.5; ctx.beginPath();
+  for (i = 0; i < v.path.length; i++) { if (i) ctx.lineTo(X(v.path[i][0]), Y(v.path[i][1])); else ctx.moveTo(X(v.path[i][0]), Y(v.path[i][1])); }
+  ctx.stroke();
+  /* le planeur */
+  var px = X(Math.min(16, v.x)), py = Y(v.y), pitch = v.gam + v.al;
+  ctx.save(); ctx.translate(px, py); ctx.rotate(-pitch);
+  ctx.fillStyle = "#f4f1e6"; ctx.strokeStyle = "#1b2440"; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  if (v.cfg.aile === 2) { ctx.moveTo(18, 0); ctx.lineTo(-14, -8); ctx.lineTo(-14, 4); ctx.closePath(); }
+  else if (v.cfg.aile === 1) { ctx.moveTo(16, 0); ctx.lineTo(4, -7); ctx.lineTo(-14, -7); ctx.lineTo(-16, 3); ctx.closePath(); }
+  else { ctx.moveTo(20, 0); ctx.lineTo(-16, -5); ctx.lineTo(-18, 3); ctx.closePath(); }
+  ctx.fill(); ctx.stroke();
+  for (i = 0; i < v.cfg.n; i++) { var cx2 = POS_G[v.cfg.pos].v > 0 ? 12 - i * 3 : (POS_G[v.cfg.pos].v < 0 ? -12 + i * 3 : 2 - i * 2); rond(ctx, cx2, 1, 2.2, "#9aa4b8"); }
+  ctx.restore();
+  /* forces (sauf à l’arrêt) */
+  if (!v.fini) {
+    var s = 46 / v.F.W, ux = Math.cos(v.gam), uy = Math.sin(v.gam);
+    fleche(ctx, px, py, -uy * v.F.L * s, -ux * v.F.L * s, COL.port, 4, "");
+    fleche(ctx, px, py, 0, v.F.W * s, COL.poids, 4, "");
+    fleche(ctx, px, py, -ux * v.F.D * s * 2.5, uy * v.F.D * s * 2.5, COL.trai, 4, "");
+    if (v.stNow) texte(ctx, "⚠️ décrochage!", px, py - 30, COL.rouge, 15, "center");
+  } else {
+    texte(ctx, fr(Math.min(16, v.x), 1) + " m · " + fr(v.t, 1) + " s", px, py - 22, COL.jaune, 16, "center");
+  }
+  texte(ctx, "bleu : portance · rouge : poids · violet : traînée (agrandie) · aucune poussée!", 12, 16, COL.muted, 12);
+}
+SIMS.push({cv: "cvPlaneur", draw: dessinerPlaneur, stop: gStop});
+
+/* ================= Code le pilote automatique ================= */
+var VARS_P = {alt: {t: "altitude", u: "m", vals: [950, 975, 1000, 1025, 1050]}, vv: {t: "vitesse verticale", u: "m/s", vals: [-2, -1, 0, 1, 2]}, vit: {t: "vitesse", u: "km/h", vals: [150, 160, 170, 180, 200, 220]}};
+var ACTS_P = {nh: {t: "lever le nez de", u: "°", vals: [0.25, 0.5, 1]}, nb: {t: "baisser le nez de", u: "°", vals: [0.25, 0.5, 1]}, pp: {t: "augmenter la puissance de", u: " %", vals: [2, 5, 10]}, pm: {t: "réduire la puissance de", u: " %", vals: [2, 5, 10]}};
+var PA = {av: new Avion(), regles: [], run: false, exec: false, raf: 0, last: 0, acc: 0, turb: false, dans: 0, fini: false, temps: 0, hist: []};
+function codeDefaut(){
+  PA.regles = [
+    {v: "alt", op: "<", val: 1000, a: "nb", n: 0.5},
+    {v: "alt", op: ">", val: 1000, a: "nb", n: 0.5},
+    {v: "vit", op: "<", val: 170, a: "pp", n: 5}
+  ];
+}
+function opts(liste, sel, fmt){ return liste.map(function(x){ return "<option value='" + x + "'" + (String(x) === String(sel) ? " selected" : "") + ">" + fmt(x) + "</option>"; }).join(""); }
+function rendreCode(){
+  var h = "<div class='bloc rpt'>🔁 Toujours répéter (chaque demi-seconde) :</div>";
+  PA.regles.forEach(function(r, i){
+    var V = VARS_P[r.v], Ac = ACTS_P[r.a];
+    h += "<div class='bloc si' data-i='" + i + "'>SI <select data-k='v' aria-label='Donnée'>" + opts(Object.keys(VARS_P), r.v, function(k){ return VARS_P[k].t; }) + "</select>" +
+      "<select data-k='op' aria-label='Comparaison'>" + opts(["<", ">"], r.op, function(x){ return x === "<" ? "&lt; (plus petite que)" : "&gt; (plus grande que)"; }) + "</select>" +
+      "<select data-k='val' aria-label='Valeur'>" + opts(V.vals, r.val, function(x){ return fr(x, 0) + " " + V.u; }) + "</select> ALORS " +
+      "<select data-k='a' aria-label='Action'>" + opts(Object.keys(ACTS_P), r.a, function(k){ return ACTS_P[k].t; }) + "</select>" +
+      "<select data-k='n' aria-label='Quantité'>" + opts(Ac.vals, r.n, function(x){ return fr(x, x < 1 ? 2 : 0) + Ac.u; }) + "</select>" +
+      "<button type='button' class='x' data-x='" + i + "' aria-label='Retirer la règle'>✕</button></div>";
+  });
+  $("pCode").innerHTML = h;
+}
+$("pCode").addEventListener("change", function(e){
+  var s = e.target, b = s.closest(".bloc"); if (!b) return;
+  var r = PA.regles[+b.getAttribute("data-i")], k = s.getAttribute("data-k");
+  if (k === "v") { r.v = s.value; r.val = VARS_P[r.v].vals[Math.floor(VARS_P[r.v].vals.length / 2)]; }
+  else if (k === "a") { r.a = s.value; r.n = ACTS_P[r.a].vals[1]; }
+  else if (k === "op") r.op = s.value;
+  else r[k] = +s.value;
+  rendreCode();
+});
+$("pCode").addEventListener("click", function(e){ var b = e.target.closest("[data-x]"); if (!b) return; PA.regles.splice(+b.getAttribute("data-x"), 1); rendreCode(); });
+$("pAjout").addEventListener("click", function(){ if (PA.regles.length >= 6) return; PA.regles.push({v: "vv", op: "<", val: 0, a: "nh", n: 0.5}); rendreCode(); });
+$("pGo").addEventListener("click", function(){
+  if (PA.exec) { PA.exec = false; this.textContent = "▶ Exécuter"; return; }
+  paReset(); PA.exec = true; this.textContent = "⏸ Arrêter"; paStart();
+});
+$("pTurb").addEventListener("click", function(){ PA.turb = !PA.turb; this.textContent = "🌪️ Turbulence : " + (PA.turb ? "oui" : "non"); PA.dans = 0; });
+$("pReset").addEventListener("click", function(){ codeDefaut(); rendreCode(); paReset(); PA.exec = false; $("pGo").textContent = "▶ Exécuter"; dessinerPilote(); });
+function paReset(){ PA.av.reset(1000, 50, 2, 0.4); PA.acc = 0; PA.dans = 0; PA.fini = false; PA.temps = 0; PA.hist = []; $("pJournal").innerHTML = ""; $("pProg").style.width = "0%"; $("pEtat").textContent = ""; }
+function journal(t){ var j = $("pJournal"); var d = document.createElement("div"); d.textContent = t; j.insertBefore(d, j.firstChild); while (j.children.length > 30) j.removeChild(j.lastChild); }
+function paStart(){ if (PA.run) return; PA.run = true; PA.last = 0; PA.raf = requestAnimationFrame(paBoucle); }
+function paStop(){ PA.run = false; if (PA.raf) cancelAnimationFrame(PA.raf); }
+function executerRegles(){
+  var av = PA.av, d = {alt: av.h, vv: av.vy, vit: av.V * 3.6}, blocs = document.querySelectorAll("#pCode .bloc.si"), i;
+  for (i = 0; i < blocs.length; i++) blocs[i].classList.remove("actif");
+  PA.regles.forEach(function(r, k){
+    var x = d[r.v], vrai = r.op === "<" ? x < r.val : x > r.val;
+    if (!vrai) return;
+    if (r.a === "nh") av.ang = clamp(av.ang + r.n, -4, 16);
+    if (r.a === "nb") av.ang = clamp(av.ang - r.n, -4, 16);
+    if (r.a === "pp") av.th = clamp(av.th + r.n / 100, 0, 1);
+    if (r.a === "pm") av.th = clamp(av.th - r.n / 100, 0, 1);
+    if (blocs[k]) blocs[k].classList.add("actif");
+    journal(fr(PA.temps, 1) + " s : " + VARS_P[r.v].t + " " + fr(x, r.v === "vv" ? 1 : 0) + " " + VARS_P[r.v].u + " " + r.op + " " + fr(r.val, 0) + " → " + ACTS_P[r.a].t + " " + fr(r.n, r.n < 1 ? 2 : 0) + ACTS_P[r.a].u + " (angle " + fr(av.ang, 2) + "°, puissance " + Math.round(av.th * 100) + " %)");
+  });
+}
+function paBoucle(ts){
+  if (!PA.run) return;
+  var dt = PA.last ? Math.min(0.05, (ts - PA.last) / 1000) : 0.016; PA.last = ts;
+  if (PA.exec && !PA.fini) {
+    var n = 6, k, av = PA.av, sdt = dt * 2 / n;
+    for (k = 0; k < n; k++) {
+      av.pas(sdt, PA.turb); PA.temps += sdt; PA.acc += sdt;
+      if (PA.acc >= 0.5) { PA.acc -= 0.5; executerRegles(); }
+    }
+    PA.hist.push(av.h); if (PA.hist.length > 400) PA.hist.shift();
+    var dedans = av.h >= 975 && av.h <= 1025;
+    PA.dans = dedans ? PA.dans + dt : 0;
+    $("pProg").style.width = clamp(PA.dans / 20 * 100, 0, 100) + "%";
+    var e = "Altitude " + nb(av.h) + " m · vitesse " + nb(av.V * 3.6) + " km/h";
+    if (av.h < 750 || av.h > 1250) { PA.fini = true; PA.exec = false; $("pGo").textContent = "▶ Exécuter"; e = "⚠️ L’avion est trop loin de 1000 m : le pilote humain reprend les commandes. Lis le journal pour trouver le problème."; }
+    else if (PA.dans >= 20) {
+      PA.fini = true; PA.exec = false; $("pGo").textContent = "▶ Exécuter";
+      if (PA.turb) { e = "🏆 Mission réussie avec la turbulence! Ton code garde l’avion à 1000 m."; confettis(90); }
+      else e = "👍 Ça fonctionne par temps calme. Active maintenant la turbulence et relance!";
+    }
+    $("pEtat").textContent = e;
+  }
+  dessinerPilote();
+  PA.raf = requestAnimationFrame(paBoucle);
+}
+function dessinerPilote(){
+  var A = ajuster($("cvPilote")); if (!A) return;
+  var ctx = A.ctx, W = A.w, H = A.h, av = PA.av, i;
+  var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, COL["ciel-h"]); g.addColorStop(1, COL["ciel-b"]);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  var pym = H / 320, cy = H / 2;
+  function Y(h){ return cy - (h - 1000) * pym; }
+  ctx.fillStyle = "rgba(0,230,118,.18)"; ctx.fillRect(0, Y(1025), W, Y(975) - Y(1025));
+  ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.setLineDash([6, 6]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, Y(1000)); ctx.lineTo(W, Y(1000)); ctx.stroke(); ctx.setLineDash([]);
+  texte(ctx, "1000 m (cible)", 8, Y(1000) - 10, "#ffffff", 12);
+  texte(ctx, "975 à 1025 m", 8, Y(975) + 12, "#b9ffd9", 12);
+  /* historique de l’altitude */
+  var x1 = W * 0.6;
+  ctx.strokeStyle = COL.jaune; ctx.lineWidth = 2.5; ctx.beginPath();
+  for (i = 0; i < PA.hist.length; i++) { var xx = x1 - (PA.hist.length - 1 - i) * (x1 / 400); if (i) ctx.lineTo(xx, Y(PA.hist[i])); else ctx.moveTo(xx, Y(PA.hist[i])); }
+  ctx.stroke();
+  if (PA.turb) { ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 2; for (i = 0; i < 6; i++) { var tx = (performance.now() / 4 + i * 140) % W, ty = 30 + i * 47 % (H - 60); ctx.beginPath(); ctx.moveTo(W - tx, ty); ctx.quadraticCurveTo(W - tx + 20, ty - 12, W - tx + 40, ty); ctx.stroke(); } }
+  var ay = clamp(Y(av.h || 1000), 14, H - 14);
+  dessinerAvionCote(ctx, x1, ay, 0.8, (av.ang || 2) * Math.PI / 180, null);
+  texte(ctx, nb(av.h || 1000) + " m", x1 + 60, ay, "#ffffff", 15);
+}
+SIMS.push({cv: "cvPilote", draw: dessinerPilote, start: function(){ dessinerPilote(); paStart(); }, stop: paStop});
+codeDefaut(); rendreCode(); paReset();
+
+/* ================= Les machines volantes et notre monde ================= */
+var IMPACTS = [
+  {t: "Les avions apportent nourriture et médicaments aux communautés du Grand Nord sans route", ic: "📦", q: "soc+", why: "Pour plusieurs communautés des Premières Nations et des Inuit, l’avion est le seul lien toute l’année : un effet très positif sur la société."},
+  {t: "Les vols rejettent du dioxyde de carbone (CO₂) qui contribue aux changements climatiques", ic: "🏭", q: "env-", why: "L’aviation produit environ 2,5 % du CO₂ émis par les humains dans le monde : un effet négatif sur l’environnement."},
+  {t: "Le bruit des avions dérange les gens qui habitent près des aéroports", ic: "🔊", q: "soc-", why: "C’est un effet local sur la société (le sommeil, la santé). Il touche aussi les animaux, alors on pourrait en discuter!", alt: "env-"},
+  {t: "Les avions-citernes combattent les feux de forêt", ic: "🔥", q: "env+", why: "Ils protègent les forêts et les animaux… et aussi les gens et les maisons. Les deux réponses positives se défendent.", alt: "soc+"},
+  {t: "Les avions-ambulances transportent les malades vers l’hôpital", ic: "🚑", q: "soc+", why: "Ils sauvent des vies, surtout dans les régions éloignées."},
+  {t: "Des drones surveillent les forêts, les glaciers et les animaux sauvages", ic: "🛰️", q: "env+", why: "Ces données aident à protéger l’environnement et à comprendre les changements climatiques."},
+  {t: "On a rasé des forêts et des milieux humides pour construire des aéroports", ic: "🪓", q: "env-", why: "Les habitats détruits réduisent la biodiversité : un effet négatif sur l’environnement."},
+  {t: "Les voyages permettent de revoir sa famille et de découvrir d’autres cultures", ic: "🧳", q: "soc+", why: "Les avions rapprochent les gens du monde entier."},
+  {t: "Les avions peuvent transporter, sans le vouloir, des espèces envahissantes", ic: "🐜", q: "env-", why: "Des insectes ou des graines voyagent dans les bagages ou le fret et menacent la biodiversité d’autres régions."},
+  {t: "Des avions électriques sont testés pour les courts trajets", ic: "🔋", q: "env+", why: "Si l’électricité vient de sources propres, ces avions pourraient réduire les émissions. C’est une technologie émergente."},
+  {t: "L’industrie aérospatiale donne des emplois à des dizaines de milliers de personnes au Canada", ic: "👷", q: "soc+", why: "Ingénieurs, techniciennes, pilotes, machinistes : beaucoup de métiers, dont des métiers spécialisés."}
+];
+var IM = {sel: -1};
+function impInit(){
+  IM.sel = -1;
+  var pile = $("impPile"); pile.innerHTML = "";
+  var qs = document.querySelectorAll("#impQuad .q ul"); for (var k = 0; k < qs.length; k++) qs[k].innerHTML = "";
+  melanger(IMPACTS.map(function(x, i){ return i; })).forEach(function(i){
+    var c = IMPACTS[i], b = document.createElement("button");
+    b.type = "button"; b.className = "carte"; b.setAttribute("data-i", i);
+    b.innerHTML = "<span class='ic'>" + c.ic + "</span>" + c.t;
+    b.addEventListener("click", function(){
+      IM.sel = IM.sel === i ? -1 : i;
+      var bs = pile.children; for (var j = 0; j < bs.length; j++) bs[j].classList.toggle("choisie", +bs[j].getAttribute("data-i") === IM.sel);
+      var q = document.querySelectorAll("#impQuad .q"); for (j = 0; j < q.length; j++) q[j].classList.toggle("cible", IM.sel >= 0);
+    });
+    pile.appendChild(b);
+  });
+  $("impRetro").textContent = "Touche une carte, puis une case du tableau.";
+}
+(function(){
+  var q = document.querySelectorAll("#impQuad .q");
+  for (var k = 0; k < q.length; k++) (function(z){
+    z.addEventListener("click", function(){
+      if (IM.sel < 0) return;
+      var c = IMPACTS[IM.sel], v = z.getAttribute("data-q"), carte = document.querySelector("#impPile .carte[data-i='" + IM.sel + "']");
+      if (v === c.q || v === c.alt) {
+        var li = document.createElement("li"); li.textContent = c.ic + " " + c.t; z.querySelector("ul").appendChild(li);
+        carte.remove(); $("impRetro").innerHTML = "✅ " + c.why; IM.sel = -1;
+        var all = document.querySelectorAll("#impQuad .q"); for (var j = 0; j < all.length; j++) all[j].classList.remove("cible");
+        if (!$("impPile").children.length) { confettis(70); $("impRetro").innerHTML += "<br>🏆 Tout est placé! Discutez : les avantages valent-ils les inconvénients? Que peut-on faire pour réduire les effets négatifs?"; }
+      } else {
+        carte.classList.remove("oups"); void carte.offsetWidth; carte.classList.add("oups");
+        var s1 = v.charAt(3) !== c.q.charAt(3), s2 = v.slice(0, 3) !== c.q.slice(0, 3);
+        $("impRetro").textContent = s2 ? "🤔 Réfléchis : cet effet touche-t-il surtout les gens ou la nature?" : (s1 ? "🤔 Est-ce un effet positif ou négatif?" : "🤔 Essaie une autre case.");
+      }
+    });
+  })(q[k]);
+})();
+impInit();
+
+var FICHES = [
+  {ic: "👩‍🔧", nom: "Elsie MacGill", resume: "la « reine des Hurricane », en Ontario", h: "<p>Elsie MacGill (1905-1980) est la première femme diplômée en génie électrique au Canada (Université de Toronto, 1927) et l’une des premières femmes ingénieures en aéronautique au monde. Elle a conçu le <b>Maple Leaf Trainer II</b>, un avion d’entraînement, en 1938.</p><p>Pendant la Seconde Guerre mondiale, à l’usine Canadian Car and Foundry de Fort William (aujourd’hui Thunder Bay, en Ontario), elle a dirigé la production de plus de 1 400 avions de chasse Hawker Hurricane. Elle a aussi adapté ces avions pour qu’ils volent dans le froid canadien (skis, dégivrage). Elle a fait tout cela en marchant avec des cannes, après avoir eu la polio.</p><p>Elle s’est battue toute sa vie pour les droits des femmes.</p>"},
+  {ic: "🛩️", nom: "Le Silver Dart, 1909", resume: "le premier vol motorisé au Canada", h: "<p>Le 23 février 1909, à Baddeck, en Nouvelle-Écosse, J. A. D. McCurdy pilote le <b>Silver Dart</b> au-dessus du lac Bras d’Or gelé : c’est le premier vol d’un avion motorisé au Canada. L’avion a été conçu par l’Aerial Experiment Association, un groupe fondé par Alexander Graham Bell.</p><p>À peine six ans plus tôt, en 1903, les frères Wright avaient réussi le premier vol motorisé contrôlé, aux États-Unis.</p><p><b>Pense-y :</b> quels essais et quelles erreurs ces inventeurs ont-ils dû faire? C’est le processus de design en ingénierie!</p>"},
+  {ic: "🛬", nom: "Des lignes aériennes autochtones", resume: "relier les communautés du Nord", h: "<p>Dans le Nord de l’Ontario et du Canada, beaucoup de communautés ne sont reliées au reste du pays que par avion, ou par des routes de glace l’hiver.</p><p>Des communautés autochtones ont fondé leurs propres compagnies aériennes. Par exemple, <b>Wasaya Airways</b> appartient à plusieurs Premières Nations du Nord-Ouest de l’Ontario, et <b>Air Inuit</b> appartient aux Inuit du Nunavik, au Québec. Elles transportent des passagers, de la nourriture, du courrier et des malades, et créent des emplois dans les communautés.</p><p>Avec les changements climatiques, les routes de glace durent moins longtemps : l’avion devient encore plus important.</p>"},
+  {ic: "🧑‍✈️", nom: "Des métiers de l’aviation", resume: "les STIM au travail", h: "<div class='ex'><span class='ic'>🧑‍✈️</span><span><b>Pilote</b> : contrôle l’avion en modifiant les quatre forces.</span></div><div class='ex'><span class='ic'>🔧</span><span><b>Technicienne ou technicien d’entretien d’aéronefs</b> : un métier spécialisé qui inspecte et répare les moteurs, les gouvernes et le train d’atterrissage.</span></div><div class='ex'><span class='ic'>🗼</span><span><b>Contrôleuse ou contrôleur de la circulation aérienne</b> : guide les avions pour qu’ils restent à bonne distance.</span></div><div class='ex'><span class='ic'>📐</span><span><b>Ingénieure ou ingénieur en aérospatiale</b> : conçoit et teste les ailes, les moteurs et les matériaux.</span></div><div class='ex'><span class='ic'>🌦️</span><span><b>Météorologue</b> : prévoit le vent, le givre et les orages pour les vols.</span></div><div class='ex'><span class='ic'>🎮</span><span><b>Télépilote de drone</b> : inspecte des ponts, cartographie des forêts, aide les secours.</span></div>"}
+];
+FICHES.forEach(function(f){
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "fiche";
+  b.innerHTML = "<span class='ic'>" + f.ic + "</span><span><b>" + f.nom + "</b>" + f.resume + "</span>";
+  b.addEventListener("click", function(){ b.classList.add("vue"); ouvrirModal("<h3 id='modalTitre'>" + f.ic + " " + f.nom + "</h3>" + f.h, ""); });
+  $("fiches").appendChild(b);
+});
+
+/* ================= Démarrage ================= */
+appliquerTheme();
+airMode(0);
+show(window.DEPART || 0);
+</script>
+</body>
+</html>
