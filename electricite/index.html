@@ -222,8 +222,8 @@ table.comp tr{cursor:pointer}
 
 /* ---------- Atelier ---------- */
 .atelier{display:grid;grid-template-columns:200px 1fr 300px;gap:14px;align-items:start}
-@media (max-width:1100px){.atelier{grid-template-columns:170px 1fr}.atelier .defis{grid-column:1 / -1}}
-@media (max-width:700px){.atelier{grid-template-columns:1fr}}
+@media (max-width:1100px){.atelier{grid-template-columns:190px minmax(0,1fr)}.atelier .defis{grid-column:1 / -1}}
+@media (max-width:700px){.atelier{grid-template-columns:minmax(0,1fr)} .atelier .palette{grid-template-columns:repeat(4,1fr);gap:6px} .atelier .outil{flex-direction:column;justify-content:center;gap:2px;padding:6px 2px;font-size:.78rem;text-align:center;line-height:1.2} .atelier .outil kbd{display:none}}
 .palette{display:grid;gap:8px}
 .outil{min-height:56px;border-radius:14px;border:2.5px solid var(--border);background:var(--soft);cursor:pointer;display:flex;align-items:center;gap:8px;padding:4px 10px;font-weight:800;font-size:.95rem;text-align:left}
 .outil canvas.ico{width:44px;height:30px;flex-shrink:0}
@@ -260,7 +260,7 @@ table.comp tr{cursor:pointer}
 .manivelle-info{display:flex;justify-content:space-between;font-weight:900;margin-top:6px}
 
 /* ---------- Appareils ---------- */
-.appareils{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.appareils{margin-bottom:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .app{min-height:104px;border-radius:16px;border:2.5px solid var(--border);background:var(--soft);cursor:pointer;font-weight:800;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
 .app .ic{font-size:2.3rem;line-height:1}
 .app.sel{border-color:var(--jaune);background:var(--pense)}
@@ -305,7 +305,7 @@ table.comp tr{cursor:pointer}
 .compteur{font-family:"Baloo 2",cursive;font-size:1.5rem}
 .plan li{list-style:none;margin:6px 0}
 .plan label{display:flex;gap:10px;align-items:center;min-height:48px;padding:6px 10px;border-radius:12px;background:var(--soft);cursor:pointer;font-weight:700}
-.plan input{width:26px;height:26px;accent-color:#00e676}
+.plan input{flex:none;width:26px;height:26px;accent-color:#00e676}
 #engagement{display:none;border:3px dashed var(--vert);border-radius:var(--r);padding:16px;margin-top:12px}
 #engagement.on{display:block}
 #engagement h3{color:var(--vert)}
@@ -355,6 +355,11 @@ table.comp tr{cursor:pointer}
   footer .nav{min-width:0;flex:1}
   #count{min-width:3.6em;font-size:1.1rem}
 }
+/* points de navigation : plus petits sur un portable, sur leur propre ligne sur une tablette */
+@media (max-width:1500px){#dots{gap:5px} #dots button{width:20px;height:20px}}
+@media (max-width:1340px){#dots{gap:4px} #dots button{width:16px;height:16px}}
+@media (max-width:1250px){header.band{flex-wrap:wrap} #dots{order:9;flex:1 0 100%;gap:8px} #dots button{width:22px;height:22px} header.band #son,header.band #voix{margin-left:auto}}
+@media (max-width:600px){header.band #son,header.band #voix{margin-left:0}}
 </style>
 <link rel="stylesheet" href="../commun/declic.css?v=2">
 </head>
@@ -379,7 +384,7 @@ table.comp tr{cursor:pointer}
     <div class="badge">⚡ Sciences et technologie · 6e année · Matière et énergie</div>
     <h1>L’électricité : des étincelles aux circuits</h1>
     <canvas id="eclair-hero" aria-hidden="true"></canvas>
-    <p class="grande-q">Grande question : « Comment l’électricité fait-elle fonctionner nos appareils, et comment l’utiliser de façon responsable? »</p>
+    <p class="grande-q">Grande question : « Comment l’électricité fait-elle fonctionner nos appareils, et comment l’utiliser de façon responsable? »</p>
   </div>
   <div class="grid2">
     <div>
@@ -415,7 +420,7 @@ table.comp tr{cursor:pointer}
     <div class="card">
       <h3>Défi en cercle</h3>
       <div class="rangee" style="flex-direction:column;align-items:stretch;gap:8px">
-        <div class="remarque" style="margin:0"><b class="t">1. Le cercle</b>Toute la classe se tient la main en cercle. Une élève est la « pile », un élève est l’« ampoule ».</div>
+        <div class="remarque" style="margin:0"><b class="t">1. Le cercle</b>Toute la classe se tient la main en cercle. Une élève est la « pile », un élève est l’« ampoule ».</div>
         <div class="remarque" style="margin:0"><b class="t">2. Le courant</b>La pile serre la main de sa voisine. Chaque personne passe la pression à la suivante. Quand la pression arrive à l’ampoule, elle lève les bras : elle s’allume!</div>
         <div class="remarque" style="margin:0"><b class="t">3. L’interrupteur</b>Au signal, une personne lâche la main. Que se passe-t-il pour l’ampoule?</div>
       </div>
@@ -465,7 +470,7 @@ table.comp tr{cursor:pointer}
           <div><span class="big"><span class="c-neg">− −</span></span>Charges semblables : elles <b>se repoussent</b>.</div>
         </div>
       </div>
-      <div class="pense"><b class="t">Je pense à voix haute</b>Les électrons ne sont pas créés par le frottement : ils <b>changent d’objet</b>. Les cheveux perdent des électrons et deviennent positifs; le ballon en gagne et devient négatif. Comme ces charges restent en place sur le ballon, on dit que c’est de l’électricité <b>statique</b> (« qui ne bouge pas »).</div>
+      <div class="pense"><b class="t">Je pense à voix haute</b>Les électrons ne sont pas créés par le frottement : ils <b>changent d’objet</b>. Les cheveux perdent des électrons et deviennent positifs; le ballon en gagne et devient négatif. Comme ces charges restent en place sur le ballon, on dit que c’est de l’électricité <b>statique</b> (« qui ne bouge pas »).</div>
       <div class="retiens"><b class="t">À retenir</b>L’<b>électricité statique</b>, c’est une accumulation de charges électriques à la surface d’un objet. Elle reste en place jusqu’à ce qu’elle se décharge d’un coup, souvent avec une petite étincelle.</div>
     </div>
   </div>
@@ -677,7 +682,7 @@ table.comp tr{cursor:pointer}
         <h3>L’électricité en Ontario (2024)</h3>
         <div class="mix" id="mix"></div>
         <div class="legende" id="mixLeg"></div>
-        <p class="small" style="margin-top:6px">Source : gouvernement de l’Ontario, « Ontario energy snapshot » (production d’électricité en 2024).</p>
+        <p class="small" style="margin-top:6px">Source : gouvernement de l’Ontario, « Ontario energy snapshot » (production d’électricité en 2024).</p>
       </div>
     </div>
   </div>
@@ -799,7 +804,7 @@ table.comp tr{cursor:pointer}
  <div class="wrap">
   <h2>🔁 Retour à la grande question</h2>
   <div class="card ouvert">
-    <p class="q">« Comment l’électricité fait-elle fonctionner nos appareils, et comment l’utiliser de façon responsable? »</p>
+    <p class="q">« Comment l’électricité fait-elle fonctionner nos appareils, et comment l’utiliser de façon responsable? »</p>
     <div class="rep"><b>Réponse possible :</b> Une source, comme une pile ou une centrale, transforme une forme d’énergie (chimique, mouvement de l’eau ou du vent, lumière du Soleil…) en énergie électrique. Quand le circuit est fermé, les électrons circulent dans des conducteurs jusqu’à l’appareil, qui transforme l’énergie électrique en lumière, en chaleur, en mouvement ou en son. Pour l’utiliser de façon responsable, on éteint ce qui ne sert pas, on choisit des appareils efficaces comme les DEL, et on tient compte des effets de la production d’électricité sur l’environnement, le climat et les communautés, dont les communautés autochtones.</div>
   </div>
   <div class="card ouvert">
@@ -1201,7 +1206,7 @@ ANIMS.push({cv: "eclair-hero", t: 0, prochain: 0, draw: function(dt){
     rond(ctx, x, y, 4, COL.elec);
   }
   /* ampoule au bout */
-  var g = ctx.createRadialGradient(w * .97, h * .3, 2, w * .97, h * .3, 34);
+  var g = ctx.createRadialGradient(w * .97, h * .3, 2, w * .97, h * .3, Math.min(34, w * .03));
   g.addColorStop(0, "rgba(255,240,150,.95)"); g.addColorStop(1, "rgba(255,240,150,0)");
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(w * .97, h * .3, 34, 0, Math.PI * 2); ctx.fill();
   if (!RM && this.t > this.prochain) { this.prochain = this.t + 2 + Math.random() * 3; this.flash = .18; }
@@ -1329,7 +1334,7 @@ Circuit.prototype.voisins = function(a, b){
   var ca = a % this.cols, ra = Math.floor(a / this.cols), cb = b % this.cols, rb = Math.floor(b / this.cols);
   return Math.abs(ca - cb) + Math.abs(ra - rb) === 1;
 };
-/* place une composante; pour une pile, « plus » = nœud de la borne + (par défaut b) */
+/* place une composante; pour une pile, « plus » = nœud de la borne + (par défaut b) */
 Circuit.prototype.poser = function(a, b, t, props){
   var e = {a: Math.min(a, b), b: Math.max(a, b), t: t, phase: 0, angle: 0};
   if (t === "pile") e.plus = b;
@@ -1356,7 +1361,7 @@ Circuit.prototype.importer = function(l){
   }
 };
 
-/* Est-ce que l’élément conduit, compte tenu des changements hypothétiques « over »? */
+/* Est-ce que l’élément conduit, compte tenu des changements hypothétiques « over »? */
 function etatElem(e, cle, over){
   var o = over && over[cle];
   if (o && o.retire) return null;
@@ -2384,7 +2389,7 @@ var DEFIS = [
   {nom: "Ventilateur et lumière", aide: "Un moteur et une ampoule avec la même pile, chacun avec son propre interrupteur.", test: function(c){ var ob = base(c), r = c.resoudre(ob), ms = liste(c, "moteur"), l = liste(c, "ampoule"), i, j; for (i = 0; i < ms.length; i++) for (j = 0; j < l.length; j++) { if (!marche(c, r, ms[i]) || !marche(c, r, l[j])) continue; if (controle(c, ob, ms[i], [l[j]]) && controle(c, ob, l[j], [ms[i]]) && memeSource(c, ob, [ms[i], l[j]])) return true; } return false; }},
   {nom: "La sonnette de porte", aide: "Une sonnerie qui sonne seulement quand on ferme l’interrupteur (le bouton de la porte).", test: function(c){ var ob = base(c), r = c.resoudre(ob), z = liste(c, "sonnerie"), i; for (i = 0; i < z.length; i++) if (marche(c, r, z[i]) && controle(c, ob, z[i], [])) return true; return false; }},
   {nom: "La maison", aide: "Trois ampoules avec la même pile. Chaque ampoule a son interrupteur, qui n’éteint qu’elle.", test: function(c){ var ob = base(c), r = c.resoudre(ob), l = liste(c, "ampoule"), on = [], i, j; for (i = 0; i < l.length; i++) if (marche(c, r, l[i])) on.push(l[i]); if (on.length < 3) return false; var bons = []; for (i = 0; i < on.length; i++) { var autres = []; for (j = 0; j < on.length; j++) if (j !== i) autres.push(on[j]); if (controle(c, ob, on[i], autres)) bons.push(on[i]); } return bons.length >= 3 && memeSource(c, ob, bons.slice(0, 3)); }},
-  {nom: "Le circuit brisé", aide: "Charge « Le circuit brisé » dans les exemples. Il a deux problèmes : trouve-les et répare-les pour allumer l’ampoule en toute sécurité.", test: function(c, r){ if (!AT.brise) return false; var l = liste(c, "ampoule"), p = liste(c, "pile"), i, ok = false; for (i = 0; i < p.length; i++) if (rapport(c.ar[p[i]], r.I[p[i]]).court) return false; for (i = 0; i < l.length; i++) if (marche(c, r, l[i])) ok = true; return ok; }}
+  {nom: "Le circuit brisé", aide: "Charge « Le circuit brisé » dans les exemples. Il a deux problèmes : trouve-les et répare-les pour allumer l’ampoule en toute sécurité.", test: function(c, r){ if (!AT.brise) return false; var l = liste(c, "ampoule"), p = liste(c, "pile"), i, ok = false; for (i = 0; i < p.length; i++) if (rapport(c.ar[p[i]], r.I[p[i]]).court) return false; for (i = 0; i < l.length; i++) if (marche(c, r, l[i])) ok = true; return ok; }}
 ];
 function afficherDefis(){
   var h = "", i, n = 0;
@@ -2414,7 +2419,7 @@ function verifierDefis(v){
     confettis(60); succes();
     ecrireStock("defis", AT.faits);
     var nbf = 0; for (i in AT.faits) nbf++;
-    etat("🌟 Défi réussi : « " + DEFIS[nouveau].nom + " »! " + (nbf === DEFIS.length ? "Tu as réussi tous les défis. Bravo, électricienne ou électricien en herbe!" : "Passe au défi suivant."), "ok");
+    etat("🌟 Défi réussi : « " + DEFIS[nouveau].nom + " »! " + (nbf === DEFIS.length ? "Tu as réussi tous les défis. Bravo, électricienne ou électricien en herbe!" : "Passe au défi suivant."), "ok");
     afficherDefis();
     return true;
   }
@@ -2981,7 +2986,7 @@ ANIMS.push({cv: "cvCode", draw: function(dt){
 var OUI = {t: "Oui", e: "👍"}, NON = {t: "Non", e: "👎"};
 var VOTES = {
   "v-act": {items: [
-    {q: "Dans le jeu, quand une personne lâche la main, qu’arrive-t-il à l’« ampoule »?", opts: [{t: "Elle reste allumée", e: "💡"}, {t: "Elle s’éteint", e: "🌑"}, {t: "Elle brille plus fort", e: "🌟"}], good: 1,
+    {q: "Dans le jeu, quand une personne lâche la main, qu’arrive-t-il à l’« ampoule »?", opts: [{t: "Elle reste allumée", e: "💡"}, {t: "Elle s’éteint", e: "🌑"}, {t: "Elle brille plus fort", e: "🌟"}], good: 1,
      why: "Elle s’éteint : le chemin est coupé, la pression ne peut plus faire le tour. En électricité, on appelle ça un <b>circuit ouvert</b>."},
     {q: "Le petit choc qu’on reçoit parfois en touchant une poignée de porte, est-ce de l’électricité?", opts: [OUI, NON], good: 0,
      why: "Oui! C’est de l’<b>électricité statique</b> : des charges accumulées sur ton corps qui se déchargent d’un coup. On va voir en quoi elle est différente de l’électricité de nos appareils."}
