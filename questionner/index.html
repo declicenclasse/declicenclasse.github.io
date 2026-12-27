@@ -806,7 +806,7 @@ function vueFiche() {
   if (sel("#exemple")) { sel("#exemple").onclick = function () { memoire.fiche = exemple(); garder(); vueFiche(); }; }
   sel("#copier").onclick = copier;
   sel("#imprimer").onclick = function () { sel("#imprime").innerHTML = ficheHtml(); window.print(); };
-  sel("#vider").onclick = function () { var b = sel("#vider"); if (b.getAttribute("data-sur")) { memoire.fiche = ficheVide(); garder(); vueFiche(); window.scrollTo(0, 0); } else { b.setAttribute("data-sur", "1"); b.textContent = "Oui, tout effacer"; plusTard(function () { if (sel("#vider")) { sel("#vider").removeAttribute("data-sur"); sel("#vider").textContent = "Vider la fiche"; } }, 5000); } };
+  sel("#vider").onclick = function () { var b = sel("#vider"); if (b.getAttribute("data-sur")) { if (Date.now() - b.getAttribute("data-sur") < 700) { return; } memoire.fiche = ficheVide(); garder(); vueFiche(); window.scrollTo(0, 0); } else { b.setAttribute("data-sur", Date.now()); b.textContent = "Oui, tout effacer"; plusTard(function () { if (sel("#vider")) { sel("#vider").removeAttribute("data-sur"); sel("#vider").textContent = "Vider la fiche"; } }, 5000); } };
 }
 function exemple() {
   return { titre: "Comparer des nombres décimaux (5e année, B1.5)", pb: "Place 0,7 et 0,45 sur une droite numérique. Lequel est le plus grand? Convaincs ton voisin.", fin: "Qu’est-ce qui marche à tout coup pour comparer deux nombres décimaux?",
@@ -872,7 +872,7 @@ sel("#plein").onclick = function () {
   if (!f) { bloque(); return; }
   try { p = f.call(r); if (p && p.catch) { p.catch(bloque); } } catch (x) { bloque(); }
 };
-function etiquettePlein() { sel("#plein span").textContent = pleinActif() ? "Quitter" : "Plein écran"; }
+function etiquettePlein() { sel("#plein span").textContent = pleinActif() ? "Quitter" : "Plein écran"; sel("#plein").setAttribute("aria-label", pleinActif() ? "Quitter le plein écran" : "Plein écran"); }
 document.addEventListener("fullscreenchange", etiquettePlein);
 document.addEventListener("webkitfullscreenchange", etiquettePlein);
 
