@@ -197,6 +197,26 @@ button{cursor:pointer}
 @media(max-width:620px){.groupe li>.qc{grid-column:1/-1}}
 .qc-sources{margin:0 0 16px;max-width:34em}.qc-sources summary{min-height:54px;display:flex;align-items:center;cursor:pointer;font-weight:800;text-decoration:underline;text-underline-offset:5px}
 .qc-sources ul{list-style:none;margin:0 0 12px;padding:0}.qc-sources a{color:#fff;display:flex;align-items:center;min-height:48px;text-underline-offset:4px}
+/* Les voyages du professeur Ouïdire : une planche de bande dessinée, une case par voyage. */
+.voyages{--v:3;background:#D8EFFC;border-radius:28px;padding:0 clamp(16px,2.6vw,40px) clamp(20px,2.4vw,34px);margin-top:clamp(0px,2vw,24px)}
+.voyages .hote{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,2.6vw,40px);align-items:end}
+.voyages .hote img{width:clamp(130px,13.5vw,186px);height:auto;margin-top:-22px;display:block}
+.voyages .hote div{align-self:center;padding-block:clamp(20px,2.4vw,34px)}
+.voyages h2{font-size:clamp(32px,4vw,58px);line-height:1.02;letter-spacing:-.03em}
+.voyages .hote p{margin:12px 0 0;font-size:clamp(18px,1.5vw,21px);max-width:36em;text-wrap:pretty}
+.voyages ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--v),minmax(0,1fr));gap:24px clamp(16px,1.8vw,26px)}
+.voyages li{position:relative}
+.voyages .case{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:5px solid var(--encre);border-radius:16px;background:#fff;transition:transform .2s cubic-bezier(.22,1,.36,1)}
+.voyages li:active .case{transform:scale(.985)}
+.voyages h3{font-size:clamp(24px,2vw,29px);line-height:1.12;margin-top:14px}
+.voyages a{color:inherit;text-decoration:none}
+.voyages a::after{content:"";position:absolute;inset:0;border-radius:16px}
+.voyages a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+.voyages a:focus-visible{outline:0;box-shadow:none}.voyages a:focus-visible::after{outline:4px solid var(--corail);outline-offset:4px}
+.voyages li p{margin:4px 0 0;line-height:1.4;text-wrap:pretty}
+.voyages li .infos{font-weight:800;font-size:17px}
+@media(max-width:980px){.voyages ol{grid-template-columns:minmax(0,1fr)}.voyages li{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);column-gap:22px;align-items:center}.voyages .nom h3{margin-top:0}}
+@media(max-width:620px){.voyages{border-radius:20px}.voyages .hote{gap:14px}.voyages .hote img{width:96px}.voyages .hote p{display:none}.voyages h2{font-size:clamp(27px,7.6vw,34px)}.voyages li{display:block}.voyages .nom h3{margin-top:12px}}
 .rien{max-width:34em}.rien p{margin:0 0 18px;font-size:21px}
 /* Dans un groupe, un outil filmé prend toute la largeur, image au-dessus. */
 .groupe li.filme{grid-template-columns:minmax(0,1fr) 54px}
@@ -242,6 +262,8 @@ button{cursor:pointer}
              sans concept, l'outil garde sa propre fiche
    but     : dans un groupe, quelques mots qui le distinguent des autres (sinon, « texte » est affiché)
    version : seulement pour un même outil offert à plusieurs niveaux : le même nom dans chacun les réunit sur une ligne
+   voyage  : seulement pour les voyages du professeur Ouïdire : une phrase courte. L'outil entre alors dans sa
+             section, en haut de la page ; déposer aussi l'image apercus/voyage-ID.webp (960 x 540)
    mots    : mots de recherche qui n'apparaissent pas dans la description
    ===================================================================== */
 var OUTILS = [
@@ -313,8 +335,9 @@ var OUTILS = [
   {id:"etats", nom:"Le laboratoire des états", texte:"On règle la température de l'eau et on regarde bouger ses particules.", matiere:"sciences", sujet:"Matière", concept:"matiere", but:"Régler la température, voir les particules", annees:[5], moments:["presenter"], mots:"états solide liquide gaz particules fusion ébullition énergie thermique", url:"etats/"},
   {id:"ponts", nom:"Le banc d'essai des ponts", texte:"On construit un pont, on le charge et on voit quelles pièces sont étirées ou écrasées.", matiere:"sciences", sujet:"Structures", concept:"forces", but:"Construire un pont, puis le charger", annees:[5], moments:["presenter","exercer"], mots:"forces compression tension treillis arc poutre charge structure ingénieur", url:"ponts/"},
   {id:"ingenieurs", nom:"Les ingénieurs de la nature", texte:"Carapace, toile, bambou : dix trouvailles de la nature qui résistent aux forces, et les inventions qui leur ressemblent.", matiere:"sciences", sujet:"Structures", concept:"forces", but:"Ce que la nature nous apprend", annees:[4,5], moments:["presenter","exercer"], mots:"biomimétisme animaux plantes forces compression tension flexion choc", url:"ingenieurs/"},
-  {id:"oreille", nom:"Voyage au creux de l'oreille", texte:"Une bande dessinée animée : le professeur Ouïdire rapetisse, entre dans l'oreille de Charlie et suit un son jusqu'au cerveau.", matiere:"sciences", sujet:"Lumière et son", annees:[4], moments:["presenter","exercer"], mots:"son oreille onde sonore vibration tympan osselets marteau enclume étrier cochlée cellules ciliées nerf auditif cerveau ouïe audition sens organes sensoriels grave aigu fort doux pavillon bande dessinée", url:"voyage-oreille/"},
-  {id:"goutte", nom:"Dans la peau d'une goutte", texte:"Une bande dessinée animée : le professeur Ouïdire devient une goutte d'eau, s'évapore, reste coincé dans un nuage et retombe en neige.", matiere:"sciences", sujet:"L'air et l'eau", annees:[2], moments:["presenter","exercer"], mots:"cycle de l'eau goutte flaque évaporation vapeur condensation nuage précipitation pluie neige flocon fonte collecte ruisseau rivière lac liquide solide gaz états de l'eau température thermomètre météo bande dessinée", url:"dans-la-peau-d-une-goutte/"},
+  {id:"oreille", voyage:"Il se fait minuscule et suit un son jusqu'au cerveau.", nom:"Voyage au creux de l'oreille", texte:"Une bande dessinée animée : le professeur Ouïdire rapetisse, entre dans l'oreille de Charlie et suit un son jusqu'au cerveau.", matiere:"sciences", sujet:"Lumière et son", annees:[4], moments:["presenter","exercer"], mots:"son oreille onde sonore vibration tympan osselets marteau enclume étrier cochlée cellules ciliées nerf auditif cerveau ouïe audition sens organes sensoriels grave aigu fort doux pavillon bande dessinée", url:"voyage-oreille/"},
+  {id:"goutte", voyage:"Il devient une goutte d'eau et fait le tour du cycle de l'eau.", nom:"Dans la peau d'une goutte", texte:"Une bande dessinée animée : le professeur Ouïdire devient une goutte d'eau, s'évapore, reste coincé dans un nuage et retombe en neige.", matiere:"sciences", sujet:"L'air et l'eau", annees:[2], moments:["presenter","exercer"], mots:"cycle de l'eau goutte flaque évaporation vapeur condensation nuage précipitation pluie neige flocon fonte collecte ruisseau rivière lac liquide solide gaz états de l'eau température thermomètre météo bande dessinée", url:"dans-la-peau-d-une-goutte/"},
+  {id:"bouchee", voyage:"Il devient une bouchée de sandwich et traverse le système digestif.", nom:"Le voyage d'une bouchée", texte:"Une bande dessinée animée : le professeur Ouïdire devient une bouchée de sandwich et traverse le système digestif, de la bouche jusqu'aux muscles.", matiere:"sciences", sujet:"Corps humain", concept:"corps", but:"La digestion : suivre une bouchée jusqu'aux muscles", annees:[5], moments:["presenter","exercer"], mots:"digestion système digestif corps humain organes bouche dents salive œsophage estomac foie pancréas vésicule biliaire bile intestin grêle villosités gros intestin bactéries nutriments absorption sang muscles énergie changement physique chimique enzymes sandwich bande dessinée", url:"le-voyage-d-une-bouchee/"},
   {id:"rayon", nom:"Le rayon voyageur", texte:"On guide un rayon de lumière avec des miroirs, de l'eau et du verre : une leçon en six étapes, 18 énigmes et un atelier libre.", matiere:"sciences", sujet:"Lumière et son", annees:[4], moments:["presenter","exercer"], mots:"lumière miroir réflexion réfléchie réfraction réfractée absorption absorbée ombre prisme arc-en-ciel couleurs loupe lentille lampe source propagation ligne droite angle optique énergie lumineuse émettre", url:"rayon-voyageur/"},
   {id:"valise", nom:"La valise de l'astronaute", texte:"La même valise, sur une balance et au bout d'un ressort, de la Terre à Neptune : une leçon en quatre étapes, 12 défis et un labo libre sur la masse et le poids.", matiere:"sciences", sujet:"L'espace", annees:[6], moments:["presenter","exercer"], mots:"espace système solaire planète lune mars jupiter masse poids newton kilogramme gravité force gravitationnelle dynamomètre balance comète astéroïde météoroïde satellite astronaute", url:"valise-astronaute/"},
   {id:"malin", nom:"Plus malin que fort", texte:"De petits écureuils déplacent une énorme roche avec une rampe, un levier, des poulies et des roues : une leçon en six étapes, 12 défis et un labo libre, avec les consignes à écouter.", matiere:"sciences", sujet:"Machines simples", concept:"forces", but:"Déplacer une roche avec des machines simples", annees:[2,4], moments:["presenter","exercer"], mots:"machine simple levier plan incliné rampe poulie roue essieu vis coin force soulever déplacer appui mouvement écureuil", url:"plus-malin-que-fort/"},
@@ -375,6 +398,7 @@ function poisson(x,y,f,sens,k){return "<g transform='translate("+x+" "+y+") scal
 function sapin(x,y,k){return "<g transform='translate("+x+" "+y+") scale("+k+")'>"+r(-5,-12,10,14,"#6B3F1D")+p("M0 -96 L26 -50 L14 -50 L36 -10 L-36 -10 L-14 -50 L-26 -50Z","#1E5B46")+"</g>";}
 function fraction(x,y,a,b,f){return t(x,y-5,19,a,f)+p("M"+(x-11)+" "+y+"h22","none",trait(f,2.5))+t(x,y+19,19,b,f);}
 var SCENES = {
+  bouchee:["#FFE3DA",function(){var o="M60 118C52 30 220 30 212 118Z";return p("M-300 210C-60 180 260 186 760 176V400H-300Z","#F2D9B0",trait(E,7))+p("M62 176H210V194C210 206 62 206 62 194Z","#D9A05B",trait(E,8))+p("M50 160H222L200 180H150L132 200L112 180H70Z","#FFD24A",trait(E,7))+p("M44 152C58 126 78 164 98 140C116 122 134 164 154 140C172 122 190 160 210 138C224 128 234 146 228 158H48Z","#7CC36B",trait(E,7))+p("M52 142C44 26 228 26 220 142Z","#F9E3B4",trait(E,8))+c(112,98,17,"#fff",trait("#E77F24",7))+c(160,98,17,"#fff",trait("#E77F24",7))+c(115,100,5.5,E)+c(157,100,5.5,E)+p("M136 124C122 112 100 120 92 134C110 142 126 138 136 130C146 138 162 142 180 134C172 120 150 112 136 124Z","#fff",trait(E,5))+p("M286 46C290 86 270 104 276 132C282 158 330 150 356 134C392 110 380 66 344 64C324 64 316 78 314 46Z","#F4877F",trait(E,8))+p("M276 132C268 158 292 176 318 172S372 176 366 196S300 196 290 212","none",trait(E,20))+p("M276 132C268 158 292 176 318 172S372 176 366 196S300 196 290 212","none",trait("#FF9FB0",8));}],
   goutte:["#D8EFFC",function(){return p("M-300 200C-120 160 160 172 400 156C560 146 660 160 760 170V400H-300Z","#8ACB7C",trait(E,7))+p("M262 84C240 84 232 58 254 48C258 22 296 16 308 36C326 20 356 32 354 56C378 62 372 88 350 88C330 98 282 98 262 84Z","#fff",trait(E,6))+p("M286 108v16M314 112v18M342 108v16","none",trait("#4DB9DC",8))+p("M136 14C156 62 206 104 206 152C206 192 174 214 136 214C98 214 66 192 66 152C66 104 116 62 136 14Z","#8FDDF1",trait(E,8))+p("M182 124C190 138 192 152 188 166","none",trait("#fff",8))+c(114,140,15,"#fff",trait("#E77F24",7))+c(158,140,15,"#fff",trait("#E77F24",7))+c(116,142,5,E)+c(156,142,5,E)+p("M136 164C122 154 102 160 94 174C112 180 126 178 136 170C146 178 160 180 178 174C170 160 150 154 136 164Z","#fff",trait(E,5));}],
   oreille:["#D8EFFC",function(){return "<g transform='translate(-22 12)'>"+p("M46 78Q66 110 46 142M78 62Q108 110 78 158M110 46Q150 110 110 174","none",trait(E,17))+p("M46 78Q66 110 46 142M78 62Q108 110 78 158M110 46Q150 110 110 174","none",trait("#E8590C",8))+p("M196 118C174 76 184 24 244 20C306 18 330 74 306 122C292 150 294 196 252 200C218 202 214 164 196 118Z","#D79A68",trait(E,7))+p("M206 78C214 44 280 38 288 82C292 112 266 124 262 150C260 170 244 176 234 166","none",trait(E,6))+c(236,112,17,"#5A2E2A",trait(E,5))+p("M340 176C318 150 330 108 368 104C404 102 414 140 394 160C376 176 352 164 356 144C360 128 380 128 380 142","none",trait(E,17))+p("M340 176C318 150 330 108 368 104C404 102 414 140 394 160C376 176 352 164 356 144C360 128 380 128 380 142","none",trait("#8AD5E2",8))+"</g>";}],
   valise:["#E4E6F5",function(){return c(316,72,48,"#5AA9E6",trait(E,6))+p("M284 58Q300 30 324 50T312 88Q288 92 284 58Z","#6DBE6A")+p("M0 178Q200 150 400 178V240H0Z","#C6CAD8",trait(E,6))+c(60,212,14,"#A3A9BD")+c(330,214,18,"#A3A9BD")+p("M150 66V48Q150 34 164 34H206Q220 34 220 48V66","none",trait(E,11))+r(96,64,178,116,"#FF8A3D","rx='18' "+trait(E,7))+p("M132 66V178M238 66V178","none",trait("#8A3B12",9))+r(150,92,70,38,"#fff","rx='10' "+trait(E,5))+"<text x='185' y='121' font-size='27' font-weight='800' text-anchor='middle' fill='"+E+"'>kg</text>";}],
@@ -574,6 +598,18 @@ function afficher(){
       + "<button type='button' class='garder' data-id='" + o.id + "' aria-pressed='" + garde + "' aria-label='Garder " + o.nom.split("'").join("&#39;") + " dans mes outils'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M6 3.5h12v17l-6-4.6-6 4.6z'/></svg></button></div>"
       + "<p>" + o.texte + "</p><p class='infos'>" + (o.matiere === "toutes" ? "" : MATIERES[o.matiere] + ", ") + (o.matiere === "toutes" ? o.sujet : o.sujet.charAt(0).toLowerCase() + o.sujet.slice(1)) + " · " + annees(o.annees).split(" ").join(" ") + "</p>" + quebec([o.id]) + "</article>";
   }).join("") + "</div>";}
+  /* La série du professeur Ouïdire ouvre la page ; dès qu'un filtre est choisi, chaque voyage est dans la liste normale. */
+  function voyages(){
+    var l = visibles.filter(function(o){return o.voyage;}).sort(function(a,b){return a.annees[0] - b.annees[0];});
+    if(l.length < 2){return "";}
+    return "<section class='voyages' style='--v:" + (l.length === 4 ? 2 : Math.min(l.length,3)) + "' aria-labelledby='voyages-titre'><div class='hote'><img src='apercus/ouidire.webp' alt='' width='367' height='575'><div><h2 id='voyages-titre'>Les voyages du professeur Ouïdire</h2>"
+      + "<p>Il change de forme, plonge dans un phénomène et ta classe avance avec lui, case par case. Des bandes dessinées animées, avec sa voix, des missions et de vraies photos.</p></div></div><ol>"
+      + l.map(function(o){
+        return "<li><img class='case' src='apercus/voyage-" + o.id + ".webp' alt='' width='960' height='540' loading='lazy'><div><div class='nom'><h3><a " + lien(o) + ">" + o.nom + "</a></h3>"
+          + "<button type='button' class='garder' data-id='" + o.id + "' aria-pressed='" + (favoris.indexOf(o.id) > -1) + "' aria-label='Garder " + o.nom.split("'").join("&#39;") + " dans mes outils'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M6 3.5h12v17l-6-4.6-6 4.6z'/></svg></button></div>"
+          + "<p>" + o.voyage + "</p><p class='infos'>" + o.sujet + " · " + annees(o.annees).split(" ").join("\u00a0") + "</p></div></li>";
+      }).join("") + "</ol></section>";
+  }
   var ordre = ["maths","francais","sciences"].filter(function(k){return MATIERES[k];});
   Object.keys(MATIERES).forEach(function(k){if(ordre.indexOf(k) < 0 && k !== "toutes"){ordre.push(k);}}); ordre.push("toutes");
   var groupes = [], seuls = [];
@@ -584,7 +620,7 @@ function afficher(){
   });
   if(seuls.length === 1){groupes.push([MATIERES[seuls[0].matiere], seuls]);}
   else if(seuls.length){groupes.push(["Autres matières", seuls]);}
-  $("mosaique").innerHTML = liste.length ? (filtre ? fiches(liste) : groupes.map(function(x){
+  $("mosaique").innerHTML = liste.length ? (filtre ? fiches(liste) : voyages() + groupes.map(function(x){
     return "<h2 class='matiere-t'>" + x[0] + "<span>" + x[1].length + (x[1].length > 1 ? " outils" : " outil") + "</span></h2>" + fiches(x[1]);
   }).join("")) : "<div class='rien'><p>" + (etat.favoris && !favoris.length ? "Tu n'as encore rien gardé. Touche le signet sur l'image d'un outil pour le retrouver ici." : "Essaie un mot plus court ou retire un filtre.") + "</p><button type='button' class='btn' id='effacer'>Voir tous les outils</button></div>";
   guetter();
@@ -634,7 +670,7 @@ $("mosaique").addEventListener("click",function(e){
   favoris = favoris.filter(function(x){return ids.indexOf(x) < 0;});
   if(i < 0){favoris = favoris.concat(ids);}
   try{localStorage.setItem("declic.favoris",JSON.stringify(favoris));}catch(err){}
-  b.setAttribute("aria-pressed", i < 0);
+  Array.prototype.forEach.call(document.querySelectorAll("#mosaique .garder"),function(x){if(x.dataset.id === b.dataset.id){x.setAttribute("aria-pressed", i < 0);}});
   if(etat.favoris){afficher();}
 });
 afficher();
