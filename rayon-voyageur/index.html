@@ -881,6 +881,8 @@ function Carte(cadre, opt) {
     if (window.gsap) { window.gsap.killTweensOf(p); }
     prise = { i: i, tour: !!h || !p.bouge, a0: p.a || 0, m0: Math.atan2(m.y - p.y, m.x - p.x) * 180 / Math.PI, dx: p.x - m.x, dy: p.y - m.y, id: ev.pointerId, bouge: false };
     moi.choisir(i); try { svg.setPointerCapture(ev.pointerId); } catch (e) { } ev.preventDefault();
+    /* Le clic donne aussi le clavier à la pièce : les flèches agissent tout de suite. */
+    g = svg.querySelector("[data-p='" + i + "'][tabindex]"); if (g && g.focus) { g.focus({ preventScroll: true }); }
     if (opt.saisie) { opt.saisie(moi); }
   });
   svg.addEventListener("pointermove", function (ev) {
@@ -1152,7 +1154,7 @@ function Carte(cadre, opt) {
       if (ok && !$(".plein-b", z.cmd)) { html(z.cmd, z.suite()); html($(".retour", z.corps), "<p class='indice'>Les trois lumières ensemble donnent du blanc. L’écran d’une tablette fabrique toutes ses couleurs de cette façon.</p>"); }
     }
     function pt(ev) { var m = svg.getScreenCTM ? svg.getScreenCTM() : null, i; if (!m) { return { x: 0, y: 0 }; } i = m.inverse(); return { x: ev.clientX * i.a + i.e, y: ev.clientY * i.d + i.f }; }
-    svg.addEventListener("pointerdown", function (ev) { var m = pt(ev), i, b = -1, d = 1e9, e; for (i = 0; i < c.length; i++) { e = Math.pow(c[i].x - m.x, 2) + Math.pow(c[i].y - m.y, 2); if (e < R * R && e < d) { d = e; b = i; } } if (b < 0) { return; } prise = { i: b, dx: c[b].x - m.x, dy: c[b].y - m.y, id: ev.pointerId }; try { svg.setPointerCapture(ev.pointerId); } catch (x) { } ev.preventDefault(); });
+    svg.addEventListener("pointerdown", function (ev) { var m = pt(ev), i, b = -1, d = 1e9, e; for (i = 0; i < c.length; i++) { e = Math.pow(c[i].x - m.x, 2) + Math.pow(c[i].y - m.y, 2); if (e < R * R && e < d) { d = e; b = i; } } if (b < 0) { return; } prise = { i: b, dx: c[b].x - m.x, dy: c[b].y - m.y, id: ev.pointerId }; e = svg.querySelector("[data-c='" + b + "']"); if (e && e.focus) { e.focus({ preventScroll: true }); } try { svg.setPointerCapture(ev.pointerId); } catch (x) { } ev.preventDefault(); });
     svg.addEventListener("pointermove", function (ev) { var m; if (!prise || prise.id !== ev.pointerId) { return; } m = pt(ev); c[prise.i].x = Math.max(80, Math.min(1120, m.x + prise.dx)); c[prise.i].y = Math.max(80, Math.min(720, m.y + prise.dy)); maj(); });
     ["pointerup", "pointercancel"].forEach(function (n) { svg.addEventListener(n, function () { prise = null; }); });
     svg.addEventListener("keydown", function (ev) { var g = ev.target.closest("[data-c]"), v = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] }[ev.key], i; if (!g || !v) { return; } ev.preventDefault(); i = +g.getAttribute("data-c"); c[i].x = Math.max(80, Math.min(1120, c[i].x + v[0])); c[i].y = Math.max(80, Math.min(720, c[i].y + v[1])); maj(); });
