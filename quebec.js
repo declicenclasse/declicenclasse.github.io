@@ -222,6 +222,7 @@ var LIENS = {
   correcteur:"hPonct aDet aAdj aVerbe", gestes:"aAdj aVerbe aEtre aPP lHomo", courant:"aDet aAdj aVerbe aEtre aPP",
   labo:"hFonc hSuj hCP hDed hNeg gCV", fonderie:"hCoord hSub xMarq", apprenti:"oM aAdj aVerbe aPP", proces:"lHomo",
   trainverbes:"kRad kTemps kComp aVerbe", forge:"kRad kTemps kComp aVerbe", "atelier-mots":"lDer lPref lSuf lFam",
+  cap:"nComp nCmp sChoix fEquiv oSuite mPer gCart1 tInt tMoy pPred cInf cMots",
   detectives:"cInf cMots cRes cBris", hamburger:"xPar xIntro xOrd", pont:"xMarq hSub", lumi:"rVoc rGN rSuj lHomo",
   tamis:"rGN rSuj rMuet lHomo", petitemachine:"hFonc hLieu wAdj rGr", machinephrases:"hSuj hCP hCause hVirg gCN",
   poesie:"jSon jImg rVoc rGN",
