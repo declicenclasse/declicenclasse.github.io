@@ -57,7 +57,7 @@ button{cursor:pointer}
 <section class="large vedette" id="vedette" aria-labelledby="vedette-titre" hidden></section>
 </header>
 <style>
-/* L'outil vedette du jour. Le bandeau est resserré pour garder la recherche à portée. */
+/* L'outil vedette. Le bandeau est resserré pour garder la recherche à portée. */
 .tete .intro{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);padding-block:clamp(16px,2vw,28px) 20px}
 .tete h1{font-size:clamp(40px,5vw,72px)}
 .tete p{margin-top:16px}
@@ -562,44 +562,36 @@ $("mosaique").addEventListener("click",function(e){
 });
 afficher();
 
-/* ---------- L'outil vedette du jour ----------
+/* ---------- L'outil vedette ----------
    Rien à entretenir : la vedette est pigée dans OUTILS, parmi les outils qui ont une adresse.
-   Elle change à minuit, heure de l'Ontario, et reste la même pour tout le monde toute la journée.
-   Chaque outil passe une fois avant qu'un autre revienne. Ajouter ou retirer un outil commence un nouveau tour. */
-function jourOntario(){
-  var d = new Date(), v = {};
-  try{
-    new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto", year:"numeric", month:"numeric", day:"numeric"}).formatToParts(d).forEach(function(x){v[x.type] = Number(x.value);});
-  }catch(e){v = {year:d.getFullYear(), month:d.getMonth() + 1, day:d.getDate()};}
-  return Math.floor(Date.UTC(v.year, v.month - 1, v.day) / 864e5);
+   Elle change à chaque visite et reste en place tant que la page est ouverte.
+   L'appareil retient les outils déjà montrés : chacun passe une fois avant qu'un autre revienne,
+   et deux vedettes de suite ne sont pas de la même matière, tant qu'il en reste d'autres. */
+function pigerVedette(){
+  var vus = [];
+  try{vus = JSON.parse(localStorage.getItem("declic.vedettes")) || [];}catch(e){}
+  if(!Array.isArray(vus)){vus = [];}
+  var dernier = vus[vus.length - 1], avant = visibles.filter(function(o){return o.id === dernier;})[0];
+  var reste = visibles.filter(function(o){return vus.indexOf(o.id) < 0;});
+  if(!reste.length){vus = []; reste = visibles.filter(function(o){return o.id !== dernier;});}
+  if(!reste.length){reste = visibles;}
+  var ailleurs = reste.filter(function(o){return !avant || o.matiere !== avant.matiere;});
+  if(ailleurs.length){reste = ailleurs;}
+  var o = reste[Math.floor(Math.random() * reste.length)];
+  if(o){try{localStorage.setItem("declic.vedettes",JSON.stringify(vus.concat(o.id)));}catch(e){}}
+  return o;
 }
-/* Ordre du tour : mélangé à partir des « id », puis les matières sont réparties également. */
-function tourVedettes(){
-  function brasse(s){var n = 2166136261, i; for(i = 0; i < s.length; i++){n = Math.imul(n ^ s.charCodeAt(i), 16777619);} n = Math.imul(n ^ (n >>> 15), 2246822507); return (n ^ (n >>> 13)) >>> 0;}
-  var rang = [];
-  Object.keys(MATIERES).forEach(function(m){
-    var l = visibles.filter(function(o){return o.matiere === m;}).sort(function(a,b){return brasse(a.id) - brasse(b.id);});
-    l.forEach(function(o,i){rang.push({o:o, r:(i + (brasse(m) % 997) / 997) / l.length});});
-  });
-  return rang.sort(function(a,b){return a.r - b.r || (a.o.id < b.o.id ? -1 : 1);}).map(function(x){return x.o;});
-}
-var jourAffiche = null;
 function montrerVedette(){
-  var j = jourOntario(), tour = tourVedettes();
-  if(j === jourAffiche || !tour.length){return;}
-  jourAffiche = j;
-  var o = tour[j % tour.length], sc = SCENES[o.id] || ["#CFDCFF",function(){return t(200,150,90,o.nom.charAt(0));}], d = new Date(j * 864e5);
-  var date = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"][d.getUTCDay()] + " " + (d.getUTCDate() === 1 ? "1er" : d.getUTCDate()) + " " + ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"][d.getUTCMonth()];
+  var o = pigerVedette();
+  if(!o){return;}
+  var sc = SCENES[o.id] || ["#CFDCFF",function(){return t(200,150,90,o.nom.charAt(0));}];
   $("vedette").innerHTML = "<div class='affiche'><div class='scene' style='background:" + sc[0] + "'><svg viewBox='0 0 400 240' aria-hidden='true'>" + sc[1]() + "</svg></div>"
-    + "<div class='mots'><h2 id='vedette-titre'>L'outil vedette du jour, <span>" + date + "</span></h2><h3>" + o.nom + "</h3><p>" + o.texte + "</p>"
+    + "<div class='mots'><h2 id='vedette-titre'>L'outil vedette</h2><h3>" + o.nom + "</h3><p>" + o.texte + "</p>"
     + "<p class='infos'>" + (o.matiere === "toutes" ? o.sujet : MATIERES[o.matiere]) + " · " + annees(o.annees).split(" ").join(" ") + "</p></div>"
     + "<a class='ouvrir' target='_blank' rel='noopener' href='" + encodeURI(decodeURI(o.url)).split("'").join("%27") + "' aria-label='Ouvrir l&#39;outil : " + o.nom.split("'").join("&#39;") + "'>Ouvrir l'outil<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M5 12h14M13 6l6 6-6 6'/></svg></a></div>";
   $("vedette").hidden = false;
 }
 montrerVedette();
-/* Une page restée ouverte sur le tableau passe à la vedette suivante après minuit. */
-setInterval(montrerVedette, 60000);
-document.addEventListener("visibilitychange", montrerVedette);
 
 /* ---------- Le déclic : la flèche clique, l'ampoule s'allume, la lumière remplit la page ---------- */
 var calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
