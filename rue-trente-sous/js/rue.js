@@ -1021,7 +1021,7 @@ function dessinerRue() {
   var an = MEM.an || 0;
   rendre(el("rue"), ORDRE.map(function (id) {
     var A = actDe(id), ouvert = !an || A.an.indexOf(an) >= 0, a = A.an;
-    return h("button.magasin" + (ouvert ? "" : ".ferme"), { on: function (e) { versPorte(e.currentTarget, id); }, "data-id": id }, [h("span.facade", { html: svg("0 0 200 420", FACADES[id]()).replace("<svg ", "<svg preserveAspectRatio='xMidYMax meet' "), "aria-hidden": "true" }), h("span.trottoir", [h("b", A.nom), h("span", A.court), h("em", (a.length > 1 ? rang(a[0]) + " à " + rang(a[a.length - 1]) : rang(a[0])) + " année")])]);
+    return h("button.magasin" + (ouvert ? "" : ".ferme"), { on: function (e) { versPorte(e.currentTarget, id); }, "data-id": id }, [h("span.facade", { html: svg("0 0 200 420", FACADES[id]()).replace("<svg ", "<svg preserveAspectRatio='xMidYMax meet' "), "aria-hidden": "true" }), h("span.trottoir", [h("b", A.nom), h("span", A.court), h("em", (a.length > 1 ? rang(a[0]) + (a.length > 2 ? " à " : " et ") + rang(a[a.length - 1]) : rang(a[0])) + " année")])]);
   }));
   rendre(el("annees"), [h("span", "Mon année"), h("div.seg", [0, 1, 2, 3, 4, 5, 6].map(function (n) { return bt(n ? rang(n) : "Toutes", "", function () { MEM.an = n; garder(); bruit("pas"); dessinerRue(); }, { "aria-pressed": an == n ? "true" : "false" }); }))]);
 }
