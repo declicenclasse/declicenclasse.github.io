@@ -1486,7 +1486,7 @@ function dessinerForces(){
   fleche(ctx, cx, cy, 0, F.W * s, COL.poids, 7, "poids");
   fleche(ctx, cx + 70, cy - 10, ux * F.T * s * 2.2, -uy * F.T * s * 2.2, COL.pous, 7, "poussée");
   fleche(ctx, cx - 70, cy, -ux * F.D * s * 2.2, uy * F.D * s * 2.2, COL.trai, 7, "traînée");
-  texte(ctx, "Les flèches de poussée et de traînée sont agrandies pour être visibles.", 12, H - 14, "#ffffff", 12);
+  texte(ctx, "Les flèches de poussée et de traînée sont agrandies pour être visibles.", 12, H - 14, COL.text, 12);
 }
 SIMS.push({cv: "cvForces", draw: dessinerForces, start: fsStart, stop: fsStop});
 fsReset();
@@ -1648,7 +1648,7 @@ function dessinerSouffle(dt){
     ctx.strokeStyle = "#ff6fb5"; ctx.beginPath(); bas.forEach(function(q, k){ if (k) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y); }); ctx.stroke();
     for (i = 0; i < SF.rangee.length; i++) { p = SF.rangee[i]; if (p.vivant) rond(ctx, p.x, p.y, 5, p.cote === -1 ? "#ff6fb5" : "#ffd60a"); }
     var te = versEcran(Cx(2, 0));
-    if (hauts.length && bas.length && hauts[0].x > te[0] - 40 && hauts[0].x < te[0] + sc * 1.5) texte(ctx, "Le jaune (dessus) arrive avant le rose (dessous)!", 12, 22, "#ffd60a", 15);
+    if (hauts.length && bas.length && hauts[0].x > te[0] - 40 && hauts[0].x < te[0] + sc * 1.5) texte(ctx, "Le jaune (dessus) arrive avant le rose (dessous)!", 12, 22, COL.text, 15);
   }
   /* l’aile */
   ctx.beginPath();
@@ -1671,8 +1671,8 @@ function dessinerSouffle(dt){
   var bf = versEcran(Cx(2.1, 0));
   if (!stall && SF.cl > 0.1) fleche(ctx, bf[0] + 14, bf[1] + 6, sc * 0.9, sc * 0.9 * Math.tan(clamp(SF.cl * 0.12, 0, 0.6)), COL.air, 5, "");
   if (!stall && SF.cl > 0.1) texte(ctx, "air dévié vers le bas", W - 10, bf[1] + 6 + sc * 0.9 * Math.tan(clamp(SF.cl * 0.12, 0, 0.6)) + 26, COL.air, 14, "right");
-  fleche(ctx, 18, cy + H * 0.36, 70, 0, "rgba(255,255,255,.8)", 4, "vent");
-  if (SF.vue > 0) { texte(ctx, "bleu : pression basse", 12, H - 30, "#7fb4ff", 13); texte(ctx, "rouge : pression haute", 12, H - 12, "#ff8a8a", 13); }
+  fleche(ctx, 18, cy + H * 0.36, 70, 0, COL.text, 4, "vent");
+  if (SF.vue > 0) { texte(ctx, "bleu : pression basse", 12, H - 30, COL.port, 13); texte(ctx, "rouge : pression haute", 12, H - 12, COL.poids, 13); }
 }
 SIMS.push({cv: "cvAile", draw: function(){ dessinerSouffle(0); }, start: sfStart, stop: sfStop});
 sfCtrl();
@@ -1833,7 +1833,7 @@ function dessiner3D(){
   if (Math.abs(P3.dA) > 5 * R) { var sgn = P3.dA > 0 ? 1 : -1; forceSur([-0.5, 3.8, 0], [0, 0, 1.6 * sgn], COL.port); forceSur([-0.5, -3.8, 0], [0, 0, -1.6 * sgn], COL.port); }
   if (Math.abs(P3.dE) > 5 * R) forceSur([-4.3, 0, 0.25], [0, 0, -1.5 * (P3.dE > 0 ? 1 : -1)], COL.port);
   if (Math.abs(P3.dR) > 5 * R) forceSur([-4.4, 0, 1.1], [0, 1.5 * (P3.dR > 0 ? 1 : -1), 0], COL.port);
-  texte(ctx, "jaune : ailerons · bleu : profondeur · turquoise : direction", 12, H - 14, "#ffffff", 13);
+  texte(ctx, "jaune : ailerons · bleu : profondeur · turquoise : direction", 12, H - 14, COL.text, 13);
 }
 SIMS.push({cv: "cv3d", draw: function(){ dessiner3D(0); }, start: function(){ dessiner3D(0); }, stop: p3Stop});
 
@@ -1972,7 +1972,7 @@ function dessinerOiseau(dt){
   /* forces */
   var Lf = m === 0 ? (descend ? 70 : 30) : (m === 1 ? 52 : (m === 2 ? 10 : 58)), Tf = m === 0 ? (descend ? 45 : 5) : 0, Df = m === 2 ? 14 : (m === 0 ? 30 : (m === 1 ? 22 : 0)), Wf = 55;
   var fx = W * 0.8, fy = H * 0.5;
-  texte(ctx, "Les forces", fx, 20, "#ffffff", 15, "center");
+  texte(ctx, "Les forces", fx, 20, COL.text, 15, "center");
   fleche(ctx, fx, fy, 0, -Lf, COL.port, 6, "portance");
   fleche(ctx, fx, fy, 0, Wf, COL.poids, 6, "poids");
   if (Tf) fleche(ctx, fx, fy, Tf, 0, COL.pous, 6, "poussée");
@@ -2304,9 +2304,9 @@ function dessinerPilote(){
   var pym = H / 320, cy = H / 2;
   function Y(h){ return cy - (h - 1000) * pym; }
   ctx.fillStyle = "rgba(0,230,118,.18)"; ctx.fillRect(0, Y(1025), W, Y(975) - Y(1025));
-  ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.setLineDash([6, 6]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, Y(1000)); ctx.lineTo(W, Y(1000)); ctx.stroke(); ctx.setLineDash([]);
-  texte(ctx, "1000 m (cible)", 8, Y(1000) - 10, "#ffffff", 12);
-  texte(ctx, "975 à 1025 m", 8, Y(975) + 12, "#b9ffd9", 12);
+  ctx.strokeStyle = COL.text; ctx.setLineDash([6, 6]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, Y(1000)); ctx.lineTo(W, Y(1000)); ctx.stroke(); ctx.setLineDash([]);
+  texte(ctx, "1000 m (cible)", 8, Y(1000) - 10, COL.text, 12);
+  texte(ctx, "975 à 1025 m", 8, Y(975) + 12, COL.text, 12);
   /* historique de l’altitude */
   var x1 = W * 0.6;
   ctx.strokeStyle = COL.jaune; ctx.lineWidth = 2.5; ctx.beginPath();
@@ -2315,7 +2315,7 @@ function dessinerPilote(){
   if (PA.turb) { ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 2; for (i = 0; i < 6; i++) { var tx = (performance.now() / 4 + i * 140) % W, ty = 30 + i * 47 % (H - 60); ctx.beginPath(); ctx.moveTo(W - tx, ty); ctx.quadraticCurveTo(W - tx + 20, ty - 12, W - tx + 40, ty); ctx.stroke(); } }
   var ay = clamp(Y(av.h || 1000), 14, H - 14);
   dessinerAvionCote(ctx, x1, ay, 0.8, (av.ang || 2) * Math.PI / 180, null);
-  texte(ctx, nb(av.h || 1000) + " m", x1 + 60, ay < 44 ? ay + 24 : ay - 24, "#ffffff", 15);
+  texte(ctx, nb(av.h || 1000) + " m", x1 + 60, ay < 44 ? ay + 24 : ay - 24, COL.text, 15);
 }
 SIMS.push({cv: "cvPilote", draw: dessinerPilote, start: function(){ dessinerPilote(); paStart(); }, stop: paStop});
 codeDefaut(); rendreCode(); paReset();
