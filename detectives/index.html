@@ -1507,7 +1507,7 @@ function charger() {
 }
 function sauver() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) {} }
 function prog(g, p) { var k = g + "-" + (p || S.palier); if (!S.prog[k]) { S.prog[k] = {}; } return S.prog[k]; }
-function marquer(g, cle) { var o = prog(g); o[cle] = true; o.date = new Date().toLocaleDateString("fr-CA"); sauver(); }
+function marquer(g, cle) { var o = prog(g); o[cle] = true; if (cle === "tf" && !o.gagne) { o.gagne = true; o.date = new Date().toLocaleDateString("fr-CA"); } sauver(); }
 function palierObj(id) { for (var i = 0; i < PALIERS.length; i++) { if (PALIERS[i].id === id) { return PALIERS[i]; } } return PALIERS[0]; }
 function gadgetObj(id) { for (var i = 0; i < GADGETS.length; i++) { if (GADGETS[i].id === id) { return GADGETS[i]; } } return GADGETS[0]; }
 
@@ -1632,7 +1632,7 @@ function sonEffet(type) {
 }
 
 /* ===== Voix (synthèse vocale du navigateur) ===== */
-var P = {voix: null, id: 0};
+var P = {voix: null, id: 0, u: null, suite: null};
 function choisirVoix() {
   if (!window.speechSynthesis) { return; }
   var vs = speechSynthesis.getVoices(); var best = null; var bs = -1;
@@ -1649,14 +1649,15 @@ function choisirVoix() {
 if (window.speechSynthesis) { choisirVoix(); speechSynthesis.onvoiceschanged = choisirVoix; }
 function dire(txt, o, fin) {
   o = o || {}; P.id++; var mon = P.id; var fini = false;
-  function termine() { if (fini) { return; } fini = true; if (mon === P.id && fin) { fin(); } }
+  function termine() { if (fini) { return; } fini = true; if (mon === P.id) { P.suite = null; if (fin) { fin(); } } }
+  P.suite = termine;
   if (!S.voix || !window.speechSynthesis) {
     if (o.mot) { o.mot(0); }
     setTimeout(termine, Math.max(1400, txt.length * 60 / (S.vitesse || 1))); return;
   }
   try {
     speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(txt);
+    var u = new SpeechSynthesisUtterance(txt); P.u = u;
     u.lang = P.voix ? P.voix.lang : "fr-CA"; if (P.voix) { u.voice = P.voix; }
     u.rate = (o.rate || 0.95) * (S.vitesse || 1); u.pitch = o.pitch || 1;
     u.onboundary = function (e) { if (mon === P.id && o.mot && e.name !== "sentence") { o.mot(e.charIndex); } };
@@ -1666,7 +1667,8 @@ function dire(txt, o, fin) {
     if (o.mot) { o.mot(0); }
   } catch (e) { setTimeout(termine, 1500); }
 }
-function taire() { P.id++; try { if (window.speechSynthesis) { speechSynthesis.cancel(); } } catch (e) {} }
+function couperVoix() { var f = P.suite; try { if (window.speechSynthesis) { speechSynthesis.cancel(); } } catch (e) {} if (f) { setTimeout(f, 400); } }
+function taire() { P.id++; P.suite = null; try { if (window.speechSynthesis) { speechSynthesis.cancel(); } } catch (e) {} }
 function direSuite(liste, fin) {
   var i = 0;
   function suiv() { if (i >= liste.length) { if (fin) { fin(); } return; } var x = liste[i++]; dire(x.t, x.o, suiv); }
@@ -2043,7 +2045,9 @@ function vueQuestions(z, k, mode) {
         b.onclick = function () {
           if (b.getAttribute("data-e")) { audio(); dire(q.q); return; }
           var t = b.getAttribute("data-t");
+          if (row.getAttribute("data-fait")) { return; }
           if (t === q.type) {
+            row.setAttribute("data-fait", "1");
             $$("button[data-t]", row).forEach(function (y) { y.disabled = true; }); b.disabled = false;
             b.style.background = t === "eclair" ? "#ffc93c" : "#c9b5ff"; b.style.color = "#1b1d2a"; sonEffet("ok");
             carteQ("c" + i, q.q, q.type); reste--;
@@ -2111,7 +2115,7 @@ function vueQuestions(z, k, mode) {
         $("#repZone").innerHTML = "<div class='retro ok'>💭 Réponse possible : " + esc(q.rp) + "</div><div class='rangee'><button class='b-teal' id='qSuiv'>" + (n + 1 < ref.length ? "Question suivante ➜" : "Continuer ➜") + "</button></div>";
         if (mode === "nous") { dire("Une réponse possible : " + q.rp, {pitch: 1.1}); }
         this.disabled = true;
-        $("#qSuiv").onclick = function () { taire(); n++; suivante(); };
+        $("#qSuiv").onclick = function () { this.disabled = true; taire(); n++; suivante(); };
       };
     }
     suivante();
@@ -2301,7 +2305,9 @@ function vueResume(z, k, mode) {
       $$("button", row).forEach(function (b) {
         b.onclick = function () {
           var e = b.getAttribute("data-e") === "1";
+          if (row.getAttribute("data-fait")) { return; }
           if (e === x.e) {
+            row.setAttribute("data-fait", "1");
             $$("button", row).forEach(function (y) { y.disabled = true; }); b.disabled = false; b.style.background = e ? "#14a39b" : "#c9ccd9"; b.style.color = e ? "#fff" : "#1b1d2a";
             ajouterPile(e, x.t); sonEffet("ok"); reste--;
             if (reste === 0) { retro(act, true, "Le tamis est passé! Il reste l’essentiel.", mode === "nous"); setTimeout(cadre, 1300); }
@@ -2560,7 +2566,9 @@ function vueAvant(z, k, mode) {
       $$("button", row).forEach(function (b) {
         b.onclick = function () {
           var u = b.getAttribute("data-u") === "1";
+          if (row.getAttribute("data-fait")) { return; }
           if (u === !!x.utile) {
+            row.setAttribute("data-fait", "1");
             $$("button", row).forEach(function (y) { y.disabled = true; }); b.disabled = false; b.style.background = u ? "#14a39b" : "#c9ccd9"; b.style.color = u ? "#fff" : "#1b1d2a";
             avantChip("sac", x.t, !x.utile); sonEffet("ok"); reste--;
             if (reste === 0) { retro(act, true, "Ton sac est prêt : tu sais déjà des choses utiles sur ce sujet!", mode === "nous"); setTimeout(function () { taire(); lire(); }, 1600); }
@@ -2632,6 +2640,7 @@ function vueStructure(z, k, mode) {
     $$("#chS button").forEach(function (b) {
       b.onclick = function () {
         var t = b.getAttribute("data-t"); var s = STRUCTS[t];
+        if (b.classList.contains("bon")) { return; }
         if (t === org.type) {
           b.classList.add("bon"); $$("#chS button").forEach(function (x) { x.disabled = x !== b; });
           setPlan(org); retro(act, true, "Oui! Tes mots-indicateurs annoncent la structure « " + s.nom + " ».", mode === "nous");
@@ -2706,7 +2715,7 @@ var PHASES = ["Briefing", "Je fais", "Nous faisons", "Tu fais", "Bilan"];
 var PH_CLE = [null, "jf", "nf", "tf", "bilan"];
 
 function aller(vue, g, phase) {
-  taire(); sonsArret(); if (J && J.stop) { J.stop(); } J = null;
+  taire(); sonsArret(); arreterMicro(); if (J && J.stop) { J.stop(); } J = null;
   V.vue = vue; if (g) { V.g = g; } V.phase = phase || 0;
   rendre(); window.scrollTo(0, 0);
   try { if (window.claude && window.claude.hot) { window.claude.hot.snapshot(function () { return {vue: V.vue, g: V.g, phase: V.phase}; }); } } catch (e) {}
@@ -2728,8 +2737,8 @@ function lierBarre() {
       var a = b.getAttribute("data-a");
       if (a === "qg") { aller("qg"); }
       if (a === "dossier") { aller("dossier"); }
-      if (a === "voix") { S.voix = !S.voix; if (!S.voix) { taire(); } sauver(); b.classList.toggle("on", S.voix); }
-      if (a === "son") { S.son = !S.son; if (!S.son) { sonsArret(); } sauver(); b.classList.toggle("on", S.son); }
+      if (a === "voix") { S.voix = !S.voix; if (!S.voix) { couperVoix(); } b.setAttribute("aria-pressed", S.voix); sauver(); b.classList.toggle("on", S.voix); }
+      if (a === "son") { S.son = !S.son; if (!S.son) { sonsArret(); } b.setAttribute("aria-pressed", S.son); sauver(); b.classList.toggle("on", S.son); }
       if (a === "vit") { S.vitesse = S.vitesse === 1 ? 0.8 : (S.vitesse < 1 ? 1.2 : 1); sauver(); b.textContent = "🐢 Vitesse " + (S.vitesse === 1 ? "normale" : (S.vitesse < 1 ? "lente" : "rapide")); }
       if (a === "plein") { pleinEcran(b); }
     };
@@ -2899,7 +2908,7 @@ function vueBriefing(z) {
     "<div class='carte'><h3>Critères de réussite</h3><ul class='criteres'>" + b.criteres.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul><p class='codes'>" + esc(CODES[V.g]) + "</p></div>" +
     "<details class='ens'><summary>Pour l’enseignant</summary><p>1. <b>Je fais</b> : au TBI, avancez une pensée à la fois (flèche droite) et faites des pauses pour questionner. La voix peut être coupée si vous lisez vous-même.<br>2. <b>Nous faisons</b> : en grand groupe; les élèves viennent toucher les indices ou les objets; le coup de pouce donne un indice à la fois.<br>3. <b>Tu fais</b> : seul ou en dyade, sur un portable; le badge et le carnet restent dans le navigateur.<br>Chaque partie poursuit le même texte : la mission se dévoile au fil des étapes.</p></details>" +
     "</div></div>";
-  $("#ecouterB").onclick = function () { audio(); direSuite([{t: g.nom + ". " + m.intro}, {t: b.def}, {t: b.recette.map(function (r) { return r[1]; }).join(" ")}]); };
+  $("#ecouterB").onclick = function () { audio(); direSuite([{t: g.nom + ". " + m.intro}, {t: b.def}].concat(b.recette.map(function (r) { return {t: r[1]}; }))); };
   boutonSuite(z, "Voir dans la tête du lecteur", 1);
 }
 
@@ -2980,6 +2989,7 @@ function repondreQ(id, txt, ecrit) { var c = $(".carteq[data-q='" + id + "']"); 
 function remplir(id, txt) { var s = $(id); if (!s) { return; } s.classList.add("plein"); $(".v", s).textContent = txt; }
 function epingler(txt) {
   var e = $("#epingles"); if (!e) { return; }
+  if ($$(".fiche", e).some(function (x) { return x.textContent === txt; })) { return; }
   var v = $(".fiche.vide", e); if (v) { v.remove(); }
   var f = document.createElement("div"); f.className = "fiche"; f.style.transform = "rotate(" + (Math.random() * 6 - 3).toFixed(1) + "deg)";
   f.textContent = txt; e.appendChild(f);
@@ -3096,10 +3106,12 @@ function boutonsLecture(part, mode, apres, a) {
   if ($("#micro")) { $("#micro").onclick = function () { enregistrer($("#micro"), $("#enreg")); }; }
 }
 var REC = null;
+function arreterMicro() { try { if (REC && REC.state === "recording") { REC.stop(); } } catch (e) {} }
 function enregistrer(b, hote) {
   if (REC && REC.state === "recording") { REC.stop(); return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { hote.textContent = " Le micro n’est pas offert dans ce navigateur."; return; }
   navigator.mediaDevices.getUserMedia({audio: true}).then(function (flux) {
+    if (!hote.isConnected) { flux.getTracks().forEach(function (t) { t.stop(); }); return; }
     var morceaux = []; REC = new MediaRecorder(flux);
     REC.ondataavailable = function (e) { morceaux.push(e.data); };
     REC.onstop = function () {
@@ -3108,7 +3120,7 @@ function enregistrer(b, hote) {
       hote.innerHTML = " <audio controls src='" + url + "'></audio>"; b.textContent = "🎙️ Recommencer";
     };
     REC.start(); b.textContent = "⏹ Arrêter"; hote.textContent = " J’enregistre… lis le texte avec expression!";
-  }).catch(function () { hote.textContent = " Le micro n’est pas permis ici. Sur declicenclasse.ca, le navigateur demandera la permission."; });
+  }).catch(function () { hote.textContent = " Le micro est bloqué. Permets-le dans le navigateur, puis réessaie."; });
 }
 function retro(hote, ok, txt, parler) {
   var d = document.createElement("div"); d.className = "retro " + (ok ? "ok" : "non"); d.textContent = (ok ? "✅ " : "🤔 ") + txt;
@@ -3122,18 +3134,21 @@ function choixHTML(liste, id) {
   }).join("") + "</div>";
 }
 function lierChoix(id, liste, hote, mode, surBon) {
+  var gagne = false;
   $$("#" + id + " button").forEach(function (b) {
     b.onclick = function () {
+      if (gagne) { return; }
       var c = liste[Number(b.getAttribute("data-i"))];
-      if (c.ok) { b.classList.add("bon"); $$("#" + id + " button").forEach(function (x) { x.disabled = x !== b; }); retro(hote, true, c.pq || "Oui, c’est appuyé par le texte!", mode === "nous"); surBon(c); }
+      if (c.ok) { gagne = true; b.classList.add("bon"); $$("#" + id + " button").forEach(function (x) { x.disabled = x !== b; }); retro(hote, true, c.pq || "Oui, c’est appuyé par le texte!", mode === "nous"); surBon(c); }
       else { b.classList.add("mauvais"); retro(hote, false, c.pq || "Relis le texte : est-ce que tes indices le prouvent?", mode === "nous"); }
     };
   });
 }
 function ecouterChoix(liste) { return function () { audio(); direSuite(liste.map(function (c, i) { return {t: (i + 1) + ". " + c.t}; })); }; }
 function finActivite(z, mode) {
+  if (!z.isConnected || $(".fin-act", z)) { return; }
   marquer(V.g, mode === "nous" ? "nf" : "tf"); sonEffet("fanfare"); confettis();
-  var d = document.createElement("div"); d.className = "carte"; d.style.marginTop = "16px"; d.style.borderColor = "var(--teal)";
+  var d = document.createElement("div"); d.className = "carte fin-act"; d.style.marginTop = "16px"; d.style.borderColor = "var(--teal)";
   d.innerHTML = "<h3>" + (mode === "nous" ? "🤝 Bravo, équipe! Le Nous faisons est réussi." : "🚀 Mission accomplie, agent!") + "</h3><p style='margin:0;font-weight:700'>" + (mode === "nous" ? "Maintenant, à toi de jouer seul : la suite du texte t’attend." : "Va chercher ton badge et note ce qui t’a aidé.") + "</p>";
   z.appendChild(d); boutonSuite(z, mode === "nous" ? "Passer au Tu fais" : "Voir mon badge", mode === "nous" ? 3 : 4);
 }
@@ -3194,7 +3209,7 @@ function vueEnquete(z, k, mode) {
     if (mode === "nous") { mentor(cons, "Super! Maintenant, réfléchissons : qu’est-ce qu’on sait déjà qui nous aide avec ces indices?", true); }
     act.innerHTML = "<div class='etape'>Étape 3 · Ce que je sais déjà</div><b>Choisis la connaissance qui t’aide.</b><button style='margin-left:8px;min-height:44px' id='ecS'>🔊</button>" + choixHTML(liste, "chS");
     $("#ecS").onclick = ecouterChoix(liste);
-    lierChoix("chS", liste, act, mode, function (c) { remplir("#sl-sais", c.t); setTimeout(etapeInf, 1300); });
+    lierChoix("chS", liste, act, mode, function (c) { remplir("#sl-sais", c.t); setTimeout(function () { if (z.isConnected) { etapeInf(); } }, 1300); });
   }
   function etapeInf() {
     if (part.ecrire && mode === "tu") {
@@ -3212,7 +3227,7 @@ function vueEnquete(z, k, mode) {
     act.innerHTML = "<div class='etape'>Étape " + (ecrit ? "5" : "4") + " · " + (ecrit ? "Compare avec ces inférences" : "Mon inférence") + "</div>" + (ecrit ? "<p style='margin:0 0 6px;font-weight:700'>Ton idée est dans ton carnet. Laquelle de ces inférences ressemble le plus à la tienne et est la mieux appuyée?</p>" : "<b>" + esc(part.question) + "</b>") +
       "<button style='margin-left:8px;min-height:44px' id='ecI'>🔊</button>" + choixHTML(liste, "chI");
     $("#ecI").onclick = ecouterChoix(liste);
-    lierChoix("chI", liste, act, mode, function (c) { remplir("#sl-inf", part.eq.inf); setTimeout(function () { finActivite(z, mode); }, 900); });
+    lierChoix("chI", liste, act, mode, function (c) { remplir("#sl-inf", part.eq.inf); setTimeout(function () { if (z.isConnected) { finActivite(z, mode); } }, 900); });
   }
 }
 
@@ -3274,7 +3289,7 @@ function vueAtelier(z, k, mode) {
     if (!faux.length && !manque.length && ambOk) {
       retro(act, true, "Ton film est fidèle au texte! Chaque objet est prouvé par des mots du texte.", mode === "nous");
       $("#comparer").disabled = true; $$("#plateau .objet, .amb button").forEach(function (b) { b.disabled = true; });
-      setTimeout(apresFilm, 1400); return;
+      setTimeout(function () { if (z.isConnected) { apresFilm(); } }, 1400); return;
     }
     var msg = [];
     if (mode === "nous") {
@@ -3298,7 +3313,7 @@ function vueAtelier(z, k, mode) {
     var c = part.comp; var liste = melanger(c.choix);
     if (mode === "nous") { mentor(cons, "Une comparaison! L’autrice compare deux choses pour nous faire voir une image précise.", true); }
     act.innerHTML = "<div class='etape'>Étape 3 · Décoder une comparaison</div><div class='papier' style='padding:12px 16px;font-size:22px'>« " + esc(c.phrase) + " »</div><p style='font-weight:800;margin:10px 0 0'>" + esc(c.q) + "</p>" + choixHTML(liste, "chC");
-    lierChoix("chC", liste, act, mode, function () { setTimeout(function () { if (part.sensQuiz) { etapeSens(); } else { etapeFilm(); } }, 1500); });
+    lierChoix("chC", liste, act, mode, function () { setTimeout(function () { if (!z.isConnected) { return; } if (part.sensQuiz) { etapeSens(); } else { etapeFilm(); } }, 1500); });
   }
   function etapeSens() {
     var mots = []; $$(".mk", txt).forEach(function (mk) { var s = mk.getAttribute("data-sens"); if (s && s !== "voir") { mots.push({t: mk.textContent, s: s}); } });
@@ -3313,9 +3328,11 @@ function vueAtelier(z, k, mode) {
       var x = mots[Number(row.getAttribute("data-i"))];
       $$("button", row).forEach(function (b) {
         b.onclick = function () {
+          if (row.getAttribute("data-fait")) { return; }
           if (b.getAttribute("data-s") === x.s) {
+            row.setAttribute("data-fait", "1");
             $$("button", row).forEach(function (y) { y.disabled = true; }); b.disabled = false; b.style.background = "var(--" + x.s + ")"; b.style.color = "#fff"; sonEffet("ok");
-            restants--; if (restants === 0) { retro(act, true, "Bravo! Ton film utilise plusieurs sens.", mode === "nous"); setTimeout(etapeFilm, 1400); }
+            restants--; if (restants === 0) { retro(act, true, "Bravo! Ton film utilise plusieurs sens.", mode === "nous"); setTimeout(function () { if (z.isConnected) { etapeFilm(); } }, 1400); }
           } else { b.classList.remove("non"); sonEffet("non"); b.style.opacity = ".4"; }
         };
       });
@@ -3325,7 +3342,7 @@ function vueAtelier(z, k, mode) {
     if (mode === "nous") { mentor(cons, "Notre film est prêt. Regardons-le en écoutant le texte!", true); }
     act.innerHTML = "<div class='etape'>Dernière étape · Le grand écran</div><b>Écoute le texte en regardant ton film.</b><div class='rangee'><button class='b-vis' id='jouer'>🎬 Jouer mon film</button><button id='passer'>Terminer</button></div>";
     var fini = false;
-    function terminer() { if (fini) { return; } fini = true; sonsArret(); finActivite(z, mode); }
+    function terminer() { if (fini || !z.isConnected) { return; } fini = true; sonsArret(); finActivite(z, mode); }
     $("#jouer").onclick = function () { audio(); sc.sansMarques(); sonsJouer(part.sons || []); lireTout(part, function () { setTimeout(terminer, 800); }); };
     $("#passer").onclick = function () { taire(); terminer(); };
   }
@@ -3338,7 +3355,7 @@ function vueBilan(z) {
   var idx = PALIERS.indexOf(p); var suivant = PALIERS[idx + 1];
   z.innerHTML = "<div class='bilan'>" + medaille(gagne ? p.med : "gris", g.id, 220) +
     "<h2 style='font-size:clamp(30px,3.6vw,46px);margin-top:8px'>" + (gagne ? "Badge « " + esc(g.nom) + " » · " + esc(p.nom) : "Badge à gagner") + "</h2>" +
-    "<p style='font-weight:700;font-size:20px'>" + (gagne ? "Agent " + esc(S.agent) + ", tu sais maintenant " + esc(({inferer: "inférer", visualiser: "visualiser", predire: "prédire et vérifier", questionner: "te poser de bonnes questions", liens: "faire des liens", resumer: "résumer", verifier: "vérifier ta compréhension", avant: "te préparer à lire", structure: "repérer le plan secret d’un texte"})[g.id] || g.strat.toLowerCase()) + " comme un vrai détective de lecture." : "Termine le Tu fais pour gagner ce badge.") + "</p>" +
+    "<p style='font-weight:700;font-size:20px'>" + (gagne ? (S.agent ? "Agent " + esc(S.agent) + ", tu" : "Tu") + " sais maintenant " + esc(({inferer: "inférer", visualiser: "visualiser", predire: "prédire et vérifier", questionner: "te poser de bonnes questions", liens: "faire des liens", resumer: "résumer", verifier: "vérifier ta compréhension", avant: "te préparer à lire", structure: "repérer le plan secret d’un texte"})[g.id] || g.strat.toLowerCase()) + " comme un vrai détective de lecture." : "Termine le Tu fais pour gagner ce badge.") + "</p>" +
     "<div class='carte' style='text-align:left'><h3>Qu’est-ce qui t’a aidé à comprendre le texte?</h3><div class='puces' id='puces'>" + PUCES.map(function (t, i) { return "<button data-i='" + i + "'>" + esc(t) + "</button>"; }).join("") + "</div>" +
     "<label for='refl'><b>Ce que je retiens de la stratégie :</b></label><textarea id='refl' style='margin-top:6px' placeholder='Quand je lis, je…'></textarea>" +
     "<div class='rangee'><button class='b-teal' id='ranger'>📓 Ranger dans mon carnet</button><span id='rangeOk' style='font-weight:800'></span></div></div>" +
