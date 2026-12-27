@@ -84,6 +84,8 @@ canvas#conf{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:no
 /* photo du lieu */
 .vrai{position:absolute;left:.9rem;bottom:.9rem;z-index:3;width:11.5rem;padding:0;border:4px solid var(--blanc);border-radius:16px;overflow:hidden;background:var(--blanc);color:var(--baie);font-weight:800;font-size:1.08rem;box-shadow:0 6px 16px rgba(59,21,54,.35)}.vrai img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}.vrai span{display:block;padding:.3rem .3rem .35rem}.vrai:active{transform:translateY(2px)}
 .portrait .vrai,.court .vrai{width:7.4rem;font-size:.92rem;border-width:3px;border-radius:12px}
+/* téléphone debout : la photo irait sur la personne du métier, le bouton passe sous l'image */
+.vraiB{display:none}.vraiB img{width:4.6rem;height:3rem;object-fit:cover;border-radius:8px}.portrait.petit .vrai{display:none}.portrait.petit .vraiB{display:flex}
 .vr img{display:block;width:100%;max-height:58vh;object-fit:cover;border-radius:14px}.vr .lg{display:flex;gap:.9rem;align-items:center}.vr .lg p{font-size:1.45rem;line-height:1.35}.vr .nt{font-size:1rem;color:var(--gris)}
 /* dialogue enseignant */
 dialog{border:0;border-radius:26px;padding:0;width:min(1080px,95%);max-height:92%;background:var(--blanc);color:var(--encre);font-size:18px}dialog::backdrop{background:rgba(59,21,54,.6)}
@@ -799,7 +801,7 @@ var Globe=(function(){
     if(!f){titre=i===0?"Ta collation était ici.":"Bravo, on y est!";t=["Touche les trois boutons dans l'image.","Touche les trois boutons dans l'image pour enquêter.","Touche les trois boutons dans l'image pour enquêter : un métier, un climat, une conséquence."][n];}
     else{titre=f==="met"?a.met.n:f==="cli"?(a.cli.p!==undefined?"La température ":"Le climat ")+(id==="epicerie"?"d'ici":a.v):"La conséquence";t=a[f].t[n];}
     var der=i===L.length-1;
-    $("bande").innerHTML="<p class='lieu'><b>"+a.n+"</b> "+lieu(id)+"</p><div class='txt'>"+ecoute(titre+". "+t)+"<div aria-live='polite'><h3>"+titre+"</h3><p class='gros'>"+t+"</p></div></div>"+(f==="cli"?climat(a.cli):"")+
+    $("bande").innerHTML="<p class='lieu'><b>"+a.n+"</b> "+lieu(id)+"</p><div class='txt'>"+ecoute(titre+". "+t)+"<div aria-live='polite'><h3>"+titre+"</h3><p class='gros'>"+t+"</p></div></div>"+(f==="cli"?climat(a.cli):"")+(VRAI[id]?"<button class='sec vraiB' data-act='vrai'><img src='"+VRAI[id][0]+"' alt=''>Voir en vrai</button>":"")+
       "<button class='"+(vu>=3||i<et?"ap":"sec")+"' data-act='"+(der?"bilan":i<et?"suivant":"cherche")+"' style='flex:none'>"+(der?"Voir toute la route":"Remonter plus loin")+ic("fl")+"</button>";
   }
   function court(){return document.body.classList.contains("court");}
@@ -812,7 +814,7 @@ var Globe=(function(){
   function cote(){return !portrait||!sc?.5:sc.m[0]>1250?1:sc.m[0]<400?0:.5;}
   function placePts(){
     if(!sc)return;var sv=document.querySelector("#arret svg"),co=cote();if(sv)sv.setAttribute("preserveAspectRatio",(co===1?"xMax":co===0?"xMin":"xMid")+"YMid slice");var el=$("arret"),w=el.clientWidth||W,hh=parseFloat(el.style.height)||el.clientHeight,k=Math.max(w/1600,hh/800),ox=(w-1600*k)*cote(),oy=(hh-800*k)/2,f={met:sc.m,cli:sc.c,con:sc.k},pr=[],vr=el.querySelector(".vrai");
-    if(vr){var vw=vr.offsetWidth||190,vh=vr.offsetHeight||150,vy;for(vy=hh-vh-16;vy<hh;vy+=40)pr.push([vw/2+14,vy,vw]);}
+    if(vr&&vr.offsetWidth){var vw=vr.offsetWidth||190,vh=vr.offsetHeight||150,vy;for(vy=hh-vh-16;vy<hh;vy+=40)pr.push([vw/2+14,vy,vw]);}
     Array.prototype.forEach.call(el.querySelectorAll(".pt"),function(b){var p=f[b.dataset.face],x=ox+p[0]*k,y=oy+p[1]*k,lw=b.offsetWidth||(portrait?150:210),lh=portrait?52:document.body.classList.contains("court")?46:60,d=b.dataset.face==="met"?62*k:26*k,sous=y-d-lh-14<(portrait?76:84);
       if(sous&&b.dataset.face!=="met")y=y+d+14;else y=y-d-lh-14;
       x=Math.max(lw/2+10,Math.min(w-lw/2-10,x));y=Math.max(portrait?76:court()?64:88,Math.min(hh-lh-(portrait?12:16),y));
