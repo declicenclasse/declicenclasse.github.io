@@ -217,6 +217,7 @@ var LIENS = {
   grand7:"sMul oEcrMul1", zoomnb:"nDroite dDroite", zoommes:"mLong mLongK", zoomfr:"fTout ofEns fDroite",
   machine:"oReg oSuite gCart1", angles:"mAngC mAng",
   maths1:"nCompter nComp sAdd oMotif fQuot gFig", maths2:"nCompter nRep nPair sMul1 fQuot gFig",
+  maths3:"nRep nComp nApprox sMul oFaitsMul fEquiv",
   etang:"nCompter nDenombrer nCmp nComp", copies:"sMul oEcrMul1", etabli:"nRep fRep gCart1 gCart4 gDev",
   dingdong:"nComp oSuite sEgal mAng pPred lHomo",
   correcteur:"hPonct aDet aAdj aVerbe", gestes:"aAdj aVerbe aEtre aPP lHomo", courant:"aDet aAdj aVerbe aEtre aPP",

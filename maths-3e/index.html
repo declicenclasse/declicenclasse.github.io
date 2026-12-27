@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html data-cadre="declic" lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes maths 3e année</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+/* Mise en page : un seul plateau 1280 × 760 mis à l'échelle de l'écran; consigne en haut, travail au centre, gros bouton en bas */
+:root{
+  --bg:#EEF1F8;
+  --board:#FFFFFF;
+  --work:#F6F8FC;
+  --ink:#1F2A44;
+  --muted:#5E6C84;
+  --line:#DCE3EC;
+  --accent:#5B45D6;
+  --accent-soft:#ECE8FD;
+  --go:#1F9D57;
+  --go-dark:#17804A;
+  --sun:#FFB020;
+  --oops:#E3762B;
+  --oops-soft:#FFF1E6;
+  --f-display:"Fredoka","Nunito",system-ui,sans-serif;
+  --f-body:"Nunito",system-ui,sans-serif;
+  color-scheme:light;
+}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);overflow:hidden;-webkit-user-select:none;user-select:none}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button{font-family:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;touch-action:none}
+#board{position:absolute;left:0;top:0;width:1280px;height:760px;background:var(--board);border-radius:28px;box-shadow:0 10px 40px rgba(31,42,68,.12);overflow:hidden;transform-origin:0 0}
+.screen{position:absolute;inset:0}
+
+/* ---------- accueil ---------- */
+.home-h{position:absolute;left:0;right:0;top:0;height:150px;display:flex;align-items:center;gap:22px;padding:0 44px}
+.home-h svg.logo{width:86px;height:86px;flex:none}
+.home-h h1{font:600 52px var(--f-display);margin:0;line-height:1}
+.home-h .sub{font:700 22px var(--f-body);color:var(--muted);margin-top:6px}
+.tiles{position:absolute;left:44px;right:44px;top:160px;bottom:40px;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:1fr 1fr;gap:22px}
+.tile{border:3px solid var(--line);border-radius:26px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font:600 25px var(--f-display);color:var(--ink);padding:12px 8px;text-align:center;line-height:1.1;transition:transform .15s,border-color .15s}
+.tile:hover{border-color:var(--accent);transform:translateY(-3px)}
+.tile:active{transform:scale(.97)}
+.tile svg.ti{width:120px;height:90px}
+.tile .st{display:flex;gap:3px;height:24px}
+.tile .st svg{width:22px;height:22px}
+.hbtn{position:absolute;top:44px;height:64px;border:0;border-radius:20px;background:var(--accent-soft);color:var(--accent);font:600 22px var(--f-display);display:flex;align-items:center;gap:10px;padding:0 22px}
+.hbtn svg{width:30px;height:30px}
+.ibtn{position:absolute;right:16px;bottom:8px;width:34px;height:34px;border-radius:50%;border:0;background:transparent;color:#B6C0D0;font:700 18px var(--f-display)}
+
+/* ---------- activité ---------- */
+.top{position:absolute;left:0;right:0;top:0;height:112px;display:flex;align-items:center;gap:18px;padding:0 22px;border-bottom:3px solid var(--line);background:#fff}
+.rbtn{width:76px;height:76px;border-radius:22px;border:0;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;flex:none}
+.rbtn svg{width:40px;height:40px}
+.rbtn.off{background:#F1F3F7;color:#9AA6B8}
+.q{flex:1;font:500 34px/1.18 var(--f-display);text-wrap:balance}
+.q b{font-weight:700;color:var(--accent)}
+.dots{display:flex;gap:8px;flex:none}
+.dots span{width:34px;height:34px;display:flex;align-items:center;justify-content:center}
+.dots svg{width:34px;height:34px}
+.work{position:absolute;left:0;right:0;top:112px;height:536px;background:var(--work)}
+.tray{position:absolute;left:14px;top:126px;width:170px;bottom:126px;display:flex;flex-direction:column;gap:12px;justify-content:center;z-index:3}
+.src{background:#fff;border:3px solid var(--line);border-radius:22px;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:700 17px var(--f-body);color:var(--muted);touch-action:none;cursor:grab}
+.tray.many{gap:8px}.tray.many .src{min-height:80px;flex-direction:row;gap:12px}
+.src:active{cursor:grabbing;border-color:var(--accent)}
+.src svg{pointer-events:none}
+.bottom{position:absolute;left:0;right:0;bottom:0;height:112px;display:flex;align-items:center;justify-content:center;gap:22px;padding:0 22px;border-top:3px solid var(--line);background:#fff}
+.done{height:84px;min-width:330px;border:0;border-radius:42px;background:var(--go);color:#fff;font:600 36px var(--f-display);display:flex;align-items:center;justify-content:center;gap:14px;box-shadow:0 6px 0 var(--go-dark)}
+.done:active{transform:translateY(4px);box-shadow:0 2px 0 var(--go-dark)}
+.done svg{width:42px;height:42px}
+.sbtn{height:70px;border:0;border-radius:22px;background:#F1F3F7;color:var(--ink);font:600 22px var(--f-display);display:flex;align-items:center;gap:10px;padding:0 22px}
+.sbtn svg{width:30px;height:30px}
+.sbtn.hint{background:#FFF4D6;color:#8A5A00}
+.sbtn.glow{animation:glow 1.2s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 8px rgba(255,176,32,.35)}}
+.zoombox{position:absolute;right:22px;bottom:21px;display:flex;gap:8px}
+.zoombox button{width:70px;height:70px;border-radius:22px;border:0;background:#F1F3F7;display:flex;align-items:center;justify-content:center}
+.zoombox button svg{width:34px;height:34px}
+.zoombox button.on{background:var(--accent-soft);color:var(--accent)}
+#zsvg{position:absolute;left:0;top:0;width:1280px;height:760px;pointer-events:none}
+#zsvg .hit{pointer-events:auto;cursor:pointer}
+#items{position:absolute;left:0;top:0;width:1280px;height:760px;pointer-events:none}
+.it{position:absolute;left:0;top:0;pointer-events:auto;touch-action:none;cursor:grab}
+.it.lock{pointer-events:none}
+.it svg{display:block;overflow:visible}
+.it.drag{cursor:grabbing;z-index:50;filter:drop-shadow(0 8px 10px rgba(31,42,68,.25))}
+.it.anim{transition:transform .28s cubic-bezier(.3,.7,.3,1)}
+.it.pop svg{animation:pop .3s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.4)}}
+.lab{position:absolute;font:600 22px var(--f-display);color:var(--muted);pointer-events:none;text-align:center}
+.panel{position:absolute;right:20px;top:128px;width:270px;bottom:128px;background:#fff;border:3px solid var(--line);border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;z-index:3}
+.disp{width:200px;height:88px;border-radius:20px;border:3px solid var(--accent);background:var(--accent-soft);font:600 54px var(--f-display);color:var(--accent);display:flex;align-items:center;justify-content:center}
+.keys{display:grid;grid-template-columns:repeat(3,70px);gap:10px}
+.keys button{height:62px;border-radius:18px;border:0;background:#F1F3F7;font:600 30px var(--f-display)}
+.keys button:active{background:var(--accent-soft)}
+.keys svg{width:28px;height:28px}
+.ch{width:100%;min-height:90px;border-radius:22px;border:3px solid var(--line);background:#fff;font:600 30px var(--f-display);display:flex;align-items:center;justify-content:center;gap:10px}
+.ch.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.plab{font:700 18px var(--f-body);color:var(--muted);text-align:center}
+.msg{position:absolute;left:50%;top:126px;transform:translateX(-50%);max-width:900px;background:var(--oops-soft);color:#9A4410;border:3px solid #FFD2AE;border-radius:22px;padding:14px 26px;font:600 28px var(--f-display);text-align:center;z-index:20}
+.msg.hintm{background:#FFF8E1;border-color:#FFE08A;color:#7A5200}
+
+/* ---------- réussite ---------- */
+.ovl{position:absolute;inset:0;background:rgba(255,255,255,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:60}
+.ovl .big{width:230px;height:230px;animation:starIn .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes starIn{from{transform:scale(.1) rotate(-90deg);opacity:0}}
+.ovl h2{font:700 66px var(--f-display);margin:0;color:var(--ink)}
+.ovl p{font:600 30px var(--f-display);margin:0;color:var(--muted);text-align:center;max-width:900px}
+.ovl .row{display:flex;gap:16px;margin-top:10px}
+.ovl .stars{display:flex;gap:10px}
+.ovl .stars svg{width:84px;height:84px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:99}
+.modal{position:absolute;inset:0;background:rgba(31,42,68,.4);z-index:80;display:flex;align-items:center;justify-content:center}
+.mbox{width:1080px;max-height:680px;overflow:auto;background:#fff;border-radius:26px;padding:30px 36px;font-size:19px;line-height:1.55;user-select:text;-webkit-user-select:text}
+.mbox h2{font:600 34px var(--f-display);margin:0 0 6px}
+.mbox h3{font:600 23px var(--f-display);margin:20px 0 4px}
+.mbox p{margin:6px 0;max-width:74ch}
+.code{display:inline-block;padding:1px 10px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font:800 16px var(--f-body);margin-right:6px}
+.mclose{float:right;width:56px;height:56px;border-radius:16px;border:0;background:#F1F3F7;font:600 26px var(--f-display)}
+@media (prefers-reduced-motion:reduce){.it.anim{transition:none}.ovl .big,.it.pop svg{animation:none}}
+</style>
+
+<link rel="stylesheet" href="../commun/declic.css?v=2"><style id="look-declic">.dc-plein.dc-coin{display:none!important}@media(max-width:700px){.dc-plein.dc-coin{display:inline-flex!important}#fsBtn{visibility:hidden}}</style><script src="../commun/declic.js?v=2" defer></script>
+</head>
+<body>
+<div id="wrap"><div id="board" role="application" aria-label="Activités de mathématiques"></div></div>
+<canvas id="confetti"></canvas>
+
+<script>
+(function(){
+"use strict";
+var GRADE = 3;
+/* Mes maths — version élève du Petit Établi. Outil conçu par M. Rodrigue Oligny, EAO */
+var PRISTINE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+function $(s){ return document.querySelector(s); }
+var BW = 1280, BH = 760, WT = 112, WB = 648, U = 22, FW = 600, FH = 58, LCD = 27720;
+var board = $("#board"), wrap = $("#wrap");
+var KEY = "mes-maths-" + GRADE + "-v1";
+var ST = {stars:{}, sound:true};
+var A = null, items = [], nid = 1, zoomOn = false, scale = 1;
+
+/* ---------- utilitaires ---------- */
+function rnd(a, b){ return a + Math.floor(Math.random() * (b - a + 1)); }
+function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
+function shuffle(a){ for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function R2(x){ return Math.round(x * 100) / 100; }
+function esc(s){ return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+function hexRgb(h){ var n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function shade(h, f){ var c = hexRgb(h); for(var i = 0; i < 3; i++){ c[i] = Math.round(f < 0 ? c[i] * (1 + f) : c[i] + (255 - c[i]) * f); } return "rgb(" + c.join(",") + ")"; }
+function txtCol(h){ var c = hexRgb(h); return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2] > 150 ? "#1F2A44" : "#FFFFFF"; }
+function txt(s, x, y, fs, col, extra){ return "<text x='" + R2(x) + "' y='" + R2(y) + "' font-size='" + fs + "' fill='" + col + "' text-anchor='middle' font-family='Fredoka, Nunito, sans-serif' font-weight='600'" + (extra || "") + ">" + s + "</text>"; }
+function svg(w, h, inner, cls){ return "<svg xmlns='http://www.w3.org/2000/svg' width='" + R2(w) + "' height='" + R2(h) + "' viewBox='0 0 " + R2(w) + " " + R2(h) + "'" + (cls ? " class='" + cls + "'" : "") + ">" + inner + "</svg>"; }
+function plur(n, s, p){ return n + " " + (n > 1 ? (p || s + "s") : s); }
+
+/* ---------- icônes ---------- */
+var IC = {
+  home:"<path d='M3.5 11L12 4l8.5 7'/><path d='M6 9.5V20h12V9.5'/><path d='M10 20v-5h4v5'/>",
+  snd:"<path d='M4 9.5h3.5L12 5.5v13l-4.5-4H4z'/><path d='M15.5 9a4.2 4.2 0 0 1 0 6'/><path d='M18.3 6.3a8 8 0 0 1 0 11.4'/>",
+  mute:"<path d='M4 9.5h3.5L12 5.5v13l-4.5-4H4z'/><path d='M16 9.5l5 5M21 9.5l-5 5'/>",
+  check:"<path d='M4.5 12.5l5 5 10-11'/>",
+  redo:"<path d='M4.5 4.5v5h5'/><path d='M5 9.5a8 8 0 1 1-.4 5.5'/>",
+  bulb:"<path d='M9 18h6M10 21h4'/><path d='M12 3a6 6 0 0 0-3.6 10.8c.8.6 1.1 1.3 1.1 2.2h5c0-.9.3-1.6 1.1-2.2A6 6 0 0 0 12 3z'/>",
+  zin:"<circle cx='10.5' cy='10.5' r='6.5'/><path d='M15.5 15.5L21 21'/><path d='M7.5 10.5h6M10.5 7.5v6'/>",
+  zout:"<circle cx='10.5' cy='10.5' r='6.5'/><path d='M15.5 15.5L21 21'/><path d='M7.5 10.5h6'/>",
+  full:"<path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/>",
+  x:"<path d='M6 6l12 12M18 6L6 18'/>",
+  next:"<path d='M5 12h13'/><path d='M13 6l6 6-6 6'/>",
+  back:"<path d='M20 12H6'/><path d='M10 6l-6 6 6 6'/>",
+  bin:"<path d='M4 7h16'/><path d='M9.5 7V4.5h5V7'/><path d='M6.5 7l1 13h9l1-13'/>"
+};
+function ic(n){ return "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>" + IC[n] + "</svg>"; }
+function starSvg(kind, sz){
+  var f = kind === "gold" ? "#FFC22E" : kind === "cur" ? "#ECE8FD" : "#E3E8F0", s = kind === "gold" ? "#E59A00" : kind === "cur" ? "#5B45D6" : "#C9D3E2";
+  return "<svg viewBox='0 0 24 24' width='" + (sz || 34) + "' height='" + (sz || 34) + "'><path d='M12 2.6l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17l-5.6 3 1.1-6.3L2.9 9.3l6.3-.9z' fill='" + f + "' stroke='" + s + "' stroke-width='1.6' stroke-linejoin='round'/></svg>";
+}
+
+/* ---------- son et voix ---------- */
+var AC = null;
+function tone(f, d, type, v, when){
+  if(!ST.sound) return;
+  try{
+    if(!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    if(AC.state === "suspended") AC.resume();
+    var t = AC.currentTime + (when || 0), o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || 0.1, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.03);
+  }catch(e){}
+}
+var SND = {
+  snap:function(){ tone(1150, 0.05, "triangle", 0.07); },
+  pop:function(){ tone(520, 0.08, "sine", 0.09); tone(800, 0.07, "sine", 0.07, 0.05); },
+  flip:function(){ tone(900, 0.05, "triangle", 0.07); },
+  win:function(){ var n = [523, 659, 784, 1047]; for(var i = 0; i < 4; i++) tone(n[i], 0.22, "triangle", 0.1, i * 0.11); },
+  soft:function(){ tone(392, 0.16, "sine", 0.07); tone(330, 0.2, "sine", 0.06, 0.13); },
+  del:function(){ tone(420, 0.07, "sine", 0.05); }
+};
+var voiceFr = null;
+function pickVoice(){ try{ var vs = speechSynthesis.getVoices(); voiceFr = vs.filter(function(v){ return /fr[-_]CA/i.test(v.lang); })[0] || vs.filter(function(v){ return /^fr/i.test(v.lang); })[0] || null; }catch(e){} }
+try{ if(window.speechSynthesis){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } }catch(e){}
+var UNIT = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize", "dix-sept", "dix-huit", "dix-neuf"];
+var DIZ = {2:"vingt", 3:"trente", 4:"quarante", 5:"cinquante", 6:"soixante"};
+function lettres(n){
+  n = Math.round(n);
+  if(n < 20) return UNIT[n];
+  if(n < 100){ var t = Math.floor(n / 10), u = n % 10; if(t === 7) return u === 1 ? "soixante et onze" : "soixante-" + UNIT[10 + u]; if(t === 8) return u === 0 ? "quatre-vingts" : "quatre-vingt-" + UNIT[u]; if(t === 9) return "quatre-vingt-" + UNIT[10 + u]; return DIZ[t] + (u === 0 ? "" : u === 1 ? " et un" : "-" + UNIT[u]); }
+  if(n < 1000){ var c = Math.floor(n / 100), r = n % 100; return (c === 1 ? "cent" : UNIT[c] + " cent" + (r ? "" : "s")) + (r ? " " + lettres(r) : ""); }
+  return String(n);
+}
+function speakable(t){
+  t = String(t).replace(/<[^>]+>/g, " ");
+  t = t.replace(/(\d+),(\d{2})\s*\$/g, function(a, d, c){ return lettres(+d) + (+d > 1 ? " dollars " : " dollar ") + (+c ? lettres(+c) : ""); });
+  t = t.replace(/(\d+)\s*h\s*(\d{1,2})\b/g, function(a, h, m){ return lettres(+h) + (+h > 1 ? " heures " : " heure ") + (+m ? lettres(+m) : ""); });
+  t = t.replace(/\$/g, " dollars").replace(/¢/g, " cents").replace(/×/g, " fois ").replace(/÷/g, " divisé par ").replace(/−/g, " moins ").replace(/\s\+\s/g, " plus ").replace(/\s=\s/g, " égale ");
+  t = t.replace(/\d+/g, function(d){ return lettres(+d); });
+  return t.replace(/…/g, ".").replace(/\s+/g, " ").trim();
+}
+function say(t){
+  if(!ST.sound) return;
+  try{
+    if(!window.speechSynthesis) return;
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(speakable(t));
+    u.lang = voiceFr ? voiceFr.lang : "fr-CA"; if(voiceFr) u.voice = voiceFr; u.rate = 0.92;
+    setTimeout(function(){ try{ speechSynthesis.speak(u); }catch(e){} }, 60);
+  }catch(e){}
+}
+
+/* ---------- dessins des pièces ---------- */
+var JC = {y:["#FFD43B", "#C99A00"], r:["#E5484D", "#A3262A"]};
+var CUBEC = {rouge:"#E5484D", orange:"#F08A24", jaune:"#F6C945", vert:"#3BAA57", bleu:"#2D7DD2", violet:"#8E5CC9", rose:"#F28DB2", brun:"#9C6B3E"};
+var COINR = {5:33, 10:28, 25:37, 100:41, 200:44};
+var FC = [null, "#E5484D", "#F39C38", "#F6CF45", "#7CC46A", "#3FB7AE", "#4D9DE0", "#7A6FD6", "#B46CC8", "#E57AAE", "#9AAE3C"];
+var FMOTS = {1:"1 entier", 2:"demi", 3:"tiers", 4:"quart", 5:"cinquième", 6:"sixième", 8:"huitième", 10:"dixième"};
+var FCOL = {rouge:"#E5484D", bleu:"#2D7DD2", jaune:"#F6C945", vert:"#3BAA57"};
+var FSH = {cercle:{nom:"cercle", c:0}, carre:{nom:"carré", c:4}, rect:{nom:"rectangle", c:4}, tri:{nom:"triangle", c:3}, losange:{nom:"losange", c:4}, ovale:{nom:"ovale", c:0}, penta:{nom:"pentagone", c:5}, hexa:{nom:"hexagone", c:6}, trap:{nom:"trapèze", c:4}, demi:{nom:"demi-cercle", c:1}};
+function regPts(n, w, h, rot){ var p = []; for(var i = 0; i < n; i++){ var a = -Math.PI / 2 + i * 2 * Math.PI / n + (rot || 0); p.push([w / 2 + w / 2 * Math.cos(a), h / 2 + h / 2 * Math.sin(a)]); } return p; }
+function drawItem(it){
+  var w, h, o;
+  if(it.t === "jeton"){ var c = JC[it.c]; w = h = 58; o = "<circle cx='29' cy='29' r='26.5' fill='" + c[0] + "' stroke='" + c[1] + "' stroke-width='3'/><circle cx='29' cy='29' r='17.5' fill='none' stroke='#fff' stroke-opacity='.45' stroke-width='2.5'/><ellipse cx='20' cy='18' rx='7' ry='4' fill='#fff' fill-opacity='.5' transform='rotate(-32 20 18)'/>"; }
+  else if(it.t === "cube"){ var cc = CUBEC[it.c], s = shade(cc, -0.4); w = h = 52; o = "<rect x='1.5' y='1.5' width='49' height='49' rx='6' fill='" + cc + "' stroke='" + s + "' stroke-width='2.5'/><rect x='7' y='7' width='38' height='38' rx='4' fill='none' stroke='#fff' stroke-opacity='.3' stroke-width='2'/><circle cx='26' cy='26' r='10' fill='" + shade(cc, 0.2) + "' stroke='" + s + "' stroke-opacity='.5' stroke-width='1.5'/>"; }
+  else if(it.t === "b10"){
+    var f = "#F2D7A0", sk = "#B07E40", d = "", i;
+    if(it.k === 0){ w = h = U; o = "<rect x='1' y='1' width='" + (U - 2) + "' height='" + (U - 2) + "' rx='3' fill='" + f + "' stroke='" + sk + "' stroke-width='2'/>"; }
+    else if(it.k === 1){ w = U; h = U * 10; for(i = 1; i < 10; i++) d += "M1 " + (i * U) + "H" + (U - 1); o = "<rect x='1' y='1' width='" + (U - 2) + "' height='" + (h - 2) + "' rx='3' fill='" + f + "' stroke='" + sk + "' stroke-width='2'/><path d='" + d + "' stroke='" + sk + "' stroke-width='1.2'/>"; }
+    else { w = h = U * 10; for(i = 1; i < 10; i++) d += "M1 " + (i * U) + "H" + (w - 1) + "M" + (i * U) + " 1V" + (h - 1); o = "<rect x='1' y='1' width='" + (w - 2) + "' height='" + (h - 2) + "' rx='3' fill='" + f + "' stroke='" + sk + "' stroke-width='2'/><path d='" + d + "' stroke='" + sk + "' stroke-width='1.2'/>"; }
+  }
+  else if(it.t === "coin"){
+    var r = COINR[it.v], cx = r + 2, lab = it.v >= 100 ? (it.v / 100) + " $" : it.v + " ¢", fs = R2(r * 0.6);
+    w = h = 2 * r + 4;
+    if(it.v === 100){ var pts = []; for(var k = 0; k < 11; k++){ var a = -Math.PI / 2 + k * 2 * Math.PI / 11; pts.push(R2(cx + r * Math.cos(a)) + "," + R2(cx + r * Math.sin(a))); } o = "<polygon points='" + pts.join(" ") + "' fill='#E8C35A' stroke='#A9862A' stroke-width='2.5' stroke-linejoin='round'/>" + txt(lab, cx, cx + fs * 0.36, fs, "#5C4710"); }
+    else if(it.v === 200){ o = "<circle cx='" + cx + "' cy='" + cx + "' r='" + (r - 1) + "' fill='#D7DCE3' stroke='#8B95A5' stroke-width='2.5'/><circle cx='" + cx + "' cy='" + cx + "' r='" + R2(r * 0.64) + "' fill='#E8C35A' stroke='#A9862A' stroke-width='2'/>" + txt(lab, cx, cx + fs * 0.36, fs, "#4A3A0C"); }
+    else { o = "<circle cx='" + cx + "' cy='" + cx + "' r='" + (r - 1) + "' fill='#D9DEE5' stroke='#8B95A5' stroke-width='2.5'/><circle cx='" + cx + "' cy='" + cx + "' r='" + (r - 6) + "' fill='none' stroke='#fff' stroke-opacity='.7' stroke-width='2'/>" + txt(lab, cx, cx + fs * 0.36, fs, "#3B4558"); }
+  }
+  else if(it.t === "fbar"){ var col = FC[it.d]; w = FW / it.d; h = FH; var fz = w < 70 ? 13 : w < 110 ? 15 : 19; o = "<rect x='1.5' y='1.5' width='" + R2(w - 3) + "' height='" + (h - 3) + "' rx='7' fill='" + col + "' stroke='" + shade(col, -0.35) + "' stroke-width='2.5'/>" + txt(FMOTS[it.d], w / 2, h / 2 + fz * 0.36, fz, txtCol(col)); }
+  else if(it.t === "forme"){
+    var b = it.g ? 112 : 92, sz = {cercle:[b, b], carre:[b, b], rect:[R2(b * 1.5), R2(b * 0.85)], tri:[b, R2(b * 0.87)], losange:[R2(b * 0.85), R2(b * 1.2)], ovale:[R2(b * 1.4), R2(b * 0.85)], penta:[b, R2(b * 0.95)], hexa:[R2(b * 1.12), b], trap:[R2(b * 1.4), R2(b * 0.7)], demi:[b, R2(b / 2)]}[it.s];
+    w = sz[0]; h = sz[1];
+    var fc = FCOL[it.c], st = shade(fc, -0.4), at = " fill='" + fc + "' stroke='" + st + "' stroke-width='3.5' stroke-linejoin='round'", pp = null;
+    if(it.s === "cercle") o = "<circle cx='" + w / 2 + "' cy='" + h / 2 + "' r='" + (w / 2 - 2) + "'" + at + "/>";
+    else if(it.s === "ovale") o = "<ellipse cx='" + w / 2 + "' cy='" + h / 2 + "' rx='" + (w / 2 - 2) + "' ry='" + (h / 2 - 2) + "'" + at + "/>";
+    else if(it.s === "demi") o = "<path d='M2 " + (h - 2) + "A" + (w / 2 - 2) + " " + (w / 2 - 2) + " 0 0 1 " + (w - 2) + " " + (h - 2) + "Z'" + at + "/>";
+    else {
+      if(it.s === "carre" || it.s === "rect") pp = [[2, 2], [w - 2, 2], [w - 2, h - 2], [2, h - 2]];
+      else if(it.s === "tri") pp = [[w / 2, 2], [w - 2, h - 2], [2, h - 2]];
+      else if(it.s === "losange") pp = [[w / 2, 2], [w - 2, h / 2], [w / 2, h - 2], [2, h / 2]];
+      else if(it.s === "trap") pp = [[w * 0.25, 2], [w * 0.75, 2], [w - 2, h - 2], [2, h - 2]];
+      else if(it.s === "penta") pp = regPts(5, w - 4, h * 1.05, 0).map(function(q){ return [q[0] + 2, q[1] + 2]; });
+      else pp = regPts(6, w - 4, h - 4, Math.PI / 6).map(function(q){ return [q[0] + 2, q[1] + 2]; });
+      o = "<polygon points='" + pp.map(function(q){ return R2(q[0]) + "," + R2(q[1]); }).join(" ") + "'" + at + "/>";
+    }
+  }
+  return [w, h, o];
+}
+
+/* ---------- mise à l'échelle ---------- */
+function fit(){
+  var W = wrap.clientWidth, H = wrap.clientHeight;
+  scale = Math.min(W / BW, H / BH) * 0.985;
+  board.style.transform = "translate(" + R2((W - BW * scale) / 2) + "px," + R2((H - BH * scale) / 2) + "px) scale(" + R2(scale * 1000) / 1000 + ")";
+}
+window.addEventListener("resize", fit);
+var ZC = [640, 380];
+function zf(){ return zoomOn ? 1.2 : 1; }
+function toLocal(e){
+  var r = board.getBoundingClientRect(), x = (e.clientX - r.left) * BW / r.width, y = (e.clientY - r.top) * BH / r.height;
+  return {sx:x, sy:y, x:(x - ZC[0]) / zf() + ZC[0], y:(y - ZC[1]) / zf() + ZC[1]};
+}
+function applyZoom(){
+  var z = zf(), t = "translate(" + ZC[0] + "px," + ZC[1] + "px) scale(" + z + ") translate(" + (-ZC[0]) + "px," + (-ZC[1]) + "px)";
+  var a = $("#zsvg"), b = $("#items");
+  if(a) a.style.transform = t; if(b) b.style.transform = t;
+  var zb = $("#zbtn"); if(zb){ zb.innerHTML = ic(zoomOn ? "zout" : "zin"); zb.classList.toggle("on", zoomOn); }
+}
+
+/* ---------- sauvegarde ---------- */
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
+function load(){
+  try{ if(window.__MM_STATE){ var s = window.__MM_STATE; ST.stars = s.stars || {}; ST.sound = s.sound !== false; return s.act || null; } }catch(e){}
+  try{ var raw = localStorage.getItem(KEY); if(raw){ var o = JSON.parse(raw); ST.stars = o.stars || {}; ST.sound = o.sound !== false; } }catch(e){}
+  return null;
+}
+
+/* ---------- plein écran (avec ouverture dans un onglet quand la page est intégrée) ---------- */
+function isFs(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function inFrame(){ try{ return window.self !== window.top; }catch(e){ return true; } }
+function openOwnTab(){
+  try{
+    var st = JSON.stringify({stars:ST.stars, sound:ST.sound, act:A ? A.act.id : null}).replace(/</g, "\\u003c");
+    var html = PRISTINE.replace(/<script>window\.__MM_STATE = [\s\S]*?;<\/script>/, "").replace("<script>", "<script>window.__MM_STATE = " + st + ";<\/script><script>");
+    var w = window.open(URL.createObjectURL(new Blob([html], {type:"text/html"})), "_blank");
+    return !!w;
+  }catch(e){ return false; }
+}
+function toggleFull(){
+  var d = document, el = d.documentElement;
+  if(isFs()){ var ex = d.exitFullscreen || d.webkitExitFullscreen; try{ var r0 = ex.call(d); if(r0 && r0.catch) r0.catch(function(){}); }catch(e){} return; }
+  var req = el.requestFullscreen || el.webkitRequestFullscreen;
+  var en = d.fullscreenEnabled !== undefined ? d.fullscreenEnabled : d.webkitFullscreenEnabled;
+  var fallback = function(){ if(!(inFrame() && openOwnTab())) toastMsg("Touche F11 pour le plein écran"); };
+  if(!req || en === false){ fallback(); return; }
+  try{ var r = req.call(el); if(r && r.catch) r.catch(fallback); }catch(e){ fallback(); }
+}
+document.addEventListener("fullscreenchange", function(){ setTimeout(fit, 80); var b = $("#fsBtn"); if(b) b.innerHTML = ic(isFs() ? "x" : "full") + (isFs() ? "Quitter" : "Plein écran"); });
+function toastMsg(m){ showMsg(m, "hintm"); }
+
+/* =========================================================
+   ZONES : taille, géométrie, dessin
+   ========================================================= */
+function zsize(z){
+  switch(z.z){
+    case "cad": return [404, z.n * 176 + (z.n - 1) * 16];
+    case "pairs": return [20 + z.cols * 64, 152];
+    case "plates": return [z.k * 195, 200];
+    case "loop": return [420, 420];
+    case "tvp": return [z.n * 236 + 8, 440];
+    case "track": return [z.n * 56 + 24, 80];
+    case "piggy": return [z.w || 380, z.h || 270];
+    case "bars": return [FW + 40, 176];
+    case "grid": return [10 * 48 + 16, z.rows * 48 + 16];
+    case "pile": return [z.w || 440, z.h || 320];
+    case "matrix": var ce = z.item === "jeton" ? 64 : 56; return [z.c * ce + 20, z.r * ce + 20];
+    case "line": return [800, 170];
+    case "clock": return [400, 400];
+  }
+  return [100, 100];
+}
+function geom(z){
+  var i, c, r, f;
+  z.w = zsize(z)[0]; z.h = zsize(z)[1];
+  if(z.z === "cad"){ z.cells = []; for(f = 0; f < z.n; f++) for(r = 0; r < 2; r++) for(c = 0; c < 5; c++) z.cells.push([z.x + 12 + c * 76 + 38, z.y + f * 192 + 12 + r * 76 + 38, f]); }
+  if(z.z === "pairs"){ z.cells = []; for(c = 0; c < z.cols; c++) for(r = 0; r < 2; r++) z.cells.push([z.x + 10 + c * 64 + 32, z.y + 12 + r * 64 + 32]); }
+  if(z.z === "plates"){ z.pc = []; for(i = 0; i < z.k; i++) z.pc.push([z.x + 97 + i * 195, z.y + 100]); z.pr = 92; }
+  if(z.z === "loop"){ z.c = [z.x + 210, z.y + 220]; z.r = 190; }
+  if(z.z === "track"){ z.slots = []; for(i = 0; i < z.n; i++) z.slots.push([z.x + 12 + i * 56 + 28, z.y + 40]); }
+  if(z.z === "bars"){ z.x0 = z.x + 20; z.yr = z.y + 44; z.yw = z.y + 128; }
+  if(z.z === "matrix"){ z.ce = z.item === "jeton" ? 64 : 56; z.cells = []; for(r = 0; r < z.r; r++) for(c = 0; c < z.c; c++) z.cells.push([z.x + 10 + c * z.ce + z.ce / 2, z.y + 10 + r * z.ce + z.ce / 2, r, c]); }
+  if(z.z === "line"){ z.n = Math.round((z.b - z.a) / z.st); z.ticks = []; for(i = 0; i <= z.n; i++) z.ticks.push([z.x + 40 + i * 720 / z.n, z.y + 100, Math.round((z.a + i * z.st) * 100) / 100]); }
+  if(z.z === "clock"){ z.c = [z.x + 200, z.y + 200]; }
+}
+var TVPN = {2:"Centaines", 1:"Dizaines", 0:"Unités"}, TVPC = [["#E9F7EE", "#C5E8D2"], ["#FFF1DE", "#FBDDB4"], ["#FDE8EA", "#F8CBD0"]];
+function drawZone(z){
+  var o = "", i, c, r, f;
+  if(z.label) o += txt(esc(z.label), z.x + z.w / 2, z.y - 12, 22, "#5E6C84");
+  if(z.z === "cad"){
+    for(f = 0; f < z.n; f++){
+      var y0 = z.y + f * 192, d = "";
+      o += "<rect x='" + z.x + "' y='" + y0 + "' width='404' height='176' rx='16' fill='#fff' stroke='#1F2A44' stroke-width='4'/>";
+      for(c = 1; c < 5; c++) d += "M" + (z.x + 12 + c * 76) + " " + (y0 + 12) + "V" + (y0 + 164);
+      d += "M" + (z.x + 12) + " " + (y0 + 88) + "H" + (z.x + 392);
+      o += "<rect x='" + (z.x + 12) + "' y='" + (y0 + 12) + "' width='380' height='152' rx='6' fill='#F7F9FC' stroke='#1F2A44' stroke-width='3'/><path d='" + d + "' stroke='#1F2A44' stroke-width='3'/>";
+    }
+  }
+  if(z.z === "pairs"){
+    o += "<rect x='" + z.x + "' y='" + z.y + "' width='" + z.w + "' height='152' rx='16' fill='#fff' stroke='#1F2A44' stroke-width='3.5'/>";
+    var dd = "";
+    for(c = 1; c < z.cols; c++) dd += "M" + (z.x + 10 + c * 64) + " " + (z.y + 12) + "V" + (z.y + 140);
+    dd += "M" + (z.x + 10) + " " + (z.y + 76) + "H" + (z.x + z.w - 10);
+    o += "<rect x='" + (z.x + 10) + "' y='" + (z.y + 12) + "' width='" + (z.cols * 64) + "' height='128' rx='6' fill='#F7F9FC' stroke='#1F2A44' stroke-width='2.5'/><path d='" + dd + "' stroke='#9AA6B8' stroke-width='2' stroke-dasharray='5 5'/>";
+  }
+  if(z.z === "plates"){ z.pc.forEach(function(p){ o += "<circle cx='" + p[0] + "' cy='" + p[1] + "' r='" + z.pr + "' fill='#fff' stroke='#C9D3E2' stroke-width='7'/><circle cx='" + p[0] + "' cy='" + p[1] + "' r='" + (z.pr - 20) + "' fill='none' stroke='#E3E8F0' stroke-width='3'/>"; }); }
+  if(z.z === "loop"){
+    o += "<circle cx='" + z.c[0] + "' cy='" + z.c[1] + "' r='" + z.r + "' fill='#5B45D6' fill-opacity='.06' stroke='#5B45D6' stroke-width='6' stroke-dasharray='16 10'/>";
+    if(z.title){ var lw = Math.max(140, z.title.length * 14 + 40); o += "<rect x='" + R2(z.c[0] - lw / 2) + "' y='" + (z.y - 4) + "' width='" + R2(lw) + "' height='44' rx='22' fill='#5B45D6'/>" + txt(esc(z.title), z.c[0], z.y + 26, 24, "#fff"); }
+  }
+  if(z.z === "tvp"){
+    for(c = 0; c < z.n; c++){
+      var k = z.n - 1 - c, x = z.x + 4 + c * 236, cl = TVPC[3 - z.n + c];
+      o += "<rect x='" + x + "' y='" + z.y + "' width='228' height='440' rx='14' fill='" + cl[0] + "'/><rect x='" + x + "' y='" + z.y + "' width='228' height='50' rx='14' fill='" + cl[1] + "'/>" + txt(TVPN[k], x + 114, z.y + 34, 24, "#1F2A44");
+    }
+  }
+  if(z.z === "track"){
+    o += "<rect x='" + z.x + "' y='" + z.y + "' width='" + z.w + "' height='80' rx='18' fill='#fff' stroke='#C9D3E2' stroke-width='3'/>";
+    z.slots.forEach(function(s){ o += "<rect x='" + (s[0] - 26) + "' y='" + (s[1] - 26) + "' width='52' height='52' rx='8' fill='#F1F3F7' stroke='#DCE3EC' stroke-width='2' stroke-dasharray='4 4'/>"; });
+  }
+  if(z.z === "piggy"){
+    o += "<rect x='" + z.x + "' y='" + z.y + "' width='" + z.w + "' height='" + z.h + "' rx='34' fill='#FFF0F4' stroke='#F28DB2' stroke-width='5'/>";
+    o += "<rect x='" + (z.x + z.w / 2 - 40) + "' y='" + (z.y + 14) + "' width='80' height='12' rx='6' fill='#F28DB2'/>";
+    if(!z.label) o += txt("Tirelire", z.x + z.w / 2, z.y + z.h - 18, 22, "#D2668F");
+  }
+  if(z.z === "bars"){
+    var rw = z.refW || FW;
+    o += "<rect x='" + z.x0 + "' y='" + (z.yr - 30) + "' width='" + rw + "' height='60' rx='8' fill='#F1F3F7'/>";
+    o += "<rect x='" + z.x0 + "' y='" + (z.yw - 31) + "' width='" + rw + "' height='62' rx='9' fill='#fff' stroke='#9AA6B8' stroke-width='2.5' stroke-dasharray='8 6'/>";
+    o += "<path d='M" + z.x0 + " " + (z.yr - 40) + "V" + (z.yw + 40) + "M" + (z.x0 + rw) + " " + (z.yr - 40) + "V" + (z.yw + 40) + "' stroke='#C93C3C' stroke-width='2.5' stroke-dasharray='5 5'/>";
+  }
+  if(z.z === "matrix"){
+    o += "<rect x='" + z.x + "' y='" + z.y + "' width='" + z.w + "' height='" + z.h + "' rx='14' fill='#fff' stroke='#B8C3D3' stroke-width='3'/>";
+    var key = {}; (z.outline || []).forEach(function(q){ key[q[0] + "," + q[1]] = 1; });
+    z.cells.forEach(function(c){ var on = key[c[2] + "," + c[3]]; o += "<rect x='" + (c[0] - z.ce / 2 + 2) + "' y='" + (c[1] - z.ce / 2 + 2) + "' width='" + (z.ce - 4) + "' height='" + (z.ce - 4) + "' rx='6' fill='" + (on ? "#FFE9B5" : "#F7F9FC") + "' stroke='" + (on ? "#E0A100" : "#E3E8F0") + "' stroke-width='" + (on ? 3 : 2) + "'/>"; });
+  }
+  if(z.z === "line"){
+    var t0 = z.ticks[0], tn = z.ticks[z.n];
+    o += "<rect x='" + z.x + "' y='" + z.y + "' width='800' height='170' rx='18' fill='#fff' stroke='#DCE3EC' stroke-width='2'/>";
+    o += "<path d='M" + (t0[0] - 22) + " " + t0[1] + "H" + (tn[0] + 22) + "' stroke='#1F2A44' stroke-width='4' stroke-linecap='round'/>";
+    z.ticks.forEach(function(k, j){
+      var big = Math.abs(k[2] / (z.big || z.st) - Math.round(k[2] / (z.big || z.st))) < 1e-6;
+      o += "<g class='hit' data-tick='" + j + "'><rect x='" + (k[0] - 720 / z.n / 2) + "' y='" + (k[1] - 50) + "' width='" + (720 / z.n) + "' height='100' fill='#000' fill-opacity='0'/><path d='M" + k[0] + " " + (k[1] - (big ? 16 : 10)) + "V" + (k[1] + (big ? 16 : 10)) + "' stroke='#1F2A44' stroke-width='3'/>" + txt(String(k[2]), k[0], k[1] + 44, z.n > 12 ? 17 : 22, "#1F2A44") + "</g>";
+    });
+    if(z.mark !== undefined){ var mx = t0[0] + (z.mark - z.a) / (z.b - z.a) * 720; o += "<path d='M" + mx + " " + (t0[1] - 14) + "l-12 -20h24z' fill='#F2762E'/><rect x='" + (mx - 36) + "' y='" + (z.y + 14) + "' width='72' height='38' rx='19' fill='#F2762E'/>" + txt(String(z.mark), mx, z.y + 41, 24, "#fff"); }
+    if(z.sel !== undefined){ var sk = z.ticks[z.sel]; o += "<circle cx='" + sk[0] + "' cy='" + sk[1] + "' r='16' fill='#5B45D6' stroke='#fff' stroke-width='4'/>"; }
+  }
+  if(z.z === "clock"){
+    var cx = z.c[0], cy = z.c[1], dd = "", ii;
+    o += "<circle cx='" + cx + "' cy='" + cy + "' r='188' fill='#fff' stroke='#1F2A44' stroke-width='6'/>";
+    for(ii = 0; ii < 60; ii++){ var an = ii * 6 * Math.PI / 180, l1 = ii % 5 === 0 ? 164 : 174; dd += "M" + R2(cx + l1 * Math.sin(an)) + " " + R2(cy - l1 * Math.cos(an)) + "L" + R2(cx + 182 * Math.sin(an)) + " " + R2(cy - 182 * Math.cos(an)); }
+    o += "<path d='" + dd + "' stroke='#1F2A44' stroke-width='2.5'/>";
+    for(ii = 1; ii <= 12; ii++){ var bb = ii * 30 * Math.PI / 180; o += txt(String(ii), cx + 136 * Math.sin(bb), cy - 136 * Math.cos(bb) + 12, 34, "#1F2A44"); }
+    var tt = ((z.t % 720) + 720) % 720, ha = tt / 720 * 2 * Math.PI, ma = (tt % 60) * 6 * Math.PI / 180;
+    var hx = cx + 95 * Math.sin(ha), hy = cy - 95 * Math.cos(ha), mx2 = cx + 148 * Math.sin(ma), my2 = cy - 148 * Math.cos(ma);
+    o += "<line x1='" + cx + "' y1='" + cy + "' x2='" + R2(hx) + "' y2='" + R2(hy) + "' stroke='#1F2A44' stroke-width='14' stroke-linecap='round'/><line x1='" + cx + "' y1='" + cy + "' x2='" + R2(mx2) + "' y2='" + R2(my2) + "' stroke='#5B45D6' stroke-width='8' stroke-linecap='round'/>";
+    if(!z.fixed){ o += "<circle class='hit' data-hand='h' cx='" + R2(hx) + "' cy='" + R2(hy) + "' r='22' fill='#1F2A44' fill-opacity='.2' stroke='#1F2A44' stroke-width='3'/><circle class='hit' data-hand='m' cx='" + R2(mx2) + "' cy='" + R2(my2) + "' r='22' fill='#5B45D6' fill-opacity='.25' stroke='#5B45D6' stroke-width='3'/>"; }
+    o += "<circle cx='" + cx + "' cy='" + cy + "' r='11' fill='#F2762E' stroke='#fff' stroke-width='3'/>";
+  }
+  if(z.z === "grid"){
+    for(i = 0; i < z.rows * 10; i++){
+      var n = i + 1, gx = z.x + 8 + (i % 10) * 48, gy = z.y + 8 + Math.floor(i / 10) * 48, m = z.mk[n];
+      o += "<g class='hit' data-cell='" + n + "'><rect x='" + gx + "' y='" + gy + "' width='46' height='46' rx='8' fill='" + (m ? "#FFE27A" : "#fff") + "' stroke='" + (m ? "#D9A400" : "#D5DEEA") + "' stroke-width='2'/>" + txt(String(n), gx + 23, gy + 31, 20, "#1F2A44") + "</g>";
+    }
+  }
+  return o;
+}
+
+/* =========================================================
+   ÉCRANS
+   ========================================================= */
+var ACTS = [];
+function homeScreen(){
+  A = null; items = [];
+  try{ speechSynthesis.cancel(); }catch(e){}
+  var h = "<div class='screen'><div class='home-h'>" + LOGO + "<div><h1>" + TITLE + "</h1><div class='sub'>Choisis une activité</div></div></div>";
+  h += "<button class='hbtn' id='sndBtn' style='right:250px'>" + ic(ST.sound ? "snd" : "mute") + (ST.sound ? "Son" : "Muet") + "</button>";
+  h += "<button class='hbtn' id='fsBtn' style='right:44px'>" + ic(isFs() ? "x" : "full") + (isFs() ? "Quitter" : "Plein écran") + "</button>";
+  h += "<div class='tiles'>";
+  ACTS.forEach(function(a, i){
+    var s = ST.stars[a.id] || 0, st = "";
+    for(var k = 0; k < 5; k++) st += starSvg(k < s ? "gold" : "off", 22);
+    h += "<button class='tile' data-a='" + i + "'><svg class='ti' viewBox='0 0 120 90'>" + a.ic + "</svg>" + a.nom + "<span class='st'>" + st + "</span></button>";
+  });
+  h += "</div><button class='ibtn' id='infoBtn' aria-label='Guide de l&#39;enseignante'>i</button></div>";
+  board.innerHTML = h;
+  board.querySelectorAll(".tile").forEach(function(b){ b.onclick = function(){ startAct(ACTS[+b.getAttribute("data-a")]); }; });
+  $("#fsBtn").onclick = toggleFull;
+  $("#sndBtn").onclick = function(){ ST.sound = !ST.sound; save(); homeScreen(); };
+  $("#infoBtn").onclick = teacherGuide;
+}
+function startAct(act){
+  A = {act:act, lvl:0, task:null, tries:0, ans:"", choice:-1, done:0};
+  zoomOn = false;
+  newTask();
+}
+function newTask(){
+  A.task = A.act.gen(A.lvl);
+  A.tries = 0; A.ans = ""; A.choice = -1;
+  buildTask();
+  say(A.task.q);
+}
+function buildTask(){
+  var t = A.task;
+  items = []; A.ans = ""; A.choice = -1;
+  var hasSrc = t.src && t.src.length, hasPanel = t.pad || t.choice;
+  var L = hasSrc || t.bin ? 200 : 30, R = hasPanel ? 984 : 1250, T = WT + 18, Bt = WB - 14;
+  var zs = t.zones, gap = 34, sizes = zs.map(zsize);
+  if(t.row){
+    var tw = sizes.reduce(function(a, s){ return a + s[0]; }, 0) + gap * (zs.length - 1), x = L + (R - L - tw) / 2;
+    zs.forEach(function(z, i){ z.x = Math.round(x); z.y = Math.round(T + (Bt - T - sizes[i][1]) / 2 + (z.label ? 14 : 0)); x += sizes[i][0] + gap; });
+  } else {
+    var th = sizes.reduce(function(a, s){ return a + s[1]; }, 0) + gap * (zs.length - 1) + zs.filter(function(z){ return z.label; }).length * 24, y = T + (Bt - T - th) / 2;
+    zs.forEach(function(z, i){ if(z.label) y += 24; z.x = Math.round(L + (R - L - sizes[i][0]) / 2); z.y = Math.round(y); y += sizes[i][1] + gap; });
+  }
+  zs.forEach(function(z){ geom(z); if(z.z === "grid") z.mk = {}; });
+  zs.forEach(function(z){
+    if(z.z === "cad" && z.pre) z.pre.forEach(function(c, i){ var cl = z.cells[i]; addItem({t:"jeton", c:c, del:true}, cl[0], cl[1]); });
+    if(z.z === "track" && z.pre) z.pre.forEach(function(c, i){ var s = z.slots[i]; addItem({t:"cube", c:c, lock:true}, s[0], s[1]); });
+    if(z.z === "bars" && z.ref){ var x0 = z.x0; z.ref.forEach(function(d){ var w = FW / d; addItem({t:"fbar", d:d, lock:true}, x0 + w / 2, z.yr); x0 += w; }); z.refW = x0 - z.x0; }
+    if(z.z === "bars" && z.ref2){ var x1 = z.x0; z.ref2.forEach(function(d){ var w = FW / d; addItem({t:"fbar", d:d, lock:true}, x1 + w / 2, z.yw); x1 += w; }); }
+    if(z.z === "pile" && z.items){
+      var n = z.items.length, cols = z.cols || Math.ceil(Math.sqrt(n * z.w / z.h)), rows = Math.ceil(n / cols), cw = z.w / cols, chh = z.h / rows;
+      z.items.forEach(function(o, i){ var cx = z.x + cw * (i % cols) + cw / 2 + (z.jit ? rnd(-8, 8) : 0), cy = z.y + chh * Math.floor(i / cols) + chh / 2 + (z.jit ? rnd(-8, 8) : 0); var it = addItem(o, cx, cy); it.hx = cx; it.hy = cy; });
+    }
+  });
+  render();
+}
+function addItem(o, x, y){ var it = {id:nid++}; for(var k in o) it[k] = o[k]; var d = drawItem(it); it.w = d[0]; it.h = d[1]; it.x = x; it.y = y; items.push(it); return it; }
+
+function render(){
+  var t = A.task, h = "";
+  h += "<div class='top'><button class='rbtn' id='homeBtn' aria-label='Retour aux activités'>" + ic("home") + "</button><button class='rbtn' id='sayBtn' aria-label='Écouter la consigne'>" + ic("snd") + "</button><div class='q'>" + t.q + "</div><div class='dots'>";
+  for(var i = 0; i < 5; i++) h += "<span>" + starSvg(i < A.done ? "gold" : i === A.lvl ? "cur" : "off") + "</span>";
+  h += "</div></div><div class='work'></div>";
+  h += "<div style='position:absolute;left:0;top:112px;width:1280px;height:536px;overflow:hidden'><div style='position:absolute;left:0;top:-112px;width:1280px;height:760px'><svg id='zsvg' viewBox='0 0 1280 760'>" + t.zones.map(drawZone).join("") + "</svg><div id='items'></div></div></div>";
+  if(t.src && t.src.length){
+    var many = t.src.length > 4; h += "<div class='tray" + (many ? " many" : "") + "'>";
+    t.src.forEach(function(s, k){ var d = drawItem(s.o), sc = Math.min(1, 120 / d[0], (many ? 56 : 74) / d[1]); h += "<div class='src' data-src='" + k + "'>" + svg(d[0] * sc, d[1] * sc, "<g transform='scale(" + R2(sc) + ")'>" + d[2] + "</g>") + (s.lab ? "<span>" + s.lab + "</span>" : "") + "</div>"; });
+    h += "<div class='plab' style='margin-top:4px'>Glisse ici pour enlever</div></div>";
+  } else if(t.bin){
+    h += "<div class='tray'><div class='src' style='cursor:default;min-height:180px;border-style:dashed'>" + "<svg viewBox='0 0 24 24' width='60' height='60' fill='none' stroke='#9AA6B8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>" + IC.bin + "</svg><span>Glisse ici<br>pour enlever</span></div></div>";
+  }
+  if(t.pad){
+    h += "<div class='panel'><div class='plab'>" + (t.padLab || "Ma réponse") + "</div><div class='disp' id='disp'>" + (A.ans || "&nbsp;") + "</div><div class='keys'>";
+    [1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(function(n){ h += "<button data-k='" + n + "'>" + n + "</button>"; });
+    h += "<button data-k='del' aria-label='Effacer'>" + ic("back") + "</button><button data-k='0'>0</button><span></span></div></div>";
+  } else if(t.choice){
+    h += "<div class='panel'><div class='plab'>" + (t.choice.lab || "Choisis") + "</div>";
+    t.choice.opts.forEach(function(o, i){ h += "<button class='ch" + (A.choice === i ? " on" : "") + "' data-c='" + i + "'>" + o + "</button>"; });
+    h += "</div>";
+  }
+  h += "<div class='bottom'><button class='sbtn' id='resetBtn'>" + ic("redo") + "Recommencer</button><button class='done' id='doneBtn'>" + ic("check") + "J'ai fini!</button><button class='sbtn hint" + (A.tries >= 2 ? " glow" : "") + "' id='hintBtn'" + (A.tries >= 1 ? "" : " hidden") + ">" + ic("bulb") + "Indice</button>";
+  h += "<div class='zoombox'><button id='zbtn' aria-label='Loupe'>" + ic(zoomOn ? "zout" : "zin") + "</button></div></div>";
+  board.innerHTML = "<div class='screen' id='scr'>" + h + "</div>";
+  renderItems(); applyZoom();
+  $("#homeBtn").onclick = homeScreen;
+  $("#sayBtn").onclick = function(){ say(A.task.q); };
+  $("#resetBtn").onclick = function(){ buildTask(); };
+  $("#doneBtn").onclick = verify;
+  $("#hintBtn").onclick = function(){ showMsg(A.task.hint, "hintm"); say(A.task.hint); };
+  $("#zbtn").onclick = function(){ zoomOn = !zoomOn; applyZoom(); };
+  board.querySelectorAll("[data-k]").forEach(function(b){ b.onclick = function(){ var k = b.getAttribute("data-k"); if(k === "del") A.ans = A.ans.slice(0, -1); else if(A.ans.length < 3) A.ans += k; $("#disp").innerHTML = A.ans || "&nbsp;"; SND.snap(); }; });
+  board.querySelectorAll("[data-c]").forEach(function(b){ b.onclick = function(){ A.choice = +b.getAttribute("data-c"); board.querySelectorAll("[data-c]").forEach(function(x){ x.classList.toggle("on", x === b); }); SND.snap(); }; });
+}
+function renderItems(){
+  var box = $("#items"); if(!box) return;
+  box.innerHTML = "";
+  items.forEach(function(it){ mountItem(it); });
+}
+function mountItem(it){
+  var d = drawItem(it); it.w = d[0]; it.h = d[1];
+  var el = document.createElement("div");
+  el.className = "it" + (it.lock ? " lock" : "");
+  el.setAttribute("data-id", it.id);
+  el.innerHTML = svg(d[0], d[1], d[2]);
+  $("#items").appendChild(el); it.el = el; placeEl(it);
+}
+function placeEl(it){ if(it.el) it.el.style.transform = "translate(" + R2(it.x - it.w / 2) + "px," + R2(it.y - it.h / 2) + "px)"; }
+function redraw(it){ var d = drawItem(it); it.w = d[0]; it.h = d[1]; it.el.innerHTML = svg(d[0], d[1], d[2]); placeEl(it); }
+function animate(list){ list.forEach(function(it){ if(it.el){ it.el.classList.add("anim"); } }); setTimeout(function(){ list.forEach(function(it){ if(it.el) it.el.classList.remove("anim"); }); }, 320); }
+function removeItem(it){ var i = items.indexOf(it); if(i >= 0) items.splice(i, 1); if(it.el && it.el.parentNode) it.el.parentNode.removeChild(it.el); }
+
+/* =========================================================
+   INTERACTIONS
+   ========================================================= */
+var drag = null;
+board.addEventListener("pointerdown", function(e){
+  if(!A || drag || e.button === 2) return;
+  var p = toLocal(e), src = e.target.closest("[data-src]"), el = e.target.closest(".it"), cell = e.target.closest("[data-cell]");
+  if(src && A.task.src){
+    e.preventDefault();
+    var s = A.task.src[+src.getAttribute("data-src")], o = {src:true}; for(var k in s.o) o[k] = s.o[k];
+    var it = addItem(o, p.x, p.y); mountItem(it); it.el.classList.add("drag", "pop"); SND.pop();
+    drag = {it:it, dx:0, dy:0, moved:true, id:e.pointerId}; hideMsg(); return;
+  }
+  if(el){
+    var it2 = items.filter(function(q){ return q.id === +el.getAttribute("data-id"); })[0];
+    if(!it2 || it2.lock) return;
+    e.preventDefault();
+    drag = {it:it2, dx:p.x - it2.x, dy:p.y - it2.y, sx:p.sx, sy:p.sy, moved:false, id:e.pointerId};
+    it2.el.classList.add("drag"); $("#items").appendChild(it2.el); hideMsg(); return;
+  }
+  var tick = e.target.closest("[data-tick]"), hand = e.target.closest("[data-hand]");
+  if(hand){ e.preventDefault(); drag = {hand:hand.getAttribute("data-hand"), z:A.task.zones.filter(function(q){ return q.z === "clock"; })[0], id:e.pointerId}; hideMsg(); return; }
+  if(tick){ var lz = A.task.zones.filter(function(q){ return q.z === "line"; })[0]; lz.sel = +tick.getAttribute("data-tick"); $("#zsvg").innerHTML = A.task.zones.map(drawZone).join(""); SND.snap(); say(String(lz.ticks[lz.sel][2])); hideMsg(); return; }
+  if(cell){
+    var z = A.task.zones.filter(function(q){ return q.z === "grid"; })[0], n = +cell.getAttribute("data-cell");
+    if(z.mk[n]) delete z.mk[n]; else { z.mk[n] = 1; say(String(n)); }
+    $("#zsvg").innerHTML = A.task.zones.map(drawZone).join(""); SND.snap(); hideMsg();
+  }
+});
+window.addEventListener("pointermove", function(e){
+  if(!drag || e.pointerId !== drag.id) return;
+  var p = toLocal(e);
+  if(drag.hand){ moveHand(drag, p); return; }
+  if(!drag.moved && Math.abs(p.sx - drag.sx) + Math.abs(p.sy - drag.sy) > 6) drag.moved = true;
+  if(drag.moved){ drag.it.x = p.x - drag.dx; drag.it.y = p.y - drag.dy; placeEl(drag.it); }
+});
+function endDrag(e){
+  if(!drag || e.pointerId !== drag.id) return;
+  var d = drag, it = d.it, p = toLocal(e); drag = null;
+  if(d.hand){ SND.snap(); return; }
+  it.el.classList.remove("drag");
+  if(!d.moved){ if(it.t === "jeton" && A.task.flip){ it.c = it.c === "y" ? "r" : "y"; redraw(it); SND.flip(); } return; }
+  if(p.sx < 192 && (A.task.src || A.task.bin)){
+    if(it.src || it.del){ removeItem(it); SND.del(); reflowBars(); return; }
+  }
+  dropSnap(it);
+}
+window.addEventListener("pointerup", endDrag);
+window.addEventListener("pointercancel", endDrag);
+function occupied(x, y, me, t){ return items.some(function(q){ return q !== me && q.t === t && Math.abs(q.x - x) < 20 && Math.abs(q.y - y) < 20; }); }
+function inBox(z, x, y, m){ return x > z.x - m && x < z.x + z.w + m && y > z.y - m && y < z.y + z.h + m; }
+function dropSnap(it){
+  var t = A.task, done = false;
+  if(it.t === "jeton"){
+    t.zones.forEach(function(z){
+      if(done || !(z.z === "cad" || z.z === "pairs" || (z.z === "matrix" && z.item === "jeton")) || !inBox(z, it.x, it.y, 24)) return;
+      var best = null, bd = 1e9;
+      z.cells.forEach(function(c){ if(occupied(c[0], c[1], it, "jeton")) return; var dd = Math.pow(c[0] - it.x, 2) + Math.pow(c[1] - it.y, 2); if(dd < bd){ bd = dd; best = c; } });
+      if(best){ it.x = best[0]; it.y = best[1]; done = true; }
+    });
+  }
+  if(it.t === "cube"){
+    t.zones.forEach(function(z){
+      if(done || z.z !== "matrix" || z.item !== "cube" || !inBox(z, it.x, it.y, 24)) return;
+      var best = null, bd = 1e9;
+      z.cells.forEach(function(c){ if(occupied(c[0], c[1], it, "cube")) return; var dd = Math.pow(c[0] - it.x, 2) + Math.pow(c[1] - it.y, 2); if(dd < bd){ bd = dd; best = c; } });
+      if(best){ it.x = best[0]; it.y = best[1]; done = true; }
+    });
+    t.zones.forEach(function(z){
+      if(done || z.z !== "track" || z.locked || !inBox(z, it.x, it.y, 34)) return;
+      var best = null, bd = 1e9;
+      z.slots.forEach(function(c){ if(occupied(c[0], c[1], it, "cube")) return; var dd = Math.abs(c[0] - it.x); if(dd < bd){ bd = dd; best = c; } });
+      if(best){ it.x = best[0]; it.y = best[1]; done = true; }
+    });
+  }
+  if(it.t === "fbar"){
+    t.zones.forEach(function(z){ if(done || z.z !== "bars") return; if(it.y > z.yw - 60 && it.y < z.yw + 60 && it.x > z.x - 40 && it.x < z.x + z.w + 60){ it.y = z.yw; it.inRow = true; done = true; } else it.inRow = false; });
+    reflowBars();
+  }
+  it.x = Math.max(it.w / 2 + 6, Math.min(BW - it.w / 2 - 6, it.x));
+  it.y = Math.max(WT + it.h / 2 + 4, Math.min(WB - it.h / 2 - 4, it.y));
+  placeEl(it); animate([it]);
+  if(done) SND.snap();
+}
+function reflowBars(){
+  A.task.zones.forEach(function(z){
+    if(z.z !== "bars") return;
+    var row = items.filter(function(q){ return q.t === "fbar" && !q.lock && Math.abs(q.y - z.yw) < 2; }).sort(function(a, b){ return a.x - b.x; });
+    var x = z.x0; row.forEach(function(q){ q.x = x + q.w / 2; x += q.w; placeEl(q); });
+    animate(row);
+  });
+}
+
+function moveHand(d, p){
+  var z = d.z, a = (Math.atan2(p.x - z.c[0], -(p.y - z.c[1])) * 180 / Math.PI + 360) % 360, st = z.step || 5;
+  if(d.hand === "m"){ var m = (Math.round(a / 6 / st) * st) % 60, cur = ((z.t % 60) + 60) % 60, df = m - cur; if(df > 30) df -= 60; if(df < -30) df += 60; z.t = ((z.t + df) % 720 + 720) % 720; }
+  else { z.t = ((Math.round(a * 2 / st) * st) % 720 + 720) % 720; }
+  $("#zsvg").innerHTML = A.task.zones.map(drawZone).join("");
+}
+function matrixOcc(z, t){ var out = []; z.cells.forEach(function(c){ if(items.some(function(q){ return q.t === t && Math.abs(q.x - c[0]) < 3 && Math.abs(q.y - c[1]) < 3; })) out.push([c[2], c[3]]); }); return out; }
+function fmtTime(t){ t = ((t % 720) + 720) % 720; var h = Math.floor(t / 60), m = t % 60; if(h === 0) h = 12; return h + " h " + (m < 10 ? "0" : "") + m; }
+/* ---------- aides pour la vérification ---------- */
+function inCells(z, f){ return items.filter(function(q){ return q.t === "jeton" && (!f || f(q)) && z.cells.some(function(c){ return Math.abs(q.x - c[0]) < 3 && Math.abs(q.y - c[1]) < 3; }); }); }
+function cadCount(z, col){ return inCells(z, col ? function(q){ return q.c === col; } : null).length; }
+function frameCounts(z){ var out = []; for(var f = 0; f < z.n; f++) out.push(0); inCells(z).forEach(function(q){ z.cells.forEach(function(c){ if(Math.abs(q.x - c[0]) < 3 && Math.abs(q.y - c[1]) < 3) out[c[2]]++; }); }); return out; }
+function trackCols(z){ return z.slots.map(function(s){ var q = items.filter(function(c){ return c.t === "cube" && Math.abs(c.x - s[0]) < 3 && Math.abs(c.y - s[1]) < 3; })[0]; return q ? q.c : null; }); }
+function trackLen(z){ return trackCols(z).filter(function(c){ return c; }).length; }
+function rowPieces(z){ return items.filter(function(q){ return q.t === "fbar" && !q.lock && Math.abs(q.y - z.yw) < 2; }); }
+function rowValue(z){ var v = 0; rowPieces(z).forEach(function(q){ v += LCD / q.d; }); return v; }
+function inRect(z, q){ return q.x > z.x && q.x < z.x + z.w && q.y > z.y && q.y < z.y + z.h; }
+function inLoop(z, q){ return Math.pow(q.x - z.c[0], 2) + Math.pow(q.y - z.c[1], 2) < z.r * z.r; }
+function plateCounts(z){ return z.pc.map(function(c){ return items.filter(function(q){ return q.t === "jeton" && Math.pow(q.x - c[0], 2) + Math.pow(q.y - c[1], 2) < z.pr * z.pr; }).length; }); }
+function tvpInfo(z){
+  var info = {v:0, k:[0, 0, 0], wrong:0};
+  items.forEach(function(q){ if(q.t !== "b10" || !inRect(z, q)) return; info.v += Math.pow(10, q.k); info.k[q.k]++; var col = Math.floor((q.x - z.x - 4) / 236), want = z.n - 1 - q.k; if(col !== want) info.wrong++; });
+  return info;
+}
+function coinsIn(z){ return items.filter(function(q){ return q.t === "coin" && inRect(z, q); }); }
+function sumCoins(list){ return list.reduce(function(a, q){ return a + q.v; }, 0); }
+function ansNum(){ return A.ans === "" ? NaN : +A.ans; }
+
+/* =========================================================
+   VÉRIFICATION ET ENCOURAGEMENTS
+   ========================================================= */
+var BRAVO = ["Bravo!", "Super!", "Excellent!", "Bien joué!", "Fantastique!", "Génial!", "Tu as réussi!"];
+var PRESQUE = ["Presque!", "Pas tout à fait.", "Essaie encore!"];
+var msgT = null;
+function showMsg(m, cls){
+  hideMsg();
+  var d = document.createElement("div"); d.className = "msg " + (cls || ""); d.id = "msg"; d.innerHTML = m;
+  var s = $("#scr") || board; s.appendChild(d);
+  clearTimeout(msgT); msgT = setTimeout(hideMsg, 6000);
+}
+function hideMsg(){ var m = $("#msg"); if(m) m.parentNode.removeChild(m); }
+function verify(){
+  if($("#ovl")) return;
+  var r = A.task.check();
+  if(r.ok){
+    A.done++;
+    SND.win(); confetti();
+    var b = pick(BRAVO);
+    say(b + " " + (r.m || ""));
+    var last = A.lvl >= 4;
+    var h = "<div class='ovl' id='ovl'>" + starSvg("gold", 230).replace("<svg", "<svg class='big'") + "<h2>" + b + "</h2>" + (r.m ? "<p>" + r.m + "</p>" : "") + "<div class='row'><button class='done' id='nextBtn'>" + ic("next") + (last ? "Voir mes étoiles" : "Continuer") + "</button></div></div>";
+    $("#scr").insertAdjacentHTML("beforeend", h);
+    $("#nextBtn").onclick = function(){ this.onclick = null; if(last) finish(); else { A.lvl++; newTask(); } };
+  } else {
+    A.tries++;
+    SND.soft();
+    var m = pick(PRESQUE) + " " + (r.m || "Regarde bien et essaie encore.");
+    showMsg(m); say(m);
+    var hb = $("#hintBtn"); if(hb){ hb.hidden = false; if(A.tries >= 2) hb.classList.add("glow"); }
+  }
+}
+function finish(){
+  ST.stars[A.act.id] = Math.max(ST.stars[A.act.id] || 0, 5); save();
+  var st = ""; for(var i = 0; i < 5; i++) st += starSvg("gold", 84);
+  var h = "<div class='ovl' style='background:#fff'><div class='stars'>" + st + "</div><h2>Tu as gagné 5 étoiles!</h2><p>Tu as fini l'activité « " + A.act.nom + " ». Quel beau travail!</p><div class='row'><button class='sbtn' id='againBtn'>" + ic("redo") + "Rejouer</button><button class='done' id='homeBtn2'>" + ic("home") + "Autre activité</button></div></div>";
+  $("#scr").insertAdjacentHTML("beforeend", h);
+  SND.win(); confetti(); say("Tu as gagné 5 étoiles! Quel beau travail!");
+  $("#againBtn").onclick = function(){ startAct(A.act); };
+  $("#homeBtn2").onclick = homeScreen;
+}
+function confetti(){
+  var cv = $("#confetti"), cx = cv.getContext("2d"), W = cv.width = window.innerWidth, H = cv.height = window.innerHeight, P = [], cols = ["#5B45D6", "#F2762E", "#F6C945", "#3BAA57", "#E5484D", "#2D7DD2"];
+  for(var i = 0; i < 150; i++) P.push({x:W / 2 + (Math.random() - 0.5) * 240, y:H * 0.4, vx:(Math.random() - 0.5) * 17, vy:-Math.random() * 15 - 4, r:Math.random() * 7 + 4, c:pick(cols), a:Math.random() * 6, va:(Math.random() - 0.5) * 0.3});
+  var t0 = performance.now();
+  function fr(t){ cx.clearRect(0, 0, W, H); P.forEach(function(p){ p.vy += 0.42; p.x += p.vx; p.y += p.vy; p.vx *= 0.99; p.a += p.va; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = p.c; cx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); cx.restore(); }); if(t - t0 < 2600) requestAnimationFrame(fr); else cx.clearRect(0, 0, W, H); }
+  requestAnimationFrame(fr);
+}
+
+/* ---------- guide pour l'enseignante ---------- */
+function teacherGuide(){
+  var h = "<div class='modal' id='mod'><div class='mbox'><button class='mclose' id='mx' aria-label='Fermer'>×</button><h2>Guide de l'enseignante</h2>";
+  h += "<p>" + GUIDE_INTRO + "</p>";
+  if(GRADE === 3) h += "<h3>Attentes visées</h3><p>" + ATTENTES3.map(function(c){ return "<span class='code'>" + c[0] + "</span>" + c[1]; }).join("<br>") + "</p>";
+  ACTS.forEach(function(a){ h += "<h3>" + a.nom + "</h3><p>" + a.codes.map(function(c){ return "<span class='code'>" + c[0] + "</span>" + c[1]; }).join("<br>") + "</p><p>" + a.desc + "</p>"; });
+  h += "<p style='margin-top:18px'><button class='sbtn' id='resetStars'>Remettre les étoiles à zéro</button></p><p style='color:#5E6C84;font-size:16px'>Les contenus d'apprentissage sont résumés d'après le programme-cadre de mathématiques de l'Ontario (2020). Outil conçu par M. Rodrigue Oligny, EAO</p></div></div>";
+  board.insertAdjacentHTML("beforeend", h);
+  $("#mx").onclick = function(){ var m = $("#mod"); m.parentNode.removeChild(m); };
+  $("#resetStars").onclick = function(){ ST.stars = {}; save(); homeScreen(); };
+}
+
+/* =========================================================
+   ACTIVITÉS
+   ========================================================= */
+var SJ = [{o:{t:"jeton", c:"y"}, lab:"Jaune"}, {o:{t:"jeton", c:"r"}, lab:"Rouge"}];
+function srcCubes(cols){ return cols.map(function(c){ return {o:{t:"cube", c:c}, lab:c.charAt(0).toUpperCase() + c.slice(1)}; }); }
+function srcCoins(vals){ return vals.map(function(v){ return {o:{t:"coin", v:v}, lab:v >= 100 ? (v / 100) + " $" : v + " ¢"}; }); }
+function frac(n, d){ return n + " " + FMOTS[d] + (n > 1 && d !== 3 ? "s" : ""); }
+function un(d){ return (d === 2 ? "un demi" : "un " + FMOTS[d]); }
+var SHK = ["cercle", "carre", "rect", "tri", "losange", "ovale", "penta", "hexa", "trap", "demi"], SCOL = ["rouge", "bleu", "jaune", "vert"];
+function shapePile(n, test, fix, keys){
+  keys = keys || SHK;
+  var m = rnd(3, Math.min(5, n - 3)), list = [];
+  var rand = function(){ return {t:"forme", s:pick(keys), c:pick(SCOL), g:false}; };
+  for(var i = 0; i < n; i++){
+    var it = rand(), tries = 0;
+    if(i < m){ if(!test(it)) fix(it); }
+    else { while(test(it) && tries++ < 40) it = rand(); }
+    list.push(it);
+  }
+  return shuffle(list);
+}
+function sortCheck(loop, test, nm){
+  return function(){
+    var bad = items.filter(function(q){ return q.t === "forme" && (test(q) !== inLoop(loop, q)); }).length;
+    if(!bad) return {ok:true, m:"Toutes les " + nm + " sont dans le cerceau."};
+    return {m:"Il reste " + plur(bad, "forme") + " mal placée" + (bad > 1 ? "s" : "") + "."};
+  };
+}
+function patternTask(core, n, pre, code){
+  var cols = []; for(var i = 0; i < n; i++) cols.push(core[i % core.length]);
+  var tr = {z:"track", n:n, pre:cols.slice(0, pre)};
+  var palette = core.filter(function(c, i){ return core.indexOf(c) === i; }), extra = pick(["vert", "violet", "orange", "rose"].filter(function(c){ return palette.indexOf(c) < 0; }));
+  return {q:"Continue la suite jusqu'au bout du train.", hint:"Dis les couleurs à voix haute : " + core.join(", ") + ", " + core.join(", ") + "… Qu'est-ce qui vient ensuite?", code:code,
+    zones:[tr], src:srcCubes(shuffle(palette.concat([extra]))),
+    check:function(){ var got = trackCols(tr); if(got.some(function(c){ return !c; })) return {m:"Remplis tout le train, jusqu'au bout."}; var bad = got.filter(function(c, i){ return c !== cols[i]; }).length; if(!bad) return {ok:true, m:"La suite répète : " + core.join(", ") + "."}; return {m:"Une couleur n'est pas à la bonne place. Regarde le motif."}; }};
+}
+
+/* ---------------- 1re année ---------------- */
+var ACTS1 = [
+  {id:"compter", nom:"Compter", codes:[["B1.4", "Estimer et compter des collections jusqu'à 50."], ["B1.1", "Lire et représenter des nombres naturels jusqu'à 50."]], desc:"L'élève place le nombre demandé de jetons dans un cadre à dix, puis dans deux cadres à dix pour les nombres de 11 à 20. Le cadre aide à voir 5 et 10 d'un coup d'œil.",
+    ic:"<rect x='10' y='22' width='100' height='46' rx='6' fill='#fff' stroke='#1F2A44' stroke-width='3'/><path d='M30 22v46M50 22v46M70 22v46M90 22v46M10 45h100' stroke='#1F2A44' stroke-width='2'/><circle cx='20' cy='33' r='8' fill='#FFD43B'/><circle cx='40' cy='33' r='8' fill='#FFD43B'/><circle cx='60' cy='33' r='8' fill='#FFD43B'/>",
+    gen:function(l){ var n = [rnd(3, 5), rnd(5, 7), rnd(7, 10), rnd(11, 14), rnd(15, 20)][l], f = n > 10 ? 2 : 1, z = {z:"cad", n:f};
+      return {q:"Mets <b>" + n + " jetons</b> dans " + (f > 1 ? "les cadres" : "le cadre") + ".", hint:f > 1 ? "Remplis d'abord un cadre : ça fait 10. Puis continue dans l'autre." : "Place un seul jeton par case. Compte en touchant chaque jeton.", zones:[z], src:[SJ[0]],
+        check:function(){ var k = cadCount(z); if(k === n) return {ok:true, m:"Il y a " + n + " jetons."}; return {m:"Il y a " + k + " jeton" + (k > 1 ? "s" : "") + ". Il en faut " + n + "."}; }}; }},
+  {id:"parties", nom:"Les parties d'un nombre", codes:[["B1.2", "Composer et décomposer des nombres naturels jusqu'à 50."]], desc:"L'élève compose un nombre avec des jetons jaunes et rouges (touche un jeton pour changer sa couleur), trouve la partie manquante, puis démontre qu'un même nombre peut se décomposer de deux façons différentes.",
+    ic:"<rect x='10' y='22' width='100' height='46' rx='6' fill='#fff' stroke='#1F2A44' stroke-width='3'/><path d='M30 22v46M50 22v46M70 22v46M90 22v46M10 45h100' stroke='#1F2A44' stroke-width='2'/><circle cx='20' cy='33' r='8' fill='#FFD43B'/><circle cx='40' cy='33' r='8' fill='#FFD43B'/><circle cx='60' cy='33' r='8' fill='#E5484D'/><circle cx='80' cy='33' r='8' fill='#E5484D'/>",
+    gen:function(l){
+      if(l <= 1){ var n = l ? rnd(6, 8) : rnd(4, 6), z = {z:"cad", n:1};
+        return {q:"Mets <b>" + n + " jetons</b> dans le cadre : des <b>jaunes</b> et des <b>rouges</b>.", hint:"Touche un jeton pour changer sa couleur.", zones:[z], src:SJ, flip:true,
+          check:function(){ var y = cadCount(z, "y"), r = cadCount(z, "r"); if(y + r !== n) return {m:"Il y a " + (y + r) + " jetons. Il en faut " + n + "."}; if(!y || !r) return {m:"Il faut des jaunes et des rouges."}; return {ok:true, m:n + ", c'est " + y + " et " + r + "."}; }}; }
+      if(l === 2){ var a = rnd(3, 6), t = a + rnd(2, 4), pre = []; for(var i = 0; i < a; i++) pre.push("y"); var z2 = {z:"cad", n:1, pre:pre};
+        return {q:"Il y a " + a + " jetons jaunes. Ajoute des <b>rouges</b> pour faire <b>" + t + "</b>. Combien de rouges as-tu ajoutés?", hint:"Ajoute un rouge à la fois et compte à partir de " + a + ".", zones:[z2], src:[SJ[1]], pad:true,
+          check:function(){ var y = cadCount(z2, "y"), r = cadCount(z2, "r"); if(y !== a || y + r !== t) return {m:"Il faut " + t + " jetons en tout dans le cadre."}; if(ansNum() !== t - a) return {m:"Compte les jetons rouges et écris leur nombre."}; return {ok:true, m:a + " et " + (t - a) + ", ça fait " + t + "."}; }}; }
+      var m = l === 3 ? rnd(5, 7) : rnd(8, 10), z3 = {z:"cad", n:1, label:"Façon 1"}, z4 = {z:"cad", n:1, label:"Façon 2"};
+      return {q:"Montre <b>" + m + "</b> de <b>deux façons différentes</b>.", hint:"Dans le premier cadre, essaie " + (m - 1) + " jaunes et 1 rouge. Dans l'autre, change le nombre de jaunes.", zones:[z3, z4], row:true, src:SJ, flip:true,
+        check:function(){ var y1 = cadCount(z3, "y"), r1 = cadCount(z3, "r"), y2 = cadCount(z4, "y"), r2 = cadCount(z4, "r"); if(y1 + r1 !== m || y2 + r2 !== m) return {m:"Chaque cadre doit montrer " + m + " jetons."}; if(y1 === y2) return {m:"Tes deux façons sont pareilles. Change les couleurs dans un des cadres."}; return {ok:true, m:m + " = " + y1 + " + " + r1 + " et " + m + " = " + y2 + " + " + r2 + "."}; }};
+    }},
+  {id:"dizaines", nom:"Dizaines et unités", codes:[["B1.2", "Composer et décomposer des nombres naturels jusqu'à 50."], ["B1.5", "Compter jusqu'à 50 par 1 et par 10."]], desc:"L'élève représente un nombre avec des réglettes (dizaines) et des petits cubes (unités) dans le tableau, puis démontre qu'on peut représenter le même nombre de deux façons (par exemple 2 dizaines et 4 unités, ou 1 dizaine et 14 unités).",
+    ic:"<rect x='18' y='10' width='12' height='70' rx='2' fill='#F2D7A0' stroke='#B07E40' stroke-width='2'/><rect x='36' y='10' width='12' height='70' rx='2' fill='#F2D7A0' stroke='#B07E40' stroke-width='2'/><rect x='70' y='56' width='12' height='12' rx='2' fill='#F2D7A0' stroke='#B07E40' stroke-width='2'/><rect x='88' y='56' width='12' height='12' rx='2' fill='#F2D7A0' stroke='#B07E40' stroke-width='2'/><rect x='70' y='38' width='12' height='12' rx='2' fill='#F2D7A0' stroke='#B07E40' stroke-width='2'/>",
+    gen:function(l){
+      var src = [{o:{t:"b10", k:1}, lab:"Dizaine"}, {o:{t:"b10", k:0}, lab:"Unité"}];
+      if(l < 4){ var n = [rnd(11, 19), rnd(21, 29), rnd(31, 39), rnd(41, 50)][l], z = {z:"tvp", n:2};
+        return {q:"Montre <b>" + n + "</b> avec les blocs.", hint:n + ", c'est " + Math.floor(n / 10) + " dizaine" + (n >= 20 ? "s" : "") + " et " + (n % 10) + " unité" + (n % 10 > 1 ? "s" : "") + ".", zones:[z], src:src,
+          check:function(){ var i = tvpInfo(z); if(i.v !== n) return {m:"Tes blocs valent " + i.v + ". Il faut " + n + "."}; if(i.wrong) return {m:"Le nombre est bon, mais place les réglettes dans les dizaines et les petits cubes dans les unités."}; return {ok:true, m:n + ", c'est " + i.k[1] + " dizaine" + (i.k[1] > 1 ? "s" : "") + " et " + i.k[0] + " unité" + (i.k[0] > 1 ? "s" : "") + "."}; }}; }
+      var m = rnd(21, 34), z1 = {z:"tvp", n:2, label:"Façon 1"}, z2 = {z:"tvp", n:2, label:"Façon 2"};
+      return {q:"Montre <b>" + m + "</b> de <b>deux façons différentes</b>.", hint:"Une dizaine, c'est 10 unités. Dans le deuxième tableau, remplace une réglette par 10 petits cubes.", zones:[z1, z2], row:true, src:src,
+        check:function(){ var a = tvpInfo(z1), b = tvpInfo(z2); if(a.v !== m || b.v !== m) return {m:"Chaque tableau doit valoir " + m + ". Pour l'instant : " + a.v + " et " + b.v + "."}; if(a.k[1] === b.k[1]) return {m:"Tes deux façons sont pareilles. Échange une dizaine contre 10 unités."}; return {ok:true, m:"Deux façons de montrer " + m + "!"}; }};
+    }},
+  {id:"additionner", nom:"Additionner", codes:[["B2.2", "Se rappeler les faits d'addition jusqu'à 10."], ["B2.3", "Utiliser des stratégies de calcul mental pour additionner jusqu'à 20."]], desc:"L'élève représente une addition avec des jetons jaunes et rouges dans le cadre à dix, puis écrit la somme sur le clavier. Les deux derniers défis dépassent 10 et utilisent deux cadres (stratégie « faire 10 »).",
+    ic:"<circle cx='26' cy='45' r='14' fill='#FFD43B' stroke='#C99A00' stroke-width='2'/><path d='M50 45h16M58 37v16' stroke='#5B45D6' stroke-width='5' stroke-linecap='round'/><circle cx='92' cy='45' r='14' fill='#E5484D' stroke='#A3262A' stroke-width='2'/>",
+    gen:function(l){ var big = l >= 3, a, b; if(big){ a = rnd(6, 9); b = rnd(11 - a, 9); } else { a = rnd(1, 5); b = rnd(1, Math.min(5, 10 - a)); } var z = {z:"cad", n:big ? 2 : 1};
+      return {q:"Montre <b>" + a + " + " + b + "</b> : " + a + " jaune" + (a > 1 ? "s" : "") + " et " + b + " rouge" + (b > 1 ? "s" : "") + ". Combien en tout?", hint:big ? "Remplis le premier cadre pour faire 10. 10 et encore combien?" : "Compte tous les jetons du cadre.", zones:[z], src:SJ, pad:true, padLab:"En tout",
+        check:function(){ var y = cadCount(z, "y"), r = cadCount(z, "r"); if(y !== a || r !== b) return {m:"Dans le cadre, il faut " + a + " jaune" + (a > 1 ? "s" : "") + " et " + b + " rouge" + (b > 1 ? "s" : "") + "."}; if(ansNum() !== a + b) return {m:"Tes jetons sont bien placés. Compte-les tous."}; return {ok:true, m:a + " + " + b + " = " + (a + b) + "."}; }}; }},
+  {id:"enlever", nom:"Enlever", codes:[["B2.2", "Se rappeler les faits de soustraction jusqu'à 10."], ["B2.4", "Résoudre des problèmes de soustraction à l'aide d'objets."]], desc:"Le cadre contient des jetons. L'élève en enlève quelques-uns en les glissant vers la poubelle, puis écrit combien il en reste.",
+    ic:"<rect x='10' y='22' width='100' height='46' rx='6' fill='#fff' stroke='#1F2A44' stroke-width='3'/><path d='M30 22v46M50 22v46M70 22v46M90 22v46M10 45h100' stroke='#1F2A44' stroke-width='2'/><circle cx='20' cy='33' r='8' fill='#FFD43B'/><circle cx='40' cy='33' r='8' fill='#FFD43B'/><path d='M54 29l12 8M66 29l-12 8' stroke='#E5484D' stroke-width='4' stroke-linecap='round'/>",
+    gen:function(l){ var n = [rnd(5, 7), rnd(6, 9), rnd(8, 10), rnd(11, 14), rnd(12, 18)][l], k = l < 3 ? rnd(1, Math.min(4, n - 1)) : rnd(3, Math.min(8, n - 2)), pre = []; for(var i = 0; i < n; i++) pre.push("y"); var z = {z:"cad", n:n > 10 ? 2 : 1, pre:pre};
+      return {q:"Il y a " + n + " jetons. <b>Enlève " + k + "</b> jeton" + (k > 1 ? "s" : "") + ". Combien en reste-t-il?", hint:"Glisse un jeton à la fois vers la poubelle et compte : 1, 2… jusqu'à " + k + ".", zones:[z], bin:true, pad:true, padLab:"Il en reste",
+        check:function(){ var left = cadCount(z); if(left !== n - k) return {m:"Il reste " + left + " jetons dans le cadre. Enlèves-en exactement " + k + "."}; if(ansNum() !== n - k) return {m:"Compte les jetons qui restent."}; return {ok:true, m:n + " − " + k + " = " + (n - k) + "."}; }}; }},
+  {id:"suites", nom:"Les suites", codes:[["C1.2", "Créer des suites et les prolonger."], ["C1.3", "Déterminer la règle d'une suite pour la prolonger."]], desc:"Le début d'un train de cubes montre une suite. L'élève la continue jusqu'au bout du train. Les motifs passent de AB à AAB, ABB et ABC.",
+    ic:"<rect x='6' y='32' width='20' height='20' rx='3' fill='#E5484D'/><rect x='28' y='32' width='20' height='20' rx='3' fill='#2D7DD2'/><rect x='50' y='32' width='20' height='20' rx='3' fill='#E5484D'/><rect x='72' y='32' width='20' height='20' rx='3' fill='#2D7DD2'/><rect x='94' y='32' width='20' height='20' rx='3' fill='none' stroke='#9AA6B8' stroke-width='2' stroke-dasharray='4 3'/>",
+    gen:function(l){ var c = shuffle(["rouge", "bleu", "jaune", "vert", "violet"]); var core = [[c[0], c[1]], [c[0], c[1]], [c[0], c[0], c[1]], [c[0], c[1], c[1]], [c[0], c[1], c[2]]][l]; return patternTask(core, l < 2 ? 10 : 12, l === 0 ? 4 : core.length * 2, "C1.2"); }},
+  {id:"comparer", nom:"Comparer", codes:[["B1.3", "Comparer et ordonner des nombres naturels jusqu'à 50."], ["C2.3", "Reconnaître et utiliser des relations d'égalité."]], desc:"Un train modèle est déjà construit. L'élève construit un train qui a autant, plus ou moins de cubes, ou deux de plus, puis compare deux trains en trouvant la différence.",
+    ic:"<rect x='8' y='20' width='16' height='16' rx='3' fill='#2D7DD2'/><rect x='26' y='20' width='16' height='16' rx='3' fill='#2D7DD2'/><rect x='44' y='20' width='16' height='16' rx='3' fill='#2D7DD2'/><rect x='8' y='54' width='16' height='16' rx='3' fill='#E5484D'/><rect x='26' y='54' width='16' height='16' rx='3' fill='#E5484D'/><rect x='44' y='54' width='16' height='16' rx='3' fill='#E5484D'/><rect x='62' y='54' width='16' height='16' rx='3' fill='#E5484D'/>",
+    gen:function(l){
+      if(l === 4){ var a = rnd(7, 11), b = a - rnd(2, 4), pa = [], pb = [], i; for(i = 0; i < a; i++) pa.push("bleu"); for(i = 0; i < b; i++) pb.push("rouge");
+        return {q:"Combien de cubes de <b>plus</b> a le train bleu?", hint:"Regarde les cubes bleus qui dépassent le train rouge. Compte-les.", zones:[{z:"track", n:12, pre:pa, locked:true}, {z:"track", n:12, pre:pb, locked:true}], pad:true, padLab:"De plus",
+          check:function(){ if(ansNum() !== a - b) return {m:"Compte seulement les cubes qui dépassent."}; return {ok:true, m:a + " − " + b + " = " + (a - b) + ". Le train bleu a " + (a - b) + " cubes de plus."}; }}; }
+      var n = rnd(4, 8), pre = []; for(var j = 0; j < n; j++) pre.push("bleu");
+      var ref = {z:"track", n:12, pre:pre, locked:true, label:"Ce train"}, mine = {z:"track", n:12, label:"Ton train"};
+      var want = [["autant de cubes que", function(k){ return k === n; }], ["plus de cubes que", function(k){ return k > n; }], ["moins de cubes que", function(k){ return k > 0 && k < n; }], ["2 cubes de plus que", function(k){ return k === n + 2; }]][l];
+      return {q:"Fais un train qui a <b>" + want[0] + "</b> ce train.", hint:"Place tes cubes juste sous les cubes bleus, un en dessous de chaque cube.", zones:[ref, mine], src:srcCubes(["rouge"]),
+        check:function(){ var k = trackLen(mine); if(!k) return {m:"Place des cubes dans ton train."}; if(want[1](k)) return {ok:true, m:"Ton train a " + k + " cubes et le train bleu en a " + n + "."}; return {m:"Ton train a " + k + " cubes. Le train bleu en a " + n + "."}; }};
+    }},
+  {id:"formes", nom:"Trier les formes", codes:[["E1.1", "Trier des figures planes selon un attribut et décrire la règle de tri."], ["D1.1", "Trier des données selon un attribut."]], desc:"L'élève glisse dans le cerceau toutes les formes qui suivent la règle (les triangles, les cercles, les formes rouges…) et laisse les autres dehors.",
+    ic:"<circle cx='46' cy='45' r='34' fill='none' stroke='#5B45D6' stroke-width='4' stroke-dasharray='8 6'/><polygon points='46,26 62,56 30,56' fill='#F6C945'/><circle cx='100' cy='30' r='12' fill='#E5484D'/><rect x='88' y='54' width='22' height='22' fill='#2D7DD2'/>",
+    gen:function(l){
+      var r = [["tri", "triangles"], ["cercle", "cercles"], ["carre", "carrés"], ["rouge", "formes rouges"], ["bleu", "formes bleues"]][l], shape = l < 3;
+      var test = shape ? function(q){ return q.s === r[0]; } : function(q){ return q.c === r[0]; }, fix = shape ? function(q){ q.s = r[0]; } : function(q){ q.c = r[0]; };
+      var loop = {z:"loop", title:r[1].charAt(0).toUpperCase() + r[1].slice(1)}, pile = {z:"pile", w:430, h:400, cols:3, items:shapePile(9, test, fix, ["cercle", "carre", "rect", "tri", "losange", "ovale", "hexa"])};
+      return {q:(shape ? "Mets tous les <b>" : "Mets toutes les <b>") + r[1] + "</b> dans le cerceau.", hint:shape ? "Regarde le nombre de côtés et de coins de chaque forme." : "Regarde seulement la couleur. La forme n'a pas d'importance.", zones:[loop, pile], row:true,
+        check:sortCheck(loop, test, r[1])};
+    }},
+  {id:"argent", nom:"Les pièces de monnaie", codes:[["F1.1", "Identifier les pièces de monnaie canadiennes jusqu'à 50 ¢ et comparer leur valeur."], ["B1.5", "Compter par 5 et par 10."]], desc:"L'élève reconnaît une pièce parmi d'autres et la met dans la tirelire, compare la valeur de deux pièces (la pièce de 10 ¢ est plus petite que celle de 5 ¢, mais vaut plus), puis compose 20 ¢ et 35 ¢.",
+    ic:"<circle cx='34' cy='45' r='22' fill='#D9DEE5' stroke='#8B95A5' stroke-width='3'/><text x='34' y='52' font-size='18' text-anchor='middle' font-family='Fredoka' font-weight='600' fill='#3B4558'>25¢</text><circle cx='84' cy='48' r='18' fill='#D9DEE5' stroke='#8B95A5' stroke-width='3'/><text x='84' y='54' font-size='15' text-anchor='middle' font-family='Fredoka' font-weight='600' fill='#3B4558'>10¢</text>",
+    gen:function(l){
+      if(l <= 1){ var v = l ? 25 : 10, others = [5, 10, 25, 100, 200].filter(function(x){ return x !== v; }), list = [], i; for(i = 0; i < 3; i++) list.push({t:"coin", v:v}); for(i = 0; i < 5; i++) list.push({t:"coin", v:pick(others)}); var pig = {z:"piggy"}, pile = {z:"pile", w:420, h:300, cols:4, items:shuffle(list)};
+        return {q:"Mets toutes les pièces de <b>" + v + " ¢</b> dans la tirelire.", hint:"Lis le nombre écrit sur chaque pièce.", zones:[pile, pig], row:true,
+          check:function(){ var inn = coinsIn(pig), bad = inn.filter(function(q){ return q.v !== v; }).length, miss = items.filter(function(q){ return q.t === "coin" && q.v === v && !inRect(pig, q); }).length; if(bad) return {m:"Il y a une pièce qui n'est pas de " + v + " ¢ dans la tirelire."}; if(miss) return {m:"Il reste " + plur(miss, "pièce") + " de " + v + " ¢ dehors."}; return {ok:true, m:"Toutes les pièces de " + v + " ¢ sont dans la tirelire."}; }}; }
+      if(l === 2){ var pair = pick([[5, 10], [10, 25], [5, 25], [25, 100]]), opts = shuffle(pair.slice()), best = Math.max(pair[0], pair[1]);
+        var cs = opts.map(function(x){ var d = drawItem({t:"coin", v:x}); return svg(d[0], d[1], d[2]); });
+        return {q:"Quelle pièce <b>vaut le plus</b>?", hint:"La grandeur de la pièce ne dit pas sa valeur. Lis le nombre écrit dessus.", zones:[{z:"pile", w:300, h:200, items:[]}], choice:{lab:"Touche la pièce", opts:cs},
+          check:function(){ if(A.choice < 0) return {m:"Touche une des deux pièces."}; if(opts[A.choice] !== best) return {m:"Regarde le nombre écrit sur chaque pièce."}; return {ok:true, m:"La pièce de " + (best >= 100 ? "1 $" : best + " ¢") + " vaut le plus."}; }}; }
+      var tgt = l === 3 ? 20 : 35, pg = {z:"piggy", w:440, h:300};
+      return {q:"Mets <b>" + tgt + " ¢</b> dans la tirelire.", hint:l === 3 ? "Compte par 10 : 10, 20. Ou par 5 : 5, 10, 15, 20." : "Commence avec une pièce de 25 ¢, puis ajoute encore 10 ¢.", zones:[pg], src:srcCoins(l === 3 ? [5, 10] : [5, 10, 25]),
+        check:function(){ var s = sumCoins(coinsIn(pg)); if(s === tgt) return {ok:true, m:"Il y a " + tgt + " ¢ dans la tirelire."}; return {m:"Il y a " + s + " ¢ dans la tirelire. Il faut " + tgt + " ¢."}; }};
+    }},
+  {id:"fractions", nom:"Demis et quarts", codes:[["B1.6", "Résoudre des problèmes de partage équitable."], ["B1.7", "Reconnaître qu'un demi et deux quarts d'un même tout sont égaux."], ["B1.8", "Comparer des fractions unitaires."]], desc:"Avec des bandes, l'élève couvre un entier avec des demis, puis avec des quarts, montre qu'un demi égale deux quarts, compare un demi et un quart, puis trouve combien de quarts forment un entier.",
+    ic:"<rect x='10' y='14' width='100' height='20' rx='4' fill='#E5484D'/><rect x='10' y='40' width='49' height='20' rx='4' fill='#F39C38'/><rect x='61' y='40' width='49' height='20' rx='4' fill='#F39C38'/><rect x='10' y='66' width='23' height='20' rx='4' fill='#7CC46A'/><rect x='35' y='66' width='23' height='20' rx='4' fill='#7CC46A'/>",
+    gen:function(l){
+      if(l === 3){ return {q:"Quelle part est la <b>plus grande</b> : un demi ou un quart?", hint:"Compare la longueur des deux bandes.", zones:[{z:"bars", ref:[2], ref2:[4]}], choice:{lab:"La plus grande", opts:["un demi", "un quart"]},
+        check:function(){ if(A.choice < 0) return {m:"Touche « un demi » ou « un quart »."}; if(A.choice !== 0) return {m:"Regarde la longueur des bandes."}; return {ok:true, m:"Un demi est plus grand qu'un quart."}; }}; }
+      var d = l === 0 ? 2 : 4, ref = l === 2 ? [2] : [1], z = {z:"bars", ref:ref}, need = l === 2 ? LCD / 2 : LCD;
+      var q = l === 0 ? "Couvre l'entier avec des <b>demis</b>." : l === 1 ? "Couvre l'entier avec des <b>quarts</b>." : l === 2 ? "Montre qu'<b>un demi</b>, c'est pareil que <b>deux quarts</b> : place des quarts sous le demi." : "Combien de <b>quarts</b> faut-il pour faire <b>un entier</b>?";
+      return {q:q, hint:"Glisse les bandes dans la rangée pointillée. Elles doivent finir juste à la ligne rouge.", zones:[z], src:[{o:{t:"fbar", d:d}, lab:FMOTS[d]}], pad:l === 4, padLab:"Il faut",
+        check:function(){ var v = rowValue(z), n = rowPieces(z).length; if(v < need) return {m:"La rangée n'est pas encore couverte jusqu'à la ligne rouge."}; if(v > need) return {m:"Ta rangée dépasse la ligne rouge. Enlève une bande."}; if(l === 4 && ansNum() !== n) return {m:"La rangée est couverte. Compte les quarts."}; return {ok:true, m:l === 2 ? "Un demi = deux quarts." : n + " " + FMOTS[d] + "s font un entier."}; }};
+    }}
+];
+
+/* ---------------- 2e année ---------------- */
+var ACTS2 = [
+  {id:"bonds", nom:"Compter par bonds", codes:[["B1.4", "Compter jusqu'à 200, y compris par 2, par 5, par 10, par 20 et par 25."]], desc:"Sur une grille de nombres, l'élève touche les nombres qu'on dit en comptant par bonds. Les cases touchées se colorient et le nombre est lu à voix haute.",
+    ic:"<rect x='14' y='8' width='92' height='74' rx='6' fill='#fff' stroke='#B8C3D3' stroke-width='2'/><path d='M14 26h92M14 44h92M14 62h92M37 8v74M60 8v74M83 8v74' stroke='#D5DEEA' stroke-width='2'/><rect x='83' y='8' width='23' height='18' fill='#FFE27A'/><rect x='83' y='26' width='23' height='18' fill='#FFE27A'/><rect x='83' y='44' width='23' height='18' fill='#FFE27A'/>",
+    gen:function(l){ var o = [[10, 100], [5, 50], [2, 30], [20, 100], [25, 100]][l], rows = o[1] > 50 ? 10 : 5, z = {z:"grid", rows:rows}, set = []; for(var k = o[0]; k <= o[1]; k += o[0]) set.push(k);
+      return {q:"Touche les nombres qu'on dit en comptant <b>par " + o[0] + "</b>, jusqu'à " + o[1] + ".", hint:"Commence à " + o[0] + ", puis fais des bonds de " + o[0] + " : " + set.slice(0, 3).join(", ") + "…", zones:[z],
+        check:function(){ var mk = Object.keys(z.mk).map(Number), miss = set.filter(function(x){ return mk.indexOf(x) < 0; }).length, extra = mk.filter(function(x){ return set.indexOf(x) < 0; }).length; if(!miss && !extra) return {ok:true, m:set.join(", ") + "."}; return {m:(miss ? "Il manque " + plur(miss, "nombre") + ". " : "") + (extra ? plur(extra, "case") + " de trop." : "")}; }}; }},
+  {id:"centaines", nom:"Centaines, dizaines, unités", codes:[["B1.1", "Lire, représenter, composer et décomposer des nombres naturels jusqu'à 200."]], desc:"L'élève représente un nombre avec des planchettes, des réglettes et des petits cubes dans le tableau. Le dernier défi demande de montrer un nombre sans planchette (12 dizaines pour 120).",
+    ic:"<rect x='8' y='14' width='46' height='46' rx='3' fill='#F2D7A0' stroke='#B07E40' stroke-width='2'/><path d='M8 37h46M31 14v46' stroke='#B07E40' stroke-width='1.2'/><rect x='64' y='14' width='10' height='46' rx='2' fill='#F2D7A0' stroke='#B07E40' stroke-width='2'/><rect x='80' y='14' width='10' height='46' rx='2' fill='#F2D7A0' stroke='#B07E40' stroke-width='2'/><rect x='98' y='50' width='10' height='10' rx='2' fill='#F2D7A0' stroke='#B07E40' stroke-width='2'/>",
+    gen:function(l){ var src = [{o:{t:"b10", k:2}, lab:"Centaine"}, {o:{t:"b10", k:1}, lab:"Dizaine"}, {o:{t:"b10", k:0}, lab:"Unité"}], z = {z:"tvp", n:3};
+      if(l === 4){ var m = pick([110, 120, 130]);
+        return {q:"Montre <b>" + m + "</b> <b>sans planchette</b>.", hint:"Une centaine, c'est 10 dizaines. Combien de dizaines dans " + m + "?", zones:[z], src:src.slice(1),
+          check:function(){ var i = tvpInfo(z); if(i.v !== m) return {m:"Tes blocs valent " + i.v + ". Il faut " + m + "."}; return {ok:true, m:m + ", c'est " + (m / 10) + " dizaines."}; }}; }
+      var n = [rnd(45, 99), rnd(101, 129), rnd(131, 199), rnd(101, 109)][l];
+      return {q:"Montre <b>" + n + "</b> avec les blocs.", hint:"Lis chaque chiffre : " + Math.floor(n / 100) + " centaine" + (n >= 200 ? "s" : "") + ", " + Math.floor(n / 10) % 10 + " dizaine" + (Math.floor(n / 10) % 10 > 1 ? "s" : "") + " et " + (n % 10) + " unité" + (n % 10 > 1 ? "s" : "") + ".", zones:[z], src:src,
+        check:function(){ var i = tvpInfo(z); if(i.v !== n) return {m:"Tes blocs valent " + i.v + ". Il faut " + n + "."}; if(i.wrong) return {m:"Le nombre est bon, mais chaque bloc doit aller dans sa colonne."}; return {ok:true, m:n + " : " + i.k[2] + " centaine" + (i.k[2] > 1 ? "s" : "") + ", " + i.k[1] + " dizaine" + (i.k[1] > 1 ? "s" : "") + " et " + i.k[0] + " unité" + (i.k[0] > 1 ? "s" : "") + "."}; }};
+    }},
+  {id:"pair", nom:"Pair ou impair", codes:[["B1.5", "Expliquer comment reconnaître un nombre pair ou impair."]], desc:"L'élève range tous les jetons deux par deux dans la fabrique de paires, puis décide si le nombre est pair (chaque jeton a un partenaire) ou impair (il en reste un seul).",
+    ic:"<circle cx='22' cy='30' r='10' fill='#FFD43B'/><circle cx='22' cy='58' r='10' fill='#FFD43B'/><circle cx='48' cy='30' r='10' fill='#FFD43B'/><circle cx='48' cy='58' r='10' fill='#FFD43B'/><circle cx='74' cy='30' r='10' fill='#FFD43B'/><text x='100' y='56' font-size='30' text-anchor='middle' font-family='Fredoka' font-weight='600' fill='#5B45D6'>?</text>",
+    gen:function(l){ var n = [rnd(5, 8), rnd(7, 11), rnd(10, 14), rnd(12, 17), rnd(15, 20)][l], list = []; for(var i = 0; i < n; i++) list.push({t:"jeton", c:"y"}); var pairs = {z:"pairs", cols:10}, pile = {z:"pile", w:640, h:150, cols:10, items:list, jit:true};
+      return {q:"Range les " + n + " jetons <b>deux par deux</b>. Le nombre " + n + " est-il pair ou impair?", hint:"Si chaque jeton a un partenaire, le nombre est pair. S'il en reste un tout seul, il est impair.", zones:[pile, pairs], choice:{lab:"Le nombre est", opts:["pair", "impair"]},
+        check:function(){ var k = inCells(pairs).length; if(k !== n) return {m:"Range tous les jetons dans la fabrique de paires."}; if(A.choice < 0) return {m:"Touche « pair » ou « impair »."}; if(A.choice !== n % 2) return {m:"Regarde tes paires : reste-t-il un jeton tout seul?"}; return {ok:true, m:n + " est " + (n % 2 ? "impair : il reste un jeton seul." : "pair : chaque jeton a un partenaire.")}; }}; }},
+  {id:"additionner", nom:"Additionner jusqu'à 20", codes:[["B2.2", "Se rappeler les faits d'addition jusqu'à 20 et les faits de soustraction connexes."]], desc:"Avec deux cadres à dix, l'élève représente une addition dont la somme dépasse 10 et utilise la stratégie « faire 10 », puis écrit la somme.",
+    ic:"<rect x='6' y='14' width='108' height='28' rx='5' fill='#fff' stroke='#1F2A44' stroke-width='3'/><rect x='6' y='50' width='108' height='28' rx='5' fill='#fff' stroke='#1F2A44' stroke-width='3'/><circle cx='17' cy='28' r='7' fill='#FFD43B'/><circle cx='39' cy='28' r='7' fill='#FFD43B'/><circle cx='61' cy='28' r='7' fill='#FFD43B'/><circle cx='83' cy='28' r='7' fill='#E5484D'/><circle cx='17' cy='64' r='7' fill='#E5484D'/>",
+    gen:function(l){ var a = l < 2 ? pick([9, 8]) : rnd(6, 9), b = rnd(Math.max(2, 11 - a), 9), z = {z:"cad", n:2};
+      return {q:"Montre <b>" + a + " + " + b + "</b> : " + a + " jaunes et " + b + " rouges. Combien en tout?", hint:"Remplis le premier cadre pour faire 10. Combien de rouges reste-t-il dans l'autre cadre?", zones:[z], src:SJ, pad:true, padLab:"En tout",
+        check:function(){ var y = cadCount(z, "y"), r = cadCount(z, "r"); if(y !== a || r !== b) return {m:"Il faut " + a + " jaunes et " + b + " rouges dans les cadres."}; if(ansNum() !== a + b) return {m:"Tes jetons sont bien placés. 10 et encore combien?"}; return {ok:true, m:a + " + " + b + " = " + (a + b) + ", c'est 10 et " + (a + b - 10) + "."}; }}; }},
+  {id:"groupes", nom:"Groupes égaux", codes:[["B2.5", "Représenter la multiplication comme des groupes égaux."]], desc:"L'élève met le même nombre de jetons dans chaque assiette, puis écrit combien il y a de jetons en tout.",
+    ic:"<circle cx='30' cy='45' r='24' fill='#fff' stroke='#C9D3E2' stroke-width='5'/><circle cx='90' cy='45' r='24' fill='#fff' stroke='#C9D3E2' stroke-width='5'/><circle cx='24' cy='40' r='6' fill='#FFD43B'/><circle cx='36' cy='50' r='6' fill='#FFD43B'/><circle cx='84' cy='40' r='6' fill='#FFD43B'/><circle cx='96' cy='50' r='6' fill='#FFD43B'/>",
+    gen:function(l){ var k = [2, 3, 3, 4, 4][l], s = [3, 2, 4, 3, 5][l], z = {z:"plates", k:k};
+      return {q:"Fais <b>" + k + " groupes de " + s + "</b> : mets " + s + " jetons dans chaque assiette. Combien de jetons en tout?", hint:"Compte par bonds de " + s + " : " + s + ", " + (2 * s) + "…", zones:[z], src:[SJ[0]], pad:true, padLab:"En tout",
+        check:function(){ var c = plateCounts(z); if(c.some(function(x){ return x !== s; })) return {m:"Chaque assiette doit avoir " + s + " jetons. Pour l'instant : " + c.join(", ") + "."}; if(ansNum() !== k * s) return {m:"Tes groupes sont bons. Compte tous les jetons."}; return {ok:true, m:k + " groupes de " + s + ", ça fait " + (k * s) + "."}; }}; }},
+  {id:"partager", nom:"Partager", codes:[["B2.6", "Représenter la division de 12 objets ou moins comme un partage en parts égales."]], desc:"L'élève partage tous les jetons également entre les assiettes, puis écrit combien chaque assiette en reçoit.",
+    ic:"<circle cx='30' cy='56' r='20' fill='#fff' stroke='#C9D3E2' stroke-width='5'/><circle cx='90' cy='56' r='20' fill='#fff' stroke='#C9D3E2' stroke-width='5'/><circle cx='52' cy='16' r='6' fill='#FFD43B'/><circle cx='68' cy='16' r='6' fill='#FFD43B'/><path d='M54 26l-14 16M66 26l14 16' stroke='#5B45D6' stroke-width='3' stroke-linecap='round'/>",
+    gen:function(l){ var k = [2, 2, 3, 3, 4][l], q = [3, 5, 3, 4, 3][l], T = k * q, list = []; for(var i = 0; i < T; i++) list.push({t:"jeton", c:"y"}); var z = {z:"plates", k:k}, pile = {z:"pile", w:Math.min(560, (T > 8 ? Math.ceil(T / 2) : T) * 66), h:T > 8 ? 140 : 70, cols:T > 8 ? Math.ceil(T / 2) : T, items:list};
+      return {q:"Partage les <b>" + T + " jetons</b> également dans les " + k + " assiettes. Combien de jetons dans chaque assiette?", hint:"Donne un jeton à chaque assiette, puis recommence, jusqu'à ce qu'il n'en reste plus.", zones:[pile, z], pad:true, padLab:"Dans chaque",
+        check:function(){ var c = plateCounts(z), tot = c.reduce(function(a, b){ return a + b; }, 0); if(tot !== T) return {m:"Mets tous les jetons dans les assiettes."}; if(c.some(function(x){ return x !== c[0]; })) return {m:"Les assiettes n'ont pas toutes le même nombre de jetons."}; if(ansNum() !== q) return {m:"Ton partage est bon. Compte les jetons d'une assiette."}; return {ok:true, m:T + " jetons partagés en " + k + ", ça fait " + q + " chacun."}; }}; }},
+  {id:"suites", nom:"Les suites", codes:[["C1.2", "Créer des suites et les traduire d'une représentation à une autre."], ["C1.3", "Déterminer la règle d'une suite pour la prolonger."]], desc:"L'élève continue un train de cubes qui suit un motif de plus en plus long : AABB, ABC, ABB, AABC et ABCD.",
+    ic:"<rect x='6' y='32' width='20' height='20' rx='3' fill='#E5484D'/><rect x='28' y='32' width='20' height='20' rx='3' fill='#E5484D'/><rect x='50' y='32' width='20' height='20' rx='3' fill='#2D7DD2'/><rect x='72' y='32' width='20' height='20' rx='3' fill='#2D7DD2'/><rect x='94' y='32' width='20' height='20' rx='3' fill='none' stroke='#9AA6B8' stroke-width='2' stroke-dasharray='4 3'/>",
+    gen:function(l){ var c = shuffle(["rouge", "bleu", "jaune", "vert", "violet", "orange"]); var core = [[c[0], c[0], c[1], c[1]], [c[0], c[1], c[2]], [c[0], c[1], c[1]], [c[0], c[0], c[1], c[2]], [c[0], c[1], c[2], c[3]]][l]; return patternTask(core, 12, core.length + (l < 2 ? core.length : 2), l < 2 ? "C1.2" : "C1.3"); }},
+  {id:"argent", nom:"Montrer des montants", codes:[["F1.1", "Représenter un même montant de différentes façons, jusqu'à 200 ¢."]], desc:"L'élève compose des montants dans la tirelire avec des pièces de 5 ¢, 10 ¢, 25 ¢ et 1 $, puis démontre qu'on peut faire 50 ¢ de deux façons différentes.",
+    ic:"<rect x='12' y='16' width='96' height='60' rx='22' fill='#FFF0F4' stroke='#F28DB2' stroke-width='4'/><circle cx='44' cy='48' r='14' fill='#D9DEE5' stroke='#8B95A5' stroke-width='2'/><circle cx='76' cy='48' r='16' fill='#E8C35A' stroke='#A9862A' stroke-width='2'/>",
+    gen:function(l){
+      if(l === 3){ var p1 = {z:"piggy", w:360, h:280, label:"Façon 1"}, p2 = {z:"piggy", w:360, h:280, label:"Façon 2"};
+        return {q:"Montre <b>50 ¢</b> de <b>deux façons différentes</b>.", hint:"Essaie deux pièces de 25 ¢ dans une tirelire, et des pièces de 10 ¢ dans l'autre.", zones:[p1, p2], row:true, src:srcCoins([5, 10, 25]),
+          check:function(){ var a = coinsIn(p1), b = coinsIn(p2); if(sumCoins(a) !== 50 || sumCoins(b) !== 50) return {m:"Chaque tirelire doit contenir 50 ¢. Pour l'instant : " + sumCoins(a) + " ¢ et " + sumCoins(b) + " ¢."}; var ka = a.map(function(q){ return q.v; }).sort().join(), kb = b.map(function(q){ return q.v; }).sort().join(); if(ka === kb) return {m:"Tes deux façons utilisent les mêmes pièces. Change les pièces d'une tirelire."}; return {ok:true, m:"Deux façons différentes de faire 50 ¢!"}; }}; }
+      var tgt = [35, 60, 100, 0, 175][l], pg = {z:"piggy", w:470, h:320}, lab = tgt >= 100 ? (tgt === 100 ? "1 $" : "1,75 $") : tgt + " ¢";
+      return {q:"Mets <b>" + lab + "</b> dans la tirelire.", hint:tgt === 100 ? "Quatre pièces de 25 ¢ font 1 $. Une pièce de 1 $ aussi!" : tgt === 175 ? "Commence avec la pièce de 1 $, puis ajoute 75 ¢." : "Commence avec les plus grosses valeurs, puis compte par bonds.", zones:[pg], src:srcCoins(l < 2 ? [5, 10, 25] : [5, 10, 25, 100]),
+        check:function(){ var s = sumCoins(coinsIn(pg)); if(s === tgt) return {ok:true, m:"Il y a " + lab + " dans la tirelire."}; return {m:"Il y a " + (s >= 100 ? (Math.floor(s / 100) + "," + ("0" + s % 100).slice(-2) + " $") : s + " ¢") + " dans la tirelire. Il faut " + lab + "."}; }};
+    }},
+  {id:"fractions", nom:"Tiers et sixièmes", codes:[["B1.6", "Résoudre des problèmes de partage équitable."], ["B1.7", "Reconnaître qu'un tiers et deux sixièmes d'un même tout sont égaux."]], desc:"Avec des bandes, l'élève couvre un entier avec des tiers, puis des sixièmes, montre qu'un tiers égale deux sixièmes, trouve combien de quarts font un demi et montre deux tiers avec des sixièmes.",
+    ic:"<rect x='10' y='14' width='100' height='20' rx='4' fill='#E5484D'/><rect x='10' y='40' width='32' height='20' rx='4' fill='#F6CF45'/><rect x='44' y='40' width='32' height='20' rx='4' fill='#F6CF45'/><rect x='78' y='40' width='32' height='20' rx='4' fill='#F6CF45'/><rect x='10' y='66' width='15' height='20' rx='4' fill='#4D9DE0'/><rect x='27' y='66' width='15' height='20' rx='4' fill='#4D9DE0'/>",
+    gen:function(l){
+      var cfg = [[[1], 3, "Couvre l'entier avec des <b>tiers</b>."], [[1], 6, "Couvre l'entier avec des <b>sixièmes</b>."], [[3], 6, "Montre qu'<b>un tiers</b>, c'est pareil que <b>deux sixièmes</b> : place des sixièmes sous le tiers."], [[2], 4, "Combien de <b>quarts</b> faut-il pour faire <b>un demi</b>?"], [[3, 3], 6, "Montre <b>deux tiers</b> avec des <b>sixièmes</b>. Combien de sixièmes as-tu utilisés?"]][l];
+      var z = {z:"bars", ref:cfg[0]}, d = cfg[1], need = cfg[0].reduce(function(a, x){ return a + LCD / x; }, 0), pad = l >= 3;
+      return {q:cfg[2], hint:"Glisse les bandes dans la rangée pointillée. Elles doivent finir juste à la ligne rouge.", zones:[z], src:[{o:{t:"fbar", d:d}, lab:FMOTS[d]}], pad:pad, padLab:"Il faut",
+        check:function(){ var v = rowValue(z), n = rowPieces(z).length; if(v < need) return {m:"La rangée n'est pas encore couverte jusqu'à la ligne rouge."}; if(v > need) return {m:"Ta rangée dépasse la ligne rouge. Enlève une bande."}; if(pad && ansNum() !== n) return {m:"La rangée est bonne. Compte les bandes."}; return {ok:true, m:l === 2 ? "Un tiers = deux sixièmes." : l === 4 ? "Deux tiers = quatre sixièmes." : l === 3 ? "Deux quarts = un demi." : n + " " + FMOTS[d] + (d === 3 ? "" : "s") + " font un entier."}; }};
+    }},
+  {id:"formes", nom:"Les côtés des formes", codes:[["E1.1", "Trier et identifier des figures planes selon leurs côtés."]], desc:"L'élève compte les côtés des formes et glisse dans le cerceau celles qui suivent la règle : 3 côtés, 4 côtés, aucun côté droit, 5 côtés, 6 côtés.",
+    ic:"<circle cx='46' cy='45' r='34' fill='none' stroke='#5B45D6' stroke-width='4' stroke-dasharray='8 6'/><polygon points='46,22 66,38 58,62 34,62 26,38' fill='#3BAA57'/><polygon points='96,20 112,50 80,50' fill='#F6C945'/>",
+    gen:function(l){
+      var r = [[function(q){ return FSH[q.s].c === 3; }, "formes à 3 côtés", "3 côtés", function(q){ q.s = "tri"; }], [function(q){ return FSH[q.s].c === 4; }, "formes à 4 côtés", "4 côtés", function(q){ q.s = pick(["carre", "rect", "losange", "trap"]); }], [function(q){ return FSH[q.s].c === 0; }, "formes sans côtés droits", "Sans côtés droits", function(q){ q.s = pick(["cercle", "ovale"]); }], [function(q){ return FSH[q.s].c === 5; }, "formes à 5 côtés", "5 côtés", function(q){ q.s = "penta"; }], [function(q){ return FSH[q.s].c === 6; }, "formes à 6 côtés", "6 côtés", function(q){ q.s = "hexa"; }]][l];
+      var loop = {z:"loop", title:r[2]}, pile = {z:"pile", w:430, h:400, cols:3, items:shapePile(9, r[0], r[3], ["cercle", "carre", "rect", "tri", "losange", "ovale", "penta", "hexa", "trap"])};
+      return {q:"Mets toutes les <b>" + r[1] + "</b> dans le cerceau.", hint:"Compte les côtés de chaque forme avec ton doigt. Un cercle n'a pas de côtés droits.", zones:[loop, pile], row:true, check:sortCheck(loop, r[0], r[1])};
+    }}
+];
+
+/* ---------------- 3e année ---------------- */
+function moneyS(c){ return c < 100 ? c + "\u00A0¢" : Math.floor(c / 100) + "," + ("0" + c % 100).slice(-2) + "\u00A0$"; }
+function lockedTrains(k, s, col){ var zs = []; for(var i = 0; i < k; i++){ var pre = []; for(var j = 0; j < s; j++) pre.push(col); zs.push({z:"track", n:10, pre:pre, locked:true}); } return zs; }
+var ATTENTES3 = [["B1", "Démontrer sa compréhension des nombres et établir des liens avec leur utilisation dans la vie quotidienne."], ["B2", "Utiliser ses connaissances des nombres et des opérations pour résoudre des problèmes mathématiques de la vie quotidienne."], ["E2", "Comparer, estimer et déterminer des mesures dans divers contextes."], ["F1", "Démontrer sa compréhension de la valeur et du rôle de la monnaie canadienne."]];
+var ACTS3 = [
+  {id:"nombres", nom:"Jusqu'à 1 000", codes:[["B1.1", "Lire, représenter, composer et décomposer des nombres naturels jusqu'à 1 000."], ["B1.5", "Utiliser la valeur de position pour décrire et représenter des nombres."]], desc:"L'élève représente des nombres à trois chiffres avec des planchettes, des réglettes et des petits cubes, y compris des nombres avec un zéro. Le dernier défi est une démonstration : montrer un nombre avec exactement un nombre donné de blocs, ce qui oblige à échanger un bloc contre dix plus petits.",
+    ic:"<rect x='6' y='14' width='44' height='44' rx='3' fill='#F2D7A0' stroke='#B07E40' stroke-width='2'/><path d='M6 36h44M28 14v44' stroke='#B07E40' stroke-width='1.2'/><rect x='56' y='14' width='10' height='44' rx='2' fill='#F2D7A0' stroke='#B07E40' stroke-width='2'/><rect x='70' y='14' width='10' height='44' rx='2' fill='#F2D7A0' stroke='#B07E40' stroke-width='2'/><rect x='88' y='48' width='10' height='10' rx='2' fill='#F2D7A0' stroke='#B07E40' stroke-width='2'/><rect x='102' y='48' width='10' height='10' rx='2' fill='#F2D7A0' stroke='#B07E40' stroke-width='2'/>",
+    gen:function(l){ var src = [{o:{t:"b10", k:2}, lab:"Centaine"}, {o:{t:"b10", k:1}, lab:"Dizaine"}, {o:{t:"b10", k:0}, lab:"Unité"}], z = {z:"tvp", n:3};
+      if(l === 4){ var a = rnd(1, 3), b = rnd(1, 4), c = rnd(1, 5), N = a * 100 + b * 10 + c, K = a + b + c + 9;
+        return {q:"Montre <b>" + N + "</b> avec exactement <b>" + K + " blocs</b>.", hint:"Montre d'abord " + N + ", puis compte tes blocs. Échanger un bloc contre 10 plus petits ajoute 9 blocs.", zones:[z], src:src,
+          check:function(){ var i = tvpInfo(z), n = i.k[0] + i.k[1] + i.k[2]; if(i.v !== N) return {m:"Tes blocs valent " + i.v + ". Il faut " + N + "."}; if(n !== K) return {m:"La valeur est bonne, mais tu as " + n + " blocs au lieu de " + K + "."}; return {ok:true, m:N + " montré avec " + K + " blocs : même valeur, autre façon."}; }}; }
+      var n = [rnd(201, 499), rnd(501, 999), rnd(1, 9) * 100 + rnd(1, 9), rnd(1, 9) * 100 + rnd(1, 9) * 10][l];
+      return {q:"Montre <b>" + n + "</b> avec les blocs.", hint:"Lis chaque chiffre : " + plur(Math.floor(n / 100), "centaine") + ", " + Math.floor(n / 10) % 10 + " dizaine" + (Math.floor(n / 10) % 10 > 1 ? "s" : "") + " et " + (n % 10) + " unité" + (n % 10 > 1 ? "s" : "") + ". Un zéro veut dire : aucun bloc dans cette colonne.", zones:[z], src:src,
+        check:function(){ var i = tvpInfo(z); if(i.v !== n) return {m:"Tes blocs valent " + i.v + ". Il faut " + n + "."}; if(i.wrong) return {m:"Le nombre est bon, mais chaque bloc doit aller dans sa colonne."}; return {ok:true, m:n + " : " + plur(i.k[2], "centaine") + ", " + i.k[1] + " dizaine" + (i.k[1] > 1 ? "s" : "") + " et " + i.k[0] + " unité" + (i.k[0] > 1 ? "s" : "") + "."}; }};
+    }},
+  {id:"additionner", nom:"Additionner avec les blocs", codes:[["B2.5", "Résoudre des problèmes d'addition jusqu'à 1 000 à l'aide d'outils."], ["B2.4", "Comprendre l'algorithme de l'addition en le reliant à d'autres stratégies."]], desc:"L'élève montre la somme de deux nombres dans le tableau, puis l'écrit. Dans les deux derniers défis, il doit regrouper : remplacer 10 petits cubes par une réglette, ou 10 réglettes par une planchette, ce qui prépare la retenue de l'algorithme.",
+    ic:"<rect x='8' y='20' width='10' height='50' rx='2' fill='#F2D7A0' stroke='#B07E40' stroke-width='2'/><rect x='22' y='20' width='10' height='50' rx='2' fill='#F2D7A0' stroke='#B07E40' stroke-width='2'/><path d='M48 45h20M58 35v20' stroke='#5B45D6' stroke-width='5' stroke-linecap='round'/><rect x='82' y='20' width='10' height='50' rx='2' fill='#F2D7A0' stroke='#B07E40' stroke-width='2'/><rect x='98' y='60' width='10' height='10' rx='2' fill='#F2D7A0' stroke='#B07E40' stroke-width='2'/>",
+    gen:function(l){ var src = [{o:{t:"b10", k:2}, lab:"Centaine"}, {o:{t:"b10", k:1}, lab:"Dizaine"}, {o:{t:"b10", k:0}, lab:"Unité"}], z = {z:"tvp", n:3}, a, b;
+      if(l < 3){ a = rnd(1, 4) * 100 + rnd(1, 4) * 10 + rnd(1, 4); b = rnd(1, 4) * 100 + rnd(1, 5) * 10 + rnd(1, 5); if(l === 0){ a = rnd(1, 3) * 100 + rnd(1, 4) * 10 + rnd(1, 4); b = rnd(1, 3) * 10 + rnd(1, 4); } }
+      else if(l === 3){ a = rnd(1, 4) * 100 + rnd(1, 3) * 10 + rnd(5, 9); b = rnd(1, 3) * 100 + rnd(1, 4) * 10 + rnd(10 - a % 10, 9); }
+      else { a = rnd(1, 3) * 100 + rnd(5, 8) * 10 + rnd(4, 9); b = rnd(1, 3) * 100 + rnd(10 - Math.floor(a / 10) % 10, 9) * 10 + rnd(10 - a % 10, 9); }
+      var s = a + b, reg = l >= 3;
+      return {q:"Calcule <b>" + a + " + " + b + "</b> avec les blocs, puis écris la somme." + (reg ? " <b>Regroupe</b> chaque groupe de 10." : ""), hint:reg ? "Si tu as 10 petits cubes ou plus, enlève-en 10 et mets une réglette à la place. Fais la même chose avec 10 réglettes." : "Place les blocs des deux nombres dans le tableau, puis compte chaque colonne.", zones:[z], src:src, pad:true, padLab:"La somme",
+        check:function(){ var i = tvpInfo(z); if(i.v !== s) return {m:"Tes blocs valent " + i.v + ". Vérifie : " + a + " + " + b + "."}; if(reg && (i.k[0] >= 10 || i.k[1] >= 10)) return {m:"La valeur est bonne, mais une colonne a 10 blocs ou plus : regroupe-les."}; if(ansNum() !== s) return {m:"Ton tableau est bon. Lis le nombre et écris-le."}; return {ok:true, m:a + " + " + b + " = " + s + "."}; }}; }},
+  {id:"dispositions", nom:"Dispositions rectangulaires", codes:[["B2.6", "Représenter la multiplication à l'aide de dispositions rectangulaires."]], desc:"L'élève construit une disposition rectangulaire avec des jetons (un nombre donné de rangées et de colonnes), puis écrit le produit.",
+    ic:"<g fill='#FFD43B' stroke='#C99A00' stroke-width='2'><circle cx='22' cy='24' r='9'/><circle cx='46' cy='24' r='9'/><circle cx='70' cy='24' r='9'/><circle cx='94' cy='24' r='9'/><circle cx='22' cy='50' r='9'/><circle cx='46' cy='50' r='9'/><circle cx='70' cy='50' r='9'/><circle cx='94' cy='50' r='9'/><circle cx='22' cy='76' r='9'/><circle cx='46' cy='76' r='9'/><circle cx='70' cy='76' r='9'/><circle cx='94' cy='76' r='9'/></g>",
+    gen:function(l){ var rc = [[2, 5], [3, 4], [3, 5], [4, 5], [2, 10]][l], r = rc[0], c = rc[1], z = {z:"matrix", r:5, c:10, item:"jeton"};
+      return {q:"Fais une disposition de <b>" + r + " rangées de " + c + "</b> jetons. Combien de jetons en tout?", hint:"Une rangée va de gauche à droite. Fais une rangée de " + c + ", puis encore " + (r - 1) + " pareille" + (r > 2 ? "s" : "") + " juste en dessous.", zones:[z], src:[SJ[0]], pad:true, padLab:r + " × " + c + " =",
+        check:function(){ var occ = matrixOcc(z, "jeton"); if(!occ.length) return {m:"Place des jetons dans la grille."}; var rs = occ.map(function(q){ return q[0]; }), cs = occ.map(function(q){ return q[1]; }), h = Math.max.apply(null, rs) - Math.min.apply(null, rs) + 1, w = Math.max.apply(null, cs) - Math.min.apply(null, cs) + 1; if(h * w !== occ.length || h !== r || w !== c) return {m:"Il faut un rectangle de " + r + " rangées de " + c + " jetons, sans trou."}; if(ansNum() !== r * c) return {m:"Ta disposition est bonne. Compte par bonds de " + c + "."}; return {ok:true, m:r + " × " + c + " = " + (r * c) + "."}; }}; }},
+  {id:"faits", nom:"Groupes de 2, 5 et 10", codes:[["B2.2", "Se rappeler les faits de multiplication de 2, de 5 et de 10."]], desc:"L'élève construit des trains de cubes de même longueur, puis compte des trains déjà construits par bonds de 2, de 5 ou de 10 pour trouver le total.",
+    ic:"<g><rect x='8' y='14' width='16' height='16' rx='3' fill='#2D7DD2'/><rect x='26' y='14' width='16' height='16' rx='3' fill='#2D7DD2'/><rect x='8' y='38' width='16' height='16' rx='3' fill='#2D7DD2'/><rect x='26' y='38' width='16' height='16' rx='3' fill='#2D7DD2'/><rect x='8' y='62' width='16' height='16' rx='3' fill='#2D7DD2'/><rect x='26' y='62' width='16' height='16' rx='3' fill='#2D7DD2'/></g><text x='86' y='56' font-size='30' text-anchor='middle' font-family='Fredoka' font-weight='600' fill='#5B45D6'>×2</text>",
+    gen:function(l){
+      if(l < 2){ var k = l ? 2 : 3, s = l ? 5 : 2, zs = []; for(var i = 0; i < k; i++) zs.push({z:"track", n:10});
+        return {q:"Fais <b>" + k + " trains de " + s + " cubes</b>. Combien de cubes en tout?", hint:"Compte par bonds de " + s + " : " + s + ", " + (2 * s) + "…", zones:zs, src:srcCubes(["bleu"]), pad:true, padLab:"En tout",
+          check:function(){ var lens = zs.map(trackLen); if(lens.some(function(x){ return x !== s; })) return {m:"Chaque train doit avoir " + s + " cubes. Pour l'instant : " + lens.join(", ") + "."}; if(ansNum() !== k * s) return {m:"Tes trains sont bons. Compte par bonds de " + s + "."}; return {ok:true, m:k + " × " + s + " = " + (k * s) + "."}; }}; }
+      var cfg = [[4, 5], [3, 10], [4, 10]][l - 2], zz = lockedTrains(cfg[0], cfg[1], pick(["rouge", "vert", "violet"]));
+      return {q:"Il y a <b>" + cfg[0] + " trains de " + cfg[1] + " cubes</b>. Combien de cubes en tout?", hint:"Compte par bonds de " + cfg[1] + " en touchant chaque train : " + cfg[1] + ", " + (2 * cfg[1]) + "…", zones:zz, pad:true, padLab:"En tout",
+        check:function(){ if(ansNum() !== cfg[0] * cfg[1]) return {m:"Compte par bonds de " + cfg[1] + ", un bond par train."}; return {ok:true, m:cfg[0] + " × " + cfg[1] + " = " + (cfg[0] * cfg[1]) + "."}; }};
+    }},
+  {id:"partager", nom:"Partager également", codes:[["B2.6", "Représenter la division à l'aide d'outils et de dessins."], ["B2.1", "Utiliser la relation entre la multiplication et la division."]], desc:"L'élève partage tous les jetons également entre les assiettes, puis écrit combien chaque assiette en reçoit.",
+    ic:"<circle cx='30' cy='56' r='20' fill='#fff' stroke='#C9D3E2' stroke-width='5'/><circle cx='90' cy='56' r='20' fill='#fff' stroke='#C9D3E2' stroke-width='5'/><circle cx='52' cy='16' r='6' fill='#FFD43B'/><circle cx='68' cy='16' r='6' fill='#FFD43B'/><path d='M54 26l-14 16M66 26l14 16' stroke='#5B45D6' stroke-width='3' stroke-linecap='round'/>",
+    gen:function(l){ var k = [2, 3, 4, 3, 4][l], q = [4, 4, 3, 6, 5][l], T = k * q, list = []; for(var i = 0; i < T; i++) list.push({t:"jeton", c:"y"}); var cols = Math.ceil(T / 2), z = {z:"plates", k:k}, pile = {z:"pile", w:Math.min(640, cols * 62), h:140, cols:cols, items:list};
+      return {q:"Partage <b>" + T + " jetons</b> également entre " + k + " assiettes. Combien dans chaque assiette?", hint:"Donne un jeton à chaque assiette, puis recommence. " + T + " ÷ " + k + " = ?", zones:[pile, z], pad:true, padLab:T + " ÷ " + k + " =",
+        check:function(){ var c = plateCounts(z), tot = c.reduce(function(a, b){ return a + b; }, 0); if(tot !== T) return {m:"Mets tous les jetons dans les assiettes."}; if(c.some(function(x){ return x !== c[0]; })) return {m:"Les assiettes n'ont pas toutes le même nombre de jetons."}; if(ansNum() !== q) return {m:"Ton partage est bon. Compte les jetons d'une assiette."}; return {ok:true, m:T + " ÷ " + k + " = " + q + ", car " + k + " × " + q + " = " + T + "."}; }}; }},
+  {id:"arrondir", nom:"Arrondir", codes:[["B1.3", "Arrondir des nombres naturels à la dizaine et à la centaine près."]], desc:"Un nombre est placé sur une droite numérique. L'élève touche la dizaine (puis la centaine) la plus proche.",
+    ic:"<path d='M8 56h104' stroke='#1F2A44' stroke-width='4' stroke-linecap='round'/><path d='M14 46v20M60 50v12M106 46v20' stroke='#1F2A44' stroke-width='3'/><path d='M78 40l-7 -12h14z' fill='#F2762E'/><circle cx='106' cy='56' r='8' fill='#5B45D6'/>",
+    gen:function(l){ var cent = l >= 3, N, a;
+      if(!cent){ do{ N = rnd(21, 89); } while(N % 5 === 0); a = Math.floor(N / 10) * 10; }
+      else { do{ N = rnd(110, 890); } while(N % 50 === 0 || N % 10 === 0 && l === 3); a = Math.floor(N / 100) * 100; }
+      var unit = cent ? 100 : 10, R = Math.round(N / unit) * unit, z = {z:"line", a:a, b:a + unit, st:cent ? 10 : 1, big:unit, mark:N};
+      return {q:"Arrondis <b>" + N + "</b> à la " + (cent ? "centaine" : "dizaine") + " près : touche la bonne " + (cent ? "centaine" : "dizaine") + " sur la droite.", hint:N + " est entre " + a + " et " + (a + unit) + ". Duquel est-il le plus près?", zones:[z],
+        check:function(){ if(z.sel === undefined) return {m:"Touche " + a + " ou " + (a + unit) + "."}; var v = z.ticks[z.sel][2]; if(v === R) return {ok:true, m:N + " arrondi à la " + (cent ? "centaine" : "dizaine") + " près donne " + R + "."}; if(v !== a && v !== a + unit) return {m:"Touche une " + (cent ? "centaine" : "dizaine") + " : " + a + " ou " + (a + unit) + "."}; return {m:"Compte les bonds de " + N + " jusqu'à chaque bout de la droite."}; }};
+    }},
+  {id:"fractions", nom:"Fractions équivalentes", codes:[["B1.7", "Utiliser des fractions équivalentes : demis, quarts, tiers, sixièmes, cinquièmes et dixièmes."], ["B2.8", "Relier le numérateur à l'addition répétée de la fraction unitaire."]], desc:"Avec des bandes, l'élève couvre un entier avec des cinquièmes, puis montre qu'un demi égale cinq dixièmes, qu'un tiers égale deux sixièmes, et trouve combien de dixièmes valent deux cinquièmes et combien de sixièmes valent deux tiers.",
+    ic:"<rect x='10' y='14' width='100' height='20' rx='4' fill='#E5484D'/><rect x='10' y='40' width='18' height='20' rx='4' fill='#3FB7AE'/><rect x='30' y='40' width='18' height='20' rx='4' fill='#3FB7AE'/><rect x='10' y='66' width='8' height='20' rx='3' fill='#9AAE3C'/><rect x='20' y='66' width='8' height='20' rx='3' fill='#9AAE3C'/><rect x='30' y='66' width='8' height='20' rx='3' fill='#9AAE3C'/><rect x='40' y='66' width='8' height='20' rx='3' fill='#9AAE3C'/>",
+    gen:function(l){
+      var cfg = [[[1], 5, "Couvre l'entier avec des <b>cinquièmes</b>.", "5 cinquièmes font un entier."], [[2], 10, "Montre qu'<b>un demi</b>, c'est pareil que <b>cinq dixièmes</b> : place des dixièmes sous le demi.", "Un demi = cinq dixièmes."], [[3], 6, "Montre qu'<b>un tiers</b>, c'est pareil que <b>deux sixièmes</b>.", "Un tiers = deux sixièmes."], [[5, 5], 10, "Combien de <b>dixièmes</b> faut-il pour faire <b>deux cinquièmes</b>?", "Deux cinquièmes = quatre dixièmes."], [[3, 3], 6, "Combien de <b>sixièmes</b> faut-il pour faire <b>deux tiers</b>?", "Deux tiers = quatre sixièmes."]][l];
+      var z = {z:"bars", ref:cfg[0]}, d = cfg[1], need = cfg[0].reduce(function(a, x){ return a + LCD / x; }, 0), pad = l >= 3;
+      return {q:cfg[2], hint:"Glisse les bandes dans la rangée pointillée. Elles doivent finir juste à la ligne rouge.", zones:[z], src:[{o:{t:"fbar", d:d}, lab:FMOTS[d]}], pad:pad, padLab:"Il faut",
+        check:function(){ var v = rowValue(z), n = rowPieces(z).length; if(v < need) return {m:"La rangée n'est pas encore couverte jusqu'à la ligne rouge."}; if(v > need) return {m:"Ta rangée dépasse la ligne rouge. Enlève une bande."}; if(pad && ansNum() !== n) return {m:"La rangée est bonne. Compte les bandes."}; return {ok:true, m:cfg[3]}; }};
+    }},
+  {id:"aire", nom:"L'aire en carrés", codes:[["E2.8", "Mesurer l'aire avec des unités non conventionnelles et expliquer l'effet des espaces et des chevauchements."], ["E2.7", "Montrer que des figures différentes peuvent avoir la même aire."]], desc:"L'élève couvre exactement une figure avec des carrés-unités, sans espace ni chevauchement, puis écrit son aire. Les figures passent du rectangle aux figures en L et en T.",
+    ic:"<g fill='#FFE9B5' stroke='#E0A100' stroke-width='2'><rect x='20' y='14' width='22' height='22'/><rect x='42' y='14' width='22' height='22'/><rect x='20' y='36' width='22' height='22'/><rect x='20' y='58' width='22' height='22'/></g><rect x='42' y='36' width='22' height='22' rx='3' fill='#2D7DD2'/><rect x='64' y='14' width='22' height='22' rx='3' fill='#2D7DD2'/>",
+    gen:function(l){
+      var shapes = [[[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2]], [[0, 0], [0, 1], [0, 2], [0, 3], [1, 0], [1, 1], [1, 2], [1, 3], [2, 0], [2, 1], [2, 2], [2, 3]], [[0, 0], [1, 0], [2, 0], [3, 0], [3, 1], [3, 2], [2, 1]], [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [2, 2], [3, 2]], [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [2, 1], [2, 2], [2, 3], [3, 2], [3, 3]]][l];
+      var mr = Math.max.apply(null, shapes.map(function(q){ return q[0]; })), mc = Math.max.apply(null, shapes.map(function(q){ return q[1]; })), orr = rnd(0, 5 - mr), oc = rnd(0, 7 - mc);
+      var out = shapes.map(function(q){ return [q[0] + orr, q[1] + oc]; }), A2 = out.length, z = {z:"matrix", r:6, c:8, item:"cube", outline:out};
+      return {q:"Couvre la figure jaune avec des carrés, sans espace et sans dépasser. Quelle est son <b>aire</b>?", hint:"Place un carré dans chaque case jaune, puis compte les carrés.", zones:[z], src:srcCubes(["bleu"]), pad:true, padLab:"Aire (carrés)",
+        check:function(){ var occ = matrixOcc(z, "cube"), key = {}; out.forEach(function(q){ key[q[0] + "," + q[1]] = 1; }); var outside = occ.filter(function(q){ return !key[q[0] + "," + q[1]]; }).length, cover = occ.filter(function(q){ return key[q[0] + "," + q[1]]; }).length; if(outside) return {m:"Un carré dépasse de la figure. Enlève-le."}; if(cover < A2) return {m:"Il reste des cases jaunes sans carré."}; if(ansNum() !== A2) return {m:"La figure est couverte. Compte les carrés."}; return {ok:true, m:"L'aire de la figure est de " + A2 + " carrés."}; }};
+    }},
+  {id:"monnaie", nom:"La monnaie à rendre", codes:[["F1.1", "Estimer et calculer la monnaie à rendre lors de transactions simples."]], desc:"L'élève lit le prix d'un article et le montant payé, puis met dans la tirelire la monnaie qu'on doit lui rendre.",
+    ic:"<rect x='8' y='24' width='56' height='34' rx='5' fill='#2F9A5A'/><text x='36' y='48' font-size='18' text-anchor='middle' font-family='Fredoka' font-weight='600' fill='#fff'>10 $</text><path d='M70 41h14' stroke='#5B45D6' stroke-width='4' stroke-linecap='round'/><circle cx='100' cy='41' r='14' fill='#E8C35A' stroke='#A9862A' stroke-width='2'/>",
+    gen:function(l){ var cfg = [[pick(["un livre", "un ballon"]), rnd(5, 8) * 100, 1000], ["une collation", pick([250, 350, 375]), 500], ["un crayon", pick([65, 40, 85]), 100], ["une bande dessinée", pick([225, 260, 315]), 500], ["un jeu", pick([740, 615, 860]), 1000]][l], ch = cfg[2] - cfg[1], pg = {z:"piggy", w:500, h:330};
+      return {q:"Tu paies <b>" + moneyS(cfg[2]) + "</b> pour " + cfg[0] + " à <b>" + moneyS(cfg[1]) + "</b>. Mets la monnaie qu'on te rend dans la tirelire.", hint:"Compte à partir de " + moneyS(cfg[1]) + " jusqu'à " + moneyS(cfg[2]) + ". Commence par les petites pièces pour arriver à un montant rond.", zones:[pg], src:srcCoins([5, 10, 25, 100, 200]),
+        check:function(){ var s = sumCoins(coinsIn(pg)); if(s === ch) return {ok:true, m:"On te rend " + moneyS(ch) + "."}; return {m:"Il y a " + moneyS(s) + " dans la tirelire. Vérifie : de " + moneyS(cfg[1]) + " à " + moneyS(cfg[2]) + ", il manque combien?"}; }}; }},
+  {id:"heure", nom:"Lire l'heure", codes:[["E2.6", "Dire l'heure sur des horloges analogiques et numériques. Ici, en heures et en minutes; les secondes ne sont pas travaillées."]], desc:"L'élève lit d'abord l'heure sur une horloge à aiguilles et choisit l'heure numérique qui correspond, puis place lui-même les aiguilles pour montrer une heure donnée, à 5 minutes près, puis à la minute près.",
+    ic:"<circle cx='60' cy='45' r='36' fill='#fff' stroke='#1F2A44' stroke-width='4'/><path d='M60 45V22M60 45l16 10' stroke='#5B45D6' stroke-width='5' stroke-linecap='round'/><circle cx='60' cy='45' r='4' fill='#F2762E'/>",
+    gen:function(l){
+      if(l < 2){ var t = rnd(1, 12) * 60 % 720 + (l ? pick([15, 30, 45]) : 0), opts = [t, (t + 60) % 720, l ? (t + 300) % 720 : (t + 180) % 720]; if(l){ var swap = Math.floor(t / 60) * 60 + ((t % 60) === 15 ? 45 : 15); opts[2] = swap % 720; }
+        opts = shuffle(opts); var z = {z:"clock", t:t, fixed:true};
+        return {q:"Quelle heure est-il sur l'horloge?", hint:"La petite aiguille montre l'heure. La grande aiguille montre les minutes : chaque chiffre vaut 5 minutes.", zones:[z], choice:{lab:"Il est", opts:opts.map(fmtTime)},
+          check:function(){ if(A.choice < 0) return {m:"Touche une des heures."}; if(opts[A.choice] !== t) return {m:"Regarde d'abord la petite aiguille, puis la grande."}; return {ok:true, m:"Il est " + fmtTime(t) + "."}; }}; }
+      var tg = rnd(1, 12) * 60 % 720 + [30, pick([15, 45]), rnd(1, 59)][l - 2]; if(l === 4 && tg % 5 === 0) tg += 1; tg = tg % 720;
+      var zc = {z:"clock", t:(tg + 260) % 720 - ((tg + 260) % 5), step:l === 4 ? 1 : 5};
+      return {q:"Place les aiguilles pour montrer <b>" + fmtTime(tg) + "</b>.", hint:"Glisse le bout de la grande aiguille (violette) sur les minutes. La petite aiguille avance avec elle.", zones:[zc],
+        check:function(){ var tt = ((zc.t % 720) + 720) % 720; if(tt === tg) return {ok:true, m:"Il est " + fmtTime(tg) + "."}; if(tt % 60 === tg % 60) return {m:"Les minutes sont bonnes. Vérifie la petite aiguille."}; return {m:"L'horloge montre " + fmtTime(tt) + "."}; }};
+    }}
+];
+
+/* =========================================================
+   DÉMARRAGE
+   ========================================================= */
+var TITLE = GRADE === 1 ? "Mes maths · 1<sup style='font-size:.5em'>re</sup> année" : "Mes maths · " + GRADE + "<sup style='font-size:.5em'>e</sup> année";
+var LOGO = "<svg class='logo' viewBox='0 0 44 44' aria-hidden='true'><rect width='44' height='44' rx='12' fill='#5B45D6'/><rect x='7' y='25' width='10' height='10' rx='2' fill='#E5484D'/><rect x='17' y='25' width='10' height='10' rx='2' fill='#F6C945'/><rect x='27' y='25' width='10' height='10' rx='2' fill='#3BAA57'/><rect x='17' y='15' width='10' height='10' rx='2' fill='#2D7DD2'/><circle cx='12' cy='13' r='5' fill='#FFD43B'/><circle cx='33' cy='13' r='5' fill='#FF8FA3'/></svg>";
+var GUIDE_INTRO = "Cette version du Petit Établi est faite pour les élèves de " + (GRADE === 1 ? "1re" : GRADE + "e") + " année. Chaque activité occupe tout l'écran et ne montre que le matériel nécessaire : il n'y a ni outils de dessin, ni menus, ni table à déplacer. La consigne est lue à voix haute dès le début (bouton haut-parleur pour la réentendre). L'enfant glisse le matériel depuis la réserve de gauche, le remet dans la réserve pour l'enlever, puis touche « J'ai fini! ». Chaque activité compte cinq défis de plus en plus difficiles; après une erreur, le bouton Indice apparaît, et il s'illumine après deux essais. Chaque défi réussi donne une étoile, et les étoiles gagnées restent affichées sur l'écran d'accueil de cet appareil. La loupe en bas à droite grossit la zone de travail. Le bouton Plein écran de l'accueil ouvre l'outil dans un nouvel onglet quand il est intégré dans Google Sites.";
+ACTS = GRADE === 1 ? ACTS1 : GRADE === 2 ? ACTS2 : ACTS3;
+var startId = load();
+fit();
+if(startId){ var sa = ACTS.filter(function(a){ return a.id === startId; })[0]; if(sa) startAct(sa); else homeScreen(); } else homeScreen();
+setTimeout(fit, 300);
+})();
+
+</script>
+</body>
+</html>
