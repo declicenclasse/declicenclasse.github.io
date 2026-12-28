@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solide et stable! Structures 3e année</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="description" content="Une table, une balançoire, une maison, un radeau et des structures bâties par des animaux en 3D à ouvrir, à démonter et à tester. Avec un atelier pour construire ses propres structures. Sciences et technologie, 3e année.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--encre:#101820;--encre2:#46586a;--fond:#fff;--jaune:#8fe0c0;--minium:#d63d1b;--bt:54px;--bd:3px solid #101820}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font-family:Nunito,"Segoe UI",sans-serif;font-size:20px;line-height:1.5;color:var(--encre);background:#fff}
+h1,h2,#verdict,#bruit{font-family:Bangers,Impact,"Arial Black",sans-serif;font-weight:400;letter-spacing:.03em;line-height:1.1;margin:0}
+h3{font-weight:800;line-height:1.25;margin:0}
+button{font:inherit;font-weight:700;color:inherit;cursor:pointer;min-height:var(--bt);border:var(--bd);background:#fff;border-radius:6px;padding:4px 14px;line-height:1.2}
+button:hover:not(:disabled){background:#fff3c4}
+button:focus-visible,input:focus-visible{outline:4px solid #1673f0;outline-offset:2px}
+button[aria-pressed=true]{background:var(--encre);color:#fff}
+button[aria-pressed=true]:hover:not(:disabled){background:#2a3846}
+button:disabled{opacity:.42;cursor:default}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 410px;grid-template-rows:auto minmax(0,1fr) auto}
+header{grid-column:1/-1;display:flex;align-items:center;gap:8px 18px;padding:9px 16px;background:var(--jaune);border-bottom:var(--bd);flex-wrap:wrap}
+#structures button{white-space:nowrap}
+header h1{font-size:33px;margin-right:auto}
+#structures{display:flex;gap:6px;flex-wrap:wrap}
+#structures button{padding:4px 10px}
+.outils{display:flex;gap:6px}
+.outils button{border-width:2px;font-size:15px;padding:4px 7px}
+#scene{position:relative;overflow:hidden;touch-action:none;cursor:grab;background:radial-gradient(circle,rgba(255,255,255,.75) 2.6px,transparent 3px) 0 0/15px 15px,linear-gradient(#5cc3ee,#c9edfb 70%)}
+#scene canvas{display:block;position:absolute;inset:0}
+.etq{position:absolute;left:0;top:0;padding:2px 11px;background:#fff;border:2px solid var(--encre);font-weight:800;border-radius:4px;white-space:nowrap;pointer-events:none;opacity:0}
+#msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:30px;font-size:22px;font-weight:700}
+#verdict{position:absolute;left:20px;top:16px;font-size:44px;padding:9px 22px;background:#fff;border:4px solid var(--encre);border-left-width:18px;transform:rotate(-1.5deg);pointer-events:none}
+#bruit{position:absolute;left:50%;top:34%;font-size:min(130px,17vw);color:#ffd23e;-webkit-text-stroke:4px var(--encre);text-shadow:6px 6px 0 var(--minium);pointer-events:none;opacity:0;transform:translate(-50%,-50%) rotate(-9deg)}
+#bruit.va{animation:bruit 1.15s ease-out}
+@keyframes bruit{0%{opacity:0;transform:translate(-50%,-50%) rotate(-16deg) scale(.4)}12%{opacity:1;transform:translate(-50%,-50%) rotate(-7deg) scale(1.15)}22%,70%{opacity:1;transform:translate(-50%,-50%) rotate(-9deg) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) rotate(-9deg) scale(1.03)}}
+@media (prefers-reduced-motion:reduce){#bruit.va{animation:bruitc 1.2s}@keyframes bruitc{0%,80%{opacity:1}100%{opacity:0}}}
+#toast{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:var(--encre);color:#fff;font-weight:700;padding:10px 18px;border-radius:6px;max-width:90%;pointer-events:none}
+#barre{padding:9px 16px;background:#fff;border-top:var(--bd);display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+#modes{display:flex;gap:6px}
+.curseur{flex:1 1 170px;display:flex;align-items:center;gap:12px;font-weight:800}
+input[type=range]{flex:1;min-width:80px;height:44px;margin:0;accent-color:var(--minium);cursor:pointer}
+input[type=text]{font:inherit;width:100%;min-height:var(--bt);border:var(--bd);border-radius:6px;padding:4px 12px}
+aside{grid-row:2/4;grid-column:2;background:#fff;border-left:var(--bd);display:flex;flex-direction:column;min-height:0}
+#onglets{display:flex;border-bottom:var(--bd)}
+#onglets button{flex:1;border:0;border-radius:0;padding:4px 4px;min-height:52px}
+#onglets button+button{border-left:2px solid var(--encre)}
+#onglets button:focus-visible{outline-offset:-5px}
+#panneau{padding:16px 18px;overflow:auto;flex:1}
+#pied{padding:11px 18px;border-top:var(--bd)}
+#pied:empty{display:none}
+#panneau h2{font-size:32px;margin-bottom:6px}
+#panneau h3{font-size:18px;margin:13px 0 6px}
+#panneau p{margin:6px 0 10px}
+.rang{display:grid;gap:7px;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column}
+.rang button{padding:4px 3px}
+.duo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:7px}
+.duo.egal{grid-template-columns:repeat(2,minmax(0,1fr))}
+.duo button{padding:4px 7px;font-size:16px}
+.piece{display:flex;align-items:center;gap:10px;text-align:left;line-height:1.1;padding:5px 10px;width:100%}
+.piece i,.leg i{flex:none;width:20px;height:20px;border-radius:4px;border:2px solid var(--encre)}
+.duo .piece{gap:6px}.duo .piece i{width:16px;height:16px}
+.leg{display:flex;gap:10px;align-items:center}
+.liste{display:grid;gap:7px}
+.piece.off{background:#edf1f4;color:var(--encre2);text-decoration:line-through;border-style:dashed}
+.piece.off i{background:none!important}
+.piece small{margin-left:auto;font-size:15px;font-weight:800;white-space:nowrap}
+.carte{text-align:left;padding:11px 14px}
+.plan{display:grid;grid-template-columns:1fr auto;gap:7px}.plan button{overflow-wrap:anywhere}
+.mis{background:#fff3c4;border:2px solid var(--encre);border-radius:6px;padding:7px 11px}
+.pied2{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.fort{background:var(--minium);color:#fff;width:100%;font-size:21px;font-weight:800}
+.fort:hover:not(:disabled){background:#b32f10}
+.plein{width:100%}
+.rep{border-left:7px solid var(--jaune);padding:2px 0 2px 14px;margin:12px 0}
+.rep p:last-child{margin-bottom:4px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+td,th{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid #b9c4cd;vertical-align:top}
+dialog{border:4px solid var(--encre);border-radius:8px;padding:24px 30px;max-width:740px;max-height:88vh;overflow:auto;color:inherit}
+dialog::backdrop{background:rgba(16,24,32,.6)}
+dialog h2{font-size:34px}dialog h3{margin:16px 0 4px;font-size:20px}dialog li{margin:5px 0}
+#fiche{display:none}
+@media (max-height:860px){:root{--bt:44px}body{font-size:18px}#panneau{padding:11px 16px}#panneau h3{margin:9px 0 4px}#panneau h2{font-size:28px}header h1{font-size:28px}#onglets button{min-height:46px}}
+@media (max-width:1150px){#app{grid-template-columns:minmax(0,1fr) 360px}}
+@media (max-width:800px){html,body{overflow:auto;height:auto}#app{display:block;height:auto}#scene{height:56vh}aside{border-left:0;display:block}header h1{width:100%}#structures button{padding:4px 11px}#verdict{font-size:30px}#pied{position:sticky;bottom:0;background:#fff}#modes{width:100%}#modes button{flex:1;padding:4px}}
+@media print{@page{size:letter;margin:14mm}html,body{height:auto;overflow:visible;background:#fff}#app,dialog{display:none!important}#fiche{display:block;font-size:14pt;color:#000;width:100%;padding:0 2px}
+#fiche h1{font:800 21pt Nunito,sans-serif;letter-spacing:0}#fiche h2{font:800 15pt Nunito,sans-serif;letter-spacing:0;margin:13pt 0 4pt}#fiche p{margin:4pt 0}#fiche .nom{display:flex;gap:20pt;margin:9pt 0}#fiche .nom span{flex:1;border-bottom:1px solid #000}#fiche table{font-size:12pt}#fiche th,#fiche td{border:1px solid #000;padding:5pt}#fiche td{height:32pt}#fiche .cadre{border:1px solid #000;height:165pt}#fiche .ligne{border-bottom:1px solid #777;height:23pt}}
+</style>
+<link rel="stylesheet" href="../commun/declic.css?v=2">
+<style>@media(max-width:480px){#bPlein{font-size:0!important;gap:0!important;padding-inline:12px!important;min-width:44px!important}}</style>
+</head>
+<body>
+<div id="app">
+<header>
+<h1>Solide et stable!</h1>
+<nav id="structures" aria-label="Structures"></nav>
+<div class="outils"><button id="bEcoute" aria-pressed="false">Écouter</button><button id="bProf">Enseignant</button><button id="bFiche">Fiche</button><button id="bPlein">Plein écran</button></div>
+</header>
+<div id="scene"><div id="msg">Chargement…</div><div id="bruit" aria-hidden="true"></div><div id="verdict" role="status" hidden></div><div id="toast" role="status" hidden></div></div>
+<div id="barre">
+<div id="modes"></div>
+<label class="curseur">Fermé<input id="ouv" type="range" min="0" max="100" value="0" aria-label="Ouverture de la structure">Ouvert</label>
+<button id="bLent" aria-pressed="false">Ralenti</button>
+<button id="bAssembler">Assembler</button>
+</div>
+<aside><nav id="onglets" aria-label="Étapes"></nav><div id="panneau"></div><div id="pied"></div></aside>
+</div>
+<dialog id="dProf">
+<h2 tabindex="-1" autofocus style="outline:0">Pour l'enseignant</h2>
+<h3>Curriculum de l'Ontario, sciences et technologie, 3e année (2022)</h3>
+<p>Domaine D, Les structures solides et stables. Contenus visés ici : <b id="profCode"></b>.</p>
+<h3>Déroulement suggéré</h3>
+<ul>
+<li><b>Prédire.</b> Structure fermée : « Quelle pièce pourrait-on enlever sans danger? »</li>
+<li><b>Je fais.</b> Pièces et Mots clés : ouvrez, nommez, modélisez les mots solide, stable, entretoise et attache. Les réponses restent cachées jusqu'à ce que vous les montriez.</li>
+<li><b>Nous faisons.</b> Épreuves : changez une seule pièce à la fois, faites voter, puis testez. Le bouton Ralenti aide à observer.</li>
+<li><b>Tu fais.</b> Défi ou Atelier, en équipe, avec la fiche imprimée.</li>
+</ul>
+<div id="profSpec"></div>
+<button id="bFermer">Fermer</button>
+</dialog>
+<section id="fiche">
+<h1 id="fTitre">À l'épreuve</h1>
+<div class="nom"><span>Nom :</span><span>Date :</span></div>
+<h2>1. Je prédis et je teste</h2>
+<p>Change une seule chose à la fois. Écris ta prédiction avant de lancer l'épreuve.</p>
+<table><tr><th style="width:24%">Mon épreuve</th><th style="width:24%" id="fCol">Pièce enlevée</th><th style="width:24%">Ma prédiction</th><th>Ce que j'observe</th></tr>
+<tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr></table>
+<h2>2. Je dessine les forces</h2>
+<p id="fDessin"></p>
+<div class="cadre"></div>
+<h2>3. J'explique</h2>
+<p id="fQuestion"></p>
+<p style="margin-top:10pt">Cette structure est <b>solide</b> parce que</p><div class="ligne"></div><div class="ligne"></div>
+<p style="margin-top:10pt">Elle est <b>stable</b> parce que</p><div class="ligne"></div><div class="ligne"></div>
+</section>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var NL=String.fromCharCode(10);
+var CALME=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var FORCES={
+solide:{nom:"Solide",coul:"#d1451b",def:"Une structure solide supporte une charge sans se briser.",essai:"Roule une feuille de papier en tube et mets-la debout. Combien de livres peut-elle porter?"},
+stable:{nom:"Stable",coul:"#1f6fc4",def:"Une structure stable garde sa forme et son équilibre quand une force agit sur elle.",essai:"Tiens-toi sur un pied, puis sur tes deux pieds écartés. Quand es-tu le plus stable?"},
+entretoise:{nom:"Entretoise",coul:"#0d8062",def:"Une entretoise relie des pièces pour les empêcher de bouger ou de pencher. Elle forme souvent un triangle.",essai:"Fais un carré avec quatre bâtons. Il penche! Ajoute un bâton en diagonale."},
+attache:{nom:"Attache",coul:"#b3186b",def:"Une attache tient les pièces ensemble. Une vis, un clou, une corde et de la colle sont des attaches.",essai:"Cherche trois sortes d'attaches dans la classe."}
+};
+var NIV=["Petite","Moyenne","Grande"];
+var STR={},LISTE=["table","balancoire","maison","radeau","nid","toile","barrage","ruche"],st=null;
+var S={struct:null,onglet:"pieces",mode:null,e:0,eT:0,sel:null,vu:false,force:null,charge:null,niv:2,pred:null,on:{},res:null,carnet:[],defi:null,test:null,essai:null,lent:false};
+var T,ren,scn,cam,U,ray,degrade,vent,poussiere=[],arret=false,pret=false;
+var E0={th:.62,ph:1.33,z:1},cible={y:5,r:32};
+var montage=null,chute=null,tps=0,secousse=0,V3,QX;
+
+/* ===== RENDU BANDE DESSINÉE : aplats, contours, déformation dans le shader ===== */
+function glsl(id,variante){return ["uniform vec2 uBend;uniform vec3 uDir;uniform float uM2,uTwist,uSquash,uStep,uSag,uTilt,uSink,uBase,uTrait,uT;","vec3 deform(vec3 p){",STR[id].glsl(variante||""),"return p;}"].join(NL);}
+function deformer(m,id,variante,contour){
+ m.onBeforeCompile=function(sh){
+  for(var k in U)sh.uniforms[k]=U[k];
+  sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>"+NL+(contour?"attribute vec3 lisse;"+NL:"")+glsl(id,variante))
+  .replace("#include <project_vertex>",[contour?"transformed+=lisse*uTrait;":"","vec4 wpD=modelMatrix*vec4(transformed,1.0);","wpD.xyz=deform(wpD.xyz);","vec4 mvPosition=viewMatrix*wpD;","gl_Position=projectionMatrix*mvPosition;"].join(NL))
+  .replace("#include <worldpos_vertex>",["#if defined(USE_ENVMAP)||defined(DISTANCE)||defined(USE_SHADOWMAP)","vec4 worldPosition=wpD;","#endif"].join(NL));
+ };
+ m.customProgramCacheKey=function(){return id+(variante||"")+(contour?"c":"");};
+ return m;
+}
+function toon(coul,opt){var m=new T.MeshToonMaterial({color:coul,gradientMap:degrade});m.color.convertSRGBToLinear();if(opt)m.setValues(opt);return m;}
+/* normales lissées pour un contour sans trous aux coins */
+function contourner(g){
+ if(g.attributes.lisse)return g;var p=g.attributes.position,n=g.attributes.normal,d={},i,k,c,a=new Float32Array(p.count*3),cle=[];
+ for(i=0;i<p.count;i++){k=Math.round(p.getX(i)*500)+"_"+Math.round(p.getY(i)*500)+"_"+Math.round(p.getZ(i)*500);cle.push(k);c=d[k]=d[k]||{v:[0,0,0],u:{}};
+  var q=[n.getX(i),n.getY(i),n.getZ(i)],kn=q.map(function(x){return Math.round(x*8);}).join();if(!c.u[kn]){c.u[kn]=1;c.v[0]+=q[0];c.v[1]+=q[1];c.v[2]+=q[2];}}
+ for(i=0;i<p.count;i++){c=d[cle[i]].v;var l=Math.sqrt(c[0]*c[0]+c[1]*c[1]+c[2]*c[2])||1,f=l>1.6?1.5:1;a[i*3]=c[0]/l*f;a[i*3+1]=c[1]/l*f;a[i*3+2]=c[2]/l*f;}
+ g.setAttribute("lisse",new T.BufferAttribute(a,3));return g;
+}
+/* bloc courbe : une boîte dont chaque sommet passe par fn(u,v,w), chacun de 0 à 1 */
+function bloc(nx,ny,nz,fn){
+ var g=new T.BoxGeometry(1,1,1,nx,ny,nz),p=g.attributes.position,i,q;for(i=0;i<p.count;i++){q=fn(p.getX(i)+.5,p.getY(i)+.5,p.getZ(i)+.5);p.setXYZ(i,q[0],q[1],q[2]);}
+ var x=g.index.array,vol=0,A=new T.Vector3(),B=new T.Vector3(),C=new T.Vector3();
+ for(i=0;i<x.length;i+=3){A.fromBufferAttribute(p,x[i]);B.fromBufferAttribute(p,x[i+1]);C.fromBufferAttribute(p,x[i+2]);vol+=A.dot(B.cross(C));}
+ if(vol<0)for(i=0;i<x.length;i+=3){q=x[i];x[i]=x[i+1];x[i+1]=q;}
+ g.computeVertexNormals();return centrer(g);
+}
+/* recentre une géométrie; le centre est gardé pour la position de la pièce */
+function centrer(g){g.computeBoundingBox();var c=g.boundingBox.getCenter(new T.Vector3());g.translate(-c.x,-c.y,-c.z);g.userData={c:c};return g;}
+function boite(w,h,d,x,y,z,rz,sx,sy,sz){var g=new T.BoxGeometry(w,h,d,sx||1,sy||1,sz||1);if(rz)g.rotateZ(rz);g.translate(x||0,y||0,z||0);return g;}
+function barre(x1,y1,x2,y2,z,h,d,sx){var dx=x2-x1,dy=y2-y1;return boite(Math.sqrt(dx*dx+dy*dy),h,d,(x1+x2)/2,(y1+y2)/2,z,Math.atan2(dy,dx),sx||1);}
+function fondre(l){
+ var tot=0,o=0,g=new T.BufferGeometry(),q=l.map(function(a){return a.index?a.toNonIndexed():a;});q.forEach(function(a){tot+=a.attributes.position.count;});
+ var P=new Float32Array(tot*3),N=new Float32Array(tot*3),W=new Float32Array(tot*2);
+ q.forEach(function(a){P.set(a.attributes.position.array,o*3);N.set(a.attributes.normal.array,o*3);if(a.attributes.uv)W.set(a.attributes.uv.array,o*2);o+=a.attributes.position.count;});
+ g.setAttribute("position",new T.BufferAttribute(P,3));g.setAttribute("normal",new T.BufferAttribute(N,3));g.setAttribute("uv",new T.BufferAttribute(W,2));return g;
+}
+function tube(pts,r0,r1,seg,rad){
+ var c=new T.CatmullRomCurve3(pts.map(function(p){return new T.Vector3(p[0],p[1],p[2]);})),n=seg||8,m=rad||8,g=new T.TubeGeometry(c,n,1,m,false),p=g.attributes.position,i,j,k,q,r;
+ for(i=0;i<=n;i++){q=c.getPointAt(i/n);r=r0+(r1-r0)*i/n;for(j=0;j<=m;j++){k=i*(m+1)+j;p.setXYZ(k,q.x+(p.getX(k)-q.x)*r,q.y+(p.getY(k)-q.y)*r,q.z+(p.getZ(k)-q.z)*r);}}
+ return g;
+}
+function hasard(gr){var s=gr;return function(){s=(s*16807)%2147483647;return s/2147483647;};}
+/* outils de construction d'une structure */
+function atelierDe(id){
+ var s=STR[id],B={};s.groupe=new T.Group();scn.add(s.groupe);s.mailles=[];s.mats={};s.solM=[];s.fleches={};s.traits={};s.prof={};
+ B.mat=function(cle,type,coul,opt,variante){
+  var m=deformer(toon(coul,opt),id,variante);m.userData={base:m.color.clone(),op:1,cle:cle,type:type,v:variante||"",vitre:opt&&opt.vitre};s.mats[cle]=m;
+  var c=deformer(new T.MeshBasicMaterial({color:0x101820,side:T.BackSide}),id,variante,true);s.traits[cle]=c;
+  if(!s.prof[variante||""])s.prof[variante||""]=deformer(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}),id,variante);return m;};
+ B.add=function(type,g,cle,x,y,z,o){
+  o=o||{};var m=s.mats[cle],a=new T.Mesh(g,m);if(x===null){var c=g.userData.c;x=c.x;y=c.y;z=c.z;}a.position.set(x,y,z);if(o.rot)a.rotation.set(o.rot[0],o.rot[1],o.rot[2]);if(o.q)a.quaternion.copy(o.q);
+  if(!o.sansTrait){contourner(g);var t=new T.Mesh(g,s.traits[cle]);t.raycast=function(){};a.add(t);}
+  a.castShadow=!o.clair;a.receiveShadow=!o.clair;a.customDepthMaterial=s.prof[m.userData.v];
+  a.userData={type:type,p:a.position.clone(),q:a.quaternion.clone(),n:o.n===undefined?0:o.n,nx:o.nx||0,nz:o.nz||0,a:Math.random()};s.groupe.add(a);s.mailles.push(a);return a;};
+ B.deco=function(g,coul,x,y,z,op,trait){var m=toon(coul,{transparent:op<1,opacity:op,depthWrite:op>=1}),a=new T.Mesh(g,m);a.position.set(x,y,z);a.receiveShadow=op>=1;s.groupe.add(a);s.solM.push({m:m,op:op,o:a});if(op<1)a.renderOrder=3;
+  if(trait){var e=new T.LineSegments(new T.EdgesGeometry(g,30),new T.LineBasicMaterial({color:0x101820,transparent:true}));a.add(e);s.solM.push({m:e.material,op:1,o:e});}return a;};
+ B.sol=function(w,d,h,coul){s.sol=new T.Group();var a=B.deco(new T.BoxGeometry(w,h,d),0xb98f62,0,-.12-h/2,0,.45,true),b=B.deco(new T.PlaneGeometry(w,d),coul||0x86c45c,0,-.1,0,1);b.rotation.x=-Math.PI/2;s.sol.add(a);s.sol.add(b);s.groupe.add(s.sol);};
+ B.prop=function(g,coul,variante,sans){var m=toon(coul);if(!sans)deformer(m,id,variante);var a=new T.Mesh(g,m);a.visible=false;s.groupe.add(a);
+  if(sans){var c=new T.Mesh(g,new T.MeshBasicMaterial({color:0x101820,side:T.BackSide}));c.scale.setScalar(1.05);a.add(c);}return a;};
+ B.fl=function(f,p,d,l){var a=fleche(FORCES[f].coul,l||1.6),v=new T.Vector3(d[0],d[1],d[2]||0).normalize();a.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v);a.userData={p:new T.Vector3(p[0],p[1],p[2]),d:v};a.position.copy(a.userData.p);groupeF(f).add(a);};
+ B.arc=function(f,y,sens,R,axe){var gr=new T.Group(),m=toon(FORCES[f].coul);[0,Math.PI].forEach(function(o){
+   var t=new T.Mesh(new T.TorusGeometry(R,R*.034,10,40,2.2),m),c=new T.Mesh(new T.ConeGeometry(R*.095,R*.21,18),m),an=sens>0?2.29:-.09;t.rotation.x=Math.PI/2;
+   c.position.set(Math.cos(an)*R,0,Math.sin(an)*R);c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(-Math.sin(an)*sens,0,Math.cos(an)*sens));
+   var q=new T.Group();q.add(t);q.add(c);q.rotation.y=o+(sens>0?.5:-1.3);gr.add(q);});
+  var h=new T.Group();h.add(gr);if(axe){h.rotation.z=-Math.PI/2;h.position.set(y,axe,0);}else h.position.y=y;gr.userData={tour:sens};h.userData={arc:gr};groupeF(f).add(h);};
+ function groupeF(f){if(!s.fleches[f]){s.fleches[f]=new T.Group();s.fleches[f].visible=false;s.groupe.add(s.fleches[f]);}return s.fleches[f];}
+ return B;
+}
+function fleche(coul,l){
+ var g=new T.Group(),m=toon(coul),n=new T.MeshBasicMaterial({color:0x101820,side:T.BackSide});
+ [[m,0],[n,.05]].forEach(function(x){var c=new T.Mesh(new T.CylinderGeometry(.11+x[1],.11+x[1],l-.5+x[1],12),x[0]);c.position.y=(l-.5)/2-x[1]/2;var p=new T.Mesh(new T.ConeGeometry(.29+x[1]*1.6,.58+x[1]*3,18),x[0]);p.position.y=l-.29;g.add(c);g.add(p);});return g;
+}
+function init(){
+ T=window.THREE;V3=new T.Vector3();QX=new T.Quaternion();var b=$("scene");
+ ren=new T.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));ren.outputEncoding=T.sRGBEncoding;ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;
+ b.insertBefore(ren.domElement,b.firstChild);scn=new T.Scene();cam=new T.PerspectiveCamera(32,1,.5,400);ray=new T.Raycaster();
+ degrade=new T.DataTexture(new Uint8Array([125,205,255,255]),4,1,T.LuminanceFormat);degrade.minFilter=degrade.magFilter=T.NearestFilter;degrade.needsUpdate=true;
+ scn.add(new T.HemisphereLight(0xffffff,0xb9b0c8,.62));
+ var s=new T.DirectionalLight(0xfff6e4,.72);s.position.set(-14,26,20);s.castShadow=true;s.shadow.mapSize.set(1536,1536);var q=s.shadow.camera;q.left=-24;q.right=24;q.top=24;q.bottom=-16;q.far=90;s.shadow.bias=-.001;s.shadow.normalBias=.04;scn.add(s);
+ U={};["uM2","uTwist","uSquash","uStep","uSag","uTilt","uSink","uBase","uTrait","uT"].forEach(function(k){U[k]={value:0};});U.uBend={value:new T.Vector2()};U.uDir={value:new T.Vector3(0,1,0)};
+ var v=new Float32Array(90*6),i;vent=new T.LineSegments(new T.BufferGeometry(),new T.LineBasicMaterial({color:0x101820,transparent:true,opacity:0}));vent.geometry.setAttribute("position",new T.BufferAttribute(v,3));vent.userData=[];for(i=0;i<90;i++)vent.userData.push([Math.random()*24-12,Math.random(),Math.random()*9-4.5,.7+Math.random()*.7]);vent.frustumCulled=false;scn.add(vent);
+ var c=document.createElement("canvas"),x;c.width=c.height=64;x=c.getContext("2d");x.fillStyle="#fff";x.strokeStyle="#101820";x.lineWidth=5;x.beginPath();x.arc(32,32,26,0,7);x.fill();x.stroke();var tx=new T.CanvasTexture(c);
+ for(i=0;i<26;i++){var sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,opacity:0,depthWrite:false}));sp.userData={t:9,a:Math.random()*6.28,v:1.5+Math.random()*3};scn.add(sp);poussiere.push(sp);}
+ b.addEventListener("pointerdown",bas);b.addEventListener("pointermove",bouge);window.addEventListener("pointerup",haut);window.addEventListener("pointercancel",haut);b.addEventListener("contextmenu",function(e){e.preventDefault();});
+ b.addEventListener("wheel",function(e){e.preventDefault();E0.z=Math.max(.35,Math.min(1.7,E0.z*(1+e.deltaY*.001)));},{passive:false});
+ $("msg").hidden=true;pret=true;AT.init();
+ if(AT.lienRecu())choisirStructure("atelier");else choisirStructure("table");
+ var av=performance.now();
+ (function boucle(n){if(arret)return;requestAnimationFrame(boucle);var dt=Math.min(.05,Math.max(0,((n||av)-av)/1000));av=n||av;pas(dt*(S.lent&&(S.test||AT.sim)?.25:1));rendre();})();
+}
+function choisirStructure(id){
+ if(S.struct===id||!pret)return;
+ if(st)st.groupe.visible=false;AT.montrer(id==="atelier");reinitTest();chute=null;montage=null;S.struct=id;S.e=S.eT=0;$("ouv").value=0;S.sel=null;S.vu=false;S.force=null;S.pred=null;S.defi=null;S.carnet=[];
+ for(var k in U)if(typeof U[k].value==="number")U[k].value=0;U.uBend.value.set(0,0);vent.material.opacity=0;
+ LISTE.forEach(function(x){if(STR[x].pieces)Object.keys(STR[x].pieces).forEach(function(p){var e=STR[x].pieces[p].etq;if(e)e.style.opacity=0;});});
+ if(id==="atelier"){st=null;AT.entrer();panneau();return;}
+ st=STR[id];S.onglet="pieces";S.mode=Object.keys(st.modes)[0];S.on={};S.charge=Object.keys(st.charges)[0];S.niv=2;
+ if(!st.groupe){var B=atelierDe(id);st.construire(B);st.ordre.forEach(function(t){var d=document.createElement("div");d.className="etq";d.textContent=st.pieces[t].nom;$("scene").appendChild(d);st.pieces[t].etq=d;st.pieces[t].a=1;});}
+ st.groupe.visible=true;allumer();E0={th:st.vue?st.vue[0]:.62,ph:st.vue?st.vue[1]:1.33,z:1};monter(true);panneau();
+}
+/* position voulue d'une pièce */
+function voulue(o,e,out){
+ var u=o.userData,t=u.type;out.copy(u.p);
+ if(S.mode==="systemes"){var s=st.places[t];if(s){out.x+=s[0]*e;out.y+=s[1]*e;}}
+ else if(S.mode==="eclats"){if(st.pieces[t]){var c=st.centre;out.x+=(u.p.x-c[0])*1.15*e+u.nx*e;out.y+=(u.p.y-c[1])*1.0*e;out.z+=(u.p.z-c[2])*1.3*e+u.nz*e;}}
+ else st.eclater(S.mode,u,e,out);
+ var a=st.pieces[t]?st.pieces[t].a:1;if(a<1){if(t===st.fondType)out.y-=(1-a)*3;else if(u.nx||u.nz){out.x+=u.nx*(1-a)*4;out.z+=u.nz*(1-a)*4;}else out.y+=(1-a)*4;}
+ return out;
+}
+function monter(intro){
+ chute=null;U.uTilt.value=0;U.uSink.value=0;montage={t:0,d:CALME?.4:3,intro:intro};var mx=1,rang=st.montage||st.ordre;
+ st.mailles.forEach(function(o){mx=Math.max(mx,o.userData.n);});
+ st.mailles.forEach(function(o){var u=o.userData;u.dp=o.position.clone();u.dq=o.quaternion.clone();
+  if(intro&&st.pieces[u.type]){var r=9+Math.random()*6,a=Math.random()*6.28;if(u.type===st.fondType)u.dp.set(u.p.x,u.p.y-6,u.p.z);else u.dp.set(u.p.x+Math.cos(a)*r,u.p.y+3+Math.random()*7,u.p.z+Math.sin(a)*r);
+   u.dq=new T.Quaternion().setFromEuler(new T.Euler(Math.random()*2-1,Math.random()*3,Math.random()*2-1));o.position.copy(u.dp);o.quaternion.copy(u.dq);}
+  u.t0=Math.min(.68,Math.max(0,u.n)/mx*.3+Math.max(0,rang.indexOf(u.type))/rang.length*.42);});
+}
+function effondrer(J){
+ var dir=S.test&&S.test.type===st.poussee?1:0,l=J.t,env=J.g==="envol";chute={t:0};secousse=.5;bruit(env?"FOUUU!":"BOUM!");
+ st.mailles.forEach(function(o){var u=o.userData;u.tombe=st.pieces[u.type]&&(l?l.indexOf(u.type)>=0:st.fixes.indexOf(u.type)<0);if(!u.tombe)return;
+  u.v=new T.Vector3((Math.random()*2-1)*1.3+dir*u.p.y*.13+u.nx*.8,0,(Math.random()*2-1)*1.3+u.nz*.8);if(env)u.v.set(8,7.5,-.6);
+  var pl=u.p.y&&st.plats.indexOf(u.type)>=0?.12:1;u.w=new T.Vector3((Math.random()*2-1)*2*pl,(Math.random()*2-1)*pl,(-dir*.8+Math.random()*2-1)*2*pl);
+  if(env)u.w.set(0,0,0);u.t1=env?0:.03*Math.max(0,u.n);u.sy=st.plats.indexOf(u.type)>=0?.05+(u.n+1)*(st.pile||.24):.12+Math.random()*1.1;if(st.fondY)u.sy+=st.fondY(u.p.x);u.pose=false;});
+ if(!env)nuage(0);
+}
+function nuage(x){poussiere.forEach(function(s){s.userData.t=-Math.random()*.4;s.userData.x=x;});}
+function bruit(txt){var d=$("bruit");d.textContent=txt;d.classList.remove("va");void d.offsetWidth;d.classList.add("va");}
+function lisse(x){return x<0?0:x>1?1:x*x*(3-2*x);}
+function pas(dt){
+ if(!pret)return;tps+=dt;U.uT.value=tps;
+ S.e+=(S.eT-S.e)*(1-Math.exp(-dt*6));if(Math.abs(S.e-S.eT)<.001)S.e=S.eT;secousse*=Math.exp(-dt*4);
+ majPoussiere(dt);
+ if(!st){AT.pas(dt);return;}
+ var k=1-Math.exp(-dt*7),i,o,u,p=U,t=S.test,C={bx:0,bz:0,m2:0,tw:0,sq:0,st:0,sg:0,ti:0,si:0,ba:0},vit=9,V={vent:0,rec:0},c;
+ if(S.onglet==="forces"&&S.force&&!montage){st.forces[S.force].bouge((CALME?.8:.5-.5*Math.cos(tps*2.1))*(1-S.e),C);vit=20;}
+ if(t){
+  if(t.attente){if(S.e<.02&&!montage){t.attente=false;t.t=0;}}
+  else{
+   t.t+=dt;var m=lisse(t.t/.8)*(1-lisse((t.t-4.2)/.8)),J=t.j,rr=Math.min(J.r===undefined?.6:J.r,1.35),amp=.35+rr*1.05;vit=22;
+   st.mouv(t,m,amp,rr,C,V);
+   if(chute&&!J.t)C={bx:0,bz:0,m2:0,tw:0,sq:0,st:0,sg:0,ti:0,si:0,ba:C.ba};
+   if(J.i===1){st.abimer(t,lisse((t.t-2.2)/1.5),C);if(J.g==="enfonce"){C.si=.3*lisse((t.t-1)/2);C.ti=.09*lisse((t.t-1)/2);}if(t.t>2.5&&!t.boum){t.boum=1;bruit(st.bruit||"CRAC!");}}
+   if(J.i===2&&t.t>2.5&&!chute){
+    if(J.g==="chute"||J.g==="envol")effondrer(J);
+    else if(J.g==="bascule"){t.bas=t.bas||.02;t.vb=(t.vb||.05)+dt*2.4*Math.sin(Math.min(1.5,t.bas+.15));t.bas+=t.vb*dt;var mxT=st.tiltMax||1.5;if(t.bas>mxT){t.bas=mxT;if(!t.boum){t.boum=1;secousse=.5;bruit("BOUM!");nuage(5);}}C.bx=C.bz=0;}
+    else if(!t.boum){t.boum=1;bruit("AÏE!");}
+   }
+   if(t.bas)C.ti=t.bas;
+   if(t.t>5.2&&!t.fini){t.fini=true;t.fin();}
+  }
+ }
+ var kd=1-Math.exp(-dt*vit),kc=1-Math.exp(-dt*12);function v(n,x){p[n].value+=(x-p[n].value)*(chute&&n!=="uBase"?kc:kd);}
+ p.uBend.value.x+=(C.bx-p.uBend.value.x)*kd;p.uBend.value.y+=(C.bz-p.uBend.value.y)*kd;v("uM2",C.m2);v("uTwist",C.tw);v("uSquash",C.sq);v("uStep",C.st);v("uSag",C.sg);v("uSink",C.si);v("uBase",C.ba);
+ if(t&&t.bas)p.uTilt.value=t.bas;else v("uTilt",C.ti);
+ if(st.sol){var large=t&&!t.attente&&t.j.g==="bascule"&&t.j.i===2?2.6:1;st.sol.scale.x+=(large-st.sol.scale.x)*k;st.sol.position.x=p.uBase.value+(st.sol.scale.x-1)*6.5;}
+ st.ordre.forEach(function(q){var P=st.pieces[q],b=S.on[q]?1:0;P.a+=(b-P.a)*(1-Math.exp(-dt*5));if(Math.abs(P.a-b)<.004)P.a=b;});
+ var f=S.onglet==="forces"&&S.force?st.forces[S.force]:null,sel=S.onglet==="pieces"?S.sel:null;
+ for(c in st.mats){var m2=st.mats[c],ty=m2.userData.type,act=1,coul=m2.userData.base,pa=st.pieces[ty]?st.pieces[ty].a:1;
+  if(sel)act=ty===sel?1:.09;
+  if(f){var ok=f.pieces.indexOf(c)>=0||f.pieces.indexOf(ty)>=0;act=ok?1:(m2.userData.vitre?.05:.13);if(ok){coul=m2.userData.cf=m2.userData.cf||new T.Color();coul.set(FORCES[S.force].coul).convertSRGBToLinear();}}
+  var tn=st.teinte&&t&&!t.attente?st.teinte(ty,t):null;if(tn){coul=m2.userData.ct=m2.userData.ct||new T.Color();coul.set(tn).convertSRGBToLinear();}
+  m2.userData.op+=(act-m2.userData.op)*k;m2.color.lerp(coul,k);var op=m2.userData.op*pa;m2.opacity=op;m2.transparent=!!m2.userData.vitre||op<.985;m2.depthWrite=!m2.userData.vitre&&op>.6;st.traits[c].visible=op>.9;
+ }
+ if(montage){
+  montage.t+=dt;var a=montage.t/montage.d;
+  for(i=0;i<st.mailles.length;i++){o=st.mailles[i];u=o.userData;var x=lisse((a-u.t0)/.32);voulue(o,S.e,V3);o.position.lerpVectors(u.dp,V3,x);o.quaternion.copy(u.dq).slerp(u.q,x);o.visible=!st.pieces[u.type]||st.pieces[u.type].a>.01;}
+  if(a>=1.02)montage=null;
+ }else for(i=0;i<st.mailles.length;i++){o=st.mailles[i];u=o.userData;
+  if(chute&&u.tombe){if(chute.t<u.t1||u.pose)continue;
+   u.v.y-=15*dt;o.position.addScaledVector(u.v,dt);QX.setFromEuler(new T.Euler(u.w.x*dt,u.w.y*dt,u.w.z*dt));o.quaternion.premultiply(QX);
+   if(o.position.y<=u.sy){o.position.y=u.sy;u.v.y*=-.12;u.v.x*=.55;u.v.z*=.55;u.w.multiplyScalar(.5);if(Math.abs(u.v.y)<.7)u.pose=true;}continue;}
+  voulue(o,S.e,V3);if(u.type==="amort"&&S.struct==="tour"&&t&&!t.attente)V3.x-=p.uBend.value.x*.35;
+  o.position.lerp(V3,1-Math.exp(-dt*14));o.quaternion.slerp(u.q,k);o.visible=!st.pieces[u.type]||st.pieces[u.type].a>.01;}
+ if(chute)chute.t+=dt;
+ var gv=sel===st.fondType||(f&&f.pieces.indexOf(st.fondType)>=0)?.15:1,ou=1-S.e;gv=Math.min(gv,S.mode==="systemes"?ou:.25+.75*ou);
+ st.solM.forEach(function(s){var w=gv*s.op;s.m.opacity+=(w-s.m.opacity)*k;s.o.visible=s.m.opacity>.02;s.m.transparent=s.m.opacity<.985;s.m.depthWrite=s.m.opacity>.7;});
+ if(st.accessoires)st.accessoires(t&&!t.attente?t:null,V.rec,!!chute);
+ majVent(dt,V.vent,t?t.niv:1,st.ventZ,st.haut);
+ for(c in st.fleches){var g=st.fleches[c],vis=S.onglet==="forces"&&S.force===c&&S.e<.12&&!montage;g.visible=vis;if(vis)g.children.forEach(function(h){if(h.userData.arc)h.userData.arc.rotation.y=-h.userData.arc.userData.tour*(.1+.35*(CALME?0:.5-.5*Math.cos(tps*2.1)));else h.position.copy(h.userData.p).addScaledVector(h.userData.d,CALME?0:.28*Math.sin(tps*4.2));});}
+}
+function majVent(dt,vv,nv,enZ,H){
+ vent.material.opacity+=(vv*.6-vent.material.opacity)*(1-Math.exp(-dt*7));vent.visible=vent.material.opacity>.02;if(!vent.visible)return;
+ var ar=vent.geometry.attributes.position.array,i;for(i=0;i<90;i++){var q=vent.userData[i];q[0]+=dt*(7+nv*7)*q[3];if(q[0]>12)q[0]=-13;var a=q[0],b=q[0]+1+nv*.6,y=.3+q[1]*(H||13),w=enZ?q[2]*2.6:q[2];
+  ar[i*6]=enZ?w:a;ar[i*6+1]=y;ar[i*6+2]=enZ?a:w;ar[i*6+3]=enZ?w:b;ar[i*6+4]=y;ar[i*6+5]=enZ?b:w;}
+ vent.geometry.attributes.position.needsUpdate=true;vent.geometry.setDrawRange(0,40+nv*46);
+}
+function majPoussiere(dt){poussiere.forEach(function(s){var d=s.userData;if(d.t<3){d.t+=dt;var z=Math.max(0,d.t);s.position.set((d.x||0)+Math.cos(d.a)*(1.5+d.v*z),.6+z*.7,Math.sin(d.a)*(1.5+d.v*z));s.scale.setScalar(1.2+z*1.5);s.material.opacity=d.t<0?0:Math.max(0,1-z/1.7);}s.visible=d.t>0&&d.t<1.7;});}
+function rendre(){
+ if(!pret)return;var b=$("scene"),w=b.clientWidth,h=b.clientHeight;if(!w||!h)return;var pr=ren.getPixelRatio();
+ if(ren.domElement.width!==Math.floor(w*pr)||ren.domElement.height!==Math.floor(h*pr)){ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();}
+ var e=S.e,F=st?st.cadres[S.mode]:AT.cadre(true),G=st?st.cadre:AT.cadre(false),hw=G[0]+(F[0]-G[0])*e,y0=G[1]+(F[1]-G[1])*e,y1=G[2]+(F[2]-G[2])*e;
+ if(S.test&&S.test.bas)hw=Math.max(hw,13);
+ var tg=Math.tan(16*Math.PI/180),r=Math.max((y1-y0)/2/tg,hw/tg/cam.aspect)*1.05+(st?st.recul||3:1.5),l=rendre.direct?1:.12;cible.r+=(r-cible.r)*l;cible.y+=((y0+y1)/2-cible.y)*l;
+ var R=cible.r*E0.z,sx=secousse*Math.sin(tps*60)*.3;U.uTrait.value=R*.0011;
+ cam.position.set(Math.sin(E0.th)*Math.sin(E0.ph)*R+sx,cible.y+Math.cos(E0.ph)*R,Math.cos(E0.th)*Math.sin(E0.ph)*R);cam.lookAt(sx,cible.y,0);cam.updateMatrixWorld();ren.render(scn,cam);
+ if(!st)return;var mo=S.mode==="systemes"&&e>.6&&!montage&&!chute;
+ st.ordre.forEach(function(t){var P=st.pieces[t],d=P.etq;if(!mo||P.a<.5){d.style.opacity=0;return;}var q=st.noms[t];V3.set(q[0],q[1],q[2]||0).project(cam);d.style.opacity=(e-.6)*2.5;d.style.fontSize=Math.max(11,Math.min(18,w/62))+"px";d.style.transform="translate("+((V3.x+1)/2*w).toFixed(1)+"px,"+((1-V3.y)/2*h).toFixed(1)+"px) translate(-50%,0)";});
+}
+var dg={},ecart=0,dep=0;
+function bas(e){dg[e.pointerId]=[e.clientX,e.clientY];var n=Object.keys(dg).length;if(n===1)dep=0;ecart=0;if(!st){if(n===1&&e.button!==2)AT.bas(e);else AT.annuler();}}
+function bouge(e){
+ var a=dg[e.pointerId];if(!a)return;var ids=Object.keys(dg),dx=e.clientX-a[0],dy=e.clientY-a[1];a[0]=e.clientX;a[1]=e.clientY;dep+=Math.abs(dx)+Math.abs(dy);
+ if(ids.length===1){if(!st&&AT.bouge(e))return;E0.th-=dx*.008;E0.ph=Math.max(.35,Math.min(1.56,E0.ph-dy*.006));}
+ else{var p=dg[ids[0]],q=dg[ids[1]],d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(ecart)E0.z=Math.max(.35,Math.min(1.7,E0.z*ecart/d));ecart=d;}
+}
+function viser(e){var r=$("scene").getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam);return ray;}
+function haut(e){
+ if(!dg[e.pointerId])return;delete dg[e.pointerId];ecart=0;if(!st){AT.haut(e);return;}
+ if(dep>9||e.type!=="pointerup"||S.onglet!=="pieces"||montage)return;
+ var h=viser(e).intersectObjects(st.mailles).filter(function(x){return st.pieces[x.object.userData.type];});choisir(h.length?h[0].object.userData.type:null);
+}
+
+function tousPoses(r){return {i:r<.75?0:r<1.2?1:2,g:"chute",r:r};}
+function niveaux(l,n){return l[n-1];}
+STR.table={
+nom:"Table",la:"la table",complet:"table complète",titre:"Une table, c'est une structure!",vue:[.6,1.22],recul:1,
+ordre:["plateau","cadre","pattes","entretoises","attaches"],montage:["pattes","cadre","entretoises","plateau","attaches"],
+fixes:[],plats:["plateau"],pile:.12,fondType:"",poussee:"poussee",haut:6,centre:[0,2.6,0],issues:["Elle tient","Elle est abîmée","Elle tombe"],
+genre:{charge:"solidité",poussee:"stabilité",secousse:"stabilité"},
+fonction:"Elle porte des objets à la bonne hauteur.",
+pieces:{
+plateau:{nom:"Plateau",prix:2,coul:"#f2b35c",mat:"Bois",role:"On y pose les objets. Il porte la charge.",force:"Une planche épaisse plie moins qu'une planche mince."},
+cadre:{nom:"Cadre",prix:2,coul:"#2f6bb0",mat:"Bois",role:"Il soutient le plateau par en dessous et relie le haut des pattes.",force:"Il aide le plateau à porter une grande charge sans plier."},
+pattes:{nom:"Pattes",prix:3,coul:"#f0502c",mat:"Bois",role:"Elles portent la table et envoient la charge vers le sol.",force:"Quatre pattes écartées rendent la table stable."},
+entretoises:{nom:"Entretoises",prix:2,coul:"#2f9e6e",mat:"Bois",role:"Elles relient les pattes au cadre pour les empêcher de bouger.",force:"Elles forment des triangles. Un triangle garde sa forme."},
+attaches:{nom:"Attaches (vis)",prix:1,coul:"#ffc21a",mat:"Métal",role:"Les vis tiennent toutes les pièces ensemble.",force:"Sans attaches, une petite poussée peut tout défaire."}},
+charges:{charge:"Pile de livres",poussee:"Poussée de côté",secousse:"Secousse"},
+modes:{couches:"De haut en bas",eclats:"En éclats",systemes:"Par sortes"},
+cadre:[7,-1.2,9.6],cadres:{couches:[7.5,-1.4,12.5],eclats:[11.5,-3,10],systemes:[20.5,-2.6,10.8]},
+places:{plateau:[-14,.5],cadre:[-4.6,.6],pattes:[4.6,0],entretoises:[13.4,.5],attaches:[13.4,-4.2]},
+noms:{plateau:[-14,3.9,2.6],cadre:[-4.6,3.5,2.6],pattes:[4.6,-.8,2.6],entretoises:[13.4,2.3,2.6],attaches:[13.4,-1.2,2.6]},
+vueMode:{couches:[.6,1.25],eclats:[.6,1.15],systemes:[.18,1.25]},
+glsl:function(){return ["float h=clamp(p.y/5.,0.,1.);p.y-=uSag*max(0.,1.-p.x*p.x/14.)*step(4.,p.y);if(p.y>0.)p.y*=1.-uSquash;","p.xz+=uBend*h;float a=uTwist*h;float c=cos(a),s=sin(a);p.xz=vec2(c*p.x-s*p.z,s*p.x+c*p.z);p.y-=uSink;p.x+=uBase;"].join(NL);},
+forces:{
+solide:{pieces:["plateau","pattes"],ou:"Le plateau porte les objets. Les pattes portent le plateau et tout ce qui est dessus.",bouge:function(w,C){C.sg=.35*w;C.sq=.03*w;}},
+stable:{pieces:["pattes"],ou:"Les pattes sont écartées. La table garde mieux son équilibre.",bouge:function(w,C){C.bx=.9*w;}},
+entretoise:{pieces:["entretoises"],ou:"Entre chaque patte et le cadre. Cherche les triangles!",bouge:function(w,C){C.bx=.35*w;}},
+attache:{pieces:["attaches"],ou:"Aux endroits où deux pièces se touchent.",bouge:function(w,C){C.sg=.1*w;}}},
+defis:[{nom:"La table de la bibliothèque",txt:"On y dépose une très grande pile de livres. Personne ne la pousse.",tests:[["charge",2]],budget:8},{nom:"La table de la classe",txt:"Les élèves la poussent souvent en passant. Elle doit résister à une moyenne poussée.",tests:[["poussee",2],["charge",1]],budget:8}],
+obl:["plateau","pattes"],oblTxt:"Une table a besoin d'un plateau et de pattes!",
+discuter:"Une table à trois pattes peut-elle être stable? Et une table à une seule patte? Regardez la forme de sa base.",
+simplifie:"Une vraie table peut tenir sans entretoises si ses attaches et son cadre sont très solides.",
+juger:function(on,t,n){
+ if(!on.pattes)return{i:2,g:"chute",r:1,w:"Sans pattes, plus rien ne porte le plateau."};
+ if(!on.plateau)return{i:2,g:"rien",r:.5,w:"Sans plateau, la structure ne remplit plus sa fonction : on ne peut rien poser dessus."};
+ var m=[],i=0;
+ if(!on.attaches){i=Math.max(i,niveaux(t==="charge"?[0,1,2]:[1,2,2],n));m.push("les attaches, qui tiennent les pièces ensemble");}
+ if(!on.entretoises){i=Math.max(i,niveaux(t==="charge"?[0,0,1]:[0,1,2],n));m.push("les entretoises, qui empêchent les pattes de pencher");}
+ if(!on.cadre){i=Math.max(i,niveaux(t==="charge"?[0,1,2]:[0,0,1],n));m.push("le cadre, qui soutient le plateau");}
+ return{i:i,g:"chute",r:.25+n*.1+i*.3,w:i?"Il manque "+m.join(" et ")+".":m.length?"Elle tient cette fois. Mais il manque "+m.join(" et ")+". Que se passerait-il avec une plus grande force?":t==="charge"?"La charge passe du plateau aux pattes, puis au sol. La table est solide.":"Les entretoises gardent les pattes droites, et les attaches tiennent tout ensemble. La table est stable."};},
+eclater:function(m,u,e,out){var t=u.type;out.y+={plateau:5.2,attaches:u.p.y>4.8?6.6:1.7,cadre:2.9,entretoises:1,pattes:0}[t]*e;if(t==="entretoises"||t==="pattes"){out.x+=u.nx*.9*e;out.z+=u.nz*.9*e;}},
+mouv:function(t,m,a,r,C,V){var s=CALME?.3:1;if(t.type==="charge"){V.rec=lisse(t.t/1.6);C.sg=V.rec*r*(S.on.cadre?.12:.55);C.sq=V.rec*r*.02;}
+ if(t.type==="poussee")C.bx=m*r*(S.on.entretoises?.35:1.5);if(t.type==="secousse"){C.ba=m*.13*t.niv*Math.sin(t.t*11)*s;C.bx=m*r*(S.on.entretoises?.25:1.1)*Math.sin(t.t*6)*s;}},
+abimer:function(t,x,C){C.bx+=x*.7;C.sg+=x*.15;},
+accessoires:function(t,rec,ch){var v=rec>.02&&!ch&&S.on.plateau;this.livres.forEach(function(b,i){b.visible=v&&i<t.niv*4;b.scale.setScalar(Math.max(.01,Math.min(1,rec*1.6-i*.04)));});pousseur(this,t,ch,-4.2,4.7);},
+construire:function(B){
+ var P=this.pieces,i,g;Object.keys(P).forEach(function(q){B.mat(q,q,P[q].coul);});
+ for(i=0;i<5;i++)B.add("plateau",new T.BoxGeometry(8.4,.34,1.06,14,1,2),"plateau",0,5.02,-2.16+i*1.08,{n:i,nz:(i-2)*.25});
+ [-1,1].forEach(function(s){B.add("cadre",new T.BoxGeometry(6.2,.62,.24,12,1,1),"cadre",0,4.52,s*2,{n:2,nz:s});B.add("cadre",new T.BoxGeometry(.24,.62,3.6,1,1,4),"cadre",s*3.3,4.52,0,{n:2,nx:s});});
+ [-1,1].forEach(function(x){[-1,1].forEach(function(z){B.add("pattes",new T.BoxGeometry(.52,4.84,.52,1,8,1),"pattes",x*3.3,2.42,z*2,{n:0,nx:x,nz:z});
+  g=centrer(barre(x*3.25,2.9,x*1.75,4.3,z*2,.26,.2,4));B.add("entretoises",g,"entretoises",null,0,0,{n:1,nx:x,nz:z});
+  g=centrer(barre(1.85,2.9,.7,4.3,0,.26,.2,4).rotateY(z>0?-Math.PI/2:Math.PI/2).translate(x*3.3,0,0));B.add("entretoises",g,"entretoises",null,0,0,{n:1,nx:x,nz:z});
+  B.add("attaches",new T.CylinderGeometry(.17,.17,.16,10),"attaches",x*3.3,5.24,z*2,{n:4,nx:x,nz:z});B.add("attaches",new T.CylinderGeometry(.13,.13,.2,10),"attaches",x*3.3,4.52,z*2.32,{n:4,nx:x*.3,nz:z,rot:[Math.PI/2,0,0]});B.add("attaches",new T.CylinderGeometry(.11,.11,.2,10),"attaches",x*3.2,3,z*2.32,{n:4,nx:x*.3,nz:z,rot:[Math.PI/2,0,0]});});});
+ B.sol(12,9,.7,0xf2dcb3);this.livres=[];var c=["#d63d1b","#2f6bb0","#2f9e6e","#8a4fc7","#ffc21a"];for(i=0;i<12;i++){var l=B.prop(new T.BoxGeometry(1.9,.3,1.35),c[i%5]);l.position.set([-.1,.12,0][i%3]+(i%2?.1:-.08),5.35+i*.3,0);l.rotation.y=(i%3-1)*.12;this.livres.push(l);}
+ mainPousse(this,B);[-2.2,0,2.2].forEach(function(x){B.fl("solide",[x,7.6,0],[0,-1],1.8);});[-1,1].forEach(function(z){B.fl("stable",[-6.7,4.6,z*1.4],[1,0],1.9);});[-1,1].forEach(function(x){B.fl("entretoise",[x*4.9,3.1,2.5],[-x,.25],1.1);});
+}};
+/* une grosse balle qui pousse la structure de côté */
+function mainPousse(s,B){s.pouss=B.prop(new T.SphereGeometry(.8,20,14),0x8a4fc7,"",true);}
+function pousseur(s,t,ch,x,y){var v=!!t&&t.type==="poussee"&&t.t<4.4;s.pouss.visible=v;if(!v)return;var a=lisse(t.t/.9);s.pouss.scale.setScalar(.7+t.niv*.2);s.pouss.position.set(x-4+a*3.2+U.uBend.value.x,y,0);}
+
+STR.balancoire={
+nom:"Balançoire",la:"la balançoire",complet:"balançoire complète",titre:"Pourquoi ne bascule-t-elle pas?",vue:[.55,1.28],recul:1,
+ordre:["poutre","pattes","entretoises","attaches","sieges","piquets"],montage:["pattes","entretoises","poutre","attaches","sieges","piquets"],
+fixes:[],plats:[],fondType:"piquets",poussee:"poussee",haut:8,centre:[0,3.5,0],issues:["Elle tient","Elle est abîmée","Elle tombe"],
+genre:{charge:"solidité",balance:"stabilité",poussee:"stabilité"},fonction:"Elle permet de se balancer sans danger.",
+pieces:{
+poutre:{nom:"Poutre",prix:3,coul:"#f0502c",mat:"Gros bois",role:"Elle porte les sièges et tout ce qui se balance.",force:"Une poutre épaisse supporte une plus grande charge."},
+pattes:{nom:"Pattes",prix:3,coul:"#2f6bb0",mat:"Bois",role:"Elles tiennent la poutre en hauteur.",force:"Elles s'écartent vers le bas, comme la lettre A. Une base large est plus stable."},
+entretoises:{nom:"Entretoises",prix:2,coul:"#2f9e6e",mat:"Bois",role:"Elles relient les pattes entre elles et à la poutre.",force:"Elles empêchent les pattes de s'écarter ou de pencher."},
+attaches:{nom:"Attaches (boulons)",prix:2,coul:"#ffc21a",mat:"Métal",role:"Les boulons tiennent la poutre et les pattes ensemble.",force:"Il faut les vérifier souvent, car le balancement peut les desserrer."},
+sieges:{nom:"Sièges et cordes",prix:1,coul:"#8a4fc7",mat:"Corde et plastique",role:"On s'assoit dessus. Les cordes doivent être solides et souples.",force:"Les cordes portent la charge."},
+piquets:{nom:"Piquets",prix:1,coul:"#6d7a88",mat:"Métal",role:"Enfoncés dans le sol, ils retiennent les pattes.",force:"Ils empêchent la structure de se soulever quand on se balance fort."}},
+charges:{charge:"Sacs de sable",balance:"Balancement",poussee:"Poussée de côté"},
+modes:{couches:"De haut en bas",eclats:"En éclats",systemes:"Par sortes"},
+cadre:[8,-2,9],cadres:{couches:[8.6,-4,13],eclats:[14.5,-4,13],systemes:[22,-3,17.5]},
+places:{poutre:[-14.5,8],pattes:[0,8.2],entretoises:[14.5,8.2],attaches:[-14.5,-3.4],sieges:[0,-1.4],piquets:[14.5,2.6]},
+noms:{poutre:[-14.5,13.8,1],pattes:[0,7.4,3],entretoises:[14.5,8.6,3],attaches:[-14.5,1,1],sieges:[0,-.9,1],piquets:[14.5,-.2,1]},
+vueMode:{couches:[.55,1.25],eclats:[.5,1.2],systemes:[.2,1.3]},
+glsl:function(v){return [v==="siege"?"if(p.y<6.8){float aa=uM2;float ca=cos(aa),sa=sin(aa);vec2 r=vec2(p.y-6.8,p.z);p.y=6.8+ca*r.x-sa*r.y;p.z=sa*r.x+ca*r.y;}":"",
+"float h=clamp(p.y/7.,0.,1.15);p.y-=uSag*max(0.,1.-p.x*p.x/25.);p.z*=1.+uStep*(1.-h);if(p.y>0.)p.y*=1.-uSquash;p.xz+=uBend*h;p.y+=uTwist*max(0.,p.z)*.3;p.y-=uSink;p.x+=uBase;"].join(NL);},
+forces:{
+solide:{pieces:["poutre","pattes"],ou:"La poutre porte les sièges. Les pattes portent la poutre.",bouge:function(w,C){C.sg=.6*w;}},
+stable:{pieces:["pattes","piquets"],ou:"Les pattes sont écartées en bas, et les piquets les retiennent au sol.",bouge:function(w,C){C.bz=.9*w;}},
+entretoise:{pieces:["entretoises"],ou:"La barre au milieu du A, et les diagonales près de la poutre.",bouge:function(w,C){C.bx=.5*w;}},
+attache:{pieces:["attaches"],ou:"En haut, là où la poutre et les pattes se rejoignent.",bouge:function(w,C){C.bx=.2*w;}}},
+defis:[{nom:"La balançoire des tout-petits",txt:"Les tout-petits s'y balancent doucement. Elle doit résister à un petit balancement et à une petite poussée de côté.",tests:[["balance",1],["poussee",1]],budget:11},{nom:"Le portique à sacs",txt:"On y suspend de lourds sacs. Ils ne se balancent pas.",tests:[["charge",2]],budget:9}],
+obl:["poutre","pattes","sieges"],oblTxt:"Il faut une poutre, des pattes et des sièges pour se balancer.",
+discuter:"Allez voir la balançoire de la cour ou d'un parc. Où sont ses entretoises? Où sont ses attaches? Quelle forme voyez-vous sur les côtés?",
+simplifie:"Beaucoup de vraies balançoires ont des pattes enfoncées dans du béton au lieu de piquets.",
+juger:function(on,t,n){
+ if(!on.pattes)return{i:2,g:"chute",r:1,w:"Sans pattes, rien ne tient la poutre en hauteur."};
+ if(!on.poutre)return{i:2,g:"chute",t:["sieges","attaches"],r:.8,w:"Sans poutre, les sièges ne sont accrochés à rien."};
+ if(!on.sieges&&t!=="poussee")return{i:2,g:"rien",r:.2,w:"La structure est encore debout, mais elle ne remplit plus sa fonction : on ne peut plus s'y balancer."};
+ var m=[],i=0;
+ if(!on.attaches){i=Math.max(i,niveaux([1,2,2],n));m.push("les attaches, qui tiennent la poutre et les pattes ensemble");}
+ if(!on.entretoises){i=Math.max(i,niveaux(t==="charge"?[0,0,1]:[0,1,2],n));m.push("les entretoises, qui empêchent les pattes de bouger");}
+ if(!on.piquets){i=Math.max(i,niveaux(t==="balance"?[0,1,1]:[0,0,0],n));m.push("les piquets, qui retiennent les pattes au sol");}
+ return{i:i,g:"chute",r:.25+n*.1+i*.3,w:i?"Il manque "+m.join(" et ")+".":m.length?"Elle tient cette fois. Mais il manque "+m.join(" et ")+". Une autre épreuve pourrait la faire tomber.":t==="charge"?"La poutre porte la charge et l'envoie vers les pattes. La balançoire est solide.":"La base large, les entretoises et les attaches gardent la balançoire en équilibre. Elle est stable."};},
+eclater:function(m,u,e,out){var t=u.type;out.y+={poutre:2.8,pattes:0,entretoises:0,attaches:4.6,sieges:.2,piquets:-1.6}[t]*e;if(t==="entretoises"){out.x+=u.nx*2.2*e;out.z+=u.nz*1.6*e;}if(t==="sieges")out.z+=3*e;if(t==="attaches"&&u.p.y<4)out.y-=4*e;},
+mouv:function(t,m,a,r,C,V){var s=CALME?.3:1;if(t.type==="charge"){V.rec=lisse(t.t/1.5);C.sg=V.rec*r*.35;if(!S.on.entretoises)C.st=V.rec*r*.3;}
+ if(t.type==="balance"){C.m2=m*(.35+t.niv*.17)*Math.sin(t.t*3.1);C.bz=-m*r*(S.on.entretoises?.18:.8)*Math.sin(t.t*3.1)*s;if(!S.on.piquets)C.tw=m*.28*(t.niv-1)*Math.max(0,Math.sin(t.t*3.1))*s;}
+ if(t.type==="poussee")C.bx=m*r*(S.on.entretoises?.35:1.7);},
+abimer:function(t,x,C){C.bx+=x*(t.type==="poussee"?.8:.35);if(t.type==="charge")C.st+=x*.2;},
+accessoires:function(t,rec,ch){var v=rec>.02&&!ch&&S.on.sieges;this.sacs.forEach(function(b,i){b.visible=v&&i%3<t.niv;b.scale.setScalar(Math.max(.01,rec));});pousseur(this,t,ch,-6.6,6.6);},
+construire:function(B){
+ var P=this.pieces,g;Object.keys(P).forEach(function(q){B.mat(q,q,P[q].coul,null,q==="sieges"?"siege":"");});
+ B.add("poutre",new T.BoxGeometry(12,.62,.62,16,1,1),"poutre",0,7.2,0,{n:3});
+ [-1,1].forEach(function(x){[-1,1].forEach(function(z){g=centrer(tube([[x*5,7.1,z*.35],[x*5,3.5,z*1.75],[x*5,-.05,z*3.1]],.27,.27,8,8));B.add("pattes",g,"pattes",null,0,0,{n:0,nx:x,nz:z});
+   B.add("piquets",new T.CylinderGeometry(.13,.05,1.7,8),"piquets",x*5,-.65,z*3.35,{n:0,nx:x,nz:z});B.add("piquets",new T.BoxGeometry(.75,.16,.5),"piquets",x*5,.1,z*3.2,{n:0,nx:x,nz:z});
+   B.add("attaches",new T.CylinderGeometry(.19,.19,.3,8),"attaches",x*5,6.75,z*.72,{n:4,nx:x*.3,nz:z,rot:[Math.PI/2,0,0]});B.add("attaches",new T.CylinderGeometry(.15,.15,.3,8),"attaches",x*5.32,3,z*1.95,{n:4,nx:x,nz:z*.4,rot:[0,0,Math.PI/2]});});
+  B.add("entretoises",new T.BoxGeometry(.26,.4,4.1,1,1,6),"entretoises",x*5,3,0,{n:1,nx:x});g=centrer(barre(x*5,4.9,x*2.9,6.95,0,.3,.26,6));B.add("entretoises",g,"entretoises",null,0,0,{n:1,nx:-x*.5});g=centrer(tube([[x*5,4.9,-1.15],[x*5,4.9,0],[x*5,4.9,1.15]],.15,.15,4,6));B.add("entretoises",g,"entretoises",null,0,0,{n:1,nx:x*.6});
+  [-.75,.75].forEach(function(d){B.add("sieges",new T.CylinderGeometry(.06,.06,5.1,6,12),"sieges",x*1.9+d,4.3,0,{n:5,nx:x*.3});});B.add("sieges",new T.BoxGeometry(1.8,.2,.85),"sieges",x*1.9,1.7,0,{n:5,nx:x*.3});});
+ B.sol(15,11,1.8);this.sacs=[];var s=this;[-1,1].forEach(function(x){for(var i=0;i<3;i++){var b=B.prop(new T.SphereGeometry(.62,14,10).scale(1.15,.62,.75),0xd9b27a,"siege");b.position.set(x*1.9,2.2+i*.62,0);s.sacs.push(b);}});
+ mainPousse(this,B);[-1.9,1.9].forEach(function(x){B.fl("solide",[x,9.6,0],[0,-1],1.8);});[-1,1].forEach(function(x){B.fl("stable",[x*5,6.9,-2.9],[0,0,1],2);B.fl("entretoise",[x*7.3,3,0],[-x,0],1.5);});
+}};
+
+STR.maison={
+nom:"Maison",la:"la maison",complet:"maison complète",titre:"Qu'est-ce qui se cache dans les murs?",vue:[.55,1.25],recul:2,
+ordre:["toiture","fermes","bardage","panneaux","ossature","ancrages","fond"],montage:["fond","ossature","ancrages","panneaux","fermes","toiture","bardage"],
+fixes:["fond"],plats:["panneaux"],pile:.12,fondType:"fond",poussee:"vent",haut:7,centre:[0,2,0],
+issues:["Elle tient","Elle est abîmée","Elle s'effondre"],
+pieces:{
+toiture:{nom:"Toiture",prix:2,coul:"#4a5870",mat:"Contreplaqué et bardeaux",role:"Elle protège la maison de la pluie et de la neige. Sa pente aide la neige et l'eau à glisser.",force:"La neige appuie dessus et la fait plier entre les fermes : flexion."},
+fermes:{nom:"Fermes de toit",prix:2,coul:"#f2a33a",mat:"Bois",role:"Ces grands triangles portent la toiture et envoient son poids vers les murs. Le triangle ne se déforme pas.",force:"Les pièces en pente sont comprimées. La pièce du bas est en tension : elle empêche les murs de s'écarter."},
+bardage:{nom:"Revêtement",prix:1,coul:"#e5432d",mat:"Bois ou vinyle",role:"Il protège les murs de la pluie, du vent et du soleil. Il ne porte pas la maison.",force:"Il reçoit la poussée du vent, mais ce sont les autres pièces qui y résistent."},
+panneaux:{nom:"Panneaux de mur",prix:2,coul:"#e8cf98",mat:"Contreplaqué ou panneau de bois",role:"Cloués sur l'ossature, ils empêchent les murs de pencher et de devenir des losanges.",force:"Le haut et le bas du mur poussent en sens contraires : cisaillement."},
+ossature:{nom:"Ossature",prix:3,coul:"#d98a45",mat:"Montants de bois",role:"C'est le squelette des murs. Les montants portent le toit et conduisent son poids jusqu'aux fondations.",force:"Le poids du toit les écrase : compression."},
+ancrages:{nom:"Attaches et boulons",prix:2,coul:"#ffc21a",mat:"Acier galvanisé",role:"Ils relient le toit aux murs, et les murs aux fondations. Petits, mais essentiels quand le vent soulève le toit.",force:"Le vent tire le toit vers le haut : ils sont en tension."},
+fond:{nom:"Fondations",prix:3,coul:"#9aa0a8",mat:"Béton",role:"Elles portent la maison. En Ontario, elles descendent assez creux pour que le gel ne soulève pas la maison.",force:"Le poids de la maison les écrase : compression."}},
+charges:{neige:"Neige",vent:"Vent",seisme:"Séisme"},
+modes:{couches:"En couches",etages:"De haut en bas",systemes:"Par systèmes"},
+cadre:[8.6,-4,7.6],cadres:{couches:[10.5,-5.2,13],etages:[7.5,-5.6,13.5],systemes:[23.5,-3.6,12.6]},
+places:{toiture:[-15.8,5],fermes:[-5.3,5],bardage:[5.3,8],panneaux:[15.8,8],ossature:[-10.5,-1],ancrages:[0,-1],fond:[10.5,1.6]},
+noms:{toiture:[-15.8,7.1,3.2],fermes:[-5.3,7.1,3.2],bardage:[5.3,7.1,3.2],panneaux:[15.8,7.1,3.2],ossature:[-10.5,-1.8,3.2],ancrages:[0,-1.8,3.2],fond:[10.5,-1.8,3.2]},
+vueMode:{couches:[.62,1.18],etages:[.6,1.3],systemes:[.2,1.3]},
+glsl:function(v){return ["float h=clamp(p.y/3.,0.,1.);p.y-=uSag*max(0.,1.-p.x*p.x/20.)*step(2.95,p.y);if(p.y>0.)p.y*=1.-uSquash;",
+"float a=uTwist*h;float c=cos(a),s=sin(a);p.xz=vec2(c*p.x-s*p.z,s*p.x+c*p.z);p.xz+=uBend*h;p.x+=uM2*smoothstep(0.,.06,p.y);p.x+=uStep*(mod(floor(p.y/.75+.02),2.)*2.-1.)*step(.02,p.y)*step(p.y,3.);",
+"float ct=cos(uTilt),st=sin(uTilt);vec2 q=vec2(p.x-4.3,p.y);p.x=4.3+ct*q.x+st*q.y;p.y=-st*q.x+ct*q.y;p.y-=uSink;p.x+=uBase;"].join(NL);},
+forces:{},
+defis:[
+{nom:"Au pays de la neige",txt:"Il tombe des mètres de neige chaque hiver. La maison doit résister à une charge de neige extrême.",tests:[["neige",3]],budget:12},
+{nom:"Dans la grande plaine",txt:"Rien n'arrête le vent ici. La maison doit résister à un vent extrême.",tests:[["vent",3]],budget:14}],
+obl:["toiture"],oblTxt:"Une famille va habiter ici : garde la toiture.",
+discuter:"Le revêtement ne porte rien, et la maison tient sans lui. Que se passerait-il après quelques années?",simplifie:"Dans une vraie maison, les panneaux couvrent aussi le toit, et la quantité de neige dépend beaucoup de la pente.",
+juger:function(on,type,n){
+ var r,i,m=[];
+ if(!on.ossature)return{i:2,g:"chute",r:1.2,w:"L'ossature portait tout le toit. Sans montants, les panneaux seuls sont trop minces et plient."};
+ if(!on.fond)return{i:n>1&&type!=="neige"||n>2?2:1,g:n>1&&type!=="neige"||n>2?"chute":"enfonce",r:.8,w:"Sans fondations, le poids repose sur un sol mou. La maison s'enfonce, penche et se déforme."};
+ if(!on.fermes&&on.toiture){if(type==="vent"&&n>1)return{i:2,g:"envol",t:["toiture"],r:.8,w:"Sans fermes, la toiture n'est attachée à rien de solide. Le vent la soulève."};return{i:n>1?2:1,g:"chute",t:["toiture"],r:.9,w:"Les fermes portaient la toiture. Sans ces triangles, elle plie au milieu et tombe à l'intérieur."};}
+ if(type==="neige"){if(!on.toiture)return{i:1,g:"rien",r:.3,w:"Il n'y a plus de toiture : la neige tombe directement dans la maison."};r=[.4,.65,.9][n-1]/(1+(on.panneaux?.3:0));var o=tousPoses(r);o.w=r<.75?"La toiture transmet le poids aux fermes, puis aux murs, puis aux fondations. Les triangles des fermes gardent leur forme.":"Les murs portent le poids, mais sans panneaux, rien ne les empêche de pencher sous une charge aussi lourde.";return o;}
+ if(!on.ancrages)m.push(type==="vent"?"les attaches, qui empêchent le toit de se soulever":"les boulons, qui empêchent la maison de glisser sur ses fondations");
+ if(!on.panneaux)m.push("les panneaux, qui empêchent les murs de devenir des losanges");
+ if(!m.length)return{i:0,g:"rien",r:.25+n*.13,w:(type==="vent"?"Le vent pousse les murs et tire sur le toit.":"Le sol bouge et la maison suit.")+" Les panneaux gardent les murs bien droits, et les attaches tiennent toutes les parties ensemble."};
+ i=n-1+(m.length>1?1:0);if(type==="seisme"&&!on.panneaux)i=n;if(type==="vent"&&!on.toiture)i--;i=Math.max(0,Math.min(2,i));
+ return{i:i,g:!on.ancrages&&type==="vent"&&on.toiture?"envol":"chute",t:!on.ancrages&&type==="vent"&&on.toiture?["toiture","fermes"]:null,r:.4+i*.4,w:(i?"":"La force est assez faible, mais la maison est plus fragile. ")+"Il manque "+m.join(" et ")+"."};},
+eclater:function(mode,u,e,out){var t=u.type;
+ if(mode==="etages"){out.y+={toiture:7,fermes:4.4,bardage:1.2,panneaux:1.2,ossature:1.2,ancrages:u.p.y>1?2.8:.35,fond:-1.8}[t]*e;return;}
+ var d={bardage:4.6,panneaux:2.3,ossature:0}[t]||0;out.x+=u.nx*d*e;out.z+=u.nz*d*e;if(t==="toiture"){out.y+=5.2*e;out.x+=u.nx*1.4*e;}if(t==="fermes")out.y+=2.6*e;if(t==="ancrages")out.y+=(u.p.y>1?1.3:-.8)*e;if(t==="fond")out.y-=2*e;},
+mouv:function(t,m,amp,rr,C,V){var s=CALME?.3:1;
+ if(t.type==="neige"){V.rec=lisse(t.t/2);C.sg=V.rec*rr*.3;C.sq=V.rec*rr*.03;}
+ if(t.type==="vent"){V.vent=m;C.bx=m*rr*(S.on.panneaux?.35:1.1)*(.8+.2*Math.sin(t.t*5));if(!S.on.ancrages)C.sg=-m*rr*.3*(1+Math.sin(t.t*9)*s);}
+ if(t.type==="seisme"){C.ba=m*.14*t.niv*Math.sin(t.t*13)*s;C.bx=m*rr*(S.on.panneaux?.35:1)*Math.sin(t.t*7)*s;if(!S.on.ancrages)C.m2=m*rr*.45*Math.sin(t.t*5)*s;}},
+abimer:function(t,x,C){if(t.j.g==="rien")return;if(t.type==="neige")C.sg+=x*.3;C.bx+=x*(S.on.panneaux?.12:.5);if(!S.on.ancrages&&t.type==="seisme")C.m2+=x*.4;},
+accessoires:function(t,rec,ch){var v=rec>.02&&!ch&&!(t&&t.bas>.2);this.neige.forEach(function(n,i){var toit=i<2;n.visible=v&&(toit===!!S.on.toiture);if(v){var h=rec*.28*t.niv;n.scale.y=h;if(!toit)n.position.y=.1+h/2;}});},
+construire:function(B){
+ var P=this.pieces,i,z,x,g;Object.keys(P).forEach(function(q){B.mat(q,q,P[q].coul);});B.mat("vitre","bardage","#8fdcf5");B.mat("porte","bardage","#2f6bb0");
+ g=[boite(8.5,.45,6.5,0,-.3,0),boite(8.3,1.7,.45,0,-1.3,-3),boite(8.3,1.7,.45,0,-1.3,3),boite(.45,1.7,5.6,-3.95,-1.3,0),boite(.45,1.7,5.6,3.95,-1.3,0)];g.forEach(function(a){centrer(a);B.add("fond",a,"fond",null,0,0,{n:-1});});
+ var m=new T.BoxGeometry(.16,2.7,.16,1,4,1);
+ for(i=0;i<=8;i++){x=-3.92+i*.98;[-1,1].forEach(function(s){if(s>0&&i===4)return;B.add("ossature",m,"ossature",x,1.5,s*2.95,{n:i%3,nz:s});});}
+ for(i=1;i<6;i++){z=-2.95+i*.983;[-1,1].forEach(function(s){B.add("ossature",m,"ossature",s*3.92,1.5,z,{n:i%3,nx:s});});}
+ [.08,2.92].forEach(function(y){[-1,1].forEach(function(s){B.add("ossature",new T.BoxGeometry(8.1,.16,.2,4,1,1),"ossature",0,y,s*2.95,{n:y>1?3:0,nz:s});B.add("ossature",new T.BoxGeometry(.2,.16,5.7,1,1,4),"ossature",s*3.92,y,0,{n:y>1?3:0,nx:s});});});
+ function mur(l,trous,ep){var s=new T.Shape();s.moveTo(-l/2,0);s.lineTo(l/2,0);s.lineTo(l/2,3);s.lineTo(-l/2,3);s.lineTo(-l/2,0);trous.forEach(function(t){var h=new T.Path();h.moveTo(t[0]-t[2]/2,t[1]);h.lineTo(t[0]-t[2]/2,t[1]+t[3]);h.lineTo(t[0]+t[2]/2,t[1]+t[3]);h.lineTo(t[0]+t[2]/2,t[1]);h.lineTo(t[0]-t[2]/2,t[1]);s.holes.push(h);});var q=new T.ExtrudeGeometry(s,{depth:ep,bevelEnabled:false});q.translate(0,0,-ep/2);return q;}
+ function pose(type,cle,dist,ep){
+  var f=[[0,1,-2.4,3.2,[[0,1.05,1.3,1.1]]],[0,1,2.4,3.2,[[0,1.05,1.3,1.1]]],[0,-1,-2,4,[]],[0,-1,2,4,[[0,1.05,1.4,1.1]]],[1,0,-1.5,3,[[0,1.05,1.2,1.1]]],[1,0,1.5,3,[]],[-1,0,-1.5,3,[]],[-1,0,1.5,3,[[0,1.05,1.2,1.1]]]];
+  f.forEach(function(q,i){var ry=q[1]===1?0:q[1]===-1?Math.PI:q[0]===1?Math.PI/2:-Math.PI/2,px=q[1]?q[2]:q[0]*(4+dist),pz=q[1]?q[1]*(3+dist):q[2];B.add(type,mur(q[3]-(type==="panneaux"?.04:0),q[4],ep),cle,px,0,pz,{n:i%4,nx:q[0],nz:q[1],rot:[0,ry,0]});
+   if(type==="bardage"&&q[4].length)B.add("bardage",fondre([boite(1.36,.09,.1,0,1.6,.06),boite(.09,1.2,.1,0,1.6,.06),boite(1.3,1.15,.04,0,1.6,0)]),"vitre",px,0,pz,{n:i%4,nx:q[0],nz:q[1],rot:[0,ry,0]});});}
+ pose("panneaux","panneaux",.08,.06);pose("bardage","bardage",.2,.1);
+ B.add("panneaux",new T.BoxGeometry(1.6,.7,.06),"panneaux",0,2.65,3.08,{n:2,nz:1});B.add("bardage",new T.BoxGeometry(1.6,.7,.1),"bardage",0,2.65,3.2,{n:2,nz:1});B.add("bardage",new T.BoxGeometry(1.5,2.28,.1,1,3,1),"porte",0,1.14,3.17,{n:1,nz:1});
+ var pi=new T.Shape();pi.moveTo(-4.1,0);pi.lineTo(4.1,0);pi.lineTo(0,2.5);pi.lineTo(-4.1,0);[-1,1].forEach(function(s){var q=new T.ExtrudeGeometry(pi,{depth:.1,bevelEnabled:false});q.translate(0,0,-.05);B.add("bardage",q,"bardage",0,3.02,s*3.2,{n:4,nz:s});});
+ var hy=3.12,an=Math.atan2(2.55,4.1);
+ g=centrer(fondre([barre(-4.3,hy,4.3,hy,0,.17,.12,8),barre(-4.3,hy,0,hy+2.6,0,.17,.12,6),barre(0,hy+2.6,4.3,hy,0,.17,.12,6),barre(0,hy,0,hy+2.5,0,.13,.1),barre(0,hy,-2.15,hy+1.3,0,.13,.1),barre(0,hy,2.15,hy+1.3,0,.13,.1)]));
+ for(i=0;i<7;i++)B.add("fermes",g,"fermes",0,g.userData.c.y,-2.88+i*.96,{n:i});
+ [-1,1].forEach(function(s){for(i=0;i<3;i++)B.add("toiture",new T.BoxGeometry(5.25,.2,2.36,10,1,1),"toiture",s*2.33,hy+1.42,-2.36+i*2.36,{n:i,nx:s,rot:[0,0,-s*an]});});
+ for(i=0;i<7;i++)[-1,1].forEach(function(s){B.add("ancrages",new T.BoxGeometry(.24,.42,.2),"ancrages",s*3.98,2.98,-2.88+i*.96,{n:i,nx:s*.2});});
+ [-3.4,-1.2,1.2,3.4].forEach(function(x,i){[-1,1].forEach(function(s){B.add("ancrages",new T.CylinderGeometry(.11,.11,.75,8),"ancrages",x,-.02,s*2.95,{n:i});});});
+ B.sol(15,13,3.4);this.neige=[];var self=this;[-1,1].forEach(function(s){var n=B.prop(new T.BoxGeometry(5.1,1,7,10,1,1).translate(0,.5,0),0xffffff);n.rotation.z=-s*an;n.position.set(s*2.33+s*.06,hy+1.54,0);self.neige.push(n);});var n=B.prop(new T.BoxGeometry(7.6,1,5.6),0xffffff);self.neige.push(n);
+ [-4,4].forEach(function(x){[-2,2].forEach(function(z){B.fl("solide",[x*1.12,6.3,z],[0,-1],1.9);B.fl("solide",[x*1.3,-2.2,z],[0,1],1.9);});});
+ [-1,1].forEach(function(s){B.fl("attache",[s*4.8,3.6,2.4],[s*.2,1],1.8);B.fl("attache",[s*4.8,2.3,2.4],[0,-1],1.6);B.fl("attache",[s*4.8,3.6,-1],[s*.2,1],1.8);B.fl("stable",[-5.6*1,s>0?2.7:.3,3.7],[1,0],.1);});
+ [-2.6,0,2.6].forEach(function(x){[-1.6,1.8].forEach(function(z){B.fl("entretoise",[x,8.6-Math.abs(x)*.6,z],[0,-1],1.7);});});
+ this.fleches.stable.clear();this.fleches.entretoise.clear();[-1.5,1.5].forEach(function(z){B.fl("stable",[-6.4,2.8,z],[1,0],1.9);B.fl("stable",[6.8,.4,z],[-1,0],1.9);});
+}};
+
+/* version 3e de la maison : mêmes pièces en 3D, mots plus simples */
+(function(){
+var m=STR.maison,p=m.pieces,o={
+toiture:["Toiture","Elle protège la maison de la pluie et de la neige.","Sa pente aide la neige à glisser."],
+fermes:["Fermes de toit","Ces grands triangles portent la toiture.","Un triangle garde sa forme, même avec une grande charge."],
+bardage:["Revêtement","Il protège les murs de la pluie et du vent.","Il ne porte pas la maison."],
+panneaux:["Panneaux de mur","Cloués sur l'ossature, ils gardent les murs bien droits.","Ils font le même travail que des entretoises : ils empêchent les murs de pencher."],
+ossature:["Ossature","C'est le squelette de la maison. Elle porte le toit.","Beaucoup de montants se partagent la charge."],
+ancrages:["Attaches et boulons","Ils tiennent le toit, les murs et les fondations ensemble.","Ils sont très importants quand le vent souffle fort."],
+fond:["Fondations","Elles portent toute la maison et la retiennent au sol.","Une base large et solide rend la maison stable."]};
+Object.keys(o).forEach(function(k){p[k].nom=o[k][0];p[k].role=o[k][1];p[k].force=o[k][2];});
+m.charges={neige:"Neige",vent:"Vent"};m.genre={neige:"solidité",vent:"stabilité"};m.titre="Qu'est-ce qui se cache dans les murs?";m.modes={couches:"En couches",etages:"De haut en bas",systemes:"Par sortes"};m.issues=["Elle tient","Elle est abîmée","Elle tombe"];m.fonction="Elle abrite une famille.";
+m.forces={
+solide:{pieces:["ossature","fermes"],ou:"L'ossature et les fermes portent le toit et la neige.",bouge:function(w,C){C.sg=.5*w;C.sq=.05*w;}},
+stable:{pieces:["fond"],ou:"La maison repose sur une base large, bien retenue au sol.",bouge:function(w,C){C.bx=.5*w;}},
+entretoise:{pieces:["panneaux","fermes"],ou:"Les panneaux gardent les murs droits. Dans les fermes, cherche les triangles.",bouge:function(w,C){C.bx=1*w;}},
+attache:{pieces:["ancrages"],ou:"Entre le toit et les murs, et entre les murs et les fondations. Il y a aussi des clous partout!",bouge:function(w,C){C.sg=-.4*w;}}};
+m.discuter="Une maison, une tente et un igloo ont la même fonction : abriter. Pourquoi leurs formes et leurs matériaux sont-ils si différents?";
+m.defis=[{nom:"Au pays de la neige",txt:"Il tombe beaucoup de neige chaque hiver. La maison doit supporter une très grande charge.",tests:[["neige",3]],budget:12},{nom:"Dans la grande plaine",txt:"Rien n'arrête le vent ici. La maison doit résister à un très grand vent.",tests:[["vent",3]],budget:14}];
+var j=m.juger;m.juger=function(on,t,n){var r=j(on,t,n);if(r.i===0&&t==="neige")r.w="La toiture envoie la charge aux fermes, puis aux murs, puis aux fondations. La maison est solide.";if(r.i===0&&t==="vent"&&on.ancrages&&on.panneaux)r.w="Les panneaux gardent les murs droits, et les attaches tiennent tout ensemble. La maison est stable.";if(t==="neige"&&!on.panneaux&&r.i&&on.ossature&&on.fond&&on.fermes&&on.toiture)r.w="Il manque les panneaux. Rien n'empêche les murs de pencher sous une charge aussi lourde.";return r;};
+})();
+
+STR.radeau={
+nom:"Radeau",la:"le radeau",complet:"radeau complet",titre:"Une structure qui flotte!",vue:[.65,1.12],recul:1,
+ordre:["voile","cordes","traverses","rondins","barils"],montage:["barils","rondins","traverses","cordes","voile"],
+fixes:[],plats:["rondins","traverses"],pile:0,fondType:"",poussee:"cote",haut:7,centre:[0,1.2,0],fondY:function(){return -.35;},issues:["Il flotte bien","Il est abîmé","Il se défait"],
+genre:{charge:"solidité",vagues:"stabilité",cote:"stabilité"},fonction:"Il transporte des choses sur l'eau.",
+pieces:{
+voile:{nom:"Mât et voile",prix:2,coul:"#ffffff",mat:"Bois et tissu",role:"La voile attrape le vent pour faire avancer le radeau.",force:"Elle ne rend pas le radeau plus solide. Un mât trop haut peut même le rendre moins stable."},
+cordes:{nom:"Attaches (cordes)",prix:1,coul:"#ffc21a",mat:"Corde",role:"Elles tiennent les rondins et les traverses ensemble.",force:"Sans elles, chaque rondin part de son côté."},
+traverses:{nom:"Entretoises (traverses)",prix:2,coul:"#2f9e6e",mat:"Bois",role:"Ces planches passent par-dessus tous les rondins.",force:"Elles gardent le radeau plat et l'empêchent de se tordre."},
+rondins:{nom:"Rondins",prix:3,coul:"#c97b3f",mat:"Bois, un matériau qui flotte",role:"Ils flottent et portent la charge.",force:"Placés côte à côte, ils forment une base large et stable."},
+barils:{nom:"Barils vides",prix:2,coul:"#2f6bb0",mat:"Plastique rempli d'air",role:"Pleins d'air, ils aident le radeau à mieux flotter.",force:"Ils sont placés sur les côtés pour garder l'équilibre."}},
+charges:{charge:"Cargaison",vagues:"Vagues",cote:"Charge sur un côté"},
+modes:{couches:"De haut en bas",eclats:"En éclats",systemes:"Par sortes"},
+cadre:[7.4,-2.6,8],cadres:{couches:[8,-4.5,13.5],eclats:[13,-4.5,12],systemes:[21.5,-4,14]},
+places:{voile:[-13.5,3],rondins:[0,7.4],barils:[13,8.4],traverses:[2,-1.8],cordes:[13,-1.6]},
+noms:{voile:[-13.5,2.6,1],rondins:[0,5.6,4],barils:[13,6,4],traverses:[2,-2.8,4],cordes:[13,-2.6,4]},
+vueMode:{couches:[.65,1.2],eclats:[.65,1.05],systemes:[.35,1.08]},
+glsl:function(v){return v==="eau"?"p.y+=uStep*(sin(p.x*.75+uT*2.6)+.6*sin(p.z*.9+uT*1.9));p.y+=.06*sin(p.x*1.4+uT*1.6)*sin(p.z*1.1+uT);":["p.y-=uSag*max(0.,1.-dot(p.xz,p.xz)/26.);p.y+=uM2*sin(p.x*.9+uT*2.6);","float c=cos(uTwist),s=sin(uTwist);p.xy=vec2(c*p.x+s*p.y,-s*p.x+c*p.y);c=cos(uBend.y);s=sin(uBend.y);p.yz=vec2(c*p.y-s*p.z,s*p.y+c*p.z);","float t=uTilt;c=cos(t);s=sin(t);p.xy=vec2(c*p.x+s*p.y,-s*p.x+c*p.y);p.y-=uSink+uSquash;p.y+=uStep*.8*sin(uT*2.6);p.x+=uBase;"].join(NL);},
+forces:{
+solide:{pieces:["rondins","barils"],ou:"Les rondins et les barils portent toute la charge.",bouge:function(w,C){C.sq=.45*w;}},
+stable:{pieces:["rondins","barils"],ou:"Le radeau est large et plat. Il garde mieux son équilibre sur l'eau.",bouge:function(w,C){C.tw=.24*(w*2-1);C.st=.18;}},
+entretoise:{pieces:["traverses"],ou:"Les trois planches qui passent par-dessus les rondins.",bouge:function(w,C){C.m2=.3*w;}},
+attache:{pieces:["cordes"],ou:"À chaque endroit où une traverse croise un rondin.",bouge:function(w,C){C.m2=.12*w;}}},
+defis:[{nom:"La traversée du lac",txt:"Le lac est agité. Le radeau doit résister à de moyennes vagues.",tests:[["vagues",2]],budget:6},{nom:"La livraison",txt:"Transporte une moyenne cargaison, puis une charge posée sur un seul côté.",tests:[["charge",2],["cote",2]],budget:8}],
+obl:["rondins"],oblTxt:"Sans rondins, il n'y a pas de radeau!",
+discuter:"Où placeriez-vous une grosse caisse sur le radeau pour qu'il reste stable? Essayez avec un plat qui flotte dans un bac d'eau.",
+simplifie:"Un vrai radeau a besoin de bien plus de cordes et de nœuds. On porte toujours un gilet de sauvetage sur l'eau.",
+juger:function(on,t,n){
+ if(!on.rondins)return{i:2,g:"chute",r:1,w:"Les rondins portaient tout. Sans eux, le reste ne peut pas servir de radeau."};
+ var m=[],i=0;
+ if(!on.cordes){i=Math.max(i,niveaux(t==="charge"?[0,1,2]:[1,2,2],n));m.push("les cordes, qui tiennent les rondins ensemble");}
+ if(!on.traverses){i=Math.max(i,niveaux(t==="charge"?[0,1,1]:[0,1,2],n));m.push("les entretoises, qui gardent le radeau plat");}
+ if(!on.barils){i=Math.max(i,niveaux(t==="vagues"?[0,0,1]:[0,1,2],n));m.push("les barils, qui l'aident à flotter");}
+ var seul=!on.barils&&on.cordes&&on.traverses;
+ return{i:i,g:i===2&&seul&&t==="cote"?"bascule":i===1&&seul?"enfonce":"chute",r:.25+n*.1+i*.3,w:i?"Il manque "+m.join(" et ")+".":m.length?"Il flotte encore. Mais il manque "+m.join(" et ")+". Que se passerait-il avec une plus grande force?":t==="charge"?"Les rondins et les barils portent la cargaison. Le radeau est solide.":"Le radeau est large et bien attaché. Il garde son équilibre : il est stable."};},
+tiltMax:2.6,
+eclater:function(m,u,e,out){var t=u.type;out.y+={voile:5.2,cordes:3.9,traverses:2.4,rondins:.6,barils:-1.9}[t]*e;if(t==="rondins")out.x+=u.p.x*.35*e;},
+mouv:function(t,m,a,r,C,V){var s=CALME?.3:1;if(t.type==="charge"){V.rec=lisse(t.t/1.5);C.sq=V.rec*(.08*t.niv+(S.on.barils?0:.22*t.niv));C.sg=S.on.traverses?0:V.rec*r*.5;}
+ if(t.type==="cote"){V.rec=lisse(t.t/1.5);C.tw=V.rec*(.045*t.niv+(S.on.barils?0:.07*t.niv));C.sq=V.rec*.05*t.niv;}
+ if(t.type==="vagues"){C.st=m*.17*t.niv*s;C.tw=m*.07*t.niv*Math.sin(t.t*2.6)*s;C.bz=m*.05*t.niv*Math.sin(t.t*1.9)*s;if(!S.on.traverses)C.m2=m*.14*t.niv*s;}},
+abimer:function(t,x,C){if(!S.on.traverses)C.m2+=x*.35;if(!S.on.cordes)C.m2+=x*.25;},
+accessoires:function(t,rec,ch){var v=rec>.02&&!ch&&!(t&&t.bas>.5),c=t&&t.type==="cote";this.caisses.forEach(function(b,i){b.visible=v&&i<t.niv*2;b.scale.setScalar(Math.max(.01,rec));var q=[[-1,1.7],[1.1,1.7],[-1,-2.1],[1.1,-2.1],[-.9,-.2],[1.15,-.2]][i];b.position.set(c?3.1-(i%2)*1.15:q[0]*1.35,1.62,q[1]);});},
+construire:function(B){
+ var P=this.pieces,i,j,g;Object.keys(P).forEach(function(q){B.mat(q,q,P[q].coul);});B.mat("mat","voile","#a8622f");B.mat("bout","rondins","#f0c98a");
+ for(i=0;i<7;i++){var x=-3.54+i*1.18;B.add("rondins",new T.CylinderGeometry(.58,.58,9,16,10).rotateX(Math.PI/2),"rondins",x,.2,0,{n:i%3,nx:x*.12});[-1,1].forEach(function(z){B.add("rondins",new T.CylinderGeometry(.46,.46,.06,16).rotateX(Math.PI/2),"bout",x,.2,z*4.52,{n:i%3,nx:x*.12,sansTrait:true});});}
+ [-3.4,0,3.4].forEach(function(z){B.add("traverses",new T.BoxGeometry(8.6,.3,.72,14,1,1),"traverses",0,.95,z,{n:3});for(j=0;j<7;j++){g=new T.TorusGeometry(.72,.1,7,18).scale(.95,1,1).rotateY(0);B.add("cordes",g,"cordes",-3.54+j*1.18,.42,z,{n:4,rot:[0,.55,0]});}});
+ [-1,1].forEach(function(x){[-2.6,2.6].forEach(function(z){B.add("barils",new T.CylinderGeometry(.72,.72,2.3,18).rotateX(Math.PI/2),"barils",x*3,-1.05,z,{n:0,nx:x,nz:z*.2});});});
+ B.add("voile",new T.CylinderGeometry(.16,.2,6,10,6),"mat",0,3.8,-.9,{n:5});B.add("voile",new T.CylinderGeometry(.1,.1,4.4,8).rotateZ(Math.PI/2),"mat",0,6.2,-.8,{n:5});B.add("voile",bloc(10,8,1,function(u,v,w){return [(u-.5)*(4.2-v*.4),2.5+v*3.6,-.7+w*.07+Math.sin(u*Math.PI)*Math.sin(v*Math.PI)*.8];}),"voile",null,0,0,{n:6});
+ var e=B.deco(new T.PlaneGeometry(17,14,34,28),0x39a9dc,0,0,0,.78);e.rotation.x=-Math.PI/2;deformer(e.material,"radeau","eau");e.position.y=-.05;var f=B.deco(new T.BoxGeometry(17,2.4,14),0x2b86bd,0,-1.45,0,.4,true);
+ this.caisses=[];for(i=0;i<6;i++)this.caisses.push(B.prop(new T.BoxGeometry(1.05,1.05,1.05),["#d63d1b","#8a4fc7","#ffc21a","#2f9e6e","#d63d1b","#2f6bb0"][i]));
+ [-2,2].forEach(function(x){B.fl("solide",[x,4.6,2.4],[0,-1],2);B.fl("solide",[x,-2.6,3.4],[0,1],1.6);});B.fl("stable",[-6.2,-1.6,2],[0,1],1.7);B.fl("stable",[6.2,2.6,2],[0,-1],1.7);
+}};
+
+STR.nid={
+nom:"Nid",la:"le nid",complet:"nid complet",titre:"Les animaux aussi sont des bâtisseurs!",vue:[.5,1.05],recul:1,
+ordre:["plumes","herbes","boue","brindilles","branche"],montage:["branche","brindilles","boue","herbes","plumes"],
+fixes:["branche"],plats:[],fondType:"",poussee:"vent",haut:8,centre:[0,3,0],issues:["Il tient","Il est abîmé","Il se défait"],
+genre:{charge:"solidité",vent:"stabilité",secousse:"stabilité"},fonction:"Il garde les œufs et les oisillons à l'abri.",
+pieces:{
+plumes:{nom:"Plumes",prix:1,coul:"#ffffff",mat:"Plumes douces",role:"Elles gardent les œufs et les oisillons au chaud.",force:"Elles ne rendent pas le nid plus solide, mais elles sont utiles à sa fonction."},
+herbes:{nom:"Herbes",prix:1,coul:"#8bc34a",mat:"Herbes sèches",role:"Elles tapissent le fond pour protéger les œufs.",force:"Souples, elles amortissent les secousses."},
+boue:{nom:"Attache (boue)",prix:2,coul:"#8a5434",mat:"Boue séchée",role:"L'oiseau l'utilise comme de la colle pour tenir les brindilles ensemble.",force:"En séchant, la boue durcit. Le nid garde mieux sa forme."},
+brindilles:{nom:"Brindilles",prix:3,coul:"#d99a5b",mat:"Petites branches",role:"L'oiseau les croise et les entrelace pour faire un bol.",force:"Les brindilles croisées se retiennent les unes les autres, un peu comme des entretoises."},
+branche:{nom:"Fourche de l'arbre",prix:3,coul:"#a8622f",mat:"Bois vivant",role:"Elle porte le nid. L'oiseau choisit bien son endroit.",force:"Trois branches qui s'écartent donnent une base large et stable."}},
+charges:{charge:"Oisillons",vent:"Vent",secousse:"Branche secouée"},
+modes:{couches:"En couches",eclats:"En éclats",systemes:"Par sortes"},
+cadre:[6.4,-2.6,8],cadres:{couches:[7,-3.6,16],eclats:[11,-3.5,12],systemes:[21.5,-3,15.5]},
+places:{plumes:[-13.5,7],herbes:[0,7.5],boue:[13.5,7.5],brindilles:[-8,-1.4],branche:[8,1.6]},
+noms:{plumes:[-13.5,8.6,2],herbes:[0,8.6,2],boue:[13.5,8.6,2],brindilles:[-8,-.9,3],branche:[8,-2.2,2]},
+vueMode:{couches:[.5,1.22],eclats:[.5,1.1],systemes:[.2,1.12]},
+glsl:function(){return ["float h=clamp((p.y+3.)/6.,0.,1.4);p.y-=uSag*max(0.,1.-dot(p.xz,p.xz)/9.)*step(1.9,p.y);p.xz*=1.+uSquash*step(1.7,p.y);","float a=uTwist*h;float c=cos(a),s=sin(a);p.xz=vec2(c*p.x-s*p.z,s*p.x+c*p.z);p.xz+=uBend*h*h;p.y-=uSink;p.x+=uBase;"].join(NL);},
+forces:{
+solide:{pieces:["brindilles","branche"],ou:"Les brindilles portent les œufs. La fourche porte tout le nid.",bouge:function(w,C){C.sg=.35*w;}},
+stable:{pieces:["branche"],ou:"Le nid est bien calé dans la fourche de l'arbre.",bouge:function(w,C){C.bx=1.1*(w*2-1);}},
+entretoise:{pieces:["brindilles"],ou:"Les brindilles qui se croisent jouent un rôle semblable : elles empêchent les autres de bouger.",bouge:function(w,C){C.sq=.12*w;}},
+attache:{pieces:["boue"],ou:"La boue colle les brindilles ensemble. Certains oiseaux utilisent plutôt des toiles d'araignée!",bouge:function(w,C){C.sq=.05*w;}}},
+defis:[{nom:"Le printemps venteux",txt:"L'oiseau a peu de temps. Bâtis un nid qui résiste à un moyen vent.",tests:[["vent",2]],budget:9,obl:["branche","herbes"],oblTxt:"Il faut un endroit pour le nid, et des herbes pour protéger les œufs."},{nom:"La grande famille",txt:"Il y a beaucoup d'oisillons, et ils ont froid. Le nid doit résister à une moyenne charge.",tests:[["charge",2]],budget:9,obl:["branche","plumes"],oblTxt:"Il faut un endroit pour le nid, et des plumes pour garder les oisillons au chaud."}],
+obl:[],oblTxt:"",
+discuter:"Quelles autres structures les animaux construisent-ils? Pensez au barrage du castor, à la toile de l'araignée et à la ruche. Quelle est la fonction de chacune? Si vous trouvez un nid, regardez sans toucher.",
+simplifie:"Chaque espèce d'oiseau a sa façon de bâtir. Ce nid ressemble un peu à celui du merle d'Amérique, mais il n'est pas une copie exacte.",
+juger:function(on,t,n){
+ if(!on.branche)return{i:2,g:"chute",r:1,w:"Sans la fourche de l'arbre, rien ne porte le nid."};
+ if(!on.brindilles)return{i:2,g:"chute",r:.9,w:"Les brindilles donnaient au nid sa forme de bol. Sans elles, le reste s'effondre."};
+ var m=[],i=0;
+ if(!on.boue){i=Math.max(i,niveaux(t==="charge"?[0,1,2]:[1,2,2],n));m.push("la boue, qui colle les brindilles ensemble");}
+ if(!on.herbes){i=Math.max(i,niveaux(t==="charge"?[0,0,1]:t==="secousse"?[0,1,1]:[0,0,0],n));m.push("les herbes, qui protègent les œufs");}
+ if(!on.plumes&&!m.length)return{i:0,g:"rien",r:.35,w:"Le nid est solide et stable sans les plumes. Mais remplit-il encore bien sa fonction? Les oisillons pourraient avoir froid."};
+ return{i:i,g:"chute",r:.25+n*.1+i*.3,w:i?"Il manque "+m.join(" et ")+".":m.length?"Il tient cette fois. Mais il manque "+m.join(" et ")+".":t==="charge"?"Les brindilles entrelacées et collées portent la charge. Le nid est solide.":"Le nid est bien calé dans la fourche, et la boue tient les brindilles. Il est stable."};},
+eclater:function(m,u,e,out){out.y+={plumes:9.6,herbes:7.2,boue:4.8,brindilles:2,branche:-.6}[u.type]*e;if(u.type==="plumes"){out.x+=u.p.x*.4*e;out.z+=u.p.z*.4*e;}},
+mouv:function(t,m,a,r,C,V){var s=CALME?.3:1;if(t.type==="charge"){V.rec=lisse(t.t/1.4);C.sg=V.rec*r*.35;C.sq=S.on.boue?0:V.rec*r*.12;}
+ if(t.type==="vent"){V.vent=m;C.bx=m*(.25+t.niv*.28)*(.75+.25*Math.sin(t.t*3));if(!S.on.boue)C.sq=m*.1;}
+ if(t.type==="secousse"){C.bx=m*.22*t.niv*Math.sin(t.t*8)*s;C.bz=m*.12*t.niv*Math.sin(t.t*6.3)*s;if(!S.on.boue)C.sq=m*.1;}},
+abimer:function(t,x,C){C.sq+=x*.16;C.sg+=x*.15;},
+accessoires:function(t,rec,ch){var v=!ch&&S.on.brindilles&&S.on.branche&&S.e<.15&&!montage&&S.onglet!=="forces"&&!S.sel,c=!!t&&t.type==="charge";this.oeufs.forEach(function(o){o.visible=v&&!c;});this.petits.forEach(function(o,i){o.visible=v&&c&&i<t.niv+1;o.scale.setScalar(Math.max(.01,rec)*(1+.05*Math.sin(tps*9+i)));});},
+construire:function(B){
+ var P=this.pieces,h=hasard(911),i,k,l=[];Object.keys(P).forEach(function(q){B.mat(q,q,P[q].coul);});B.mat("brin2","brindilles","#b5743c");B.mat("brin3","brindilles","#eec07c");B.mat("bleue","plumes","#9fd4e6");
+ [[tube([[0,-4,0],[.1,-2.2,0],[0,-.6,0]],.95,.8,8,10)],[tube([[0,-1,0],[1.5,.4,.9],[3.4,1.9,1.9],[4.9,4.6,2.6]],.72,.3,12,9)],[tube([[0,-1,0],[-1.7,.4,.7],[-3.5,1.9,1.4],[-5,4.9,1.5]],.72,.28,12,9)],[tube([[0,-1,0],[.1,.4,-1.7],[0,1.9,-3.7],[-.4,5,-5]],.7,.28,12,9)]].forEach(function(g){B.add("branche",centrer(g[0]),"branche",null,0,0,{n:0});});
+ function bol(r0,r1,y0,y1,t0){return function(u,v,w){var a=u*Math.PI*2,t=t0+(1-t0)*v,r=r0+(r1-r0)*w,q=Math.sin(t*Math.PI/2);return [Math.sin(a)*r*q,y0+(y1-y0)*(1-Math.cos(t*Math.PI/2))-(w<.5?-.0:.0)-(1-v)*(w>.5?.35:0),Math.cos(a)*r*q];};}
+ for(k=0;k<16;k++){var gs=[];for(i=0;i<11;i++){var a=k*Math.PI/8+h()*.5,y=1.35+h()*2.3,r=1.75+(y-1.35)*.62+h()*.45,d=.45+h()*.5,s=h()<.5?-1:1,dy=(h()-.5)*1.3;gs.push(tube([[Math.sin(a-d)*r,y-dy*.6,Math.cos(a-d)*r],[Math.sin(a)*(r+.18),y+(h()-.5)*.2,Math.cos(a)*(r+.18)],[Math.sin(a+d)*(r+h()*.35),y+dy*.6*s,Math.cos(a+d)*(r+h()*.35)]],.1,.07,5,5));}
+  var g=centrer(fondre(gs));B.add("brindilles",g,["brindilles","brin2","brin3"][k%3],null,0,0,{n:k%4,nx:Math.sin(k*Math.PI/8),nz:Math.cos(k*Math.PI/8)});}
+ B.add("boue",bloc(36,10,1,bol(2.5,2.85,1.25,3.6,0)),"boue",null,0,0,{n:2});B.add("herbes",bloc(36,8,1,bol(2.15,2.45,1.75,3.55,0)),"herbes",null,0,0,{n:3});
+ var hb=[];for(i=0;i<46;i++){var a2=h()*6.28,r2=1.7+h()*.8;hb.push(tube([[Math.sin(a2)*r2,3.1+h()*.3,Math.cos(a2)*r2],[Math.sin(a2+.35)*(r2+.15),3.55+h()*.2,Math.cos(a2+.35)*(r2+.15)],[Math.sin(a2+.7)*(r2+.35),3.5+h()*.55,Math.cos(a2+.7)*(r2+.35)]],.06,.02,5,4));}B.add("herbes",centrer(fondre(hb)),"herbes",null,0,0,{n:3});
+ for(i=0;i<9;i++){var a3=i*.7,rr=1.25+(i%2)*.45;B.add("plumes",new T.SphereGeometry(1,10,8).scale(.2,.06,.75),i%3?"plumes":"bleue",Math.sin(a3)*rr,2.75+(i%2)*.35,Math.cos(a3)*rr,{n:4,rot:[-.5,a3+(i%2)*.6,0],nx:Math.sin(a3)*.4,nz:Math.cos(a3)*.4});}
+ this.oeufs=[];this.petits=[];var self=this;[[-.55,.35],[.6,.4],[.02,-.6]].forEach(function(q,i){var o=B.prop(new T.SphereGeometry(.52,18,14).scale(.82,1.1,.82),0x5cc8c8);o.position.set(q[0],3.25,q[1]);o.rotation.z=(i-1)*.35;self.oeufs.push(o);});
+ [[-.8,.55],[.85,.55],[0,-.75],[0,.75]].forEach(function(q){var g=B.prop(new T.SphereGeometry(.62,16,12).scale(1,1.15,1),0xffa94d);g.position.set(q[0],3.95,q[1]);[[new T.ConeGeometry(.2,.62,8).rotateX(.55),0xffd23e,0,.62,.4],[new T.SphereGeometry(.1,8,6),0x101820,-.27,.35,.5],[new T.SphereGeometry(.1,8,6),0x101820,.27,.35,.5]].forEach(function(p){var m=new T.Mesh(p[0],deformer(toon(p[1]),"nid",""));m.position.set(p[2],p[3],p[4]);g.add(m);});self.petits.push(g);});
+ [-1.4,1.4].forEach(function(x){B.fl("solide",[x,6.9,.6],[0,-1],2);});B.fl("stable",[-6.4,4,1],[1,0],2);B.fl("stable",[6.4,4,1],[-1,0],2);
+}};
+
+STR.toile={
+nom:"Toile",la:"la toile",complet:"toile complète",titre:"Un piège fait de fils!",vue:[.42,1.42],recul:1,
+ordre:["spirale","rayons","cadre","attaches","branches"],montage:["branches","attaches","cadre","rayons","spirale"],
+fixes:["branches"],plats:[],fondType:"",poussee:"aucune",ventZ:true,haut:9,centre:[0,4.2,0],issues:["Elle tient","Elle est abîmée","Elle se défait"],
+genre:{charge:"solidité",vent:"stabilité",pluie:"solidité"},fonction:"Elle attrape des insectes pour nourrir l'araignée.",
+pieces:{
+spirale:{nom:"Spirale collante",prix:2,coul:"#ffffff",mat:"Soie collante et élastique",role:"Elle attrape les insectes.",force:"Elle s'étire sans se briser quand un insecte arrive vite."},
+rayons:{nom:"Rayons",prix:3,coul:"#ffc21a",mat:"Soie solide",role:"Ils partent du centre et portent la spirale.",force:"Ils envoient la charge vers le cadre. L'araignée marche dessus, car ils ne collent pas."},
+cadre:{nom:"Cadre",prix:2,coul:"#f0502c",mat:"Soie épaisse",role:"Ces fils font le tour de la toile et retiennent les rayons.",force:"Il garde la forme de la toile."},
+attaches:{nom:"Attaches",prix:2,coul:"#c04bd0",mat:"Soie et colle de l'araignée",role:"Elles fixent la toile aux branches.",force:"Plusieurs attaches se partagent la charge."},
+branches:{nom:"Branches",prix:1,coul:"#a8622f",mat:"Bois",role:"Elles supportent toute la toile.",force:"L'araignée choisit des branches bien placées."}},
+charges:{charge:"Insecte qui arrive",vent:"Vent",pluie:"Gouttes de pluie"},
+modes:{couches:"En couches",eclats:"En éclats",systemes:"Par sortes"},
+cadre:[6.8,-1.4,9.4],cadres:{couches:[10,-1.6,9.8],eclats:[13,-3,12],systemes:[23,-6.4,15.4]},
+places:{spirale:[-15,5.4],rayons:[-5,5.4],cadre:[5,5.4],attaches:[15.5,5.4],branches:[0,-5]},
+noms:{spirale:[-15,5.6,0],rayons:[-5,5.6,0],cadre:[5,5.6,0],attaches:[15.5,5.6,0],branches:[0,-5.6,0]},
+vueMode:{couches:[.95,1.3],eclats:[.45,1.35],systemes:[.1,1.5]},
+glsl:function(v){return v==="bois"?"p.x+=uBase;":["float r2=(p.x*p.x+(p.y-4.2)*(p.y-4.2))/22.;float e=max(0.,1.-r2);p.z-=uSag*e*e;p.z+=uBend.y*e;p.y-=uSquash*e;p.y+=uM2*e*sin(p.x*2.+uT*7.);","float a=uTwist*e;float c=cos(a),s=sin(a);vec2 q=vec2(p.x,p.y-4.2);p.x=c*q.x-s*q.y;p.y=4.2+s*q.x+c*q.y;p.x+=uBase;"].join(NL);},
+forces:{
+solide:{pieces:["rayons","cadre"],ou:"Les rayons et le cadre supportent la charge. La soie est très solide, même si elle est très mince.",bouge:function(w,C){C.sg=1.5*w;}},
+stable:{pieces:["cadre","attaches"],ou:"Le cadre est tendu de tous les côtés. La toile garde sa forme.",bouge:function(w,C){C.bz=-1.2*(w*2-1);}},
+entretoise:{pieces:["rayons"],ou:"Les rayons relient le centre au cadre. Avec lui, ils forment des triangles.",bouge:function(w,C){C.tw=.35*(w*2-1);}},
+attache:{pieces:["attaches"],ou:"Là où les fils touchent les branches.",bouge:function(w,C){C.sg=.5*w;}}},
+defis:[{nom:"La toile vide",txt:"L'araignée n'a pas fini son piège. Pour l'instant, sa structure doit seulement résister à un moyen vent.",tests:[["vent",2]],budget:8}],
+obl:["branches"],oblTxt:"Il faut des branches pour accrocher la toile.",
+discuter:"À quoi ressemble la forme d'une toile? Comparez-la à une roue de vélo : où sont les rayons, où est le cadre?",
+simplifie:"Il existe beaucoup de sortes de toiles. Celle-ci est une toile ronde, et une vraie a beaucoup plus de fils.",
+juger:function(on,t,n){
+ if(!on.branches)return{i:2,g:"chute",r:.8,w:"Sans branches, la toile n'a plus aucun support."};
+ if(!on.attaches)return{i:2,g:"chute",r:.8,w:"Sans attaches, rien ne retient la toile aux branches."};
+ if(!on.rayons)return{i:2,g:"chute",t:["spirale"],r:.8,w:"Les rayons portaient la spirale. Sans eux, elle tombe."};
+ if(!on.spirale&&t==="charge")return{i:2,g:"rien",r:.1,w:"L'insecte est passé tout droit! Sans spirale collante, la toile ne remplit plus sa fonction."};
+ if(!on.cadre)return{i:niveaux([1,2,2],n),g:"chute",r:.8,w:"Sans cadre, plus rien ne garde les rayons tendus. La toile perd sa forme."};
+ return{i:t==="charge"&&n===3?1:0,g:"rien",r:.25+n*.14,w:t==="charge"?(n===3?"L'insecte était très gros pour cette toile. Quelques fils ont brisé, mais l'araignée peut la réparer.":"La spirale s'étire, puis les rayons partagent la charge avec le cadre. La toile est solide."):t==="vent"?"La toile est légère et souple. Le vent passe entre ses fils, et elle garde sa forme : elle est stable.":"Les fils supportent les gouttes et partagent la charge."};},
+eclater:function(m,u,e,out){out.z+={spirale:6,rayons:3.6,cadre:1.3,attaches:-1.2,branches:-3.4}[u.type]*e;},
+mouv:function(t,m,a,r,C,V){var s=CALME?.3:1,q=t.t-2;if(t.type==="charge"&&q>0&&S.on.spirale)C.sg=(.5+t.niv*.55)*(.35+.65*Math.exp(-q*1.3)*Math.cos(q*9*s));
+ if(t.type==="vent"){V.vent=m;C.bz=m*(.3+t.niv*.35)*(-.7-.3*Math.sin(t.t*4));}if(t.type==="pluie"){V.rec=lisse(t.t/2);C.sq=V.rec*.16*t.niv;C.m2=m*.03*t.niv*s;}},
+abimer:function(t,x,C){C.tw+=x*.25;C.sq+=x*.35;},
+accessoires:function(t,rec,ch){var c=!!t&&t.type==="charge",q=t?t.t-2:0;this.mouche.visible=c&&!ch&&(S.on.spirale||q<1.4);if(c){this.mouche.scale.setScalar(.65+t.niv*.22);this.mouche.position.set(1.1,4.9,q<0?.3-q*5:S.on.spirale?.3:.3-q*7);}
+ this.araignee.visible=!ch&&S.on.rayons&&S.on.cadre&&S.on.attaches&&S.on.branches&&S.e<.12&&!montage&&!S.sel&&S.onglet!=="forces";
+ this.gouttes.forEach(function(g,i){g.visible=!!t&&t.type==="pluie"&&!ch&&i<t.niv*10&&S.on.spirale;g.scale.setScalar(Math.max(.01,rec));});},
+construire:function(B){
+ var P=this.pieces,i,k,cx=0,cy=4.2,A=[],nR=16;["spirale","rayons","cadre","attaches"].forEach(function(q){B.mat(q,q,P[q].coul);});B.mat("branches","branches",P.branches.coul,null,"bois");
+ function pt(a,r){return [cx+Math.cos(a)*r,cy+Math.sin(a)*r,0];}
+ var coins=[.35,1.35,2.2,3.35,4.2,5.35].map(function(a){return [a,3.95];});
+ function bord(a){for(var j=0;j<6;j++){var c=coins[j],d=coins[(j+1)%6],a1=c[0],a2=d[0]+(j===5?Math.PI*2:0),x=a;if(x<coins[0][0])x+=Math.PI*2;if(x>=a1&&x<=a2){var p=pt(a1,3.95),q=pt(a2,3.95),dx=q[0]-p[0],dy=q[1]-p[1],ux=Math.cos(x),uy=Math.sin(x),det=dx*uy-dy*ux;return ((p[1]-cy)*dx-(p[0]-cx)*dy)/det;}}return 3.4;}
+ for(i=0;i<6;i++){var p=pt(coins[i][0],3.95),q=pt(coins[(i+1)%6][0],3.95);B.add("cadre",centrer(tube([p,[(p[0]+q[0])/2,(p[1]+q[1])/2,0],q],.075,.075,10,5)),"cadre",null,0,0,{n:i%3});}
+ for(i=0;i<nR;i++){var a=i*Math.PI*2/nR+.08,R=bord(a);B.add("rayons",centrer(tube([pt(a,.12),pt(a,R*.5),pt(a,R)],.05,.05,10,5)),"rayons",null,0,0,{n:i%4});}
+ for(k=0;k<9;k++)for(i=0;i<nR;i+=2){var l=[],j;for(j=0;j<=2;j++){var a1=(i+j)*Math.PI*2/nR+.08,r0=.75+k*.3+((i+j)/nR)*.3;r0=Math.min(r0,bord(a1)*.95);l.push(pt(a1,r0));}B.add("spirale",centrer(tube(l,.034,.034,6,4)),"spirale",null,0,0,{n:k%4});}
+ var bout=[[5.55,6],[2.4,9.1],[-3.3,8.8],[-5.7,3.1],[-4,-.55],[4.4,.1]];coins.forEach(function(c,i){var p=pt(c[0],3.95),b=[bout[i][0],bout[i][1],-.1];B.add("attaches",centrer(tube([p,[(p[0]+b[0])/2,(p[1]+b[1])/2,0],b],.07,.07,6,5)),"attaches",null,0,0,{n:i%3,nx:Math.cos(c[0])*.6});B.add("attaches",new T.SphereGeometry(.2,10,8),"attaches",b[0],b[1],b[2],{n:i%3,nx:Math.cos(c[0])*.6});});
+ [[[[-1,-1.6,-.4],[-3.6,-.7,-.2],[-5.6,2.4,-.3],[-5.2,6,-.3],[-3.3,8.9,-.3],[-1.6,9.6,-.4]],.42,.16],[[[-1,-1.6,-.4],[2,-1.2,-.3],[4.7,-.1,-.3],[5.9,3,-.3],[5.6,6.1,-.3],[4,8.4,-.3],[1.6,9.4,-.3]],.42,.14],[[[-5.5,4,-.3],[-6.6,5.2,.1],[-7,6.6,.3]],.18,.07],[[[5.9,3.2,-.3],[7,4.2,.2],[7.4,5.6,.3]],.18,.07]].forEach(function(b){B.add("branches",centrer(tube(b[0],b[1],b[2],22,8)),"branches",null,0,0,{n:0});});
+ function bete(c,parts){var g=new T.Group();parts.forEach(function(q){var m=new T.Mesh(q[0],toon(q[1]));m.position.set(q[2],q[3],q[4]);g.add(m);var t=new T.Mesh(q[0],new T.MeshBasicMaterial({color:0x101820,side:T.BackSide}));t.scale.setScalar(1.1);m.add(t);});g.visible=false;c.groupe.add(g);return g;}
+ this.mouche=bete(this,[[new T.SphereGeometry(.34,14,10).scale(1,.85,1.4),0x2b3a48,0,0,0],[new T.SphereGeometry(.16,10,8),0xd63d1b,-.18,.12,-.4],[new T.SphereGeometry(.16,10,8),0xd63d1b,.18,.12,-.4],[new T.SphereGeometry(.4,10,6).scale(.55,.06,1),0xbfe8f7,-.34,.26,.25],[new T.SphereGeometry(.4,10,6).scale(.55,.06,1),0xbfe8f7,.34,.26,.25]]);
+ var pa=[[new T.SphereGeometry(.4,14,10).scale(.9,1.2,.8),0x5a3d8a,0,.3,.28],[new T.SphereGeometry(.26,12,8),0x3c2860,0,-.28,.28],[new T.SphereGeometry(.07,8,6),0xffffff,-.1,-.42,.46],[new T.SphereGeometry(.07,8,6),0xffffff,.1,-.42,.46]];[-1,1].forEach(function(s){for(i=0;i<4;i++){var y=-.5+i*.24;pa.push([tube([[s*.18,-.2+i*.08,.26],[s*.7,y*1.5+.1,.5],[s*1.15,y*2.4,.08]],.05,.03,6,5),0x3c2860,0,0,0]);}});this.araignee=bete(this,pa);this.araignee.position.set(0,4.2,0);
+ this.gouttes=[];var h=hasard(77);for(i=0;i<30;i++){var g=B.prop(new T.SphereGeometry(.13,10,8).scale(1,1.2,1),0x49b6ea),a3=h()*6.28,r3=.8+h()*2.4;g.position.set(Math.cos(a3)*r3,cy+Math.sin(a3)*r3,.08);this.gouttes.push(g);}
+ B.fl("solide",[1.2,4.9,4.2],[0,0,-1],2.2);B.fl("solide",[-1.2,3.6,4.2],[0,0,-1],2.2);[-1,1].forEach(function(s){B.fl("stable",[s*2,4.2,3.6],[0,0,-1],1.8);B.fl("attache",[s*4.6,5.9-(s<0?2.4:0),.7],[s,.15],1.3);});
+}};
+
+STR.barrage={
+nom:"Barrage",la:"le barrage",complet:"barrage complet",titre:"Le castor, un grand bâtisseur!",vue:[.95,1.12],recul:1,
+ordre:["boue","branches","troncs","pierres"],montage:["pierres","troncs","branches","boue"],
+fixes:[],plats:[],fondType:"",poussee:"eau",haut:6,centre:[0,1.4,0],issues:["Il tient","Il est abîmé","Il cède"],
+genre:{eau:"stabilité",charge:"solidité",choc:"solidité"},fonction:"Il retient l'eau pour créer un étang, où le castor est en sécurité.",
+pieces:{
+boue:{nom:"Attache (boue)",prix:2,coul:"#7b4a2d",mat:"Boue et plantes",role:"Elle bouche les trous et tient les branches ensemble.",force:"Le castor la dépose surtout du côté de l'étang."},
+branches:{nom:"Branches croisées",prix:2,coul:"#2f9e6e",mat:"Bois",role:"Placées en diagonale, elles s'appuient sur le fond et sur les troncs.",force:"Elles font le travail d'entretoises : elles empêchent les troncs de rouler."},
+troncs:{nom:"Troncs",prix:3,coul:"#e0954c",mat:"Bois rongé par le castor",role:"Ces gros morceaux forment le corps du barrage.",force:"Empilés, ils sont lourds et solides."},
+pierres:{nom:"Pierres",prix:1,coul:"#8d99a6",mat:"Roche",role:"Lourdes, elles tiennent la base en place.",force:"Une base large et lourde rend le barrage plus stable."}},
+charges:{eau:"Eau qui pousse",charge:"Castors dessus",choc:"Tronc qui cogne"},
+modes:{couches:"En couches",eclats:"En éclats",systemes:"Par sortes"},
+cadre:[9,-2.6,6.4],cadres:{couches:[10,-3.6,12],eclats:[14,-4.5,10],systemes:[21,-5.6,10.6]},
+places:{boue:[-8.6,6.4],branches:[8.6,6.2],troncs:[-8.6,-2],pierres:[8.6,-1]},
+noms:{boue:[-8.6,5.6,0],branches:[8.6,5.6,0],troncs:[-8.6,-3,0],pierres:[8.6,-3,0]},
+vueMode:{couches:[.95,1.2],eclats:[.9,1.15],systemes:[.55,1.25]},
+glsl:function(v){return v==="eau"?"p.y+=.07*sin(p.x*1.3+uT*2.2)*sin(p.z*1.1+uT*1.3)+uStep*sin(p.x*1.6-uT*5.)*.25;":["float h=clamp(p.y/3.2,0.,1.3);float e=1.-p.z*p.z/52.;p.y-=uSag*h*max(0.,e);p.x+=uBend.x*h*max(0.,e);p.z+=uBend.y*h;p.x+=uBase;"].join(NL);},
+forces:{
+solide:{pieces:["troncs","pierres"],ou:"Les troncs et les pierres supportent le poids et la poussée de l'eau.",bouge:function(w,C){C.sg=.35*w;}},
+stable:{pieces:["pierres","troncs"],ou:"Le barrage est plus large en bas qu'en haut. Les pierres gardent la base en place.",bouge:function(w,C){C.bx=.7*w;}},
+entretoise:{pieces:["branches"],ou:"Les branches en diagonale empêchent les troncs de rouler.",bouge:function(w,C){C.bx=.35*w;}},
+attache:{pieces:["boue"],ou:"La boue tient les branches ensemble et bouche les trous.",bouge:function(w,C){C.bx=.15*w;}}},
+defis:[{nom:"Le petit ruisseau",txt:"L'eau est calme. Le castor est pressé : le barrage doit résister à une petite poussée de l'eau.",tests:[["eau",1]],budget:6},{nom:"La fonte des neiges",txt:"Au printemps, le ruisseau grossit. Le barrage doit résister à une moyenne poussée de l'eau.",tests:[["eau",2]],budget:7}],
+obl:["troncs"],oblTxt:"Il faut des troncs pour former le barrage.",
+discuter:"Le barrage change le milieu : il crée un étang où vivent des poissons, des canards et des grenouilles. Il peut aussi inonder un chemin. Est-ce une bonne ou une mauvaise chose?",
+simplifie:"Un vrai barrage laisse passer un peu d'eau, et le castor le répare souvent.",
+juger:function(on,t,n){
+ if(!on.troncs)return{i:2,g:"chute",r:1,w:"Les troncs formaient le corps du barrage. Sans eux, l'eau emporte le reste."};
+ var m=[],i=0;
+ if(!on.boue){i=Math.max(i,niveaux(t==="eau"?[1,2,2]:[0,1,1],n));m.push("la boue, qui bouche les trous et tient les branches");}
+ if(!on.branches){i=Math.max(i,niveaux(t==="charge"?[0,1,2]:[0,1,2],n));m.push("les branches croisées, qui empêchent les troncs de rouler");}
+ if(!on.pierres){i=Math.max(i,niveaux(t==="charge"?[0,0,0]:[0,0,1],n));m.push("les pierres, qui tiennent la base en place");}
+ return{i:i,g:"chute",r:.25+n*.1+i*.3,w:i?"Il manque "+m.join(" et ")+".":m.length?"Il tient cette fois. Mais il manque "+m.join(" et ")+". Que se passerait-il si l'eau poussait plus fort?":t==="eau"?"La base large et lourde, les branches croisées et la boue résistent à la poussée de l'eau. Le barrage est stable.":t==="charge"?"Les troncs empilés supportent les castors. Le barrage est solide.":"Les pièces partagent le choc entre elles. Le barrage est solide."};},
+eclater:function(m,u,e,out){var t=u.type;if(t==="boue"){out.x-=3*e;out.y+=3.6*e;}if(t==="branches"){out.y+=4.4*e;out.x+=u.nx*1.6*e;}if(t==="troncs")out.y+=1.4*e+u.p.y*.35*e;if(t==="pierres")out.y-=1.2*e;},
+mouv:function(t,m,a,r,C,V){var s=CALME?.3:1;if(t.type==="eau"){C.bx=m*r*(.35+(S.on.branches?0:.5));C.st=m*.5*t.niv;}if(t.type==="charge"){V.rec=lisse(t.t/1.4);C.sg=V.rec*r*.35;}
+ if(t.type==="choc"){var q=t.t-2.3;if(q>0)C.bx=r*.9*Math.exp(-q*2.4)*Math.cos(q*11*s);}},
+abimer:function(t,x,C){C.bx+=x*.5;C.sg+=x*.2;},
+accessoires:function(t,rec,ch){
+ var ou=S.e>.03||S.sel||S.onglet==="forces",e=this.haut_,b=this.bas_,y=ch?.55:2.35+(t&&t.type==="eau"?.13*t.niv*lisse(t.t):0);if(!S.on.troncs&&!t)y=.55;e.position.y+=(y-e.position.y)*(ch?.035:.06);b.position.y+=((ch?.6:.35)-b.position.y)*.05;
+ e.material.opacity=Math.min(e.material.opacity,ou?.18:.8);
+ this.castors.forEach(function(c,i){c.visible=!!t&&t.type==="charge"&&!ch&&i<t.niv;c.scale.setScalar(Math.max(.01,rec));});
+ var c=!!t&&t.type==="choc"&&t.t<5,q=t?t.t-2.3:0;this.belier.visible=c;if(c){this.belier.scale.setScalar(.7+t.niv*.2);this.belier.position.set(q<0?-2.5+q*2.6:-2.5-q*.7,2.35,.6);}},
+construire:function(B){
+ var P=this.pieces,h=hasard(303),i,g,l;Object.keys(P).forEach(function(q){B.mat(q,q,P[q].coul);});B.mat("tr2","troncs","#c97b3f");B.mat("coupe","troncs","#f7dfae");B.mat("br2","branches","#3fb67f");B.mat("pi2","pierres","#aab4bf");
+ for(i=0;i<26;i++){g=new T.IcosahedronGeometry(.45+h()*.4,1);g.scale(1,.72,1);B.add("pierres",g,i%2?"pierres":"pi2",(i%2?1:-1)*(1.7+h()*.8),.2,-5.4+i*.43,{n:0,nx:i%2?.6:-.6,rot:[h()*3,h()*3,0]});}
+ [[-1.15,.45],[0,.45],[1.15,.45],[-.6,1.38],[.6,1.38],[0,2.28]].forEach(function(p,i){for(var k=0;k<2;k++){var L=5.7+h()*.5,r=.48+h()*.08,z=(k?1:-1)*2.95;B.add("troncs",new T.CylinderGeometry(r,r*.9,L,12,8).rotateX(Math.PI/2),i%2?"tr2":"troncs",p[0],p[1],z,{n:i>2?i>4?3:2:1,nz:k?.4:-.4});[-1,1].forEach(function(s){B.add("troncs",new T.ConeGeometry(r*.85,.45,12).rotateX(s*Math.PI/2),"coupe",p[0],p[1],z+s*(L/2+.2),{n:i>2?i>4?3:2:1,nz:k?.4:-.4});});}});
+ for(i=0;i<44;i++){var s=i%2?1:-1,z=-5.6+i*.26,d=(h()-.5)*1.7,a=2.7+h()*.7;l=[[s*a,-.05,z+d],[s*(a*.52+.2),1.55,z],[-s*(.1+h()*.7),2.95+h()*.75,z-d*.7]];B.add("branches",centrer(tube(l,.13,.06,8,6)),i%3?"branches":"br2",null,0,0,{n:2+i%2,nx:s});}
+ for(i=0;i<6;i++)(function(i){g=bloc(6,8,1,function(u,v,w){var z=-5.8+(i+u)*1.95,y=.05+v*2.6,b=.12*Math.sin(u*9+i)*Math.sin(v*8);return [-2.55+v*1.75-w*(.3+b),y+w*.1,z];});B.add("boue",g,"boue",null,0,0,{n:4,nx:-.6});})(i);
+ B.deco(new T.BoxGeometry(17,1.6,16.5),0xb98f62,0,-.95,0,1,true);[-1,1].forEach(function(s){B.deco(new T.BoxGeometry(17,s>0?.5:3.4,s>0?1.2:2.2),0x86c45c,0,s>0?0:1.45,s>0?6.65:-7.15,1,true);});
+ var e=B.deco(new T.BoxGeometry(6.6,2.6,12,12,1,12).translate(0,-1.3,0),0x39a9dc,-5.1,2.35,0,.72);deformer(e.material,"barrage","eau");this.haut_=e;var b=B.deco(new T.BoxGeometry(6.6,.7,12,12,1,12).translate(0,-.35,0),0x5cc3ee,5.1,.35,0,.72);deformer(b.material,"barrage","eau");this.bas_=b;
+ this.castors=[];var self=this;[0,-3,3].forEach(function(z){var c=new T.Group();[[new T.SphereGeometry(.7,16,12).scale(.85,.85,1.15),0x8a5434,0,.62,0],[new T.SphereGeometry(.45,14,10),0x9c6340,0,1.1,.78],[new T.SphereGeometry(.13,8,6),0x101820,0,1.08,1.24],[new T.SphereGeometry(.07,8,6),0x101820,-.2,1.3,1.12],[new T.SphereGeometry(.07,8,6),0x101820,.2,1.3,1.12],[new T.BoxGeometry(.2,.22,.06),0xffffff,0,.83,1.18],[new T.SphereGeometry(.14,8,6),0x8a5434,-.3,1.5,.7],[new T.SphereGeometry(.14,8,6),0x8a5434,.3,1.5,.7],[new T.SphereGeometry(.6,12,8).scale(.65,.14,1.2),0x3c2a20,0,.3,-1.2]].forEach(function(q){var m=new T.Mesh(q[0],toon(q[1]));m.position.set(q[2],q[3],q[4]);m.castShadow=true;c.add(m);var t=new T.Mesh(q[0],new T.MeshBasicMaterial({color:0x101820,side:T.BackSide}));t.scale.setScalar(1.06);m.add(t);});c.position.set(0,2.95,z);c.rotation.y=Math.PI/2;c.visible=false;self.groupe.add(c);self.castors.push(c);});
+ this.belier=B.prop(new T.CylinderGeometry(.55,.55,3.4,12).rotateZ(Math.PI/2).translate(-1.7,0,0),0xa8622f,"",true);
+ [-3,0,3].forEach(function(z){B.fl("solide",[0,5.7,z],[0,-1],1.9);B.fl("stable",[-5.4,1.7,z],[1,0],2.1);});
+}};
+
+STR.ruche={
+nom:"Miel",la:"le rayon de miel",complet:"rayon complet",titre:"Pourquoi des hexagones?",vue:[.4,1.4],recul:1,
+ordre:["bouchons","miel","alveoles","attaches","branche"],montage:["branche","attaches","alveoles","miel","bouchons"],
+fixes:["branche"],plats:[],fondType:"",poussee:"aucune",haut:8,centre:[0,3.6,0],issues:["Il tient","Il est abîmé","Il tombe"],
+genre:{charge:"solidité",secousse:"stabilité",vent:"stabilité"},fonction:"Il garde le miel et protège les bébés abeilles.",
+pieces:{
+bouchons:{nom:"Bouchons",prix:1,coul:"#ffe9b0",mat:"Cire",role:"Ils ferment les alvéoles pleines pour garder le miel propre.",force:"Ils empêchent aussi le miel de couler."},
+miel:{nom:"Miel",prix:1,coul:"#ff9f1a",mat:"Miel",role:"C'est la nourriture des abeilles pour l'hiver.",force:"C'est la charge! Une petite épaisseur de cire porte beaucoup de miel."},
+alveoles:{nom:"Alvéoles",prix:3,coul:"#ffc21a",mat:"Cire fabriquée par les abeilles",role:"Ces petites cases à six côtés contiennent le miel.",force:"Les hexagones se touchent sans laisser de trou. Chaque mur sert à deux cases : c'est solide avec peu de cire."},
+attaches:{nom:"Attaches (cire)",prix:2,coul:"#c04bd0",mat:"Cire",role:"Elles collent le rayon à la branche.",force:"Plus l'attache est longue, plus la charge est partagée."},
+branche:{nom:"Branche",prix:1,coul:"#a8622f",mat:"Bois",role:"Elle supporte tout le rayon.",force:"Les abeilles choisissent aussi des arbres creux, à l'abri du vent."}},
+charges:{charge:"Miel qui s'ajoute",vent:"Vent",secousse:"Branche secouée"},
+modes:{couches:"En couches",eclats:"En éclats",systemes:"Par sortes"},
+cadre:[6.4,-1.6,9],cadres:{couches:[9.5,-2,11],eclats:[12.5,-4,12],systemes:[22.5,-7,14.5]},
+places:{bouchons:[-14.5,4.6],miel:[-4.8,4.6],alveoles:[4.8,4.6],attaches:[-5,-9.6],branche:[8,-9.6]},
+noms:{bouchons:[-14.5,3.9,1],miel:[-4.8,3.9,1],alveoles:[4.8,3.9,1],attaches:[-5,-4.2,1],branche:[8,-4.2,1]},
+vueMode:{couches:[.85,1.3],eclats:[.5,1.3],systemes:[.12,1.45]},
+glsl:function(v){return v==="bois"?"p.x+=uBase;":["float h=clamp((7.2-p.y)/6.,0.,1.2);p.x+=uBend.x*h;p.z+=uBend.y*h;p.y-=uSag*h;float a=uTwist*h;float c=cos(a),s=sin(a);p.xz=vec2(c*p.x-s*p.z,s*p.x+c*p.z);p.x+=uBase;"].join(NL);},
+forces:{
+solide:{pieces:["alveoles"],ou:"Les alvéoles. Leurs six côtés se partagent la charge.",bouge:function(w,C){C.sg=.45*w;}},
+stable:{pieces:["alveoles","attaches"],ou:"Le rayon est bien collé à la branche. Il bouge un peu, puis il revient en place.",bouge:function(w,C){C.bz=.9*(w*2-1);}},
+entretoise:{pieces:["alveoles"],ou:"Chaque mur de cire retient ses voisins, un peu comme une entretoise.",bouge:function(w,C){C.bx=.5*(w*2-1);}},
+attache:{pieces:["attaches"],ou:"En haut, là où la cire touche la branche.",bouge:function(w,C){C.sg=.2*w;}}},
+defis:[{nom:"Une nouvelle maison",txt:"Les abeilles commencent leur rayon. Il est encore vide, mais il doit résister à un moyen vent.",tests:[["vent",2]],budget:6},{nom:"Les réserves d'hiver",txt:"Les abeilles rangent leur miel. Le rayon doit supporter une moyenne charge de miel.",tests:[["charge",2]],budget:7,obl:["branche","miel"],oblTxt:"Il faut une branche, et du miel pour passer l'hiver."}],
+obl:["branche"],oblTxt:"Il faut une branche pour accrocher le rayon.",
+discuter:"Dessinez des cercles collés les uns aux autres, puis des hexagones. Où reste-t-il des trous? Où voyez-vous des hexagones autour de vous?",
+simplifie:"Un vrai rayon contient des milliers d'alvéoles, et il y en a des deux côtés.",
+juger:function(on,t,n){
+ if(!on.branche)return{i:2,g:"chute",r:.8,w:"Sans branche, plus rien ne supporte le rayon."};
+ if(!on.alveoles)return{i:2,g:"chute",r:.8,w:"Sans alvéoles, le miel n'a plus de contenant."};
+ if(!on.attaches)return{i:2,g:"chute",r:.8,w:"Sans attaches, le rayon se décolle de la branche."};
+ if(!on.miel&&t==="charge")return{i:0,g:"rien",r:.1,w:"Il n'y a pas de miel, donc presque pas de charge! Le rayon tient, mais il ne remplit pas toute sa fonction."};
+ if(!on.bouchons&&on.miel&&t!=="charge"&&n>1)return{i:1,g:"rien",r:.5,w:"Le rayon tient, mais sans bouchons, du miel peut couler quand il bouge."};
+ return{i:0,g:"rien",r:.2+n*.13,w:t==="charge"?"Les alvéoles à six côtés se partagent la charge, et l'attache la porte jusqu'à la branche. Le rayon est solide.":"Le rayon bouge un peu, puis revient en place. Il est stable."};},
+eclater:function(m,u,e,out){out.z+={bouchons:6.6,miel:4,alveoles:0,attaches:0,branche:0}[u.type]*e;if(u.type==="branche")out.y+=1.9*e;if(u.type==="attaches")out.y+=.9*e;},
+mouv:function(t,m,a,r,C,V){var s=CALME?.3:1;if(t.type==="charge"){V.rec=lisse(t.t/2);C.sg=S.on.miel?V.rec*.1*t.niv:0;}if(t.type==="vent"){V.vent=m;C.bx=m*(.2+t.niv*.22)*(.7+.3*Math.sin(t.t*3));}
+ if(t.type==="secousse"){C.ba=m*.1*t.niv*Math.sin(t.t*9)*s;C.bx=m*.22*t.niv*Math.sin(t.t*7)*s;C.bz=m*.15*t.niv*Math.sin(t.t*5.5)*s;}},
+abimer:function(t,x,C){C.sg+=x*.12;},
+accessoires:function(t,rec,ch){var v=!ch&&S.e<.12&&!montage&&!S.sel&&S.onglet!=="forces";this.abeilles.forEach(function(a,i){a.visible=v;var w=tps*(.7+i*.13)+i*2.1;a.position.set(Math.cos(w)*(3.6+i*.5),3.6+Math.sin(w*1.7+i)*1.8,2+Math.sin(w)*1.3);a.rotation.y=-w-(i%2?0:.3);});
+ var g=!!t&&t.j.i===1&&t.t>2.4;this.coule.forEach(function(c,i){c.visible=g;if(g)c.position.y=3.4-((t.t*1.3+i*.7)%3.4);});},
+construire:function(B){
+ var P=this.pieces,R=.66,i,j,W=R*Math.sqrt(3);["bouchons","miel","alveoles","attaches"].forEach(function(q){B.mat(q,q,P[q].coul);});B.mat("alv2","alveoles","#ffb000");B.mat("branche","branche",P.branche.coul,null,"bois");
+ function hex(r){var s=new T.Shape();for(var k=0;k<6;k++){var a=k*Math.PI/3+Math.PI/6;if(k)s.lineTo(Math.cos(a)*r,Math.sin(a)*r);else s.moveTo(Math.cos(a)*r,Math.sin(a)*r);}s.closePath();return s;}
+ var an=hex(R*.99),tr=hex(R*.8);an.holes.push(new T.Path(tr.getPoints().reverse()));var gA=new T.ExtrudeGeometry(an,{depth:1.7,bevelEnabled:false});gA.translate(0,0,-.85);var gM=new T.ExtrudeGeometry(hex(R*.78),{depth:1.3,bevelEnabled:false});gM.translate(0,0,-.8);var gB=new T.ExtrudeGeometry(hex(R*.86),{depth:.13,bevelEnabled:false});
+ [7,8,7,6,5,4].forEach(function(n,l){for(j=0;j<n;j++){var x=(j-(n-1)/2)*W,y=6.2-l*R*1.5,k=(l*3+j*5)%7;B.add("alveoles",gA,(j+l)%2?"alveoles":"alv2",x,y,0,{n:5-l>0?l:0,nx:x*.12});if(k!==2)B.add("miel",gM,"miel",x,y,0,{n:l,nx:x*.12});if(k!==2&&k!==4)B.add("bouchons",gB,"bouchons",x,y,.84,{n:l,nx:x*.12});}});
+ for(i=0;i<5;i++)B.add("attaches",bloc(5,5,4,function(u,v,w){var x=-3.9+(i+u)*1.56,l=.55+.45*v;return [x,6.55+v*.95,(w-.5)*1.5*(1.15-Math.sin(v*Math.PI)*.35)];}),"attaches",null,0,0,{n:0,nx:(i-2)*.25});
+ [[[[-7.2,7.6,-.2],[-3,7.95,0],[2,7.9,0],[7.4,8.5,.2]],.62,.4],[[[4,8.1,0],[5.6,9.1,.6],[6.3,10,1]],.26,.1],[[[-5,7.8,0],[-6,8.8,-.5],[-6.4,9.6,-.7]],.24,.1]].forEach(function(b){B.add("branche",centrer(tube(b[0],b[1],b[2],18,9)),"branche",null,0,0,{n:0});});
+ this.abeilles=[];this.coule=[];var self=this;for(i=0;i<4;i++){var c=new T.Group();[[new T.SphereGeometry(.26,12,10).scale(1.35,1,1),0xffc21a,0,0,0],[new T.TorusGeometry(.235,.055,8,16).rotateY(Math.PI/2),0x101820,.06,0,0],[new T.TorusGeometry(.2,.05,8,16).rotateY(Math.PI/2),0x101820,-.16,0,0],[new T.SphereGeometry(.17,10,8),0x101820,.38,.03,0],[new T.SphereGeometry(.24,10,6).scale(.7,.08,1.2),0xffffff,0,.28,.22],[new T.SphereGeometry(.24,10,6).scale(.7,.08,1.2),0xffffff,0,.28,-.22]].forEach(function(q){var m=new T.Mesh(q[0],toon(q[1]));m.position.set(q[2],q[3],q[4]);c.add(m);});c.visible=false;self.groupe.add(c);self.abeilles.push(c);}
+ for(i=0;i<5;i++){var g=B.prop(new T.SphereGeometry(.15,10,8).scale(1,1.5,1),0xff9f1a);g.position.set(-2+i,3,1);this.coule.push(g);}
+ [-1.8,0,1.8].forEach(function(x){B.fl("solide",[x,-.4+Math.abs(x)*.5,0],[0,-1],1.3);});[-1,1].forEach(function(s){B.fl("stable",[s*2,3,3.8],[0,0,-1],1.8);B.fl("attache",[s*3,9.9,.6],[0,-1],1.5);});
+}};
+
+/* ===== ATELIER : construire puis tester avec une simulation masses et ressorts ===== */
+var MATX={
+bois:{nom:"Bâton de bois",coul:"#dd8f4a",E:9000,ft:170,fc:150,m:.13,prix:1,lmax:4.5,w:.3,txt:"Léger et pas cher. Assez solide. Jusqu'à 4 m."},
+acier:{nom:"Métal",coul:"#4d8fd1",E:24000,ft:460,fc:420,m:.32,prix:3,lmax:6.4,w:.24,txt:"Très solide, mais plus lourd et plus cher. Jusqu'à 6 m."},
+cable:{nom:"Corde",coul:"#8a4fc7",E:14000,ft:380,fc:0,m:.04,prix:1,lmax:30,w:.1,txt:"Très solide quand on tire dessus. Mais on ne peut pas pousser avec une corde!"},
+route:{nom:"Route",coul:"#6d7a88",E:14000,ft:240,fc:240,m:.25,prix:2,lmax:2.3,w:.26,txt:"Le camion roule dessus. Elle se pose en morceaux de 2 m."}};
+var TESTS={debout:"Son poids",vent:"Vent",seisme:"Sol qui bouge",charge:"Charge",camion:"Camion"};
+var AT=(function(){
+var A={sim:null},c={t:"plat",n:[],b:[]},hist=[],outil="construire",mt="bois",test="debout",niv=2,G,gM,gT={},obj=[],barres=[],unit,joint,brou=null,grille={},camion,sm,ss,toastT=0,redresse=false,mission=null,file=null,res=null,vu=false,pred=null,carnet=[],eff=false,rouge;
+var ROUGE,BLEU,GRIS,CLE="declic-structures-3e-plans";
+var MODELES={
+duo:{nom:"Carré ou triangle?",t:"plat",b:[[-6,0,-6,3,"bois"],[-6,3,-3,3,"bois"],[-3,3,-3,0,"bois"],[3,0,3,3,"bois"],[3,3,6,3,"bois"],[6,3,6,0,"bois"],[3,0,6,3,"bois"]],p:[[-6,3,1],[-3,3,1],[3,3,1],[6,3,1]]},
+tour:{nom:"Haute tour",t:"plat",b:[[-3,0,-2,2,"bois"],[3,0,2,2,"bois"],[-2,2,2,2,"bois"],[-3,0,2,2,"cable"],[3,0,-2,2,"cable"],[-2,2,-1,4,"bois"],[2,2,1,4,"bois"],[-1,4,1,4,"bois"],[-2,2,1,4,"cable"],[2,2,-1,4,"cable"],[-1,4,-1,6,"bois"],[1,4,1,6,"bois"],[-1,6,1,6,"bois"],[-1,4,1,6,"cable"],[1,4,-1,6,"cable"],[-1,6,-1,8,"bois"],[1,6,1,8,"bois"],[-1,8,1,8,"bois"],[-1,6,1,8,"cable"],[1,6,-1,8,"cable"]],p:[]},
+treillis:{nom:"Pont en triangles",t:"ravin",b:[[-5,0,5,0,"route"],[-5,0,-3,2,"bois"],[-3,2,-1,2,"bois"],[-1,2,1,2,"bois"],[1,2,3,2,"bois"],[3,2,5,0,"bois"],[-3,2,-3,0,"bois"],[-1,2,-1,0,"bois"],[1,2,1,0,"bois"],[3,2,3,0,"bois"],[-3,2,-1,0,"bois"],[3,2,1,0,"bois"],[-1,2,1,0,"bois"]],p:[]}};
+var MISSIONS=[
+{nom:"Le camion doit passer",txt:"Construis un pont. Le camion doit traverser le ravin.",t:"ravin",tests:[["camion",1]],budget:50},
+{nom:"La tour d'observation",txt:"Construis une tour de 5 m ou plus. Elle doit rester stable dans un vent moyen.",t:"plat",haut:5,tests:[["vent",2]],budget:40},
+{nom:"La cabane de guet",txt:"Place un poids à 3 m de haut ou plus. La structure doit être assez solide pour une moyenne charge.",t:"plat",poids:3,tests:[["charge",2]],budget:30}];
+
+function ancre(t,x,y){return t==="plat"?y===0:(y===0&&Math.abs(x)>=5)||(Math.abs(x)===5&&y<=0&&y>=-4);}
+function permis(x,y){if(Math.abs(x)>10)return false;if(c.t==="plat")return y>=0&&y<=12;return y<=9&&(y>=0||(Math.abs(x)<=5&&y>=-5));}
+function trouver(x,y){for(var i=0;i<c.n.length;i++)if(c.n[i].x===x&&c.n[i].y===y)return i;return -1;}
+function longueur(b){var p=c.n[b.a],q=c.n[b.b];return Math.hypot(p.x-q.x,p.y-q.y);}
+function sur(p,q,r){var d=(q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x),s=(r.x-p.x)*(q.x-p.x)+(r.y-p.y)*(q.y-p.y),l=(q.x-p.x)*(q.x-p.x)+(q.y-p.y)*(q.y-p.y);return Math.abs(d)<.001&&s>0&&s<l;}
+function noeud(x,y){
+ var i=trouver(x,y);if(i>=0)return i;c.n.push({x:x,y:y,p:0});i=c.n.length-1;
+ c.b.slice().forEach(function(b){if(b.m!=="cable"&&sur(c.n[b.a],c.n[b.b],c.n[i])){c.b.splice(c.b.indexOf(b),1);c.b.push({a:b.a,b:i,m:b.m},{a:i,b:b.b,m:b.m});}});return i;
+}
+function relier(i,j,m){if(i===j)return;c.b=c.b.filter(function(b){return !((b.a===i&&b.b===j)||(b.a===j&&b.b===i));});c.b.push({a:i,b:j,m:m});}
+function pgcd(a,b){return b?pgcd(b,a%b):a;}
+function decouper(x1,y1,x2,y2,m){
+ var M=MATX[m],l=[[x1,y1]],p={x:x1,y:y1},q={x:x2,y:y2},out=[],i,k;
+ if(m!=="cable")c.n.filter(function(r){return sur(p,q,r);}).sort(function(a,b){return Math.hypot(a.x-x1,a.y-y1)-Math.hypot(b.x-x1,b.y-y1);}).forEach(function(r){l.push([r.x,r.y]);});l.push([x2,y2]);
+ for(i=0;i<l.length-1;i++){var a=l[i],b=l[i+1],dx=b[0]-a[0],dy=b[1]-a[1],g=pgcd(Math.abs(dx),Math.abs(dy)),u=Math.hypot(dx,dy)/g,n;if(u>M.lmax)return null;n=Math.ceil(g/Math.floor(M.lmax/u+.001));for(k=0;k<n;k++){var d=Math.round(g*k/n)/g,f=Math.round(g*(k+1)/n)/g;out.push([Math.round(a[0]+dx*d),Math.round(a[1]+dy*d),Math.round(a[0]+dx*f),Math.round(a[1]+dy*f)]);}}
+ return out;
+}
+function ajouter(x1,y1,x2,y2,m){
+ var s=decouper(x1,y1,x2,y2,m);if(!s){dire("Trop long pour ce matériau. Place un point entre les deux.");return false;}if(c.b.length+s.length>160){dire("Maximum : 160 pièces.");return false;}
+ s.forEach(function(q){var i=noeud(q[0],q[1]),j=noeud(q[2],q[3]);relier(i,j,m);});return true;
+}
+function nettoyer(){var g=c.n.map(function(n,i){return n.p>0||c.b.some(function(b){return b.a===i||b.b===i;});}),k=[],r=[];c.n.forEach(function(n,i){k[i]=r.length;if(g[i])r.push(n);});c.n=r;c.b.forEach(function(b){b.a=k[b.a];b.b=k[b.b];});}
+function coder(){return JSON.stringify({t:c.t,b:c.b.map(function(b){var p=c.n[b.a],q=c.n[b.b];return [p.x,p.y,q.x,q.y,b.m];}),p:c.n.filter(function(n){return n.p;}).map(function(n){return [n.x,n.y,n.p];})});}
+function lire(o){
+ if(!o||(o.t!=="plat"&&o.t!=="ravin")||!Array.isArray(o.b))return false;c={t:o.t,n:[],b:[]};
+ function ent(v){return typeof v==="number"&&v===Math.round(v)&&Math.abs(v)<=12;}
+ o.b.slice(0,160).forEach(function(q){if(Array.isArray(q)&&q.slice(0,4).every(ent)&&Object.prototype.hasOwnProperty.call(MATX,q[4])&&permis(q[0],q[1])&&permis(q[2],q[3]))ajouter(q[0],q[1],q[2],q[3],q[4]);});
+ (Array.isArray(o.p)?o.p:[]).slice(0,60).forEach(function(q){if(Array.isArray(q)&&ent(q[0])&&ent(q[1])&&permis(q[0],q[1])){var i=trouver(q[0],q[1]);if(i>=0)c.n[i].p=Math.max(0,Math.min(3,q[2]|0));}});return true;
+}
+function retenir(){hist.push(coder());if(hist.length>60)hist.shift();}
+function cout(){return Math.round(c.b.reduce(function(s,b){return s+longueur(b)*MATX[b.m].prix;},0));}
+function hauteur(){return c.n.reduce(function(s,n){return Math.max(s,n.y);},0);}
+function stock(v){try{if(v===undefined)return JSON.parse(localStorage.getItem(CLE)||"{}")||{};localStorage.setItem(CLE,JSON.stringify(v));return true;}catch(e){return v===undefined?{}:false;}}
+
+/* ----- simulation ----- */
+function creer(type,niveau){
+ var s={type:type,niv:niveau,t:0,n:[],b:[],ang:[],brise:0,prem:null,pire:null,dmax:0,reste:0,fin:type==="camion"?9.5:7.5,terrain:c.t};
+ c.n.forEach(function(n){s.n.push({x:n.x,y:n.y,x0:n.x,y0:n.y,vx:0,vy:0,fx:0,fy:0,m:.3+n.p*4,p:n.p,f:ancre(c.t,n.x,n.y),charge:0,prise:0,o:true});});
+ c.b.forEach(function(b,i){var M=MATX[b.m],L=longueur(b);s.b.push({a:b.a,b:b.b,L:L,k:M.E/L,M:M,mat:b.m,ft:M.ft,fc:M.fc*Math.min(1,Math.pow(3.4/L,1.3)),s:0,i:i});var p=s.n[b.a],q=s.n[b.b];p.m+=M.m*L/2;q.m+=M.m*L/2;var e=(b.m==="cable"?.12:1)*(.25*L+.75*Math.abs(p.y-q.y))/2;p.prise+=e;q.prise+=e;});
+ s.n.forEach(function(n,i){
+  var l=[];s.b.forEach(function(b){if(b.mat==="cable")return;if(b.a===i)l.push({b:b,o:b.b});if(b.b===i)l.push({b:b,o:b.a});});l.forEach(function(q){q.g=Math.atan2(s.n[q.o].y-n.y,s.n[q.o].x-n.x);});l.sort(function(a,b){return a.g-b.g;});
+  if(n.f)l.forEach(function(q){s.ang.push({i:i,a:q,b:null,r:q.g,k:105});});else for(var k=0;k<l.length-(l.length<3?1:0);k++){var u=l[k],w=l[(k+1)%l.length];s.ang.push({i:i,a:u,b:w,r:ec(w.g-u.g),k:62});}});
+ if(type==="charge"){var P=[14,32,62][niveau-1];s.n.forEach(function(n,i){if(n.f)return;var route=s.b.some(function(b){return b.mat==="route"&&(b.a===i||b.b===i);});if(route||!s.n.some(function(q){return q.x===n.x&&q.y>n.y;}))n.charge=P;});}
+ if(type==="camion")s.cam={x:-8.5,ya:0,yb:0,p:[24,48,90][niveau-1],chute:false,vy:0,rot:0};return s;
+}
+function ec(a){while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a;}
+function appui(s,x,y){var best=null;if(Math.abs(x)>=5)best={y:0};s.b.forEach(function(b){if(b.mat!=="route"||b.mort)return;var p=s.n[b.a],q=s.n[b.b],lo=Math.min(p.x,q.x),hi=Math.max(p.x,q.x);if(hi-lo<.2||x<lo||x>hi)return;var u=(x-p.x)/(q.x-p.x),yy=p.y+(q.y-p.y)*u;if(Math.abs(yy-y)<1.1&&(!best||yy>best.y))best={y:yy,p:p,q:q,u:u};});return best;}
+function sous(s,h){
+ var i,b,n,p,q,g=10*Math.min(1,s.t/1.1),e=lisse((s.t-1.3)/.8)*(1-lisse((s.t-5.4)/.7)),base=0;
+ if(s.type==="seisme")base=e*[.015,.03,.05][s.niv-1]*(Math.sin((s.t-1.3)*7)+8*Math.sin((s.t-1.3)*1.6));s.base=base;s.env=s.type==="vent"?e:0;
+ var vent=s.type==="vent"?e*[3,8,17][s.niv-1]*(.8+.2*Math.sin(s.t*4)):0,ch=s.type==="charge"?lisse((s.t-1.3)/2):0;s.ch=ch;
+ for(i=0;i<s.n.length;i++){n=s.n[i];n.fx=vent*n.prise*(.5+.5*Math.max(0,n.y)/8)-n.vx*n.m*.9;n.fy=-g*n.m-n.vy*n.m*.9-(n.charge?n.charge*ch:0);}
+ if(s.cam&&!s.cam.chute&&s.t>1.6){var k=s.cam;k.x+=h*2.5;[["ya",-.75],["yb",.75]].forEach(function(w){var a=appui(s,k.x+w[1],k[w[0]]);if(!a){k.chute=true;k.vy=0;return;}k[w[0]]=a.y;if(a.p){a.p.fy-=k.p/2*(1-a.u);a.q.fy-=k.p/2*a.u;}});}
+ for(i=0;i<s.b.length;i++){b=s.b[i];p=s.n[b.a];q=s.n[b.b];var dx=q.x-p.x,dy=q.y-p.y,l=Math.sqrt(dx*dx+dy*dy)||.001,ux=dx/l,uy=dy/l,f=b.k*(l-b.L)+((q.vx-p.vx)*ux+(q.vy-p.vy)*uy)*14;
+  if(b.mat==="cable"&&f<0)f=0;b.f=(b.f||0)*.99+f*.01;b.s=b.f>0?b.f/b.ft:b.fc?b.f/b.fc:0;p.fx+=f*ux;p.fy+=f*uy;q.fx-=f*ux;q.fy-=f*uy;}
+ for(i=0;i<s.ang.length;i++){var A2=s.ang[i];if(A2.x)continue;if(A2.a.b.mort||(A2.b&&A2.b.b.mort)){A2.x=1;continue;}
+  n=s.n[A2.i];p=s.n[A2.a.o];var ax=p.x-n.x,ay=p.y-n.y,la=ax*ax+ay*ay,ga=Math.atan2(ay,ax),d,to;
+  if(!A2.b){d=ec(ga-A2.r);if(Math.abs(d)>.42){A2.x=1;continue;}to=-A2.k*d;p.fx+=-ay/la*to;p.fy+=ax/la*to;}
+  else{q=s.n[A2.b.o];var bx=q.x-n.x,by=q.y-n.y,lb=bx*bx+by*by;d=ec(ec(Math.atan2(by,bx)-ga)-A2.r);if(Math.abs(d)>.42){A2.x=1;continue;}to=A2.k*d;var f1x=-ay/la*to,f1y=ax/la*to,f2x=by/lb*to,f2y=-bx/lb*to;p.fx+=f1x;p.fy+=f1y;q.fx+=f2x;q.fy+=f2y;n.fx-=f1x+f2x;n.fy-=f1y+f2y;}}
+ for(i=0;i<s.n.length;i++){n=s.n[i];if(n.f){var nx=n.x0+base;n.vx=(nx-n.x)/h;n.x=nx;continue;}n.vx+=n.fx/n.m*h;n.vy+=n.fy/n.m*h;n.x+=n.vx*h;n.y+=n.vy*h;var so=s.terrain==="ravin"&&Math.abs(n.x)<5?-6:0;if(n.y<so+.12&&(so===0||n.y<-5.88)){if(so===0&&s.terrain==="ravin"&&n.y<-.6)continue;n.y=so+.12;if(n.vy<0)n.vy*=-.15;n.vx*=.9;}}
+ s.t+=h;
+}
+function verifier(s){
+ var i,b,m;for(i=0;i<s.b.length;i++){b=s.b[i];if(b.mort||s.t<.5)continue;if(!s.pire||Math.abs(b.s)>s.pire.s)s.pire={s:Math.abs(b.s),i:b.i,sens:b.f>0?"tension":"compression",mat:b.mat};
+  if(Math.abs(b.s)>1){s.brise++;s.neuf=true;if(!s.prem)s.prem={mat:b.mat,sens:b.f>0?"tension":"compression",i:b.i};var p=s.n[b.a],q=s.n[b.b],bb=b.b,j=s.n.length,mm=b.M.m*b.L/4+.12;
+   [-1,1].forEach(function(z){s.n.push({x:(p.x+q.x)/2,y:(p.y+q.y)/2,vx:(p.vx+q.vx)/2+z*.4,vy:(p.vy+q.vy)/2,fx:0,fy:0,m:mm,prise:.1,charge:0});});
+   b.mort=true;b.b=j;b.L/=2;b.k*=1;b.fc=b.ft=1e9;b.s=0;b.f=0;var b2={a:j+1,b:bb,L:b.L,k:b.k,M:b.M,mat:b.mat,ft:1e9,fc:1e9,s:0,i:b.i,mort:true,neuve:true};s.b.push(b2);}}
+ m=0;s.n.forEach(function(n){if(n.o){var d=Math.hypot(n.x-n.x0-(s.base||0),n.y-n.y0);m=Math.max(m,d);}});s.dmax=Math.max(s.dmax,m);s.reste=m;
+}
+var PAS=1/1200;
+function avancer(s,dt){s.acc=(s.acc||0)+dt;var n=0;while(s.acc>=PAS&&n<80){sous(s,PAS);s.acc-=PAS;n++;if(n%6===0)verifier(s);}if(n>=80)s.acc=0;if(s.cam&&s.cam.chute){s.cam.vy-=10*dt;s.cam.ya+=s.cam.vy*dt;s.cam.yb+=s.cam.vy*dt;s.cam.x+=.8*dt;s.cam.rot-=.7*dt;if(s.cam.ya<-5.5){s.cam.ya=s.cam.yb=-5.5;s.cam.vy=0;s.cam.rot=-.5;}}}
+function juger(s){var h=Math.max(1,s.n.reduce(function(m,n){return n.o?Math.max(m,n.y0):m;},0)),l=Math.min(2.4,Math.max(1.1,h*.45));if(s.cam&&(s.cam.chute||s.cam.x<7))return 2;if(s.reste>l||s.dmax>l*1.8)return 2;return s.brise||s.reste>l*.3||(s.type==="seisme"&&s.dmax>l*.35)?1:0;}
+A.essai=function(m,t,nv){var o=c;if(m){c={t:"plat",n:[],b:[]};lire(typeof m==="string"?MODELES[m]:m);}var s=creer(t,nv);while(s.t<s.fin)avancer(s,.02);var r={i:juger(s),brise:s.brise,d:+s.dmax.toFixed(2),reste:+s.reste.toFixed(2),pire:s.pire?+s.pire.s.toFixed(2)+" "+s.pire.sens+" "+s.pire.mat:"",cout:cout(),cam:s.cam?+s.cam.x.toFixed(1):0};c=o;return r;};
+
+/* ----- affichage ----- */
+A.init=function(){
+ G=new T.Group();G.visible=false;scn.add(G);gM=new T.Group();G.add(gM);unit=new T.BoxGeometry(1,1,1);joint=new T.CylinderGeometry(.13,.13,1,10).rotateX(Math.PI/2);ROUGE=new T.Color("#f0301c").convertSRGBToLinear();BLEU=new T.Color("#1673f0").convertSRGBToLinear();GRIS=new T.Color("#fff6dc").convertSRGBToLinear();
+ ["plat","ravin"].forEach(function(t){
+  var g=new T.Group(),p=[],a=[],x,y,l=t==="plat"?[[0,-1,24,2]]:[[-8.5,-4,7,8],[8.5,-4,7,8]];
+  l.forEach(function(q){var m=new T.Mesh(new T.BoxGeometry(q[2],q[3],8),toon(0xb98f62));m.position.set(q[0],q[1]-.13,0);m.receiveShadow=true;m.add(new T.LineSegments(new T.EdgesGeometry(m.geometry),new T.LineBasicMaterial({color:0x101820})));g.add(m);var h=new T.Mesh(new T.BoxGeometry(q[2]+.05,.14,8.05),toon(0x86c45c));h.position.set(q[0],-.17,0);h.receiveShadow=true;g.add(h);});
+  if(t==="ravin"){var w=new T.Mesh(new T.BoxGeometry(10,1.8,7.6),toon(0x39a9dc,{transparent:true,opacity:.75}));w.position.set(0,-7,0);g.add(w);}
+  var sv=c.t;c.t=t;for(x=-10;x<=10;x++)for(y=-5;y<=12;y++){if(!permis(x,y))continue;(ancre(t,x,y)?a:p).push(x,y,1.1);}c.t=sv;
+  function pts(v,s,co){var q=new T.BufferGeometry();q.setAttribute("position",new T.Float32BufferAttribute(v,3));var m=new T.Points(q,new T.PointsMaterial({color:co,size:s,transparent:true,map:rond(),alphaTest:.4,depthTest:false}));g.add(m);return m;}
+  g.userData.pts=[pts(p,.75,0x17486a),pts(a,1.6,0xf0502c)];gT[t]=g;G.add(g);});
+ camion=new T.Group();var m1=toon(0xf0502c),m2=toon(0x222b35);[[boite(1.75,1.05,1.7,-.32,.95,0),m1],[boite(.75,.8,1.6,1,.83,0),toon(0xffc21a)],[boite(2.7,.14,1.5,0,.38,0),m2]].forEach(function(q){centrer(q[0]);var a=new T.Mesh(q[0],q[1]);a.position.copy(q[0].userData.c);var t=new T.Mesh(q[0],new T.MeshBasicMaterial({color:0x101820,side:T.BackSide}));t.scale.setScalar(1.07);a.add(t);a.castShadow=true;camion.add(a);});
+ [-.75,.75].forEach(function(x){[-.75,.75].forEach(function(z){var a=new T.Mesh(new T.CylinderGeometry(.3,.3,.25,14).rotateX(Math.PI/2),m2);a.position.set(x,.3,z);camion.add(a);});});camion.visible=false;G.add(camion);
+ brou=new T.Mesh(unit,new T.MeshBasicMaterial({color:0x2f9e6e,transparent:true,opacity:.75}));brou.visible=false;G.add(brou);
+};
+function rond(){var q=document.createElement("canvas"),x;q.width=q.height=32;x=q.getContext("2d");x.fillStyle="#fff";x.beginPath();x.arc(16,16,15,0,7);x.fill();return new T.CanvasTexture(q);}
+function mailler(){
+ while(gM.children.length)gM.remove(gM.children[0]);barres=[];obj=[];
+ c.b.forEach(function(b){barres.push(barreM(b.m));});c.n.forEach(function(n){obj.push(noeudM(n));});disposer();
+}
+function trait(g){return new T.Mesh(g,A.noir=A.noir||new T.MeshBasicMaterial({color:0x101820,side:T.BackSide}));}
+function barreM(m){var M=MATX[m],mat=toon(M.coul),z=m==="route"?[0]:[-1.1,1.1],l=[];z.forEach(function(v){var a=new T.Mesh(unit,mat),t=trait(unit);a.castShadow=true;a.receiveShadow=true;gM.add(a);gM.add(t);l.push({a:a,t:t,z:v});});return {l:l,mat:mat,M:M,m:m,base:mat.color.clone()};}
+function noeudM(n){var a=new T.Mesh(joint,A.mj=A.mj||toon(0x222b35)),o={a:a,p:null};a.scale.z=2.6;gM.add(a);if(n.p){var s=.55+n.p*.22;o.p=new T.Mesh(unit,A.mp=A.mp||toon(0x55606e));o.p.scale.set(s,s,1.5);o.s=s;var t=trait(unit);t.scale.set(1.09,1.09,1.05);o.p.add(t);o.p.castShadow=true;gM.add(o.p);}return o;}
+function poser(q,x1,y1,x2,y2,e,cx,cy){
+ var L=Math.hypot(x2-x1,y2-y1),an=Math.atan2(y2-y1,x2-x1),mx=(x1+x2)/2,my=(y1+y2)/2,M=q.M,d=q.m==="route"?2.9:M.w*1.1;mx+=(mx-cx)*.75*e;my+=(my-cy)*.6*e;
+ q.l.forEach(function(o){[o.a,o.t].forEach(function(a,i){var t=i?.09:0;a.position.set(mx,my,o.z*(1+1.6*e));a.rotation.z=an;a.scale.set(L*(1-.12*e)+t,M.w+t,d+t);});});
+}
+function disposer(){
+ var s=A.sim,N=s?s.n:c.n,e=s?0:S.e,cx=0,cy=0;if(!N.length)return;c.n.forEach(function(n){cx+=n.x;cy+=n.y;});cx/=c.n.length;cy/=c.n.length;
+ (s?s.b:c.b).forEach(function(b,i){if(!barres[i])barres[i]=barreM(b.mat);var p=N[b.a],q=N[b.b];poser(barres[i],p.x,p.y,q.x,q.y,e,cx,cy);
+  if(s){var v=b.mort?0:Math.max(-1,Math.min(1,b.s)),w=Math.pow(Math.abs(v),.6);barres[i].mat.color.copy(b.mort?A.gm=A.gm||new T.Color(.12,.12,.14):GRIS).lerp(ROUGE,b.mort?0:w);}else barres[i].mat.color.copy(barres[i].base);});
+ c.n.forEach(function(n,i){var o=obj[i],p=N[i];if(!o)return;o.a.position.set(p.x+(p.x-cx)*.75*e,p.y+(p.y-cy)*.6*e,0);o.a.visible=e<.15;if(o.p)o.p.position.set(p.x+(p.x-cx)*.75*e,p.y+o.s/2+.1+(p.y-cy)*.6*e,0);});
+}
+A.montrer=function(v){if(G)G.visible=v;if(!v){stop();}};
+A.entrer=function(){S.onglet="construire";E0={th:0,ph:1.5,z:1};if(!c.b.length&&!hist.length&&!mission)lire(MODELES.duo);sol();mailler();};
+function sol(){gT.plat.visible=c.t==="plat";gT.ravin.visible=c.t==="ravin";}
+A.cadre=function(o){var w=o?15:11.3;return c.t==="plat"?[w,-2.2,o?16:12.6]:[w,-7.6,o?13:9.6];};
+A.pas=function(dt){
+ if(redresse&&!A.sim){E0.th+=(0-E0.th)*(1-Math.exp(-dt*9));E0.ph+=(1.5-E0.ph)*(1-Math.exp(-dt*9));}
+ var s=A.sim,v=0;if(s){avancer(s,dt);if(s.neuf){s.neuf=false;bruit(["CRAC!","CRIC!","TCHAK!"][s.brise%3]);secousse=.12;}v=s.env||0;if(!s.fini&&s.t>=s.fin){s.fini=true;finir(s);}
+  gT[c.t].position.x=s.base||0;if(s.cam){camion.visible=true;var k=s.cam;camion.position.set(k.x,(k.ya+k.yb)/2+.13,0);camion.rotation.z=k.chute?k.rot:Math.atan2(k.yb-k.ya,1.5);}
+ }else{gT[c.t].position.x=0;camion.visible=false;}
+ majVent(dt,v,niv,false,c.t==="plat"?12:9);var f=S.onglet==="construire"&&!s&&S.e<.1;gT[c.t].userData.pts.forEach(function(p){p.visible=f;});disposer();
+};
+function finir(s){
+ var i=juger(s),v=$("verdict");v.hidden=false;v.textContent=["Ça tient!","C'est abîmé","Ça s'effondre!"][i];v.style.borderColor=["#0d8062","#f2b21b","#c8431d"][i];if(i===2)bruit("BOUM!");
+ file.r.push({type:s.type,niv:s.niv,i:i,s:s});carnet.unshift([TESTS[s.type]+(s.type==="debout"?"":", "+NIV[s.niv-1].toLowerCase()),cout()+" $",["tient","abîmée","s'effondre"][i]]);carnet=carnet.slice(0,5);
+ if(i===0&&file.l.length){setTimeout(function(){if(A.sim===s){v.hidden=true;suivant();}},1200);}else{res=file.r;panneau();}
+}
+function suivant(){var q=file.l.shift();mailler();niv=q[1];test=q[0];A.sim=creer(q[0],q[1]);}
+function lancer(l,m){if(!c.b.length){dire("Construis d'abord quelque chose!");return;}stop();ouvrir(0);S.e=0;redresse=false;E0={th:.38,ph:1.36,z:1};file={l:l.slice(),r:[],m:m};vu=false;suivant();panneau();}
+function stop(){A.sim=null;res=null;$("bruit").classList.remove("va");$("verdict").hidden=true;if(camion)camion.visible=false;if(gM)mailler();}
+function dire(t){var d=$("toast");d.textContent=t;d.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){d.hidden=true;},3200);}
+A.dire=dire;
+/* ----- doigt ----- */
+var dep0=null;
+function plan(e){var r=viser(e).ray,k=(1.1-r.origin.z)/r.direction.z;return {x:r.origin.x+r.direction.x*k,y:r.origin.y+r.direction.y*k};}
+function actif(){return S.onglet==="construire"&&!A.sim&&outil!=="tourner";}
+function accrocher(p){var x=Math.round(p.x),y=Math.round(p.y);return permis(x,y)?{x:x,y:y}:null;}
+A.bas=function(e){
+ dep0=null;eff=false;if(!actif())return;if(S.eT>0){ouvrir(0);return;}var p=plan(e);
+ if(outil==="construire"){dep0=accrocher(p);if(dep0)apercu(dep0);}else if(outil==="effacer"){retenir();eff=true;gommer(p);}
+ else if(outil==="poids"){var g=accrocher(p),i=g?trouver(g.x,g.y):-1;if(i<0)dire("Touche un point où deux pièces se rejoignent.");else{retenir();c.n[i].p=(c.n[i].p+1)%4;nettoyer();mailler();panneau();}}
+};
+function apercu(g){if(!dep0)return;var L=Math.hypot(g.x-dep0.x,g.y-dep0.y),ok=L>0&&decouper(dep0.x,dep0.y,g.x,g.y,mt);brou.visible=true;brou.position.set((g.x+dep0.x)/2,(g.y+dep0.y)/2,1.1);brou.rotation.z=Math.atan2(g.y-dep0.y,g.x-dep0.x);brou.scale.set(Math.max(.4,L),L?.26:.4,.4);brou.material.color.set(L===0||ok?0x2f9e6e:0xe02020);}
+A.bouge=function(e){if(!actif())return false;if(dep0){var g=accrocher(plan(e));if(g)apercu(g);}else if(eff)gommer(plan(e));return true;};
+A.haut=function(e){
+ if(dep0&&e.type==="pointerup"){var g=accrocher(plan(e));if(g&&(g.x!==dep0.x||g.y!==dep0.y)){retenir();if(!ajouter(dep0.x,dep0.y,g.x,g.y,mt))hist.pop();nettoyer();mailler();panneau();}}
+ if(eff)panneau();dep0=null;eff=false;if(brou)brou.visible=false;
+};
+A.annuler=function(){dep0=null;eff=false;if(brou)brou.visible=false;};
+function gommer(p){var bi=-1,bd=.4;c.b.forEach(function(b,i){var a=c.n[b.a],q=c.n[b.b],dx=q.x-a.x,dy=q.y-a.y,u=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy))),d=Math.hypot(a.x+dx*u-p.x,a.y+dy*u-p.y);if(d<bd){bd=d;bi=i;}});if(bi>=0){c.b.splice(bi,1);nettoyer();mailler();}}
+/* ----- panneau ----- */
+function verifs(m){var l=[];if(c.t!==m.t)l.push(["Bon terrain",false]);if(m.haut)l.push(["Hauteur : "+hauteur()+" m sur "+m.haut,hauteur()>=m.haut]);if(m.poids)l.push(["Un poids à "+m.poids+" m ou plus",c.n.some(function(n){return n.p&&n.y>=m.poids;})]);l.push(["Coût : "+cout()+" $ sur "+m.budget,cout()<=m.budget&&cout()>0]);return l;}
+A.panneau=function(){
+ var h="",f="",m;
+ if(A.sim&&!res)return ["<h2>"+TESTS[A.sim.type]+"</h2><p>Observe bien : quelle pièce devient rouge en premier?</p><p class='leg'><i style='background:#fff6dc'></i>Pâle : la pièce travaille peu.</p><p class='leg'><i style='background:#f0301c'></i>Rouge : la pièce travaille très fort. Elle peut se briser!</p>",b("Arrêter","at","stop",undefined,"plein")];
+ if(res){
+  var d=res[res.length-1],s=d.s,x=s.prem,ok=res.every(function(q){return q.i===0;});
+  h="<h2>"+["Ça tient!","C'est abîmé","Ça s'effondre!"][d.i]+"</h2><p>"+TESTS[d.type]+(d.type==="debout"?"":", force "+NIV[d.niv-1].toLowerCase())+".</p>"+(pred!==null?"<p><b>Ta prédiction :</b> "+["elle tient","elle est abîmée","elle s'effondre"][pred]+".</p>":"");
+  if(file.m)h+="<p><b>"+(ok&&!file.l.length?"Mission réussie pour "+cout()+" $! Peux-tu la réussir pour moins cher?":"Mission à poursuivre.")+"</b></p>";
+  h+="<p>"+(s.brise?"<b>Pièces brisées :</b> "+s.brise+"<br><b>La première :</b> "+MATX[x.mat].nom.toLowerCase()+".":"Aucune pièce n'a brisé."+(s.pire?" Celle qui a travaillé le plus fort : "+MATX[s.pire.mat].nom.toLowerCase()+".":""))+"</p>";
+  h+="<h3>"+(d.i?"Comment pourrais-tu la renforcer?":"Quelle pièce pourrais-tu enlever sans danger?")+"</h3>"+(vu?"<div class='rep'><p>"+conseil(d,s)+"</p></div>":b("Montrer une piste","at","vu",undefined,"plein"));
+  h+="<h3>Carnet d'essais</h3><table>"+carnet.map(function(q){return "<tr><td>"+q[0]+"</td><td>"+q[1]+"</td><td><b>"+q[2]+"</b></td></tr>";}).join("")+"</table>";
+  return [h,b("Revenir à la construction","at","retour",undefined,"fort")];}
+ if(S.onglet==="construire"){
+  h="<h2>Construis ce que tu veux!</h2>"+(mission!==null?"<p class='mis'><b>Mission :</b> "+MISSIONS[mission].txt+"</p>":"")+"<div class='rang'>"+[["construire","Bâtir"],["effacer","Effacer"],["poids","Poids"],["tourner","Tourner"]].map(function(o){return b(o[1],"outil",o[0],outil===o[0]);}).join("")+"</div><p>"+{construire:"Glisse ton doigt d'un point à un autre. Les gros points orange sont fixés au sol.",effacer:"Touche les pièces à enlever.",poids:"Touche un point de ta structure pour y déposer un poids. Touche encore pour l'alourdir.",tourner:"Fais tourner ta structure. Le curseur l'ouvre en vue éclatée."}[outil]+"</p>";
+  h+="<h3>Matériau</h3><div class='duo'>"+Object.keys(MATX).map(function(k){return "<button class='piece' data-a='mat' data-v='"+k+"' aria-pressed='"+(mt===k)+"'><i style='background:"+MATX[k].coul+"'></i>"+MATX[k].nom+"<small>"+MATX[k].prix+" $</small></button>";}).join("")+"</div><p>"+MATX[mt].txt+"</p>";
+  h+="<h3>Terrain</h3><div class='rang'>"+b("Sol plat","terrain","plat",c.t==="plat")+b("Ravin","terrain","ravin",c.t==="ravin")+"</div><h3>Partir d'un modèle</h3><div class='duo'>"+Object.keys(MODELES).map(function(k){return b(MODELES[k].nom,"modele",k);}).join("")+b("Page vide","at","vider")+"</div>";
+  f="<div class='pied2'><b>"+c.b.length+" pièce"+(c.b.length>1?"s":"")+", "+cout()+" $</b>"+b("Annuler","at","annuler").replace("<button",hist.length?"<button":"<button disabled")+"</div>"+b("Tester","onglet","tester",undefined,"fort");
+ }
+ if(S.onglet==="tester"){
+  var tt=c.t==="plat"?["debout","vent","seisme","charge"]:["debout","camion","vent","charge"];if(tt.indexOf(test)<0)test=tt[1];
+  h="<h2>Mets ta structure à l'épreuve</h2><h3>Force</h3><div class='duo'>"+tt.map(function(k){return b(TESTS[k],"ttest",k,test===k);}).join("")+"</div>"+(test==="debout"?"<p style='margin-top:12px'>Commence par ce test : ta structure tient-elle debout toute seule?</p>":"<h3>Intensité</h3><div class='rang'>"+NIV.map(function(n,i){return b(n,"tniv",i+1,niv===i+1);}).join("")+"</div>")+"<h3>Ta prédiction</h3><div class='rang'>"+["Elle tient","Elle est abîmée","Elle s'effondre"].map(function(n,i){return b(n,"tpred",i,pred===i);}).join("")+"</div>";
+  f=b("Lancer l'épreuve","at","lancer",undefined,"fort");
+ }
+ if(S.onglet==="missions"){
+  if(mission===null)h="<h2>Missions de bâtisseur</h2><p>Lis la mission, bâtis, puis teste. Attention au budget!</p><div class='liste'>"+MISSIONS.map(function(q,i){return b("<b>"+q.nom+"</b><br><span style='font-weight:500'>"+q.txt+"</span>","mission",i,undefined,"carte");}).join("")+"</div>";
+  else{m=MISSIONS[mission];var l=verifs(m);h="<h2>"+m.nom+"</h2><p>"+m.txt+"</p><table>"+l.map(function(q){return "<tr><td>"+q[0]+"</td><td><b>"+(q[1]?"Oui":"Pas encore")+"</b></td></tr>";}).join("")+"</table><div class='liste' style='margin-top:14px'>"+b("Continuer à construire","onglet","construire")+b("Quitter la mission","mission",-1)+"</div>";
+   f=b("Tester la mission","at","mission",undefined,"fort");if(!l.every(function(q){return q[1];}))f=f.replace("<button","<button disabled");}
+ }
+ if(S.onglet==="plans"){
+  var v=stock(),k=Object.keys(v);h="<h2>Mes plans</h2><p>Tes plans restent dans ce navigateur, sur cet appareil. Pour les envoyer à quelqu'un, copie un lien.</p><h3><label for='nomPlan'>Nom du plan</label></h3><input id='nomPlan' type='text' maxlength='40' autocomplete='off'><div class='duo' style='margin-top:8px'>"+b("Enregistrer","at","sauver")+b("Copier un lien","at","lien")+"</div><div id='zoneLien'></div>";
+  if(k.length)h+="<h3>Plans enregistrés</h3><div class='liste'>"+k.map(function(n,i){return "<div class='plan'>"+b(txt(n),"ouvrirPlan",i)+b("Supprimer","suppr",i)+"</div>";}).join("")+"</div>";
+ }
+ return [h,f];
+};
+function txt(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/'/g,"&#39;").replace(/"/g,"&quot;");}
+function conseil(d,s){
+ if(d.i===0)return "Regarde les pièces restées pâles : elles travaillent peu. Enlèves-en une seule, puis teste encore.";
+ if(s.cam&&s.cam.chute&&!s.brise)return "Le camion a besoin d'une route continue d'une rive à l'autre.";
+ if(!s.brise)return "Les pièces n'ont pas brisé, mais la structure s'est déformée. Cherche un carré. Ajoute une entretoise en diagonale pour faire des triangles.";
+ var p=s.prem;if(p.mat==="beton"&&p.sens==="tension")return "Le béton résiste très bien quand on l'écrase, mais il casse vite quand on le tire. Remplace cette pièce par de l'acier ou un câble.";
+ if(p.sens==="compression")return "Une pièce longue et mince plie facilement. Remplace-la par des pièces plus courtes, ou ajoute une entretoise.";
+ return "Cette pièce travaillait trop fort. Ajoute une autre pièce pour l'aider, ou choisis un matériau plus solide.";
+}
+A.action=function(a,v){
+ if(a==="onglet"){if(A.sim)stop();S.onglet=v;if(v==="construire"&&outil!=="tourner")redresse=true;ouvrir(0);return true;}
+ if(a==="outil"){outil=v;redresse=v!=="tourner";if(redresse)ouvrir(0);return true;}
+ if(a==="mat"){mt=v;outil="construire";redresse=true;return true;}
+ if(a==="terrain"){if(c.t!==v){retenir();c={t:v,n:[],b:[]};sol();mailler();}return true;}
+ if(a==="modele"){retenir();lire(MODELES[v]);sol();mailler();redresse=true;outil="construire";return true;}
+ if(a==="ttest"){test=v;return true;}if(a==="tniv"){niv=+v;return true;}if(a==="tpred"){pred=pred===+v?null:+v;return true;}
+ if(a==="mission"){mission=+v<0?null:+v;if(mission!==null&&(c.t!==MISSIONS[mission].t||coder()===codeDe("duo"))){retenir();c={t:MISSIONS[mission].t,n:[],b:[]};sol();mailler();}return true;}
+ if(a==="ouvrirPlan"||a==="suppr"){var p=stock(),n=Object.keys(p)[+v];if(a==="suppr"){delete p[n];stock(p);}else{retenir();lire(p[n]);sol();mailler();S.onglet="construire";redresse=true;}return true;}
+ if(a!=="at")return false;
+ if(v==="annuler"&&hist.length){lire(JSON.parse(hist.pop()));sol();mailler();}
+ if(v==="vider"){retenir();c={t:c.t,n:[],b:[]};mailler();}
+ if(v==="lancer"){lancer([[test,test==="debout"?1:niv]],false);return true;}
+ if(v==="mission"){pred=null;lancer(MISSIONS[mission].tests,true);return true;}
+ if(v==="vu")vu=true;if(v==="stop")stop();if(v==="retour"){stop();pred=null;S.onglet="construire";redresse=outil!=="tourner";}
+ if(v==="sauver"){var q=stock(),nom=($("nomPlan").value||"").trim()||"Plan "+(Object.keys(q).length+1);if(!c.b.length){dire("Il n'y a rien à enregistrer.");return true;}q[nom]=JSON.parse(coder());dire(stock(q)?"Plan enregistré : "+nom:"Ce navigateur bloque l'enregistrement. Copie plutôt un lien.");}
+ if(v==="lien"){var u=location.href.split("#")[0]+"#plan="+encodeURIComponent(btoa(coder()));$("zoneLien").innerHTML="<input type='text' readonly aria-label='Lien du plan' style='margin-top:8px'>";var z=$("zoneLien").firstChild;z.value=u;z.select();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(function(){dire("Lien copié.");},function(){dire("Copie le lien affiché.");});else dire("Copie le lien affiché.");return "garde";}
+ return true;
+};
+function codeDe(k){var o=c,r;lire(MODELES[k]);r=coder();c=o;return r;}
+A.lienRecu=function(){var h=location.hash;if(h.indexOf("#plan=")!==0)return false;try{return lire(JSON.parse(atob(decodeURIComponent(h.slice(6)))));}catch(e){return false;}};
+A.code=coder;A.etat=function(){return {sim:A.sim,res:res};};return A;
+})();
+
+/* ===== INTERFACE ===== */
+function b(t,act,arg,pressed,cl){return "<button data-a='"+act+"' data-v='"+(arg===undefined?"":arg)+"'"+(pressed===undefined?"":" aria-pressed='"+!!pressed+"'")+(cl?" class='"+cl+"'":"")+">"+t+"</button>";}
+function taire(){if("speechSynthesis" in window)window.speechSynthesis.cancel();$("bEcoute").textContent="Écouter";$("bEcoute").setAttribute("aria-pressed","false");}
+function ecouter(){
+ var s=window.speechSynthesis;if($("bEcoute").getAttribute("aria-pressed")==="true"){taire();return;}
+ var t=Array.prototype.filter.call($("panneau").querySelectorAll("h2,h3,p,td,.carte"),function(x){return !(x.closest(".carte")&&!x.classList.contains("carte"));}).map(function(x){return x.innerText.trim();}).filter(Boolean).join(". ").split(NL).join(". ").split("?.").join("?").split("!.").join("!").split("..").join(".");
+ var l=s.getVoices().filter(function(v){return v.lang.toLowerCase().indexOf("fr")===0;}),v=l.filter(function(q){return q.lang.toLowerCase().replace("_","-")==="fr-ca";})[0]||l[0],u=new SpeechSynthesisUtterance(t);if(s.getVoices().length&&!v){AT.dire("Aucune voix française sur cet appareil.");return;}
+ if(v)u.voice=v;u.lang=v?v.lang:"fr-CA";u.rate=.92;u.onend=u.onerror=function(){taire();};s.cancel();s.speak(u);$("bEcoute").textContent="Arrêter";$("bEcoute").setAttribute("aria-pressed","true");}
+function choisir(k){S.sel=k&&st.pieces[k]?k:null;S.vu=false;panneau();}
+function reinitTest(){S.test=null;S.res=null;S.essai=null;$("verdict").hidden=true;$("bruit").classList.remove("va");}
+function allumer(){st.ordre.forEach(function(k){S.on[k]=true;});}
+function ouvrir(v){S.eT=v;$("ouv").value=Math.round(v*100);}
+function basculesPieces(prix){return "<div class='duo'>"+st.ordre.slice().reverse().map(function(k){return "<button class='piece"+(S.on[k]?" on":" off")+"' data-a='piece' data-v='"+k+"' aria-label='"+st.pieces[k].nom.replace("'","&#39;")+(S.on[k]?", en place":", enlevée")+"'><i style='background:"+st.pieces[k].coul+"'></i>"+st.pieces[k].nom+(prix?"<small>"+st.pieces[k].prix+"</small>":"")+"</button>";}).join("")+"</div>";}
+function cout(){return st.ordre.reduce(function(s,k){return s+(S.on[k]?st.pieces[k].prix:0);},0);}
+function manque(){var m=st.ordre.filter(function(k){return !S.on[k];}).map(function(k){return st.pieces[k].nom.toLowerCase();});return m.length?"sans "+m.join(", "):st.complet;}
+function rendreListe(id,l,act,cur){$(id).innerHTML=l.map(function(o){return b(o[1],act,o[0],cur===o[0]);}).join("");}
+function panneau(){
+ var h="",f="",P,occ=!!S.test;
+ rendreListe("structures",LISTE.map(function(k){return [k,STR[k].nom];}).concat([["atelier","Atelier"]]),"structure",S.struct);
+ rendreListe("onglets",st?[["pieces","Pièces"],["forces","Mots clés"],["epreuves","Épreuves"],["defi","Défi"]]:[["construire","Bâtir"],["tester","Tester"],["missions","Missions"],["plans","Mes plans"]],"onglet",S.onglet);
+ $("modes").hidden=$("bAssembler").hidden=!st;$("bLent").setAttribute("aria-pressed",S.lent);
+ if(st)rendreListe("modes",Object.keys(st.modes).map(function(k){return [k,st.modes[k]];}),"mode",S.mode);
+ if(!st){P=AT.panneau();$("panneau").innerHTML=P[0];$("pied").innerHTML=P[1];$("ouv").disabled=!!AT.sim;return;}
+ if(S.onglet==="pieces"){
+  if(!S.sel)h="<h2>"+st.titre+"</h2><p><b>Sa fonction :</b> "+st.fonction+"</p><p>Glisse le curseur pour ouvrir "+st.la+". Tourne avec ton doigt. Touche une pièce pour l'isoler.</p><div class='liste'>"+st.ordre.map(function(k){return "<button class='piece' data-a='sel' data-v='"+k+"'><i style='background:"+st.pieces[k].coul+"'></i>"+st.pieces[k].nom+"</button>";}).join("")+"</div>";
+  else{P=st.pieces[S.sel];h="<h2>"+P.nom+"</h2><p><b>Matériau :</b> "+P.mat+"</p><h3>À ton avis, à quoi sert cette pièce?</h3>"+(S.vu?"<div class='rep'><p><b>Son travail.</b> "+P.role+"</p><p><b>À savoir.</b> "+P.force+"</p></div>":b("Montrer la réponse","vu","",undefined,"plein"));f="<div class='duo egal'>"+b("Toutes les pièces","sel","")+b("Pièce suivante","suiv")+"</div>";}
+ }
+ if(S.onglet==="forces"){
+  h="<h2>Solide ou stable?</h2><p>Choisis un mot et observe la structure.</p><div class='duo egal'>"+Object.keys(st.forces).map(function(k){return b(FORCES[k].nom,"force",k,S.force===k);}).join("")+"</div>";
+  if(S.force){P=FORCES[S.force];h+="<div class='rep' style='border-color:"+P.coul+"'><h3 style='margin-top:0'>"+P.nom+"</h3><p>"+P.def+"</p><p><b>Essaie :</b> "+P.essai+"</p></div><h3>Où le vois-tu ici?</h3>"+(S.vu?"<p>"+st.forces[S.force].ou+"</p>":b("Montrer la réponse","vu","",undefined,"plein"))+"<p style='margin-top:14px'>On a grossi le mouvement pour bien le voir.</p>";}
+ }
+ if(S.onglet==="epreuves"){
+  if(S.res){h="<h2>"+st.issues[S.res.j.i]+"</h2><p>"+st.charges[S.res.type]+" ("+NIV[S.res.niv-1].toLowerCase()+" force), "+manque()+".</p>"+(S.pred!==null?"<p><b>Ta prédiction :</b> "+st.issues[S.pred].toLowerCase()+".</p>":"")+"<h3>Qu'as-tu observé? Était-ce une épreuve de solidité ou de stabilité?</h3>"+(S.vu?"<div class='rep'><p><b>Épreuve de "+st.genre[S.res.type]+".</b> "+S.res.j.w+"</p></div>":b("Montrer l'explication","vu","",undefined,"plein"))+"<h3>Carnet d'essais</h3><table>"+S.carnet.map(function(c){return "<tr><td>"+c[0]+"</td><td>"+c[1]+"</td><td><b>"+c[2]+"</b></td></tr>";}).join("")+"</table>";f=b("Reconstruire et réessayer","refaire","",undefined,"fort");}
+  else{h="<h2>Place à l'épreuve!</h2><h3>Choisis une épreuve</h3><div class='rang'>"+Object.keys(st.charges).map(function(k){return b(st.charges[k],"charge",k,S.charge===k);}).join("")+"</div><h3>La force</h3><div class='rang'>"+NIV.map(function(n,i){return b(n,"niv",i+1,S.niv===i+1);}).join("")+"</div><h3>Touche une pièce pour l'enlever ou la remettre</h3>"+basculesPieces(false)+"<h3>Ta prédiction</h3><div class='rang'>"+st.issues.map(function(n,i){return b(n,"pred",i,S.pred===i);}).join("")+"</div>";f=b(occ?"Épreuve en cours…":"Lancer l'épreuve","lancer","",undefined,"fort");}
+ }
+ if(S.onglet==="defi"){
+  if(S.defi===null)h="<h2>À toi de bâtir!</h2><p>Choisis un défi. Garde les pièces utiles, sans dépasser ton nombre de jetons.</p><div class='liste'>"+st.defis.map(function(d,i){return b("<b>"+d.nom+"</b><br><span style='font-weight:500'>"+d.txt+"</span>","defi",i,undefined,"carte");}).join("")+"</div>";
+  else{P=st.defis[S.defi];var c=cout(),reste=P.budget-c,ob=P.obl||st.obl,ha=ob.every(function(k){return S.on[k];});h="<h2>"+P.nom+"</h2><p>"+P.txt+"</p>";
+   if(S.essai){var ok=S.essai.every(function(q){return q.j.i===0;});h+="<table>"+S.essai.map(function(q){return "<tr><td>"+st.charges[q.type]+", "+NIV[q.niv-1].toLowerCase()+"</td><td><b>"+st.issues[q.j.i]+"</b></td></tr>";}).join("")+"</table><h3>"+(ok?"Défi réussi! Coût : "+c+" jetons.":"Le défi n'est pas encore réussi.")+"</h3><p>"+(ok?"Explique à un ami : quelle pièce as-tu enlevée? Pourquoi pouvais-tu l'enlever?":"Qu'est-ce qui a bougé ou brisé? Quelle pièce pourrait aider?")+"</p>";f=b("Modifier et réessayer","refaire","",undefined,"fort");}
+   else{h+=basculesPieces(true)+"<h3>Coût : "+c+" jetons sur "+P.budget+"</h3><p>"+(reste<0?"Il faut économiser "+(-reste)+" jeton"+(reste<-1?"s":"")+".":!ha?(P.oblTxt||st.oblTxt):reste?"Il te reste "+reste+" jeton"+(reste>1?"s":"")+".":"Ton budget est utilisé au complet.")+"</p>"+b("Changer de défi","defi",-1,undefined,"plein");f=b(occ?"Épreuve en cours…":"Tester","lancer","",undefined,"fort");if(reste<0||!ha)f=f.replace("<button","<button disabled");}}
+ }
+ $("panneau").innerHTML=h;$("pied").innerHTML=f;
+ if(occ&&!S.res&&!S.essai)Array.prototype.forEach.call(document.querySelectorAll("#panneau button,#pied button"),function(x){x.disabled=true;});
+ $("ouv").disabled=$("bAssembler").disabled=occ;Array.prototype.forEach.call(document.querySelectorAll("#modes button"),function(x){x.disabled=occ;});
+}
+function lancerTests(l,k,acc,fin){
+ var q=l[k],j=st.juger(S.on,q[0],q[1]),ici=st;
+ S.test={type:q[0],niv:q[1],j:j,t:0,attente:true,fin:function(){acc.push({type:q[0],niv:q[1],j:j});var v=$("verdict");v.hidden=false;v.textContent=st.issues[j.i];v.style.borderColor=["#0d8062","#f2b21b","#c8431d"][j.i];
+  if(j.i===0&&k+1<l.length)setTimeout(function(){if(S.test&&S.onglet==="defi"&&st===ici){v.hidden=true;lancerTests(l,k+1,acc,fin);}},1300);else fin(acc);}};
+ ouvrir(0);panneau();
+}
+function action(a,v){
+ if(!pret)return;taire();if(a==="structure"){choisirStructure(v);return;}
+ if(!st){if(AT.action(a,v)!=="garde")panneau();return;}
+ if(a==="onglet"){if(S.onglet===v)return;var brise=chute||S.test;S.onglet=v;S.sel=null;S.vu=false;S.force=null;S.pred=null;S.defi=null;reinitTest();allumer();if(brise)monter(false);if(v!=="pieces")ouvrir(0);if(v==="forces")S.force=Object.keys(st.forces)[0];if(v!=="pieces"){E0.th=st.vue?st.vue[0]*.75:.45;E0.ph=1.33;E0.z=1;}}
+ if(a==="mode"){S.mode=v;var q=st.vueMode[v];E0={th:q[0],ph:q[1],z:1};if(S.eT<.5)ouvrir(1);}
+ if(a==="sel"){choisir(v||null);return;}if(a==="suiv"){choisir(st.ordre[(st.ordre.indexOf(S.sel)+1)%st.ordre.length]);return;}
+ if(a==="vu")S.vu=true;if(a==="force"){S.force=v;S.vu=false;ouvrir(0);}if(a==="charge")S.charge=v;if(a==="niv")S.niv=+v;if(a==="pred")S.pred=S.pred===+v?null:+v;if(a==="piece")S.on[v]=!S.on[v];
+ if(a==="defi"){S.defi=+v<0?null:+v;allumer();}
+ if(a==="lancer"){if(S.test)return;S.vu=false;
+  if(S.onglet==="epreuves")lancerTests([[S.charge,S.niv]],0,[],function(r){S.res=r[0];S.carnet.unshift([st.charges[S.charge]+", "+NIV[S.niv-1].toLowerCase(),manque(),st.issues[r[0].j.i]]);S.carnet=S.carnet.slice(0,5);panneau();});
+  else lancerTests(st.defis[S.defi].tests,0,[],function(r){S.essai=r;panneau();});return;}
+ if(a==="refaire"){var ch=chute||(S.test&&S.test.bas);reinitTest();S.pred=null;S.vu=false;if(ch)monter(false);}
+ panneau();
+}
+document.addEventListener("click",function(e){var x=e.target.closest?e.target.closest("[data-a]"):null;if(x&&!x.disabled)action(x.dataset.a,x.dataset.v);});
+$("ouv").addEventListener("input",function(){S.eT=this.value/100;});
+$("bAssembler").addEventListener("click",function(){if(!pret||montage||!st)return;ouvrir(0);monter(true);});
+$("bLent").addEventListener("click",function(){S.lent=!S.lent;this.setAttribute("aria-pressed",S.lent);});
+$("bFiche").addEventListener("click",function(){
+ var at=!st,la=at?"ta structure":st.la;$("fTitre").textContent=at?"Ma structure à l'épreuve":(st.la.charAt(0).toUpperCase()+st.la.slice(1)+" à l'épreuve");$("fCol").textContent=at?"Ce que j'ai changé":"Pièce enlevée";
+ $("fDessin").textContent="Dessine "+la+". Colorie les entretoises en vert et les attaches en jaune. Ajoute une flèche pour montrer une force.";
+ $("fQuestion").textContent="Complète les phrases.";window.print();});
+$("bEcoute").addEventListener("click",ecouter);
+$("bProf").addEventListener("click",function(){
+ $("profSpec").innerHTML=st?"<h3>À discuter</h3><p>"+st.discuter+"</p><h3>Ce qui est simplifié</h3><p>Les mouvements sont exagérés pour être visibles. Les résultats suivent des règles simples, pas un calcul d'ingénierie. "+st.simplifie+"</p>"
+  :"<h3>Pour commencer</h3><p>Ouvrez le modèle « Carré ou triangle? », faites prédire, puis lancez un vent de force moyenne. Les élèves voient tout de suite à quoi sert une entretoise.</p><h3>Ce qui est simplifié</h3><p>L'atelier calcule vraiment les forces dans chaque pièce, en deux dimensions. Le dessin est ensuite doublé en profondeur. Les limites de chaque matériau sont inventées pour la classe : elles respectent l'ordre réel, pas les valeurs réelles.</p>";
+ $("profCode").textContent={table:"D2.1, D2.2, D2.3, D2.4, D2.7",balancoire:"D2.3, D2.4, D2.6, D2.7",maison:"D1.1, D2.2, D2.3, D2.5, D2.7",radeau:"D2.4, D2.5, D2.6, D2.7",nid:"D1.2, D2.1, D2.2, D2.5",toile:"D1.2, D2.1, D2.2, D2.3",barrage:"D1.2, D2.3, D2.4, D2.6",ruche:"D1.2, D2.2, D2.3, D2.5",atelier:"D2.3, D2.4, D2.6, D2.7, A1.3"}[S.struct]||"";
+ $("dProf").showModal();});
+$("bFermer").addEventListener("click",function(){$("dProf").close();});
+$("bPlein").addEventListener("click",function(){var d=document,el=d.documentElement,p;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return;}var f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f){$("bPlein").hidden=true;return;}p=f.call(el);if(p&&p.catch)p.catch(function(){window.open(location.href,"_blank");});});
+function majPlein(){$("bPlein").textContent=document.fullscreenElement||document.webkitFullscreenElement?"Quitter":"Plein écran";}
+document.addEventListener("fullscreenchange",majPlein);document.addEventListener("webkitfullscreenchange",majPlein);
+var SRC=["https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js","https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js","https://unpkg.com/three@0.128.0/build/three.min.js"];
+(function charger(i){
+ if(i>=SRC.length){$("msg").textContent="La 3D n'a pas pu se charger. Vérifie la connexion Internet, puis recharge la page.";return;}
+ var s=document.createElement("script");s.src=SRC[i];s.onerror=function(){charger(i+1);};
+ s.onload=function(){try{init();}catch(err){if(window.console)console.error(err);$("msg").hidden=false;$("msg").textContent="Cet appareil ne peut pas afficher la 3D. Essaie avec Chrome, Edge ou Safari à jour.";}};document.head.appendChild(s);
+})(0);
+if(!("speechSynthesis" in window))$("bEcoute").hidden=true;
+window.StructuresApp={etat:S,str:STR,at:AT,action:action,vue:function(t,p){E0.th=t;E0.ph=p;},arreter:function(){arret=true;},avancer:function(s){for(var i=0;i<s*40;i++)pas(.025);rendre.direct=true;rendre();rendre.direct=false;}};
+
+})();
+</script>
+</body>
+</html>

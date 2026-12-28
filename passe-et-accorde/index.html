@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<title>Passe et accorde</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="description" content="Jeu de soccer et de grammaire en français, de la 1re à la 6e année. Pour passer, feinter, tirer ou défendre, l'élève répond à une question de grammaire; une erreur donne le ballon à l'adversaire. Terrain peint qui flotte dans un ciel d'automne, animaux joueurs, cartes d'action, match à deux équipes et tournoi. Jeu sérieux, soccer game, grammar game.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bois:#c98d57;--bois2:#a96b3d;--bois3:#6d3f26;--creme:#fff6e2;--encre:#3a2318;--ard:#23483f;--ard2:#17342d;--rouge:#d8412f;--bleu:#2468a8;--or:#f6b73c;--vert:#2f8a4e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#79b9cb;color:var(--encre);font:700 17px/1.4 Nunito,system-ui,sans-serif}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;padding:0;touch-action:manipulation}
+button:focus-visible{outline:4px solid #fff;outline-offset:2px;box-shadow:0 0 0 7px var(--encre)}
+h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;font-weight:700;margin:0;line-height:1.08}
+#terrain{position:fixed;inset:0;width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+.btn{min-height:54px;padding:8px 24px;border-radius:14px;background:var(--rouge);color:#fff;font:700 20px/1.1 Fredoka,sans-serif;box-shadow:0 5px 0 #8f2417}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #8f2417}
+.btn.doux{background:var(--creme);color:var(--encre);box-shadow:0 5px 0 #b98d5c}
+.btn.doux:active{box-shadow:0 1px 0 #b98d5c}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="../commun/declic.css?v=2">
+</head>
+<body>
+<canvas id="terrain" role="img" aria-label="Terrain de soccer vu d'en haut"></canvas>
+
+<style>
+#haut{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:0 14px;pointer-events:none}
+#haut>*{pointer-events:auto}
+.pancarte{background:linear-gradient(#dca972,#c98d57);border-radius:0 0 14px 14px;box-shadow:0 4px 0 var(--bois3);padding:8px 14px 9px}
+#score{display:flex;align-items:center;gap:12px;font:700 22px/1 Fredoka,sans-serif}
+#score .eq{display:flex;align-items:center;gap:8px;max-width:24vw}
+#score .eq b{font-weight:600;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#score .pt{background:var(--ard2);color:#fff;border-radius:9px;padding:7px 12px;font-size:28px;min-width:44px;text-align:center}
+#score i{width:16px;height:16px;border-radius:50%;flex:none;border:3px solid #fff}
+#chrono{min-width:120px}
+#chrono span{font:600 15px/1.2 Fredoka,sans-serif;display:block}
+#chrono div{height:10px;border-radius:6px;background:var(--bois3);margin-top:5px;overflow:hidden}
+#chrono div i{display:block;height:100%;width:0;background:var(--creme);transition:width .5s}
+#outils{display:flex;gap:6px;padding-top:8px}
+#outils button{width:46px;height:46px;border-radius:13px;background:var(--creme);box-shadow:0 4px 0 #b98d5c;display:grid;place-items:center}
+#outils svg{width:24px;height:24px}
+@media(max-width:700px){#haut{padding:0 8px;gap:5px}#score{gap:6px}#score .eq b{display:none}#score .pt{font-size:21px;min-width:34px;padding:6px 8px}#chrono{min-width:80px;padding-inline:9px}#outils button{width:44px;height:44px}.pancarte{padding:7px 9px}}
+</style>
+<header id="haut" hidden>
+  <div class="pancarte" id="score"><span class="eq"><i id="c0"></i><b id="n0"></b></span><span class="pt" id="p0">0</span><span class="pt" id="p1">0</span><span class="eq"><b id="n1"></b><i id="c1"></i></span></div>
+  <div class="pancarte" id="chrono"><span id="minute">0 min</span><div><i id="barre"></i></div></div>
+  <div id="outils">
+    <button id="bSon" aria-label="Son"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="ondes" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+    <button id="bPlein" aria-label="Plein écran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.6"/><rect x="14" y="4" width="5" height="16" rx="1.6"/></svg></button>
+  </div>
+</header>
+
+<style>
+#banc{position:fixed;left:0;right:0;bottom:0;background:repeating-linear-gradient(#0000 0 56px,#8d553433 56px 59px),linear-gradient(#d19a63,#bd7f4b);border-top:7px solid #e8bd88;box-shadow:0 -4px 0 var(--bois3);padding:26px 16px 16px;display:flex;gap:16px;align-items:center;justify-content:center;min-height:166px}
+#mot{position:absolute;top:-23px;left:50%;transform:translateX(-50%);background:var(--creme);border-radius:10px;padding:7px 18px;font:600 18px/1.2 Fredoka,sans-serif;box-shadow:0 4px 0 #8a5a37;max-width:94vw;text-align:center;width:max-content}
+#aide{width:190px;flex:none;font-size:15px;line-height:1.25}
+#aide .siffle{display:flex;gap:5px;margin:5px 0 7px}
+#aide .siffle i{width:20px;height:20px;border-radius:50%;background:#8d5534}
+#aide .siffle i.on{background:var(--or);box-shadow:inset -3px -3px 0 #d08b1c}
+#atouts{display:flex;flex-wrap:wrap;gap:4px}
+#atouts span{background:var(--bois3);color:#fff;border-radius:8px;padding:2px 8px;font-size:14px}
+#cartes{display:flex;gap:12px;justify-content:center}
+.carte{width:154px;min-height:116px;background:var(--creme);border-radius:14px;box-shadow:0 6px 0 #8a5a37;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;transition:transform .15s}
+.carte:hover,.carte.sel{transform:translateY(-7px)}
+.carte.sel{outline:4px solid var(--rouge)}
+.carte .tete{width:100%;height:42px;display:grid;place-items:center;color:#fff}
+.carte svg{width:32px;height:32px}
+.carte b{font:700 18px/1.1 Fredoka,sans-serif;margin-top:6px}
+.carte small{font-size:14px;line-height:1.15;padding:2px 6px 0;flex:1}
+.et{display:inline-flex;gap:2px;padding:3px 0 7px}
+.et svg{width:18px;height:18px}
+@media(max-width:820px){#aide{display:none}}
+@media(max-width:560px){#banc{padding:28px 8px 12px;gap:6px;min-height:150px}#cartes{gap:6px;width:100%}.carte{width:auto;flex:1;min-height:108px}.carte b{font-size:15px}.carte small{display:none}.carte .tete{height:38px}#mot{font-size:16px;padding:6px 12px}.et{margin-top:auto}.et svg{width:16px;height:16px}}
+@media(max-height:560px){.carte small{display:none}.carte{min-height:88px}.carte .tete{height:32px}#banc{min-height:120px;padding-block:22px 10px}}
+</style>
+<section id="banc" hidden>
+  <div id="mot" role="status" aria-live="polite"></div>
+  <div id="aide"><span class="f">Coups de pouce</span><div class="siffle" id="siffle"></div><div id="atouts"></div></div>
+  <div id="cartes"></div>
+</section>
+
+<style>
+#tableau{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);width:min(980px,calc(100vw - 16px));max-height:calc(100vh - 84px);max-height:calc(100dvh - 84px);overflow:auto;background:var(--ard);color:#fff;border:12px solid var(--bois);border-radius:20px;box-shadow:0 0 0 3px var(--bois3),0 14px 0 #0003;padding:16px 22px 18px;animation:monte .28s ease-out}
+@keyframes monte{from{transform:translate(-50%,50px);opacity:0}}
+#qtete{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#qtete .f{font-size:20px}
+#qnot{background:var(--ard2);border-radius:9px;padding:4px 12px;font-size:15px}
+#qtete .et{padding:0}
+#lire{margin-left:auto;min-height:44px;padding:0 14px;border-radius:12px;background:var(--ard2);display:flex;align-items:center;gap:7px;font-size:16px}
+#qcons{font:600 22px/1.25 Fredoka,sans-serif;margin:12px 0 6px}
+#qphr{font:800 clamp(24px,3.3vw,36px)/1.45 Nunito,sans-serif;margin:4px 0 14px}
+#qphr .trou{display:inline-block;min-width:2.6em;border-bottom:5px solid var(--or);height:.95em;vertical-align:baseline}
+#qphr .trou.plein{height:auto;color:#ffe08f;min-width:0}
+#qphr button{padding:4px 9px;margin:3px 1px;border-radius:11px;background:#ffffff1c;min-height:50px;line-height:1.2;font-weight:800}
+#qphr button.elide{margin-right:-1px}
+#qphr button:hover{background:#ffffff38}
+#qphr button.sel{background:var(--or);color:var(--encre)}
+#qphr button.bon{background:#bff0a8;color:#143d1c}
+#qphr button.faux{background:#ffc3b4;color:#5e1509;text-decoration:line-through}
+#choix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 12px}
+#choix button{background:var(--creme);color:var(--encre);border-radius:14px;min-height:62px;padding:9px 16px;font:800 clamp(18px,2.1vw,23px)/1.25 Nunito,sans-serif;box-shadow:0 5px 0 #0f2621;text-align:left}
+#choix button:hover:not(:disabled){background:#ffe9b5}
+#choix button.bon{background:#bff0a8}
+#choix button.faux{background:#ffc3b4;text-decoration:line-through}
+#choix button.pale{opacity:.35}
+#choix button:disabled{cursor:default}
+#retour{margin-top:14px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#retour p{margin:0;font-size:19px;flex:1 1 300px}
+#retour p b{display:block;font:700 23px/1.2 Fredoka,sans-serif;color:#ffe08f}
+#qbas{display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
+#pouce{min-height:48px;border-radius:12px;padding:0 16px;background:var(--ard2);font-size:16px}
+#pouce:disabled{opacity:.45;cursor:default}
+#astuce{font-size:17px;color:#ffe9b5;flex:1 1 260px}
+@media(max-width:560px){#tableau{padding:11px 12px 13px;border-width:8px}#qcons{font-size:19px}#choix{gap:9px}#choix button{padding:8px 10px;min-height:56px}#lire span{display:none}}
+@media(max-width:400px){#choix.long{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="tableau" role="dialog" aria-modal="true" aria-labelledby="qcons" hidden>
+  <div id="qtete"><span class="f" id="qact"></span><span class="et" id="qet"></span><span id="qnot"></span><button id="lire" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7"/></svg><span>Écouter</span></button></div>
+  <p id="qcons"></p><div id="qphr"></div><div id="choix"></div>
+  <div id="qbas"><button id="pouce"></button><span id="astuce"></span></div>
+  <div id="retour" hidden><p id="rtxt" role="status"></p><button class="btn" id="suite"></button></div>
+</section>
+
+<style>
+#cri{position:fixed;left:0;right:0;top:30%;text-align:center;pointer-events:none;font:700 clamp(46px,10vw,124px)/1 Fredoka,sans-serif;color:#fff;-webkit-text-stroke:clamp(8px,1.4vw,16px) var(--encre);paint-order:stroke fill;animation:cri .5s cubic-bezier(.2,1.7,.5,1)}
+#cri small{display:block;font-size:.32em;margin-top:.3em;-webkit-text-stroke-width:8px}
+@keyframes cri{from{transform:scale(.3);opacity:0}}
+.voile{position:fixed;inset:0;overflow:auto;display:grid;place-items:center;padding:14px}
+.affiche{background:var(--creme);border:11px solid var(--bois);border-radius:24px;box-shadow:0 0 0 3px var(--bois3),0 12px 0 #0003;padding:22px 26px 24px;width:min(760px,100%)}
+#menu{place-items:center end;padding-right:max(14px,4vw)}
+#menu .affiche{width:min(560px,100%)}
+#menu h1{font-size:clamp(34px,5vw,48px);color:var(--rouge)}
+#menu .sous{margin:6px 0 14px;font-size:17px}
+.rang{margin:0 0 13px}
+.rang h2{font-size:18px;margin-bottom:7px}
+.seg{display:flex;gap:7px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;min-height:54px;padding:6px 10px;border-radius:12px;background:#efdcb8;font:700 17px/1.1 Fredoka,sans-serif}
+.seg button small{display:block;font:700 14px/1.2 Nunito,sans-serif;margin-top:3px}
+.seg button[aria-pressed=true]{background:var(--ard);color:#fff}
+.annees button{flex:1 1 44px}
+details{margin:0 0 14px;background:#f5e6c6;border-radius:12px;padding:0 14px}
+summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font:700 16px/1.2 Fredoka,sans-serif}
+summary::after{content:"+";margin-left:auto;font-size:24px}
+details[open] summary::after{content:"–"}
+.puces{display:flex;flex-wrap:wrap;gap:7px;padding-bottom:12px}
+.puces button{min-height:44px;padding:4px 13px;border-radius:22px;background:#fff;font-size:15px;border:2px solid #cfae7a}
+.puces button[aria-pressed=true]{background:var(--vert);border-color:var(--vert);color:#fff}
+details p{margin:0 0 12px;font-size:15px}
+#menu .btn{width:100%;min-height:62px;font-size:25px}
+@media(max-width:900px){#menu{place-items:end center;padding:14px}#menu .affiche{margin-top:22vh}}
+@media(max-width:560px){.affiche{padding:15px 15px 18px;border-width:8px}.seg button{font-size:16px}}
+.boutons{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.boutons .btn{flex:1 1 180px}
+#fin h2,#pause h2,#choixAtout h2{font-size:34px;color:var(--rouge)}
+.gros{font:700 58px/1 Fredoka,sans-serif;margin:10px 0 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.gros span{font-size:19px;line-height:1.2;max-width:210px}
+.bilan{display:grid;gap:7px;margin:6px 0 14px}
+.bilan div{display:grid;grid-template-columns:minmax(110px,190px) 1fr 58px;gap:10px;align-items:center;font-size:16px}
+.bilan u{height:16px;border-radius:9px;background:#ead6af;overflow:hidden;text-decoration:none}
+.bilan u i{display:block;height:100%;background:var(--vert)}
+.revoir{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.revoir li{background:#f5e6c6;border-radius:12px;padding:10px 14px;font-size:16px}
+.revoir b{display:block}
+.ats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.ats button{background:#fff;border-radius:16px;box-shadow:0 6px 0 #b98d5c;padding:12px 12px 14px;font-size:16px;line-height:1.3}
+.ats canvas{width:110px;height:110px;display:block;margin:0 auto 6px}
+.ats b{font:700 20px/1.1 Fredoka,sans-serif;display:block;margin-bottom:5px}
+@media(max-width:560px){.ats{grid-template-columns:minmax(0,1fr)}.ats canvas{width:70px;height:70px}}
+.regles{margin:12px 0 0;padding-left:20px;font-size:17px}
+.regles li{margin-bottom:7px}
+</style>
+<div class="voile" id="menu"><div class="affiche">
+  <h1>Passe et accorde</h1>
+  <p class="sous">Réponds juste, et ton équipe avance. Trompe-toi, et le ballon change de pieds.</p>
+  <div class="rang"><h2>Qui joue?</h2><div class="seg" id="sQui"><button data-v="1">Contre l'ordinateur</button><button data-v="2">Deux équipes<small>à deux ou au TBI</small></button></div></div>
+  <div class="rang"><h2 id="tA0">Année</h2><div class="seg annees" id="sA0"></div></div>
+  <div class="rang" id="rA1"><h2>Année des Bleus</h2><div class="seg annees" id="sA1"></div></div>
+  <div class="rang"><h2>Quel match?</h2><div class="seg" id="sMode"><button data-v="eclair">Éclair<small>simple et rapide</small></button><button data-v="strat">Stratégique<small>tu choisis tes cartes</small></button><button data-v="tournoi">Tournoi<small>4 adversaires</small></button></div></div>
+  <details><summary id="sumNot">Notions de grammaire</summary><div class="puces" id="notions"></div><p>Notions placées selon le continuum des apprentissages linguistiques (attente B3) du programme-cadre de français de l'Ontario, 2023. Les questions à trois étoiles touchent aussi des notions en sensibilisation.</p></details>
+  <button class="btn" id="go">Au jeu!</button>
+</div></div>
+
+<div class="voile" id="fin" hidden><div class="affiche" id="finC"></div></div>
+<div class="voile" id="choixAtout" hidden><div class="affiche"><h2>Une recrue se joint à toi</h2><p>Choisis un seul coéquipier. Son talent reste jusqu'à la fin du tournoi.</p><div class="ats" id="ats"></div></div></div>
+<div class="voile" id="pause" hidden><div class="affiche"><h2>Pause</h2>
+  <ul class="regles"><li>Les étoiles montrent la difficulté de la question.</li><li>Une ligne pointillée rouge veut dire qu'un adversaire bloque le passage : une étoile de plus.</li><li>Trois bonnes réponses de suite donnent un coup de pouce.</li><li>En défense, marquer deux fois ou réussir un tacle redonne le ballon.</li><li>À deux équipes, chaque gardien peut tenter un seul arrêt par match.</li></ul>
+  <div class="boutons"><button class="btn" id="reprendre">Reprendre</button><button class="btn doux" id="quitter">Retour au menu</button></div></div></div>
+
+<script type="text/plain" id="banque">
+@1
+1|maj|Quelle phrase est bien écrite?||Le chien court.;le chien court.;Le chien court;le Chien court.|La phrase commence par une majuscule et finit par un point.
+1|maj|Quel mot commence la phrase?|___ chat dort.|Le;le;lE|Le premier mot de la phrase prend une majuscule.
+1|maj|Que faut-il mettre à la fin?|Papa lave la tasse ___|un point;une majuscule;rien|Une phrase qui raconte finit par un point.
+1|maj|Quel prénom est bien écrit?|Mon amie s'appelle ___.|Zoé;zoé;zOé|Un prénom prend toujours une majuscule.
+1|maj|Touche le mot qui commence la phrase.|{Ma} sœur mange une pomme.||Le premier mot a une majuscule : Ma.
+1|nom|Touche le nom.|le {ballon}||« Ballon » nomme une chose. C'est un nom.
+1|nom|Touche le nom.|une {école}||« École » nomme un endroit. C'est un nom.
+1|nom|Quel mot est un nom?||lapin;courir;petit|« Lapin » nomme un animal. On peut dire « un lapin ».
+1|nom|Quel mot est un nom?||table;manger;grand|« Table » nomme une chose. On peut dire « une table ».
+1|nom|Quel mot nomme une personne?||maman;vélo;sauter|« Maman » nomme une personne.
+1|det|Choisis le bon petit mot.|___ fille joue.|La;Le;Les|Une fille : on dit « la fille ».
+1|det|Choisis le bon petit mot.|Je vois ___ chat.|un;une;des|On dit « un chat ».
+1|det|Choisis le bon petit mot.|Tu as ___ pomme.|une;un;des|On dit « une pomme ».
+1|det|Choisis le bon petit mot.|___ amis jouent dehors.|Les;Le;La|Il y a plusieurs amis : on dit « les amis ».
+1|phr|Quels mots forment une phrase?||Le bébé dort.;Le bébé;Dort le.;bébé dort le|Une phrase est complète et a du sens.
+1|phr|Quelle phrase a du sens?||Léo boit du lait.;Lait Léo du boit.;Boit du Léo lait.|Les mots sont dans le bon ordre.
+2|maj|Quelle phrase est bien écrite?||Ma sœur aime Léo.;Ma sœur aime léo.;ma sœur aime Léo.;Ma sœur aime Léo|Majuscule au début, majuscule au prénom et point à la fin.
+2|maj|Quel mot a besoin d'une majuscule? Touche-le.|Je joue avec {sara}.||Sara est un prénom : il prend une majuscule.
+2|maj|Combien y a-t-il de phrases?|Le chat dort. Il ronfle. Je ris.|3;1;2|On compte les majuscules et les points : 3 phrases.
+2|nom|Touche le nom.|La {tortue} avance.||« Tortue » nomme un animal.
+2|nom|Touche le nom.|Mon {frère} saute.||« Frère » nomme une personne.
+2|nom|Touche les 2 noms.|Le {lapin} mange une {carotte}.||« Lapin » et « carotte » nomment un animal et une chose.
+2|nom|Quel mot n'est pas un nom?||jouer;ballon;jardin;ami|« Jouer » dit ce qu'on fait. Ce n'est pas un nom.
+2|det|Touche le déterminant.|{Le} soleil brille.||« Le » est devant le nom « soleil ». C'est un déterminant.
+2|det|Touche le déterminant.|{Une} abeille vole.||« Une » est devant le nom « abeille ».
+2|det|Choisis le bon petit mot.|J'ai ___ crayons.|des;un;une|Il y a plusieurs crayons : on dit « des crayons ».
+2|det|Choisis le bon petit mot.|___ oiseau chante.|L';Le;La|Devant une voyelle, « le » devient « l' » : l'oiseau.
+2|vb|Quel mot dit ce que fait le chien?|Le chien saute.|saute;chien;le|« Saute » dit l'action. C'est le verbe.
+2|vb|Quel mot dit ce que fait maman?|Maman lit un livre.|lit;maman;livre|« Lit » dit l'action. C'est le verbe.
+2|typ|Quelle phrase pose une question?||Où est mon sac?;Mon sac est bleu.;Quel beau sac!|Une question finit par un point d'interrogation.
+2|gn|Il y en a plusieurs. Choisis le bon mot.|des ___|chats;chat;cha|Au pluriel, on ajoute souvent un s : des chats.
+2|phr|Quel mot manque?|Le ___ mange du foin.|cheval;courir;dans|Après « le », il faut un nom : le cheval.
+3|vb|Touche le verbe.|Le bébé {pleure}.||« Pleure » dit ce que fait le bébé.
+3|vb|Touche le verbe.|Lina {dessine} un arbre.||« Dessine » dit ce que fait Lina.
+3|vb|Touche le verbe.|Mes amis {jouent} au soccer.||« Jouent » dit ce que font mes amis.
+3|typ|Quelle phrase dit le contraire?|Je mange.|Je ne mange pas.;Je mange pas.;Je mange beaucoup.|Pour dire non, on met « ne » et « pas » autour du verbe.
+3|typ|Que faut-il mettre à la fin?|Veux-tu jouer avec moi ___|?;!;.|C'est une question.
+3|typ|Quelle phrase dit non?||Léo ne dort pas.;Léo dort bien.;Est-ce que Léo dort?|« Ne » et « pas » disent non.
+3|gn|Choisis le bon mot.|Je vois trois ___.|canards;canard;canar|Trois, c'est plusieurs. On ajoute un s.
+3|gn|Complète.|un ami, une ___|amie;ami;amis|Au féminin, on ajoute souvent un e.
+3|gn|Complète.|Il est petit. Elle est ___.|petite;petit;petits|Au féminin, on ajoute un e : petite.
+3|conj|Complète.|Je ___ content.|suis;es;est|Le verbe être : je suis, tu es, il est.
+3|conj|Complète.|Tu ___ un beau vélo.|as;ai;a|Le verbe avoir : j'ai, tu as, il a.
+3|conj|Complète.|Elle ___ six ans.|a;as;est|Le verbe avoir : elle a six ans.
+3|conj|Complète.|Nous ___ amis.|sommes;êtes;sont|Le verbe être : nous sommes.
+3|pron|Quel mot remplace « Léa »?|Léa court. ___ est rapide.|Elle;Il;Ils|Léa est une fille : on dit « elle ».
+3|pron|Quel mot remplace « le garçon »?|Le garçon rit. ___ est drôle.|Il;Elle;Elles|« Le garçon » : on dit « il ».
+3|det|Choisis le bon petit mot.|C'est ___ maison de papa.|la;le;l'|On dit « une maison », donc « la maison ».
+@2
+1|maj|Quelle phrase est bien écrite?||Emma habite à Ottawa.;Emma habite à ottawa.;emma habite à Ottawa.;Emma Habite à Ottawa.|Le nom d'une ville et un prénom prennent une majuscule.
+1|maj|Que faut-il mettre à la fin?|Comme il fait beau ___|!;?;,|La phrase exprime une émotion : point d'exclamation.
+1|maj|Que faut-il mettre à la fin?|Où vas-tu ___|?;!;.|On pose une question : point d'interrogation.
+1|nom|Touche les 2 noms.|Le {renard} dort sous un {arbre}.||« Renard » et « arbre » sont des noms : un renard, un arbre.
+1|nom|Touche le nom propre.|Mon cousin {Samuel} aime la neige.||Un nom propre nomme une personne précise et prend une majuscule.
+1|nom|Quel mot est un nom commun?||montagne;Toronto;Marie|Un nom commun n'a pas de majuscule : une montagne.
+1|det|Touche le déterminant.|{Les} feuilles tombent.||« Les » est devant le nom « feuilles ».
+1|det|Choisis le bon déterminant.|___ école est grande.|L';Le;La;Les|Devant une voyelle, « la » devient « l' » : l'école.
+1|det|Choisis le bon déterminant.|J'ai perdu ___ mitaines.|mes;mon;ma|« Mitaines » est au pluriel : mes mitaines.
+1|gn|Quel est le genre du mot « maison »?||féminin;masculin|On dit « une maison » : c'est féminin.
+1|gn|Quel est le genre du mot « nuage »?||masculin;féminin|On dit « un nuage » : c'est masculin.
+1|vb|Touche le verbe.|Le vent {souffle} fort.||« Souffle » peut changer de temps : le vent soufflait.
+1|vb|Touche le verbe.|Mon chien {mange} un os.||On peut dire « ne mange pas ». C'est le verbe.
+1|typ|Quelle phrase est négative?||Je ne vois pas la lune.;Je vois la lune.;Vois-tu la lune?|« Ne » et « pas » encadrent le verbe.
+1|typ|Quelle phrase est interrogative?||Est-ce que tu viens?;Tu viens demain.;Viens vite!|Elle pose une question et finit par « ? ».
+2|vb|Touche le verbe.|Les enfants {glissent} sur la colline.||« Ne glissent pas » : c'est le verbe.
+2|suj|Qui est-ce qui chante? Touche le sujet.|{Ma tante} / chante / une chanson.||Qui est-ce qui chante? Ma tante. C'est le sujet.
+2|suj|Touche le sujet.|{Le petit ours} / dort / dans la grotte.||Qui est-ce qui dort? Le petit ours.
+2|suj|Touche le sujet.|Ce matin, / {Nadia} / lave / son vélo.||C'est Nadia qui lave son vélo.
+2|cp|Quelle partie peut-on enlever? Touche-la.|{Ce soir,} / mon frère / lit un livre.||« Ce soir » est facultatif. La phrase reste bonne sans lui.
+2|cp|Quelle partie dit quand? Touche-la.|{Hier,} / nous / avons joué dehors.||« Hier » dit quand. C'est un complément de phrase.
+2|cp|Quelle partie dit où? Touche-la.|Le chat / dort / {sur le divan.}||« Sur le divan » dit où.
+2|pron|Quel pronom remplace « Mes parents »?|Mes parents arrivent. ___ sont contents.|Ils;Elles;Il;Nous|« Mes parents » : plusieurs, masculin. On dit « ils ».
+2|pron|Quel pronom remplace « Léa et Zoé »?|Léa et Zoé courent. ___ sont rapides.|Elles;Ils;Elle|Deux filles : on dit « elles ».
+2|det|Choisis le bon déterminant.|___ arbre est très vieux.|Cet;Ce;Cette;Ces|Devant un nom masculin qui commence par une voyelle : cet.
+2|det|Choisis le bon déterminant.|Regarde ___ étoiles!|ces;ce;cet;cette|« Étoiles » est au pluriel : ces étoiles.
+2|gn|Choisis le groupe bien accordé.||les petits chiens;les petit chiens;les petits chien;le petits chiens|Au pluriel, le déterminant, l'adjectif et le nom changent.
+2|gn|Quel mot est au pluriel?||jardins;souris grise;une fois;le bras|« Jardins » a un s du pluriel : des jardins.
+2|typ|Mets la phrase à la forme négative.|Il pleut.|Il ne pleut pas.;Il pleut pas.;Ne il pleut pas.;Il ne pas pleut.|« Ne » se place devant le verbe et « pas » après.
+2|lien|Quel mot relie bien les deux idées?|J'ai froid ___ je mets mon manteau.|donc;mais;ou|Mettre son manteau est le résultat : donc.
+2|lien|Quel mot relie bien les deux idées?|Je veux sortir, ___ il pleut.|mais;ou;donc|La pluie s'oppose à mon envie : mais.
+2|maj|Où faut-il une virgule?||J'ai une gomme, une règle et un crayon.;J'ai, une gomme une règle et un crayon.;J'ai une gomme une, règle et un crayon.|La virgule sépare les mots d'une liste.
+2|conj|Complète.|Demain, je ___ jouer au parc.|vais;vas;va|Futur proche : je vais + verbe à l'infinitif.
+3|acv|Choisis le verbe bien accordé.|Les oiseaux ___ tôt.|chantent;chante;chantes|Le sujet est au pluriel : -ent.
+3|acv|Choisis le verbe bien accordé.|Mon amie ___ des fraises.|mange;mangent;manges|« Mon amie » = elle : elle mange.
+3|acv|Choisis le verbe bien accordé.|Tu ___ bien au soccer.|joues;joue;jouent|Avec « tu », le verbe finit par s.
+3|conj|Dans quel temps est ce verbe?|Hier, il neigeait.|le passé;le présent;le futur|« Hier » et la terminaison -ait montrent le passé.
+3|conj|Quel est l'infinitif de « nous mangeons »?||manger;mangeons;mange;mangé|L'infinitif est le nom du verbe : manger.
+3|conj|Quelle phrase parle du futur?||Tu vas gagner la partie.;Tu gagnes la partie.;Tu gagnais la partie.|« Tu vas gagner » : c'est le futur proche.
+3|conj|Complète à l'imparfait.|Quand j'étais petit, je ___ avec des blocs.|jouais;jouait;joue;jouerai|À l'imparfait, avec « je » : -ais.
+3|gn|Choisis le groupe bien accordé.||une grande fille;une grand fille;un grande fille;une grandes fille|« Fille » est féminin : grande prend un e.
+3|gn|Complète.|un garçon content, une fille ___|contente;content;contents|Au féminin, on ajoute un e.
+3|gn|Complète.|un gâteau, des ___|gâteaux;gâteau;gâteaus|Les noms en -eau prennent un x au pluriel.
+3|adj|Touche l'adjectif.|Le {gros} chien jappe.||« Gros » décrit le chien.
+3|adj|Touche l'adjectif.|J'ai un vélo {rouge}.||« Rouge » décrit le vélo.
+3|suj|Touche le prédicat.|Mes voisins / {plantent des fleurs.}||C'est ce qu'on dit du sujet « mes voisins ».
+3|suj|Quel est le sujet?|Dans la cour, les élèves jouent.|les élèves;dans la cour;jouent|Qui est-ce qui joue? Les élèves.
+3|cp|Quelle phrase a encore du sens quand on déplace le complément?|Le hibou chasse la nuit.|La nuit, le hibou chasse.;Chasse la nuit le.;Hibou la nuit chasse le.|Le complément de phrase peut se déplacer au début.
+3|typ|Quelle phrase donne un ordre?||Range ta chambre.;Tu ranges ta chambre.;Est-ce que tu ranges?|La phrase impérative donne un ordre, sans sujet écrit.
+3|pp|Complète.|Elle est ___ à la maison.|restée;resté;restés|Avec « être », on accorde avec le sujet « elle » : e.
+3|lien|Complète.|Veux-tu du jus ___ du lait?|ou;mais;donc|On donne un choix : ou.
+@3
+1|suj|Touche le sujet.|Ce matin, / {mes cousins} / patinent / sur le lac.||C'est mes cousins qui patinent.
+1|suj|Touche le prédicat.|Le facteur / {apporte une lettre.}||C'est ce qu'on dit du sujet « le facteur ».
+1|cp|Touche le complément de phrase.|{Après l'école,} / Hugo / promène son chien.||On peut l'enlever ou le déplacer.
+1|cp|Quelle partie peut-on déplacer? Touche-la.|Nous / mangeons de la soupe / {le midi.}||Le midi, nous mangeons de la soupe.
+1|det|Quel mot est un déterminant?|Notre équipe gagne souvent.|Notre;équipe;gagne;souvent|« Notre » accompagne le nom « équipe ».
+1|det|Choisis le bon déterminant.|___ histoire est drôle.|Cette;Cet;Ce;Ces|« Histoire » est féminin : cette histoire.
+1|vb|Touche le verbe.|Demain, nous {visiterons} un musée.||On peut dire « nous ne visiterons pas ».
+1|vb|Touche le verbe.|Les castors {construisent} un barrage.||« Ne construisent pas » : c'est le verbe.
+1|typ|Quel est le type de cette phrase?|Quelle belle surprise!|exclamative;interrogative;déclarative;impérative|Elle exprime une émotion avec « quelle » et « ! ».
+1|typ|Quel est le type de cette phrase?|Le train arrive à midi.|déclarative;interrogative;exclamative;impérative|Elle donne une information et finit par un point.
+1|typ|Quelle phrase négative est complète?||Tu ne viens pas.;Tu viens pas.;Tu ne viens.;Ne tu viens pas.|Il faut « ne » devant le verbe et « pas » après.
+1|pron|Quel pronom remplace le groupe entre parenthèses?|(Ma sœur et moi) aimons lire.|nous;elles;ils;vous|« Ma sœur et moi », c'est nous.
+1|maj|Quelle phrase est bien écrite?||Les Canadiens aiment l'hiver.;Les canadiens aiment l'Hiver.;Les canadiens aiment l'hiver.|Le nom d'un peuple prend une majuscule.
+1|nom|Touche les 2 noms.|Une {grenouille} saute dans l'{étang}.||On peut dire « une grenouille » et « un étang ».
+2|gn|Choisis le groupe bien accordé.||des chevaux rapides;des chevals rapides;des chevaux rapide;des cheval rapides|Cheval devient chevaux, et rapide prend un s.
+2|gn|Complète.|un journal, des ___|journaux;journals;journal;journeaux|Les noms en -al font souvent -aux au pluriel.
+2|gn|Complète.|un genou, des ___|genoux;genous;genou|Genou est une exception en -ou : il prend un x.
+2|gn|Complète.|un chanteur, une ___|chanteuse;chanteure;chanteur;chantrice|-eur devient souvent -euse : chanteuse.
+2|adj|Touche l'adjectif.|La {vieille} horloge sonne.||« Vieille » décrit l'horloge.
+2|adj|Touche l'adjectif.|Un vent {glacial} souffle.||« Glacial » précise comment est le vent.
+2|adj|Complète.|une soupe ___|chaude;chaud;chauds;chaudes|« Soupe » est féminin singulier : chaude.
+2|adj|Complète.|un frère heureux, une sœur ___|heureuse;heureux;heureuxe;heureusse|-eux devient -euse au féminin.
+2|acv|Choisis le verbe bien accordé.|Les élèves de la classe ___ une chanson.|apprennent;apprend;apprends|Le sujet est « les élèves » : ils apprennent.
+2|acv|Choisis le verbe bien accordé.|Le chat de mes voisins ___ toujours.|dort;dorment;dors|C'est « le chat » qui dort : il dort.
+2|conj|Quel temps est utilisé?|Nous avons trouvé un trésor.|passé composé;présent;imparfait;futur simple|Avoir au présent + participe passé = passé composé.
+2|conj|Quel temps est utilisé?|Vous gagnerez la médaille.|futur simple;présent;imparfait;passé composé|La terminaison -erez montre le futur simple.
+2|conj|Quel temps est utilisé?|Il neigeait tous les jours.|imparfait;présent;futur simple;passé composé|La terminaison -ait montre l'imparfait.
+2|typ|Quel est le type de cette phrase?|Ferme la porte.|impérative;déclarative;interrogative;exclamative|Elle donne un ordre et le sujet n'est pas écrit.
+2|typ|Transforme en question.|Tu aimes les pommes.|Aimes-tu les pommes?;Aimes tu les pommes?;Tu aimes-les pommes?;Aimes-tu les pommes.|On inverse le sujet et le verbe avec un trait d'union.
+2|lien|Quel mot relie bien les deux idées?|Je suis fatigué ___ j'ai mal dormi.|parce que;donc;mais;ou|La deuxième partie donne la cause : parce que.
+2|lien|Touche le mot qui relie les deux phrases.|Il court vite, {mais} il arrive en retard.||« Mais » est une conjonction de coordination.
+2|maj|Où sont les guillemets bien placés?||Papa dit : « Viens manger. »;« Papa dit : Viens manger. »;Papa « dit : » Viens manger.|Les guillemets entourent les paroles.
+2|pp|Complète.|Les filles sont ___ tôt.|parties;parti;partis;partie|Avec « être », accord avec « les filles » : -es.
+3|pp|Complète.|Mes amis sont ___ à Sudbury.|allés;allé;aller;allées|Avec « être », accord avec « mes amis » : -s.
+3|conj|Complète au passé composé.|Hier, Maya ___ son repas.|a fini;a finit;est fini;finira|Avoir au présent + participe passé « fini ».
+3|conj|Complète au présent.|Nous ___ une balle.|lançons;lancons;lancez;lanceons|Devant o, le c prend une cédille : lançons.
+3|conj|Complète au présent.|Nous ___ dans le lac.|nageons;nagons;nagez;nageont|Devant o, on garde le e : nageons.
+3|conj|Quel est le verbe à l'infinitif?|Ils ont vu un orignal.|voir;vu;avoir;voient|« Vu » est le participe passé du verbe voir.
+3|acv|Choisis le verbe bien accordé.|Léa et son frère ___ un fort.|bâtissent;bâtit;bâtis;bâtisse|Deux personnes : ils bâtissent.
+3|acv|Trouve l'erreur. Touche le mot mal écrit.|Tu {mange} toute la tarte.||Avec « tu », le verbe finit par s : tu manges.
+3|acv|Trouve l'erreur. Touche le mot mal écrit.|Mes grands-parents {arrive} demain.||« Mes grands-parents » = ils : ils arrivent.
+3|gn|Trouve l'erreur. Touche le mot mal écrit.|Trois {chien} noirs courent.||« Trois » demande le pluriel : chiens.
+3|gn|Trouve l'erreur. Touche le mot mal écrit.|Elle porte des bottes {brune}.||« Bottes » est au féminin pluriel : brunes.
+3|adj|Complète.|des histoires ___|drôles;drôle;drôless;drôls|« Histoires » est au pluriel : drôles.
+3|adj|Complète.|une chatte ___|blanche;blanc;blance;blanches|Blanc devient blanche au féminin.
+3|suj|Quel groupe est le sujet?|Sous le pont coule une petite rivière.|une petite rivière;sous le pont;coule|C'est une petite rivière qui coule sous le pont.
+3|cp|Combien de compléments de phrase y a-t-il?|Hier, dans le parc, j'ai vu un écureuil.|2;0;1;3|« Hier » et « dans le parc » peuvent être enlevés.
+3|pron|Que remplace « il »?|Le chien suit Marie. Il remue la queue.|Le chien;Marie;la queue|« Il » reprend un nom masculin singulier : le chien.
+3|det|Choisis le bon déterminant.|Les enfants rangent ___ jouets.|leurs;leur;son;sa|Plusieurs enfants, plusieurs jouets : leurs.
+@4
+1|suj|Touche le sujet.|Au printemps, / {les érables de la forêt} / donnent de l'eau sucrée.||Ce sont les érables de la forêt qui donnent.
+1|cp|Touche le complément de phrase.|Le musée / ouvre ses portes / {à neuf heures.}||On peut le déplacer : À neuf heures, le musée ouvre.
+1|vb|Touche le verbe.|La mairesse {prononcera} un discours.||« Ne prononcera pas » : c'est le verbe.
+1|adj|Touche l'adjectif.|Une brume {épaisse} couvre la baie.||« Épaisse » précise le nom « brume ».
+1|gn|Complète.|un animal, des ___|animaux;animals;animeaux;animal|-al devient -aux.
+1|gn|Complète.|un acteur, une ___|actrice;acteure;acteuse;acteurice|-teur devient souvent -trice : actrice.
+1|conj|Quel temps est utilisé?|Tu finiras ton casse-tête demain.|futur simple;présent;imparfait;passé composé|La terminaison -ras montre le futur simple.
+1|conj|Quel temps est utilisé?|Vous aviez un grand jardin.|imparfait;présent;passé composé;futur simple|-iez sur le radical « av- » : imparfait.
+1|typ|Quel est le type de cette phrase?|Apportez vos bottes de pluie.|impérative;déclarative;interrogative;exclamative|Elle donne une consigne, sans sujet écrit.
+1|typ|Quelle phrase est interrogative?||Où se cache le lynx?;Je sais où se cache le lynx.;Le lynx se cache!|Elle pose une question directe.
+1|maj|Quelle phrase est bien écrite?||Les Québécois parlent français.;Les québécois parlent Français.;Les Québécois parlent Français.;Les québécois parlent français.|Un peuple prend une majuscule; une langue n'en prend pas.
+1|acv|Choisis le verbe bien accordé.|Les murs du château ___ hauts.|sont;est;es;ont|Le sujet est « les murs » : ils sont.
+1|pron|Quel mot est un pronom?|Les joueurs saluent la foule et ils sourient.|ils;les;foule;et|« Ils » remplace « les joueurs ».
+1|det|Quel mot est un déterminant?|Quelques nuages cachent le soleil.|Quelques;nuages;cachent;soleil|« Quelques » accompagne « nuages ».
+2|acv|Choisis le verbe bien accordé.|Le hibou et la chouette ___ la nuit.|chassent;chasse;chasses;chassons|Deux sujets reliés par « et » : ils chassent.
+2|acv|Choisis le verbe bien accordé.|Le vent et la pluie ___ les campeurs.|surprennent;surprend;surprends;surprenne|Le vent et la pluie = ils : -ent.
+2|adj|Complète.|des nuits ___|fraîches;fraîche;frais;fraîs|Frais devient fraîche, puis on ajoute le s du pluriel.
+2|adj|Complète.|des plats ___|régionaux;régionals;régional;régionales|Régional devient régionaux au masculin pluriel.
+2|adj|Complète.|une réponse ___|naïve;naïf;naïfe;naïves|-if devient -ive au féminin.
+2|adj|Complète.|une histoire ___|cruelle;cruel;cruele;cruelles|Cruel double le l au féminin : cruelle.
+2|gn|Trouve l'erreur. Touche le mot mal écrit.|Les {feu} rouges clignotent.||« Les » demande le pluriel : feux.
+2|gn|Choisis le groupe bien accordé.||mes nouvelles chaussures bleues;mes nouvelle chaussures bleues;mes nouvelles chaussures bleu;mes nouveaux chaussures bleues|Tout s'accorde avec « chaussures » : féminin pluriel.
+2|pp|Complète.|La neige est ___ toute la nuit.|tombée;tombé;tombés;tomber|Avec « être », accord avec « la neige » : e.
+2|pp|Complète.|Nora et Julie sont ___ en Ontario.|nées;nés;née;né|Avec « être », féminin pluriel : nées.
+2|conj|Complète au présent.|Elle ___ son ami au téléphone.|appelle;appele;appel;appellent|Devant un e muet, on double le l : elle appelle.
+2|conj|Complète au présent.|Ils ___ venir à la fête.|peuvent;peut;pouvent;peux|Pouvoir au présent : ils peuvent.
+2|cp|Que précise le complément de phrase?|Durant l'orage, le chien se cache.|le temps;le lieu;la cause;le but|« Durant l'orage » répond à « quand? ».
+2|typ|Quel est le type de cette phrase?|Que cette montagne est haute!|exclamative;interrogative;impérative;déclarative|« Que... ! » exprime une émotion.
+2|lien|Quel mot relie bien les deux idées?|Il a plu tout l'été, ___ le lac est très haut.|donc;car;mais;ou|Le lac haut est la conséquence : donc.
+2|lien|Quel mot relie bien les deux idées?|Prends ton casque, ___ la piste est dangereuse.|car;donc;ou;mais|« Car » introduit la cause.
+2|maj|Où faut-il une virgule?||Au bord du lac, les huards chantent.;Au bord, du lac les huards chantent.;Au bord du lac les huards, chantent.|Un complément de phrase au début est suivi d'une virgule.
+2|maj|Quelle phrase est bien ponctuée?||Zoé demande : « Où es-tu? »;Zoé demande « Où es-tu? »;Zoé demande : Où es-tu?;Zoé « demande : Où es-tu? »|Deux-points, puis guillemets autour des paroles.
+3|acv|Trouve l'erreur. Touche le mot mal écrit.|Le garde et les visiteurs {marche} sans bruit.||Ils sont plusieurs : ils marchent.
+3|acv|Choisis le verbe bien accordé.|Mon frère et moi ___ une cabane.|construisons;construisent;construisez;construit|Mon frère et moi = nous : construisons.
+3|adj|Trouve l'erreur. Touche le mot mal écrit.|Les rues {étroite} de Paris sont belles.||« Rues » est féminin pluriel : étroites.
+3|adj|Combien y a-t-il d'adjectifs?|Un petit renard roux traverse la route glacée.|3;1;2;4|Petit, roux et glacée.
+3|pp|Trouve l'erreur. Touche le mot mal écrit.|Ma tante est {arrivé} avec ses valises.||Accord avec « ma tante » : arrivée.
+3|pp|Complète.|Les élèves ont ___ leur projet.|présenté;présentés;présenter;présentez|Avec « avoir », on n'accorde pas avec le sujet.
+3|conj|Complète au passé composé.|Tu ___ la bonne route.|as pris;as prit;a pris;es pris|Prendre : tu as + pris (avec s).
+3|conj|Complète au futur simple.|Nous ___ au sommet demain.|serons;seront;sommes;serions|Être au futur : nous serons.
+3|conj|Complète au présent.|Elle ___ les vieux papiers.|jette;jète;jete;jettes|Devant un e muet, on double le t : elle jette.
+3|suj|Quel groupe est le sujet?|Dans la vallée vivaient plusieurs familles.|plusieurs familles;dans la vallée;vivaient|Ce sont plusieurs familles qui vivaient là.
+3|suj|Par quel pronom remplacer le sujet?|Les photos de mon voyage sont magnifiques.|Elles;Ils;Il;Elle|Le noyau est « photos » : féminin pluriel.
+3|cp|Quelle phrase contient un complément de phrase?||Chaque samedi, elle nage.;Elle nage très vite.;Elle aime la natation.|« Chaque samedi » peut être enlevé et déplacé.
+3|typ|Transforme en phrase négative.|J'ai vu un loup.|Je n'ai pas vu de loup.;J'ai pas vu de loup.;Je n'ai vu pas un loup.;Je n'ai vu de loup.|« Ne... pas » encadre l'auxiliaire « ai ».
+3|pron|Que remplace « les »?|Marc cueille des bleuets et les donne à Ana.|des bleuets;Marc;Ana|Il donne quoi? Les bleuets.
+3|txt|Quel mot continue bien ce texte?|D'abord, casse les œufs. ___, ajoute le lait.|Ensuite;Parce que;Hier;Mais|« Ensuite » marque l'étape suivante.
+3|lien|Combien y a-t-il de verbes conjugués?|Le ciel se couvre et les goélands s'envolent.|2;1;3;0|« Se couvre » et « s'envolent » : deux phrases reliées par « et ».
+@5
+1|suj|Touche le sujet.|Chaque automne, / {les outardes} / traversent le ciel.||Ce sont les outardes qui traversent le ciel.
+1|suj|Touche le prédicat.|La gardienne du phare / {surveille les bateaux.}||C'est ce qu'on dit de la gardienne du phare.
+1|cp|Touche le complément de phrase.|Les bénévoles / ramassent les déchets / {avant le festival.}||On peut le déplacer et l'enlever.
+1|adj|Complète.|des trajets ___|matinaux;matinals;matinal;matinales|Matinal devient matinaux.
+1|adj|Complète.|une décision ___|définitive;définitif;définitife;définitives|-if devient -ive.
+1|gn|Trouve l'erreur. Touche le mot mal écrit.|Ces deux {bijou} anciens valent cher.||Bijou prend un x au pluriel : bijoux.
+1|gn|Complète.|un travail, des ___|travaux;travails;traveaux;travail|Travail devient travaux.
+1|acv|Choisis le verbe bien accordé.|L'entraîneur et son équipe ___ la victoire.|célèbrent;célèbre;célèbres;célébrons|Sujets reliés par « et » : ils célèbrent.
+1|pp|Complète.|Les skieuses sont ___ rapidement.|descendues;descendu;descendus;descendue|Accord avec « les skieuses » : féminin pluriel.
+1|conj|Quel temps est utilisé?|Vous avez réussi l'épreuve.|passé composé;imparfait;présent;futur simple|Auxiliaire avoir au présent + participe passé.
+1|conj|Quel temps est utilisé?|Nous finissions nos devoirs.|imparfait;présent;futur simple;passé composé|Radical « finiss- » + -ions : imparfait.
+1|typ|Quel est le type de cette phrase?|N'oublie pas ton passeport.|impérative;déclarative;interrogative;exclamative|Ordre à la forme négative, sans sujet écrit.
+1|maj|Quelle phrase est bien ponctuée?||Le vent se lève, les vagues grossissent.;Le vent se lève les vagues, grossissent.;Le vent, se lève les vagues grossissent.|La virgule juxtapose deux phrases.
+1|pron|Que remplace « elle »?|La forêt entoure le village. Elle le protège.|La forêt;Le village;La forêt et le village|Pronom féminin singulier : la forêt.
+2|acv|Choisis le verbe bien accordé.|Toi et ton cousin ___ la carte.|lisez;lisent;lisons;lis|Toi et ton cousin = vous : lisez.
+2|acv|Choisis le verbe bien accordé.|Ma mère et moi ___ des tartes.|préparons;préparent;préparez;prépare|Ma mère et moi = nous : préparons.
+2|acv|Trouve l'erreur. Touche le mot mal écrit.|Toi et moi {partirez} à l'aube.||Toi et moi = nous : partirons.
+2|conj|Complète à l'imparfait.|Autrefois, les gens ___ à cheval.|voyageaient;voyagaient;voyageait;voyagent|On garde le e devant a : voyageaient.
+2|conj|Complète au futur simple.|Demain, tu ___ la vérité.|sauras;savras;saura;saurais|Savoir : radical « saur- » + -as.
+2|conj|Complète au futur simple.|Elles ___ de loin.|viendront;venirons;viendrons;viendraient|Venir : radical « viendr- » + -ont.
+2|conj|Complète au passé composé.|J'___ ta lettre.|ai reçu;ai reçue;ai recevu;est reçu|Recevoir : participe passé « reçu ». Le complément est après, donc pas d'accord.
+2|pp|Trouve l'erreur. Touche le mot mal écrit.|Les invitées sont {reparti} avant la tempête.||Accord avec « les invitées » : reparties.
+2|pp|Complète.|Les deux rivières se sont ___, puis elles sont ___ à la mer.|rejointes / arrivées;rejoint / arrivé;rejoints / arrivés;rejointes / arrivé|Le sujet est féminin pluriel : -es.
+2|adj|Trouve l'erreur. Touche le mot mal écrit.|Le frère et la sœur semblent {content} du voyage.||Le frère et la sœur = ils : contents.
+2|lien|Touche le mot qui commence la subordonnée.|Je connais une fille {qui} dresse des faucons.||« Qui » introduit une subordonnée relative.
+2|lien|Complète.|Le livre ___ tu lis est passionnant.|que;qui;dont;où|« Tu lis le livre » : on utilise « que ».
+2|lien|Complète.|Nous partirons ___ la pluie cessera.|lorsque;que;dont;afin|« Lorsque » introduit un moment.
+2|lien|Comment les deux phrases sont-elles liées?|La cloche sonne, les élèves sortent.|par juxtaposition;par coordination;par subordination|Une virgule seule relie les phrases : juxtaposition.
+2|lien|Comment les deux phrases sont-elles liées?|Il hésite, mais il plonge.|par coordination;par juxtaposition;par subordination|« Mais » est une conjonction de coordination.
+2|cp|Que précise le complément de phrase?|Au sommet de la tour, le guetteur attend.|le lieu;le temps;la cause;le but|Il répond à « où? ».
+2|maj|Quelle phrase est bien ponctuée?||J'ai vu des lynx, des ours, des loups et des cerfs.;J'ai vu, des lynx des ours des loups, et des cerfs.;J'ai vu des lynx des ours, des loups et, des cerfs.|La virgule sépare les éléments d'une énumération.
+2|typ|Laquelle est une phrase complète?||Quand il pleut, je lis.;Quand il pleut.;Parce que je lis.;Lire sous la pluie quand.|Une subordonnée seule ne fait pas une phrase.
+2|txt|Quel mot de reprise convient?|Un cerf surgit. ___ nous observe longuement.|L'animal;La voiture;Les cerfs;Elle|« L'animal » reprend « un cerf » sans le répéter.
+3|fct|Quelle est la fonction du groupe entre parenthèses?|Le chat attrape (une souris).|complément direct;complément indirect;sujet;complément de phrase|Il attrape quoi? Une souris. On peut dire « il l'attrape ».
+3|fct|Quelle est la fonction du groupe entre parenthèses?|Karim parle (à sa grand-mère).|complément indirect;complément direct;sujet;attribut du sujet|Il parle à qui? On peut dire « il lui parle ».
+3|fct|Touche l'attribut du sujet.|Ces champignons / semblent / {délicieux.}||Il suit un verbe attributif (sembler) et décrit le sujet.
+3|fct|Touche le complément direct.|Ce matin, / Rosalie / répare / {sa bicyclette.}||Elle répare quoi? Sa bicyclette.
+3|conj|Quel temps est utilisé?|J'avais oublié mes clés.|plus-que-parfait;passé composé;imparfait;futur simple|Avoir à l'imparfait + participe passé.
+3|conj|Complète au conditionnel présent.|Si j'avais des ailes, je ___.|volerais;volerai;volais;vole|Radical du futur « voler- » + -ais.
+3|conj|Complète au subjonctif présent.|Il faut que tu ___ patient.|sois;es;seras;soit|Être au subjonctif : que tu sois.
+3|typ|Quelle phrase est à la forme passive?||Le pont est construit par les ouvriers.;Les ouvriers construisent le pont.;Les ouvriers ont construit le pont.|Le sujet subit l'action, faite « par les ouvriers ».
+3|typ|Quelle phrase est à la forme impersonnelle?||Il neige depuis hier.;Il mange une poire.;Il court avec son chien.|« Il » ne remplace personne : on ne peut pas dire « qui neige? ».
+3|typ|Quelle phrase est emphatique?||C'est Paul qui a gagné.;Paul a gagné.;Paul a-t-il gagné?|« C'est... qui » met Paul en évidence.
+3|acv|Trouve l'erreur. Touche le mot mal écrit.|La boîte de crayons {sont} sur la table.||Le noyau du sujet est « boîte » : elle est.
+3|acv|Choisis le verbe bien accordé.|Les amis de Julie, hier soir, ___ tard.|sont arrivés;est arrivée;sont arrivé;est arrivés|Le noyau est « amis » : ils sont arrivés.
+3|lien|Combien y a-t-il de verbes conjugués?|Quand le soleil se lève, la brume disparaît et les oiseaux chantent.|3;1;2;4|Se lève, disparaît, chantent.
+3|suj|Quel groupe est le sujet?|Au loin résonnent les tambours du festival.|les tambours du festival;au loin;résonnent|Ce sont les tambours qui résonnent.
+3|pron|Que remplace « lui »?|Noé croise Inès et lui rend son livre.|Inès;Noé;son livre|Il rend le livre à qui? À Inès.
+3|adj|Trouve l'erreur. Touche le mot mal écrit.|Les notes {final} seront affichées demain.||« Notes » est féminin pluriel : finales.
+3|pp|Trouve l'erreur. Touche le mot mal écrit.|Les joueuses ont {gagnées} la partie.||Avec « avoir », pas d'accord avec le sujet : gagné.
+@6
+1|suj|Touche le sujet.|Dans quelques jours, / {la troupe de théâtre} / présentera sa pièce.||C'est la troupe de théâtre qui présentera.
+1|cp|Touche le complément de phrase.|{Malgré le froid,} / les patineurs / s'entraînent.||On peut l'enlever et le déplacer.
+1|acv|Choisis le verbe bien accordé.|Toi et tes amis ___ la chance de voyager.|avez;ont;avons;as|Toi et tes amis = vous : avez.
+1|pp|Complète.|Ces traditions sont ___ dans les familles.|restées;resté;restés;rester|Accord avec « traditions » : féminin pluriel.
+1|pp|Complète.|Les archéologues ont ___ une épée.|découvert;découverts;découverte;découvrir|Avec « avoir » et le complément après : pas d'accord.
+1|adj|Complète.|des projets ___|originaux;originals;original;originales|Original devient originaux.
+1|adj|Complète.|une réponse ___|franche;franc;france;franches|Franc devient franche.
+1|conj|Quel temps est utilisé?|Les ouvriers avaient terminé la route.|plus-que-parfait;passé composé;imparfait;futur simple|Avoir à l'imparfait + participe passé.
+1|conj|Quel temps est utilisé?|Je boirai de l'eau.|futur simple;conditionnel présent;présent;imparfait|-rai sans s : futur simple.
+1|lien|Complète.|La ville ___ je suis né est petite.|où;que;qui;dont|« Où » remplace un lieu.
+1|lien|Comment les deux phrases sont-elles liées?|Je reste, car il pleut.|par coordination;par juxtaposition;par subordination|« Car » est une conjonction de coordination.
+1|typ|Quel est le type de cette phrase?|Comme ce paysage est vaste!|exclamative;interrogative;déclarative;impérative|« Comme... ! » marque l'exclamation.
+1|maj|Quelle phrase est bien ponctuée?||Quand la nuit tombe, le parc se vide.;Quand la nuit, tombe le parc se vide.;Quand la nuit tombe le parc, se vide.|La subordonnée en tête de phrase est suivie d'une virgule.
+1|txt|Quel mot de reprise convient?|Le castor ronge un arbre. ___ prépare son hiver.|Ce rongeur;Cet arbre;Cette rivière;Ils|« Ce rongeur » reprend « le castor ».
+2|acv|Choisis le verbe bien accordé.|Le bruit des vagues ___ les dormeurs.|berce;bercent;berces;berçons|Le noyau du sujet est « bruit » : il berce.
+2|acv|Trouve l'erreur. Touche le mot mal écrit.|Le panier de pommes {pèsent} trois kilos.||C'est le panier qui pèse : pèse.
+2|acv|Choisis le verbe bien accordé.|Les branches du vieux chêne ___ sous la neige.|plient;plie;plies;plions|Le noyau est « branches » : elles plient.
+2|acv|Trouve l'erreur. Touche le mot mal écrit.|Je les {regardent} jouer.||Le sujet est « je », pas « les » : je regarde.
+2|conj|Complète au conditionnel présent.|Nous ___ venir avec vous.|voudrions;voudrons;voulions;voudrerions|Radical « voudr- » + -ions.
+2|conj|Complète au conditionnel présent.|Ils ___ mieux avec un guide.|comprendraient;comprendront;comprenaient;comprendrait|Radical « comprendr- » + -aient.
+2|conj|Complète au subjonctif présent.|Il faut que vous ___ vos devoirs.|fassiez;faites;faisiez;fassent|Faire au subjonctif : que vous fassiez.
+2|conj|Complète au subjonctif présent.|Je veux qu'il ___ la vérité.|sache;sait;saura;savait|Savoir au subjonctif : qu'il sache.
+2|conj|Complète au plus-que-parfait.|Elle ___ avant l'orage.|était partie;est partie;était parti;avait partie|Être à l'imparfait + participe accordé avec « elle ».
+2|conj|Complète.|Si tu avais le temps, tu ___ un roman.|écrirais;écriras;écrivais;écris|Si + imparfait : l'autre verbe est au conditionnel.
+2|fct|Touche l'attribut du sujet.|Après la course, / les athlètes / paraissaient / {épuisés.}||Il suit le verbe attributif « paraître » et décrit les athlètes.
+2|fct|Quelle est la fonction du groupe entre parenthèses?|Ma voisine est (une excellente pianiste).|attribut du sujet;complément direct;complément indirect;complément de phrase|Après « être », le groupe décrit le sujet.
+2|fct|Quel mot est un modificateur du verbe?|Le chevreuil avance prudemment.|prudemment;chevreuil;avance;le|L'adverbe « prudemment » précise comment il avance.
+2|typ|Quelle phrase est à la forme impersonnelle?||Il faut un permis.;Il conduit un camion.;Il répare le toit.|« Il » ne remplace rien ni personne.
+2|typ|Transforme à la forme impersonnelle.|Un malheur est arrivé.|Il est arrivé un malheur.;Un malheur arrivera.;C'est un malheur qui est arrivé.;Un malheur n'est pas arrivé.|Le « il » impersonnel prend la place du sujet.
+2|maj|Quelle phrase contient une incise bien ponctuée?||« Viens, dit-elle, on part. »;« Viens dit-elle on part. »;« Viens dit-elle, on part. »;« Viens, dit-elle on part. »|L'incise « dit-elle » est encadrée de virgules.
+2|maj|Quel signe annonce un changement de personne dans un dialogue?||le tiret;la virgule;la parenthèse;le point-virgule|Le tiret marque un changement d'interlocuteur.
+2|lien|Complète.|Voici l'outil ___ j'ai besoin.|dont;que;où;qui|« Avoir besoin de » : on utilise « dont ».
+2|lien|Touche la subordonnée.|Le guide / {que nous avons engagé} / connaît la forêt.||Elle commence par le pronom relatif « que ».
+2|adj|Trouve l'erreur. Touche le mot mal écrit.|Un foulard et une tuque {assorti} complètent sa tenue.||Un nom masculin et un nom féminin : masculin pluriel, assortis.
+3|fct|Quelle est la fonction du groupe entre parenthèses?|Les juges remettent (la médaille) à Fatou.|complément direct;complément indirect;attribut du sujet;sujet|Ils remettent quoi? La médaille. Ils la remettent.
+3|fct|Quelle est la fonction du groupe entre parenthèses?|Olivia pense (à ses vacances).|complément indirect;complément direct;attribut du sujet;sujet|Elle pense à quoi? Le groupe commence par la préposition « à ».
+3|fct|Par quel pronom remplacer le groupe entre parenthèses?|J'écris (à mes cousins).|leur;les;lui;eux|Complément indirect pluriel : je leur écris.
+3|fct|Quel verbe est attributif?||devenir;manger;construire;lancer|Devenir, comme être, sembler et paraître, introduit un attribut.
+3|typ|Mets la phrase à la forme passive.|Le vent casse la branche.|La branche est cassée par le vent.;La branche casse le vent.;La branche a cassé par le vent.;C'est le vent qui casse la branche.|Être + participe passé + « par ».
+3|typ|Quelle phrase est négative?||Elle ne mange jamais de viande.;Elle mange rarement de la viande.;Mange-t-elle de la viande?|« Ne... jamais » est une négation.
+3|typ|Mets la phrase à la forme active.|Le voleur a été vu par un passant.|Un passant a vu le voleur.;Le voleur a vu un passant.;Un passant a été vu.;Le voleur est vu.|Celui qui fait l'action redevient le sujet.
+3|pp|Complète.|La lettre que j'ai ___ est belle.|reçue;reçu;reçus;recevoir|Le complément direct « que » (la lettre) est placé avant : on accorde.
+3|pp|Trouve l'erreur. Touche le mot mal écrit.|Les photos que tu as {pris} sont floues.||« Que » reprend « les photos », placé avant : prises.
+3|pp|Trouve l'erreur. Touche le mot mal écrit.|Mes sœurs ont {adorées} ce film.||Le complément « ce film » est après : pas d'accord, adoré.
+3|acv|Choisis le verbe bien accordé.|Au fond du jardin ___ deux grands pins.|se dressent;se dresse;se dresses;se dressait|Le sujet « deux grands pins » est après le verbe.
+3|acv|Trouve l'erreur. Touche le mot mal écrit.|Les nouvelles que le facteur {apportent} sont bonnes.||Le sujet d'« apporter » est « le facteur » : apporte.
+3|conj|Quel temps est utilisé?|Quand tu auras mangé, nous partirons.|futur antérieur;plus-que-parfait;passé composé;conditionnel présent|Avoir au futur + participe passé, pour « auras mangé ».
+3|conj|Quel temps est utilisé?|Le chevalier leva son épée.|passé simple;imparfait;présent;futur simple|« Leva » est un passé simple, fréquent dans les récits.
+3|suj|Quelle est la nature du sujet?|Nager dans le lac est agréable.|un groupe de l'infinitif;un pronom;un groupe du nom;un adjectif|Le noyau du sujet est « nager », un infinitif.
+3|lien|Quelle idée exprime la subordonnée?|Il s'exerce afin que son équipe gagne.|le but;la cause;le temps;le lieu|« Afin que » introduit un but.
+3|txt|Quel mot marque l'opposition?|Il s'est entraîné tout l'été. ___, il a perdu.|Pourtant;Ainsi;Ensuite;Car|« Pourtant » marque l'opposition.
+3|cp|Quel est le complément de phrase?|Dès que la glace fond, les pêcheurs sortent leurs barques.|Dès que la glace fond;les pêcheurs;leurs barques;sortent|Cette subordonnée peut être déplacée ou enlevée.
+</script>
+<script>
+/* ===== 1. Outils ===== */
+var $ = function (id) { return document.getElementById(id); };
+var CALME = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+function melange(t) { var a = t.slice(), i, j, x; for (i = a.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+function hasard(t) { return t[Math.floor(Math.random() * t.length)]; }
+function borne(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function typo(s) { return String(s).split("'").join("’").split("« ").join("« ").split(" »").join(" »").split(" :").join(" :"); }
+function esc(s) { return typo(s).split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;"); }
+function etoiles(n) {
+  var s = "", i;
+  for (i = 0; i < 3; i++) s += "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 2l3 6.6 7.1.8-5.300 4.800 1.500 7L12 17.700 5.700 21.200l1.500-7L1.900 9.400 9 8.600z' fill='" + (i < n ? "#f6b73c" : "#00000022") + "' stroke='" + (i < n ? "#8a5410" : "#00000033") + "' stroke-width='1.600' stroke-linejoin='round'/></svg>";
+  return s;
+}
+
+/* ===== 2. Grammaire : notions, banque, conjugaison ===== */
+var NOTIONS = {
+  maj: ["Majuscule et ponctuation", "Regarde le début, la fin et les noms propres."],
+  phr: ["La phrase", "Lis tout bas : est-ce que ça a du sens?"],
+  nom: ["Le nom", "Essaie de mettre « un » ou « une » devant le mot."],
+  det: ["Le déterminant", "Cherche le nom qui suit. Est-il masculin, féminin ou pluriel?"],
+  gn: ["Genre et nombre", "Demande-toi : un ou une? Un seul ou plusieurs?"],
+  adj: ["L'adjectif", "Trouve le nom décrit. L'adjectif prend son genre et son nombre."],
+  pron: ["Le pronom", "Cherche qui ou quoi le pronom remplace dans la phrase."],
+  vb: ["Le verbe", "Le verbe est le mot qu'on peut encadrer par « ne » et « pas »."],
+  suj: ["Sujet et prédicat", "Pose la question « Qui est-ce qui? » ou essaie « C'est... qui »."],
+  cp: ["Complément de phrase", "Quelle partie peut-on enlever ou déplacer au début?"],
+  typ: ["Types et formes de phrases", "Regarde la ponctuation, les mots « ne... pas » et la place du sujet."],
+  lien: ["Liens entre les phrases", "Quel lien y a-t-il entre les deux idées : cause, suite, opposition, temps?"],
+  conj: ["La conjugaison", "Trouve la personne, puis le temps. Pense à la terminaison."],
+  acv: ["Accord du verbe", "Trouve le noyau du sujet et remplace-le par il, elle, ils, elles, nous ou vous."],
+  pp: ["Participe passé", "Avec « être », regarde le sujet. Avec « avoir », ne regarde pas le sujet."],
+  fct: ["Fonctions dans la phrase", "Quoi? Qui? = complément direct. À qui? À quoi? = indirect. Après être, sembler = attribut."],
+  txt: ["Grammaire du texte", "Quel mot garde le fil des idées sans changer le sens?"]
+};
+var BANQUE = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+(function () {
+  var g = 1;
+  $("banque").textContent.split(String.fromCharCode(10)).forEach(function (l, n) {
+    l = l.trim(); if (!l) return;
+    if (l.charAt(0) === "@") { g = +l.charAt(1); return; }
+    var c = l.split("|");
+    BANQUE[g].push({ id: g + "-" + n, e: +c[0], n: c[1], c: c[2], p: c[3], o: c[4] ? c[4].split(";") : null, x: c[5], vu: 0 });
+  });
+})();
+/* Verbes : présent, imparfait, futur, conditionnel, subjonctif (je, tu, il, nous, vous, ils), participe */
+var TPS = { pr: "présent", im: "imparfait", fu: "futur simple", pc: "passé composé", co: "conditionnel présent", su: "subjonctif présent", pq: "plus-que-parfait" };
+var AVOIR = { pr: "ai,as,a,avons,avez,ont", im: "avais,avais,avait,avions,aviez,avaient", fu: "aurai,auras,aura,aurons,aurez,auront", co: "aurais,aurais,aurait,aurions,auriez,auraient", su: "aie,aies,ait,ayons,ayez,aient" };
+var VERBES = [
+  { i: "avoir", q: "de la chance", g: 2, t: AVOIR, pp: "eu" },
+  { i: "être", q: "en avance", g: 2, t: { pr: "suis,es,est,sommes,êtes,sont", im: "étais,étais,était,étions,étiez,étaient", fu: "serai,seras,sera,serons,serez,seront", co: "serais,serais,serait,serions,seriez,seraient", su: "sois,sois,soit,soyons,soyez,soient" }, pp: "été" },
+  { i: "aller", q: "au parc", g: 2, t: { pr: "vais,vas,va,allons,allez,vont", im: "allais,allais,allait,allions,alliez,allaient", fu: "irai,iras,ira,irons,irez,iront", co: "irais,irais,irait,irions,iriez,iraient", su: "aille,ailles,aille,allions,alliez,aillent" } },
+  { i: "faire", q: "un dessin", g: 2, t: { pr: "fais,fais,fait,faisons,faites,font", im: "faisais,faisais,faisait,faisions,faisiez,faisaient", fu: "ferai,feras,fera,ferons,ferez,feront", co: "ferais,ferais,ferait,ferions,feriez,feraient", su: "fasse,fasses,fasse,fassions,fassiez,fassent" }, pp: "fait" },
+  { i: "aimer", q: "la neige", g: 2, er: "aim" }, { i: "jouer", q: "dehors", g: 2, er: "jou" }, { i: "chanter", q: "une chanson", g: 2, er: "chant" }, { i: "dessiner", q: "un lynx", g: 2, er: "dessin" }, { i: "regarder", q: "les étoiles", g: 2, er: "regard" },
+  { i: "manger", q: "une poire", g: 3, er: "mang", doux: "mange" }, { i: "lancer", q: "le ballon", g: 3, er: "lanc", doux: "lanç" },
+  { i: "finir", q: "le casse-tête", g: 3, ir: "fin" }, { i: "choisir", q: "un livre", g: 3, ir: "chois" }, { i: "bâtir", q: "un fort", g: 3, ir: "bât" },
+  { i: "dire", q: "la vérité", g: 4, t: { pr: "dis,dis,dit,disons,dites,disent", im: "disais,disais,disait,disions,disiez,disaient", fu: "dirai,diras,dira,dirons,direz,diront", co: "dirais,dirais,dirait,dirions,diriez,diraient", su: "dise,dises,dise,disions,disiez,disent" }, pp: "dit" },
+  { i: "prendre", q: "le train", g: 4, t: { pr: "prends,prends,prend,prenons,prenez,prennent", im: "prenais,prenais,prenait,prenions,preniez,prenaient", fu: "prendrai,prendras,prendra,prendrons,prendrez,prendront", co: "prendrais,prendrais,prendrait,prendrions,prendriez,prendraient", su: "prenne,prennes,prenne,prenions,preniez,prennent" }, pp: "pris" },
+  { i: "vouloir", q: "une tuque", g: 4, t: { pr: "veux,veux,veut,voulons,voulez,veulent", im: "voulais,voulais,voulait,voulions,vouliez,voulaient", fu: "voudrai,voudras,voudra,voudrons,voudrez,voudront", co: "voudrais,voudrais,voudrait,voudrions,voudriez,voudraient" }, pp: "voulu" },
+  { i: "pouvoir", q: "gagner", g: 4, t: { pr: "peux,peux,peut,pouvons,pouvez,peuvent", im: "pouvais,pouvais,pouvait,pouvions,pouviez,pouvaient", fu: "pourrai,pourras,pourra,pourrons,pourrez,pourront", co: "pourrais,pourrais,pourrait,pourrions,pourriez,pourraient", su: "puisse,puisses,puisse,puissions,puissiez,puissent" }, pp: "pu" },
+  { i: "voir", q: "un orignal", g: 4, t: { pr: "vois,vois,voit,voyons,voyez,voient", im: "voyais,voyais,voyait,voyions,voyiez,voyaient", fu: "verrai,verras,verra,verrons,verrez,verront", co: "verrais,verrais,verrait,verrions,verriez,verraient", su: "voie,voies,voie,voyions,voyiez,voient" }, pp: "vu" },
+  { i: "venir", q: "à la fête", g: 4, t: { pr: "viens,viens,vient,venons,venez,viennent", im: "venais,venais,venait,venions,veniez,venaient", fu: "viendrai,viendras,viendra,viendrons,viendrez,viendront", co: "viendrais,viendrais,viendrait,viendrions,viendriez,viendraient", su: "vienne,viennes,vienne,venions,veniez,viennent" } }
+];
+(function () {
+  function colle(r, t) { return t.split(",").map(function (x) { return r + x; }).join(","); }
+  VERBES.forEach(function (v) {
+    var d, a;
+    if (v.er) {
+      d = v.doux || v.er; a = v.er;
+      v.t = { pr: [a + "e", a + "es", a + "e", d + "ons", a + "ez", a + "ent"].join(","), im: [d + "ais", d + "ais", d + "ait", a + "ions", a + "iez", d + "aient"].join(","), fu: colle(v.i, "ai,as,a,ons,ez,ont"), co: colle(v.i, "ais,ais,ait,ions,iez,aient"), su: colle(a, "e,es,e,ions,iez,ent") };
+      v.pp = a + "é";
+    }
+    if (v.ir) { a = v.ir; v.t = { pr: colle(a, "is,is,it,issons,issez,issent"), im: colle(a + "iss", "ais,ais,ait,ions,iez,aient"), fu: colle(v.i, "ai,as,a,ons,ez,ont"), co: colle(v.i, "ais,ais,ait,ions,iez,aient"), su: colle(a + "iss", "e,es,e,ions,iez,ent") }; v.pp = a + "i"; }
+    Object.keys(v.t).forEach(function (k) { if (typeof v.t[k] === "string") v.t[k] = v.t[k].split(","); });
+    if (v.pp) { v.t.pc = AVOIR_F("pr").map(function (x) { return x + " " + v.pp; }); v.t.pq = AVOIR_F("im").map(function (x) { return x + " " + v.pp; }); }
+  });
+  function AVOIR_F(k) { return typeof AVOIR[k] === "string" ? AVOIR[k].split(",") : AVOIR[k]; }
+})();
+/* Temps permis par année et par nombre d'étoiles */
+var PLAN = {
+  2: { 2: [["pr"], 2], 3: [["pr", "im"], 2] },
+  3: { 1: [["pr"], 2], 2: [["pr", "im"], 3], 3: [["pc", "fu"], 3] },
+  4: { 1: [["pr", "im"], 3], 2: [["pc", "fu", "im"], 3], 3: [["pr", "fu", "pc"], 4] },
+  5: { 1: [["pr", "pc", "fu"], 3], 2: [["im", "fu", "pc"], 4], 3: [["co", "pq"], 4] },
+  6: { 1: [["im", "fu", "pc"], 4], 2: [["co", "pq"], 4], 3: [["su", "co"], 4] }
+};
+var SUJETS = [[0, "Je"], [1, "Tu"], [2, "Il"], [2, "Elle"], [2, "Mon amie"], [2, "Le gardien"], [3, "Nous"], [3, "Mon frère et moi"], [4, "Vous"], [5, "Ils"], [5, "Elles"], [5, "Les joueuses"], [5, "Mes voisins"]];
+var PERS = ["je", "tu", "il ou elle", "nous", "vous", "ils ou elles"];
+function questionConj(annee, e) {
+  var pl = PLAN[annee] && PLAN[annee][e]; if (!pl) return null;
+  var essai, v, tp, s, bon, faux, autres, k, voy = "aeiouéêèhâîy";
+  for (essai = 0; essai < 60; essai++) {
+    tp = hasard(pl[0]);
+    v = hasard(VERBES.filter(function (x) { return x.g <= pl[1] && x.t[tp]; }));
+    s = hasard(SUJETS);
+    if (s[1] === "Mon frère et moi" && annee < 5) continue;
+    bon = v.t[tp][s[0]];
+    if (s[0] === 0 && voy.indexOf(bon.charAt(0)) >= 0) continue;
+    faux = [];
+    melange(v.t[tp]).forEach(function (f) { if (f !== bon && faux.indexOf(f) < 0 && faux.length < 2 && !(s[0] === 0 && voy.indexOf(f.charAt(0)) >= 0)) faux.push(f); });
+    autres = melange(Object.keys(v.t));
+    for (k = 0; k < autres.length && faux.length < 3; k++) { var f2 = v.t[autres[k]][s[0]]; if (PLAN_CONNU(annee, autres[k]) && f2 !== bon && faux.indexOf(f2) < 0 && !(s[0] === 0 && voy.indexOf(f2.charAt(0)) >= 0)) faux.push(f2); }
+    if (faux.length < 2) continue;
+    var su = tp === "su", deb = su ? (s[0] === 2 && "IE".indexOf(s[1].charAt(0)) >= 0 || s[0] === 5 && "IE".indexOf(s[1].charAt(0)) >= 0 ? "Il faut qu'" : "Il faut que ") + s[1].charAt(0).toLowerCase() + s[1].slice(1) : s[1];
+    return { id: "c-" + v.i + tp + s[1], e: e, n: "conj", c: "Conjugue le verbe « " + v.i + " » : " + TPS[tp] + ".", p: deb + " ___ " + v.q + ".", o: [bon].concat(faux), x: (s[1].toLowerCase() === PERS[s[0]] ? "" : "« " + s[1] + " » se conjugue avec « " + PERS[s[0]] + " ». ") + "Verbe " + v.i + ", " + TPS[tp] + " : " + bon + "." };
+  }
+  return null;
+}
+function PLAN_CONNU(a, t) { return a >= 5 ? true : a >= 3 ? "pr,im,fu,pc".indexOf(t) >= 0 : "pr,im".indexOf(t) >= 0; }
+
+/* ===== 3. Sons ===== */
+var AC = null, muet = false;
+function son(quoi) {
+  if (muet) return;
+  try {
+    if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === "suspended") AC.resume();
+    var t = AC.currentTime;
+    var note = function (f, d, dt, type, vol) { var o = AC.createOscillator(), g = AC.createGain(); o.type = type || "triangle"; o.frequency.setValueAtTime(f, t + dt); g.gain.setValueAtTime(0.0001, t + dt); g.gain.linearRampToValueAtTime(vol || 0.16, t + dt + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dt + d); o.connect(g); g.connect(AC.destination); o.start(t + dt); o.stop(t + dt + d + 0.05); };
+    var bruit = function (d, f, vol, monte) { var n = Math.floor(AC.sampleRate * d), b = AC.createBuffer(1, n, AC.sampleRate), c = b.getChannelData(0), i; for (i = 0; i < n; i++) c[i] = Math.random() * 2 - 1; var s = AC.createBufferSource(), q = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = b; q.type = "bandpass"; q.frequency.value = f; q.Q.value = 0.8; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + (monte || 0.01)); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(q); q.connect(g); g.connect(AC.destination); s.start(); };
+    if (quoi === "pied") { bruit(0.12, 240, 0.5); note(120, 0.12, 0, "sine", 0.3); }
+    if (quoi === "bon") { note(523, 0.16, 0); note(659, 0.16, 0.09); note(784, 0.3, 0.18); }
+    if (quoi === "faux") { note(247, 0.2, 0); note(196, 0.34, 0.15); }
+    if (quoi === "sifflet") { note(2350, 0.13, 0, "square", 0.035); note(2350, 0.4, 0.19, "square", 0.035); }
+    if (quoi === "but") { bruit(2.2, 900, 0.32, 0.25); [523, 659, 784, 1047, 784, 1047].forEach(function (f, i) { note(f, 0.26, i * 0.13, "triangle", 0.2); }); }
+    if (quoi === "oh") { bruit(1, 420, 0.24, 0.15); note(220, 0.5, 0, "sine", 0.12); }
+    if (quoi === "carte") note(420, 0.07, 0, "triangle", 0.09);
+  } catch (err) { /* pas de son sur cet appareil */ }
+}
+var VOIX = null;
+function chercheVoix() { if (!window.speechSynthesis) return; var v = speechSynthesis.getVoices().filter(function (x) { return x.lang.toLowerCase().indexOf("fr") === 0; }); VOIX = v.filter(function (x) { return x.lang.toLowerCase().indexOf("ca") > 0; })[0] || v[0] || null; $("lire").hidden = !VOIX; }
+if (window.speechSynthesis) { chercheVoix(); speechSynthesis.onvoiceschanged = chercheVoix; }
+
+/* ===== 4. Dessin : le terrain, le ciel, les animaux ===== */
+var cv = $("terrain"), cx = cv.getContext("2d"), W = 0, H = 0, D = 1, S = 40, OX = 0, OY = 0, fond = null;
+var COL = 11, RAN = 7, vue = "menu";
+function px(c) { return OX + (c + 0.5) * S; }
+function py(r) { return OY + (r + 0.5) * S; }
+function alea(n) { var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+function rond(g, x, y, r, c) { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+function ovale(g, x, y, a, b, c, rot) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, rot || 0, 0, 7); g.fill(); }
+function boite(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+var ILE = [[0.2, -1.9], [3, -1.9], [3, -2.5], [8, -2.5], [8, -1.9], [10.8, -1.9], [10.8, -1.2], [12.4, -1.2], [12.4, 5.2], [11.9, 5.2], [11.9, 8.1], [8.6, 8.1], [8.6, 8.5], [3.4, 8.5], [3.4, 8.1], [-0.9, 8.1], [-0.9, 5.2], [-1.4, 5.2], [-1.4, -1.2], [0.2, -1.2]];
+function cheminIle(g, dy) { var i, n = ILE.length, a, b, m = function (p, q) { return [OX + (p[0] + q[0]) / 2 * S, OY + (p[1] + q[1]) / 2 * S + dy]; }; a = m(ILE[n - 1], ILE[0]); g.beginPath(); g.moveTo(a[0], a[1]); for (i = 0; i < n; i++) { b = m(ILE[i], ILE[(i + 1) % n]); g.arcTo(OX + ILE[i][0] * S, OY + ILE[i][1] * S + dy, b[0], b[1], S * 0.32); g.lineTo(b[0], b[1]); } g.closePath(); }
+function nuage(g, x, y, t) {
+  [["#e9927f", 0.16], ["#fff3dc", 0]].forEach(function (k) { [[0, 0, 1], [0.95, -0.35, 1.15], [2.1, -0.1, 1.05], [3, 0.22, 0.75], [-0.85, 0.28, 0.7]].forEach(function (b) { rond(g, x + b[0] * t, y + (b[1] + k[1]) * t, b[2] * t * 0.72, k[0]); }); });
+  [[0.8, -0.55, 0.4], [2, -0.3, 0.34]].forEach(function (b) { rond(g, x + b[0] * t, y + b[1] * t, b[2] * t, "#fffdf3"); });
+}
+function erable(g, x, y, t, n) {
+  var C = [["#b4312a", "#dc4a33", "#f47a4d"], ["#c55a17", "#ee8327", "#ffb04c"], ["#c98b16", "#f0b42f", "#ffd96b"]][n % 3];
+  ovale(g, x + t * 0.14, y + t * 0.06, t * 0.55, t * 0.16, "#1d5a3266");
+  g.fillStyle = "#6d3f26"; g.beginPath(); g.moveTo(x - t * 0.1, y + t * 0.05); g.lineTo(x - t * 0.05, y - t * 0.6); g.lineTo(x + t * 0.06, y - t * 0.6); g.lineTo(x + t * 0.11, y + t * 0.05); g.fill();
+  [[0, 0.06], [1, 0]].forEach(function (k) { [[-0.34, -0.55, 0.3], [0.34, -0.52, 0.3], [0, -0.5, 0.36], [-0.2, -0.88, 0.3], [0.2, -0.9, 0.31], [0, -1.12, 0.24]].forEach(function (b) { rond(g, x + b[0] * t, y + (b[1] + k[1]) * t, b[2] * t, C[k[0]]); }); });
+  [[-0.27, -0.99, 0.15], [0.1, -1.12, 0.15], [-0.42, -0.65, 0.12], [0.24, -0.74, 0.13]].forEach(function (b) { rond(g, x + b[0] * t, y + b[1] * t, b[2] * t, C[2]); });
+}
+function sapin(g, x, y, t) {
+  ovale(g, x + t * 0.12, y + t * 0.05, t * 0.45, t * 0.13, "#1d5a3266"); g.fillStyle = "#5b3622"; g.fillRect(x - t * 0.06, y - t * 0.25, t * 0.12, t * 0.28);
+  [0, 1, 2].forEach(function (i) { var h = y - t * (0.18 + i * 0.34), l = t * (0.46 - i * 0.1); g.fillStyle = "#1f6b50"; g.beginPath(); g.moveTo(x - l, h); g.quadraticCurveTo(x, h + t * 0.13, x + l, h); g.lineTo(x, h - t * 0.56); g.fill(); g.fillStyle = "#3a9169"; g.beginPath(); g.moveTo(x - l, h); g.quadraticCurveTo(x - l * 0.4, h + t * 0.07, x - l * 0.1, h + t * 0.05); g.lineTo(x, h - t * 0.56); g.fill(); });
+}
+function citrouille(g, x, y, t) { ovale(g, x + t * 0.1, y + t * 0.18, t * 0.5, t * 0.14, "#1d5a3255"); ovale(g, x - t * 0.2, y, t * 0.24, t * 0.24, "#d9691f"); ovale(g, x + t * 0.2, y, t * 0.24, t * 0.24, "#c65a18"); ovale(g, x, y, t * 0.22, t * 0.27, "#f08a2c"); g.fillStyle = "#40682d"; g.fillRect(x - t * 0.04, y - t * 0.38, t * 0.09, t * 0.15); }
+function filet(g, cote) {
+  var x0 = cote ? OX + COL * S : OX - 0.95 * S, y0 = OY + 2 * S, w = 0.95 * S, h = 3 * S, i;
+  g.fillStyle = "#1d5a3255"; g.fillRect(x0 + S * 0.05, y0 + S * 0.12, w, h); g.fillStyle = "#ffffff2e"; g.fillRect(x0, y0, w, h);
+  g.strokeStyle = "#ffffffaa"; g.lineWidth = Math.max(1, S * 0.03); g.beginPath(); for (i = 1; i < 5; i++) { g.moveTo(x0 + w * i / 5, y0); g.lineTo(x0 + w * i / 5, y0 + h); } for (i = 1; i < 14; i++) { g.moveTo(x0, y0 + h * i / 14); g.lineTo(x0 + w, y0 + h * i / 14); } g.stroke();
+  g.strokeStyle = "#fff"; g.lineWidth = S * 0.13; g.lineCap = "round"; g.lineJoin = "round"; g.beginPath(); var xa = cote ? x0 : x0 + w, xb = cote ? x0 + w : x0; g.moveTo(xa, y0); g.lineTo(xb, y0); g.lineTo(xb, y0 + h); g.lineTo(xa, y0 + h); g.stroke();
+  rond(g, xa, y0, S * 0.12, cote ? "#2468a8" : "#d8412f"); rond(g, xa, y0 + h, S * 0.12, cote ? "#2468a8" : "#d8412f");
+}
+function peindre() {
+  fond = document.createElement("canvas"); fond.width = W * D; fond.height = H * D; var g = fond.getContext("2d"), i, j, k; g.scale(D, D);
+  var ciel = g.createLinearGradient(0, 0, 0, H); ciel.addColorStop(0, "#5fa9c6"); ciel.addColorStop(0.55, "#a9d2cf"); ciel.addColorStop(0.82, "#ffd9ae"); ciel.addColorStop(1, "#ffbd96"); g.fillStyle = ciel; g.fillRect(0, 0, W, H);
+  g.lineCap = "round"; for (i = 0; i < 260; i++) { g.strokeStyle = i % 2 ? "#ffffff17" : "#2d7fa014"; g.lineWidth = 3 + alea(i) * 9; var x = alea(i + 9) * W, y = alea(i + 77) * H, l = 30 + alea(i + 5) * 110; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y - 9, x + l, y - 2); g.stroke(); }
+  var tn = Math.max(26, Math.min(W, H) * 0.075); [[0.03, 0.2, 1], [0.86, 0.15, 1.15], [0.8, 0.72, 1.35], [0.02, 0.7, 1.3], [0.46, 0.05, 0.7]].forEach(function (n) { nuage(g, n[0] * W, n[1] * H, tn * n[2]); });
+  cheminIle(g, S * 0.62); g.fillStyle = "#6b3f38"; g.fill(); cheminIle(g, S * 0.42); g.fillStyle = "#a5613f"; g.fill(); cheminIle(g, S * 0.2); g.fillStyle = "#2c7a43"; g.fill();
+  cheminIle(g, 0); g.fillStyle = "#3f9a4c"; g.fill(); g.save(); g.clip();
+  for (i = 0; i < 420; i++) { g.strokeStyle = i % 3 ? "#5db35a88" : "#2f844499"; g.lineWidth = S * 0.05; var hx = OX + (alea(i + 3) * 14 - 1.5) * S, hy = OY + (alea(i + 41) * 11.5 - 2.6) * S; g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx + S * 0.05, hy - S * 0.16); g.moveTo(hx + S * 0.08, hy); g.lineTo(hx + S * 0.17, hy - S * 0.12); g.stroke(); }
+  for (i = 0; i < COL; i++) for (j = 0; j < RAN; j++) { g.fillStyle = i % 2 ? (j % 2 ? "#7cc455" : "#76be51") : (j % 2 ? "#8dd062" : "#87ca5d"); g.fillRect(OX + i * S, OY + j * S, S + 0.6, S + 0.6); }
+  for (i = 0; i < 230; i++) { ovale(g, OX + alea(i + 600) * COL * S, OY + alea(i + 900) * RAN * S, S * (0.06 + alea(i) * 0.24), S * 0.035, i % 2 ? "#ffffff1c" : "#2f84441f", -0.15); }
+  g.strokeStyle = "#fffbe9"; g.lineWidth = Math.max(2, S * 0.075); g.lineJoin = "round"; g.strokeRect(OX, OY, COL * S, RAN * S); g.beginPath(); g.moveTo(OX + 5.5 * S, OY); g.lineTo(OX + 5.5 * S, OY + RAN * S); g.stroke(); g.beginPath(); g.arc(OX + 5.5 * S, OY + 3.5 * S, S * 1.15, 0, 7); g.stroke(); rond(g, OX + 5.5 * S, OY + 3.5 * S, S * 0.1, "#fffbe9");
+  g.strokeRect(OX, OY + S, 2 * S, 5 * S); g.strokeRect(OX + 9 * S, OY + S, 2 * S, 5 * S);
+  g.restore(); filet(g, 0); filet(g, 1);
+  [[0, 0], [COL, 0], [0, RAN], [COL, RAN]].forEach(function (c) { var fx = OX + c[0] * S, fy = OY + c[1] * S; g.strokeStyle = "#fff"; g.lineWidth = S * 0.06; g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx, fy - S * 0.62); g.stroke(); g.fillStyle = "#f6b73c"; g.beginPath(); g.moveTo(fx, fy - S * 0.64); g.lineTo(fx + S * 0.34, fy - S * 0.5); g.lineTo(fx, fy - S * 0.36); g.fill(); });
+  /* gradin */
+  var bx = OX + 3.2 * S, bw = 4.6 * S; g.fillStyle = "#1d5a3255"; g.fillRect(bx + S * 0.1, OY - 0.4 * S, bw, S * 0.14); [["#a96b3d", -1.55, 0.55], ["#c98d57", -1.03, 0.6]].forEach(function (b) { g.fillStyle = b[0]; boite(g, bx, OY + b[1] * S, bw, b[2] * S, S * 0.09); g.fill(); g.fillStyle = "#ffffff33"; g.fillRect(bx + S * 0.08, OY + b[1] * S + S * 0.05, bw - S * 0.16, S * 0.07); });
+  [[-1.0, -0.55, 0], [0.7, -0.75, 1], [1.7, -0.7, 0], [9.3, -0.75, 2], [10.2, -0.7, 0], [11.75, -0.3, 1], [-0.85, 0.7, 2], [11.8, 1.1, 0], [-0.4, 7.72, 1], [0.8, 7.95, 0], [10.4, 7.95, 2], [11.4, 7.7, 1]].forEach(function (a) { erable(g, OX + (a[0] + 0.1) * S, OY + (a[1] + 0.05) * S, S * 0.95, a[2]); });
+  [[2.6, -0.65], [8.4, -0.65], [2, 7.95], [9.2, 7.95]].forEach(function (a) { sapin(g, OX + a[0] * S, OY + a[1] * S, S); });
+  [[4.2, 8.05], [4.8, 8.15], [7.1, 8.1]].forEach(function (a) { citrouille(g, OX + a[0] * S, OY + a[1] * S, S * 0.6); });
+  for (i = 0; i < 60; i++) { var a2 = alea(i + 50) * 6.28, lx = OX + (alea(i + 200) * 12.4 - 0.7) * S, ly = OY + (i % 2 ? 7.25 + alea(i) * 0.6 : -0.25 - alea(i) * 0.5) * S; g.save(); g.translate(lx, ly); g.rotate(a2); ovale(g, 0, 0, S * 0.08, S * 0.045, ["#e2532f", "#f6b73c", "#f08a2c"][i % 3]); g.restore(); }
+}
+var ANIM = {
+  castor: ["#9a6238", "#74452a", "#e6c39a"], renard: ["#e8752c", "#b9511d", "#fff1da"], orignal: ["#8a6246", "#65432f", "#c9a585"], lievre: ["#efe5d6", "#c9b8a2", "#ffffff"], ours: ["#6f4a34", "#4f3224", "#caa07a"], loutre: ["#8b5b43", "#653d2c", "#ead2b4"], harfang: ["#f7f4ea", "#cfcaba", "#ffffff"], huard: ["#2d3a45", "#1a242c", "#f2f2f2"],
+  raton: ["#9aa0a3", "#6d7478", "#eceeea"], corneille: ["#38404d", "#222833", "#4b5564"], moufette: ["#353238", "#1f1d22", "#ffffff"], loup: ["#8596a8", "#5e6d7e", "#eef2f2"]
+};
+function animal(g, x, y, t, esp, maillot, o) {
+  o = o || {}; var C = ANIM[esp], b = o.saut || 0, pas = o.pas || 0, yy = y - b * t, i, s;
+  ovale(g, x, y + t * 0.36, t * (0.33 - b * 0.1), t * 0.1, "#1d4a2a66");
+  ovale(g, x - t * 0.12, yy + t * 0.33 - Math.max(0, pas) * t * 0.1, t * 0.1, t * 0.065, "#3a2318"); ovale(g, x + t * 0.12, yy + t * 0.33 + Math.min(0, pas) * t * 0.1, t * 0.1, t * 0.065, "#3a2318");
+  /* oreilles et bois derrière la tête */
+  var hx = x + (o.dir || 0) * t * 0.03, hy = yy - t * 0.2, R = t * 0.29;
+  for (i = 0; i < 2; i++) {
+    s = i ? 1 : -1;
+    if (esp === "lievre") { ovale(g, hx + s * R * 0.45, hy - R * 1.35, R * 0.24, R * 0.72, C[1], s * 0.16); ovale(g, hx + s * R * 0.45, hy - R * 1.3, R * 0.12, R * 0.5, "#f1a9a0", s * 0.16); }
+    else if (esp === "renard" || esp === "loup") { g.fillStyle = C[1]; g.beginPath(); g.moveTo(hx + s * R * 0.2, hy - R * 0.7); g.lineTo(hx + s * R * 0.85, hy - R * 1.55); g.lineTo(hx + s * R * 1.02, hy - R * 0.3); g.fill(); g.fillStyle = C[2]; g.beginPath(); g.moveTo(hx + s * R * 0.5, hy - R * 0.7); g.lineTo(hx + s * R * 0.8, hy - R * 1.2); g.lineTo(hx + s * R * 0.88, hy - R * 0.5); g.fill(); }
+    else if (esp === "orignal") { g.strokeStyle = "#e7c795"; g.lineWidth = R * 0.27; g.lineCap = "round"; g.beginPath(); g.moveTo(hx + s * R * 0.4, hy - R * 0.7); g.quadraticCurveTo(hx + s * R * 1.1, hy - R * 0.9, hx + s * R * 1.35, hy - R * 1.4); g.moveTo(hx + s * R * 0.95, hy - R * 0.95); g.lineTo(hx + s * R * 0.8, hy - R * 1.45); g.moveTo(hx + s * R * 1.12, hy - R * 1.02); g.lineTo(hx + s * R * 1.65, hy - R * 1.05); g.stroke(); }
+    else if (esp !== "harfang" && esp !== "corneille" && esp !== "huard") { var pt = esp === "loutre" ? 0.6 : 1; rond(g, hx + s * R * (pt < 1 ? 0.92 : 0.75), hy - R * (pt < 1 ? 0.45 : 0.72), R * 0.34 * pt, C[1]); rond(g, hx + s * R * (pt < 1 ? 0.92 : 0.75), hy - R * (pt < 1 ? 0.43 : 0.68), R * 0.17 * pt, C[2]); }
+  }
+  /* chandail */
+  g.fillStyle = maillot; boite(g, x - t * 0.23, yy - t * 0.03, t * 0.46, t * 0.35, t * 0.13); g.fill(); g.save(); g.clip(); g.fillStyle = "#00000022"; g.fillRect(x + t * 0.08, yy - t * 0.1, t * 0.3, t * 0.5); g.fillStyle = "#ffffffd8"; g.fillRect(x - t * 0.3, yy + t * 0.13, t * 0.6, t * 0.055); g.restore();
+  /* tête */
+  rond(g, hx, hy, R, C[0]); g.save(); g.beginPath(); g.arc(hx, hy, R, 0, 7); g.clip(); ovale(g, hx + R * 0.75, hy + R * 0.35, R * 0.75, R, C[1] + "88"); ovale(g, hx - R * 0.35, hy - R * 0.55, R * 0.45, R * 0.25, "#ffffff2e", -0.4);
+  if (esp === "raton") ovale(g, hx, hy - R * 0.02, R * 0.95, R * 0.3, "#3d4246");
+  if (esp === "moufette") { g.fillStyle = "#fff"; g.fillRect(hx - R * 0.17, hy - R, R * 0.34, R * 0.95); }
+  if (esp === "renard" || esp === "loup") { ovale(g, hx - R * 0.6, hy + R * 0.55, R * 0.6, R * 0.5, C[2]); ovale(g, hx + R * 0.6, hy + R * 0.55, R * 0.6, R * 0.5, C[2]); }
+  if (esp === "loutre") ovale(g, hx, hy + R * 0.72, R * 0.95, R * 0.62, C[2]);
+  if (esp === "harfang") { [[-0.5, -0.65], [0, -0.8], [0.5, -0.65], [-0.2, -0.5], [0.25, -0.5]].forEach(function (p) { ovale(g, hx + p[0] * R, hy + p[1] * R, R * 0.09, R * 0.05, "#8f8a7c"); }); }
+  if (esp === "huard") ovale(g, hx, hy + R * 0.95, R * 0.8, R * 0.22, "#fff");
+  g.restore();
+  var oy = hy - R * 0.05, oe = R * 0.42, dx = (o.dir || 0) * R * 0.1, clair = esp === "corneille" || esp === "moufette" || esp === "raton" || esp === "huard";
+  for (i = 0; i < 2; i++) { s = i ? 1 : -1; if (o.cligne) { g.strokeStyle = clair ? "#fff" : "#2a1a12"; g.lineWidth = R * 0.12; g.beginPath(); g.moveTo(hx + dx + s * oe - R * 0.13, oy); g.lineTo(hx + dx + s * oe + R * 0.13, oy); g.stroke(); } else { if (clair) rond(g, hx + dx + s * oe, oy, R * 0.21, esp === "huard" ? "#e2412f" : "#fff"); if (esp === "harfang") rond(g, hx + dx + s * oe, oy, R * 0.25, "#f6b73c"); rond(g, hx + dx + s * oe, oy, R * 0.14, "#2a1a12"); rond(g, hx + dx + s * oe - R * 0.045, oy - R * 0.05, R * 0.05, "#fff"); } }
+  if (esp === "harfang" || esp === "corneille" || esp === "huard") { g.fillStyle = esp === "huard" ? "#10161b" : esp === "harfang" ? "#3a3530" : "#f0a63a"; g.beginPath(); g.moveTo(hx + dx - R * 0.18, hy + R * 0.22); g.lineTo(hx + dx + R * 0.18, hy + R * 0.22); g.lineTo(hx + dx, hy + R * 0.66); g.fill(); }
+  else { ovale(g, hx + dx, hy + R * (esp === "orignal" ? 0.55 : 0.45), R * (esp === "orignal" ? 0.52 : 0.36), R * (esp === "orignal" ? 0.42 : 0.28), C[2]); ovale(g, hx + dx, hy + R * 0.33, R * 0.14, R * 0.1, "#2a1a12"); if (esp === "castor") { g.fillStyle = "#fff"; g.fillRect(hx + dx - R * 0.12, hy + R * 0.6, R * 0.24, R * 0.24); } }
+}
+function dessineBallon(g, x, y, r, a) { rond(g, x, y, r, "#3a2318"); rond(g, x, y, r * 0.88, "#fffdf6"); g.save(); g.beginPath(); g.arc(x, y, r * 0.88, 0, 7); g.clip(); g.translate(x, y); g.rotate(a); var i; for (i = 0; i < 6; i++) { var t = i * 1.2566, d = i === 5 ? 0 : r * 0.82; rond(g, Math.cos(t) * d, Math.sin(t) * d, r * 0.27, "#3a2318"); } g.restore(); }
+
+/* ===== 5. Scène animée ===== */
+var joueurs = [], ballon = { x: 5, y: 3, h: 0, a: 0, porteur: null }, vol = null, cibles = [], lignes = [], confettis = [], feuilles = [], foule = [], joie = 0, tempsMs = 0;
+var EQ = [{ nom: "Rouges", coul: "#d8412f", esp: ["castor", "renard", "orignal", "lievre", "ours"] }, { nom: "Bleus", coul: "#2468a8", esp: ["raton", "raton", "raton", "raton", "raton"] }];
+function equipes() { joueurs = []; [0, 1].forEach(function (e) { EQ[e].esp.forEach(function (s, i) { var c = [0, 3, 4, 4, 5][i], r = [3, 3, 1, 5, 3][i]; if (e) c = 10 - c + (i === 4 ? 1 : 0); joueurs.push({ e: e, i: i, esp: s, x: c, y: r, tx: c, ty: r, ph: Math.random() * 9 }); }); }); }
+for (var ifo = 0; ifo < 11; ifo++) foule.push({ esp: ["lievre", "harfang", "loutre", "ours", "huard", "castor", "renard", "moufette", "lievre", "loup", "loutre"][ifo], x: 3.6 + (ifo % 6) * 0.78 + (ifo > 5 ? 0.36 : 0), y: ifo > 5 ? -0.95 : -1.5, ph: ifo * 1.7, c: ["#f6b73c", "#d8412f", "#2f8a4e", "#2468a8", "#fff6e2"][ifo % 5] });
+for (var ife = 0; ife < 16; ife++) feuilles.push({ x: Math.random(), y: Math.random(), v: 0.012 + Math.random() * 0.02, p: Math.random() * 6, c: ["#e2532f", "#f6b73c", "#f08a2c"][ife % 3] });
+function dispose() {
+  W = innerWidth; H = innerHeight; D = Math.min(2, window.devicePixelRatio || 1); cv.width = W * D; cv.height = H * D;
+  var haut = vue === "menu" ? 10 : 66, bas = vue === "menu" ? 10 : $("banc").offsetHeight || 170, l = W, x0 = 0;
+  if (vue === "menu" && W > 900) l = W - Math.min(600, W * 0.5) - 20;
+  if (vue === "menu" && W <= 900) bas = H * 0.72;
+  var hh = vue === "menu" ? 11.6 : 10.3; S = Math.max(16, Math.min(l * 0.96 / 14.3, (H - haut - bas - 12) / hh)); OX = x0 + (l - COL * S) / 2; OY = haut + (H - haut - bas - hh * S) / 2 + 2.55 * S; if (vue === "menu" && W <= 900) OY = 2.9 * S + 8;
+  peindre();
+}
+function boucle(ms) {
+  var dt = Math.min(50, ms - tempsMs) / 1000; tempsMs = ms; avance(dt, ms); dessine(ms); requestAnimationFrame(boucle);
+}
+function avance(dt, ms) {
+  joueurs.forEach(function (j) { var dx = j.tx - j.x, dy = j.ty - j.y, d = Math.sqrt(dx * dx + dy * dy), v = 5.4 * dt; j.court = d > 0.04; if (d <= v || CALME) { j.x = j.tx; j.y = j.ty; } else { j.x += dx / d * v; j.y += dy / d * v; } });
+  if (vol) { vol.t += dt / vol.d; if (CALME) vol.t = 1; var t = Math.min(1, vol.t); ballon.x = vol.x0 + (vol.x1 - vol.x0) * t; ballon.y = vol.y0 + (vol.y1 - vol.y0) * t; ballon.h = Math.sin(t * Math.PI) * vol.arc; ballon.a += dt * 11; if (vol.t >= 1) { var f = vol.fin; ballon.h = 0; vol = null; if (f) f(); } }
+  else if (ballon.porteur) { var p = ballon.porteur, s = p.e ? -1 : 1; ballon.x += (p.x + s * 0.34 - ballon.x) * Math.min(1, dt * 14); ballon.y += (p.y + 0.27 - ballon.y) * Math.min(1, dt * 14); if (p.court) ballon.a += dt * 9; }
+  if (joie > 0) joie -= dt;
+  confettis = confettis.filter(function (c) { c.vy += dt * 420; c.x += c.vx * dt; c.y += c.vy * dt; c.a += dt * c.va; return c.y < H + 20; });
+  if (!CALME) feuilles.forEach(function (f) { f.y += f.v * dt * 2; f.x += Math.sin(ms / 1600 + f.p) * dt * 0.02 - dt * 0.008; if (f.y > 1.03) { f.y = -0.03; f.x = Math.random() * 1.1; } if (f.x < -0.05) f.x = 1.05; });
+}
+function dessine(ms) {
+  var g = cx, i; g.setTransform(D, 0, 0, D, 0, 0); g.drawImage(fond, 0, 0, W, H);
+  foule.forEach(function (f) { animal(g, px(f.x - 0.5), py(f.y - 0.2), S * 0.66, f.esp, f.c, { saut: joie > 0 && !CALME ? Math.abs(Math.sin(ms / 130 + f.ph)) * 0.35 : 0, cligne: (ms / 1000 + f.ph * 3) % 5 < 0.13 }); });
+  g.lineCap = "round"; lignes.forEach(function (l) { g.strokeStyle = l.bloque ? "#c22a1b" : "#ffffffd0"; g.lineWidth = Math.max(2, S * 0.07); g.setLineDash([S * 0.14, S * 0.19]); g.lineDashOffset = CALME ? 0 : -ms / 45; g.beginPath(); g.moveTo(px(l.x0), py(l.y0)); g.quadraticCurveTo(px((l.x0 + l.x1) / 2), py((l.y0 + l.y1) / 2) - (l.haut ? S * 1.2 : 0), px(l.x1), py(l.y1)); g.stroke(); g.setLineDash([]); });
+  cibles.forEach(function (c) { if (c.off) return; var p = CALME ? 1 : 1 + Math.sin(ms / 260) * 0.07, x = px(c.x), y = py(c.y) + (c.but ? 0 : S * 0.3); g.strokeStyle = "#fff"; g.lineWidth = S * 0.17; g.beginPath(); g.ellipse(x, y, S * 0.47 * p, S * (c.but ? 0.47 : 0.25) * p, 0, 0, 7); g.stroke(); g.strokeStyle = c.coul; g.lineWidth = S * 0.09; g.stroke(); });
+  var tous = joueurs.slice().sort(function (a, b) { return a.y - b.y; });
+  tous.forEach(function (j) { var porte = ballon.porteur === j && !vol; if (porte) { g.strokeStyle = "#ffe08f"; g.lineWidth = S * 0.08; g.beginPath(); g.ellipse(px(j.x), py(j.y) + S * 0.3, S * 0.42, S * 0.2, 0, 0, 7); g.stroke(); } animal(g, px(j.x), py(j.y) - S * 0.06, S * 1.3, j.esp, EQ[j.e].coul, { dir: j.e ? -1 : 1, saut: CALME ? 0 : j.court ? Math.abs(Math.sin(ms / 85 + j.ph)) * 0.09 : j.fete && joie > 0 ? Math.abs(Math.sin(ms / 120 + j.ph)) * 0.4 : Math.abs(Math.sin(ms / 480 + j.ph)) * 0.02, pas: j.court ? Math.sin(ms / 85 + j.ph) : 0, cligne: (ms / 1000 + j.ph) % 4.3 < 0.12 }); });
+  if (!vol || ballon.h < 9) { ovale(g, px(ballon.x), py(ballon.y) + S * 0.14, S * 0.16, S * 0.06, "#1d4a2a77"); dessineBallon(g, px(ballon.x), py(ballon.y) - ballon.h * S, S * 0.17, ballon.a); }
+  cibles.forEach(function (c) { if (c.off) return; var x = px(c.x), y = py(c.y) - S * (c.but ? 0.75 : c.act && c.act.m ? 1.02 : 0.5), t = Math.max(6, S * 0.13); g.fillStyle = "#3a2318"; boite(g, x - t * (c.e * 1.15 + 0.5), y - t * 1.4, t * (c.e * 2.3 + 1), t * 2.8, t * 1.2); g.fill(); for (i = 0; i < c.e; i++) etoile(g, x + (i - (c.e - 1) / 2) * t * 2.25, y, t * 1.05); });
+  feuilles.forEach(function (f) { g.save(); g.translate(f.x * W, f.y * H); g.rotate(Math.sin(ms / 700 + f.p) * 1.2); ovale(g, 0, 0, 7, 4, f.c); g.restore(); });
+  confettis.forEach(function (c) { g.save(); g.translate(c.x, c.y); g.rotate(c.a); g.fillStyle = c.c; g.fillRect(-5, -3, 10, 6); g.restore(); });
+}
+function etoile(g, x, y, r) { var i, a; g.fillStyle = "#f6b73c"; g.beginPath(); for (i = 0; i < 10; i++) { a = -Math.PI / 2 + i * Math.PI / 5; var q = i % 2 ? r * 0.48 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.fill(); }
+function lance(x, y, arc, fin) { var d = Math.sqrt(Math.pow(x - ballon.x, 2) + Math.pow(y - ballon.y, 2)); ballon.porteur = null; vol = { x0: ballon.x, y0: ballon.y, x1: x, y1: y, arc: arc, d: 0.28 + d * 0.085, t: 0, fin: fin }; son("pied"); }
+function fete(e) { var i; joie = 2.4; joueurs.forEach(function (j) { j.fete = j.e === e; }); if (CALME) return; for (i = 0; i < 130; i++) confettis.push({ x: W * (0.2 + Math.random() * 0.6), y: H * 0.35, vx: (Math.random() - 0.5) * 620, vy: -Math.random() * 520 - 80, a: Math.random() * 6, va: Math.random() * 12 - 6, c: [EQ[e].coul, "#f6b73c", "#fff6e2", "#2f8a4e"][i % 4] }); }
+
+/* ===== 6. État du match ===== */
+var ATOUTS = {
+  lievre: ["Le Lièvre", "Passe courte et sprint : une case de plus."], renard: ["Le Renard", "La feinte coûte une étoile de moins."], ours: ["L'Ours", "Le tir de loin coûte une étoile de moins."], huard: ["Le Huard", "Personne ne bloque la longue passe."],
+  castor: ["Le Castor", "Une deuxième chance au but par match."], orignal: ["L'Orignal", "Marquer une seule fois suffit pour ravoir le ballon."], harfang: ["Le Harfang", "Deux coups de pouce de plus par match."], loutre: ["La Loutre", "Une fois par match, tu gardes le ballon après une erreur."]
+};
+var ADV = [["Ratons de la ruelle", "raton", "#2468a8", 7], ["Corneilles du clocher", "corneille", "#7b4aa0", 7], ["Moufettes de minuit", "moufette", "#18857c", 6], ["Loups de la baie", "loup", "#c06a12", 5]];
+var REG = { qui: 1, a0: 5, a1: 5, mode: "strat", non: {} }, TOUR = null, G = null;
+try { var m0 = JSON.parse(localStorage.getItem("passe-accorde-1") || "null"); if (m0) { Object.keys(REG).forEach(function (k) { if (m0.reg && m0.reg[k] !== undefined) REG[k] = m0.reg[k]; }); TOUR = m0.tour || null; muet = !!m0.muet; } } catch (e1) { /* stockage indisponible */ }
+function garde() { try { localStorage.setItem("passe-accorde-1", JSON.stringify({ reg: REG, tour: TOUR, muet: muet })); } catch (e2) { /* rien */ } }
+function jeton() { var g = G; return function (f) { return function () { if (G === g && G) f(); }; }; }
+function apres(ms, f) { setTimeout(jeton()(f), CALME ? Math.min(ms, 500) : ms); }
+
+function commence() {
+  var t = REG.mode === "tournoi" && REG.qui === 1, a = t ? ADV[TOUR.m] : ADV[0];
+  if (REG.qui === 2) EQ[1] = { nom: "Bleus", coul: "#2468a8", esp: ["loutre", "harfang", "loup", "lievre", "ours"] };
+  else EQ[1] = { nom: a[0], coul: a[2], esp: [a[1], a[1], a[1], a[1], a[1]] };
+  EQ[0] = { nom: REG.qui === 2 ? "Rouges" : "Ton équipe", coul: "#d8412f", esp: ["castor", "renard", "orignal", "lievre", "ours"] };
+  G = { duo: REG.qui === 2, mode: REG.mode, tour: t, portee: a[3], max: REG.mode === "eclair" ? 12 : t ? 16 : REG.qui === 2 ? 24 : 20, q: 0, pts: [0, 0], pouce: [1, 1], serie: [0, 0], atouts: t ? TOUR.at : [], usage: {}, bilan: [{}, {}], rate: [], vus: {}, pression: 0, tirs: null, mi: false, sup: 0, arrets: [1, 1] };
+  if (a_("harfang")) G.pouce[0] += 2;
+  $("menu").hidden = true; $("fin").hidden = true; $("haut").hidden = false; $("banc").hidden = false; vue = "match"; cartes([]); equipes(); score(); dispose();
+  son("sifflet"); cri(t ? "Match " + (TOUR.m + 1) : "Au jeu!", t ? "contre les " + EQ[1].nom : "", 1500); engage(0);
+}
+function a_(n) { return G.atouts.indexOf(n) >= 0; }
+function score() {
+  [0, 1].forEach(function (e) { $("c" + e).style.background = EQ[e].coul; $("n" + e).textContent = EQ[e].nom; $("p" + e).textContent = G.pts[e]; });
+  var f = Math.min(1, G.q / G.max); $("minute").textContent = G.tirs ? "Tirs au but" : f >= 1 ? "Arrêts de jeu" : Math.round(f * 90) + " min"; $("barre").style.width = f * 100 + "%"; siffle();
+}
+function siffle() { var e = G.duo ? G.eq || 0 : 0, s = "", i; for (i = 0; i < 4; i++) s += "<i class='" + (i < G.pouce[e] ? "on" : "") + "'></i>"; $("siffle").innerHTML = s; $("atouts").innerHTML = G.atouts.map(function (a) { return "<span title='" + esc(ATOUTS[a][1]).split("'").join("") + "'>" + esc(ATOUTS[a][0]) + "</span>"; }).join(""); }
+function message(t) { $("mot").textContent = typo(t); }
+function cri(t, s, d) { var x = $("cri"); if (x) x.remove(); x = document.createElement("div"); x.id = "cri"; x.textContent = typo(t); if (s) { var m = document.createElement("small"); m.textContent = typo(s); x.appendChild(m); } document.body.appendChild(x); setTimeout(function () { x.remove(); }, d || 1500); }
+
+/* Placement : a = avancée de l'équipe au ballon, de 0 (son but) à 10 (le but adverse) */
+function col(e, a) { return e ? 10 - a : a; }
+function engage(e) { G.eq = e; G.a = 4; G.r = 3; G.libre = false; G.pression = 0; G.sup = 0; place(); ballon.porteur = null; vol = null; ballon.x = 5; ballon.y = 3; ballon.porteur = G.porteur; apres(1500, tour); }
+function place(porteur) {
+  var e = G.eq, a = G.a, r = G.r, pris = {}, cl = function (x, y) { return x + "," + y; }, h = Math.random() < 0.5 ? 1 : -1;
+  function libre(x, y) { var k, best = null, d, bd = 99, i, j; for (i = 1; i <= 9; i++) for (j = 0; j < RAN; j++) if (!pris[cl(i, j)]) { d = Math.pow(i - x, 2) * 1.4 + Math.pow(j - y, 2) + Math.random() * 0.2; if (d < bd) { bd = d; best = [i, j]; } } pris[cl(best[0], best[1])] = 1; return best; }
+  function pose(eq, cases, exclu) { var dispo = joueurs.filter(function (j) { return j.e === eq && j.i > 0 && j !== exclu; }); return cases.map(function (c) { var x = col(e, c[0]), b = null, bd = 1e9; dispo.forEach(function (j) { var d = Math.pow(j.x - x, 2) + Math.pow(j.y - c[1], 2); if (d < bd) { bd = d; b = j; } }); dispo.splice(dispo.indexOf(b), 1); b.tx = x; b.ty = c[1]; b.ca = c[0]; b.cr = c[1]; return b; }); }
+  var p = porteur && porteur.i > 0 ? porteur : joueurs.filter(function (j) { return j.e === e && j.i > 0; }).sort(function (u, v) { return Math.abs(u.x - col(e, a)) + Math.abs(u.y - r) - Math.abs(v.x - col(e, a)) - Math.abs(v.y - r); })[0];
+  p.tx = col(e, a); p.ty = r; G.porteur = p; if (!vol) ballon.porteur = p; pris[cl(a, r)] = 1;
+  var gA = joueurs.filter(function (j) { return j.e === e && j.i === 0; })[0], gD = joueurs.filter(function (j) { return j.e !== e && j.i === 0; })[0];
+  gA.tx = col(e, 0); gA.ty = 3; gD.tx = col(e, 10); gD.ty = borne(3 + (r - 3) * 0.4, 2, 4);
+  var c1 = libre(Math.min(9, a + 2 + (Math.random() < 0.4 ? 1 : 0)), borne(r + h * (1 + Math.round(Math.random())), 0, 6)), c2 = libre(Math.min(9, a + 4), borne(r - h * 2, 0, 6)), c3 = libre(Math.max(1, a - 1), borne(r - h * 3, 0, 6));
+  G.mates = pose(e, [c1, c2, c3], p); var df = [];
+  if (!G.libre && a < 9) { pris[cl(a + 1, r)] = pris[cl(a + 1, r)] || 0; if (!pris[cl(a + 1, r)]) { pris[cl(a + 1, r)] = 1; df.push([a + 1, r]); } }
+  if (Math.random() < 0.42) df.push(libre((a + c1[0]) / 2, (r + c1[1]) / 2)); if (Math.random() < 0.5) df.push(libre((a + c2[0]) / 2 + 0.6, (r + c2[1]) / 2));
+  while (df.length < 4) df.push(libre(Math.min(9, 8 + df.length % 2), 1 + (df.length * 2 + (h > 0 ? 1 : 0)) % 6)); G.def = pose(1 - e, df);
+}
+function bloque(x0, y0, x1, y1) { var dx = x1 - x0, dy = y1 - y0, l = dx * dx + dy * dy; return G.def.filter(function (d) { var t = ((d.ca - x0) * dx + (d.cr - y0) * dy) / l; if (t < 0.12 || t > 0.92) return false; return Math.sqrt(Math.pow(d.ca - x0 - t * dx, 2) + Math.pow(d.cr - y0 - t * dy, 2)) < 0.56; })[0]; }
+var CA = { courte: ["Passe courte", "#2f8a4e", "au coéquipier proche"], longue: ["Longue passe", "#2468a8", "par-dessus le jeu"], feinte: ["Feinte", "#7b4aa0", "déjoue le défenseur"], sprint: ["Sprint", "#18857c", "la voie est libre"], tir: ["Tir au but", "#d8412f", "vise le filet!"], marquer: ["Marquer", "#2f8a4e", "ralentit l'adversaire"], tacle: ["Tacle", "#c06a12", "reprend le ballon"], inter: ["Interception", "#7b4aa0", "et contre-attaque"], arret: ["Arrêt", "#d8412f", "bloque le tir!"] };
+var IC = {
+  courte: "<circle cx='6' cy='17' r='3'/><path d='M10 14l8-7M12.500 6H19v6.500'/>", longue: "<circle cx='4.500' cy='18' r='2.500'/><path d='M6 14C8 4 16 3 20 12M20.500 6v6.500H14'/>", feinte: "<path d='M3 18c5 0 3-11 8-11s3 9 9 7M17 10l4 4-4 4'/>", sprint: "<path d='M9 12h12M16 6l6 6-6 6M2 8h5M1 12h4M2 16h5'/>", tir: "<path d='M3 20V5h18v15M3 10h18M3 15h18M9 5v15M15 5v15'/>",
+  marquer: "<path d='M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z'/>", tacle: "<path d='M4 6v8l12 5h5v-3l-6-3-4-7M8 19v2M13 20v2'/>", inter: "<path d='M4 7h11l-3-3M20 17H9l3 3M15 7l5 10M4 7l5 10'/>", arret: "<path d='M7 21v-6L4 11l2-2 2 2V5a1.500 1.500 0 0 1 3 0V4a1.500 1.500 0 0 1 3 0v1a1.500 1.500 0 0 1 3 0v3a1.500 1.500 0 0 1 3 0v7l-3 6z'/>"
+};
+function cartes(l) {
+  var z = $("cartes"); z.innerHTML = l.map(function (c, i) { var k = CA[c.k]; return "<button class='carte' data-i='" + i + "'><span class='tete' style='background:" + k[1] + "'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.300' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>" + IC[c.k] + "</svg></span><b>" + esc(k[0]) + "</b><small>" + esc(c.sous || k[2]) + "</small><span class='et' role='img' aria-label='" + c.e + " étoile" + (c.e > 1 ? "s" : "") + "'>" + etoiles(c.e) + "</span></button>"; }).join("");
+  [].forEach.call(z.children, function (b, i) { b.onclick = function () { son("carte"); l[i].f(b); }; });
+}
+function efface() { cibles = []; lignes = []; }
+function humain(e) { return e === 0 || G.duo; }
+
+function tour() {
+  if (!G) return; score(); efface();
+  if (G.q >= Math.floor(G.max / 2) && !G.mi) { G.mi = true; cri("Mi-temps", G.pts[0] + " à " + G.pts[1], 1500); son("sifflet"); apres(1600, tour); return; }
+  if (G.q >= G.max && (G.sup >= 3 || G.perdu || G.bute)) { finTemps(); return; }
+  if (G.q >= G.max) G.sup++;
+  G.perdu = false; G.bute = false;
+  if (humain(G.eq)) attaque(); else defense();
+}
+function etiq(e) { return G.duo ? "Aux " + EQ[e].nom + " : " : ""; }
+function actions() {
+  var a = G.a, r = G.r, L = [], b;
+  G.mates.forEach(function (m) { if (m.ca < a) return; var d = Math.sqrt(Math.pow(m.ca - a, 2) + Math.pow(m.cr - r, 2)); if (d > 6.5) return; b = bloque(a, r, m.ca, m.cr); if (d <= 3.7) L.push({ k: "courte", e: b ? 2 : 1, m: m, b: b }); else { if (a_("huard")) b = null; L.push({ k: "longue", e: b ? 3 : 2, m: m, b: b }); } });
+  var devant = G.def.filter(function (d) { return d.ca === a + 1 && d.cr === r; })[0];
+  if (a < 9) L.push(devant ? { k: "feinte", e: a_("renard") ? 1 : 2, b: devant } : { k: "sprint", e: 1 });
+  if (a >= 5) { var d2 = 10 - a, e = (d2 <= 2 ? 1 : d2 <= 4 ? 2 : 3) + (devant ? 1 : 0); if (d2 >= 3 && a_("ours")) e--; L.push({ k: "tir", e: borne(e, 1, 3), b: devant }); }
+  return L;
+}
+function cible(x, o) { var c = G.eq; if (x.k === "tir") return { x: c ? -0.75 : 10.75, y: 3, but: true }; if (x.m) return { x: x.m.tx, y: x.m.ty }; return { x: col(c, Math.min(9, G.a + 2)), y: G.r }; }
+function attaque() {
+  var L = actions(), e = G.eq, n = 0;
+  while (n++ < 12 && !L.some(function (x) { return x.e === 1; })) { place(G.porteur); L = actions(); }
+  if (G.mode === "eclair") {
+    var c = L.filter(function (x) { return x.k === "courte" && x.m.ca > G.a; })[0] || L.filter(function (x) { return x.k === "feinte" || x.k === "sprint"; })[0], t = L.filter(function (x) { return x.k === "tir"; })[0];
+    var x = G.a >= 7 && t ? t : c || t; x.e = x.k === "tir" ? 2 : 1; montre([x]); message(etiq(e) + (x.k === "tir" ? "Tire au but!" : x.m ? "Fais une passe." : x.k === "feinte" ? "Déjoue le défenseur." : "Avance!")); cartes([{ k: x.k, e: x.e, f: function () { joue(x); } }]); return;
+  }
+  message(G.duo ? etiq(e) + "choisissez votre jeu." : G.a >= 5 ? "Passe, déjoue ou tire?" : "Choisis ton jeu."); montre(L);
+  var par = {}; L.forEach(function (x) { (par[x.k] = par[x.k] || []).push(x); });
+  cartes(["courte", "longue", "feinte", "sprint", "tir"].filter(function (k) { return par[k]; }).map(function (k) {
+    var g = par[k], m = Math.min.apply(null, g.map(function (x) { return x.e; }));
+    return { k: k, e: m, sous: g.length > 1 ? g.length + " choix sur le terrain" : g[0].b && k !== "feinte" ? "attention, passage bloqué" : null, f: function (bt) { if (g.length === 1) { joue(g[0]); return; } if (bt.classList.contains("sel")) { joue(g.sort(function (u, v) { return u.e - v.e; })[0]); return; } [].forEach.call($("cartes").children, function (z) { z.classList.remove("sel"); }); bt.classList.add("sel"); cibles.forEach(function (z) { z.off = z.act.k !== k; }); message("Touche un joueur encerclé."); } };
+  }));
+}
+function montre(L) { efface(); L.forEach(function (x) { var c = cible(x); c.e = x.e; c.coul = CA[x.k][1]; c.act = x; cibles.push(c); lignes.push({ x0: G.porteur.tx, y0: G.porteur.ty, x1: c.x, y1: c.y, bloque: !!x.b, haut: x.k === "longue" }); }); }
+cv.addEventListener("pointerdown", function (ev) {
+  if (!cibles.length || !G || !$("tableau").hidden) return; var b = null, bd = S * 0.95;
+  cibles.forEach(function (c) { if (c.off || !c.act) return; var d = Math.sqrt(Math.pow(px(c.x) - ev.clientX, 2) + Math.pow(py(c.y) - ev.clientY, 2)); if (c.but) d = Math.max(0, d - S * 0.8); if (d < bd) { bd = d; b = c; } }); if (b) { son("carte"); joue(b.act); }
+});
+function joue(x) { cartes([]); efface(); G.pression = 0; demande(G.eq, x.e, x.k, function (ok) { if (ok) reussi(x); else manque(x); }); }
+function reussi(x) {
+  var e = G.eq, plus = a_("lievre") && e === 0 ? 1 : 0;
+  if (x.k === "tir") { if (G.duo && G.arrets[1 - e] > 0) { G.arrets[1 - e]--; tirDuo(); return; } message("Le tir part..."); lance(cible(x).x, hasard([2.2, 3, 3.8]), 0.5, jeton()(function () { but(e); })); return; }
+  if (x.m) { message(x.k === "longue" ? "Quelle longue passe!" : "Belle passe!"); lance(x.m.tx, x.m.ty, x.k === "longue" ? 1.7 : 0.35, jeton()(function () { G.a = borne(x.m.ca + (x.k === "courte" ? plus : 0), 1, 9); G.r = x.m.cr; G.libre = Math.random() < 0.35; place(x.m); apres(850, tour); })); return; }
+  message(x.k === "feinte" ? "Déjoué! La voie est libre." : "Quel sprint!"); G.a = Math.min(9, G.a + 2 + (x.k === "sprint" ? plus : 0)); G.libre = true; place(G.porteur); apres(1000, tour);
+}
+function manque(x) {
+  if (x.k !== "tir" && a_("loutre") && G.eq === 0 && !G.usage.loutre) { G.usage.loutre = 1; message("La Loutre récupère le ballon de justesse!"); apres(1500, tour); return; }
+  var e = G.eq, p; G.perdu = true;
+  if (x.k === "tir") { p = joueurs.filter(function (j) { return j.e !== e && j.i === 0; })[0]; message("Arrêt du gardien!"); son("oh"); lance(p.tx, p.ty, 0.5, jeton()(function () { relance(1 - e); })); return; }
+  p = x.b || G.def.slice().sort(function (u, v) { return Math.abs(u.ca - G.a) + Math.abs(u.cr - G.r) - Math.abs(v.ca - G.a) - Math.abs(v.cr - G.r); })[0];
+  message("Ballon perdu! " + (G.duo ? "Les " + EQ[1 - e].nom + " repartent." : "L'adversaire repart.")); son("oh"); lance(p.tx, p.ty, 0.2, jeton()(function () { change(1 - e, 10 - p.ca, p.cr, p); }));
+}
+function change(e, a, r, p) { G.eq = e; G.a = borne(a, 1, 8); G.r = r; G.libre = false; G.pression = 0; G.sup = 0; place(p); apres(1050, tour); }
+function relance(e) { var p; G.eq = e; G.a = 2; G.r = 3; G.libre = true; G.pression = 0; place(); p = G.porteur; ballon.porteur = null; lance(p.tx, p.ty, 0.8, jeton()(function () { ballon.porteur = p; apres(500, tour); })); }
+function but(e) { G.pts[e]++; G.bute = true; score(); if (humain(e)) { son("but"); fete(e); cri("But!", G.duo ? "pour les " + EQ[e].nom : "", 2200); } else { son("oh"); cri("But adverse", "On se reprend!", 2000); } message(humain(e) ? "Quel but!" : "Remise en jeu au centre."); G.perdu = false; apres(2500, function () { if (G.q >= G.max) { finTemps(); return; } engage(1 - e); }); }
+function tirDuo() { var e = G.eq, d = 1 - e; cri("Tir!", "Aux " + EQ[d].nom + " : un seul arrêt possible!", 1700); apres(1700, function () { demande(d, 3, "arret", function (ok) { var x = e ? -0.75 : 10.75, g = joueurs.filter(function (j) { return j.e === d && j.i === 0; })[0]; if (ok) { message("Arrêt spectaculaire!"); G.perdu = true; lance(g.tx, g.ty, 0.5, jeton()(function () { relance(d); })); } else lance(x, 3, 0.5, jeton()(function () { but(e); })); }); }); }
+
+/* Défense contre l'ordinateur */
+function defense() {
+  var t, L, m; G.r = G.porteur.ty;
+  if (G.a >= G.portee) t = { k: "tir" }; else { L = G.mates.filter(function (x) { return x.ca > G.a; }).sort(function (u, v) { return u.ca - v.ca; }); m = Math.random() < 0.3 && L[1] ? L[1] : L[0]; t = m ? { k: "courte", m: m } : { k: "sprint" }; }
+  var c = cible(t); lignes = [{ x0: G.porteur.tx, y0: G.porteur.ty, x1: c.x, y1: c.y, bloque: true }];
+  if (t.k === "tir") { var e = G.mode === "eclair" ? 2 : G.a >= 8 ? 3 : 2; message("Il va tirer! Sauve ton but."); cartes([{ k: "arret", e: e, f: function () { stoppe(t, "arret", e); } }]); return; }
+  message(G.pression ? "Il ralentit. Reprends-lui le ballon!" : "Défends! Empêche-le d'avancer.");
+  if (G.mode === "eclair") { cartes([{ k: "tacle", e: 1, f: function () { stoppe(t, "tacle", 1); } }]); return; }
+  cartes([["marquer", 1], ["tacle", 2], ["inter", 3]].map(function (z) { return { k: z[0], e: z[1], f: function () { stoppe(t, z[0], z[1]); } }; }));
+}
+function stoppe(t, k, e) {
+  cartes([]); demande(0, e, k, function (ok) {
+    var a = 10 - G.a, r = G.r, p, c; efface();
+    if (ok) {
+      if (k === "arret") { p = joueurs[0]; message("Quel arrêt!"); joie = 1.2; lance(p.tx, p.ty, 0.4, jeton()(function () { relance(0); })); return; }
+      if (k === "marquer" && !G.pression && !a_("orignal")) { G.pression = 1; message("Bien marqué! Il ne peut pas avancer."); apres(1200, tour); return; }
+      message(k === "inter" ? "Interception! Contre-attaque!" : "Ballon récupéré!");
+      p = G.def.slice().sort(function (u, v) { return Math.abs(u.tx - G.porteur.tx) + Math.abs(u.ty - r) - Math.abs(v.tx - G.porteur.tx) - Math.abs(v.ty - r); })[0];
+      lance(p.tx, p.ty, 0.2, jeton()(function () { change(0, k === "inter" ? Math.max(6, a + 2) : a, k === "inter" ? p.ty : r, p); })); return;
+    }
+    G.pression = 0;
+    if (t.k === "tir") { if (a_("castor") && !G.usage.castor) { G.usage.castor = 1; message("Le Castor touche le ballon! Deuxième chance."); apres(1500, tour); return; } c = cible(t); lance(c.x, hasard([2.2, 3.8]), 0.5, jeton()(function () { but(1); })); return; }
+    message("Il passe!"); if (t.m) lance(t.m.tx, t.m.ty, 0.35, jeton()(function () { G.a = t.m.ca; G.r = t.m.cr; G.libre = false; place(t.m); apres(850, tour); })); else { G.a = Math.min(9, G.a + 2); place(G.porteur); apres(900, tour); }
+  });
+}
+
+/* Fin du temps, tirs au but */
+function finTemps() { efface(); cartes([]); if (G.pts[0] === G.pts[1]) { G.tirs = { n: 0, b: [0, 0], tour: 0 }; score(); son("sifflet"); cri("Tirs au but", "Trois tirs chacun", 2000); apres(2100, tirAuBut); } else termine(G.pts[0] > G.pts[1] ? 0 : 1); }
+function tirAuBut() {
+  var T = G.tirs, e = T.tour, reste, p, g, c = e ? -0.75 : 10.75; efface();
+  G.eq = e; G.a = 7; G.r = 3; G.libre = true; place(); G.def.forEach(function (j, i) { j.tx = col(e, 4); j.ty = 1 + i * 1.3; }); G.mates.forEach(function (j, i) { j.tx = col(e, 5); j.ty = 1 + i * 2; }); p = G.porteur; g = joueurs.filter(function (j) { return j.e !== e && j.i === 0; })[0]; g.ty = 3;
+  message("Tirs au but : " + T.b[0] + " à " + T.b[1] + ". " + (G.duo ? "Aux " + EQ[e].nom + " de tirer." : e ? "Arrête ce tir!" : "À toi de tirer!"));
+  function suite(marque) { if (marque) { T.b[e]++; if (humain(e)) { fete(e); son("but"); } else son("oh"); } T.n++; T.tour = 1 - e; apres(1500, function () { var f0 = Math.ceil(T.n / 2), f1 = Math.floor(T.n / 2), d = T.b[0] - T.b[1], r0 = Math.max(0, 3 - f0), r1 = Math.max(0, 3 - f1); if (T.n < 6 ? d > r1 || -d > r0 : f0 === f1 && d) termine(d > 0 ? 0 : 1); else tirAuBut(); }); }
+  var tire = !humain(e); cartes([{ k: tire ? "arret" : "tir", e: 2, f: function () { cartes([]); demande(tire ? 0 : e, 2, tire ? "arret" : "tir", function (ok) { var m = tire ? !ok : ok; ballon.x = p.x; lance(m ? c : g.tx, m ? hasard([2.2, 3.8]) : g.ty, 0.5, jeton()(function () { suite(m); })); }); } }]);
+}
+
+/* ===== 7. La question au tableau ===== */
+var Q = null;
+function notionOK(n) { return !REG.non[n]; }
+function pioche(eq, annee, e) {
+  var i, q, L, plan = [e, e - 1, e + 1, e - 2, e + 2];
+  for (i = 0; i < G.rate.length; i++) { q = G.rate[i]; if (q.eq === eq && G.q - q.quand >= 4 && q.q.e <= e) { G.rate.splice(i, 1); return q.q; } }
+  if (notionOK("conj") && Math.random() < 0.24) { q = questionConj(annee, e); if (q && !G.vus[q.id]) return q; }
+  for (i = 0; i < plan.length; i++) { L = BANQUE[annee].filter(function (x) { return x.e === plan[i] && notionOK(x.n) && !G.vus[x.id]; }); if (L.length) { var m = Math.min.apply(null, L.map(function (x) { return x.vu; })); return hasard(L.filter(function (x) { return x.vu === m; })); } }
+  if (notionOK("conj")) { q = questionConj(annee, e); if (q) return q; }
+  L = BANQUE[annee].filter(function (x) { return notionOK(x.n); }); if (!L.length) L = BANQUE[annee]; return hasard(L);
+}
+function morceaux(p) {
+  /* « {mot} » = bonne réponse; « / » sépare des groupes; sinon chaque mot est un bouton */
+  var L = [], buf = "", bon = false, i, c, grp = p.indexOf(" / ") >= 0; function pousse() { if (buf.trim()) L.push({ t: buf.trim(), b: bon }); buf = ""; }
+  if (grp) return p.split(" / ").map(function (s) { return { t: s.split("{").join("").split("}").join("").trim(), b: s.indexOf("{") >= 0 }; });
+  for (i = 0; i < p.length; i++) { c = p.charAt(i); if (c === "{") { pousse(); bon = true; } else if (c === "}") { pousse(); bon = false; } else if (c === " ") pousse(); else { buf += c; if (c === "'") { L.push({ t: buf, b: bon, el: true }); buf = ""; } } } pousse();
+  var R = []; L.forEach(function (x) { if (R.length && ".,!?;:".indexOf(x.t) >= 0) R[R.length - 1].fin = (R[R.length - 1].fin || "") + x.t; else R.push(x); }); return R;
+}
+function demande(eq, e, k, suite) {
+  var annee = eq && G.duo ? REG.a1 : REG.a0, q = pioche(eq, annee, e), z, trou; G.q++; q.vu = (q.vu || 0) + 1; G.vus[q.id] = 1; score();
+  Q = { q: q, eq: eq, suite: suite, k: k, fini: false, aide: false, sel: [] };
+  $("tableau").style.borderColor = G.duo ? EQ[eq].coul : ""; $("qact").textContent = typo((G.duo ? EQ[eq].nom + " : " : "") + CA[k][0]); $("qet").innerHTML = etoiles(e); $("qnot").textContent = typo(NOTIONS[q.n][0]); $("qcons").textContent = typo(q.c);
+  $("astuce").textContent = ""; $("retour").hidden = true; $("qbas").hidden = false; $("pouce").disabled = !G.pouce[eq]; $("pouce").textContent = "Coup de pouce (" + G.pouce[eq] + ")";
+  z = $("choix"); z.innerHTML = ""; z.className = ""; var ph = $("qphr"); ph.innerHTML = "";
+  if (q.o) {
+    ph.innerHTML = esc(q.p).split("___").join("<span class='trou'></span>"); Q.ordre = melange(q.o); if (Q.ordre.some(function (o) { return o.length > 17; })) z.className = "long";
+    Q.ordre.forEach(function (o) { var b = document.createElement("button"); b.textContent = typo(o); b.disabled = true; b.onclick = function () { repond(o === q.o[0], b); }; z.appendChild(b); });
+  } else {
+    var L = morceaux(q.p), n = L.filter(function (x) { return x.b; }).length;
+    L.forEach(function (x, i) { var b = document.createElement("button"); b.textContent = typo(x.t); b.disabled = true; if (x.el) b.className = "elide"; b.onclick = function () { var ou; if (Q.fini) return; if (n === 1) { repond(x.b, b); return; } ou = Q.sel.indexOf(i); if (ou >= 0) { Q.sel.splice(ou, 1); b.classList.remove("sel"); return; } Q.sel.push(i); b.classList.add("sel"); if (Q.sel.length === n) repond(Q.sel.every(function (s) { return L[s].b; }), null); }; x.bt = b; ph.appendChild(b); if (x.fin) ph.appendChild(document.createTextNode(x.fin)); if (!x.el) ph.appendChild(document.createTextNode(" ")); });
+    Q.L = L;
+  }
+  ph.hidden = !q.p; $("tableau").hidden = false; $("tableau").scrollTop = 0;
+  /* un court délai évite les clics au hasard */
+  var moi = Q; setTimeout(function () { if (Q === moi && !Q.fini) { [].forEach.call($("tableau").querySelectorAll("#choix button,#qphr button"), function (b) { b.disabled = false; }); } }, 800);
+}
+function repond(ok, b) {
+  if (Q.fini) return; Q.fini = true; var q = Q.q, eq = Q.eq, B = G.bilan[eq][q.n] = G.bilan[eq][q.n] || [0, 0], cadeau = false; B[1]++;
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  if (q.o) { [].forEach.call($("choix").children, function (x, i) { x.disabled = true; if (Q.ordre[i] === q.o[0]) x.classList.add("bon"); else if (x === b) x.classList.add("faux"); else x.classList.add("pale"); }); [].forEach.call(document.querySelectorAll("#qphr .trou"), function (t, i) { var m = q.o[0].split(" / "); t.textContent = typo(m[i] || m[0]); t.className = "trou plein"; if (q.o[0] === "rien" || q.o[0].indexOf("un point") === 0) t.textContent = "."; if (q.o[0].slice(-1) === "'") t.textContent = "L’"; }); }
+  else Q.L.forEach(function (x, i) { x.bt.disabled = true; x.bt.classList.remove("sel"); if (x.b) x.bt.classList.add("bon"); else if (x.bt === b || Q.sel.indexOf(i) >= 0) x.bt.classList.add("faux"); });
+  if (ok) { B[0]++; son("bon"); G.serie[eq]++; if (G.serie[eq] % 3 === 0 && G.pouce[eq] < 4) { G.pouce[eq]++; cadeau = true; } }
+  else { son("faux"); G.serie[eq] = 0; G.rate.push({ q: q, eq: eq, quand: G.q }); G.erreurs = G.erreurs || []; G.erreurs.push({ q: q, eq: eq }); }
+  $("rtxt").innerHTML = "<b>" + (ok ? hasard(["Bien joué!", "Exact!", "Bien vu!", "C'est ça!"]) : "Pas cette fois.") + (cadeau ? " +1 coup de pouce" : "") + "</b>" + esc(q.x);
+  $("qbas").hidden = true; $("retour").hidden = false; $("suite").textContent = ok ? "Voir l'action" : "Continuer"; $("suite").textContent = typo($("suite").textContent); var s = $("suite"); s.disabled = !ok; s.style.opacity = ok ? 1 : 0.4; var moi = Q; setTimeout(function () { if (Q === moi) { s.disabled = false; s.style.opacity = 1; s.focus({ preventScroll: true }); } }, ok ? 250 : 1700);
+  Q.ok = ok; siffle(); $("tableau").scrollTop = 9999;
+}
+$("suite").onclick = function () { if (!Q || !Q.fini) return; var q = Q; Q = null; $("tableau").hidden = true; setTimeout(jeton()(function () { q.suite(q.ok); }), 180); };
+$("pouce").onclick = function () { if (!Q || Q.fini || !G.pouce[Q.eq] || Q.aide) return; Q.aide = true; G.pouce[Q.eq]--; siffle(); $("pouce").disabled = true; $("pouce").textContent = "Coup de pouce (" + G.pouce[Q.eq] + ")"; $("astuce").textContent = typo(NOTIONS[Q.q.n][1]); var b; if (Q.q.o && Q.q.o.length > 2) { b = hasard([].filter.call($("choix").children, function (x, i) { return Q.ordre[i] !== Q.q.o[0]; })); b.style.visibility = "hidden"; } else if (Q.L) { melange(Q.L.filter(function (x) { return !x.b; })).slice(0, Math.floor(Q.L.length / 2)).forEach(function (x) { x.bt.style.opacity = 0.3; x.bt.onclick = null; }); } };
+$("lire").onclick = function () { if (!Q || !VOIX) return; var t = Q.q.c + " " + Q.q.p.split("___").join(", quelque chose, ").split("{").join("").split("}").join("").split(" / ").join(" ").split("(").join("").split(")").join(""), u; speechSynthesis.cancel(); u = new SpeechSynthesisUtterance(t); u.voice = VOIX; u.lang = VOIX.lang; u.rate = 0.88; speechSynthesis.speak(u); };
+addEventListener("keydown", function (ev) { if (!Q || Q.fini || !Q.q.o) return; var n = +ev.key; if (n >= 1 && n <= Q.ordre.length) { var b = $("choix").children[n - 1]; if (!b.disabled && b.style.visibility !== "hidden") b.click(); } });
+
+/* ===== 8. Bilan, tournoi, menu ===== */
+function termine(g) {
+  son("sifflet"); var gagne = humain(g), T = G.tirs, titre, dernier = false, h, e, coupe = false; if (gagne) { fete(g); son("but"); }
+  titre = G.duo ? "Victoire des " + EQ[g].nom + "!" : gagne ? "Victoire!" : "Défaite de justesse"; cri(titre, "", 2100);
+  if (G.tour && gagne) { TOUR.m++; if (TOUR.m >= ADV.length) coupe = true; garde(); }
+  if (coupe) titre = "Tu gagnes le tournoi!";
+  h = "<h2>" + esc(titre) + "</h2><div class='gros'>" + G.pts[0] + " – " + G.pts[1] + "<span>" + esc((T ? "Tirs au but : " + T.b[0] + " à " + T.b[1] + ". " : "") + EQ[0].nom + " contre " + EQ[1].nom) + "</span></div>";
+  (G.duo ? [0, 1] : [0]).forEach(function (q) { var b = G.bilan[q], k = Object.keys(b); if (!k.length) return; h += "<h3>" + esc(G.duo ? "Réponses justes des " + EQ[q].nom : "Tes réponses justes") + "</h3><div class='bilan'>" + k.sort(function (x, y) { return b[x][0] / b[x][1] - b[y][0] / b[y][1]; }).map(function (n) { return "<div><span>" + esc(NOTIONS[n][0]) + "</span><u><i style='width:" + 100 * b[n][0] / b[n][1] + "%'></i></u><b>" + b[n][0] + " / " + b[n][1] + "</b></div>"; }).join("") + "</div>"; });
+  e = G.erreurs || []; if (e.length) h += "<h3 style='margin-bottom:8px'>À revoir</h3><ul class='revoir'>" + e.map(function (x) { return "<li><b>" + esc(x.q.c + " " + (x.q.o && x.q.p.indexOf("___") >= 0 ? x.q.p.split("___").join(x.q.o[0]) : x.q.p + (x.q.o ? " → " + x.q.o[0] : "")).split("{").join("").split("}").join("").split(" / ").join(" ")) + "</b>" + esc(x.q.x) + "</li>"; }).join("") + "</ul>";
+  h += "<div class='boutons'><button class='btn' id='encore'>" + (G.tour ? coupe ? "Nouveau tournoi" : gagne ? "Prochain match" : "Reprendre ce match" : "Rejouer") + "</button><button class='btn doux' id='versMenu'>Menu</button></div>";
+  apres(2300, function () { cartes([]); efface(); $("finC").innerHTML = h; $("fin").hidden = false; $("fin").scrollTop = 0;
+    $("encore").onclick = function () { $("fin").hidden = true; if (G.tour) { if (coupe) { TOUR = { m: 0, at: [] }; garde(); commence(); } else if (gagne) recrue(); else commence(); } else commence(); };
+    $("versMenu").onclick = function () { if (coupe) { TOUR = null; garde(); } menu(); }; });
+}
+function recrue() {
+  var L = melange(Object.keys(ATOUTS).filter(function (k) { return TOUR.at.indexOf(k) < 0; })).slice(0, 3), z = $("ats"); z.innerHTML = L.map(function (k) { return "<button><canvas width='220' height='220'></canvas><b>" + esc(ATOUTS[k][0]) + "</b>" + esc(ATOUTS[k][1]) + "</button>"; }).join("");
+  [].forEach.call(z.children, function (b, i) { animal(b.firstChild.getContext("2d"), 110, 135, 170, L[i], "#d8412f", {}); b.onclick = function () { TOUR.at.push(L[i]); garde(); $("choixAtout").hidden = true; commence(); }; }); $("choixAtout").hidden = false;
+}
+function menu() { G = null; Q = null; vue = "menu"; efface(); vol = null; confettis = []; ["fin", "pause", "choixAtout", "tableau", "haut", "banc"].forEach(function (i) { $(i).hidden = true; }); $("menu").hidden = false; EQ[0].coul = "#d8412f"; EQ[1] = { nom: "Bleus", coul: "#2468a8", esp: ["raton", "loup", "harfang", "loutre", "moufette"] }; equipes(); ballon.porteur = joueurs[4]; reglages(); dispose(); }
+function reglages() {
+  if (REG.qui === 2 && REG.mode === "tournoi") REG.mode = "strat";
+  function seg(id, v, f) { [].forEach.call($(id).children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === String(v))); b.onclick = function () { f(b.dataset.v); garde(); reglages(); }; }); }
+  ["sA0", "sA1"].forEach(function (id) { if (!$(id).children.length) $(id).innerHTML = [1, 2, 3, 4, 5, 6].map(function (n) { return "<button data-v='" + n + "'>" + n + "<sup>" + (n === 1 ? "re" : "e") + "</sup></button>"; }).join(""); });
+  seg("sQui", REG.qui, function (v) { REG.qui = +v; }); seg("sA0", REG.a0, function (v) { REG.a0 = +v; }); seg("sA1", REG.a1, function (v) { REG.a1 = +v; }); seg("sMode", REG.mode, function (v) { REG.mode = v; });
+  $("rA1").hidden = REG.qui !== 2; $("tA0").textContent = REG.qui === 2 ? "Année des Rouges" : "Ton année"; $("sMode").children[2].hidden = REG.qui === 2;
+  var L = {}, an = REG.qui === 2 ? [REG.a0, REG.a1] : [REG.a0]; an.forEach(function (a) { BANQUE[a].forEach(function (q) { L[q.n] = 1; }); }); L = Object.keys(L);
+  $("notions").innerHTML = L.map(function (n) { return "<button data-n='" + n + "' aria-pressed='" + notionOK(n) + "'>" + esc(NOTIONS[n][0]) + "</button>"; }).join("");
+  var act = L.filter(notionOK); $("sumNot").textContent = "Notions de grammaire : " + (act.length === L.length ? "toutes" : act.length + " sur " + L.length);
+  [].forEach.call($("notions").children, function (b) { b.onclick = function () { var n = b.dataset.n; if (notionOK(n) && act.length === 1) return; if (REG.non[n]) delete REG.non[n]; else REG.non[n] = 1; garde(); reglages(); }; });
+  $("go").textContent = REG.mode === "tournoi" && TOUR && TOUR.m > 0 && TOUR.m < 4 ? "Reprendre le tournoi : match " + (TOUR.m + 1) : "Au jeu!";
+}
+$("go").onclick = function () { var L = BANQUE[REG.a0].concat(REG.qui === 2 ? BANQUE[REG.a1] : []); if (!L.some(function (q) { return notionOK(q.n); })) REG.non = {}; if (REG.mode === "tournoi" && (!TOUR || TOUR.m >= 4)) TOUR = { m: 0, at: [] }; garde(); commence(); };
+$("bPause").onclick = function () { $("pause").hidden = false; $("reprendre").focus(); }; $("reprendre").onclick = function () { $("pause").hidden = true; }; $("quitter").onclick = menu;
+function etatSon() { $("ondes").style.display = muet ? "none" : ""; $("bSon").setAttribute("aria-label", muet ? "Mettre le son" : "Couper le son"); }
+$("bSon").onclick = function () { muet = !muet; etatSon(); garde(); son("carte"); };
+$("bPlein").onclick = function () { var d = document, r = d.documentElement, p; if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; } p = r.requestFullscreen || r.webkitRequestFullscreen; function non() { cri("Plein écran", "Appuie sur la touche F11", 2200); } if (!p) { non(); return; } try { p = p.call(r); if (p && p.catch) p.catch(non); } catch (e3) { non(); } };
+addEventListener("resize", dispose);
+etatSon(); menu(); requestAnimationFrame(boucle);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le Transcitoyen</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="description" content="Leçon interactive d'études sociales de 5e année (Ontario, domaine B) sur l'action gouvernementale et citoyenne. L'élève fait défiler la page pour conduire un train à vapeur d'Halifax à Vancouver, descend à neuf gares et remplit un carnet d'enquête. Décors peints comme une affiche de voyage ancienne, en couches qui défilent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--encre:#1c2233;--creme:#fff6e4;--rouge:#a3262a;--or:#f2c56b;--nuit:#15182a;--bien:#1f6b46;--ligne:#dccbaa;--titre:"League Spartan",Futura,"Century Gothic",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--nuit)}
+body{margin:0;font:500 clamp(17px,min(1.25vw,2.3vh),25px)/1.5 Nunito,Verdana,sans-serif;color:var(--encre);overflow-x:hidden}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block}
+h1,h2,h3{font-family:var(--titre);font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+button{font:700 1em/1.2 Nunito,Verdana,sans-serif;color:inherit;border:0;border-radius:8px;min-height:54px;padding:.6em 1.1em;cursor:pointer;background:var(--creme)}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid #2f6fd0;outline-offset:3px}
+.go{background:var(--rouge);color:#fff}.go:hover{background:#7d1a20}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* barre du haut */
+#top{position:fixed;z-index:4;inset:0 0 auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:14px max(16px,2vw)}
+#top button{background:var(--nuit);color:var(--creme);font-size:max(15px,.8em);min-height:46px;padding:.4em 1em}
+#top button:hover,#top [aria-pressed=true]{background:var(--rouge)}
+/* textes posés sur l'affiche */
+.pose{position:fixed;z-index:3;left:max(20px,4.500vw);top:max(84px,11vh);width:min(43vw,820px);opacity:0;visibility:hidden}
+.pose h2{font-size:clamp(34px,min(4.500vw,8.4vh),92px);letter-spacing:-.02em;margin:.08em 0 .28em}
+.pose .lieu{font-family:var(--titre);font-weight:600;font-size:1.15em}
+.pose p{font-size:1.12em;font-weight:700;margin-bottom:1em;max-width:31em}
+.pose.light{color:#fff8e8}
+.pose .go{font-size:1.12em;padding:.7em 1.4em}
+#p-t{left:0;right:0;width:auto;text-align:center;top:max(76px,10vh);padding:0 16px}
+#p-t h1{font-size:clamp(42px,min(12.6vw,25vh),270px);letter-spacing:-.045em;color:var(--rouge);line-height:.9}
+#p-t p{max-width:23em;margin:.5em auto 1em}
+/* la ligne de chemin de fer */
+#ligne{position:fixed;z-index:4;inset:auto 0 0;background:var(--nuit);color:var(--creme);display:flex;align-items:center;gap:14px;padding:9px max(14px,2vw)}
+#ligne>button{flex:none;font-family:var(--titre);font-size:1.02em}
+#prev{background:#343a55;color:var(--creme)}
+#gares{flex:1;list-style:none;display:flex;margin:0;padding:0;position:relative}
+#gares::before{content:"";position:absolute;left:5.5%;right:5.5%;top:15px;height:4px;background:#596080}
+#gares li{flex:1;text-align:center}
+#gares button{background:none;color:inherit;min-height:50px;width:100%;padding:0 2px;font-size:max(13px,.68em);display:grid;justify-items:center;gap:3px;position:relative}
+#gares i{width:26px;height:26px;margin-top:4px;border-radius:50%;border:4px solid #8f96b5;background:var(--nuit);display:grid;place-items:center}
+#gares .la i{border-color:var(--or);background:var(--rouge)}
+#gares .fait i{background:var(--or);border-color:var(--or)}
+#gares .fait i::after{content:"";width:6px;height:11px;border:solid var(--nuit);border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+#gares .fait.la i{border-color:#fff}
+/* le quai : panneau d'activité */
+dialog{border:0;padding:0;margin:0 0 0 auto;width:min(1500px,82vw);height:100dvh;max-width:none;max-height:none;background:var(--creme);color:var(--encre);overscroll-behavior:contain;overflow:auto}
+dialog::backdrop{background:rgba(15,17,35,.45)}
+.tete{position:sticky;top:0;z-index:2;background:var(--rouge);color:#fff;display:flex;gap:16px;align-items:center;justify-content:space-between;padding:14px clamp(18px,3vw,54px)}
+.tete h2{font-size:clamp(24px,2.3em,60px)}
+.tete button{flex:none;background:var(--nuit);color:#fff}
+.corps{padding:clamp(18px,2.4vw,44px) clamp(18px,3vw,54px) 60px;display:grid;gap:clamp(22px,2.2vw,38px)}
+.corps h3{font-size:1.5em;margin-bottom:.4em}
+.corps p+p{margin-top:.6em}
+.lead{font-size:1.18em;max-width:44em}
+.mots{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));margin:.8em 0 0;padding:0;list-style:none}
+.mots li{background:#fff;border-radius:10px;padding:.9em 1.1em}
+.mots b{display:block;font-family:var(--titre);font-weight:800;font-size:1.22em;line-height:1.15;margin-bottom:.25em}
+.atelier{background:#fff;border-radius:14px;padding:clamp(16px,1.8vw,34px);box-shadow:0 2px 0 var(--ligne)}
+.jase{background:var(--or);border-radius:14px;padding:1em 1.3em}
+.jase b{font-family:var(--titre);font-size:1.15em;display:block}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin-top:.8em}
+.opts button,.liste button{background:var(--creme);border:3px solid var(--ligne);text-align:left}
+.opts button:hover:enabled,.liste button:hover:enabled{border-color:var(--encre)}
+button:disabled{cursor:default}
+.ok{background:#d9efdf!important;border-color:var(--bien)!important;color:#0f4129!important}
+.non{background:#f8ddd6!important;border-color:var(--rouge)!important}
+.choisi{background:var(--encre)!important;border-color:var(--encre)!important;color:#fff!important}
+.retour{margin-top:.8em;font-weight:700;min-height:1.6em}
+.retour strong{color:var(--bien)}.retour em{color:var(--rouge);font-style:normal}
+.quoi{font-family:var(--titre);font-weight:800;font-size:clamp(24px,2em,52px);line-height:1.1;text-align:center;padding:.6em .3em;text-wrap:balance}
+.bacs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.bacs>div{display:grid;grid-template-rows:auto 1fr;gap:8px}
+.bacs button{width:100%;font-family:var(--titre);font-weight:800;font-size:1.15em;color:#fff;min-height:72px}
+.bacs ul{margin:0;padding:0;list-style:none;display:grid;gap:5px;align-content:start}
+.bacs li{background:var(--creme);border-radius:6px;padding:.3em .6em;font-size:.86em;font-weight:700}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,36px)}
+.liste{display:grid;gap:9px;align-content:start}
+.trois{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.enjeu{display:grid;gap:6px;align-content:start;background:var(--creme);border:4px solid var(--ligne);text-align:left;padding:1em}
+.enjeu svg{width:100%;height:clamp(90px,15vh,180px)}
+.enjeu b{font-family:var(--titre);font-size:1.3em;line-height:1.1}
+.enjeu.choisi b{color:#fff}
+textarea{width:100%;font:500 1em/1.5 Nunito,Verdana,sans-serif;color:var(--encre);background:#fff;border:3px solid var(--ligne);border-radius:10px;padding:.6em .8em;min-height:4.4em;resize:vertical}
+label{font-weight:800;display:block;margin:.9em 0 .3em}
+.cercle{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:1em 0}
+.pion{width:clamp(56px,5.4vw,92px);height:clamp(56px,5.4vw,92px);border-radius:50%;padding:0;font-size:.82em;background:#d9efdf;color:#0f4129;border:4px solid var(--bien);text-align:center}
+.pion.pas{background:#f8ddd6;color:#6d1622;border-color:var(--rouge)}
+.barre{display:grid;grid-template-columns:minmax(6em,14em) 1fr;gap:4px 14px;align-items:center;margin:.35em 0}
+.barre span{height:2.1em;background:var(--rouge);border-radius:0 6px 6px 0;display:block;min-width:4px}
+.barre div{display:flex;align-items:center;gap:10px;font-weight:800}
+.note{font-size:max(15px,.8em);color:#4d4a50}
+.note a,.src a{color:#7d1a20}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;vertical-align:top;padding:.6em .7em;border-bottom:2px solid var(--ligne)}
+th{font-family:var(--titre)}
+.scroll{overflow-x:auto}
+.jauge{display:grid;grid-template-columns:1fr auto;gap:8px 18px;align-items:center;margin:.6em 0}
+.jauge div{display:flex;gap:7px}.jauge button{width:54px;padding:0;text-align:center;background:var(--creme);border:3px solid var(--ligne)}
+.etat{position:relative;padding-left:0;margin:0;list-style:none;counter-reset:n;display:grid;gap:9px}
+.pied{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end}
+.src{padding-left:1.2em;margin:.3em 0}.src li{margin:.3em 0;overflow-wrap:anywhere}
+@media(max-width:900px){
+ dialog{width:100vw}
+ .pose{width:auto;right:20px}.pose p{max-width:28em}
+ #gares button span{display:none}#ligne{gap:8px}
+ .trois{grid-template-columns:1fr}.enjeu{grid-template-columns:90px 1fr}.enjeu svg{height:80px;grid-row:span 2}
+}
+@media(max-width:620px){
+ body{font-size:16px}.bacs{grid-template-columns:1fr 1fr}.duo{grid-template-columns:1fr}
+ #top{gap:5px;padding:10px 10px}#top button{padding:.4em .7em;font-size:14px;min-height:44px}
+ .pose{top:112px}#p-t{top:118px}#gares i{width:18px;height:18px;margin-top:0}#gares::before{top:7px}#gares button{min-height:34px}#ligne{flex-wrap:wrap;justify-content:space-between}#gares{order:-1;flex:0 0 100%}#ligne>button{font-size:15px;min-height:48px}
+ .jauge{grid-template-columns:1fr}.barre{grid-template-columns:1fr}
+}
+@media print{#stage,#top,#ligne,.pose,#rail,.tete button,.pied,dialog:not(#carnet){display:none!important}dialog#carnet{position:static;width:auto;height:auto;overflow:visible}body{font-size:13pt}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="../commun/declic.css?v=2">
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<nav id="top" aria-label="Outils">
+  <button id="b-carnet" type="button">Mon carnet</button>
+  <button id="b-prof" type="button">Coin enseignant</button>
+  <button id="b-son" type="button" aria-pressed="false">Son</button>
+  <button id="b-plein" type="button">Plein écran</button>
+</nav>
+<main id="poses">
+  <section class="pose" id="p-t"><h1>Transcitoyen</h1><p>D'un océan à l'autre, à la découverte de nos gouvernements et de notre pouvoir de citoyens.</p><button class="go" id="depart" type="button">En voiture!</button></section>
+</main>
+<nav id="ligne" aria-label="Gares">
+  <button id="prev" type="button">Reculer</button>
+  <ol id="gares"></ol>
+  <button class="go" id="next" type="button">Prochaine gare</button>
+</nav>
+<div id="rail"></div>
+
+<dialog id="quai" aria-labelledby="q-titre">
+  <div class="tete"><h2 id="q-titre"></h2><button type="button" id="q-ferme">Remonter à bord</button></div>
+
+  <div class="corps" data-g="0" hidden>
+    <p class="lead">Un <b>enjeu</b>, c'est une question importante qui touche beaucoup de monde et sur laquelle les gens n'ont pas tous la même idée. Il peut être <b>social</b> (la vie des gens) ou <b>environnemental</b> (la nature, l'eau, l'air). Souvent, il est les deux.</p>
+    <section class="atelier"><h3>Choisissez l'enjeu de votre voyage</h3><p>La classe enquêtera sur cet enjeu tout au long du trajet.</p><div class="trois" id="enjeux" style="margin-top:1em"></div></section>
+    <section class="atelier"><h3>Bonne question d'enquête ou question rapide?</h3><p>Une question d'enquête demande de chercher, de comparer et d'expliquer. On n'y répond pas par un seul mot.</p><div id="tri-q"></div></section>
+    <section class="atelier"><h3>À vous : posez votre question d'enquête</h3><p>Touchez un début de phrase, puis complétez-le.</p><div class="opts" id="amorces"></div><label for="t-question">Notre question</label><textarea id="t-question" data-c="question"></textarea><p class="note" id="aide-q"></p></section>
+    <div class="jase"><b>On en parle</b>Qui, d'après vous, a le pouvoir de régler cet enjeu? Une seule personne? Plusieurs?</div>
+  </div>
+
+  <div class="corps" data-g="1" hidden>
+    <p class="lead">Un <b>droit</b>, c'est ce que la loi te garantit. Une <b>responsabilité</b>, c'est ce que tu fais pour que tout le monde puisse bien vivre ensemble. La <b>Charte canadienne des droits et libertés</b> protège nos droits depuis 1982. Elle fait partie de la Constitution, la loi suprême du Canada.</p>
+    <section class="atelier"><h3>À chaque droit, sa responsabilité</h3><p>Touchez un droit, puis la responsabilité qui va le mieux avec lui.</p><div class="duo" style="margin-top:1em"><div class="liste" id="droits"></div><div class="liste" id="resps"></div></div><p class="retour" id="r-droits" role="status"></p></section>
+    <ul class="mots">
+      <li><b>Pour qui?</b>La plupart des droits de la Charte protègent toutes les personnes qui sont au Canada. Quelques-uns, comme le droit de vote, sont réservés aux citoyens.</li>
+      <li><b>Sans limites?</b>Non. La loi peut limiter un droit si la limite est raisonnable et justifiée dans une société libre et démocratique. C'est l'article 1.</li>
+      <li><b>D'autres responsabilités</b>Obéir aux lois, aider les autres dans sa communauté, protéger le patrimoine et l'environnement, prendre soin de soi et de sa famille.</li>
+    </ul>
+    <div class="jase"><b>On en parle</b>Que se passerait-il si tout le monde réclamait ses droits, mais que personne n'assumait ses responsabilités?</div>
+  </div>
+
+  <div class="corps" data-g="2" hidden>
+    <p class="lead">Au Canada, on parle de trois <b>paliers</b> de gouvernement. Chacun a ses responsabilités. Pour les grands enjeux, plusieurs paliers doivent travailler ensemble. Les gouvernements des Premières Nations, des Métis et des Inuit ont aussi leurs pouvoirs : ce sont nos prochaines gares.</p>
+    <ul class="mots">
+      <li><b>Fédéral</b>S'occupe de tout le pays. À Ottawa : le premier ministre du Canada, 343 députés élus et 105 sénateurs nommés.</li>
+      <li><b>Provincial ou territorial</b>S'occupe d'une province ou d'un territoire. En Ontario : le premier ministre de l'Ontario et les députés provinciaux élus, à Toronto.</li>
+      <li><b>Municipal</b>S'occupe d'une ville, d'un village ou d'un canton : le maire ou la mairesse et les conseillers élus.</li>
+    </ul>
+    <section class="atelier"><h3>Qui s'en occupe?</h3><p>Choisissez le bon palier pour chaque service. Attention : certains sont partagés!</p><p class="quoi" id="tri-carte"></p><div class="bacs" id="bacs"></div><p class="retour" id="r-tri" role="status"></p></section>
+    <section class="atelier"><h3>D'une idée à une loi fédérale</h3><p>Touchez les étapes dans le bon ordre.</p><div class="duo" style="margin-top:1em"><div class="liste" id="ord-a"></div><ol class="liste etat" id="ord-b"></ol></div><p class="retour" id="r-ord" role="status"></p><p class="note">Un projet de loi peut aussi commencer au Sénat. Dans tous les cas, les deux chambres doivent l'adopter avant la sanction royale.</p></section>
+    <div class="jase"><b>On en parle</b>Pourquoi une loi doit-elle passer par autant d'étapes? Est-ce une perte de temps ou une protection?</div>
+  </div>
+
+  <div class="corps" data-g="3" hidden>
+    <p class="lead">Bien avant la création du Canada, les Premières Nations avaient leurs gouvernements, leurs lois et leurs façons de décider. Elles en ont encore. Il n'y a pas <b>un seul</b> modèle : on compte plus de 630 communautés, et chacune a son histoire.</p>
+    <ul class="mots">
+      <li><b>Le conseil de bande</b>Un chef ou une cheffe et des conseillers dirigent la communauté. Beaucoup sont élus selon la <i>Loi sur les Indiens</i>, une loi fédérale imposée aux Premières Nations en 1876. D'autres communautés choisissent leurs dirigeants selon leurs propres règles.</li>
+      <li><b>La gouvernance traditionnelle</b>Le Grand Conseil de la Confédération haudenosaunee réunit des chefs de plusieurs nations. Ce sont les mères de clan qui les choisissent, et elles peuvent leur retirer leur titre.</li>
+      <li><b>L'autonomie gouvernementale</b>En Ontario, 23 Premières Nations anishinabek dirigent leur propre système d'éducation depuis 2018. Elles peuvent adopter leurs lois sur l'éducation.</li>
+    </ul>
+    <section class="atelier"><h3>Voter ou chercher un accord?</h3><p>Dix élèves décident quoi faire d'un coin vide de la cour. Comparez deux façons de décider. Ce jeu ne représente aucune nation en particulier : il sert à comprendre l'idée du consensus.</p><p class="quoi" id="prop"></p><div class="cercle" id="cercle"></div><div class="opts" style="justify-content:center"><button type="button" id="voter">Passer au vote</button><button type="button" id="consensus">Chercher un consensus</button></div><p class="retour" id="r-cons" role="status"></p></section>
+    <div class="jase"><b>On en parle</b>Pourquoi est-il important que les Premières Nations prennent elles-mêmes les décisions qui touchent leurs communautés? Sur quel territoire notre école est-elle construite?</div>
+  </div>
+
+  <div class="corps" data-g="4" hidden>
+    <p class="lead">Les <b>Métis</b> sont un peuple autochtone distinct, avec sa culture, son histoire et sa langue, le michif. La vallée de la rivière Rouge, au Manitoba, est au cœur de l'histoire de la Nation métisse. Avoir un ancêtre autochtone et un ancêtre européen ne suffit pas pour être Métis : il faut faire partie d'une communauté métisse.</p>
+    <section class="atelier"><h3>Un gouvernement métis à travers le temps</h3><p>Touchez chaque année pour suivre le fil.</p><div class="opts" id="annees"></div><p class="quoi" id="an-txt" style="font-size:1.35em;text-align:left;padding:.8em 0;font-weight:600;line-height:1.3"></p></section>
+    <ul class="mots">
+      <li><b>Au Manitoba</b>La Fédération métisse du Manitoba est le gouvernement des Métis de la rivière Rouge. Ses dirigeants sont élus.</li>
+      <li><b>En Ontario</b>La Nation métisse de l'Ontario a aussi un conseil élu qui représente ses citoyens.</li>
+    </ul>
+    <section class="atelier"><h3>Vérifions</h3><div id="quiz-metis"></div></section>
+    <div class="jase"><b>On en parle</b>Un traité signé en 2024 a encore besoin d'une loi du Parlement pour s'appliquer. Quel lien faites-vous avec la gare d'Ottawa?</div>
+  </div>
+
+  <div class="corps" data-g="5" hidden>
+    <p class="lead">Les rails s'arrêtent à Churchill. Plus au nord commence l'<b>Inuit Nunangat</b>, la patrie des Inuit : la terre, l'eau et la glace. Elle compte quatre régions : l'Inuvialuit, le Nunavut, le Nunavik et le Nunatsiavut.</p>
+    <ul class="mots">
+      <li><b>Le Nunavut (1999)</b>C'est un territoire avec un gouvernement public : tous les citoyens adultes qui y vivent peuvent voter, Inuit ou non. La grande majorité de la population est inuit. Il n'y a pas de partis politiques : les députés choisissent entre eux le premier ministre. C'est le <b>gouvernement de consensus</b>.</li>
+      <li><b>Le Nunatsiavut (2005)</b>C'est un gouvernement régional inuit, au Labrador. Il fait partie de la province de Terre-Neuve-et-Labrador et adopte ses propres lois.</li>
+      <li><b>Inuit Tapiriit Kanatami</b>Ce n'est pas un gouvernement. Cet organisme national défend les droits et les intérêts des Inuit de tout le Canada.</li>
+    </ul>
+    <section class="atelier"><h3>Quel gouvernement suis-je?</h3><p>Servez-vous de ce que vous avez appris aux trois dernières gares.</p><div id="quiz-qui"></div></section>
+    <div class="jase"><b>On en parle</b>Quelles ressemblances et quelles différences voyez-vous entre ces gouvernements et celui de l'Ontario?</div>
+  </div>
+
+  <div class="corps" data-g="6" hidden>
+    <p class="lead">Dans une démocratie, le gouvernement ne décide pas tout seul. Il a plusieurs moyens de demander l'<b>opinion</b> ou l'<b>appui</b> du public. Aucun moyen n'est parfait : il faut choisir le bon selon la situation.</p>
+    <ul class="mots">
+      <li><b>L'élection</b>On choisit les personnes qui vont nous représenter.</li>
+      <li><b>Le référendum</b>Toute la population répond à une question précise, souvent par oui ou par non.</li>
+      <li><b>La consultation publique</b>Chacun peut envoyer ses commentaires pendant une période annoncée.</li>
+      <li><b>L'audience ou l'assemblée</b>On vient parler devant les élus ou devant un comité.</li>
+      <li><b>Le sondage</b>On interroge un petit groupe choisi pour représenter la population.</li>
+      <li><b>La réunion du conseil de bande</b>Les membres d'une Première Nation peuvent faire part de leurs idées à leurs dirigeants.</li>
+    </ul>
+    <section class="atelier"><h3>Vous êtes au gouvernement : quel moyen choisir?</h3><div id="quiz-avis"></div></section>
+    <ul class="mots">
+      <li><b>C'est arrivé en vrai</b>Du 20 décembre 2025 au 28 février 2026, le gouvernement fédéral a demandé l'avis du public sur un changement au règlement qui interdit certains plastiques à usage unique.</li>
+      <li><b>Et dans le Nord</b>En 1982, la population des Territoires du Nord-Ouest a voté pour la division du territoire. Dix-sept ans plus tard, le Nunavut était créé.</li>
+    </ul>
+    <div class="jase"><b>On en parle</b>Quelles personnes risquent d'être oubliées dans un sondage en ligne? Comment les rejoindre?</div>
+  </div>
+
+  <div class="corps" data-g="7" hidden>
+    <p class="lead">Du haut des Rocheuses, on voit loin. C'est le moment d'enquêter : <b id="nom-enjeu"></b></p>
+    <section class="atelier"><h3>1. Trier les sources</h3><p>Une <b>source primaire</b> vient directement des personnes ou du moment étudié. Une <b>source secondaire</b> explique ou résume ce que d'autres ont dit ou fait.</p><div id="quiz-src"></div></section>
+    <section class="atelier"><h3>2. Lire un diagramme</h3><p id="dia-titre" style="font-weight:800"></p><div id="dia"></div><p class="note" id="dia-src"></p><div id="quiz-dia"></div></section>
+    <section class="atelier"><h3>3. Comparer les points de vue</h3><p>Touchez un groupe. Demandez-vous <b>pourquoi</b> il réagit ainsi : de quoi a-t-il besoin? Que risque-t-il de perdre ou de gagner?</p><div class="opts" id="groupes"></div><p id="gr-txt" class="retour" role="status" style="font-size:1.12em"></p></section>
+    <section class="atelier"><h3>4. Juger les mesures</h3><p>Voici ce qui a été fait. Est-ce efficace?</p><ul class="mots" id="mesures"></ul><p style="margin-top:1em">Donnez une note de 1 (pas du tout) à 4 (tout à fait).</p><div id="jauges"></div><label for="t-eff">Nous pensons que ces mesures sont efficaces ou non, parce que…</label><textarea id="t-eff" data-c="efficace"></textarea></section>
+    <div class="jase"><b>On en parle</b>Peut-on dire qu'une mesure est efficace si elle aide beaucoup de gens, mais pas tout le monde?</div>
+  </div>
+
+  <div class="corps" data-g="8" hidden>
+    <p class="lead">Terminus : le Pacifique! Les gouvernements ne sont pas les seuls à agir. Une <b>intervention citoyenne</b>, c'est une action faite par des gens ordinaires pour améliorer les choses. Pas besoin d'avoir 18 ans pour la plupart d'entre elles.</p>
+    <section class="atelier"><h3>Quelle action pour votre enjeu?</h3><p>Touchez une action pour la découvrir. La dernière touchée ira dans votre carnet.</p><div class="opts" id="actions"></div><p class="retour" id="r-act" role="status" style="font-size:1.12em"></p></section>
+    <section class="atelier"><h3>Tirer vos conclusions</h3><p class="note" id="rappel-q"></p>
+      <label for="t-c1">D'après les gouvernements (fédéral, provincial ou municipal)…</label><textarea id="t-c1" data-c="c1"></textarea>
+      <label for="t-c2">D'après des Premières Nations, des Métis ou des Inuit…</label><textarea id="t-c2" data-c="c2"></textarea>
+      <label for="t-c3">Nous concluons que… parce que…</label><textarea id="t-c3" data-c="c3"></textarea>
+      <label for="t-c4">Pour agir, nous allons…</label><textarea id="t-c4" data-c="c4"></textarea></section>
+    <section class="atelier"><h3>Billet de sortie</h3><div id="quiz-fin"></div></section>
+    <div class="jase"><b>Présentez vos résultats</b>Choisissez votre façon de communiquer : affiche, capsule vidéo, lettre à une personne élue, débat, bulletin de nouvelles… Utilisez au moins cinq mots appris pendant le voyage.</div>
+  </div>
+  <div class="corps" style="padding-top:0"><div class="pied"><button type="button" class="go" id="q-suite">Gare suivante</button></div></div>
+</dialog>
+
+<dialog id="carnet" aria-labelledby="c-titre"><div class="tete"><h2 id="c-titre">Carnet d'enquête</h2><button type="button" data-ferme>Fermer</button></div><div class="corps"><div class="scroll"><table id="c-table"></table></div><p class="note">Le carnet reste dans ce navigateur, sur cet appareil. Copiez-le pour le garder.</p><div class="pied"><button type="button" id="c-vide" style="border:3px solid var(--ligne)">Tout effacer</button><button type="button" id="c-print" style="border:3px solid var(--ligne)" hidden>Imprimer</button><button type="button" class="go" id="c-copie">Copier le carnet</button></div><p class="retour" id="c-msg" role="status"></p></div></dialog>
+
+<dialog id="prof" aria-labelledby="e-titre"><div class="tete"><h2 id="e-titre">Coin enseignant</h2><button type="button" data-ferme>Fermer</button></div><div class="corps">
+  <p class="lead">Études sociales, 5e année, domaine B : Communauté et environnement, l'action gouvernementale et citoyenne (curriculum de l'Ontario, 2018, révisé). La leçon est conçue comme une séquence : environ une période par gare, sauf Ottawa et les Rocheuses, qui en demandent deux.</p>
+  <div class="scroll"><table><thead><tr><th>Contenu</th><th>Ce que l'élève doit pouvoir faire</th><th>Où dans le voyage</th></tr></thead><tbody id="e-table"></tbody></table></div>
+  <p>Le repérage (B1.2) et la production d'un schéma, d'un plan ou d'une carte (B1.3) demandent un prolongement hors de l'écran : l'outil donne des sources de départ, mais l'élève doit en consulter d'autres.</p>
+  <h3>À savoir avant de commencer</h3>
+  <ul class="src"><li>Les chiffres et l'état des projets de loi sont datés. Ils ont été vérifiés le 28 décembre 2026 : vérifiez-les de nouveau si vous réutilisez la leçon plus tard.</li><li>L'accès à l'eau et la faim peuvent toucher des élèves de près. Présentez ces enjeux avec tact, sans demander de témoignage.</li><li>Le tracé du train est inventé à partir de vrais lieux. Aucune ligne ne suit exactement ce trajet.</li><li>Les flèches du clavier, la molette ou les boutons font avancer le train.</li></ul>
+  <h3>Sources vérifiées</h3><ul class="src" id="e-src"></ul></div></dialog>
+<script>
+// ===== LES DÉCORS : chaque paysage est peint par le code, une seule fois, puis défile en couches =====
+var NW = 1600, NH = 900, RAIL = 792;
+var K = 1; // finesse de peinture
+function mk(w, h) { var c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+var seed = 7;
+function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+function rr(a, b) { return a + (b - a) * rnd(); }
+function rgba(h, a) { return "rgba(" + parseInt(h.slice(1, 3), 16) + "," + parseInt(h.slice(3, 5), 16) + "," + parseInt(h.slice(5, 7), 16) + "," + a + ")"; }
+var GRAIN = (function () {
+  var c = mk(220, 220), x = c.getContext("2d"), d = x.createImageData(220, 220), i;
+  for (i = 0; i < d.data.length; i += 4) { d.data[i + 3] = Math.floor(Math.pow(Math.random(), 1.1) * 255); }
+  x.putImageData(d, 0, 0); return c;
+})();
+
+// Un « Peintre » dessine sur une couche. m = marge ajoutée de chaque côté pour le défilement.
+function Peintre(m, k, w, h) {
+  this.m = m; this.k = k; this.w = (w || NW) + 2 * m; this.h = h || NH;
+  this.cv = mk(this.w * k, this.h * k); this.c = this.cv.getContext("2d");
+  this.c.setTransform(k, 0, 0, k, m * k, 0);
+}
+var TMP = null;
+Peintre.prototype.path = function (pts, open) {
+  var p = new Path2D(), i; p.moveTo(pts[0][0], pts[0][1]);
+  for (i = 1; i < pts.length; i++) { p.lineTo(pts[i][0], pts[i][1]); }
+  if (!open) { p.closePath(); } return p;
+};
+Peintre.prototype.fill = function (p, col) { this.c.fillStyle = col; this.c.fill(p); return p; };
+Peintre.prototype.poly = function (pts, col) { return this.fill(this.path(pts), col); };
+Peintre.prototype.rect = function (x, y, w, h, col) { this.c.fillStyle = col; this.c.fillRect(x, y, w, h); };
+Peintre.prototype.disc = function (x, y, r, col) { this.c.fillStyle = col; this.c.beginPath(); this.c.arc(x, y, r, 0, 7); this.c.fill(); };
+// ombre granuleuse, comme l'aérographe des vieilles affiches
+Peintre.prototype.shade = function (p, col, x0, y0, x1, y1, a) {
+  if (!TMP || TMP.width !== this.cv.width || TMP.height !== this.cv.height) { TMP = mk(this.cv.width, this.cv.height); }
+  var t = TMP.getContext("2d"), g;
+  t.setTransform(1, 0, 0, 1, 0, 0); t.globalCompositeOperation = "source-over"; t.clearRect(0, 0, TMP.width, TMP.height);
+  t.save(); t.setTransform(this.k, 0, 0, this.k, this.m * this.k, 0);
+  g = t.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, rgba(col, a)); g.addColorStop(1, rgba(col, 0));
+  t.fillStyle = g; if (p) { t.fill(p); } else { t.fillRect(-this.m, 0, this.w, this.h); } t.restore();
+  t.globalCompositeOperation = "destination-in"; t.fillStyle = t.createPattern(GRAIN, "repeat"); t.fillRect(0, 0, TMP.width, TMP.height);
+  this.c.save(); this.c.setTransform(1, 0, 0, 1, 0, 0); this.c.drawImage(TMP, 0, 0); this.c.restore();
+};
+Peintre.prototype.sky = function (stops) {
+  var g = this.c.createLinearGradient(0, 0, 0, NH), i;
+  for (i = 0; i < stops.length; i++) { g.addColorStop(stops[i][0], stops[i][1]); }
+  this.c.fillStyle = g; this.c.fillRect(-this.m, 0, this.w, NH);
+};
+Peintre.prototype.hill = function (y, amp, s, col, o) {
+  o = o || {}; var pts = [], x, f = o.f || 1, base = o.base || NH;
+  for (x = -this.m; x <= NW + this.m + 14; x += 14) { pts.push([x, y + (o.tilt || 0) * (x - 800) + amp * (Math.sin(x * 0.0042 * f + s) * 0.6 + Math.sin(x * 0.0103 * f + s * 2.3) * 0.3 + Math.sin(x * 0.031 * f + s * 5.1) * 0.1)]); }
+  pts.push([NW + this.m + 14, base]); pts.push([-this.m, base]); return this.poly(pts, col);
+};
+Peintre.prototype.cloud = function (x, y, s, col, sh) {
+  var p = new Path2D(), b = [[-150, -6, 40], [-105, -34, 52], [-48, -62, 66], [22, -84, 74], [84, -50, 60], [136, -22, 42], [172, -6, 28]], i;
+  for (i = 0; i < b.length; i++) { p.moveTo(x + b[i][0] * s + b[i][2] * s, y + b[i][1] * s); p.arc(x + b[i][0] * s, y + b[i][1] * s, b[i][2] * s, 0, 7); }
+  this.c.save(); this.c.beginPath(); this.c.rect(x - 300 * s, y - 300 * s, 600 * s, 300 * s); this.c.clip();
+  this.fill(p, col); this.c.restore();
+  this.c.save(); this.c.beginPath(); this.c.rect(x - 300 * s, y - 300 * s, 600 * s, 300 * s); this.c.clip();
+  this.shade(p, sh, x, y, x, y - 110 * s, 1); this.c.restore();
+};
+Peintre.prototype.streaks = function (y0, y1, n, col, x0, x1, w) {
+  var i, y, l, x, c = this.c; c.fillStyle = col;
+  for (i = 0; i < n; i++) {
+    y = y0 + (y1 - y0) * Math.pow(rnd(), 1.4); l = (w || 90) * (0.3 + (y - y0) / (y1 - y0)) * rr(0.5, 1.5); x = rr(x0 === undefined ? -this.m : x0, x1 === undefined ? NW + this.m : x1);
+    c.beginPath(); c.ellipse(x, y, l, 1.3 + 2.4 * (y - y0) / (y1 - y0), 0, 0, 7); c.fill();
+  }
+};
+Peintre.prototype.mount = function (x, y, w, base, lit, dark, snow, snowD) {
+  var n = 8, L = [], R = [], M = [], i, t, h = base - y, j = w * 0.045;
+  for (i = 0; i <= n; i++) {
+    t = i / n;
+    L.push([x - w * t * (0.8 + 0.2 * t) + (i && i < n ? rr(-j, j) : 0), y + h * t]);
+    R.push([x + w * t * (0.85 + 0.15 * t) + (i && i < n ? rr(-j, j) : 0), y + h * t]);
+    M.push([x + w * (0.05 * t + (i % 2 ? 0.07 : -0.05) * Math.min(1, t * 2)), y + h * t]);
+  }
+  var a = this.poly(L.concat(M.slice().reverse()), lit), b = this.poly(M.concat(R.slice().reverse()), dark);
+  this.shade(a, dark, x - w * 0.5, base, x - w * 0.2, y + h * 0.3, 0.9); this.shade(b, lit, x + w * 0.9, base, x + w * 0.3, y + h * 0.4, 0.55);
+  if (snow) {
+    var q = 3, za = L.slice(0, q + 1), zb = R.slice(0, q + 1), k;
+    var c1 = za.slice(), c2 = M.slice(0, q + 1), wl = c2[q][0] - za[q][0], wr = zb[q][0] - c2[q][0], yy = za[q][1];
+    for (k = 1; k < 6; k++) { c1.push([za[q][0] + wl * k / 6, yy + (k % 2 ? h * 0.13 : -h * 0.03) * rr(0.7, 1.3)]); }
+    this.poly(c1.concat(c2.slice().reverse()), snow);
+    var d1 = c2.slice(); for (k = 1; k < 6; k++) { d1.push([c2[q][0] + wr * k / 6, yy + (k % 2 ? h * 0.11 : -h * 0.04) * rr(0.7, 1.3)]); }
+    this.poly(d1.concat(zb.slice().reverse()), snowD);
+  }
+};
+Peintre.prototype.spruce = function (x, y, h, col, dk, lean) {
+  var n = 7, i, L = [[x + (lean || 0) * h, y - h]], R = [], t, w, l = lean || 0;
+  this.rect(x - h * 0.018, y - h * 0.12, h * 0.036, h * 0.13, dk);
+  for (i = 1; i <= n; i++) {
+    t = i / n; w = h * 0.2 * Math.pow(t, 0.85) * rr(0.85, 1.12);
+    L.push([x - w + l * h * (1 - t), y - h + h * 0.93 * t + h * 0.02]); if (i < n) { L.push([x - w * 0.5 + l * h * (1 - t), y - h + h * 0.93 * t]); }
+    R.push([x + w + l * h * (1 - t), y - h + h * 0.93 * t + h * 0.02]); if (i < n) { R.push([x + w * 0.5 + l * h * (1 - t), y - h + h * 0.93 * t]); }
+  }
+  this.poly(L.concat(R.slice().reverse()), col);
+  this.poly([[x + l * h, y - h]].concat(R).concat([[x + h * 0.02, y - h * 0.05]]), dk);
+};
+Peintre.prototype.forest = function (y, amp, s, hh, step, col, dk) {
+  var x; for (x = -this.m; x < NW + this.m; x += step * rr(0.6, 1.3)) { this.spruce(x, y + amp * Math.sin(x * 0.005 + s), hh * rr(0.6, 1.2), col, dk); }
+};
+Peintre.prototype.leafy = function (x, y, r, col, dk) {
+  var i, a, p = new Path2D();
+  this.rect(x - r * 0.07, y - r * 0.5, r * 0.14, r * 0.55, "#3b2a26");
+  for (i = 0; i < 9; i++) { a = i * 0.7; var bx = x + Math.cos(a) * r * 0.5 * (i ? 1 : 0), by = y - r * 1.15 + Math.sin(a) * r * 0.42 * (i ? 1 : 0), q = r * rr(0.4, 0.55); p.moveTo(bx + q, by); p.arc(bx, by, q, 0, 7); }
+  this.fill(p, col); this.shade(p, dk, x + r, y - r * 0.5, x - r * 0.4, y - r * 1.6, 1);
+};
+Peintre.prototype.track = function (col, dk) {
+  var x, p = this.poly([[-this.m, RAIL + 2], [NW + this.m, RAIL + 2], [NW + this.m, RAIL + 34], [-this.m, RAIL + 34]], col);
+  this.shade(p, dk, 0, RAIL + 40, 0, RAIL, 1);
+  for (x = -this.m; x < NW + this.m; x += 26) { this.rect(x, RAIL + 3, 15, 7, "#3a2a25"); }
+  this.rect(-this.m, RAIL - 1, this.w, 4, "#2a2426"); this.rect(-this.m, RAIL - 1, this.w, 1.3, "#d9cbb8");
+};
+Peintre.prototype.house = function (x, y, w, h, wall, roof, dk) {
+  this.rect(x, y - h, w, h, wall); this.rect(x + w * 0.66, y - h, w * 0.34, h, dk);
+  this.poly([[x - 5, y - h], [x + w * 0.33, y - h - w * 0.42], [x + w * 0.66, y - h]], wall);
+  this.poly([[x + w * 0.33, y - h - w * 0.46], [x + w * 0.84, y - h - w * 0.46], [x + w + 5, y - h + 2], [x + w * 0.67, y - h + 2]], roof);
+  this.rect(x + w * 0.12, y - h * 0.72, w * 0.14, h * 0.26, "#26323c"); this.rect(x + w * 0.4, y - h * 0.72, w * 0.14, h * 0.26, "#26323c"); this.rect(x + w * 0.26, y - h * 0.36, w * 0.14, h * 0.36, "#5b2f28");
+};
+Peintre.prototype.wins = function (x, y, nx, ny, dx, dy, w, h, col) { var i, j; for (i = 0; i < nx; i++) { for (j = 0; j < ny; j++) { this.rect(x + i * dx, y + j * dy, w, h, col); } } };
+
+// ---------- les neuf décors : f = vitesse de défilement; tr = la couche où passent les rails ----------
+var SCENES = [
+  // 0 · Halifax, l'aube sur l'Atlantique
+  { fx: 0.62, enc: "dark", ly: [
+    { f: 0.03, d: function (p) {
+      p.sky([[0, "#7fc0bf"], [0.32, "#f5dca6"], [0.6, "#f3a26f"], [1, "#e0705a"]]);
+      p.disc(1130, 505, 150, "rgba(255,240,200,.28)"); p.disc(1130, 505, 96, "#fff1c9");
+      p.cloud(420, 520, 0.9, "#f7c795", "#d9785e"); p.cloud(1480, 430, 0.8, "#f9d3a0", "#dd8263"); p.cloud(-10, 440, 0.6, "#f9d3a0", "#dd8263");
+      var w = p.poly([[-p.m, 530], [NW + p.m, 530], [NW + p.m, 900], [-p.m, 900]], "#2b7f86"); p.shade(w, "#0f4a5a", 0, 860, 0, 540, 1); p.shade(w, "#f3b27c", 0, 530, 0, 600, 0.9);
+      p.streaks(536, 760, 70, "rgba(255,226,170,.75)", 1010, 1250, 60); p.streaks(545, 780, 80, "rgba(170,221,214,.45)");
+      p.poly([[270, 575], [360, 575], [345, 590], [285, 590]], "#5b2f28"); p.poly([[312, 572], [312, 480], [262, 566]], "#fff3dc"); p.poly([[318, 572], [318, 494], [356, 566]], "#e9d3b2");
+    } },
+    { f: 0.1, d: function (p) {
+      var r = p.poly([[830, 900], [880, 700], [960, 640], [1060, 628], [1130, 596], [1240, 585], [1330, 610], [1430, 600], [1540, 640], [NW + p.m, 655], [NW + p.m, 900]], "#8a8f92");
+      p.shade(r, "#38434d", 1000, 900, 1050, 620, 1); p.shade(r, "#f3c79a", 1200, 580, 1200, 660, 0.9);
+      p.poly([[1130, 600], [1175, 690], [1120, 780], [1060, 700]], "rgba(46,58,68,.5)"); p.poly([[1360, 610], [1400, 690], [1470, 720], [1440, 640]], "rgba(46,58,68,.4)");
+      p.c.save(); p.c.translate(1273, 592); p.c.scale(0.8, 0.74); p.c.translate(-1273, -592); var t = p.poly([[1222, 590], [1244, 330], [1302, 330], [1324, 590]], "#fbf3e2"); p.poly([[1284, 330], [1302, 330], [1324, 590], [1290, 590]], "#c5b5ae");
+      p.poly([[1234, 440], [1312, 440], [1317, 500], [1229, 500]], "#c9402c"); p.poly([[1284, 440], [1312, 440], [1317, 500], [1287, 500]], "#93291f");
+      p.rect(1232, 318, 82, 14, "#2c333b"); p.rect(1250, 276, 46, 44, "#ffe9a8"); p.rect(1271, 276, 4, 44, "#2c333b"); p.poly([[1240, 276], [1273, 240], [1306, 276]], "#c9402c"); p.rect(1271, 226, 4, 18, "#2c333b"); p.c.restore();
+      p.house(1420, 612, 92, 58, "#e9b44c", "#4a3a3c", "#b9842f"); p.house(1520, 645, 86, 54, "#f4ead6", "#8c2f27", "#c2b299"); p.house(960, 645, 80, 50, "#5fa3a8", "#3b3337", "#3e7a80"); p.house(1050, 634, 70, 46, "#d9573f", "#3b3337", "#a43c2b");
+    } },
+    { f: 0.2, tr: 1, d: function (p) { var h = p.hill(744, 14, 1, "#5d6b52"); p.shade(h, "#27352f", 0, 860, 0, 730, 1); p.shade(h, "#e5c07a", 0, 728, 0, 765, 0.8); p.track("#8c7a68", "#3c3230"); } },
+    { f: 0.5, d: function (p) { var h = p.hill(846, 16, 4, "#24332f"), i, x; p.shade(h, "#4d6a4f", 0, 820, 0, 880, 0.9); for (i = 0; i < 46; i++) { x = rr(-p.m, NW + p.m); p.poly([[x - 3, 880], [x + rr(-14, 14), rr(790, 822)], [x + 3, 880]], i % 3 ? "#1c2927" : "#3d5642"); if (i % 4 === 0) { p.disc(x, rr(806, 830), 6, "#b56cc0"); } } } }
+  ] },
+  // 1 · Québec, l'automne sur le fleuve
+  { fx: 0.6, enc: "dark", ly: [
+    { f: 0.03, d: function (p) {
+      p.sky([[0, "#5fb0b7"], [0.4, "#bfe0cf"], [0.68, "#fbeec0"], [1, "#f7d58c"]]);
+      p.cloud(200, 470, 0.8, "#fffaf0", "#a9cdc6"); p.cloud(1420, 250, 1, "#fffaf0", "#a9cdc6"); p.cloud(860, 180, 0.55, "#fffaf0", "#a9cdc6");
+      var a = p.hill(545, 40, 2, "#8fb3b4"); p.shade(a, "#5c8a92", 0, 640, 0, 520, 0.9); var b = p.hill(590, 26, 5, "#b98a5a"); p.shade(b, "#7a4c3f", 0, 660, 0, 570, 0.9);
+      var w = p.poly([[-p.m, 632], [NW + p.m, 632], [NW + p.m, 900], [-p.m, 900]], "#3f8b9c"); p.shade(w, "#1b5167", 0, 820, 0, 640, 1); p.streaks(640, 800, 90, "rgba(235,246,230,.55)");
+    } },
+    { f: 0.09, d: function (p) {
+      var c = p.poly([[700, 900], [730, 640], [800, 560], [900, 520], [1340, 500], [1500, 540], [NW + p.m, 590], [NW + p.m, 900]], "#8b7a6e"), i, x, y;
+      p.shade(c, "#3d3438", 1000, 860, 1020, 520, 1);
+      for (i = 0; i < 6; i++) { x = 800 + i * 130; p.poly([[x, 560], [x + 40, 540], [x + 22, 740], [x - 18, 760]], "rgba(48,38,42,.35)"); }
+      // grand hôtel aux toits de cuivre
+      p.rect(960, 390, 330, 130, "#c98e5f"); p.rect(1190, 390, 100, 130, "#9b6545"); p.wins(976, 406, 16, 4, 20, 27, 8, 14, "#5a332b");
+      p.poly([[950, 392], [985, 340], [1265, 340], [1300, 392]], "#5fa58c"); p.poly([[1190, 392], [1180, 340], [1265, 340], [1300, 392]], "#3c7a6c");
+      p.rect(1080, 250, 92, 270, "#d49a69"); p.rect(1138, 250, 34, 270, "#a66d4b"); p.wins(1092, 268, 4, 8, 20, 28, 9, 15, "#5a332b"); p.poly([[1070, 252], [1096, 170], [1156, 170], [1182, 252]], "#67b096"); p.poly([[1138, 252], [1134, 170], [1156, 170], [1182, 252]], "#3c7a6c"); p.rect(1124, 138, 4, 34, "#33474a");
+      for (i = 0; i < 2; i++) { x = 940 + i * 330; p.rect(x, 350, 46, 170, "#d49a69"); p.rect(x + 28, 350, 18, 170, "#a66d4b"); p.poly([[x - 6, 352], [x + 23, 270], [x + 52, 352]], "#67b096"); p.poly([[x + 28, 352], [x + 23, 270], [x + 52, 352]], "#3c7a6c"); }
+      p.rect(730, 520, 640, 20, "#a89a88"); for (x = 730; x < 1370; x += 22) { p.rect(x, 511, 13, 11, "#a89a88"); }
+      var cols = ["#d9572f", "#efa036", "#b93a2a", "#e9c04a"];
+      for (i = 0; i < 26; i++) { x = 720 + i * 38; y = 590 + 40 * Math.sin(i * 1.7) + (i < 4 ? 40 : 0); p.leafy(x, y + 70, rr(34, 50), cols[i % 4], "#6b2422"); }
+      for (i = 0; i < 9; i++) { x = 860 + i * 78; p.house(x, 740 - (i % 2) * 12, 62, 48, ["#efe2c8", "#d8c2a0", "#c9674b", "#e8dcc6"][i % 4], ["#7d2f28", "#4d5a60"][i % 2], "#a08f7a"); }
+    } },
+    { f: 0.2, tr: 1, d: function (p) { var h = p.hill(752, 12, 3, "#b9793a"); p.shade(h, "#5a2f23", 0, 860, 0, 735, 1); p.track("#94806a", "#40312c"); } },
+    { f: 0.5, d: function (p) { var i, x; for (i = 0; i < 12; i++) { x = -p.m + i * (p.w / 12) + rr(-30, 30); p.leafy(x, 940 + rr(-6, 20), rr(56, 84), ["#a62f22", "#d3702a", "#7d211e"][i % 3], "#3b1317"); } } }
+  ] },
+  // 2 · Ottawa, le Parlement au printemps
+  { fx: 0.62, enc: "dark", ly: [
+    { f: 0.03, d: function (p) {
+      p.sky([[0, "#f3c56b"], [0.45, "#fbe3ab"], [0.7, "#f8c9a0"], [1, "#ea9c80"]]);
+      p.cloud(300, 470, 0.9, "#fdf0cf", "#eab37c"); p.cloud(1500, 210, 0.9, "#fdf0cf", "#eab37c"); p.disc(720, 330, 62, "#fff6da");
+      var a = p.hill(560, 34, 6, "#b9a58e"); p.shade(a, "#87746e", 0, 660, 0, 540, 0.9);
+    } },
+    { f: 0.08, d: function (p) {
+      var c = p.poly([[640, 900], [690, 690], [790, 600], [1500, 585], [NW + p.m, 600], [NW + p.m, 900]], "#6f8a56"), i, x; p.shade(c, "#24402f", 1000, 800, 1010, 590, 1);
+      var st = "#cdb08a", sd = "#8d735c", cu = "#5d9f86", cd = "#37705f", wi = "#4b3a35";
+      p.rect(860, 470, 600, 122, st); p.rect(1180, 470, 280, 122, "#b89a77"); p.shade(null, "#000000", 0, 0, 0, 1, 0);
+      for (i = 0; i < 26; i++) { x = 874 + i * 22.6; p.rect(x, 488, 9, 24, wi); p.rect(x, 526, 9, 24, wi); p.rect(x, 562, 9, 22, wi); }
+      p.poly([[850, 472], [880, 424], [1440, 424], [1470, 472]], cu); p.poly([[1180, 472], [1180, 424], [1440, 424], [1470, 472]], cd); for (i = 0; i < 13; i++) { x = 890 + i * 44; if (x < 1090 || x > 1220) { p.poly([[x, 470], [x + 12, 440], [x + 24, 470]], st); } }
+      for (i = 0; i < 2; i++) { x = i ? 1420 : 846; p.rect(x, 430, 54, 162, st); p.rect(x + 34, 430, 20, 162, sd); p.poly([[x - 6, 432], [x + 27, 356], [x + 60, 432]], cu); p.poly([[x + 34, 432], [x + 27, 356], [x + 60, 432]], cd); p.wins(x + 10, 446, 2, 4, 20, 32, 8, 18, wi); }
+      // la tour de la Paix
+      p.c.save(); p.c.translate(1156, 592); p.c.scale(0.86, 0.8); p.c.translate(-1156, -592); var t = p.poly([[1118, 592], [1122, 196], [1190, 196], [1194, 592]], "#dcc09a"); p.poly([[1178, 196], [1190, 196], [1194, 592], [1180, 592]], "#a58a6c");
+      p.poly([[1134, 592], [1134, 540], [1156, 512], [1178, 540], [1178, 592]], wi); for (i = 0; i < 4; i++) { p.rect(1138, 330 + i * 42, 9, 28, wi); p.rect(1165, 330 + i * 42, 9, 28, wi); }
+      p.disc(1156, 268, 29, "#5a4238"); p.disc(1156, 268, 25, "#fff5dc"); p.rect(1154.500, 248, 3, 21, wi); p.rect(1155, 266, 16, 3, wi);
+      p.rect(1114, 190, 84, 10, sd); p.poly([[1118, 192], [1140, 118], [1172, 118], [1194, 192]], cu); p.poly([[1168, 192], [1158, 118], [1172, 118], [1194, 192]], cd); p.rect(1154, 52, 4, 68, "#3a3436"); p.rect(1158, 54, 54, 28, "#fff5e6"); p.rect(1158, 54, 13, 28, "#c5301f"); p.rect(1199, 54, 13, 28, "#c5301f"); p.poly([[1185, 58], [1189, 66], [1194, 65], [1189, 74], [1181, 74], [1176, 65], [1181, 66]], "#c5301f"); p.c.restore();
+      // la bibliothèque ronde
+      p.poly([[700, 600], [700, 500], [830, 500], [830, 600]], st); p.poly([[782, 600], [782, 500], [830, 500], [830, 600]], sd); p.poly([[690, 502], [728, 440], [802, 440], [840, 502]], cu); p.poly([[782, 502], [776, 440], [802, 440], [840, 502]], cd); p.poly([[736, 442], [765, 366], [794, 442]], cu); p.poly([[772, 442], [765, 366], [794, 442]], cd); p.wins(712, 520, 6, 1, 20, 0, 9, 56, wi);
+      for (i = 0; i < 22; i++) { p.leafy(660 + i * 48, 705 + 16 * Math.sin(i * 2.1), rr(30, 46), ["#7fa05a", "#a9b85e", "#5e8a52"][i % 3], "#24402f"); }
+    } },
+    { f: 0.2, tr: 1, d: function (p) { var h = p.hill(748, 10, 8, "#86a357"); p.shade(h, "#34532f", 0, 860, 0, 735, 1); p.track("#9a876f", "#42362e"); } },
+    { f: 0.5, d: function (p) {
+      var h = p.hill(858, 8, 2, "#2f4b2c"), i, x, y, s, cl = ["#d5302a", "#f0b429", "#e8607e", "#fff0dc", "#8c2c62"], q;
+      for (i = 0; i < 120; i++) { x = rr(-p.m, NW + p.m); y = 822 + 66 * (i / 120); s = 0.7 + 0.8 * (i / 120); q = cl[Math.floor(rnd() * 5)]; p.rect(x - 1.5 * s, y, 3 * s, 70, "#4f7a3c"); p.poly([[x - 11 * s, y - 20 * s], [x - 5 * s, y - 12 * s], [x, y - 25 * s], [x + 5 * s, y - 12 * s], [x + 11 * s, y - 20 * s], [x + 10 * s, y + 2 * s], [x, y + 9 * s], [x - 10 * s, y + 2 * s]], q); p.poly([[x + 3 * s, y - 14 * s], [x + 11 * s, y - 20 * s], [x + 10 * s, y + 2 * s], [x, y + 9 * s]], "rgba(60,10,30,.22)"); }
+    } }
+  ] },
+  // 3 · Lac Supérieur
+  { fx: 0.55, enc: "dark", ly: [
+    { f: 0.03, d: function (p) {
+      p.sky([[0, "#4aa3c2"], [0.42, "#a9dbdc"], [0.62, "#f6efcf"], [1, "#f6efcf"]]);
+      p.cloud(1240, 360, 1.7, "#fffdf4", "#8dbfcb"); p.cloud(820, 250, 0.7, "#fffdf4", "#8dbfcb"); p.cloud(180, 500, 1, "#fffdf4", "#9cc9cf"); p.cloud(1620, 480, 0.8, "#fffdf4", "#8dbfcb");
+      var i1 = p.poly([[-p.m, 540], [120, 505], [300, 520], [430, 548], [430, 560], [-p.m, 560]], "#5b8fa0"); p.shade(i1, "#2d5f74", 0, 560, 0, 505, 0.8);
+      p.poly([[700, 556], [760, 520], [900, 512], [1010, 530], [1060, 556]], "#4a7f93");
+      var w = p.poly([[-p.m, 552], [NW + p.m, 552], [NW + p.m, 900], [-p.m, 900]], "#1f7396"); p.shade(w, "#0b3557", 0, 840, 0, 560, 1); p.streaks(558, 800, 110, "rgba(210,240,240,.5)");
+    } },
+    { f: 0.12, d: function (p) {
+      var c = p.poly([[960, 900], [985, 640], [1040, 600], [1060, 470], [1140, 430], [1290, 418], [1380, 380], [NW + p.m, 370], [NW + p.m, 900]], "#b0715c"), i;
+      p.shade(c, "#4a2b35", 1200, 840, 1230, 420, 1); p.poly([[1060, 470], [1140, 430], [1160, 640], [1090, 760], [1040, 600]], "rgba(235,170,130,.4)");
+      for (i = 0; i < 7; i++) { p.poly([[1130 + i * 72, 440 - i * 9], [1160 + i * 72, 430 - i * 9], [1150 + i * 72, 720], [1120 + i * 72, 740]], "rgba(60,30,42,.3)"); }
+      p.poly([[1050, 474], [1140, 424], [1290, 412], [1380, 374], [NW + p.m, 362], [NW + p.m, 400], [1390, 408], [1290, 440], [1140, 452]], "#4e7046");
+      for (i = 0; i < 16; i++) { p.spruce(1110 + i * 42, 436 - i * 4.6, rr(70, 150), "#2f5a48", "#173a37", -0.03); }
+      p.poly([[560, 720], [600, 670], [690, 648], [800, 652], [850, 690], [870, 720]], "#9b6455"); p.poly([[700, 650], [800, 652], [850, 690], [870, 720], [720, 720]], "#5f3a40");
+      // pin courbé par le vent
+      p.c.strokeStyle = "#33242a"; p.c.lineWidth = 11; p.c.lineCap = "round"; p.c.beginPath(); p.c.moveTo(700, 655); p.c.quadraticCurveTo(712, 540, 678, 440); p.c.stroke();
+      var br = [[676, 440, 120, 20], [700, 480, 150, 22], [722, 530, 130, 20], [660, 510, 90, 15], [670, 565, 80, 14]];
+      for (i = 0; i < br.length; i++) { p.c.fillStyle = i % 2 ? "#1d4a45" : "#2b6455"; p.c.beginPath(); p.c.ellipse(br[i][0] + 34, br[i][1], br[i][2] * 0.72, br[i][3], -0.12, 0, 7); p.c.fill(); }
+    } },
+    { f: 0.2, tr: 1, d: function (p) { var h = p.hill(752, 14, 6, "#9b6a58"); p.shade(h, "#40252e", 0, 860, 0, 735, 1); p.track("#8b7a72", "#35292e"); } },
+    { f: 0.5, d: function (p) { var i, x; for (i = 0; i < 15; i++) { x = -p.m + i * p.w / 15 + rr(-26, 26); p.spruce(x, 940, rr(110, 215), "#123934", "#0a2527"); } } }
+  ] },
+  // 4 · Winnipeg, la rivière Rouge
+  { fx: 0.6, enc: "light", ly: [
+    { f: 0.03, d: function (p) {
+      p.sky([[0, "#3b2f63"], [0.3, "#8a4a7c"], [0.52, "#e0736a"], [0.68, "#f9b66a"], [1, "#f9b66a"]]);
+      p.disc(880, 560, 74, "#ffe2a0"); var i; for (i = 0; i < 6; i++) { p.c.fillStyle = i % 2 ? "rgba(255,190,130,.6)" : "rgba(122,60,112,.55)"; p.c.beginPath(); p.c.ellipse(300 + i * 250, 300 + (i * 67) % 190, 260, 9 + i * 1.5, 0, 0, 7); p.c.fill(); }
+      var a = p.hill(590, 10, 3, "#94506a"); p.shade(a, "#5a2f55", 0, 640, 0, 580, 0.9);
+    } },
+    { f: 0.09, d: function (p) {
+      var h = p.hill(622, 12, 1, "#a8653f"), i, x, s; p.shade(h, "#4a2a3e", 0, 780, 0, 620, 1); p.shade(h, "#ffc36b", 0, 612, 0, 650, 0.9);
+      var w = p.poly([[-p.m, 690], [500, 668], [900, 662], [NW + p.m, 676], [NW + p.m, 760], [-p.m, 760]], "#c9674f"); p.shade(w, "#5a2c52", 0, 760, 0, 660, 1); p.streaks(668, 750, 60, "rgba(255,212,140,.7)");
+      // façade à deux clochers
+      s = "#f0d6b4"; p.rect(1200, 500, 150, 132, s); p.rect(1300, 500, 50, 132, "#b08a80"); p.poly([[1236, 502], [1275, 452], [1314, 502]], s); p.disc(1275, 526, 18, "#7a4a5c"); p.rect(1262, 584, 26, 48, "#5a2f45");
+      for (i = 0; i < 2; i++) { x = i ? 1326 : 1172; p.rect(x, 420, 52, 212, s); p.rect(x + 32, 420, 20, 212, "#b08a80"); p.poly([[x - 5, 422], [x + 26, 330], [x + 57, 422]], "#5b6d84"); p.poly([[x + 32, 422], [x + 26, 330], [x + 57, 422]], "#39405f"); p.rect(x + 24.500, 306, 3, 26, "#39405f"); p.rect(x + 18, 312, 16, 3, "#39405f"); p.rect(x + 14, 446, 12, 34, "#7a4a5c"); p.rect(x + 14, 516, 12, 34, "#7a4a5c"); }
+      // drapeau à l'infini
+      p.rect(1040, 430, 5, 200, "#3a2340"); p.rect(1045, 432, 96, 56, "#2f56a6"); p.c.strokeStyle = "#ffffff"; p.c.lineWidth = 6; p.c.beginPath(); p.c.ellipse(1077, 460, 16, 11, 0, 0, 7); p.c.stroke(); p.c.beginPath(); p.c.ellipse(1109, 460, 16, 11, 0, 0, 7); p.c.stroke();
+      for (i = 0; i < 24; i++) { x = -p.m + i * 82 + rr(-20, 20); if (x < 1010 || x > 1420) { p.leafy(x, 660 + 6 * Math.sin(i), rr(26, 48), ["#d98a35", "#b5562f", "#e8b04a"][i % 3], "#4a2440"); } }
+      // bisons au loin
+      for (i = 0; i < 4; i++) { x = 560 + i * 92; p.c.fillStyle = "#43233a"; p.c.beginPath(); p.c.ellipse(x, 640 - (i % 2) * 6, 26, 14, 0, 0, 7); p.c.fill(); p.disc(x - 18, 634 - (i % 2) * 6, 15, "#43233a"); p.disc(x - 33, 643 - (i % 2) * 6, 8, "#43233a"); p.rect(x - 18, 645, 5, 14, "#43233a"); p.rect(x + 14, 645, 5, 14, "#43233a"); }
+    } },
+    { f: 0.2, tr: 1, d: function (p) { var h = p.hill(752, 10, 4, "#b8743a"); p.shade(h, "#4a2338", 0, 860, 0, 735, 1); p.track("#87666a", "#33203a"); } },
+    { f: 0.5, d: function (p) { var h = p.hill(862, 10, 9, "#2c1734"), i, x, y; for (i = 0; i < 230; i++) { x = rr(-p.m, NW + p.m); y = rr(796, 850); p.poly([[x - 2.500, 890], [x + rr(4, 26), y], [x + 2.500, 890]], i % 5 === 0 ? "#c9793a" : i % 2 ? "#3a1d3f" : "#24122c"); } } }
+  ] },
+  // 5 · Churchill, la nuit
+  { fx: 0.5, enc: "light", night: 1, ly: [
+    { f: 0.02, d: function (p) {
+      p.sky([[0, "#0a1436"], [0.5, "#123a63"], [0.7, "#2a6f85"], [1, "#2a6f85"]]); var i;
+      for (i = 0; i < 210; i++) { p.disc(rr(-p.m, NW + p.m), rr(0, 540), rr(0.6, 2.1), "rgba(255,250,225," + rr(0.3, 1) + ")"); }
+    } },
+    { f: 0.06, d: function (p) {
+      var a = p.hill(608, 14, 3, "#2c5d7c"); p.shade(a, "#123552", 0, 660, 0, 600, 0.9);
+      var w = p.poly([[-p.m, 628], [NW + p.m, 628], [NW + p.m, 760], [-p.m, 760]], "#16456a"); p.streaks(632, 720, 60, "rgba(130,240,200,.4)"); var i, x, y, s;
+      for (i = 0; i < 26; i++) { x = rr(-p.m, NW + p.m); y = 640 + 90 * (i / 26); s = 26 + i * 3.2; p.poly([[x - s, y], [x - s * 0.5, y - 9], [x + s * 0.6, y - 7], [x + s, y + 2], [x + s * 0.3, y + 8], [x - s * 0.6, y + 7]], "#bfdfe6"); p.poly([[x - s, y], [x + s, y + 2], [x + s * 0.3, y + 8], [x - s * 0.6, y + 7]], "#5f97b0"); }
+    } },
+    { f: 0.14, d: function (p) {
+      var h = p.hill(722, 20, 5, "#cfe4ea"); p.shade(h, "#3f6f92", 0, 860, 0, 700, 1); var i, x;
+      // ourse polaire et son petit
+      function ours(x, y, s) {
+        var b = new Path2D(); b.moveTo(x - 92 * s, y - 62 * s); b.quadraticCurveTo(x - 80 * s, y - 84 * s, x - 56 * s, y - 80 * s); b.quadraticCurveTo(x - 10 * s, y - 102 * s, x + 50 * s, y - 90 * s); b.quadraticCurveTo(x + 86 * s, y - 80 * s, x + 84 * s, y - 40 * s); b.lineTo(x + 88 * s, y); b.lineTo(x + 58 * s, y); b.lineTo(x + 52 * s, y - 32 * s); b.lineTo(x + 34 * s, y - 34 * s); b.lineTo(x + 36 * s, y); b.lineTo(x + 10 * s, y); b.lineTo(x + 4 * s, y - 34 * s); b.lineTo(x - 22 * s, y - 32 * s); b.lineTo(x - 22 * s, y); b.lineTo(x - 48 * s, y); b.lineTo(x - 50 * s, y - 44 * s); b.quadraticCurveTo(x - 74 * s, y - 46 * s, x - 100 * s, y - 50 * s); b.closePath();
+        p.fill(b, "#f4f3e4"); p.shade(b, "#4d7c9b", x, y + 6, x, y - 74 * s, 1); p.disc(x - 66 * s, y - 80 * s, 6 * s, "#f4f3e4"); p.disc(x - 97 * s, y - 57 * s, 4.500 * s, "#12233d"); p.disc(x - 76 * s, y - 66 * s, 2.500 * s, "#12233d");
+      }
+      var bu = p.poly([[820, 760], [930, 668], [1040, 628], [1240, 622], [1420, 640], [1560, 700], [1640, 760]], "#dcecee"); p.shade(bu, "#3f6f92", 0, 760, 0, 630, 1); ours(1110, 634, 0.8); ours(1258, 632, 0.42);
+      for (i = 0; i < 13; i++) { x = -p.m + i * 38 + rr(-10, 10); p.spruce(x, 735, rr(50, 118), "#2d5a68", "#173a50", 0.02); }
+    } },
+    { f: 0.2, tr: 1, d: function (p) { var h = p.hill(766, 8, 4, "#b5d3de"); p.shade(h, "#34628a", 0, 870, 0, 756, 1); p.track("#8fb0c4", "#274b70"); } },
+    { f: 0.5, d: function (p) { var h = p.hill(852, 20, 1, "#e6f1ee"); p.shade(h, "#4d80a2", 0, 900, 0, 830, 1); var i, x; for (i = 0; i < 5; i++) { x = -p.m + 150 + i * p.w / 5; p.spruce(x, 896, rr(90, 150), "#1d4658", "#0f2c43"); p.poly([[x - 70, 900], [x, 868], [x + 70, 900]], "#e6f1ee"); } } }
+  ] },
+  // 6 · Prairies
+  { fx: 0.62, enc: "dark", ly: [
+    { f: 0.03, d: function (p) {
+      p.sky([[0, "#2f8fc4"], [0.45, "#8fcfe2"], [0.66, "#f2f0d2"], [1, "#f2f0d2"]]);
+      p.cloud(1000, 330, 1.5, "#ffffff", "#8dbdd2"); p.cloud(1540, 430, 1, "#ffffff", "#9cc6d6"); p.cloud(240, 540, 0.8, "#ffffff", "#a9cfd8"); p.cloud(640, 505, 0.55, "#ffffff", "#a9cfd8");
+      var a = p.hill(602, 8, 2, "#7aa58c"); p.shade(a, "#4e8076", 0, 630, 0, 596, 0.9);
+    } },
+    { f: 0.1, d: function (p) {
+      var h = p.poly([[-p.m, 616], [NW + p.m, 610], [NW + p.m, 900], [-p.m, 900]], "#f2c230"), i, x; p.shade(h, "#c87a1c", 0, 800, 0, 620, 1);
+      for (i = -14; i < 30; i++) { p.poly([[800 + (i - 8) * 22, 613], [800 + (i - 8) * 22 + 6, 613], [800 + (i - 8) * 150 + 50, 800], [800 + (i - 8) * 150, 800]], "rgba(178,110,20,.28)"); }
+      p.rect(990, 622, 420, 30, "#8a5a3a");
+      // élévateurs à grains
+      function elev(x, w, y, c, d) { p.rect(x, y, w, 640 - y, c); p.rect(x + w * 0.64, y, w * 0.36, 640 - y, d); p.poly([[x, y + 1], [x + w * 0.2, y - 46], [x + w * 0.8, y - 46], [x + w, y + 1]], c); p.poly([[x + w * 0.64, y + 1], [x + w * 0.6, y - 46], [x + w * 0.8, y - 46], [x + w, y + 1]], d); p.rect(x + w * 0.24, y - 96, w * 0.52, 52, c); p.rect(x + w * 0.58, y - 96, w * 0.18, 52, d); p.poly([[x + w * 0.18, y - 94], [x + w * 0.5, y - 124], [x + w * 0.82, y - 94]], "#4a2c2c"); p.rect(x + w, 588, w * 0.6, 52, c); p.poly([[x + w, 590], [x + w * 1.3, 566], [x + w * 1.64, 590]], "#4a2c2c"); }
+      elev(1040, 104, 380, "#c23c2a", "#8a241f"); elev(1240, 92, 420, "#e8dcc0", "#a99a86");
+     
+      p.house(540, 634, 84, 46, "#f7efdc", "#7a3a30", "#c4b498"); for (i = 0; i < 7; i++) { p.leafy(470 + i * 26, 640, 24, "#4f8a54", "#22503f"); }
+      p.streaks(660, 770, 100, "rgba(255,240,150,.7)", undefined, undefined, 40);
+    } },
+    { f: 0.2, tr: 1, d: function (p) { var h = p.hill(754, 6, 2, "#dca428"); p.shade(h, "#8a4a18", 0, 860, 0, 745, 1); p.track("#a08a6c", "#4a3626"); } },
+    { f: 0.5, d: function (p) { var i, x, y, j, a; p.rect(-p.m, 868, p.w, 40, "#7a4a18"); for (i = 0; i < 190; i++) { x = rr(-p.m, NW + p.m); y = rr(800, 846); a = rr(-10, 16); p.c.strokeStyle = i % 2 ? "#b5781f" : "#8a5518"; p.c.lineWidth = 3; p.c.beginPath(); p.c.moveTo(x, 900); p.c.quadraticCurveTo(x, 860, x + a, y); p.c.stroke(); for (j = 0; j < 5; j++) { p.c.fillStyle = i % 2 ? "#eebf45" : "#c98a22"; p.c.beginPath(); p.c.ellipse(x + a + (j % 2 ? 4 : -4), y + j * 6 - 8, 3.600, 7, j % 2 ? 0.5 : -0.5, 0, 7); p.c.fill(); } } } }
+  ] },
+  // 7 · Rocheuses
+  { fx: 0.55, enc: "dark", ly: [
+    { f: 0.02, d: function (p) {
+      p.sky([[0, "#8cc3d6"], [0.35, "#f7dcc4"], [0.6, "#f4b6a0"], [1, "#d98f95"]]);
+      p.cloud(180, 420, 0.8, "#fdeee0", "#e0a7a0"); p.cloud(1520, 170, 0.8, "#fdeee0", "#e0a7a0");
+      p.mount(420, 380, 330, 720, "#b58fa8", "#83698f", "#fff2e6", "#cdb3c8"); p.mount(760, 330, 300, 720, "#b58fa8", "#83698f", "#fff2e6", "#cdb3c8"); p.mount(60, 430, 300, 720, "#b58fa8", "#83698f", "#fff2e6", "#cdb3c8");
+    } },
+    { f: 0.06, d: function (p) {
+      p.mount(1120, 130, 430, 740, "#d08a78", "#4e4a74", "#fffaf0", "#a9b0d2"); p.mount(1520, 250, 330, 740, "#c98474", "#474468", "#fffaf0", "#a9b0d2"); p.mount(760, 400, 270, 740, "#bd7f78", "#514d78", "#fffaf0", "#a9b0d2"); p.mount(170, 480, 330, 740, "#a77886", "#565280", "#fffaf0", "#a9b0d2");
+      var w = p.poly([[-p.m, 664], [NW + p.m, 664], [NW + p.m, 900], [-p.m, 900]], "#38a6a5"); p.shade(w, "#12616f", 0, 780, 0, 670, 1); p.streaks(670, 760, 80, "rgba(225,255,240,.55)");
+    } },
+    { f: 0.12, d: function (p) { p.forest(690, 14, 1, 100, 24, "#2f6660", "#1b4149"); } },
+    { f: 0.2, tr: 1, d: function (p) { var h = p.hill(748, 12, 4, "#5e7f55"); p.shade(h, "#1e3f40", 0, 860, 0, 735, 1); p.track("#8a8580", "#363a44"); } },
+    { f: 0.5, d: function (p) { var i, x; for (i = 0; i < 17; i++) { x = -p.m + i * p.w / 17 + rr(-20, 20); p.spruce(x, 946, rr(120, 230), "#13403f", "#0b272f"); } } }
+  ] },
+  // 8 · Vancouver, le Pacifique
+  { fx: 0.6, enc: "light", ly: [
+    { f: 0.02, d: function (p) {
+      p.sky([[0, "#1f3f6e"], [0.3, "#a4567a"], [0.52, "#f07f5c"], [0.66, "#fbc56d"], [1, "#fbc56d"]]);
+      p.disc(1010, 520, 170, "rgba(255,236,170,.25)"); p.disc(1010, 520, 108, "#fff0b8"); p.cloud(260, 520, 0.8, "#f6a06f", "#a4567a"); p.cloud(1500, 400, 0.9, "#f7a870", "#a4567a");
+    } },
+    { f: 0.05, d: function (p) {
+      p.mount(1360, 430, 330, 640, "#a35a78", "#59406e", null); p.mount(1620, 390, 330, 640, "#a35a78", "#59406e", null); p.mount(230, 470, 380, 640, "#9a5577", "#59406e", null); p.mount(-60, 430, 300, 640, "#9a5577", "#59406e", null);
+      var w = p.poly([[-p.m, 604], [NW + p.m, 604], [NW + p.m, 900], [-p.m, 900]], "#d0645e"), i, x, h; p.shade(w, "#23386a", 0, 780, 0, 610, 1.000); p.streaks(610, 780, 90, "rgba(255,232,160,.8)", 860, 1160, 80); p.streaks(612, 790, 90, "rgba(255,190,130,.4)");
+      for (i = 0; i < 19; i++) { x = 380 + i * 25; h = 40 + 82 * Math.abs(Math.sin(i * 2.3)) * (1 - Math.abs(i - 9) / 13); p.rect(x, 606 - h, 21, h, "#4a3a68"); p.rect(x + 14, 606 - h, 7, h, "#34294f"); p.wins(x + 3, 610 - h, 2, Math.floor(h / 13), 6, 13, 3, 5, "rgba(255,214,130,.8)"); }
+      for (i = 0; i < 5; i++) { p.poly([[880 + i * 34, 606], [896 + i * 34, 566], [914 + i * 34, 606]], "#fff1dc"); p.poly([[896 + i * 34, 566], [914 + i * 34, 606], [900 + i * 34, 606]], "#d99a90"); }
+    } },
+    { f: 0.1, d: function (p) {
+      // le pont suspendu
+      var c = p.c, x, y; c.strokeStyle = "#7a2f3c"; c.lineWidth = 9; c.beginPath(); c.moveTo(1130, 560); c.lineTo(NW + p.m, 540); c.stroke();
+      p.rect(1238, 390, 11, 270, "#7a2f3c"); p.rect(1272, 390, 11, 270, "#571f33"); p.rect(1236, 396, 48, 9, "#7a2f3c"); p.rect(1236, 456, 48, 9, "#7a2f3c"); c.lineWidth = 4; c.beginPath(); c.moveTo(1130, 556); c.quadraticCurveTo(1200, 500, 1260, 392); c.quadraticCurveTo(1420, 610, NW + p.m, 430); c.stroke(); c.lineWidth = 1.500; for (x = 1290; x < 1600; x += 17) { y = 392 + 134 * Math.sin((x - 1260) / 360 * 2.1); c.beginPath(); c.moveTo(x, Math.min(y, 552)); c.lineTo(x, 554); c.stroke(); }
+      var h = p.poly([[-p.m, 900], [-p.m, 640], [120, 650], [300, 690], [420, 740], [470, 900]], "#2c3a5c"); p.shade(h, "#141d3a", 0, 860, 0, 650, 1); p.forest(706, 30, 2, 0.1, 400, "#1c2a4a", "#111a34"); var i; for (i = 0; i < 13; i++) { p.spruce(-p.m + i * 40, 690 + i * 5, rr(110, 190), "#24345a", "#141d3a"); }
+      // épaulard
+      c.save(); c.translate(395, -76); c.fillStyle = "#141d3a"; c.beginPath(); c.moveTo(690, 716); c.quadraticCurveTo(740, 660, 812, 690); c.quadraticCurveTo(850, 700, 868, 716); c.closePath(); c.fill(); c.beginPath(); c.moveTo(752, 684); c.quadraticCurveTo(770, 636, 792, 616); c.quadraticCurveTo(784, 660, 800, 690); c.closePath(); c.fill(); c.fillStyle = "#fff1dc"; c.beginPath(); c.ellipse(716, 700, 13, 5, -0.4, 0, 7); c.fill(); c.fillStyle = "rgba(255,240,215,.75)"; c.beginPath(); c.ellipse(780, 718, 116, 5, 0, 0, 7); c.fill(); c.restore();
+    } },
+    { f: 0.2, tr: 1, d: function (p) { var h = p.hill(758, 10, 3, "#6a4a5c"); p.shade(h, "#1d1c38", 0, 860, 0, 745, 1); p.track("#8a6a70", "#2a1f38"); } },
+    { f: 0.5, d: function (p) { var i, x, j; p.hill(866, 14, 5, "#141530"); for (i = 0; i < 20; i++) { x = -p.m + i * p.w / 20 + rr(-20, 20); for (j = 0; j < 9; j++) { p.c.strokeStyle = j % 2 ? "#1c2145" : "#2a2c55"; p.c.lineWidth = 4; p.c.beginPath(); p.c.moveTo(x, 900); p.c.quadraticCurveTo(x + (j - 4) * 9, 820, x + (j - 4) * 19, 848 + Math.abs(j - 4) * 7); p.c.stroke(); } } } }
+  ] }
+];
+function peindre(i) {
+  var s = SCENES[i], n; if (s.bm) { return; } s.bm = [];
+  for (n = 0; n < s.ly.length; n++) { seed = 101 + i * 37 + n * 11; var m = Math.ceil(0.64 * s.ly[n].f * NW) + 8, p = new Peintre(m, K); s.ly[n].d(p); s.bm.push({ cv: p.cv, m: m, f: s.ly[n].f, tr: s.ly[n].tr, w: p.w }); }
+}
+function oublier(i) { if (SCENES[i]) { SCENES[i].bm = null; } }
+
+// ---------- le train (il roule vers l'ouest, donc vers la gauche) ----------
+var LOCO = 706, CAR = 372, NCAR = 5, TH = 190;
+function rrect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function bakeTrain(night) {
+  var k = K * 1.05, r = {}, B = "#23252d", M = "#a3262a", MD = "#6d1622", G = "#f2c56b", W = night ? "#ffd987" : "#ffe9b5";
+  function lay(w, fn) {
+    var cv = mk(w * k, TH * k), c = cv.getContext("2d"); c.setTransform(k, 0, 0, k, 0, TH * k); fn(c, 0);
+    if (night) { c.globalCompositeOperation = "source-atop"; c.fillStyle = "rgba(10,20,60,.5)"; c.fillRect(0, -TH, w, TH); }
+    var g = c.createLinearGradient(0, -130, 0, -20); c.globalCompositeOperation = "source-atop"; g.addColorStop(0, "rgba(255,240,210,.22)"); g.addColorStop(0.35, "rgba(255,240,210,0)"); g.addColorStop(0.6, "rgba(20,0,20,0)"); g.addColorStop(1, "rgba(20,0,20,.42)"); c.fillStyle = g; c.fillRect(0, -TH, w, TH);
+    c.globalCompositeOperation = "source-over"; fn(c, 1); return cv;
+  }
+  r.loco = lay(LOCO, function (c, glow) {
+    if (glow) { c.fillStyle = W; rrect(c, 436, -132, 28, 30, 4); c.fill(); rrect(c, 472, -132, 24, 30, 4); c.fill(); c.beginPath(); c.arc(24, -92, 9, 0, 7); c.fill(); return; }
+    c.fillStyle = B; c.fillRect(56, -46, 640, 16); c.beginPath(); c.moveTo(0, -8); c.lineTo(34, -44); c.lineTo(76, -44); c.lineTo(66, -8); c.closePath(); c.fill();
+    c.strokeStyle = G; c.lineWidth = 2; var i; for (i = 0; i < 5; i++) { c.beginPath(); c.moveTo(8 + i * 12, -10); c.lineTo(38 + i * 7, -42); c.stroke(); }
+    c.fillStyle = B; c.beginPath(); c.moveTo(430, -126); c.lineTo(66, -126); c.quadraticCurveTo(28, -124, 28, -88); c.quadraticCurveTo(28, -56, 60, -52); c.lineTo(430, -52); c.closePath(); c.fill();
+    c.fillStyle = M; c.beginPath(); c.moveTo(430, -92); c.lineTo(150, -92); c.quadraticCurveTo(104, -90, 84, -52); c.lineTo(430, -46); c.closePath(); c.fill();
+    c.strokeStyle = G; c.lineWidth = 3; c.beginPath(); c.moveTo(430, -92); c.lineTo(150, -92); c.quadraticCurveTo(104, -90, 84, -52); c.stroke();
+    c.fillStyle = B; c.beginPath(); c.moveTo(94, -124); c.lineTo(98, -152); c.lineTo(90, -158); c.lineTo(134, -158); c.lineTo(126, -152); c.lineTo(130, -124); c.closePath(); c.fill(); c.fillStyle = G; c.fillRect(90, -160, 44, 4);
+    c.fillStyle = B; rrect(c, 196, -142, 50, 26, 12); c.fill(); rrect(c, 300, -140, 40, 24, 11); c.fill(); c.fillStyle = "#4a4e59"; for (i = 0; i < 6; i++) { c.fillRect(150 + i * 46, -126, 3, 34); }
+    c.fillStyle = B; c.fillRect(14, -104, 14, 26); c.fillStyle = G; c.beginPath(); c.arc(24, -92, 12, 0, 7); c.fill();
+    c.fillStyle = M; rrect(c, 424, -146, 86, 108, 6); c.fill(); c.fillStyle = B; c.beginPath(); c.moveTo(412, -144); c.quadraticCurveTo(466, -164, 522, -144); c.lineTo(522, -138); c.lineTo(412, -138); c.closePath(); c.fill(); c.fillStyle = G; c.fillRect(424, -92, 86, 3);
+    c.fillStyle = B; c.fillRect(506, -44, 26, 10); c.fillStyle = M; rrect(c, 526, -120, 172, 80, 8); c.fill(); c.fillStyle = B; c.fillRect(534, -128, 154, 14); c.fillStyle = G; c.fillRect(526, -92, 172, 3); c.font = "800 22px League Spartan, sans-serif"; c.fillStyle = G; c.textAlign = "center"; c.fillText("1867", 612, -60);
+  });
+  function car(dome) {
+    return lay(CAR, function (c, glow) {
+      var i;
+      if (glow) { c.fillStyle = W; for (i = 0; i < 9; i++) { if (i === 0 || i === 8) { continue; } rrect(c, 22 + i * 37, -106, 27, 26, 5); c.fill(); } if (dome) { for (i = 0; i < 5; i++) { rrect(c, 112 + i * 29, -148, 24, 17, 4); c.fill(); } } return; }
+      if (dome) { c.fillStyle = B; c.beginPath(); c.moveTo(88, -126); c.quadraticCurveTo(100, -156, 128, -156); c.lineTo(242, -156); c.quadraticCurveTo(270, -156, 280, -126); c.closePath(); c.fill(); }
+      c.fillStyle = B; c.fillRect(0, -44, CAR, 8); c.fillRect(30, -38, 90, 16); c.fillRect(252, -38, 90, 16); c.fillStyle = B; rrect(c, 6, -130, 360, 30, 13); c.fill();
+      c.fillStyle = M; rrect(c, 6, -118, 360, 78, 7); c.fill(); c.fillStyle = MD; c.fillRect(6, -112, 360, 36); c.fillStyle = G; c.fillRect(6, -70, 360, 3); c.fillRect(6, -46, 360, 2);
+      c.fillStyle = MD; c.fillRect(18, -108, 26, 62); c.fillRect(328, -108, 26, 62); c.font = "800 14px League Spartan, sans-serif"; c.fillStyle = G; c.textAlign = "center"; c.fillText("TRANSCITOYEN", 186, -52);
+    });
+  }
+  r.car = car(0); r.dome = car(1); return r;
+}
+function wheel(c, x, y, r, a, spokes) {
+  c.fillStyle = "#1a1b22"; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = "#8d8a8c"; c.lineWidth = r * 0.1; c.beginPath(); c.arc(x, y, r * 0.86, 0, 7); c.stroke();
+  c.strokeStyle = "#a3262a"; c.lineWidth = r * 0.13; var i; for (i = 0; i < spokes; i++) { c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a + i * 6.283 / spokes) * r * 0.8, y + Math.sin(a + i * 6.283 / spokes) * r * 0.8); c.stroke(); }
+  c.fillStyle = "#f2c56b"; c.beginPath(); c.arc(x, y, r * 0.2, 0, 7); c.fill();
+}
+var PUFF = [];
+function bakePuffs() { var n, i; for (n = 0; n < 6; n++) { seed = 900 + n * 31; var p = new Peintre(0, 1, 200, 200), q = new Path2D(); for (i = 0; i < 8; i++) { var a = i * 0.79, x = 100 + Math.cos(a) * 40, y = 100 + Math.sin(a) * 36, r = rr(32, 46); q.moveTo(x + r, y); q.arc(x, y, r, 0, 7); } q.moveTo(150, 100); q.arc(100, 100, 50, 0, 7); p.fill(q, n < 3 ? "#fff8ea" : "#9fb6d6"); p.shade(q, n < 3 ? "#a58f94" : "#2b4270", 130, 190, 80, 40, 1); PUFF.push(p.cv); } }
+
+// ---------- les passages entre deux décors ----------
+var WIPE = {};
+function bakeWipes() {
+  var k = Math.min(1, K), p, i, x, c;
+  p = new Peintre(0, k, 1900, 900); c = p.c; // wagon au premier plan
+  var body = p.poly([[0, 40], [1900, 40], [1900, 900], [0, 900]], "#6d1622"); p.shade(body, "#1d0713", 0, 900, 0, 200, 1); p.rect(0, 40, 1900, 34, "#15131b"); p.rect(0, 610, 1900, 12, "#f2c56b"); p.rect(0, 634, 1900, 4, "#f2c56b"); p.rect(0, 830, 1900, 70, "#15131b");
+  for (i = 0; i < 5; i++) { x = 110 + i * 345; c.fillStyle = "#f2c56b"; rrect(c, x - 9, 191, 298, 338, 34); c.fill(); c.fillStyle = "#ffdf9c"; rrect(c, x, 200, 280, 320, 28); c.fill(); p.poly([[x, 520], [x, 470], [x + 280, 470], [x + 280, 520]], "#c98a4a"); c.fillStyle = "#5a2a30"; c.beginPath(); c.arc(x + 90 + (i % 2) * 90, 372, 38, 0, 7); c.fill(); c.beginPath(); c.moveTo(x + 24 + (i % 2) * 90, 500); c.quadraticCurveTo(x + 90 + (i % 2) * 90, 370, x + 158 + (i % 2) * 90, 500); c.closePath(); c.fill(); p.rect(x, 200, 280, 26, "#a3262a"); }
+  c.font = "800 92px League Spartan, sans-serif"; c.fillStyle = "#f2c56b"; c.textAlign = "center"; c.fillText("TRANSCITOYEN", 950, 760);
+  WIPE.wagon = { cv: p.cv, w: 1900 };
+  p = new Peintre(0, k, 1900, 900); seed = 55; // grands sapins
+  p.rect(260, 420, 1380, 480, "#0a2527"); for (i = 0; i < 24; i++) { x = 170 + i * 68; p.spruce(x, 960, rr(620, 1040) * (i < 2 || i > 21 ? 0.8 : 1), i % 2 ? "#0e3030" : "#13403d", "#081e22"); } for (i = 0; i < 14; i++) { p.spruce(260 + i * 104, 980, rr(480, 700), "#0a2527", "#06161b"); }
+  WIPE.sapins = { cv: p.cv, w: 1900 };
+}
+</script>
+<script>
+// ===== LE CONTENU =====
+var GARES = [
+  { v: "Halifax", t: "Le quai des questions", p: "Chaque grand voyage commence par une question. Laquelle emporterez-vous d'un océan à l'autre?" },
+  { v: "Québec", t: "Des droits et des devoirs", p: "La Charte protège nos droits. Mais qu'est-ce qu'on doit faire, nous, en retour?" },
+  { v: "Ottawa", t: "Qui décide de quoi?", p: "L'école, l'armée, le déneigement : ce n'est pas le même gouvernement qui s'en occupe." },
+  { v: "Lac Supérieur", t: "Les Premières Nations se gouvernent", p: "Ici, on prenait déjà des décisions ensemble bien avant qu'il y ait un Canada." },
+  { v: "Winnipeg", t: "Le gouvernement des Métis", p: "Au bord de la rivière Rouge, un peuple a fait naître une province." },
+  { v: "Churchill", t: "Vers l'Inuit Nunangat", p: "Les rails s'arrêtent ici. Le pays des Inuit commence plus au nord." },
+  { v: "Prairies", t: "Votre avis, s'il vous plaît", p: "Comment un gouvernement sait-il ce que pensent des millions de personnes?" },
+  { v: "Rocheuses", t: "L'enquête prend de la hauteur", p: "Des sources, des chiffres, des points de vue : est-ce que les mesures fonctionnent?" },
+  { v: "Vancouver", t: "À vous d'agir", p: "Terminus! Il reste une personne qui peut changer les choses : vous." }
+];
+var ENJEUX = {
+  eau: {
+    n: "L'eau potable", d: "Au Canada, des Premières Nations doivent encore faire bouillir leur eau ou s'en passer.",
+    ex: "Exemple : Pourquoi des communautés des Premières Nations n'ont-elles toujours pas d'eau potable, et qui peut régler le problème?",
+    svg: "<path d='M100 14C128 52 148 78 148 104a48 48 0 0 1-96 0C52 78 72 52 100 14Z' fill='#2b7f9e'/><path d='M100 14C128 52 148 78 148 104a48 48 0 0 1-48 48Z' fill='#15506e'/><path d='M72 104a28 28 0 0 0 22 28' fill='none' stroke='#cfeef2' stroke-width='7' stroke-linecap='round'/>",
+    src: [["Le témoignage d'une Aînée qui raconte comment sa famille vit sans eau potable", 0, "Elle raconte ce qu'elle a vécu : c'est une source primaire."], ["Un article d'encyclopédie sur l'eau potable dans les réserves", 1, "L'article résume le travail d'autres personnes : c'est une source secondaire."], ["Le texte officiel du projet de loi sur l'eau des Premières Nations", 0, "C'est le document original : une source primaire."], ["Un manuel scolaire qui explique l'histoire de l'eau au Canada", 1, "Le manuel explique après coup : une source secondaire."]],
+    dt: "Avis à long terme sur la qualité de l'eau potable dans les réserves", db: [["Levés depuis novembre 2015", 158, "158"], ["Encore en vigueur", 39, "39"]], ds: "Services aux Autochtones Canada, 21 octobre 2026. Un avis est « à long terme » quand il dure depuis plus d'un an. Des 39 avis en vigueur, 28 sont en Ontario, 6 au Manitoba et 5 en Saskatchewan.",
+    dq: [["Que peut-on conclure de ce diagramme?", ["Le problème est réglé", "Il y a du progrès, mais le problème continue", "Rien n'a changé depuis 2015"], 1, "Des avis ont été levés, mais il en reste. De nouveaux avis s'ajoutent aussi."], ["Quelle province compte le plus d'avis en vigueur?", ["Le Manitoba", "La Saskatchewan", "L'Ontario"], 2, "28 avis sur 39 sont en Ontario. Cet enjeu est donc tout près de nous."]],
+    gr: [["Des Premières Nations", "Elles veulent de l'eau sûre et le pouvoir de décider de la protection de leurs sources. La cheffe nationale de l'Assemblée des Premières Nations demande que l'accès à l'eau potable soit reconnu comme un droit de la personne."], ["Le gouvernement fédéral", "Il finance des usines de traitement avec les Premières Nations et propose une nouvelle loi. Il montre les avis déjà levés, mais il n'a pas tenu sa promesse de tous les lever avant mars 2021."], ["Des municipalités", "Certaines partagent leur réseau. En Ontario, celui de la ville de Kenora a été raccordé à la Première Nation de Wauzhushk Onigum. Cela demande des ententes et de l'argent."], ["Des communautés inuit", "Dans plusieurs villages du Nord, l'eau est livrée par camion, car le sol gelé complique la pose de tuyaux. Leurs besoins sont différents de ceux du Sud."], ["Des citoyens", "Des femmes anishinaabe ont marché autour des Grands Lacs pour rappeler que l'eau est sacrée et qu'il faut la protéger."]],
+    me: [["Gouvernement fédéral et Premières Nations", "Depuis 2015, ils construisent et réparent ensemble des usines de traitement de l'eau."], ["Parlement du Canada", "Le projet de loi C-37 sur l'eau des Premières Nations est étudié par un comité de la Chambre des communes (automne 2026). Ce n'est pas encore une loi."], ["Premières Nations", "Des opérateurs formés dans les communautés font fonctionner les usines chaque jour."]]
+  },
+  plastique: {
+    n: "Le plastique", d: "Au Canada, on jette près de 5 millions de tonnes de plastique par année.",
+    ex: "Exemple : Comment les gouvernements et les citoyens peuvent-ils réduire le plastique jeté au Canada?",
+    svg: "<path d='M84 10h32v20c0 12 18 18 18 40v70a12 12 0 0 1-12 12H78a12 12 0 0 1-12-12V70c0-22 18-28 18-40Z' fill='#5fa3a8'/><path d='M100 10h16v20c0 12 18 18 18 40v70a12 12 0 0 1-12 12h-22Z' fill='#2f6c74'/><path d='M80 6h40v16H80Z' fill='#a3262a'/><path d='M66 82h68v36H66Z' fill='#f2c56b'/>",
+    src: [["Les photos prises par une classe pendant le nettoyage d'une berge", 0, "La classe y était : c'est une source primaire."], ["Un livre documentaire qui résume l'histoire du plastique", 1, "Le livre résume des recherches : une source secondaire."], ["Le texte officiel du règlement qui interdit certains plastiques", 0, "C'est le document original : une source primaire."], ["Une vidéo où un animateur explique le règlement", 1, "L'animateur explique un document fait par d'autres : une source secondaire."]],
+    dt: "Que devient le plastique jeté au Canada?", db: [["Enfoui dans un dépotoir", 87, "87 %"], ["Recyclé", 9, "9 %"], ["Incinéré (brûlé)", 4, "4 %"], ["Perdu dans la nature", 1, "environ 1 %"]], ds: "Environnement et Changement climatique Canada, infographie de 2023, d'après Statistique Canada. Les pourcentages sont arrondis : leur somme dépasse un peu 100.",
+    dq: [["Que peut-on conclure de ce diagramme?", ["Presque tout le plastique est recyclé", "La plus grande partie est enfouie", "La moitié finit dans la nature"], 1, "87 % est enfoui et seulement 9 % est recyclé."], ["Un élève dit : « 1 %, ce n'est rien! » Que lui répondre?", ["Il a raison", "1 % de millions de tonnes, c'est beaucoup", "Le diagramme est faux"], 1, "En 2021, cela représentait environ 40 000 tonnes laissées dans l'environnement."]],
+    gr: [["Le gouvernement fédéral", "Il interdit six catégories de plastiques à usage unique : sacs, ustensiles, pailles, bâtonnets à mélanger, anneaux pour boissons et certains contenants. Il veut réduire la pollution dans tout le pays."], ["Des fabricants de plastique", "Ils ont contesté la décision fédérale devant les tribunaux. L'interdiction touche leurs ventes et leurs emplois. Les tribunaux leur ont d'abord donné raison en 2023, puis la Cour d'appel fédérale a donné raison au gouvernement en janvier 2026."], ["Des groupes écologistes", "Ils trouvent que la liste est trop courte. Ils demandent d'interdire plus d'objets."], ["Des personnes handicapées", "Certaines ont besoin d'une paille flexible pour boire. Elles demandent qu'on pense à elles : le règlement prévoit une exception."], ["Des communautés inuit", "Elles vivent près de la mer et se nourrissent en partie de la chasse et de la pêche. Le plastique apporté par les courants les inquiète pour la santé des animaux et la leur."]],
+    me: [["Gouvernement fédéral", "Le règlement de 2022 interdit six catégories de plastiques à usage unique. Il est toujours en vigueur."], ["Provinces et municipalités", "Elles organisent ou encadrent la collecte et le recyclage."], ["Citoyens", "Des bénévoles nettoient les berges et des écoles réduisent leurs déchets."]]
+  },
+  repas: {
+    n: "Manger à l'école", d: "Des élèves arrivent en classe le ventre vide. Qui doit s'assurer qu'ils mangent?",
+    ex: "Exemple : Comment les gouvernements et les citoyens peuvent-ils faire en sorte que chaque élève mange à sa faim?",
+    svg: "<ellipse cx='100' cy='88' rx='78' ry='58' fill='#e2cfa8'/><ellipse cx='100' cy='84' rx='76' ry='56' fill='#fffaf0'/><ellipse cx='100' cy='84' rx='52' ry='37' fill='#ecdcbc'/><circle cx='84' cy='80' r='22' fill='#c23c2a'/><path d='M84 58a22 22 0 0 1 0 44Z' fill='#8a241f'/><path d='M84 60c2-10 8-14 14-15' stroke='#4a3426' stroke-width='5' fill='none' stroke-linecap='round'/><path d='M106 98c10-26 26-30 38-28-2 18-16 32-38 28Z' fill='#5f8f4a'/>",
+    src: [["L'entrevue d'une bénévole du club des déjeuners de l'école", 0, "Elle raconte ce qu'elle fait : c'est une source primaire."], ["Un article qui résume plusieurs études sur la faim à l'école", 1, "L'article résume le travail d'autres personnes : une source secondaire."], ["Le texte officiel de l'accord entre le Canada et l'Ontario", 0, "C'est le document original : une source primaire."], ["Une affiche qui explique l'accord en mots simples", 1, "L'affiche explique un autre document : une source secondaire."]],
+    dt: "Élèves rejoints par les programmes de repas et de collations en Ontario", db: [["Déjà rejoints par le programme ontarien", 600, "plus de 600 000"], ["Élèves de plus prévus grâce à l'accord de 2024", 160, "160 000"]], ds: "Cabinet du premier ministre du Canada, novembre 2024.",
+    dq: [["Le nombre 160 000, c'est…", ["Un résultat vérifié", "Une prévision annoncée", "Le nombre total d'élèves en Ontario"], 1, "En novembre 2024, le gouvernement annonçait ce qu'il prévoyait. Il faut d'autres données pour savoir si c'est arrivé."], ["De quelle information a-t-on besoin pour juger si la mesure est efficace?", ["Le nombre d'élèves vraiment rejoints", "La couleur des assiettes", "Le nom du programme"], 0, "Pour juger l'efficacité, on compare ce qui était promis avec ce qui s'est passé."]],
+    gr: [["Le gouvernement fédéral", "Il a promis un milliard de dollars sur cinq ans. En mars 2026, une loi a rendu le Programme national d'alimentation scolaire permanent."], ["Le gouvernement de l'Ontario", "Il est le principal responsable des programmes de repas dans ses écoles. Il a signé un accord avec le fédéral pour rejoindre plus d'élèves."], ["Des Inuit", "Les aliments coûtent très cher dans le Nord. Inuit Tapiriit Kanatami demande un programme de repas adapté à la culture inuit, avec des aliments locaux."], ["Des Premières Nations", "En Ontario, un programme d'alimentation est destiné aux élèves des Premières Nations. Des communautés veulent choisir elles-mêmes les aliments et la façon de faire."], ["Des citoyens", "Des parents et des bénévoles préparent les repas. D'autres se demandent combien cela coûte et si l'argent sera toujours là."]],
+    me: [["Gouvernement fédéral", "Il donne de l'argent aux provinces, aux territoires et à des partenaires autochtones pour servir plus de repas."], ["Gouvernement de l'Ontario", "Le Programme d'alimentation saine pour les élèves appuie des repas et des collations dans les écoles."], ["Citoyens", "Des bénévoles servent les déjeuners et des familles donnent aux banques alimentaires."]]
+  }
+};
+var DROITS = [
+  ["Liberté d'expression", "Écouter les autres et m'exprimer avec respect", "Article 2. Tu peux donner ton opinion, même si elle déplaît. Les autres ont le même droit."],
+  ["Liberté de religion", "Respecter les croyances différentes des miennes", "Article 2. Chacun peut pratiquer sa religion ou ne pas en avoir."],
+  ["Droit de vote à 18 ans", "M'informer, puis aller voter", "Article 3. Ce droit est réservé aux citoyens canadiens."],
+  ["Droit à un procès équitable", "Faire partie d'un jury si on m'appelle", "Article 11. Un procès peut être équitable parce que des citoyens acceptent d'être jurés."],
+  ["Droit à l'égalité", "Traiter les autres sans discrimination", "Article 15. La loi s'applique également à tous, sans discrimination."],
+  ["Droit à l'école en français", "Faire vivre la langue française", "Article 23. Grâce à lui, des parents francophones peuvent faire instruire leurs enfants en français partout au Canada, là où le nombre d'élèves le justifie."]
+];
+var BACS = [["Fédéral", "#a3262a"], ["Provincial", "#1d5f8a"], ["Municipal", "#1f6b46"], ["Partagé", "#6a3f7d"]];
+var CARTES = [["Les passeports", 0, "Le passeport canadien sert dans le monde entier."], ["Les écoles", 1, "Chaque province dirige son système d'éducation."], ["Les pompiers", 2, "Ils protègent une ville ou un canton."], ["L'immigration", 3, "La Constitution partage cette responsabilité entre le fédéral et les provinces."], ["Les forces armées", 0, "Elles défendent tout le pays."], ["Le déneigement des rues du quartier", 2, "La municipalité entretient les rues locales."], ["Les hôpitaux", 1, "La province s'occupe des soins de santé et des hôpitaux."], ["La protection de l'environnement", 3, "Tous les paliers font des lois ou des règlements sur l'environnement."], ["La monnaie", 0, "Le même argent circule partout au Canada."], ["Le permis de conduire", 1, "C'est la province qui le délivre."], ["Les parcs du quartier", 2, "La municipalité les aménage et les entretient."], ["Les repas à l'école", 3, "Le fédéral donne de l'argent, la province organise le programme et des communautés servent les repas."]];
+var ETAPES = [["Dépôt du projet de loi", "première lecture : on le présente, sans débat"], ["Débat et vote sur l'idée", "deuxième lecture à la Chambre des communes"], ["Étude en comité", "des députés écoutent des témoins et proposent des changements"], ["Dernier débat et vote", "troisième lecture à la Chambre des communes"], ["Étude et votes au Sénat", "les sénateurs refont les mêmes étapes"], ["Sanction royale", "au nom du roi, le projet devient une loi"]];
+var ANNEES = [["1869-1870", "À la rivière Rouge, les Métis dirigés par Louis Riel forment un gouvernement provisoire. Ils négocient avec le Canada. Le Manitoba devient une province en 1870."], ["1982", "La Constitution du Canada reconnaît les droits des peuples autochtones et nomme les Premières Nations (« Indiens » dans le texte), les Inuit et les Métis."], ["2021", "Le Canada et la Fédération métisse du Manitoba signent une entente qui reconnaît la Fédération comme le gouvernement des Métis de la rivière Rouge."], ["2024", "Le 30 novembre, les deux gouvernements signent un traité d'autonomie gouvernementale. C'est le premier traité moderne du genre entre le Canada et un gouvernement métis."], ["2026", "Le projet de loi C-21 doit faire appliquer le traité. Le 9 décembre 2026, il a passé la deuxième lecture à la Chambre des communes. Il est maintenant en comité."]];
+var QUIZ = {
+  metis: [["Qui sont les Métis?", ["Un peuple autochtone distinct", "Toute personne qui a des ancêtres mélangés", "Les premiers colons français"], 0, "Les Métis sont un peuple, avec sa culture, sa langue et ses communautés."], ["Quelle province est née après les actions du gouvernement provisoire métis?", ["L'Alberta", "Le Manitoba", "La Colombie-Britannique"], 1, "Le Manitoba est entré dans la Confédération en 1870."], ["En décembre 2026, le traité de 2024 est-il déjà appliqué par une loi?", ["Oui", "Non, le projet de loi est en comité"], 1, "Il lui reste à passer les autres étapes de la Chambre, puis le Sénat et la sanction royale."]],
+  qui: [["Chez moi, il n'y a pas de partis politiques. Les députés choisissent le premier ministre entre eux.", ["Le gouvernement du Nunavut", "Le gouvernement de l'Ontario", "Un conseil de bande"], 0, "C'est le gouvernement de consensus."], ["Mes chefs sont choisis par les mères de clan.", ["La Fédération métisse du Manitoba", "Le Grand Conseil haudenosaunee", "Le gouvernement du Nunatsiavut"], 1, "Les mères de clan peuvent aussi retirer son titre à un chef."], ["Je suis un gouvernement régional inuit au Labrador depuis 2005.", ["Le Nunavut", "Inuit Tapiriit Kanatami", "Le Nunatsiavut"], 2, "Le Nunatsiavut est à l'intérieur de Terre-Neuve-et-Labrador."], ["J'ai signé un traité d'autonomie gouvernementale avec le Canada en 2024.", ["La Fédération métisse du Manitoba", "Le conseil municipal de Winnipeg", "Le Sénat"], 0, "Elle est le gouvernement des Métis de la rivière Rouge."], ["Un chef et des conseillers me dirigent. La Loi sur les Indiens encadre souvent mes élections.", ["Une province", "Un conseil de bande", "Le Nunavut"], 1, "Certaines Premières Nations ont plutôt leurs propres règles d'élection."]],
+  avis: [["Il faut choisir qui représentera la province pendant les prochaines années.", ["Une élection", "Un sondage", "Une consultation"], 0, "Seule une élection donne aux élus le pouvoir de nous représenter."], ["La municipalité veut réaménager un parc. Elle veut entendre les voisins et répondre à leurs questions.", ["Un référendum dans tout le pays", "Une assemblée publique", "Une élection"], 1, "Une assemblée permet de se parler directement."], ["Le gouvernement veut savoir vite, et sans interroger tout le monde, ce que pense la population.", ["Un sondage", "Un référendum", "Une élection"], 0, "Un petit groupe bien choisi peut donner une bonne idée de l'opinion générale."], ["Le ministère propose de changer un règlement et veut recevoir des commentaires détaillés de tous ceux que cela intéresse.", ["Une élection", "Une consultation publique", "Un sondage par oui ou non"], 1, "Pendant la consultation, chacun peut écrire ses idées et ses raisons."], ["Le gouvernement pose à toute la population une grande question, à laquelle on répond par oui ou par non.", ["Un référendum", "Une audience en comité", "Un sondage"], 0, "Toute la population peut voter sur la même question."]],
+  fin: [["Qui s'occupe des écoles en Ontario?", ["Le gouvernement fédéral", "Le gouvernement provincial", "La municipalité"], 1, "L'éducation est une responsabilité provinciale."], ["Lequel de ces énoncés est vrai?", ["Tous les gouvernements autochtones fonctionnent de la même façon", "Il existe plusieurs modèles de gouvernance autochtone", "Les gouvernements autochtones n'existent plus"], 1, "Conseil de bande, gouvernance traditionnelle, autonomie gouvernementale, gouvernement de consensus : il y en a plusieurs."], ["Pourquoi deux groupes réagissent-ils différemment au même enjeu?", ["Parce que l'un des deux se trompe toujours", "Parce qu'ils n'ont pas les mêmes besoins ni les mêmes intérêts", "Parce que l'un des deux n'a pas de droits"], 1, "Comprendre les besoins de chacun aide à trouver une solution."], ["À 10 ans, que peut-on faire pour influencer une décision?", ["Rien avant 18 ans", "Écrire à une personne élue ou lancer un projet", "Voter à l'élection fédérale"], 1, "On vote à 18 ans, mais on peut agir bien avant."]],
+  q: [["Pourquoi les règles sur le plastique ne plaisent-elles pas à tout le monde?", ["Question d'enquête", "Question rapide"], 0, "Il faut chercher plusieurs points de vue et les expliquer."], ["En quelle année la Charte a-t-elle été adoptée?", ["Question d'enquête", "Question rapide"], 1, "Une seule date suffit : 1982."], ["Quelles seraient les conséquences si chaque école offrait un repas gratuit?", ["Question d'enquête", "Question rapide"], 0, "Il y a des conséquences à trouver, à comparer et à justifier."]]
+};
+var ACTIONS = [["Écrire à une personne élue", "Expliquez l'enjeu, donnez une raison solide et proposez une solution. Trouvez d'abord le bon palier : députée fédérale, député provincial, conseillère municipale ou conseiller scolaire."], ["Lancer une pétition", "Recueillez des signatures pour montrer que beaucoup de gens appuient votre demande. Écrivez une demande claire et choisissez à qui la remettre."], ["Parler à une réunion publique", "Au conseil municipal ou au conseil scolaire, des citoyens peuvent demander à prendre la parole. Préparez un message court."], ["Informer les autres", "Affiches, exposés, capsules : partagez des renseignements vérifiés, avec vos sources."], ["Faire du bénévolat", "Nettoyez une berge, aidez au club des déjeuners, amassez des denrées. Vous agissez tout de suite, sans attendre une loi."], ["Participer à un rassemblement pacifique", "La Charte protège la liberté de réunion pacifique (article 2). À votre âge, on y va avec un adulte."]];
+var RESERVES = [["On ne pourra plus jouer au ballon.", "un jardin, avec une bande libre pour le ballon"], ["Je suis en fauteuil roulant. Vais-je pouvoir y aller?", "un jardin avec une allée assez large pour un fauteuil roulant, et une bande libre pour le ballon"], ["J'ai peur des abeilles près des balançoires.", "un jardin loin des balançoires, avec une allée large et une bande libre pour le ballon"], ["Qui va l'arroser pendant l'été?", "un jardin loin des balançoires, avec une allée large, une bande libre pour le ballon et une équipe d'été"]];
+var CURR = [["B1.1", "Formuler des questions d'enquête sur un enjeu social ou environnemental, selon diverses perspectives", "Halifax"], ["B1.2", "Recueillir de l'information dans des sources primaires et secondaires", "Rocheuses, atelier 1 (à prolonger)"], ["B1.3", "Sélectionner l'information pour interpréter ou produire un schéma, un plan ou une carte", "Rocheuses, atelier 2 (à prolonger)"], ["B1.4", "Analyser l'information à l'aide d'outils organisationnels", "Rocheuses, ateliers 3 et 4, et le carnet"], ["B1.5", "Tirer des conclusions selon diverses perspectives, y compris celles des Premières Nations, des Métis et des Inuit", "Vancouver"], ["B1.6", "Communiquer les résultats en français avec le vocabulaire approprié", "Vancouver et le carnet"], ["B2.1", "Analyser l'efficacité des mesures prises par divers paliers", "Rocheuses, atelier 4"], ["B2.2", "Décrire des interventions gouvernementales et citoyennes", "Rocheuses et Vancouver"], ["B2.3", "Expliquer pourquoi des groupes réagissent différemment", "Rocheuses, atelier 3"], ["B3.1", "Décrire des droits et des responsabilités liés à la citoyenneté", "Québec"], ["B3.2", "Décrire des responsabilités de différents paliers", "Ottawa"], ["B3.3", "Identifier les responsabilités partagées", "Ottawa"], ["B3.4", "Décrire des modèles de gouvernance des Premières Nations, des Métis et des Inuit", "Lac Supérieur, Winnipeg et Churchill"], ["B3.5", "Décrire des moyens de solliciter l'appui ou l'opinion du public", "Prairies"]];
+var SRC = [["Curriculum : ressources de 5e année d'Élections Ontario (B3.5)", "https://www.elections.on.ca/apprentissage"], ["Curriculum : les trois paliers, Assemblée législative de l'Ontario (B3.2, B3.3)", "https://www.ola.org/fr/visiter-apprendre/enseigner-apprendre-jouer/plans-lecons/plan-lecon-trois-paliers-gouvernement"], ["Guide sur la Charte, Patrimoine canadien", "https://www.canada.ca/fr/patrimoine-canadien/services/comment-droits-proteges/guide-charte-canadienne-droits-libertes.html"], ["Découvrir le Canada : droits et responsabilités", "https://www.canada.ca/fr/immigration-refugies-citoyennete/organisation/publications-guides/decouvrir-canada/lisez-ligne/droits-responsabilites-citoyennete.html"], ["Découvrir le Canada : le système de gouvernement", "https://www.canada.ca/fr/immigration-refugies-citoyennete/organisation/publications-guides/decouvrir-canada/lisez-ligne/canadiens-systeme-gouvernement.html"], ["La démocratie au Canada", "https://www.canada.ca/fr/institutions-democratiques/services/democratie-canada.html"], ["Confédération haudenosaunee : les chefs et les mères de clan (en anglais)", "https://www.haudenosauneeconfederacy.com/chiefs.html"], ["Entente sur l'éducation de la Nation anishinabek", "https://www.canada.ca/fr/affaires-autochtones-nord/nouvelles/2017/12/entente_sur_l_educationdelanationanishinabek.html"], ["Traité avec la Fédération métisse du Manitoba", "https://www.canada.ca/fr/relations-couronne-autochtones-affaires-nord/nouvelles/2024/11/la-federation-des-metis-du-manitoba-et-le-canada-signent-un-traite-dautonomie-gouvernementale-unique-en-son-genre.html"], ["Projet de loi C-21, LEGISinfo", "https://www.parl.ca/legisinfo/fr/projet-de-loi/45-1/c-21"], ["Gouvernement de consensus, gouvernement du Nunavut", "https://www.premier.gov.nu.ca/sites/default/files/public/Files/About_Nunavut/consensus_government_-_fre.pdf"], ["Nunatsiavut, Encyclopédie canadienne", "https://www.thecanadianencyclopedia.ca/fr/article/nunatsiavut"], ["Avis sur l'eau potable, Services aux Autochtones Canada", "https://www.sac-isc.gc.ca/fra/1506514143353/1533317130660"], ["Projet de loi C-37, LEGISinfo", "https://www.parl.ca/legisinfo/fr/projet-de-loi/45-1/c-37"], ["Règlement interdisant les plastiques à usage unique", "https://www.canada.ca/fr/environnement-changement-climatique/services/gestion-reduction-dechets/reduire-dechets-plastique/apercu-plastique-usage-unique.html"], ["Déchets de plastique : le besoin d'agir", "https://www.canada.ca/fr/environnement-changement-climatique/services/gestion-reduction-dechets/reduire-dechets-plastique/besoin-agir.html"], ["Programme national d'alimentation scolaire, juin 2026", "https://www.canada.ca/fr/emploi-developpement-social/nouvelles/2026/06/le-programme-national-dalimentation-scolaire-prend-forme-partout-au-canada.html"], ["Accord sur les repas en Ontario, novembre 2024", "https://www.pm.gc.ca/fr/nouvelles/communiques/2024/11/22/des-repas-sains-les-enfants-des-economies-les-familles-de-lontario"]];
+
+// ===== OUTILS =====
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function el(tag, txt, cls) { var e = document.createElement(tag); if (txt !== undefined && txt !== null) { e.textContent = txt; } if (cls) { e.className = cls; } if (tag === "button") { e.type = "button"; } return e; }
+function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+function seg(v, a, b) { return clamp((v - a) / (b - a), 0, 1); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function doux(t) { return t * t * (3 - 2 * t); }
+function melange(n) { var a = [], i, j, t; for (i = 0; i < n; i++) { a.push(i); } for (i = n - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function dire(e, bon, txt) { e.textContent = ""; e.appendChild(el(bon ? "strong" : "em", bon ? "Oui! " : "Pas tout à fait. ")); e.appendChild(document.createTextNode(txt)); }
+
+var CLE = "transcitoyen-v1", E = { enjeu: "", fait: {}, txt: {}, notes: {}, action: "" };
+try { var lu = JSON.parse(localStorage.getItem(CLE)); if (lu && lu.txt) { E = lu; } } catch (e0) { }
+function garder() { try { localStorage.setItem(CLE, JSON.stringify(E)); } catch (e1) { } }
+function etampe(g) { if (!E.fait[g]) { E.fait[g] = 1; garder(); majLigne(); sifflet(); } }
+
+// ===== ACTIVITÉS =====
+function quiz(boite, qs, fin) {
+  var i = 0;
+  function pose() {
+    boite.textContent = ""; var q = qs[i];
+    boite.appendChild(el("p", q[0], "quoi")); var o = el("div", null, "opts"), r = el("p", "", "retour"), n; o.style.justifyContent = "center"; r.setAttribute("role", "status"); r.style.textAlign = "center";
+    q[1].forEach(function (t, k) {
+      var b = el("button", t); b.onclick = function () {
+        if (k === q[2]) { b.className = "ok"; $$("button", o).forEach(function (x) { x.disabled = true; }); dire(r, true, q[3]); n.hidden = false; n.focus({ preventScroll: true }); if (i === qs.length - 1 && fin) { fin(); } }
+        else { b.className = "non"; b.disabled = true; dire(r, false, "Essayez une autre réponse."); }
+      }; o.appendChild(b);
+    });
+    n = el("button", i < qs.length - 1 ? "Question suivante (" + (i + 2) + " sur " + qs.length + ")" : "Recommencer", i < qs.length - 1 ? "go" : ""); n.hidden = true; n.style.cssText = "display:block;margin:.8em auto 0"; n.onclick = function () { i = (i + 1) % qs.length; pose(); };
+    boite.appendChild(o); boite.appendChild(r); boite.appendChild(n);
+  }
+  pose();
+}
+// Halifax
+function g0() {
+  var b = $("#enjeux"); b.textContent = "";
+  Object.keys(ENJEUX).forEach(function (k) {
+    var n = ENJEUX[k], c = el("button", null, "enjeu" + (E.enjeu === k ? " choisi" : "")); c.setAttribute("aria-pressed", E.enjeu === k); c.innerHTML = "<svg viewBox='0 0 200 160' aria-hidden='true'>" + n.svg + "</svg>"; c.appendChild(el("b", n.n)); c.appendChild(el("span", n.d));
+    c.onclick = function () { E.enjeu = k; garder(); g0(); g7(); verif0(); }; b.appendChild(c);
+  });
+  $("#aide-q").textContent = E.enjeu ? ENJEUX[E.enjeu].ex : "Choisissez d'abord un enjeu.";
+}
+function verif0() { if (E.enjeu && (E.txt.question || "").trim().length > 14) { etampe(0); } }
+["Pourquoi", "Comment", "Quelles sont les conséquences de", "Qui peut", "Que pensent"].forEach(function (a) { var b = el("button", a + "…"); b.onclick = function () { var t = $("#t-question"); t.value = a + " "; E.txt.question = t.value; garder(); t.focus(); }; $("#amorces").appendChild(b); });
+// Québec
+(function () {
+  var A = $("#droits"), B = $("#resps"), sel = null, n = 0, r = $("#r-droits");
+  DROITS.forEach(function (d, i) { var b = el("button", d[0]); b.onclick = function () { $$("button", A).forEach(function (x) { if (!x.disabled) { x.className = ""; } }); b.className = "choisi"; sel = [i, b]; }; A.appendChild(b); });
+  melange(DROITS.length).forEach(function (i) { var b = el("button", DROITS[i][1]); b.onclick = function () { if (!sel) { r.textContent = "Touchez d'abord un droit, à gauche."; return; } if (sel[0] === i) { b.className = sel[1].className = "ok"; b.disabled = sel[1].disabled = true; dire(r, true, DROITS[i][2]); sel = null; n++; if (n === DROITS.length) { etampe(1); } } else { dire(r, false, "Relisez le droit choisi : que faut-il faire pour que tout le monde en profite?"); } }; B.appendChild(b); });
+})();
+// Ottawa
+(function () {
+  var i = 0, C = $("#tri-carte"), r = $("#r-tri"), tri = 0, ord = 0;
+  function montre() { C.textContent = i < CARTES.length ? CARTES[i][0] : "Tout est classé!"; }
+  BACS.forEach(function (b, k) { var d = el("div"), q = el("button", b[0]), u = el("ul"); q.style.background = b[1]; q.onclick = function () { if (i >= CARTES.length) { return; } var c = CARTES[i]; if (c[1] === k) { dire(r, true, c[2]); u.appendChild(el("li", c[0])); i++; montre(); if (i === CARTES.length) { tri = 1; if (ord) { etampe(2); } } } else { dire(r, false, "Demandez-vous : est-ce que ce service touche tout le pays, une province ou une ville?"); } }; d.appendChild(q); d.appendChild(u); $("#bacs").appendChild(d); });
+  montre();
+  var a = $("#ord-a"), o = $("#ord-b"), ro = $("#r-ord"), m = 0;
+  melange(ETAPES.length).forEach(function (k) { var b = el("button", ETAPES[k][0]); b.onclick = function () { if (k === m) { var l = el("li", null, "ok"); l.style.cssText = "border:3px solid;border-radius:8px;padding:.5em .8em"; l.appendChild(el("b", (m + 1) + ". " + ETAPES[k][0] + " ")); l.appendChild(el("span", ": " + ETAPES[k][1])); o.appendChild(l); b.remove(); m++; ro.textContent = ""; if (m === ETAPES.length) { dire(ro, true, "Voilà le chemin complet. Exemple réel : à la fin de 2026, le projet de loi C-37 sur l'eau des Premières Nations était rendu à l'étape 3."); ord = 1; if (tri) { etampe(2); } } } else { dire(ro, false, "Une autre étape vient avant celle-là."); } }; a.appendChild(b); });
+})();
+// Lac Supérieur
+(function () {
+  var n, pions = [], mode = 0, r = $("#r-cons"), p = $("#prop"), c = $("#cercle"), POUR = [0, 1, 2, 4, 5, 7];
+  function init() {
+    n = 0; pions = []; c.textContent = ""; p.textContent = "Proposition : un jardin"; var k = 0;
+    for (var i = 0; i < 10; i++) { (function (i) { var ok = POUR.indexOf(i) >= 0, b = el("button", ok ? "D'accord" : "Hum…", "pion" + (ok ? "" : " pas")), q = ok ? null : RESERVES[k++]; b.onclick = function () { if (ok) { r.textContent = "« Moi, le jardin me convient. »"; return; } if (!mode) { r.textContent = "« " + q[0] + " » Pour en tenir compte, touchez « Chercher un consensus »."; return; } if (b.classList.contains("pas")) { b.classList.remove("pas"); b.textContent = "D'accord"; n++; p.textContent = "Proposition : " + RESERVES[n - 1][1]; r.textContent = "« " + q[0] + " » La classe cherche une solution et améliore la proposition."; if (n === 4) { dire(r, true, "Tout le monde peut vivre avec la décision. C'est plus long, mais personne n'est laissé de côté."); etampe(3); } } }; c.appendChild(b); pions.push(b); })(i); }
+    // les réserves s'ajoutent toujours dans le même ordre, peu importe le pion touché
+    var pas = $$(".pas", c); pas.forEach(function (b, j) { b.disabled = false; b.dataset.j = j; });
+  }
+  $("#voter").onclick = function () { mode = 0; init(); r.textContent = "6 pour, 4 contre : le jardin est adopté. C'est rapide et clair. Mais que pensent les 4 autres? Touchez-les."; };
+  $("#consensus").onclick = function () { mode = 1; init(); r.textContent = "Avant de décider, on écoute. Touchez chaque élève qui hésite, de gauche à droite."; };
+  init(); r.textContent = "6 élèves sont d'accord, 4 hésitent.";
+  // garder l'ordre : seul le prochain pion hésitant répond en mode consensus
+  c.addEventListener("click", function (e) { var b = e.target.closest(".pas"); if (mode && b && b !== $(".pas", c)) { e.stopPropagation(); r.textContent = "Chacun son tour : commencez par le premier élève qui hésite, à gauche."; } }, true);
+})();
+// Winnipeg
+(function () { var vus = {}, quizOk = 0, T = $("#an-txt"), B = $("#annees"); function v() { if (quizOk && Object.keys(vus).length === ANNEES.length) { etampe(4); } } ANNEES.forEach(function (a, i) { var b = el("button", a[0]); b.onclick = function () { $$("button", B).forEach(function (x) { x.className = ""; }); b.className = "choisi"; T.textContent = a[1]; vus[i] = 1; v(); }; B.appendChild(b); if (!i) { b.click(); } }); quiz($("#quiz-metis"), QUIZ.metis, function () { quizOk = 1; ANNEES.forEach(function (a, i) { vus[i] = 1; }); v(); }); })();
+quiz($("#quiz-qui"), QUIZ.qui, function () { etampe(5); });
+quiz($("#quiz-avis"), QUIZ.avis, function () { etampe(6); });
+quiz($("#quiz-fin"), QUIZ.fin, function () { etampe(8); });
+quiz($("#tri-q"), QUIZ.q);
+// Rocheuses
+var CRIT = ["Ces mesures règlent le problème.", "Elles aident toutes les personnes touchées.", "Elles agissent assez vite.", "Elles vont durer longtemps."];
+function g7() {
+  var k = E.enjeu || "eau", n = ENJEUX[k], max = 0; $("#nom-enjeu").textContent = n.n + "."; if (!E.enjeu) { $("#nom-enjeu").textContent += " (Vous pouvez changer d'enjeu à la gare d'Halifax.)"; }
+  quiz($("#quiz-src"), n.src.map(function (s) { return [s[0], ["Source primaire", "Source secondaire"], s[1], s[2]]; }));
+  $("#dia-titre").textContent = n.dt; $("#dia-src").textContent = "Source : " + n.ds; var d = $("#dia"); d.textContent = "";
+  n.db.forEach(function (b) { max = Math.max(max, b[1]); }); n.db.forEach(function (b, i) { var l = el("div", null, "barre"), x = el("div"), s = el("span"); s.style.width = 72 * b[1] / max + "%"; if (i) { s.style.background = "#1d5f8a"; } x.appendChild(s); x.appendChild(document.createTextNode(b[2])); l.appendChild(el("b", b[0])); l.appendChild(x); d.appendChild(l); });
+  quiz($("#quiz-dia"), n.dq);
+  var g = $("#groupes"), t = $("#gr-txt"); g.textContent = ""; t.textContent = ""; n.gr.forEach(function (q) { var b = el("button", q[0]); b.onclick = function () { $$("button", g).forEach(function (x) { x.className = ""; }); b.className = "choisi"; t.textContent = q[1]; }; g.appendChild(b); });
+  var m = $("#mesures"); m.textContent = ""; n.me.forEach(function (q) { var l = el("li"); l.style.background = "#fff6e4"; l.appendChild(el("b", q[0])); l.appendChild(document.createTextNode(q[1])); m.appendChild(l); });
+  var j = $("#jauges"); j.textContent = ""; CRIT.forEach(function (c, i) { var l = el("div", null, "jauge"), z = el("div"), v; l.appendChild(el("span", c)); [1, 2, 3, 4].forEach(function (v) { var b = el("button", String(v), E.notes[k + i] === v ? "choisi" : ""); b.setAttribute("aria-label", c + " Note " + v + " sur 4"); b.onclick = function () { E.notes[k + i] = v; garder(); $$("button", z).forEach(function (x, y) { x.className = y + 1 === v ? "choisi" : ""; }); verif7(); }; z.appendChild(b); }); l.appendChild(z); j.appendChild(l); });
+}
+function verif7() { var k = E.enjeu || "eau", i, n = 0; for (i = 0; i < 4; i++) { if (E.notes[k + i]) { n++; } } if (n === 4 && (E.txt.efficace || "").trim().length > 9) { etampe(7); } }
+// Vancouver
+ACTIONS.forEach(function (a) { var b = el("button", a[0], E.action === a[0] ? "choisi" : ""); b.onclick = function () { $$("#actions button").forEach(function (x) { x.className = ""; }); b.className = "choisi"; $("#r-act").textContent = a[1]; E.action = a[0]; garder(); }; $("#actions").appendChild(b); });
+$$("textarea").forEach(function (t) { t.value = E.txt[t.dataset.c] || ""; t.addEventListener("input", function () { E.txt[t.dataset.c] = t.value; garder(); verif0(); verif7(); }); });
+g0(); g7();
+
+// ===== CARNET ET COIN ENSEIGNANT =====
+function lignes() {
+  var k = E.enjeu, i, s = []; for (i = 0; i < 4; i++) { if (k && E.notes[k + i]) { s.push(CRIT[i] + " " + E.notes[k + i] + "/4"); } }
+  return [["Notre enjeu", k ? ENJEUX[k].n : ""], ["Notre question d'enquête", E.txt.question], ["Nos notes sur l'efficacité", s.join(" ")], ["Efficace ou non, et pourquoi", E.txt.efficace], ["D'après les gouvernements", E.txt.c1], ["D'après des Premières Nations, des Métis ou des Inuit", E.txt.c2], ["Notre conclusion", E.txt.c3], ["L'action choisie", E.action], ["Pour agir, nous allons", E.txt.c4], ["Gares terminées", Object.keys(E.fait).length + " sur 9"]];
+}
+function carnet() { var t = $("#c-table"); t.textContent = ""; lignes().forEach(function (l) { var r = el("tr"), h = el("th", l[0]); h.scope = "row"; h.style.width = "32%"; r.appendChild(h); r.appendChild(el("td", l[1] || "À remplir pendant le voyage")); t.appendChild(r); }); $("#c-msg").textContent = ""; ouvrir($("#carnet")); }
+$("#c-copie").onclick = function () { var s = "Carnet d'enquête du Transcitoyen" + String.fromCharCode(10) + lignes().map(function (l) { return l[0] + " : " + (l[1] || ""); }).join(String.fromCharCode(10)); navigator.clipboard.writeText(s).then(function () { $("#c-msg").textContent = "Carnet copié. Collez-le dans un document."; }, function () { $("#c-msg").textContent = "La copie a été refusée par le navigateur. Sélectionnez le texte du tableau pour le copier."; }); };
+var sur = 0; $("#c-vide").onclick = function () { if (!sur) { sur = 1; this.textContent = "Toucher encore pour effacer"; return; } try { localStorage.removeItem(CLE); } catch (e2) { } location.reload(); };
+if (window.top === window) { $("#c-print").hidden = false; $("#c-print").onclick = function () { window.print(); }; }
+CURR.forEach(function (c) { var r = el("tr"); r.appendChild(el("th", c[0])); r.appendChild(el("td", c[1])); r.appendChild(el("td", c[2])); $("#e-table").appendChild(r); });
+SRC.forEach(function (s) { var l = el("li"), a = el("a", s[0]); a.href = s[1]; a.target = "_blank"; a.rel = "noopener"; l.appendChild(a); $("#e-src").appendChild(l); });
+
+// ===== LES GARES SUR L'AFFICHE =====
+GARES.forEach(function (g, i) {
+  var s = el("section", null, "pose " + SCENES[i].enc), b = el("button", "Descendre du train", "go"); s.id = "p-" + i; s.appendChild(el("div", g.v, "lieu")); s.appendChild(el("h2", g.t)); s.appendChild(el("p", g.p)); b.onclick = function () { quai(i); }; s.appendChild(b); $("#poses").appendChild(s);
+  var l = el("li"), q = el("button"); q.appendChild(el("i")); q.appendChild(el("span", g.v)); q.setAttribute("aria-label", "Gare " + g.v); q.onclick = function () { aller(i + 1); }; l.appendChild(q); $("#gares").appendChild(l);
+});
+var ouvert = 0;
+function ouvrir(d) { arreter(); ouvert = 1; d.showModal(); d.scrollTop = 0; }
+function quai(i) { $("#q-titre").textContent = GARES[i].v + " : " + GARES[i].t; $$("#quai [data-g]").forEach(function (c) { c.hidden = +c.dataset.g !== i; }); $("#q-suite").textContent = i < 8 ? "En route vers " + ["Québec", "Ottawa", "le lac Supérieur", "Winnipeg", "Churchill", "les Prairies", "les Rocheuses", "Vancouver"][i] : "Voir notre carnet"; $("#q-suite").onclick = function () { $("#quai").close(); if (i < 8) { aller(i + 2); } else { carnet(); } }; if (i === 8) { $("#rappel-q").textContent = E.txt.question ? "Votre question : " + E.txt.question : ""; } ouvrir($("#quai")); }
+$$("dialog").forEach(function (d) { d.addEventListener("close", function () { ouvert = 0; sale = 1; }); d.addEventListener("click", function (e) { if (e.target === d && e.clientX < d.getBoundingClientRect().left) { d.close(); } }); });
+$("#q-ferme").onclick = function () { $("#quai").close(); }; $$("[data-ferme]").forEach(function (b) { b.onclick = function () { b.closest("dialog").close(); }; });
+$("#b-carnet").onclick = carnet; $("#b-prof").onclick = function () { ouvrir($("#prof")); };
+
+// ===== LA MISE EN SCÈNE : tout dépend de u, la position sur la ligne (on peut donc reculer) =====
+var bas = 0, cv = $("#stage"), X = cv.getContext("2d"), vw, vh, S, dpr, calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+var ARRETS = [0, 0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5], FIN = 8.5, PAS = 2.6, sale = 1, u = 0, tr = {}, temps = 0;
+var PASSE = ["sapins", "wagon", "tunnel", "sapins", "neige", "wagon", "tunnel", "tunnel"];
+function taille() {
+  vw = innerWidth; vh = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2, 2200 / vw); cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr); bas = $("#ligne").offsetHeight; S = Math.max((vh - bas) / NH, vw / NW);
+  $("#rail").style.height = Math.round(FIN * PAS * vh + vh) + "px"; sale = 1;
+}
+function avance(i, t) { // position du nez du train dans l'écran, de droite à gauche
+  var gare = vw < 760 ? vw * 0.1 : vw * 0.16, W = (LOCO + CAR * NCAR) * S * 0.98, droite = i === 0 ? vw * 0.66 : vw * 1.05, a = i === 0 ? seg(t, 0, 0.44) : seg(t, 0.1, 0.45), x;
+  if (t <= 0.5) { x = lerp(droite, gare, 1 - Math.pow(1 - a, 2.2)); } else { x = lerp(gare, -W - 260 * S, Math.pow(seg(t, 0.55, 0.92), 1.8)); }
+  return x;
+}
+function decor(i, t, alpha) {
+  var s = SCENES[i], n, l, ox, oy, x; if (!s) { return; } peindre(i);
+  ox = clamp(vw / 2 - s.fx * NW * S, vw - NW * S, 0); oy = vh - bas - NH * S; X.globalAlpha = alpha === undefined ? 1 : alpha;
+  for (n = 0; n < s.bm.length; n++) {
+    l = s.bm[n]; x = ox + ((t - 0.5) * l.f * NW - l.m) * S; X.drawImage(l.cv, x, oy, l.w * S, NH * S);
+    if (n === 0) { vie(i, t, ox, oy); }
+    if (l.tr) { train(i, t, oy); }
+  }
+  X.globalAlpha = 1;
+}
+function vie(i, t, ox, oy) {
+  var k, j, x, y, g;
+  if (i === 5) { // aurores boréales
+    X.save(); X.globalCompositeOperation = "screen"; for (k = 0; k < 3; k++) { for (j = 0; j < 110; j++) { x = Math.round(vw * j / 110 * dpr) / dpr; var x2 = Math.round(vw * (j + 1) / 110 * dpr) / dpr; y = oy + (190 + k * 62 + 66 * Math.sin(j * 0.068 + k * 1.9 + temps * 0.13 + t * 3) + 26 * Math.sin(j * 0.18 - temps * 0.2 + k)) * S; var h = (190 + 60 * Math.sin(j * 0.29 + k + temps * 0.3)) * S; g = X.createLinearGradient(0, y - h, 0, y + 14 * S); g.addColorStop(0, "rgba(120,60,190,0)"); g.addColorStop(0.45, ["rgba(110,80,200,.16)", "rgba(50,190,170,.2)", "rgba(60,220,150,.2)"][k]); g.addColorStop(0.94, ["rgba(90,220,190,.42)", "rgba(100,245,170,.46)", "rgba(150,250,170,.4)"][k]); g.addColorStop(1, "rgba(100,240,180,0)"); X.fillStyle = g; X.fillRect(x, y - h, x2 - x, h + 14 * S); } } X.restore();
+  }
+  if (i === 0 || i === 8 || i === 1) { X.strokeStyle = i === 8 ? "#2a2550" : "#34404c"; X.lineWidth = 3 * S; X.lineCap = "round"; for (k = 0; k < 5; k++) { x = ox + (860 + k * 74 + 26 * Math.sin(k * 2 + temps * 0.2) + t * 60) * S; y = oy + (i === 1 ? 210 : 300) * S + (k % 3 * 38 + 9 * Math.sin(temps * 0.5 + k)) * S; j = (8 + 5 * Math.sin(temps * 3.2 + k * 1.3)) * S; X.beginPath(); X.moveTo(x - 15 * S, y - j); X.quadraticCurveTo(x - 6 * S, y - j, x, y); X.quadraticCurveTo(x + 6 * S, y - j, x + 15 * S, y - j); X.stroke(); } }
+}
+function train(i, t, oy) {
+  var night = SCENES[i].night, key = night ? "n" : "j", nez = avance(i, t), d0 = avance(i, i ? 0.1 : 0), dist = (d0 - nez) / S, ry = oy + RAIL * S, n, w, x, k, a; if (nez < -(LOCO + CAR * NCAR + 250) * S || nez > vw * 1.04) { return; }
+  if (!tr[key]) { tr[key] = bakeTrain(night); } var T = tr[key], q = S * 0.98, bob = Math.sin(dist * 0.05) * 0.8 * S;
+  // la fumée : chaque bouffée garde son âge, donc elle recule quand on recule
+  var ph = dist / 62 + temps * 1.1, vit = seg(Math.abs(vitesse), 0, 0.0025), nb = 24; for (n = 0; n < nb; n++) { k = Math.floor(ph) - n; if (k < 0) { break; } a = ph - k; var vie1 = a / nb, sz = (40 + 175 * Math.pow(vie1, 0.7)) * S, b = PUFF[((k * 7) % 3 + 3) % 3 + (night ? 3 : 0)]; X.globalAlpha = 0.92 * Math.pow(1 - vie1, 1.3); X.drawImage(b, nez + 112 * q + a * (16 + 30 * vit) * S + Math.sin(k * 5) * 7 * S - sz / 2, ry - (176 + 92 * Math.pow(vie1, 0.6) + 40 * vie1 * Math.sin(k * 2.3)) * S - sz / 2, sz, sz); } X.globalAlpha = 1;
+  if (night) { var g = X.createRadialGradient(nez, ry - 92 * q, 0, nez, ry - 92 * q, 520 * S); g.addColorStop(0, "rgba(255,235,170,.75)"); g.addColorStop(1, "rgba(255,235,170,0)"); X.fillStyle = g; X.beginPath(); X.moveTo(nez + 24 * q, ry - 92 * q); X.lineTo(nez - 520 * S, ry - 190 * q); X.lineTo(nez - 520 * S, ry + 40 * q); X.closePath(); X.fill(); }
+  X.fillStyle = "rgba(15,12,30,.35)"; X.fillRect(nez + 20 * q, ry - 6 * q, (LOCO + CAR * NCAR - 20) * q, 9 * q);
+  for (n = NCAR - 1; n >= 0; n--) { x = nez + (LOCO - 6 + n * CAR) * q; if (x < vw && x > -CAR * q) { X.drawImage(n === 1 || n === 3 ? T.dome : T.car, x, ry - TH * q + bob * (n % 2 ? 1 : -1) * 0.6, CAR * q, TH * q); [46, 100, 268, 322].forEach(function (z) { wheel(X, x + z * q, ry - 14 * q, 14 * q, -dist / 14, 5); }); } }
+  X.drawImage(T.loco, nez, ry - TH * q + bob, LOCO * q, TH * q);
+  a = -dist / 31; [84, 122].forEach(function (z) { wheel(X, nez + z * q, ry - 14 * q, 14 * q, -dist / 14, 5); }); [190, 262, 334].forEach(function (z) { wheel(X, nez + z * q, ry - 31 * q, 31 * q, a, 9); }); [410, 456].forEach(function (z) { wheel(X, nez + z * q, ry - 16 * q, 16 * q, -dist / 16, 6); }); [560, 600, 640, 680].forEach(function (z) { wheel(X, nez + (z - 10) * q, ry - 14 * q, 14 * q, -dist / 14, 5); });
+  var cx = Math.cos(a) * 15 * q, cy = Math.sin(a) * 15 * q; X.strokeStyle = "#e6dccb"; X.lineWidth = 6 * q; X.lineCap = "round"; X.beginPath(); X.moveTo(nez + 190 * q + cx, ry - 31 * q + cy); X.lineTo(nez + 334 * q + cx, ry - 31 * q + cy); X.stroke(); X.lineWidth = 5 * q; X.beginPath(); X.moveTo(nez + 116 * q + cx * 0.8, ry - 34 * q); X.lineTo(nez + 262 * q + cx, ry - 31 * q + cy); X.stroke(); X.fillStyle = "#23252d"; X.fillRect(nez + 82 * q, ry - 46 * q, 46 * q, 22 * q);
+}
+function dessiner() {
+  var i = clamp(Math.floor(u), 0, 8), f = u - i, a = i, b = -1, w = 0, k, x; X.setTransform(dpr, 0, 0, dpr, 0, 0); X.imageSmoothingQuality = "high";
+  if (f > 0.9 && i < 8) { b = i + 1; w = (f - 0.9) / 0.2; } else if (f < 0.1 && i > 0) { a = i - 1; b = i; w = (f + 0.1) / 0.2; }
+  if (b < 0) { decor(i, f); } else {
+    var type = PASSE[a], ta = u - a, tb = u - b;
+    if (type === "tunnel") {
+      var R = Math.sqrt(vw * vw + vh * vh) / 2 * 1.25, r = R * Math.pow(Math.abs(w - 0.5) * 2, 1.7), px = vw / 2, py = vh * 0.56; if (r > 2) { decor(w < 0.5 ? a : b, w < 0.5 ? ta : tb); }
+      function arche(q) { X.moveTo(px - q, py + q * 0.9); X.lineTo(px - q, py); X.arc(px, py, q, Math.PI, 0); X.lineTo(px + q, py + q * 0.9); X.closePath(); }
+      X.fillStyle = "#0d0b14"; X.beginPath(); X.rect(0, 0, vw, vh); if (r > 2) { arche(r); } X.fill("evenodd");
+      if (r > 2) { X.save(); X.strokeStyle = "#4b3f4c"; X.lineWidth = r * 0.13; X.beginPath(); arche(r * 1.06); X.stroke(); X.strokeStyle = "#0d0b14"; X.lineWidth = Math.max(1, r * 0.014); for (k = 0; k <= 14; k++) { x = Math.PI + k / 14 * Math.PI; X.beginPath(); X.moveTo(px + Math.cos(x) * r, py + Math.sin(x) * r); X.lineTo(px + Math.cos(x) * r * 1.13, py + Math.sin(x) * r * 1.13); X.stroke(); } X.restore(); }
+    } else if (type === "neige") {
+      decor(w < 0.5 ? a : b, w < 0.5 ? ta : tb); X.fillStyle = "rgba(226,238,246," + Math.pow(1 - Math.abs(w - 0.5) * 2, 0.6) + ")"; X.fillRect(0, 0, vw, vh);
+    } else {
+      if (!WIPE.wagon) { bakeWipes(); } var W = WIPE[type], sc = vh / 900 * 1.02, ww = Math.max(W.w * sc, vw * 1.45), c = lerp(-ww * 0.52, vw + ww * 0.52, w); sc = ww / W.w;
+      if (c < vw) { decor(a, ta); } if (c > 0) { X.save(); X.beginPath(); X.rect(0, 0, c, vh); X.clip(); decor(b, tb); X.restore(); } X.drawImage(W.cv, c - ww / 2, vh - 900 * sc + (type === "wagon" ? 0.004 * vh * Math.sin(w * 60) : 0), ww, 900 * sc);
+    }
+  }
+  // la neige tombe au nord
+  var nu = Math.min(seg(u, 4.7, 4.98), 1 - seg(u, 5.7, 5.98)); if (nu > 0) { X.fillStyle = "#f4f9fb"; for (k = 0; k < 130; k++) { var z = 0.4 + (k * 37 % 100) / 100, sx = (k * 197.3 + temps * 34 * z + u * 2600 * z + Math.sin(temps + k) * 12) % (vw + 20), sy = (k * 131.7 + temps * 62 * z) % (vh + 10); X.globalAlpha = nu * 0.75 * z; X.beginPath(); X.arc(sx - 5, sy, 2.7 * z * S, 0, 7); X.fill(); } X.globalAlpha = 1; }
+  poses();
+}
+function poses() {
+  var i, e, d, v; for (i = -1; i < 9; i++) { e = i < 0 ? $("#p-t") : $("#p-" + i); d = u - ARRETS[i + 1]; v = i < 0 ? 1 - seg(u, 0.05, 0.15) : seg(d, -0.17, -0.06) * (i === 8 ? 1 : 1 - seg(d, 0.07, 0.17)); if (e._v === v) { continue; } e._v = v; e.style.opacity = v; e.style.visibility = v > 0.02 ? "visible" : "hidden"; e.style.transform = "translateY(" + ((1 - doux(v)) * (d < 0 ? 26 : -26)).toFixed(1) + "px)"; }
+  v = ici(); if (v !== poses.g) { poses.g = v; majLigne(); }
+}
+function ici() { var i, m = 0; for (i = 0; i < ARRETS.length; i++) { if (Math.abs(ARRETS[i] - u) < Math.abs(ARRETS[m] - u)) { m = i; } } return m; }
+function majLigne() { var g = ici(); $$("#gares li").forEach(function (l, i) { l.className = (E.fait[i] ? "fait " : "") + (i + 1 === g ? "la" : ""); $("button", l).setAttribute("aria-label", "Gare " + GARES[i].v + (E.fait[i] ? ", terminée" : "") + (i + 1 === g ? ", vous êtes ici" : "")); }); $("#prev").disabled = g === 0; $("#prev").style.opacity = g === 0 ? 0.4 : 1; $("#next").textContent = g === 0 ? "Partir" : g === 9 ? "Refaire le voyage" : "Prochaine gare"; }
+
+// ===== CONDUITE =====
+var trajet = null, vitesse = 0, dernier = 0, defil = 0, vise = -1;
+function maxi() { return document.documentElement.scrollHeight - innerHeight; }
+function arreter() { trajet = null; }
+function aller(n) { n = clamp(n, 0, 9); vise = n; var de = scrollY / maxi() * FIN, a = ARRETS[n], d = Math.abs(a - de); if (calme) { scrollTo(0, a / FIN * maxi()); return; } trajet = { de: de, a: a, t0: performance.now(), ms: d <= 1.05 ? 1600 + 5200 * Math.min(1, d) : 6200 + 900 * d }; if (d > 0.2) { sifflet(); } }
+function suivante(s) { var g = trajet ? vise : ici(); if (s > 0 && g === 9) { aller(0); } else { aller(g + s); } }
+$("#depart").onclick = function () { aller(1); }; $("#next").onclick = function () { suivante(1); }; $("#prev").onclick = function () { suivante(-1); };
+["wheel", "touchstart"].forEach(function (n) { addEventListener(n, function (e) { if (!(e.target.closest && e.target.closest("nav,button"))) { arreter(); } }, { passive: true }); });
+addEventListener("keydown", function (e) { if (ouvert || /TEXTAREA|INPUT/.test(e.target.tagName)) { return; } if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); suivante(1); } else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); suivante(-1); } });
+function image(now) {
+  requestAnimationFrame(image); var dt = Math.min(60, now - dernier), v, c; dernier = now; if (ouvert || document.hidden) { return; }
+  if (trajet) { v = clamp((now - trajet.t0) / trajet.ms, 0, 1); c = lerp(trajet.de, trajet.a, v * v * v * (v * (v * 6 - 15) + 10)); scrollTo(0, c / FIN * maxi()); u = c; if (v >= 1) { trajet = null; } }
+  else { c = clamp(scrollY / maxi(), 0, 1) * FIN; if (calme) { c = ARRETS.reduce(function (p, q) { return Math.abs(q - c) < Math.abs(p - c) ? q : p; }); u = c; } else { u += (c - u) * (1 - Math.exp(-dt / 110)); if (Math.abs(c - u) < 0.00005) { u = c; } } }
+  vitesse = (u - defil) / Math.max(8, dt); if (!calme) { temps += dt / 1000; } if (u !== defil || !calme || sale) { dessiner(); son(); } defil = u; sale = 0; prevoir();
+}
+var attente = 0; function prevoir() { if (attente) { return; } var i = clamp(Math.floor(u), 0, 8), j; for (j = 0; j < 9; j++) { if (Math.abs(j - i) > 2) { oublier(j); } } var veut = [i, i + 1, i - 1].filter(function (q) { return SCENES[q] && !SCENES[q].bm; })[0]; if (veut !== undefined && !(trajet && Math.abs(vitesse) > 0.0002 && veut !== i + 1)) { attente = 1; setTimeout(function () { peindre(veut); attente = 0; }, 60); } else if (!WIPE.wagon) { attente = 1; setTimeout(function () { bakeWipes(); attente = 0; }, 60); } }
+
+// ===== SON (fabriqué par le navigateur) =====
+var AC = null, bruit, sortie, battement = 0, sonOn = 0;
+$("#b-son").onclick = function () { sonOn = !sonOn; this.setAttribute("aria-pressed", !!sonOn); if (sonOn && !AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); sortie = AC.createGain(); sortie.gain.value = 0.4; sortie.connect(AC.destination); bruit = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); var d = bruit.getChannelData(0), i; for (i = 0; i < d.length; i++) { d[i] = Math.random() * 2 - 1; } } if (AC) { if (sonOn) { AC.resume(); sifflet(); } else { AC.suspend(); } } };
+function sifflet() { if (!sonOn || !AC) { return; } [440, 554, 659].forEach(function (h) { var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = "triangle"; o.frequency.setValueAtTime(h * 0.95, t); o.frequency.linearRampToValueAtTime(h, t + 0.15); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.09, t + 0.1); g.gain.setValueAtTime(0.09, t + 0.75); g.gain.linearRampToValueAtTime(0.0001, t + 1.1); o.connect(g); g.connect(sortie); o.start(t); o.stop(t + 1.15); }); }
+function son() { if (!sonOn || !AC) { return; } var b = Math.floor(u * 62); if (b === battement) { return; } battement = b; var t = AC.currentTime, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = bruit; f.type = "bandpass"; f.frequency.value = b % 4 ? 420 : 640; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(b % 4 ? 0.35 : 0.55, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2); s.connect(f); f.connect(g); g.connect(sortie); s.start(t, Math.random() * 0.7, 0.25); }
+
+// ===== PLEIN ÉCRAN =====
+$("#b-plein").onclick = function () { var d = document, h = d.documentElement; if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; } var q = h.requestFullscreen || h.webkitRequestFullscreen, b = this; if (!q) { b.textContent = "Touche F11"; return; } var r = q.call(h); if (r && r.catch) { r.catch(function () { b.textContent = "Touche F11"; }); } };
+document.addEventListener("fullscreenchange", function () { $("#b-plein").textContent = document.fullscreenElement ? "Quitter" : "Plein écran"; });
+
+// ===== DÉPART =====
+var place = 0; addEventListener("resize", function () { var p = u; if (innerWidth === vw && Math.abs(innerHeight - vh) < 110 && vw < 760) { return; } taille(); scrollTo(0, p / FIN * maxi()); });
+K = clamp(Math.max(innerHeight / NH, innerWidth / NW) * Math.min(devicePixelRatio || 1, 1.5), 0.7, 1.35);
+if (window.matchMedia("(pointer: coarse)").matches && innerWidth < 1100) { K = Math.min(K, 1); }
+function lancer() { taille(); bakePuffs(); peindre(0); u = clamp(scrollY / maxi(), 0, 1) * FIN; defil = u; majLigne(); dessiner(); requestAnimationFrame(function (t) { dernier = t; image(t); }); }
+var parti = 0; function go() { if (!parti) { parti = 1; lancer(); } }
+if (document.fonts && document.fonts.load) { document.fonts.load("800 20px 'League Spartan'").then(go, go); setTimeout(go, 1500); } else { go(); }
+</script>
+</body>
+</html>

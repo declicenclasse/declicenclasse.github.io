@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La maison Boncourant</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="description" content="Leçon interactive en français sur la maison écoénergétique. Une maison de poupée en 3D, ouverte sur ses pièces la nuit, avec de petits personnages en bois et une loupe qui sert de caméra thermique. L'élève suit une leçon de 1re, 4e, 5e ou 6e année liée au curriculum de l'Ontario, chasse 15 gaspillages d'énergie et voit le compteur baisser.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--nuit:#12152b;--encre:#f6ecd6;--laiton:#c39a4c;--laiton2:#f0c36a;--papier:#fbf3e0;--brun:#2b1b0c;--vert:#1f7a4d;--rouge:#b3372c;--titre:"Josefin Sans","Century Gothic",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--nuit);color:var(--encre);font:500 18px/1.5 Nunito,"Trebuchet MS",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff3c4;outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="../commun/declic.css?v=2">
+</head>
+<body>
+<style>
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#attente{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:var(--nuit);z-index:30;transition:opacity .8s}
+#attente b{font:700 44px/1.1 var(--titre)}
+#entete{position:fixed;left:20px;top:16px;z-index:5;pointer-events:none}
+#entete h1{margin:0;font:700 32px/1.1 var(--titre);text-shadow:0 2px 12px #0009}
+#entete p{margin:2px 0 10px;text-shadow:0 1px 8px #000c}
+#niveaux{display:flex;gap:6px;pointer-events:auto}
+.pil{min-height:48px;padding:6px 18px 3px;border-radius:99px;border:1.5px solid #f0c36a99;background:#12152be6;font:600 17px/1.15 var(--titre)}
+.pil:hover{background:#2a3052}
+.pil[aria-pressed=true]{background:var(--encre);color:#1a1730}
+.pil.or{background:var(--laiton2);color:#251503;border-color:#fff0c0}
+#barre{position:fixed;left:20px;bottom:18px;right:20px;z-index:5;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
+#barre button{pointer-events:auto;min-height:54px}
+.laiton{color:#1d1204;background:radial-gradient(circle at 10px 10px,#5a421a 0 2.4px,transparent 3px),radial-gradient(circle at calc(100% - 10px) 10px,#5a421a 0 2.4px,transparent 3px),radial-gradient(circle at 10px calc(100% - 10px),#5a421a 0 2.4px,transparent 3px),radial-gradient(circle at calc(100% - 10px) calc(100% - 10px),#5a421a 0 2.4px,transparent 3px),linear-gradient(160deg,#dcbd78,#b8934a 38%,#957431 72%,#b08d43);border:2px solid #6f5220;border-radius:12px;box-shadow:inset 0 2px 0 #fff0bea6,inset 0 -3px 0 #462d0859,0 10px 26px #0008}
+#compteur{position:fixed;right:20px;top:16px;z-index:5;width:212px;padding:12px 16px 12px;text-align:center}
+#compteur h2{margin:0;font:700 17px/1.1 var(--titre)}
+#compteur svg{display:block;width:172px;margin:4px auto -6px}
+#kwh{font:700 34px/1 var(--titre)}
+#compteur small{display:block;font-size:14px;line-height:1.25;font-weight:700}
+#aig{transition:transform 1s cubic-bezier(.3,1.5,.5,1);transform-origin:100px 96px}
+#reperes{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.rep{position:absolute;left:0;top:0;width:54px;height:54px;margin:-27px 0 0 -27px;padding:0;border-radius:50%;border:0;background:none;pointer-events:auto}
+.rep i{position:absolute;inset:14px;border-radius:50%;border:4px solid #ff9a3c;background:radial-gradient(circle,#ffd98a 0 4px,#2b1b0c66 5px);outline:2px solid #2b1b0c99;box-shadow:0 0 0 0 #ffb25a;animation:bat 2s infinite}
+.rep.ok i{background:#2c9c62;border-color:#d5f0df;animation:none}
+.rep.ok i::after{content:"";position:absolute;left:5px;top:0;width:7px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(42deg)}
+@keyframes bat{70%{box-shadow:0 0 0 16px #ffb25a00}100%{box-shadow:0 0 0 0 #ffb25a00}}
+#loupe{position:fixed;left:0;top:0;z-index:4;border-radius:50%;cursor:grab;touch-action:none;box-shadow:inset 0 0 0 5px #6b4a16,inset 0 0 0 7px #f7dc98,inset 0 0 0 15px #b98d3c,inset 0 0 0 17px #5f4213,inset 0 0 34px 16px #0007,0 16px 34px #0009}
+#loupe:active{cursor:grabbing}
+#loupe::before{content:"";position:absolute;left:83%;top:83%;width:74%;height:26px;transform-origin:0 50%;transform:rotate(45deg);border-radius:6px 16px 16px 6px;background:linear-gradient(#7a5a20 0 0) 0/14% 100% no-repeat,linear-gradient(#8f4a26,#5b2a13 60%,#33160a);box-shadow:0 8px 16px #0008}
+#loupe::after{content:"";position:absolute;inset:18px;border-radius:50%;background:radial-gradient(circle at 30% 22%,#ffffff40,transparent 34%)}
+#echelle{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:128px;text-align:center;font:700 13px/1 Nunito;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;z-index:1}
+#echelle span{display:block;height:9px;margin-bottom:4px;border-radius:9px;border:1px solid #fff9;background:linear-gradient(90deg,#0b0524,#5a1288,#c92a63,#f5872a,#fdf6a8)}
+#echelle em{float:left;font-style:normal}#echelle em+em{float:right}
+@media(max-width:820px){#entete h1{font-size:22px}#entete p{display:none}#entete{left:12px;top:10px}#niveaux{margin-top:8px}.pil{padding:6px 12px 3px;font-size:15px}#compteur{right:10px;top:8px;width:124px;padding:9px 6px}#compteur svg{width:96px}#kwh{font-size:24px}#compteur small{font-size:13px}#barre{left:10px;right:10px;bottom:10px;gap:6px}#barre button{min-height:46px}}
+</style>
+<div id="attente"><b>La maison Boncourant</b><span id="attTxt">On allume les pièces…</span></div>
+<canvas id="scene" aria-label="Maison de poupée ouverte : grenier, chambre, salle de bain, cuisine, entrée, salon, buanderie et salle mécanique"></canvas>
+<div id="reperes"></div>
+<div id="loupe" role="img" aria-label="Caméra thermique, à déplacer sur la maison"><div id="echelle"><span></span><em>froid</em><em>chaud</em></div></div>
+<header id="entete"><h1>La maison Boncourant</h1><p>Une maison qui apprend à préserver l’énergie</p><div id="niveaux" role="group" aria-label="Année scolaire"></div></header>
+<section id="compteur" class="laiton" aria-live="polite"><h2>Le compteur</h2>
+<svg viewBox="0 0 200 112" aria-hidden="true"><path d="M20 96A80 80 0 0 1 180 96" fill="none" stroke="#fbf3e0" stroke-width="24"/><path d="M20 96A80 80 0 0 1 60 26.7" fill="none" stroke="#2c9c62" stroke-width="12"/><path d="M60 26.7A80 80 0 0 1 140 26.7" fill="none" stroke="#e6a52e" stroke-width="12"/><path d="M140 26.7A80 80 0 0 1 180 96" fill="none" stroke="#c2402f" stroke-width="12"/><g id="aig"><path d="M96 98L100 24L104 98Z" fill="#2b1b0c"/></g><circle cx="100" cy="97" r="9" fill="#5a421a"/></svg>
+<div><span id="kwh">97</span> <b>kWh</b></div><small id="kwhNote">par jour d’hiver</small></section>
+<nav id="barre" aria-label="Activités">
+<button class="pil or hors" id="bLecon">Suivre la leçon</button><button class="pil hors" id="bChasse">Chasse au gaspillage</button><button class="pil" id="bLoupe" aria-pressed="true">Caméra thermique</button><button class="pil" id="bJour">Passer au jour</button><button class="pil" id="bSaison">Passer à l’été</button><button class="pil hors" id="bProf">Coin de l’enseignant</button><button class="pil" id="bPlein">Plein écran</button>
+</nav>
+<style>
+#carte{position:fixed;right:20px;top:50%;transform:translateY(-50%);width:min(450px,38vw);max-height:calc(100vh - 40px);overflow:auto;z-index:8;background:var(--papier);color:var(--brun);border-radius:16px;border:5px solid #b8934a;outline:2px solid #6f5220;box-shadow:0 18px 50px #000a;padding:22px 24px;font-size:20px}
+#carte h2{margin:0 0 8px;font:700 30px/1.1 var(--titre);color:#5b2413}
+#carte p{margin:0 0 12px}
+.phase{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;font-weight:800;font-size:17px;color:#6b4a16}
+.phase span:first-child{background:#5b2413;color:#fff6df;padding:4px 14px;border-radius:99px}
+.choix{display:grid;gap:10px;margin:6px 0 14px}
+.choix button{min-height:58px;text-align:left;padding:10px 16px;border-radius:12px;border:2px solid #b8934a;background:#fff;color:var(--brun);font-weight:700}
+.choix button:hover:enabled{background:#fff0c8}
+.choix .bon{background:#d5f0df;border-color:var(--vert)}
+.choix .non{background:#fbe0da;border-color:var(--rouge)}
+.retro{border-radius:12px;padding:12px 16px;background:#ffe9b5}
+.retro.bon{background:#d5f0df}
+.pied{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{min-height:54px;padding:8px 20px 5px;border-radius:99px;border:2px solid #5b2413;background:transparent;color:#5b2413;font:700 18px/1.1 var(--titre)}
+.btn.plein{background:#5b2413;color:#fff6df}
+.btn:disabled{opacity:.4;cursor:default}
+.inter{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;padding:10px 18px;font:700 20px/1.1 var(--titre)}
+.inter i{flex:none;width:76px;height:36px;border-radius:20px;border:2px solid #5d4319;background:#3a2912;position:relative;box-shadow:inset 0 3px 5px #0009}
+.inter i::after{content:"";position:absolute;left:3px;top:2px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffbe8,#ffe39a 45%,#b98a2e);transition:left .25s}
+.inter[aria-checked=true] i{background:#2c9c62}.inter[aria-checked=true] i::after{left:41px}
+.barres{display:grid;gap:7px;margin:4px 0 12px;font-size:17px;font-weight:700}
+.barres div{display:grid;grid-template-columns:9.2em 1fr 3.6em;gap:8px;align-items:center;line-height:1.15}
+.barres i{display:block;height:20px;border-radius:5px;background:#c39a4c}
+.barres .re{background:#2c9c62}.barres .fo{background:#a5432f}
+.gros{font:800 23px/1.35 Nunito,sans-serif;color:#5b2413}
+#voile{position:fixed;inset:0;z-index:20;background:#0a0c1ccc;overflow:auto;padding:24px}
+#feuille{max-width:1000px;margin:0 auto;background:#fffdf7;color:#221a12;border-radius:14px;padding:32px 40px 44px;font-size:18px}
+#feuille h2{margin:0 0 4px;font:700 36px/1.1 var(--titre);color:#5b2413}
+#feuille h3{margin:30px 0 8px;font:700 24px/1.15 var(--titre);color:#5b2413}
+#feuille li{margin:6px 0}
+#feuille .hautf{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+#feuille .btn[aria-pressed=true]{background:#5b2413;color:#fff6df}
+#feuille dl{margin:0;display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:10px 12px}
+#feuille dt{font-weight:800;color:#8a4a12}#feuille dd{margin:0}
+#feuille a{color:#7a3413}
+.eleve{line-height:1.9;font-size:20px}
+.eleve .li{border-bottom:2px solid #a99;height:46px}
+.eleve table{table-layout:fixed;width:100%;border-collapse:collapse;margin:10px 0 20px}
+.eleve td,.eleve th{border:2px solid #876;padding:10px 12px;text-align:left;height:58px;line-height:1.3}
+@media(max-width:820px){#carte{left:8px;right:8px;width:auto;top:auto;bottom:8px;transform:none;max-height:54vh;padding:16px;font-size:17px}#carte h2{font-size:24px}#voile{padding:8px}#feuille{padding:18px}.eleve td,.eleve th{padding:6px;font-size:15px}}
+@page{margin:16mm}@media print{.eleve td,.eleve th{font-size:16px!important;padding:8px!important}html,body{overflow:visible;height:auto;background:#fff}body>*:not(#voile){display:none!important}#voile{position:static;padding:0;background:none;overflow:visible}#feuille{padding:0;max-width:none}.hautf{display:none!important}.eleve section{break-inside:avoid}}
+</style>
+<style>
+body.ouvert #entete h1,body.ouvert #entete p{display:none}
+body.ouvert #compteur{display:flex;align-items:center;justify-content:center;gap:12px;width:min(450px,38vw);padding:10px 26px 8px}
+body.ouvert #compteur svg{display:none}body.ouvert #compteur h2{font-size:18px}body.ouvert #compteur small{text-align:left;max-width:9.5em}
+body.ouvert #barre .hors{display:none}
+@media(min-width:821px){#carte{top:calc(50% + 40px);max-height:calc(100vh - 120px)}}
+#carte .pied{position:sticky;bottom:-22px;background:var(--papier);padding:10px 0 6px;margin-bottom:-8px}
+#retro p{margin:12px 0 0}
+#carte .pied .btn{padding:8px 15px 5px;font-size:17px}
+@media(max-width:820px){#compteur svg,#compteur h2{display:none}#compteur,body.ouvert #compteur{width:auto;padding:8px 14px 5px;gap:6px}#compteur small{max-width:8em}#niveaux{margin-top:26px}#niveaux .pil{padding:6px 11px 3px;font-size:15px;white-space:nowrap}body.ouvert #niveaux{margin-top:52px}#carte .pied{bottom:-16px}#carte .pied{gap:6px}#carte .pied .btn{min-height:48px;padding:6px 11px 3px;font-size:15px}}
+</style>
+<section id="carte" hidden aria-live="polite"></section>
+<div id="voile" hidden><article id="feuille"></article></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+<script>
+/* ===== CONTENU PÉDAGOGIQUE : tout le texte se modifie ici ===== */
+/* e = kWh économisés par jour (maison modèle); f = facteur de perte de chauffage quand le gaspillage est là */
+var GASPIS = [
+ {id:"lampe",piece:"salon",p:[-0.6,1.75,-1.9],n:[1,4,5,6],e:1.3,titre:"Les ampoules brûlantes",pb:"Ces vieilles ampoules à incandescence chauffent beaucoup plus qu’elles n’éclairent.",q:"Que peut-on faire?",c:["Poser des ampoules DEL","Ajouter d’autres lampes","Peindre les ampoules"],ok:"Une ampoule DEL utilise environ 75 % moins d’énergie et reste presque froide. Et on éteint en sortant!",simple:"L’ampoule DEL éclaire sans gaspiller. Et on éteint la lumière en sortant!"},
+ {id:"tele",piece:"salon",p:[1.75,1.3,-2.2],n:[1,5,6],e:0.5,titre:"La télé oubliée",pb:"La télévision est allumée, mais personne ne la regarde.",q:"Quel est le meilleur geste?",c:["Baisser le son","L’éteindre avec la barre d’alimentation","Changer de chaîne"],b:1,ok:"La barre d’alimentation coupe aussi la veille : la petite lumière rouge qui consomme jour et nuit.",simple:"Bravo! Quand personne ne regarde, on éteint."},
+ {id:"thermostat",piece:"salon",p:[0.65,1.75,-2.85],n:[5,6],f:1.13,titre:"Le thermostat à 23 °C",pb:"Il fait si chaud que grand-maman Odile tricote en camisole, en plein hiver.",q:"Quel réglage est recommandé?",c:["23 °C jour et nuit","20 °C le jour, 17 °C la nuit","26 °C la nuit"],b:1,ok:"Ressources naturelles Canada suggère 20 °C quand on est à la maison et 17 °C quand on dort. Un chandail aide aussi!"},
+ {id:"frigo",piece:"cuisine",p:[-1.55,1.5,-1.7],n:[1,5,6],e:0.3,titre:"Le frigo grand ouvert",pb:"Papa Samir réfléchit devant le réfrigérateur ouvert. L’air froid tombe sur ses pieds!",q:"Que lui conseilles-tu?",c:["De mettre un manteau","De choisir d’abord, puis d’ouvrir vite","De laisser la porte ouverte"],b:1,ok:"Quand l’air chaud entre, le moteur du réfrigérateur doit retravailler pour évacuer cette chaleur.",simple:"On choisit, on prend, on ferme! Le frigo reste froid."},
+ {id:"casserole",piece:"cuisine",p:[0.35,1.35,-2.1],n:[5,6],e:0.4,titre:"La casserole sans couvercle",pb:"L’eau bout, mais la chaleur s’échappe avec la vapeur.",q:"Comment garder la chaleur dans la casserole?",c:["Mettre un couvercle","Monter le feu","Ajouter du sel"],ok:"Le couvercle retient l’énergie thermique : l’eau bout plus vite et on peut baisser le feu."},
+ {id:"fenetre",piece:"chambre",p:[0.1,1.65,-2.8],n:[1,5,6],f:1.15,titre:"La fenêtre ouverte en hiver",pb:"La fenêtre est ouverte pendant que le chauffage fonctionne.",q:"Que se passe-t-il?",c:["On chauffe le dehors","La chambre se réchauffe","Rien du tout"],ok:"La chaleur va toujours vers le froid. Fenêtre fermée et rideaux tirés, la chaleur reste dedans.",simple:"La chaleur s’envole dehors! On ferme la fenêtre pour la garder."},
+ {id:"ordi",piece:"chambre",p:[1.65,1.2,-2.2],n:[5,6],e:0.4,titre:"L’ordinateur en veille",pb:"L’ordinateur, la console et les chargeurs restent branchés jour et nuit.",q:"Un appareil en veille…",c:["ne consomme rien","consomme encore un peu, tout le temps","se recharge tout seul"],b:1,ok:"C’est la « charge fantôme ». On débranche, ou on coupe la barre d’alimentation."},
+ {id:"douche",piece:"sdb",p:[-1.45,1.7,-1.9],n:[1,5,6],e:3.5,titre:"La douche de 15 minutes",pb:"Maman Josée chante sous la douche depuis 15 minutes. Il faut chauffer toute cette eau!",q:"Quel geste économise le plus?",c:["Prendre une douche de 5 minutes","Chanter plus fort","Ouvrir la porte"],ok:"Après le chauffage, c’est l’eau chaude qui demande le plus d’énergie dans une maison canadienne.",simple:"Une douche courte : moins d’eau chaude, moins d’énergie."},
+ {id:"porte",piece:"hall",p:[0,0.35,-2.6],n:[1,5,6],f:1.07,titre:"Le courant d’air sous la porte",pb:"Un filet d’air glacé passe sous la porte d’entrée.",q:"Comment bloquer le froid?",c:["Avec un coupe-froid ou un boudin de porte","Avec un ventilateur","En ouvrant une fenêtre"],ok:"Le coupe-froid ferme la fente. Un petit trou, une petite dépense, mais tout l’hiver!",simple:"Le boudin de porte bloque l’air froid. Bien au chaud!"},
+ {id:"laveuse",piece:"buanderie",p:[-1.45,0.75,-1.5],n:[5,6],e:1.9,titre:"La lessive à l’eau chaude",pb:"Des chandails à peine sales tournent dans l’eau très chaude.",q:"À quoi sert presque toute l’énergie ici?",c:["À tourner le tambour","À chauffer l’eau","À allumer l’écran"],b:1,ok:"En lavant à l’eau froide, avec une machine pleine, on évite presque toute cette dépense."},
+ {id:"secheuse",piece:"buanderie",p:[0,0.75,-1.5],n:[1,5,6],e:2.8,titre:"La sécheuse qui tourne",pb:"La sécheuse fait beaucoup de chaleur pour sécher quelques vêtements.",q:"Quoi d’autre peut sécher le linge?",c:["Le réfrigérateur","Une corde à linge","La douche"],b:1,ok:"Sur la corde, l’air fait le travail gratuitement. Sinon, une charge pleine et un filtre propre.",simple:"L’air sèche le linge sur la corde. C’est gratuit!"},
+ {id:"thermopompe",piece:"meca",p:[-0.9,1.45,-1.9],n:[5,6],hp:1,titre:"Le vieux système de chauffage",pb:"Ce chauffage électrique donne 1 unité de chaleur pour 1 unité d’électricité.",q:"Que fait une thermopompe?",c:["Elle crée de l’énergie","Elle déplace la chaleur du dehors vers le dedans","Elle brûle du bois"],b:1,ok:"Même l’air froid contient de la chaleur. En la déplaçant, une thermopompe livre environ 2 à 3 unités de chaleur par unité d’électricité."},
+ {id:"grenier",piece:"grenier",p:[-2.6,0.4,-0.6],n:[5,6],f:1.25,titre:"Le grenier mal isolé",pb:"L’air chaud monte et traverse le plafond. Regarde avec la caméra thermique!",q:"Que faut-il ajouter?",c:["Un tapis de bain","Une épaisse couche d’isolant","Un miroir"],b:1,ok:"L’isolant emprisonne de l’air immobile, un très mauvais conducteur de chaleur. C’est la tuque de la maison!"},
+ {id:"solaire",piece:"toit",p:[-3.9,1.7,0],n:[1,5,6],sol:1,titre:"Le toit vide",pb:"Le Soleil éclaire ce toit chaque jour, et personne n’en profite.",q:"Quelle source d’énergie peut-on capter ici?",c:["L’énergie du Soleil","L’énergie du charbon","L’énergie des piles"],ok:"Les panneaux transforment l’énergie lumineuse en énergie électrique, et une batterie en garde pour le soir.",simple:"Les panneaux attrapent la lumière du Soleil pour faire de l’électricité."},
+ {id:"auto",piece:"dehors",p:[11.6,0.95,0.3],n:[1,5,6],titre:"L’auto qui tourne pour rien",pb:"Le moteur tourne, mais l’auto n’avance pas. Elle brûle de l’essence et rejette du CO₂.",q:"Quel est le meilleur choix?",c:["Klaxonner","Couper le moteur, ou marcher et rouler à vélo","Accélérer"],b:1,ok:"L’essence est un combustible fossile, non renouvelable. Cette économie n’apparaît pas au compteur : elle est dans le réservoir!",simple:"On coupe le moteur. Et si c’est proche, on marche!"}
+];
+var USAGES = [["Chauffage",60],["Eau chaude",18],["Appareils",14],["Éclairage",6],["Climatisation",2]];
+var RESEAU = [["Nucléaire",46.2,""],["Eau",22.5,"re"],["Gaz, mazout, autres",19.4,"fo"],["Vent",9.3,"re"],["Soleil",2.1,"re"],["Bioénergie",0.4,"re"]];
+var JF="Je fais", NF="Nous faisons", TF="Tu fais";
+/* v = vue; fix = correction appliquée; q/c/b/ok = question; jour/saison/noir/loupe = état de la scène; barres = graphique */
+var LECONS = {
+1:{nom:"1re année",titre:"L’énergie dans nos vies",etapes:[
+ {ph:JF,v:"tout",t:"Bonsoir!",x:"Voici la famille Boncourant et son chat, Joule. Leur maison utilise de l’énergie partout. Allons voir!"},
+ {ph:JF,v:"cuisine",t:"L’énergie fait des changements",x:"Il faut de l’énergie pour bouger ou pour changer quelque chose. Ici, elle chauffe la soupe et refroidit le lait."},
+ {ph:JF,v:"toit",jour:1,t:"Merci, le Soleil!",x:"Le Soleil est la plus grande source d’énergie de la Terre. Il réchauffe l’air, l’eau et le sol. Il nous éclaire et fait pousser les plantes."},
+ {ph:JF,v:"cuisine",t:"Et toi, ton énergie?",x:"La nourriture donne de l’énergie aux êtres vivants. Papa Samir, Théo et même Joule en ont besoin pour bouger!"},
+ {ph:NF,v:"tout",jour:0,noir:1,t:"Oh! Une panne!",x:"Il n’y a plus d’électricité.",q:"Qu’est-ce qui ne fonctionne plus?",c:["Le frigo et les lampes","Le Soleil","Les jambes de Théo"],ok:"Oui! Sans électricité, plus de lampes ni de frigo. Que ferait ta famille?"},
+ {ph:NF,v:"cuisine",g:"frigo"},
+ {ph:NF,v:"chambre",g:"fenetre"},
+ {ph:NF,v:"tout",saison:1,jour:1,t:"L’été, l’hiver",x:"L’hiver, on chauffe la maison et on allume plus tôt. L’été, on utilise parfois de l’énergie pour se rafraîchir.",q:"Que peut-on faire l’été pour garder la maison fraîche?",c:["Fermer les rideaux au soleil","Allumer le four","Mettre une tuque"],ok:"Bravo! Les rideaux arrêtent la chaleur du Soleil. C’est gratuit!"},
+ {ph:TF,v:"tout",saison:0,jour:0,chasse:1,t:"À toi de jouer!",x:"La maison gaspille encore. Trouve les ronds orange et aide la famille Boncourant!"}],
+ quiz:[["D’où vient presque toute l’énergie de la Terre?",["Du Soleil","De la Lune","Des piles"],0,"Le Soleil chauffe et éclaire toute la Terre."],["Je sors de ma chambre. Que faire?",["Laisser la lampe allumée","Éteindre la lampe","Ouvrir la fenêtre"],1,"On éteint : c’est utiliser l’énergie de façon responsable."],["Pourquoi faut-il faire attention?",["Plusieurs ressources sont limitées","L’énergie est bleue","Les lampes ont sommeil"],0,"Plusieurs ressources qui nous donnent de l’énergie peuvent s’épuiser."]]},
+4:{nom:"4e année",titre:"Lumière et chaleur : la bonne ampoule",etapes:[
+ {ph:JF,v:"tout",t:"Des sources de lumière",x:"La nuit, des sources artificielles remplacent le Soleil : lampadaire, enseigne, lampes, écrans. La Lune, elle, ne fait que réfléchir la lumière du Soleil."},
+ {ph:JF,v:"salon",loupe:1,t:"Lumière… ou chaleur?",x:"Place la caméra thermique sur la lampe. L’ampoule à incandescence est brûlante : la plus grande partie de son énergie devient de la chaleur."},
+ {ph:NF,v:"salon",g:"lampe",loupe:1},
+ {ph:NF,v:"salon",loupe:1,t:"On compare",x:"Regarde de nouveau avec la caméra. La DEL éclaire autant, mais elle chauffe très peu.",q:"60 W remplacés par 9 W : combien de watts en moins?",c:["51 W","69 W","15 W"],ok:"60 − 9 = 51 W de moins pour chaque ampoule, avec autant de lumière."},
+ {ph:NF,v:"dehors",t:"Trop de lumière?",x:"La lumière qui part vers le ciel est de l’énergie perdue. Elle cache les étoiles et dérange des oiseaux migrateurs et des insectes.",q:"Quelle est la meilleure lampe extérieure?",c:["Dirigée vers le sol, avec un détecteur de mouvement","Dirigée vers le ciel, toute la nuit","La plus puissante du quartier"],ok:"On éclaire au bon endroit, au bon moment."},
+ {ph:TF,v:"tout",t:"À toi de jouer!",x:"Fais l’inventaire des sources de lumière de ta classe. Lesquelles émettent aussi de la chaleur? Lesquelles pourrait-on éteindre?"}],
+ quiz:[["Quelle source émet beaucoup de chaleur avec sa lumière?",["L’ampoule à incandescence","L’ampoule DEL","La Lune"],0,"Son filament devient brûlant."],["La Lune…",["émet sa propre lumière","réfléchit la lumière du Soleil","est une grosse DEL"],1,"Elle réfléchit la lumière qui vient du Soleil."],["Pourquoi choisir la DEL?",["Elle chauffe la pièce","Elle utilise moins d’énergie pour autant de lumière","Elle est plus lourde"],1,"Environ 75 % moins d’énergie."]]},
+5:{nom:"5e année",titre:"Conserver l’énergie et les ressources",etapes:[
+ {ph:JF,v:"tout",t:"Où va l’énergie?",x:"Au Canada, plus des trois quarts de l’énergie d’une maison servent à chauffer l’air et l’eau.",barres:"USAGES"},
+ {ph:JF,v:"salon",t:"Une énergie, plusieurs formes",x:"La lampe donne de l’énergie lumineuse. La télé ajoute de l’énergie sonore. Odile qui tricote utilise de l’énergie mécanique. Tout part de l’énergie électrique ou chimique."},
+ {ph:JF,v:"salon",loupe:1,t:"Rien ne se perd…",x:"Loi de la conservation : l’énergie ne peut être ni créée ni détruite. Elle se transforme. Avec la caméra, vois la partie qui se dissipe en chaleur. Elle existe encore, mais on ne peut presque plus s’en servir."},
+ {ph:JF,v:"meca",t:"L’énergie en réserve",x:"La batterie emmagasine de l’énergie potentielle chimique. Quand on en a besoin, elle la transforme en énergie électrique. La nourriture de la cuisine fait pareil pour ton corps!"},
+ {ph:NF,v:"toit",jour:1,g:"solaire"},
+ {ph:NF,v:"dehors",jour:0,t:"Renouvelable ou non?",x:"Au loin tournent des éoliennes. Devant la maison, une auto brûle de l’essence.",q:"Quel groupe est entièrement renouvelable?",c:["Vent, Soleil, eau","Gaz naturel, vent, pétrole","Uranium, charbon, Soleil"],ok:"Le vent, le Soleil et l’eau se renouvellent sans cesse. Le pétrole, le gaz, le charbon et l’uranium ne se renouvellent pas à l’échelle humaine."},
+ {ph:NF,v:"dehors",g:"auto"},
+ {ph:NF,v:"dehors",t:"Une couverture autour de la Terre",x:"Brûler des combustibles fossiles ajoute du dioxyde de carbone (CO₂) dans l’atmosphère. Ce gaz à effet de serre retient plus de chaleur, ce qui contribue aux changements climatiques."},
+ {ph:NF,v:"grenier",g:"grenier",loupe:1},
+ {ph:NF,v:"meca",g:"thermopompe"},
+ {ph:NF,v:"toit",jour:1,t:"Giizis, le Soleil",x:"Au bord du lac Nipigon, la Première Nation Kiashke Zaaging Anishinaabek (Gull Bay) n’est pas reliée au réseau provincial. Elle possède un microréseau solaire nommé Giizis, « Soleil » en anishinaabemowin. Il évite environ 130 000 litres de diésel par an.",q:"Quelle idée guide ce projet, selon la communauté?",c:["Prendre soin de la Terre pour sept générations","Consommer plus vite","Remplacer le Soleil"],ok:"La communauté parle de sa responsabilité envers la terre et tous les êtres vivants, pour les sept générations."},
+ {ph:TF,v:"tout",jour:0,chasse:1,t:"À toi de jouer!",x:"Trouve les gaspillages qui restent. Avant chaque clic, nomme la transformation d’énergie. Jusqu’où peux-tu faire descendre le compteur?"}],
+ quiz:[["Que devient l’énergie « perdue » par une ampoule chaude?",["Elle est détruite","Elle est transformée en chaleur dans l’air","Elle retourne dans la prise"],1,"L’énergie n’est jamais détruite : elle se dissipe."],["Quel dispositif emmagasine de l’énergie potentielle?",["La batterie","La fenêtre","Le rideau"],0,"La batterie garde de l’énergie potentielle chimique."],["Quelle source est non renouvelable?",["Le vent","Le gaz naturel","L’eau d’une rivière"],1,"Le gaz naturel est un combustible fossile."],["Quel changement économise le plus dans une maison canadienne l’hiver?",["Mieux isoler et moins chauffer","Débrancher un chargeur","Éteindre une DEL"],0,"Le chauffage représente environ 60 % de l’énergie d’une maison."],["Une thermopompe est efficace parce qu’elle…",["crée de la chaleur à partir de rien","déplace de la chaleur","arrête le vent"],1,"Déplacer la chaleur demande moins d’électricité que la produire."]]},
+6:{nom:"6e année",titre:"L’énergie électrique, de la source à la prise",etapes:[
+ {ph:JF,v:"tout",t:"D’où vient notre électricité?",x:"Voici comment l’Ontario a produit son électricité en 2025. En vert : les sources renouvelables.",barres:"RESEAU"},
+ {ph:JF,v:"dehors",t:"Produire a des effets",x:"Éoliennes, barrages, centrales : chaque source a des avantages et des conséquences. Un barrage émet peu de gaz à effet de serre, mais il peut inonder un territoire et toucher la pêche et les droits des Premières Nations, des Métis et des Inuit."},
+ {ph:JF,v:"cuisine",t:"Des transformations partout",x:"La cuisinière : énergie électrique → thermique. Le mélangeur : électrique → mécanique et sonore. La lampe : électrique → lumineuse. Presque toujours, un peu de chaleur s’ajoute."},
+ {ph:NF,v:"toit",jour:1,g:"solaire"},
+ {ph:NF,v:"dehors",jour:0,t:"Du mouvement au courant",x:"Dans une éolienne ou un barrage, le vent ou l’eau fait tourner une turbine reliée à une génératrice.",q:"Quelle transformation se produit?",c:["Mécanique → électrique","Électrique → lumineuse","Sonore → thermique"],ok:"La génératrice change l’énergie mécanique en énergie électrique."},
+ {ph:JF,v:"salon",t:"Calculer sa consommation",x:"Énergie (kWh) = puissance (W) × durée (h) ÷ 1000",gros:"5 ampoules × 60 W × 5 h ÷ 1000 = 1,5 kWh",x2:"Le kilowattheure est l’unité inscrite sur la facture d’électricité."},
+ {ph:NF,v:"salon",t:"À nous de calculer",x:"On remplace les ampoules par 5 DEL de 9 W, allumées 5 heures.",q:"Combien d’énergie utilisent-elles?",c:["0,225 kWh","2,25 kWh","22,5 kWh"],ok:"5 × 9 × 5 ÷ 1000 = 0,225 kWh. On économise environ 1,3 kWh par jour.",fix:"lampe"},
+ {ph:NF,v:"chambre",g:"ordi"},
+ {ph:NF,v:"meca",g:"thermopompe"},
+ {ph:TF,v:"tout",chasse:1,t:"À toi de jouer!",x:"Corrige les gaspillages qui restent et note les trois plus grosses économies. Ensuite, propose deux pratiques responsables pour ton école."}],
+ quiz:[["Un panneau solaire transforme l’énergie…",["lumineuse en énergie électrique","sonore en énergie lumineuse","électrique en énergie chimique"],0,"Les cellules photovoltaïques captent la lumière."],["Un radiateur de 1000 W fonctionne 3 heures. Quelle énergie utilise-t-il?",["0,3 kWh","3 kWh","3000 kWh"],1,"1000 × 3 ÷ 1000 = 3 kWh."],["Quelle source a produit le plus d’électricité en Ontario en 2025?",["Le nucléaire","Le Soleil","Le charbon"],0,"Environ 46 %. L’Ontario n’utilise plus de charbon pour son électricité."],["Quelle pratique est la plus responsable à l’école?",["Laisser le TBI allumé la fin de semaine","Éteindre les écrans et les lumières des locaux vides","Ouvrir les fenêtres quand il fait trop chaud l’hiver"],1,"On coupe ce qui ne sert à personne."]]}
+};
+var PROF = {
+1:{cur:[["C1","examiner différentes utilisations de l’énergie à la maison, à l’école et dans la communauté, et proposer des façons d’utiliser l’énergie de manière responsable."],["C1.1","décrire l’usage quotidien de l’énergie à l’école et à la maison, et proposer des façons d’utiliser l’énergie de manière responsable."],["C1.2","décrire les façons dont la vie des humains et des autres êtres vivants changerait si l’énergie électrique n’était plus disponible."],["C2.1","reconnaître que l’énergie est nécessaire pour effectuer un mouvement ou entraîner un changement."],["C2.2","expliquer que le Soleil est la source principale d’énergie sur la Terre."],["C2.3","reconnaître que la nourriture est une source d’énergie pour les êtres vivants."],["C2.4","dresser une liste d’utilisations quotidiennes de diverses sources d’énergie."],["C2.5","expliquer que […] plusieurs de ces ressources sont en quantités limitées."],["C2.6","décrire différentes façons d’utiliser l’énergie et diverses formes d’énergie utilisées selon les saisons."]],crit:["Je nomme des objets qui utilisent de l’énergie.","J’explique ce que le Soleil nous donne.","Je propose un geste pour économiser l’énergie."],dis:["Que ferais-tu pendant une panne d’électricité?","Quel appareil de la classe pourrait dormir la nuit?","Les animaux ont-ils besoin d’énergie? Où la trouvent-ils?"],err:"« L’énergie, c’est l’électricité. » Rappeler que la nourriture, le Soleil et le bois sont aussi des sources d’énergie."},
+4:{cur:[["C1.2","analyser l’incidence sur l’environnement de l’énergie lumineuse et de l’énergie sonore produites par différentes technologies, en tenant compte de diverses perspectives."],["C2.1","déterminer diverses sources de lumière naturelle et artificielle."],["C2.2","distinguer les objets et les êtres vivants qui émettent la lumière de ceux qui réfléchissent la lumière provenant d’autres sources."],["C2.7","distinguer les sources de lumière qui émettent la lumière et la chaleur des sources qui émettent la lumière et très peu de chaleur."]],crit:["Je distingue une source qui émet la lumière d’un objet qui la réfléchit.","Je compare deux ampoules selon la lumière et la chaleur.","Je propose un éclairage qui respecte l’environnement."],dis:["Pourquoi voit-on plus d’étoiles à la campagne?","Pourquoi vendait-on autrefois des ampoules si chaudes?","Quand une source de chaleur et de lumière est-elle utile?"],err:"« La Lune est une source de lumière. » Elle réfléchit celle du Soleil."},
+5:{cur:[["E1","évaluer les effets de l’utilisation de l’énergie et des ressources sur la société et l’environnement, et proposer des options pour conserver l’énergie et les ressources."],["E1.1","analyser l’incidence à long terme de l’utilisation de l’énergie et des ressources naturelles par les humains sur la société et l’environnement, y compris les changements climatiques, et proposer des moyens d’en réduire les effets négatifs."],["E1.2","analyser l’incidence de diverses technologies sur la consommation d’énergie et décrire des moyens de faire appel à la technologie afin de réduire la consommation d’énergie."],["E1.3","décrire des façons dont des communautés des Premières Nations, des Métis et des Inuit utilisent leurs connaissances et formes du savoir pour conserver l’énergie et les ressources naturelles."],["E2.1","nommer diverses formes d’énergie et en donner des exemples d’utilisations quotidiennes."],["E2.2","reconnaître que, d’après la loi de la conservation de l’énergie, l’énergie ne peut être ni créée ni détruite, mais qu’elle peut seulement être transformée d’une forme à une autre."],["E2.3","décrire des façons dont l’énergie est emmagasinée sous forme d’énergie potentielle et transformée par un dispositif ou un système donné."],["E2.4","reconnaître que lors du processus de transformation d’énergie d’une forme à une autre, une certaine quantité d’énergie peut se dissiper dans l’environnement sous forme de chaleur, de lumière ou d’énergie sonore."],["E2.5","distinguer des sources d’énergie renouvelables et non renouvelables."],["E2.6","expliquer comment l’utilisation de l’énergie dérivée de combustibles fossiles change la composition de l’atmosphère et comment ces changements contribuent aux changements climatiques."]],crit:["Je nomme la transformation d’énergie d’un appareil.","J’explique où va l’énergie qui se dissipe.","Je distingue les sources renouvelables et non renouvelables.","Je justifie les gestes les plus efficaces avec des données."],dis:["Si l’énergie n’est jamais détruite, pourquoi faut-il l’économiser?","Quels gestes sont gratuits? Lesquels demandent des travaux? Qui peut les faire dans une maison louée?","Que nous apprend l’idée de penser aux sept prochaines générations?"],err:"« Une thermopompe crée de l’énergie » ou « l’énergie perdue a disparu ». Revenir à la loi de la conservation avec la caméra thermique."},
+6:{cur:[["C1","analyser l’incidence sur la société et l’environnement de la production et l’utilisation de l’énergie électrique, et proposer des façons d’utiliser l’énergie électrique de manière responsable."],["C1.1","examiner l’incidence à court terme et à long terme sur la société et l’environnement de la production d’énergie électrique au Canada, y compris l’incidence sur les communautés des Premières Nations, des Métis et des Inuit, et sur les changements climatiques."],["C1.2","examiner différentes façons de réduire sa consommation personnelle d’énergie électrique, en tenant compte de diverses sources renouvelables et non renouvelables, et proposer des pratiques responsables d’utiliser l’énergie électrique dans la communauté scolaire."],["C2.4","décrire des façons dont les technologies transforment diverses formes d’énergie en énergie électrique."],["C2.5","décrire diverses façons de transformer l’énergie électrique en d’autres formes d’énergie."]],crit:["J’explique comment une source devient de l’électricité.","Je calcule une consommation en kilowattheures.","Je compare des économies et je justifie mes priorités.","Je propose des pratiques réalistes pour l’école."],dis:["Quelle source choisirais-tu pour ta communauté? Quels en sont les effets?","Le nucléaire émet peu de gaz à effet de serre, mais n’est pas renouvelable. Qu’en penses-tu?","Quel local de l’école gaspille le plus? Comment le vérifier?"],err:"Confondre watt et kilowattheure. Le watt est une puissance; le kilowattheure est une quantité d’énergie."}
+};
+var FICHES = {
+1:{ti:"Je suis un gardien de l’énergie",tab:["Dans la maison, je vois…","Il gaspille? (oui ou non)","Mon idée"],n:3,q:["Je dessine le Soleil et deux choses qu’il réchauffe ou fait pousser.","Mon geste pour économiser l’énergie :"]},
+4:{ti:"Lumière et chaleur",tab:["Source de lumière","Naturelle ou artificielle?","Beaucoup de chaleur ou très peu?"],n:5,q:["Explique pourquoi la Lune n’est pas une source de lumière.","Propose une amélioration pour l’éclairage de la classe. Justifie ta réponse."]},
+5:{ti:"Mon audit énergétique",tab:["Pièce et gaspillage","Transformation d’énergie","Solution","kWh économisés"],n:5,q:["Quelles sont les deux solutions les plus efficaces? Justifie ta réponse à l’aide du compteur.","L’énergie n’est jamais détruite. Pourquoi faut-il quand même la conserver?"]},
+6:{ti:"De la source à la prise",tab:["Appareil","Puissance (W)","Durée (h)","Énergie (kWh)"],n:5,q:["Choisis une source d’électricité. Décris la transformation d’énergie, un avantage et un effet négatif.","Propose deux pratiques responsables pour l’école. Explique leur effet."]}
+};
+</script>
+<script>
+function demarrer() {
+/* ===== LE MONDE 3D ===== */
+var T = THREE, CAL = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+var toile = document.getElementById("scene");
+var R = new T.WebGLRenderer({canvas:toile, antialias:true, powerPreference:"high-performance"});
+R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.12;
+R.autoClear = false; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.shadowMap.autoUpdate = false;
+var cam = new T.PerspectiveCamera(19, 1, 4, 260);
+var ZONES = [], tics = [], temps = 0;
+
+/* --- petites fabriques --- */
+var cacheM = {};
+function M(c, r, m, x) {
+  if (c && c.isMaterial) return c;
+  var k = [c, r, m, x ? JSON.stringify(x) : ""].join("|");
+  if (!cacheM[k]) { var o = {color:c, roughness:r === undefined ? 0.6 : r, metalness:m || 0}; for (var a in x || {}) o[a] = x[a]; cacheM[k] = new T.MeshStandardMaterial(o); }
+  return cacheM[k];
+}
+var LAITON = M("#c79a46", 0.32, 0.85), BOIS = M("#7a4526", 0.55), BOISF = M("#4a2616", 0.5), BLANC = M("#efe6d2", 0.55), FER = M("#2b2c36", 0.45, 0.6);
+function pose(p, g, m, x, y, z, h) {
+  var o = new T.Mesh(g, M(m)); o.position.set(x || 0, y || 0, z || 0); o.castShadow = o.receiveShadow = true; o.userData.h = h === undefined ? p.userData.h0 : h; p.add(o); return o;
+}
+/* boîte aux arêtes adoucies : y = dessous */
+function B(p, w, h, d, m, x, y, z, ch, r) {
+  var g = new T.BoxGeometry(1, 1, 1, 3, 3, 3), P = g.attributes.position, N = g.attributes.normal, v = new T.Vector3(), i = new T.Vector3(), H = [w / 2, h / 2, d / 2], a = ["x", "y", "z"];
+  r = Math.min(r === undefined ? 0.025 : r, w / 2.01, h / 2.01, d / 2.01);
+  for (var n = 0; n < P.count; n++) {
+    v.fromBufferAttribute(P, n);
+    for (var k = 0; k < 3; k++) { var q = v[a[k]], s = q < 0 ? -1 : 1; i[a[k]] = s * (H[k] - r); v[a[k]] = Math.abs(q) > 0.4 ? s * H[k] : s * (H[k] - r); }
+    v.sub(i).normalize(); N.setXYZ(n, v.x, v.y, v.z); P.setXYZ(n, i.x + v.x * r, i.y + v.y * r, i.z + v.z * r);
+  }
+  return pose(p, g, m, x, (y || 0) + h / 2, z, ch);
+}
+function C(p, r1, r2, h, m, x, y, z, ch, s) { return pose(p, new T.CylinderGeometry(r1, r2, h, s || 24), m, x, (y || 0) + h / 2, z, ch); }
+function S(p, r, m, x, y, z, ch) { return pose(p, new T.SphereGeometry(r, 24, 18), m, x, y, z, ch); }
+function L(p, pts, m, x, y, z, ch) { return pose(p, new T.LatheGeometry(pts.map(function (a) { return new T.Vector2(a[0], a[1]); }), 28), m, x, y, z, ch); }
+function PL(p, w, h, m, x, y, z, ch) { var o = pose(p, new T.PlaneGeometry(w, h), m, x, y, z, ch); o.castShadow = false; return o; }
+function TU(p, pts, r, m, ch) { return pose(p, new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(function (a) { return new T.Vector3(a[0], a[1], a[2]); })), pts.length * 8, r, 8), m, 0, 0, 0, ch); }
+function TO(p, r, t, m, x, y, z, ch) { return pose(p, new T.TorusGeometry(r, t, 10, 32), m, x, y, z, ch); }
+function G(p, x, y, z, dyn) { var g = new T.Group(); g.position.set(x || 0, y || 0, z || 0); g.userData.dyn = dyn !== false; g.userData.h0 = p.userData.h0; p.add(g); return g; }
+
+/* --- textures dessinées --- */
+function TX(w, h, f, rep) {
+  var c = document.createElement("canvas"); c.width = w; c.height = h; var x = c.getContext("2d"); f(x, w, h);
+  var t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } return t;
+}
+function MT(tx, r, x) { var o = {map:tx, roughness:r === undefined ? 0.8 : r}; for (var a in x || {}) o[a] = x[a]; return new T.MeshStandardMaterial(o); }
+var graine = 7; function H1() { graine = (graine * 16807) % 2147483647; return graine / 2147483647; }
+function ombreBords(x, w, h, f) {
+  var a = [[0, 0, w * 0.13, 0], [w, 0, w * 0.87, 0], [0, 0, 0, h * 0.24], [0, h, 0, h * 0.86]];
+  a.forEach(function (q) { var g = x.createLinearGradient(q[0], q[1], q[2], q[3]); g.addColorStop(0, "rgba(10,4,18," + f + ")"); g.addColorStop(1, "rgba(10,4,18,0)"); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+}
+var MOTIFS = {
+  raies:function (x, w, h, c) { for (var i = 0; i < w; i += 64) { x.fillStyle = c[1]; x.fillRect(i, 0, 26, h); x.fillStyle = c[2]; x.fillRect(i + 31, 0, 4, h); } },
+  etoiles:function (x, w, h, c) { for (var i = 0; i < 70; i++) { x.fillStyle = i % 5 ? c[1] : c[2]; x.beginPath(); var a = H1() * w, b = H1() * h, r = 3 + H1() * 6; for (var k = 0; k < 10; k++) { var q = k * Math.PI / 5, u = k % 2 ? r * 0.45 : r; x.lineTo(a + Math.sin(q) * u, b - Math.cos(q) * u); } x.fill(); } },
+  damas:function (x, w, h, c) { for (var j = 0; j < h + 60; j += 60) for (var i = 0; i < w + 60; i += 60) { var a = i + (j / 60 % 2) * 30; x.fillStyle = c[1]; x.beginPath(); x.ellipse(a, j, 11, 22, 0, 0, 7); x.fill(); x.fillStyle = c[2]; x.beginPath(); x.ellipse(a, j, 4, 10, 0, 0, 7); x.fill(); x.strokeStyle = c[1]; x.lineWidth = 3; x.beginPath(); x.arc(a, j + 30, 20, 3.5, 5.9); x.stroke(); } },
+  tuiles:function (x, w, h, c) { for (var j = 0; j < h; j += 44) for (var i = 0; i < w + 60; i += 88) { x.fillStyle = H1() > 0.8 ? c[2] : c[1]; x.beginPath(); x.roundRect(i - (j / 44 % 2) * 44 + 2, j + 2, 84, 40, 5); x.fill(); } },
+  briques:function (x, w, h, c) { for (var j = 0; j < h; j += 26) for (var i = -60; i < w + 60; i += 60) { x.fillStyle = H1() > 0.72 ? c[2] : c[1]; x.fillRect(i + (j / 26 % 2) * 30 + 2, j + 2, 56, 22); } },
+  planches:function (x, w, h, c) { for (var i = 0; i < w; i += 48) { x.fillStyle = H1() > 0.5 ? c[1] : c[2]; x.fillRect(i + 1, 0, 46, h); } }
+};
+function mur(w, h, mot, cs, lambris) {
+  return MT(TX(Math.round(w * 220), Math.round(h * 220), function (x, W, Hh) {
+    x.fillStyle = cs[0]; x.fillRect(0, 0, W, Hh); MOTIFS[mot](x, W, Hh, cs);
+    if (lambris) { var y = Hh * 0.66; x.fillStyle = lambris; x.fillRect(0, y, W, Hh - y); x.fillStyle = "rgba(255,255,255,.22)"; x.fillRect(0, y, W, 7); x.fillStyle = "rgba(0,0,0,.35)"; x.fillRect(0, y + 13, W, 4);
+      for (var i = 12; i < W - 40; i += 110) { x.strokeStyle = "rgba(0,0,0,.28)"; x.lineWidth = 4; x.strokeRect(i, y + 34, 88, Hh - y - 66); x.strokeStyle = "rgba(255,255,255,.13)"; x.lineWidth = 2; x.strokeRect(i + 4, y + 38, 80, Hh - y - 74); } }
+    x.fillStyle = "rgba(0,0,0,.4)"; x.fillRect(0, Hh - 14, W, 14); ombreBords(x, W, Hh, 0.5);
+  }), 0.85);
+}
+function sol(w, d, mot, cs) {
+  return MT(TX(1024, 640, function (x, W, Hh) {
+    x.fillStyle = cs[0]; x.fillRect(0, 0, W, Hh);
+    if (mot === "damier") { var n = 10; for (var j = 0; j < 7; j++) for (var i = 0; i < n; i++) if ((i + j) % 2) { x.fillStyle = cs[1]; x.fillRect(i * W / n, j * Hh / 6.5, W / n, Hh / 6.5); } }
+    else for (var j2 = 0; j2 < Hh; j2 += 46) for (var i2 = -200; i2 < W; i2 += 260) { x.fillStyle = H1() > 0.5 ? cs[1] : cs[2]; x.fillRect(i2 + (j2 / 46 % 3) * 90, j2, 257, 43); }
+    ombreBords(x, W, Hh, 0.42);
+  }), 0.5);
+}
+function tapis(c1, c2, c3) {
+  return MT(TX(512, 320, function (x, w, h) {
+    x.fillStyle = c1; x.fillRect(0, 0, w, h); x.strokeStyle = c2; x.lineWidth = 14; x.strokeRect(20, 20, w - 40, h - 40); x.strokeStyle = c3; x.lineWidth = 5; x.strokeRect(42, 42, w - 84, h - 84);
+    for (var i = 0; i < 5; i++) { x.save(); x.translate(w / 2 + (i - 2) * 82, h / 2); x.rotate(0.785); x.fillStyle = i % 2 ? c2 : c3; x.fillRect(-26, -26, 52, 52); x.fillStyle = c1; x.fillRect(-12, -12, 24, 24); x.restore(); }
+  }), 0.95);
+}
+function courte(cs) { return MT(TX(512, 512, function (x) { for (var j = 0; j < 8; j++) for (var i = 0; i < 8; i++) { x.fillStyle = cs[(i * 3 + j * 5) % cs.length]; x.fillRect(i * 64, j * 64, 64, 64); x.strokeStyle = "rgba(255,255,255,.4)"; x.setLineDash([7, 6]); x.lineWidth = 2; x.strokeRect(i * 64 + 6, j * 64 + 6, 52, 52); } }), 0.95); }
+function texte(w, h, f) { return new T.MeshBasicMaterial({map:TX(w, h, f), transparent:true, toneMapped:false}); }
+var haloT = TX(128, 128, function (x) { var g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.18, "rgba(255,255,255,.55)"); g.addColorStop(0.5, "rgba(255,255,255,.14)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
+function halo(p, c, t, x, y, z, o) { var s = new T.Sprite(new T.SpriteMaterial({map:haloT, color:c, transparent:true, opacity:o === undefined ? 0.6 : o, blending:T.AdditiveBlending, depthWrite:false})); s.scale.set(t, t, 1); s.position.set(x, y, z); s.userData.o = s.material.opacity; p.add(s); return s; }
+
+/* --- zones éclairées : une scène par pièce, la lumière ne traverse donc pas les murs --- */
+function zone(id, x, y, w, h, coul, int) {
+  var s = new T.Scene(), z = {id:id, s:s, k:0, cible:1, emis:[], lums:[], x:x, y:y, w:w, h:h, halos:[]}, g = new T.Group();
+  g.position.set(x, y, 0); g.userData.h0 = 0.52; s.add(g); z.g = g;
+  z.hemi = new T.HemisphereLight("#8f8cff", "#5a3020", 0.5); s.add(z.hemi);
+  z.jour = new T.DirectionalLight("#fff3da", 0); z.jour.position.set(-6, 10, 14); s.add(z.jour);
+  if (coul) {
+    var sp = new T.SpotLight(coul, int, 9, 1.15, 0.7, 1.3); sp.position.set(x + w * 0.05, y + h - 0.12, -0.55); sp.target.position.set(x, y, -1.75); sp.castShadow = true; sp.shadow.mapSize.set(512, 512); sp.shadow.radius = 5; sp.shadow.bias = -0.0006; sp.shadow.normalBias = 0.03; sp.shadow.camera.near = 0.1; s.add(sp, sp.target);
+    var pt = new T.PointLight(coul, int * 0.22, 7, 1.4); pt.position.set(x, y + h * 0.6, 0.5); s.add(pt); z.lums = [[sp, int], [pt, int * 0.22]];
+  }
+  ZONES.push(z); return z;
+}
+function lampeZ(z, c, i, x, y, zz, d) { var p = new T.PointLight(c, i, d || 3.5, 1.6); p.position.set(z.x + x, z.y + y, zz); z.s.add(p); var e = [p, i]; z.lums.push(e); return e; }
+function lum(z, c, e) { var m = new T.MeshStandardMaterial({color:c, emissive:c, emissiveIntensity:0, roughness:0.5}); var r = {m:m, i:e, on:1}; z.emis.push(r); m.userData.ref = r; return m; }
+function piece(id, x, y, w, h, coul, int, mot, cs, lamb, sm, scs) {
+  var z = zone(id, x, y, w, h, coul, int), g = z.g, D = 3.2;
+  PL(g, w, h, mur(w, h, mot, cs, lamb), 0, h / 2, -D, 0.5);
+  var mc = mur(D, h, mot, cs, lamb), a = PL(g, D, h, mc, -w / 2, h / 2, -D / 2, 0.48), b = PL(g, D, h, mc, w / 2, h / 2, -D / 2, 0.48); a.rotation.y = Math.PI / 2; b.rotation.y = -Math.PI / 2;
+  var f = PL(g, w, D, sol(w, D, sm, scs), 0, 0, -D / 2, 0.5); f.rotation.x = -Math.PI / 2; z.sol = f;
+  var p = PL(g, w, D, M("#d8cbb0", 0.9), 0, h, -D / 2, 0.55); p.rotation.x = Math.PI / 2; z.plaf = p;
+  B(g, w, 0.09, 0.07, M(cs[3] || "#d9c79f", 0.6), 0, h - 0.1, -D + 0.04);
+  return z;
+}
+function tableau(p, w, h, x, y, z, f) { B(p, w + 0.1, h + 0.1, 0.05, LAITON, x, y - h / 2 - 0.05, z); PL(p, w, h, MT(TX(256, Math.round(256 * h / w), f), 0.8), x, y, z + 0.03); }
+function plante(p, x, y, z, e, pot) { var g = G(p, x, y, z, false); g.scale.setScalar(e); L(g, [[0, 0], [0.13, 0], [0.18, 0.24], [0.15, 0.25]], M(pot || "#b45532", 0.7), 0, 0, 0); for (var i = 0; i < 9; i++) { var a = i * 2.4, q = pose(g, new T.SphereGeometry(0.1, 10, 8), M(i % 2 ? "#2f7d4c" : "#4a9a55", 0.7), Math.cos(a) * 0.15, 0.42 + (i % 3) * 0.12, Math.sin(a) * 0.12, 0.42); q.scale.set(0.45, 1.9, 0.8); q.rotation.set(Math.sin(a) * 0.6, 0, -Math.cos(a) * 0.7); } return g; }
+
+/* --- les personnages : poupées de bois peint --- */
+var DOLLS = [];
+function poupee(p, x, y, z, o) {
+  var g = G(p, x, y, z), k = o.t || 1, peau = M(o.peau, 0.5), hab = M(o.hab, 0.55), c = 0.86; g.scale.setScalar(k);
+  if (!o.assis) { C(g, 0.055, 0.055, 0.3, M(o.pant || "#2c2f4c", 0.6), -0.09, 0.05, 0, 0.7); C(g, 0.055, 0.055, 0.3, M(o.pant || "#2c2f4c", 0.6), 0.09, 0.05, 0, 0.7); }
+  else { [-0.09, 0.09].forEach(function (q) { var j = C(g, 0.06, 0.06, 0.34, M(o.pant || "#2c2f4c", 0.6), q, 0.18, 0.17, 0.7); j.rotation.x = Math.PI / 2; C(g, 0.05, 0.05, 0.28, M(o.pant || "#2c2f4c", 0.6), q, 0.04, 0.33, 0.68); }); }
+  [-0.09, 0.09].forEach(function (q) { var s = pose(g, new T.SphereGeometry(0.075, 14, 10), M(o.soul || "#3a1c12", 0.35), q, 0.05, o.assis ? 0.38 : 0.03, 0.6); s.scale.set(0.9, 0.7, 1.35); });
+  var t = G(g, 0, 0.3, 0); t.userData.h0 = 0.72;
+  L(t, o.robe ? [[0.0, 0], [0.24, 0], [0.235, 0.04], [0.15, 0.3], [0.14, 0.42], [0.09, 0.5], [0, 0.52]] : [[0, 0], [0.165, 0], [0.18, 0.05], [0.165, 0.34], [0.15, 0.44], [0.08, 0.5], [0, 0.51]], hab, 0, 0, 0, 0.72);
+  C(t, 0.095, 0.105, 0.05, M(o.col || "#f2e6cf", 0.6), 0, 0.475, 0, 0.78);
+  if (!o.robe) [0.16, 0.27, 0.38].forEach(function (q) { S(t, 0.017, LAITON, 0, q, 0.17, 0.6); });
+  if (o.tab) { var tb = pose(t, new T.CylinderGeometry(0.172, 0.19, 0.3, 20, 1, true, -0.9, 1.8), M(o.tab, 0.8, 0, {side:2}), 0, 0.17, 0.006, 0.68); }
+  if (o.echarpe) { TO(t, 0.115, 0.045, M(o.echarpe, 0.9), 0, 0.5, 0, 0.6).rotation.x = Math.PI / 2; B(t, 0.08, 0.25, 0.04, M(o.echarpe, 0.9), 0.07, 0.24, 0.17, 0.6); }
+  var br = [-1, 1].map(function (s) { var b = G(t, s * 0.165, 0.42, 0); pose(b, new T.CapsuleGeometry(0.047, 0.25, 6, 12), hab, 0, -0.15, 0, 0.7); S(b, 0.055, peau, 0, -0.33, 0, 0.86); b.rotation.z = s * 0.22; return b; });
+  var tete = G(t, 0, 0.68, 0); tete.userData.h0 = 0.9;
+  var cr = S(tete, 0.18, peau, 0, 0, 0, 0.9); cr.scale.y = 1.05;
+  S(tete, 0.028, M(o.peau, 0.5), 0, -0.01, 0.182, 0.8);
+  [-1, 1].forEach(function (s) { S(tete, 0.019, M("#1c1210", 0.2), s * 0.062, 0.03, 0.168, 0.9); var j = S(tete, 0.033, M(o.joue || "#e07a66", 0.7), s * 0.1, -0.05, 0.142, 0.9); j.scale.z = 0.4; });
+  var so = pose(tete, new T.TorusGeometry(0.045, 0.008, 6, 14, 2.4), M("#6b2018", 0.5), 0, -0.05, 0.166, 0.9); so.rotation.z = Math.PI + 0.37;
+  var ch = M(o.chev, 0.7), cal = pose(tete, new T.SphereGeometry(0.195, 24, 14, 0, 6.3, 0, 1.5), ch, 0, 0.018, -0.02, 0.62); cal.rotation.x = -0.35;
+  if (o.coif === "chignon") { S(tete, 0.09, ch, 0, 0.22, -0.05, 0.6); [-1, 1].forEach(function (s) { TO(tete, 0.045, 0.008, LAITON, s * 0.062, 0.03, 0.185, 0.6); }); }
+  if (o.coif === "tresses") [-1, 1].forEach(function (s) { for (var i = 0; i < 4; i++) S(tete, 0.048 - i * 0.005, ch, s * 0.19, -0.04 - i * 0.075, 0.02, 0.6); S(tete, 0.032, M("#f0c36a"), s * 0.19, -0.31, 0.02, 0.6); });
+  if (o.coif === "long") { var lg = S(tete, 0.2, ch, 0, -0.06, -0.07, 0.6); lg.scale.set(1.02, 1.3, 0.75); }
+  if (o.coif === "boucles") for (var i = 0; i < 13; i++) { var a = i * 2.4, rr = 0.17 * Math.sqrt(i / 13); S(tete, 0.062, ch, Math.cos(a) * rr, 0.17 - rr * 0.35, Math.sin(a) * rr - 0.03, 0.6); }
+  if (o.coif === "barbe") { var bb = S(tete, 0.12, ch, 0, -0.115, 0.075, 0.6); bb.scale.set(1.15, 0.75, 0.8); }
+  if (o.tuque) { pose(tete, new T.SphereGeometry(0.205, 22, 12, 0, 6.3, 0, 1.45), M(o.tuque, 0.95), 0, 0.05, 0, 0.5); TO(tete, 0.19, 0.032, M(o.tuque2 || "#f2e6cf", 0.95), 0, 0.07, 0, 0.5).rotation.x = Math.PI / 2; S(tete, 0.055, M(o.tuque2 || "#f2e6cf", 0.95), 0, 0.28, 0, 0.45); }
+  if (o.bonnet) { var bo = S(tete, 0.215, M(o.bonnet, 0.4), 0, 0.06, -0.01, 0.6); bo.scale.y = 0.8; }
+  var d = {g:g, t:t, tete:tete, br:br, ph:DOLLS.length * 1.7, y:y, o:o, act:o.act}; DOLLS.push(d);
+  if (o.rot) g.rotation.y = o.rot; return d;
+}
+var PERS = {
+  odile:{peau:"#e9b48f", hab:"#6d3f8c", chev:"#e4e0dc", coif:"chignon", robe:1, soul:"#7a2f2a"},
+  samir:{peau:"#b9794f", hab:"#2f6f6a", chev:"#20130f", coif:"barbe", pant:"#3b3040", tab:"#f0e2c0", joue:"#c25a45"},
+  josee:{peau:"#f0bd97", hab:"#d9584a", chev:"#8c3b1d", coif:"long"},
+  flore:{peau:"#d79a6c", hab:"#e0a030", chev:"#3a1d12", coif:"tresses", robe:1, t:0.8},
+  theo:{peau:"#d79a6c", hab:"#3f73b5", chev:"#3a1d12", coif:"boucles", t:0.68, pant:"#5a3a24"}
+};
+function P(n, x) { var o = {}, a; for (a in PERS[n]) o[a] = PERS[n][a]; for (a in x || {}) o[a] = x[a]; return o; }
+function chat(p, x, y, z, r) {
+  var g = G(p, x, y, z), m = M("#c8742c", 0.75), c = S(g, 0.17, m, 0, 0.15, 0, 0.95); c.scale.set(0.85, 0.95, 1.25); var t = G(g, 0, 0.33, 0.17); t.userData.h0 = 1; S(t, 0.115, m, 0, 0, 0, 1);
+  [-1, 1].forEach(function (s) { var o = pose(t, new T.ConeGeometry(0.045, 0.09, 4), m, s * 0.065, 0.11, 0, 0.9); S(t, 0.017, M("#1c1210", 0.2), s * 0.042, 0.015, 0.105, 0.9); S(g, 0.04, M("#f6e7cf"), s * 0.07, 0.03, 0.2, 0.7); });
+  S(t, 0.045, M("#f6e7cf"), 0, -0.035, 0.085, 0.95); S(t, 0.014, M("#a03a30"), 0, -0.012, 0.128, 0.9);
+  var q = G(g, 0, 0.12, -0.2); TU(q, [[0, 0, 0], [0.12, 0.04, -0.08], [0.2, 0.2, -0.05], [0.16, 0.33, 0]], 0.032, m, 0.8); g.rotation.y = r || 0;
+  tics.push(function () { q.rotation.y = Math.sin(temps * 1.3) * 0.4; t.rotation.z = Math.sin(temps * 0.5) * 0.12; }); return g;
+}
+
+/* --- états « gaspille / économise » --- */
+var FIX = {}; /* id -> {v, but, f} */
+function quand(id, f) { (FIX[id] = FIX[id] || {v:0, but:0, f:[]}).f.push(f); }
+function chaud(o, a, b, id) { quand(id, function (v) { o.userData.h = a + (b - a) * v; }); return o; }
+/* panaches visibles seulement avec la caméra thermique */
+var panT = new T.ShaderMaterial({transparent:true, depthWrite:false, side:2, uniforms:{t:{value:0}}, vertexShader:"varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }", fragmentShader:"varying vec2 u; uniform float t; void main(){ float w=sin(u.x*17.0+sin(u.y*7.0-t*2.6)*1.6)*0.5+0.5; float e=smoothstep(0.0,0.18,u.x)*smoothstep(1.0,0.82,u.x)*pow(1.0-u.y,1.4); gl_FragColor=vec4(mix(vec3(0.95,0.32,0.18),vec3(1.0,0.9,0.5),1.0-u.y),e*(0.35+0.6*w)); }"});
+var panF = panT.clone(); panF.uniforms.t = panT.uniforms.t; panF.fragmentShader = panT.fragmentShader.replace("mix(vec3(0.95,0.32,0.18),vec3(1.0,0.9,0.5),1.0-u.y)", "vec3(0.08,0.16,0.62)");
+function panache(p, w, h, x, y, z, id, froid) { var o = PL(p, w, h, froid ? panF : panT, x, y + h / 2, z); o.userData.dyn = true; o.userData.therm = true; o.receiveShadow = false; if (id) quand(id, function (v) { o.scale.set(1, Math.max(0.001, 1 - v), 1); o.position.y = y + h / 2 * (1 - v); }); return o; }
+/* vapeur */
+function vapeur(p, x, y, z, n, larg, haut, id, coul, dx) {
+  var a = []; for (var i = 0; i < n; i++) { var s = new T.Sprite(new T.SpriteMaterial({map:haloT, color:coul || "#cfd6e6", transparent:true, depthWrite:false, opacity:0})); p.add(s); a.push(s); }
+  var f = {k:1}; if (id) quand(id, function (v) { f.k = 1 - v; });
+  tics.push(function () { a.forEach(function (s, i) { var q = (temps * 0.35 + i / n) % 1; s.position.set(x + Math.sin(i * 9 + q * 4) * larg + (dx || 0) * q, y + q * haut, z); var e = 0.12 + q * 0.4; s.scale.set(e, e, 1); s.material.opacity = Math.sin(q * 3.14) * 0.42 * f.k; }); }); return f;
+}
+/* ===== LES PIÈCES ===== */
+var W = 4.75, Hh = 2.5, GX = 3.375, Y0 = 0, Y1 = 2.75, Yb = -2.75, YG = 5.5;
+var vitreN = new T.MeshBasicMaterial({color:"#1b2a63"}), zz = {};
+function fenetre(p, x, y, z, w, h, rid, ouv) {
+  PL(p, w, h, vitreN, x, y + h / 2, z + 0.02, 0.12); var cad = BLANC;
+  B(p, w + 0.14, 0.07, 0.12, cad, x, y - 0.06, z + 0.05, 0.35); B(p, w + 0.14, 0.07, 0.1, cad, x, y + h, z + 0.05, 0.35);
+  [-1, 1].forEach(function (s) { B(p, 0.07, h, 0.1, cad, x + s * (w / 2 + 0.035), y, z + 0.05, 0.35); });
+  if (!ouv) { B(p, 0.045, h, 0.05, cad, x, y, z + 0.05, 0.3); B(p, w, 0.045, 0.05, cad, x, y + h * 0.55, z + 0.05, 0.3); }
+  if (rid) { var t = C(p, 0.02, 0.02, w + 0.8, LAITON, x, 0, z + 0.16); t.rotation.z = Math.PI / 2; t.position.y = y + h + 0.13; [-1, 1].forEach(function (s) { for (var i = 0; i < 4; i++) C(p, 0.045, 0.06, h + 0.35, M(rid, 0.9), x + s * (w / 2 + 0.05 + i * 0.075), y - 0.24, z + 0.16 + (i % 2) * 0.03, 0.45, 10); }); }
+}
+function lampeTable(z, p, x, y, zz2, c, ab) { L(p, [[0, 0], [0.09, 0], [0.03, 0.05], [0.025, 0.24], [0, 0.24]], LAITON, x, y, zz2); pose(p, new T.CylinderGeometry(0.08, 0.15, 0.17, 20, 1, true), lum(z, ab || "#ffd9a0", 1.1), x, y + 0.33, zz2, 0.75).castShadow = false; z.halos.push(halo(p, c || "#ffb765", 0.9, x, y + 0.32, zz2 + 0.1, 0.4)); return lampeZ(z, c || "#ffb765", 1.3, x, y + 0.42, zz2 + 0.15); }
+
+/* --- chambre --- */
+(function () {
+  var z = zz.chambre = piece("chambre", -GX, Y1, W, Hh, "#ffc98a", 13, "etoiles", ["#3a2a63", "#5a4690", "#f0c36a"], "#28406b", "bois", ["#5b3219", "#7a4526", "#8a5230"]), g = z.g;
+  var t = PL(g, 2.3, 1.4, tapis("#8c2f3a", "#f0c36a", "#efe0c0"), 0.2, 0.012, -1.1); t.rotation.x = -Math.PI / 2;
+  /* lit superposé */
+  [-2.2, -0.95].forEach(function (x) { [-2.95, -1.75].forEach(function (d) { B(g, 0.09, 1.72, 0.09, BOISF, x, 0, d); S(g, 0.065, LAITON, x, 1.77, d); }); });
+  [0.32, 1.12].forEach(function (y, i) { B(g, 1.3, 0.1, 1.24, BOISF, -1.575, y - 0.08, -2.35); B(g, 1.2, 0.12, 1.14, BLANC, -1.575, y, -2.35, 0.6, 0.05); B(g, 0.92, 0.1, 1.2, courte(i ? ["#c2402f", "#f0c36a", "#efe0c0", "#2f6f6a"] : ["#3f73b5", "#efe0c0", "#1f7a4d", "#f0c36a"]), -1.42, y + 0.07, -2.35, 0.68, 0.05); B(g, 0.3, 0.1, 0.6, BLANC, -2.0, y + 0.11, -2.35, 0.6, 0.05); });
+  [0.25, 0.5, 0.75, 1.0].forEach(function (y) { B(g, 0.05, 0.05, 0.4, BOIS, -0.88, y, -2.0); });
+  fenetre(g, 0.1, 0.95, -3.2, 0.95, 1.05, "#a83a4a", true);
+  var bat = G(g, -0.37, 0.95, -3.1); B(bat, 0.94, 1.04, 0.045, M("#7f93c9", 0.15, 0, {transparent:true, opacity:0.35}), 0.47, 0, 0, 0.25); [[0.47, 0, 0.94, 0.05], [0.47, 0.99, 0.94, 0.05], [0.03, 0, 0.05, 1.04], [0.92, 0, 0.05, 1.04], [0.47, 0.55, 0.94, 0.04]].forEach(function (q) { B(bat, q[2], q[3], 0.06, BLANC, q[0], q[1], 0, 0.35); });
+  quand("fenetre", function (v) { bat.rotation.y = -1.25 * (1 - v); });
+  panache(g, 1.2, 1.25, 0.1, 0.15, -2.9, "fenetre", true); panache(g, 1.0, 0.7, 0.1, 1.55, -2.95, "fenetre");
+  var fl = []; for (var i = 0; i < 9; i++) { var s = S(g, 0.022, M("#ffffff", 0.6), 0, 0, 0, 0.1); s.userData.dyn = true; fl.push(s); }
+  tics.push(function () { var v = FIX.fenetre.v; fl.forEach(function (s, i) { var q = (temps * 0.25 + i / 9) % 1; s.position.set(0.1 + Math.sin(i * 5 + q * 6) * 0.35, 1.75 - q * 1.6, -3 + q * 1.1); s.visible = v < 0.4 && SAISON < 0.5; }); });
+  /* bureau */
+  B(g, 1.35, 0.07, 0.62, BOIS, 1.62, 0.72, -2.7); [1.02, 2.2].forEach(function (x) { B(g, 0.08, 0.72, 0.55, BOISF, x, 0, -2.7); });
+  B(g, 0.66, 0.42, 0.05, FER, 1.62, 0.89, -2.82, 0.7); B(g, 0.14, 0.12, 0.12, FER, 1.62, 0.78, -2.82); var ec = lum(z, "#6fc7ff", 1.5), e = PL(g, 0.6, 0.36, ec, 1.62, 1.1, -2.79, 0.75); e.userData.dyn = true; chaud(e, 0.85, 0.5, "ordi"); quand("ordi", function (v) { ec.userData.ref.on = 1 - v; });
+  B(g, 0.42, 0.03, 0.16, M("#454a60"), 1.62, 0.79, -2.52); B(g, 0.2, 0.42, 0.42, M("#30344a", 0.4), 2.14, 0.79, -2.75, 0.8); var vl = lum(z, "#ff3b30", 3), vo = S(g, 0.024, vl, 2.14, 1.08, -2.53, 0.8); quand("ordi", function (v) { vl.userData.ref.on = 1 - v; });
+  C(g, 0.17, 0.17, 0.07, M("#c2402f", 0.7), 1.55, 0.45, -1.95); C(g, 0.03, 0.03, 0.45, FER, 1.55, 0, -1.95); C(g, 0.17, 0.2, 0.04, FER, 1.55, 0, -1.95);
+  B(g, 0.85, 0.05, 0.22, BOIS, 1.62, 1.72, -3.08); ["#c2402f", "#f0c36a", "#2f6f6a", "#efe0c0", "#3f73b5", "#8c4a9a"].forEach(function (c, i) { B(g, 0.08, 0.26 + (i % 3) * 0.04, 0.17, M(c, 0.8), 1.3 + i * 0.1, 1.77, -3.08); });
+  S(g, 0.12, M("#3b7fb0", 0.4), 1.98, 1.91, -3.06);
+  tableau(g, 0.5, 0.36, -0.72, 1.95, -3.17, function (x, w, h) { x.fillStyle = "#17224c"; x.fillRect(0, 0, w, h); x.fillStyle = "#f0c36a"; x.beginPath(); x.arc(w / 2, h / 2, 40, 0, 7); x.fill(); [70, 100].forEach(function (r, i) { x.strokeStyle = "#7f93c9"; x.beginPath(); x.ellipse(w / 2, h / 2, r, r * 0.55, 0, 0, 7); x.stroke(); x.fillStyle = i ? "#c2402f" : "#5bb0d0"; x.beginPath(); x.arc(w / 2 + r, h / 2, 10, 0, 7); x.fill(); }); });
+  C(g, 0.012, 0.012, 0.35, LAITON, 0.7, 2.15, -1.7); pose(g, new T.SphereGeometry(0.17, 20, 14), lum(z, "#ffe2a8", 1.4), 0.7, 2.02, -1.7, 0.7).castShadow = false; z.halos.push(halo(g, "#ffc36a", 1.3, 0.7, 2.02, -1.5, 0.45));
+  lampeTable(z, g, 1.16, 0.79, -2.72);
+  poupee(g, 0.35, 0, -1.05, P("flore", {act:"lit", rot:0.25})); B(DOLLS[DOLLS.length - 1].t, 0.3, 0.03, 0.2, M("#c2402f"), 0, 0.2, 0.27, 0.5);
+  /* jouets */
+  B(g, 0.2, 0.2, 0.2, M("#c2402f"), -0.35, 0, -0.75); B(g, 0.2, 0.2, 0.2, M("#3f73b5"), -0.58, 0, -0.85); B(g, 0.18, 0.18, 0.18, M("#f0c36a"), -0.46, 0.2, -0.8); S(g, 0.15, M("#2f6f6a", 0.4), 2.0, 0.15, -0.95);
+})();
+
+/* --- salle de bain --- */
+(function () {
+  var z = zz.sdb = piece("sdb", GX, Y1, W, Hh, "#ffe1b0", 14, "tuiles", ["#dfe9e2", "#77b5ad", "#8fc7bd", "#f0e3c4"], null, "damier", ["#f1ead8", "#27424f"]), g = z.g;
+  /* douche */
+  B(g, 1.5, 0.2, 1.3, BLANC, -1.5, 0, -2.5, 0.6, 0.06); var ba = L(g, [[0.58, 0], [0.64, 0.05], [0.66, 0.42], [0.7, 0.44], [0.7, 0.48], [0.62, 0.48]], M("#f8f2e4", 0.25, 0, {side:2}), -1.5, 0.16, -2.5, 0.68); ba.scale.z = 0.85;
+  var tr = C(g, 0.02, 0.02, 1.7, LAITON, -1.5, 0, -1.85); tr.rotation.z = Math.PI / 2; tr.position.y = 2.12;
+  var rm = MT(TX(256, 512, function (x, w, h) { x.fillStyle = "#e9a03a"; x.fillRect(0, 0, w, h); for (var i = 0; i < 30; i++) { x.fillStyle = i % 2 ? "#fbf3e0" : "#c2402f"; x.beginPath(); x.arc((i % 5) * 56 + 16, Math.floor(i / 5) * 86 + 40, 15, 0, 7); x.fill(); } }), 0.8);
+  for (var i = 0; i < 9; i++) C(g, 0.07, 0.085, 1.55, rm, -2.2 + i * 0.1, 0.55, -1.86 + (i % 2) * 0.05, 0.62, 12);
+  TU(g, [[-0.85, 0.6, -3.1], [-0.85, 1.9, -3.1], [-0.95, 2.05, -2.9], [-1.15, 2.0, -2.6]], 0.025, LAITON, 0.85); C(g, 0.13, 0.05, 0.07, LAITON, -1.15, 1.9, -2.6, 0.9);
+  var jet = []; for (var j = 0; j < 16; j++) { var q = C(g, 0.008, 0.008, 0.2, M("#bfe4ff", 0.1, 0, {transparent:true, opacity:0.7}), 0, 0, 0, 0.95, 5); q.userData.dyn = true; q.castShadow = false; jet.push(q); }
+  tics.push(function () { var v = FIX.douche.v; jet.forEach(function (q, i) { var a = (temps * 1.6 + i / 16) % 1; q.position.set(-1.15 + Math.sin(i * 7) * 0.12, 1.85 - a * 1.25, -2.6 + Math.cos(i * 5) * 0.1); q.visible = v < 0.5; }); });
+  vapeur(g, -1.4, 1.2, -2.3, 9, 0.35, 1.1, "douche"); panache(g, 1.5, 1.7, -1.5, 0.7, -1.75, "douche");
+  var jo = poupee(g, -1.32, 0.28, -2.55, P("josee", {act:"chante", bonnet:"#5bb0d0", hab:"#f8f2e4", rot:0.2}));
+  quand("douche", function (v) { jo.g.position.set(-1.32 + v * 1.55, 0.28 - v * 0.28, -2.55 + v * 1.4); jo.g.position.y += Math.sin(v * Math.PI) * 0.5; });
+  /* minuterie, lavabo, miroir */
+  var sab = G(g, 0.28, 1.45, -3.1); B(sab, 0.22, 0.04, 0.1, LAITON, 0, 0, 0); B(sab, 0.22, 0.04, 0.1, LAITON, 0, 0.32, 0); pose(sab, new T.ConeGeometry(0.075, 0.15, 16, 1), M("#5bb0d0", 0.2), 0, 0.11, 0); var c2 = pose(sab, new T.ConeGeometry(0.075, 0.15, 16, 1), M("#5bb0d0", 0.2), 0, 0.25, 0); c2.rotation.x = Math.PI; quand("douche", function (v) { sab.visible = v > 0.3; sab.scale.setScalar(Math.max(0.01, v)); });
+  B(g, 0.95, 0.72, 0.55, M("#28545c", 0.5), 1.05, 0, -2.85); B(g, 1.05, 0.07, 0.62, BLANC, 1.05, 0.72, -2.83); L(g, [[0, 0], [0.2, 0.01], [0.26, 0.1], [0.22, 0.1]], M("#f8f2e4", 0.2), 1.05, 0.79, -2.8); TU(g, [[1.05, 0.79, -3.05], [1.05, 1.06, -3.05], [1.05, 1.06, -2.88]], 0.02, LAITON);
+  [0.82, 1.28].forEach(function (x) { S(g, 0.03, LAITON, x, 0.42, -2.56); });
+  var mi = TO(g, 0.34, 0.045, LAITON, 1.05, 1.62, -3.15); mi.scale.y = 1.15; var mr = pose(g, new T.CircleGeometry(0.33, 32), M("#9fb4cc", 0.12, 0.75), 1.05, 1.62, -3.15, 0.45); mr.scale.y = 1.15;
+  [0.55, 1.55].forEach(function (x) { pose(g, new T.SphereGeometry(0.085, 16, 12), lum(z, "#fff0cf", 1.7), x, 1.75, -3.05, 0.66).castShadow = false; z.halos.push(halo(g, "#ffd592", 0.8, x, 1.75, -2.95, 0.5)); });
+  /* toilette, serviettes, tapis */
+  C(g, 0.17, 0.13, 0.36, BLANC, 2.0, 0, -2.45); var si = C(g, 0.24, 0.2, 0.09, M("#f8f2e4", 0.25), 2.0, 0.36, -2.4); si.scale.z = 1.25; B(g, 0.46, 0.45, 0.2, M("#f8f2e4", 0.25), 2.0, 0.42, -2.85, 0.5, 0.05);
+  var ts = C(g, 0.018, 0.018, 0.62, LAITON, 2.05, 0, -3.1); ts.rotation.z = Math.PI / 2; ts.position.y = 1.65; B(g, 0.26, 0.6, 0.05, M("#d9584a", 0.95), 1.92, 1.1, -3.07); B(g, 0.22, 0.45, 0.05, M("#f0c36a", 0.95), 2.19, 1.24, -3.07);
+  var tp = pose(g, new T.CircleGeometry(0.55, 32), tapis("#28545c", "#efe0c0", "#77b5ad"), 0.45, 0.012, -1.45); tp.rotation.x = -Math.PI / 2; tp.scale.y = 0.65; tp.castShadow = false;
+  var ca = G(g, 1.6, 0, -1.3, false); S(ca, 0.12, M("#f6c92e", 0.35), 0, 0.12, 0); S(ca, 0.08, M("#f6c92e", 0.35), 0, 0.26, 0.06); pose(ca, new T.ConeGeometry(0.03, 0.07, 10), M("#e2682c"), 0, 0.25, 0.16).rotation.x = 1.57; plante(g, 2.12, 0, -1.2, 1.1, "#f0e3c4");
+})();
+
+/* --- cuisine --- */
+(function () {
+  var z = zz.cuisine = piece("cuisine", -GX, Y0, W, Hh, "#ffcf8d", 14, "raies", ["#e2b04e", "#d49a34", "#fbe7b4"], "#23605a", "damier", ["#f3e7cb", "#a5382c"]), g = z.g;
+  var men = M("#2d7a70", 0.5), pl = M("#6b3a20", 0.4);
+  /* frigo */
+  var f = G(g, -1.7, 0, -2.65, false); B(f, 0.86, 0.08, 0.7, FER, 0, 0, 0); B(f, 0.88, 1.7, 0.06, M("#f4e7cd", 0.3), 0, 0.08, -0.32); [-0.42, 0.42].forEach(function (x) { B(f, 0.05, 1.7, 0.7, M("#f4e7cd", 0.3), x, 0.08, 0); }); B(f, 0.88, 0.06, 0.7, M("#f4e7cd", 0.3), 0, 1.76, 0);
+  var int = lum(z, "#dff2ff", 0.75); z.emis.pop(); int.emissiveIntensity = 0; PL(f, 0.8, 1.65, int, 0, 0.93, -0.28, 0.08); var lf = {m:int, i:0.8, on:1}; z.emis.push(lf);
+  [0.5, 0.9, 1.3].forEach(function (y) { B(f, 0.8, 0.02, 0.5, M("#cfe2ea", 0.1), 0, y, -0.02, 0.1); });
+  [["#c2402f", -0.25, 0.52], ["#1f7a4d", 0.05, 0.52], ["#f0c36a", 0.28, 0.52], ["#efe0c0", -0.2, 0.92], ["#8c4a9a", 0.15, 0.92], ["#e2682c", -0.1, 1.32], ["#3f73b5", 0.22, 1.32]].forEach(function (q, i) { i % 2 ? C(f, 0.055, 0.055, 0.2, M(q[0], 0.4), q[1], q[2], 0.05, 0.12) : S(f, 0.08, M(q[0], 0.5), q[1], q[2] + 0.08, 0.05, 0.12); });
+  var po = G(f, -0.44, 0.08, 0.35); B(po, 0.88, 1.72, 0.09, M("#f4e7cd", 0.3), 0.44, 0, 0.03, 0.4, 0.05); C(po, 0.02, 0.02, 0.5, LAITON, 0.78, 0.75, 0.11); B(po, 0.88, 0.02, 0.1, LAITON, 0.44, 1.15, 0.03); PL(po, 0.2, 0.2, texte(128, 128, function (x) { x.fillStyle = "#fff"; x.fillRect(0, 0, 128, 128); x.fillStyle = "#f0b020"; x.beginPath(); x.arc(64, 50, 26, 0, 7); x.fill(); x.fillStyle = "#1f7a4d"; x.fillRect(0, 96, 128, 32); }), 0.3, 1.4, 0.08);
+  quand("frigo", function (v) { po.rotation.y = -1.75 * (1 - v); lf.on = v > 0.9 ? 0 : 1; }); panache(g, 0.9, 1.0, -1.65, 0.02, -1.95, "frigo", true);
+  /* comptoir */
+  B(g, 2.7, 0.8, 0.62, men, 0.85, 0, -2.85); B(g, 2.8, 0.07, 0.7, pl, 0.85, 0.8, -2.82); [-0.25, 1.2, 1.75].forEach(function (x) { B(g, 0.46, 0.58, 0.03, M("#368c80", 0.5), x, 0.12, -2.53); S(g, 0.028, LAITON, x + 0.15, 0.55, -2.5); });
+  B(g, 0.72, 0.84, 0.68, M("#ece0c6", 0.3), 0.42, 0, -2.8, 0.7); B(g, 0.56, 0.36, 0.03, M("#231a18", 0.2), 0.42, 0.2, -2.45, 0.85); C(g, 0.02, 0.02, 0.5, LAITON, 0.42, 0, -2.42).rotation.z = 1.57; g.children[g.children.length - 1].position.y = 0.64;
+  [0.24, 0.62].forEach(function (x) { C(g, 0.13, 0.13, 0.02, FER, x, 0.86, -2.8, 0.9); }); var br = lum(z, "#ff5a1f", 2.2); TO(g, 0.1, 0.018, br, 0.24, 0.89, -2.8, 1).rotation.x = 1.57;
+  C(g, 0.17, 0.15, 0.22, M("#c2402f", 0.3), 0.24, 0.9, -2.8, 0.95); TO(g, 0.17, 0.014, LAITON, 0.24, 1.12, -2.8, 0.95).rotation.x = 1.57; var cv = G(g, 0.95, 0.88, -2.7); L(cv, [[0.18, 0], [0.17, 0.03], [0.05, 0.07], [0, 0.07]], M("#d9584a", 0.3), 0, 0, 0, 0.6); S(cv, 0.028, LAITON, 0, 0.09, 0);
+  quand("casserole", function (v) { cv.position.set(0.95 - 0.71 * v, 0.88 + 0.25 * v + Math.sin(v * 3.14) * 0.35, -2.7 - 0.1 * v); br.userData.ref.on = 1 - 0.55 * v; }); vapeur(g, 0.24, 1.15, -2.7, 8, 0.07, 0.9, "casserole"); panache(g, 0.6, 1.1, 0.24, 1.1, -2.65, "casserole");
+  B(g, 0.9, 0.14, 0.42, FER, 0.42, 1.95, -2.95); 
+  /* évier + fenêtre */
+  fenetre(g, 1.48, 1.12, -3.2, 0.9, 0.85, "#c2402f"); TU(g, [[1.48, 0.86, -3.05], [1.48, 1.12, -3.05], [1.48, 1.12, -2.85]], 0.02, LAITON); B(g, 0.52, 0.03, 0.36, M("#cfd6da", 0.2, 0.6), 1.48, 0.86, -2.8);
+  /* armoires et bocaux */
+  B(g, 1.0, 0.05, 0.28, BOIS, -0.52, 1.62, -3.05); ["#c2402f", "#f0c36a", "#1f7a4d", "#efe0c0"].forEach(function (c, i) { C(g, 0.075, 0.075, 0.2, M(c, 0.35), -0.88 + i * 0.23, 1.67, -3.05); C(g, 0.08, 0.08, 0.04, LAITON, -0.88 + i * 0.23, 1.87, -3.05); });
+  /* mélangeur */
+  C(g, 0.09, 0.11, 0.14, M("#d9584a", 0.3), 2.02, 0.87, -2.8); C(g, 0.1, 0.07, 0.24, M("#cfe6ee", 0.05, 0, {transparent:true, opacity:0.55}), 2.02, 1.01, -2.8); C(g, 0.1, 0.1, 0.04, FER, 2.02, 1.25, -2.8);
+  /* table */
+  C(g, 0.62, 0.62, 0.06, pl, 1.05, 0.62, -1.2); L(g, [[0.3, 0], [0.26, 0.05], [0.06, 0.12], [0.06, 0.62]], BOISF, 1.05, 0, -1.2); C(g, 0.13, 0.08, 0.09, BLANC, 0.85, 0.68, -1.05, 0.85); C(g, 0.13, 0.08, 0.09, M("#3f73b5", 0.3), 1.3, 0.68, -1.2, 0.85); C(g, 0.16, 0.1, 0.1, LAITON, 1.05, 0.68, -1.4); ["#c2402f", "#e2682c", "#1f7a4d"].forEach(function (c, i) { S(g, 0.065, M(c, 0.4), 1.0 + i * 0.07, 0.81, -1.4 + (i % 2) * 0.06); });
+  pose(g, new T.ConeGeometry(0.34, 0.24, 28, 1, true), M("#1f7a4d", 0.4, 0, {side:2}), 0.95, 2.0, -1.45).castShadow = false; C(g, 0.01, 0.01, 0.42, FER, 0.95, 2.08, -1.45).castShadow = false; pose(g, new T.SphereGeometry(0.1, 16, 12), lum(z, "#ffe6b0", 2), 0.95, 1.92, -1.45, 0.66).castShadow = false; z.halos.push(halo(g, "#ffc36a", 1.5, 0.95, 1.88, -1.25, 0.5));
+  var sa = poupee(g, -0.72, 0, -1.55, P("samir", {act:"pense", rot:-1.0})); quand("frigo", function (v) { sa.g.rotation.y = -1.0 + 1.35 * v; });
+  C(g, 0.16, 0.16, 0.06, M("#c2402f"), 1.95, 0.42, -1.2); C(g, 0.03, 0.12, 0.42, BOISF, 1.95, 0, -1.2); poupee(g, 1.95, 0.35, -1.15, P("theo", {act:"mange", assis:1, rot:-0.7}));
+})();
+
+/* --- entrée et escaliers --- */
+(function () {
+  var w = 1.6, cs = ["#7a2f36", "#8f3f45", "#c99a5a"], z = zz.hall = piece("hall", 0, Y0, w, Hh, "#ffc27a", 11, "damas", cs, "#f0e2c4", "bois", ["#4a2616", "#6a3a20", "#7a4526"]), g = z.g;
+  /* porte */
+  B(g, 0.98, 1.98, 0.08, BLANC, 0, 0, -3.18, 0.4); var pp = B(g, 0.8, 1.78, 0.08, M("#1f5a4a", 0.4), 0, 0.1, -3.1, 0.35); [[-0.19, 0.25], [0.19, 0.25], [-0.19, 0.75], [0.19, 0.75]].forEach(function (q) { B(g, 0.28, 0.4, 0.03, M("#2a705c", 0.4), q[0], q[1], -3.05, 0.35); }); PL(g, 0.5, 0.32, vitreN, 0, 1.55, -3.05, 0.15); S(g, 0.045, LAITON, 0.32, 0.9, -3.0);
+  var fr = PL(g, 0.8, 0.09, new T.MeshBasicMaterial({color:"#8fb0ff"}), 0, 0.055, -3.05, 0); fr.userData.dyn = true; chaud(fr, 0.02, 0.45, "porte"); quand("porte", function (v) { fr.visible = v < 0.95; });
+  var bd = G(g, 0, 0.09, -2.92); var bo = pose(bd, new T.CapsuleGeometry(0.075, 0.75, 6, 14), M("#c2402f", 0.95), 0, 0, 0, 0.5); bo.rotation.z = 1.57; S(bd, 0.1, M("#c2402f", 0.95), 0.44, 0.03, 0); [0.41, 0.5].forEach(function (x) { S(bd, 0.016, M("#111"), x, 0.07, 0.085); }); quand("porte", function (v) { bd.visible = v > 0.02; bd.position.x = 1.0 * (1 - v); bd.scale.setScalar(0.4 + 0.6 * v); });
+  var fil = []; for (var i = 0; i < 6; i++) { var q = PL(g, 0.05, 0.4, new T.MeshBasicMaterial({color:"#a9c4ff", transparent:true, opacity:0}), 0, 0, 0, 0.1); q.rotation.x = -1.57; q.userData.dyn = true; fil.push(q); } tics.push(function () { fil.forEach(function (q, i) { var a = (temps * 0.5 + i / 6) % 1; q.position.set(-0.32 + i * 0.13, 0.05, -2.95 + a * 1.4); q.material.opacity = Math.sin(a * 3.14) * 0.65 * (1 - FIX.porte.v); }); });
+  var pa = panache(g, 0.9, 1.5, 0, 0, -2.2, null, true); pa.rotation.x = 1.45; pa.position.set(0, 0.06, -2.2); quand("porte", function (v) { pa.visible = v < 0.6; });
+  /* patère, bottes */
+  B(g, 0.05, 0.1, 1.3, BOISF, -0.76, 1.55, -1.7); [["#3f73b5", -2.1], ["#e0a030", -1.7], ["#6d3f8c", -1.3]].forEach(function (q) { var m = C(g, 0.09, 0.17, 0.62, M(q[0], 0.9), -0.62, 0.95, q[1], 0.5); m.scale.x = 0.6; }); [["#c2402f", -1.9], ["#23605a", -1.5]].forEach(function (q) { [0, 0.13].forEach(function (d) { B(g, 0.1, 0.2, 0.1, M(q[0], 0.4), -0.58, 0, q[1] + d); }); });
+  C(g, 0.01, 0.01, 0.3, LAITON, 0, 2.2, -1.6).castShadow = false; pose(g, new T.SphereGeometry(0.12, 18, 14), lum(z, "#ffdf9e", 1.6), 0, 2.12, -1.6, 0.66).castShadow = false; z.halos.push(halo(g, "#ffb765", 1.1, 0, 2.1, -1.4, 0.5));
+  chat(g, 0.42, 0, -1.0, -0.4);
+  /* palier du haut */
+  var h = zz.palier = piece("palier", 0, Y1, w, Hh, "#ffc27a", 10, "damas", cs, "#f0e2c4", "bois", ["#4a2616", "#6a3a20", "#7a4526"]), k = h.g;
+  fenetre(k, 0, 1.05, -3.2, 0.62, 0.95, null); for (var j = 0; j < 7; j++) { B(k, 0.6, 0.07, 0.3, BOIS, 0.45, 0.06 + j * 0.27, -1.1 - j * 0.24); B(k, 0.035, 0.6, 0.035, BLANC, 0.17, 0.13 + j * 0.27, -1.1 - j * 0.24); } var mc = B(k, 0.06, 0.06, 2.3, BOISF, 0.17, 1.45, -1.85); mc.rotation.x = 0.845; plante(k, -0.5, 0, -2.7, 1.5, "#c79a46");
+  pose(k, new T.SphereGeometry(0.1, 16, 12), lum(h, "#ffdf9e", 1.6), -0.45, 1.85, -3.0, 0.66).castShadow = false; h.halos.push(halo(k, "#ffb765", 0.9, -0.45, 1.85, -2.9, 0.5));
+  /* escalier du sous-sol */
+  var s = zz.cave = piece("cave", 0, Yb, w, Hh, "#ffb060", 8, "briques", ["#5b4b46", "#7a5a4a", "#8a6a55"], null, "planches", ["#4a4642", "#5a5550", "#66605a"]), t = s.g;
+  for (var u = 0; u < 8; u++) B(t, 0.95, 0.08, 0.3, BOIS, -0.15, 0.1 + u * 0.29, -0.9 - u * 0.26); [-0.64, 0.34].forEach(function (x) { var l = B(t, 0.06, 0.2, 3.1, BOISF, x, 1.1, -1.85); l.rotation.x = 0.835; }); pose(t, new T.SphereGeometry(0.09, 16, 12), lum(s, "#ffd28a", 1.8), 0.55, 1.95, -2.9, 0.66).castShadow = false; s.halos.push(halo(t, "#ffa850", 0.9, 0.55, 1.95, -2.8, 0.5)); C(t, 0.2, 0.16, 0.4, M("#a5742f", 0.9), 0.55, 0, -1.0);
+})();
+
+/* --- salon --- */
+(function () {
+  var z = zz.salon = piece("salon", GX, Y0, W, Hh, "#ffbe78", 11, "damas", ["#1f5a4a", "#2a705c", "#d0a14e"], "#5a2f1a", "bois", ["#4a2616", "#6a3a20", "#7a4526"]), g = z.g;
+  var t = PL(g, 3.0, 1.7, tapis("#23376b", "#d9584a", "#f0c36a"), -0.1, 0.012, -1.35); t.rotation.x = -Math.PI / 2;
+  /* divan et grand-maman */
+  var dv = M("#b5482f", 0.85); B(g, 1.75, 0.4, 0.75, dv, -1.35, 0.08, -2.4, 0.55, 0.08); B(g, 1.75, 0.6, 0.24, dv, -1.35, 0.42, -2.75, 0.55, 0.1); [-2.2, -0.5].forEach(function (x) { B(g, 0.22, 0.6, 0.78, dv, x, 0.08, -2.4, 0.55, 0.1); }); B(g, 0.4, 0.36, 0.14, M("#f0c36a", 0.9), -1.95, 0.5, -2.42, 0.6, 0.06);
+  var od = poupee(g, -1.15, 0.3, -2.25, P("odile", {act:"tricote", assis:1})); var tr = MT(TX(128, 128, function (x) { for (var i = 0; i < 8; i++) { x.fillStyle = i % 2 ? "#5bb0d0" : "#efe0c0"; x.fillRect(0, i * 16, 128, 16); } }), 0.95), trc = B(od.t, 0.22, 0.24, 0.03, tr, 0, 0.0, 0.3, 0.6); trc.rotation.x = -0.4; [-1, 1].forEach(function (s) { var a = C(od.t, 0.008, 0.008, 0.34, LAITON, s * 0.05, 0.12, 0.33); a.rotation.z = s * 0.7; }); S(g, 0.11, M("#5bb0d0", 0.95), -0.75, 0.11, -1.6);
+  var gil = G(od.t, 0, 0, 0); L(gil, [[0.25, 0.03], [0.255, 0.06], [0.175, 0.3], [0.17, 0.42], [0.11, 0.5]], M("#d9a441", 0.95, 0, {side:2}), 0, 0, 0, 0.6); quand("thermostat", function (v) { gil.visible = v > 0.4; });
+  /* lampe sur pied */
+  C(g, 0.17, 0.19, 0.05, LAITON, -0.62, 0, -2.05); C(g, 0.02, 0.02, 1.35, LAITON, -0.62, 0.05, -2.05); var aj = lum(z, "#ffcf8a", 1.0), ab = pose(g, new T.CylinderGeometry(0.17, 0.32, 0.34, 26, 1, true), aj, -0.62, 1.58, -2.05, 0.9); aj.side = 2; ab.castShadow = false; ab.userData.dyn = true; chaud(ab, 0.92, 0.58, "lampe"); var bu = S(g, 0.09, lum(z, "#fff2cf", 2.6), -0.62, 1.48, -2.05, 1.0); bu.castShadow = false; bu.userData.dyn = true; chaud(bu, 1, 0.62, "lampe"); var ha = halo(g, "#ff9a40", 1.7, -0.62, 1.52, -1.8, 0.6); z.halos.push(ha); var ll = lampeZ(z, "#ff9a45", 3.2, -0.62, 1.35, -1.7, 4); panache(g, 0.7, 0.85, -0.62, 1.6, -1.95, "lampe");
+  var c1 = new T.Color("#ff9440"), c2 = new T.Color("#ffd9a0"); quand("lampe", function (v) { ll[0].color.copy(c1).lerp(c2, v); ha.material.color.copy(ll[0].color); });
+  /* télé */
+  B(g, 1.35, 0.42, 0.45, BOISF, 1.55, 0, -2.85); [1.25, 1.85].forEach(function (x) { B(g, 0.5, 0.26, 0.02, BOIS, x, 0.08, -2.61); S(g, 0.022, LAITON, x, 0.21, -2.59); }); B(g, 1.05, 0.66, 0.07, M("#17171d", 0.3), 1.55, 0.5, -2.9, 0.72);
+  var im = TX(256, 160, function (x) { x.fillStyle = "#3f9bd0"; x.fillRect(0, 0, 256, 160); x.fillStyle = "#4a9a55"; x.fillRect(0, 100, 256, 60); x.fillStyle = "#fff"; x.beginPath(); x.arc(60, 40, 18, 0, 7); x.arc(84, 44, 14, 0, 7); x.fill(); x.fillStyle = "#e2682c"; x.beginPath(); x.arc(160, 96, 26, 0, 7); x.fill(); x.fillStyle = "#fbf3e0"; x.fillRect(150, 86, 20, 8); }); var tv = new T.MeshStandardMaterial({color:"#000", emissive:"#fff", emissiveMap:im, emissiveIntensity:0, roughness:0.2}), rt = {m:tv, i:1.25, on:1}; z.emis.push(rt); var te = PL(g, 0.97, 0.58, tv, 1.55, 0.83, -2.86, 0.85); te.userData.dyn = true; chaud(te, 0.86, 0.48, "tele"); quand("tele", function (v) { rt.on = 1 - v; }); var lt = lampeZ(z, "#7fc0ff", 1.8, 1.5, 0.9, -2.3, 2.6); quand("tele", function (v) { lt[2] = 1 - v; }); var ve = lum(z, "#ff3b30", 3); S(g, 0.018, ve, 1.99, 0.535, -2.85, 0.6); quand("tele", function (v) { ve.userData.ref.on = v < 0.95 ? 1 : 0; });
+  /* thermostat */
+  var th = G(g, 0.65, 1.55, -3.14, false); C(th, 0.17, 0.17, 0.05, LAITON, 0, 0, 0).rotation.x = 1.57; th.children[0].position.set(0, 0, 0); var ecr = document.createElement("canvas"); ecr.width = ecr.height = 128; var ect = new T.CanvasTexture(ecr); ect.colorSpace = T.SRGBColorSpace; var et = pose(th, new T.CircleGeometry(0.135, 28), new T.MeshBasicMaterial({map:ect}), 0, 0, 0.03, 0.5); et.castShadow = false; var der = "";
+  quand("thermostat", function (v) { var n = Math.round(23 - 3 * v) + "°"; if (n === der) return; der = n; var x = ecr.getContext("2d"); x.fillStyle = v > 0.5 ? "#1f7a4d" : "#a5382c"; x.fillRect(0, 0, 128, 128); x.fillStyle = "#fff"; x.font = "800 58px Nunito, sans-serif"; x.textAlign = "center"; x.fillText(n, 68, 84); ect.needsUpdate = true; });
+  /* plinthe chauffante */
+  var pc = B(g, 1.0, 0.2, 0.1, M("#e8dcc2", 0.4), 0.35, 0.05, -3.12, 0.9); pc.userData.dyn = true; chaud(pc, 1, 0.72, "thermostat"); panache(g, 1.0, 1.5, 0.35, 0.2, -3.05, "thermostat");
+  /* bibliothèque et tableaux */
+  tableau(g, 0.62, 0.46, -1.75, 1.72, -3.17, function (x, w, h) { x.fillStyle = "#8fc0d8"; x.fillRect(0, 0, w, h); x.fillStyle = "#e6eef2"; x.beginPath(); x.moveTo(20, h); x.lineTo(100, 50); x.lineTo(170, h); x.fill(); x.fillStyle = "#2f6f6a"; x.fillRect(0, h * 0.75, w, h); x.fillStyle = "#c2402f"; x.beginPath(); x.moveTo(150, h * 0.75); x.lineTo(180, h * 0.5); x.lineTo(210, h * 0.75); x.fill(); }); tableau(g, 0.34, 0.42, -1.05, 1.76, -3.17, function (x, w, h) { x.fillStyle = "#efe0c0"; x.fillRect(0, 0, w, h); x.fillStyle = "#c8742c"; x.beginPath(); x.arc(w / 2, h / 2, 64, 0, 7); x.fill(); x.fillStyle = "#1c1210"; x.beginPath(); x.arc(w / 2 - 22, h / 2, 7, 0, 7); x.arc(w / 2 + 22, h / 2, 7, 0, 7); x.fill(); });
+  fenetre(g, 1.55, 1.42, -3.2, 0.85, 0.72, "#b5482f"); plante(g, 2.12, 0, -1.55, 1.5, "#d0a14e");
+  B(g, 0.62, 0.05, 0.42, BOIS, 0.35, 0.36, -1.35); [[-0.25, -0.15], [0.25, -0.15], [-0.25, 0.15], [0.25, 0.15]].forEach(function (q) { C(g, 0.025, 0.02, 0.36, BOISF, 0.35 + q[0], 0, -1.35 + q[1]); }); B(g, 0.26, 0.04, 0.18, M("#3f73b5"), 0.28, 0.41, -1.35); C(g, 0.05, 0.04, 0.09, BLANC, 0.52, 0.41, -1.3, 0.85);
+})();
+
+/* --- buanderie --- */
+(function () {
+  var z = zz.buanderie = piece("buanderie", -GX, Yb, W, Hh, "#ffd9a6", 13, "planches", ["#40627a", "#54809a", "#5d8ba6"], "#d9c9a4", "damier", ["#cfc6b0", "#7d8a8c"]), g = z.g;
+  function app(x, hub, id) { B(g, 0.98, 1.05, 0.8, M("#f3ead6", 0.3), x, 0.05, -2.6, 0.55, 0.06); B(g, 0.9, 0.17, 0.04, M("#2b3a50", 0.4), x, 0.87, -2.19); C(g, 0.045, 0.045, 0.04, LAITON, x + 0.3, 0, -2.16).rotation.x = 1.57; g.children[g.children.length - 1].position.y = 0.955; var h = TO(g, 0.29, 0.05, M("#aab4bb", 0.2, 0.8), x, 0.46, -2.18, 0.7); var v = pose(g, new T.CircleGeometry(0.27, 30), M(hub, 0.15), x, 0.46, -2.19, 0.9); v.userData.dyn = true; v.castShadow = false; var tb = G(g, x, 0.46, -2.17); ["#c2402f", "#f0c36a", "#efe0c0", "#3f73b5", "#1f7a4d"].forEach(function (c, i) { var s = S(tb, 0.085, M(c, 0.8), Math.cos(i * 1.26) * 0.13, Math.sin(i * 1.26) * 0.13, 0, 0.85); s.scale.z = 0.3; }); return [v, tb]; }
+  var a = app(-1.45, "#4a8fc0"), b = app(0, "#5a4038"); chaud(a[0], 0.98, 0.25, "laveuse"); chaud(b[0], 1, 0.45, "secheuse");
+  tics.push(function (d) { a[1].rotation.z += d * 3 * POWER; b[1].rotation.z += d * 3.5 * (1 - FIX.secheuse.v) * POWER; }); quand("secheuse", function (v) { b[1].visible = v < 0.9; });
+  panache(g, 0.9, 1.1, -1.45, 1.1, -2.2, "laveuse"); panache(g, 1.0, 1.3, 0, 1.1, -2.2, "secheuse"); vapeur(g, -1.45, 1.15, -2.4, 5, 0.2, 0.7, "laveuse");
+  var et = [0, 1].map(function (i) { var o = PL(g, 0.42, 0.13, texte(256, 80, function (x) { x.fillStyle = i ? "#3f9bd0" : "#c2402f"; x.beginPath(); x.roundRect(0, 0, 256, 80, 20); x.fill(); x.fillStyle = "#fff"; x.font = "800 50px Nunito, sans-serif"; x.textAlign = "center"; x.fillText(i ? "FROID" : "CHAUD", 128, 58); }), -1.55, 0.955, -2.16, 0.5); o.userData.dyn = true; return o; }); quand("laveuse", function (v) { et[0].visible = v < 0.5; et[1].visible = v >= 0.5; });
+  /* corde à linge */
+  TU(g, [[0.45, 2.05, -1.7], [1.35, 1.96, -1.7], [2.3, 2.05, -1.7]], 0.01, M("#efe0c0")); [["#c2402f", 0], ["#f0c36a", 1], ["#3f73b5", 2], ["#efe0c0", 3], ["#1f7a4d", 4]].forEach(function (q, i) { var l = G(g, 0.75 + i * 0.35, 1.97, -1.7); B(l, 0.24, 0.36, 0.03, M(q[0], 0.95), 0, -0.36, 0, 0.42); if (i % 2 === 0) [-1, 1].forEach(function (s) { B(l, 0.1, 0.13, 0.03, M(q[0], 0.95), s * 0.15, -0.15, 0, 0.42); }); [-0.08, 0.08].forEach(function (x) { B(l, 0.02, 0.07, 0.04, BOIS, x, -0.03, 0); }); quand("secheuse", function (v) { var k = Math.min(1, Math.max(0, v * 2.2 - i * 0.28)); l.scale.set(k || 0.001, k || 0.001, k || 0.001); }); tics.push(function () { l.rotation.x = Math.sin(temps * 1.4 + i) * 0.09; }); });
+  B(g, 0.9, 0.05, 0.3, BOIS, -1.45, 1.6, -3.03); ["#e2682c", "#1f7a4d", "#5bb0d0"].forEach(function (c, i) { B(g, 0.17, 0.27, 0.13, M(c, 0.4), -1.75 + i * 0.26, 1.65, -3.03); }); B(g, 0.6, 0.35, 0.42, M("#b98d4f", 0.95), 1.4, 0, -1.5, 0.5, 0.06); ["#d9584a", "#efe0c0", "#3f73b5"].forEach(function (c, i) { S(g, 0.15, M(c, 0.95), 1.24 + i * 0.16, 0.36, -1.5).scale.y = 0.6; }); B(g, 0.5, 0.9, 0.35, M("#8a6a45", 0.8), 2.0, 0, -2.95); 
+  B(g, 0.7, 0.06, 0.14, FER, 0.2, 2.4, -1.4); var ne = lum(z, "#fff3da", 1.6); B(g, 0.66, 0.03, 0.1, ne, 0.2, 2.37, -1.4, 0.6); z.halos.push(halo(g, "#ffe2b0", 1.0, 0.2, 2.34, -1.2, 0.35));
+})();
+
+/* --- salle mécanique --- */
+(function () {
+  var z = zz.meca = piece("meca", GX, Yb, W, Hh, "#ffb866", 12, "briques", ["#4a3a3a", "#8a4a38", "#9c5a44"], null, "planches", ["#55504a", "#66605a", "#716b63"]), g = z.g;
+  /* ancien chauffage */
+  var v1 = G(g, -0.9, 0, -2.6); B(v1, 0.95, 1.45, 0.7, M("#7a5a3a", 0.6), 0, 0.05, 0, 0.9, 0.05); for (var i = 0; i < 6; i++) B(v1, 0.6, 0.04, 0.03, FER, 0, 0.3 + i * 0.09, 0.36, 1); var gl = lum(z, "#ff5a1f", 2.6); B(v1, 0.6, 0.18, 0.02, gl, 0, 0.98, 0.355, 1); [-0.2, 0, 0.2].forEach(function (x) { B(v1, 0.04, 0.22, 0.03, FER, x, 0.96, 0.37); }); z.halos.push(halo(v1, "#ff6a20", 0.9, 0, 1.05, 0.5, 0.45)); C(v1, 0.17, 0.17, 1.0, M("#9aa3a8", 0.35, 0.7), 0, 1.5, 0, 0.9);
+  var v2 = G(g, -0.9, 0, -2.6); B(v2, 0.85, 1.35, 0.6, M("#eef0ea", 0.35), 0, 0.05, 0, 0.55, 0.08); B(v2, 0.85, 0.1, 0.02, M("#1f7a4d"), 0, 1.0, 0.305); var vt = G(v2, 0, 0.55, 0.32); TO(v2, 0.24, 0.02, LAITON, 0, 0.55, 0.32); for (var k = 0; k < 3; k++) { var pa = B(vt, 0.09, 0.22, 0.02, M("#23605a", 0.4), 0, 0, 0); pa.position.set(-Math.sin(k * 2.094) * 0.11, Math.cos(k * 2.094) * 0.11, 0); pa.rotation.z = k * 2.094; } C(v2, 0.13, 0.13, 1.1, M("#d8dcd8", 0.5), 0, 1.4, 0, 0.62); tics.push(function (d) { vt.rotation.z += d * 5 * POWER; }); quand("thermopompe", function (v) { v1.visible = v < 0.5; v2.visible = v >= 0.5; var k = Math.abs(1 - 2 * v); v1.scale.y = v2.scale.y = 0.15 + 0.85 * k; }); panache(g, 1.3, 1.6, -0.9, 0.8, -2.15, "thermopompe");
+  /* chauffe-eau */
+  C(g, 0.34, 0.34, 1.45, M("#c96a3a", 0.35, 0.3), 0.35, 0.1, -2.65, 0.82); S(g, 0.34, M("#c96a3a", 0.35, 0.3), 0.35, 1.55, -2.65, 0.82).scale.y = 0.35; [0.4, 1.1].forEach(function (y) { TO(g, 0.345, 0.02, LAITON, 0.35, y, -2.65).rotation.x = 1.57; }); TU(g, [[0.25, 1.6, -2.65], [0.25, 2.2, -2.65], [0.25, 2.5, -2.65]], 0.035, M("#b5622e", 0.25, 0.8), 0.92); TU(g, [[0.47, 1.6, -2.65], [0.47, 2.1, -2.65], [1.2, 2.15, -2.9], [2.3, 2.15, -2.9]], 0.035, M("#5b8aa8", 0.25, 0.8), 0.25);
+  /* batterie */
+  B(g, 0.85, 1.25, 0.28, M("#f3efe4", 0.35), 1.5, 0.55, -3.02, 0.6, 0.07); var ba = lum(z, "#4be08a", 2.0), br = B(g, 0.09, 0.8, 0.03, ba, 1.2, 0.75, -2.87); br.userData.dyn = true; quand("solaire", function (v) { ba.userData.ref.on = 0.12 + 0.88 * v; br.scale.y = 0.15 + 0.85 * v; br.position.y = 0.75 + 0.4 * br.scale.y; }); PL(g, 0.5, 0.3, texte(256, 150, function (x) { x.fillStyle = "#2b1b0c"; x.font = "700 40px 'Josefin Sans', sans-serif"; x.textAlign = "center"; x.fillText("BATTERIE", 128, 60); x.fillStyle = "#1f7a4d"; x.beginPath(); x.moveTo(140, 74); x.lineTo(100, 116); x.lineTo(126, 116); x.lineTo(112, 148); x.lineTo(156, 102); x.lineTo(130, 102); x.fill(); }), 1.62, 1.3, -2.87);
+  /* panneau électrique */
+  B(g, 0.42, 0.62, 0.1, M("#6b7280", 0.4, 0.5), -2.0, 1.1, -3.12); for (var n = 0; n < 8; n++) B(g, 0.1, 0.045, 0.03, M("#20242e"), -2.08 + (n % 2) * 0.16, 1.2 + Math.floor(n / 2) * 0.1, -3.06); B(g, 0.6, 0.7, 0.35, BOIS, -2.05, 0, -2.9);
+  C(g, 0.01, 0.01, 0.3, FER, 0.5, 2.25, -1.3).castShadow = false; pose(g, new T.SphereGeometry(0.1, 16, 12), lum(z, "#ffdf9e", 2), 0.5, 2.18, -1.3, 0.66).castShadow = false; z.halos.push(halo(g, "#ffae55", 1.2, 0.5, 2.16, -1.1, 0.5));
+  B(g, 0.5, 0.36, 0.36, M("#a5382c", 0.4), 2.0, 0, -1.7); C(g, 0.02, 0.02, 0.34, LAITON, 2.0, 0.24, -1.7).rotation.z = 1.57;
+})();
+
+/* --- entretoit --- */
+(function () {
+  var w = 11.6, h = 0.85, z = zz.grenier = zone("grenier", 0, YG, w, h, "#ffb866", 6), g = z.g; z.lums[0][0].angle = 1.45; [-4, 4].forEach(function (x) { lampeZ(z, "#ffb866", 2.4, x, 0.72, -0.4, 5); });
+  PL(g, w, h, mur(6, h, "planches", ["#4a2f1f", "#6a4630", "#7a5438"]), 0, h / 2, -3.2, 0.5); var pf = PL(g, w, 3.2, M("#a07448", 0.9), 0, 0.02, -1.6, 0.9); pf.rotation.x = -1.57; pf.userData.dyn = true; chaud(pf, 1, 0.55, "grenier"); [-w / 2, w / 2].forEach(function (x, i) { var a = PL(g, 3.2, h, M("#5a3c28", 0.9), x, h / 2, -1.6, 0.4); a.rotation.y = i ? -1.57 : 1.57; });
+  for (var i = 0; i < 12; i++) { B(g, 0.09, 0.2, 3.1, M("#8a5c38", 0.8), -5.5 + i, 0, -1.6, 0.7); }
+  var n = 0, la = M("#f29aa8", 1); for (i = 0; i < 11; i++) for (var j = 0; j < 3; j++) (function (i, j) { var c = G(g, -5 + i, 0.04, -0.4 - j * 1.05), b = B(c, 0.88, 0.42, 1.0, la, 0, 0, 0, 0.4, 0.16); quand("grenier", function (v) { var k = Math.min(1, Math.max(0.001, v * 2.4 - (i + j) * 0.1)); c.scale.set(1, k, 1); c.visible = k > 0.01; }); })(i, j);
+  for (i = 0; i < 5; i++) panache(g, 2.1, 0.8, -4.6 + i * 2.3, 0.05, -0.3 - (i % 2) * 0.6, "grenier");
+  B(g, 0.6, 0.42, 0.5, M("#a5742f", 0.8), 3.9, 0.42, -2.6); B(g, 0.5, 0.35, 0.45, M("#3f73b5", 0.7), 4.6, 0.42, -2.6); 
+  [-4, 0, 4].forEach(function (x) { pose(g, new T.SphereGeometry(0.06, 14, 10), lum(z, "#ffdf9e", 2), x, 0.72, -1, 0.66).castShadow = false; z.halos.push(halo(g, "#ffae55", 0.7, x, 0.7, -0.9, 0.5)); });
+})();
+/* ===== LE DEHORS ===== */
+var zd = zone("dehors", 0, 0, 14, 8, null, 0), gd = zd.g; gd.userData.h0 = 0.12; zz.dehors = zd;
+zd.hemi.color.set("#8d9be8"); zd.hemi.groundColor.set("#3a2c3a");
+var lune = new T.DirectionalLight("#b9c8ff", 1.5); lune.position.set(-9, 15, 16); lune.castShadow = true; lune.shadow.mapSize.set(2048, 2048); var lc = lune.shadow.camera; lc.left = -16; lc.right = 16; lc.top = 14; lc.bottom = -8; lc.near = 1; lc.far = 60; lune.shadow.bias = -0.0008; lune.shadow.normalBias = 0.04; zd.s.add(lune);
+/* ciel */
+var ciel = new T.ShaderMaterial({depthWrite:false, uniforms:{j:{value:0}, t:{value:0}}, vertexShader:"varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+ fragmentShader:"varying vec2 u; uniform float j; uniform float t; float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);} void main(){ vec3 a=mix(vec3(0.115,0.105,0.25),vec3(0.018,0.026,0.095),smoothstep(0.25,0.95,u.y)); vec2 g=u*vec2(150.0,75.0); vec2 c=floor(g); float s=h(c); vec2 o=fract(g)-vec2(h(c+3.0),h(c+7.0))*0.7-0.15; float e=step(0.86,s)*smoothstep(0.11*s,0.0,length(o))*(0.55+0.45*sin(t*1.5+s*90.0)); float nu=smoothstep(0.42,0.85,n(u*vec2(7.0,22.0)+vec2(t*0.01,0.0))*0.65+n(u*vec2(19.0,50.0))*0.35); a+=e*vec3(0.85,0.88,1.0)*smoothstep(0.3,0.5,u.y); a=mix(a,vec3(0.16,0.17,0.34),nu*0.55); vec3 b=mix(vec3(0.72,0.86,0.93),vec3(0.13,0.42,0.76),smoothstep(0.25,0.95,u.y)); b=mix(b,vec3(0.97,0.98,1.0),nu*0.75); gl_FragColor=vec4(mix(a,b,j),1.0); #include <colorspace_fragment>".replace(" #include", String.fromCharCode(10) + "#include") + String.fromCharCode(10) + "}"});
+var cp = PL(gd, 150, 75, ciel, 0, 14, -58, 0); cp.receiveShadow = false; cp.userData.dyn = true;
+var astre = G(gd, -22, 10.2, -40); var luM = MT(TX(256, 256, function (x) { x.fillStyle = "#e9e3cf"; x.fillRect(0, 0, 256, 256); [[80, 90, 34], [150, 70, 22], [140, 150, 40], [70, 170, 24], [195, 130, 20], [110, 215, 18]].forEach(function (q) { x.fillStyle = "rgba(150,146,140,.35)"; x.beginPath(); x.arc(q[0], q[1], q[2], 0, 7); x.fill(); }); }), 1); var lun = pose(astre, new T.CircleGeometry(1.75, 48), new T.MeshBasicMaterial({map:luM.map}), 0, 0, 0, 0.1); lun.castShadow = false; var soM = new T.MeshBasicMaterial({color:"#ffe79a", toneMapped:false}), sol2 = pose(astre, new T.CircleGeometry(2.0, 48), soM, 0, 0, 0.1, 1); sol2.castShadow = false; lun.userData.dyn = sol2.userData.dyn = true; var haA = halo(astre, "#aebdff", 13, 0, 0, -0.2, 0.42);
+/* collines, éoliennes, pylônes */
+var hN = new T.Color("#141a3c"), hJ = new T.Color("#4d8a5e"), hW = new T.Color("#dfe8f2"), colM = [0, 1, 2].map(function () { return new T.MeshBasicMaterial({color:"#141a3c"}); });
+[[-26, -36, 17, 5.2, 0], [-6, -38, 20, 4.0, 0], [17, -36, 19, 5.8, 0], [36, -37, 18, 5, 0], [-17, -31, 15, 3.2, 1], [9, -31, 16, 2.6, 1], [28, -31, 14, 3.4, 1]].forEach(function (q) { var o = pose(gd, new T.SphereGeometry(1, 48, 24), colM[q[4]], q[0], -0.8, q[1], 0.1); o.scale.set(q[2], q[3], 3); o.castShadow = false; });
+var pales = []; [[13.5, 4.4, 1.15], [17.2, 5.2, 1.35], [21, 4.7, 1.1], [-19.5, 4.2, 1.0]].forEach(function (q, n) { var g = G(gd, q[0], q[1] - 0.6, -32), m = new T.MeshBasicMaterial({color:"#8b93bd"}); g.scale.setScalar(q[2]); C(g, 0.04, 0.09, 3.6, m, 0, 0, 0, 0.1).castShadow = false; S(g, 0.12, m, 0, 3.6, 0.1).castShadow = false; var r = G(g, 0, 3.6, 0.2); for (var i = 0; i < 3; i++) { var b = pose(r, new T.ConeGeometry(0.075, 1.75, 6), m, -Math.sin(i * 2.094) * 0.87, Math.cos(i * 2.094) * 0.87, 0, 0.1); b.rotation.z = i * 2.094; b.scale.z = 0.3; b.castShadow = false; } r.rotation.z = n; pales.push([r, m]); }); tics.push(function (d) { pales.forEach(function (q, i) { q[0].rotation.z -= d * (0.7 + i * 0.13); q[1].color.set("#7c86b8").lerp(new T.Color("#ffffff"), JOUR); }); });
+[[-24, 1.6], [-14.5, 1.1]].forEach(function (q) { var m = M("#3a4166", 0.8), g = G(gd, q[0], q[1], -27, false); [-1, 1].forEach(function (s) { var a = C(g, 0.03, 0.05, 4.2, m, s * 0.32, 0, 0); a.rotation.z = s * 0.14; }); [2.7, 3.4].forEach(function (y) { B(g, 1.8, 0.05, 0.05, m, 0, y, 0); }); }); [2.7, 3.4].forEach(function (y) { [-0.85, 0.85].forEach(function (d) { TU(gd, [[-34, 2.2 + y, -27], [-24 + d, 1.6 + y, -27], [-19.2, 0.75 + y, -27], [-14.5 + d, 1.1 + y, -27], [-8.5, 0.6 + y, -20]], 0.012, M("#3a4166")); }); });
+/* terrain en coupe */
+var terM = MT(TX(1024, 256, function (x, w, h) { x.fillStyle = "#4a2f22"; x.fillRect(0, 0, w, h); ["#5a3a28", "#452a20", "#3a2420", "#2e1e20"].forEach(function (c, i) { x.fillStyle = c; x.beginPath(); x.moveTo(0, h); for (var k = 0; k <= w; k += 32) x.lineTo(k, 18 + i * 62 + Math.sin(k * 0.013 + i * 2) * 12); x.lineTo(w, h); x.fill(); }); for (var i = 0; i < 120; i++) { x.fillStyle = i % 3 ? "#8a6a52" : "#2a1a18"; x.beginPath(); x.ellipse(H1() * w, 24 + H1() * h, 3 + H1() * 10, 2 + H1() * 6, 0, 0, 7); x.fill(); } }), 0.95), gazM = new T.MeshStandardMaterial({color:"#e6ecf6", roughness:0.95});
+[-1, 1].forEach(function (s) { PL(gd, 22, 5.2, terM, s * 17.75, -2.75, 1.2, 0.3); B(gd, 22, 0.16, 26, gazM, s * 17.75, -0.16, -11.8, 0.08, 0.05); }); B(gd, 14, 0.16, 20, gazM, 0, -0.16, -14, 0.08); PL(gd, 60, 2.4, terM, 0, -4.2, 0.5, 0.3);
+B(gd, 13.5, 0.22, 3.7, M("#8a8690", 0.9), 0, -2.98, -1.4, 0.35);
+/* coque de la maison */
+var brT = TX(512, 512, function (x, w, h) { x.fillStyle = "#1c3a38"; x.fillRect(0, 0, w, h); MOTIFS.briques(x, w, h, ["", "#2a5a54", "#234d49"]); }, [0.5, 3.4]), brM = MT(brT, 0.8), PI = M("#d8cfba", 0.8);
+[-1, 1].forEach(function (s) {
+  B(gd, 0.98, 6.5, 3.4, brM, s * 6.35, 0, -1.6, 0.22, 0.01); B(gd, 0.98, 2.9, 3.4, M("#7b7680", 0.9), s * 6.35, -2.9, -1.6, 0.35, 0.01);
+  for (var i = 0; i < 16; i++) { var l = i % 2 ? 0.3 : 0.2; B(gd, l, 0.36, 0.1, PI, s * (6.85 - l / 2), i * 0.4 + 0.03, 0.12, 0.2); B(gd, l, 0.36, 0.1, PI, s * (5.86 + l / 2), i * 0.4 + 0.03, 0.12, 0.2); }
+  [0.6, 3.35].forEach(function (y, k) { B(gd, 0.42, 1.5, 0.08, PI, s * 6.35, y - 0.06, 0.11, 0.25); PL(gd, 0.3, 1.36, (s > 0) === (k > 0) ? lum(zd, "#ffd48a", 0.9) : vitreN, s * 6.35, y + 0.69, 0.165, 0.42); B(gd, 0.3, 0.03, 0.03, PI, s * 6.35, y + 0.68, 0.17); B(gd, 0.03, 1.36, 0.03, PI, s * 6.35, y, 0.17); });
+  B(gd, 0.18, 9.35, 0.24, BLANC, s * 5.82, -2.85, 0.04, 0.3); B(gd, 0.2, 8.4, 0.2, BLANC, s * 0.9, -2.85, 0.02, 0.4);
+});
+[[-0.16, 0.14], [2.59, 0.14], [5.34, 0.16]].forEach(function (q) { B(gd, 11.6, q[1], 0.24, BLANC, 0, q[0], 0.05, 0.4); }); B(gd, 11.8, 0.16, 0.26, M("#a39d9c", 0.9), 0, -2.95, 0.05, 0.35);
+B(gd, 14.0, 0.2, 3.9, PI, 0, 6.38, -1.55, 0.2); for (var i = 0; i < 46; i++) B(gd, 0.13, 0.12, 0.12, PI, -6.75 + i * 0.3, 6.26, 0.32, 0.2, 0.01); B(gd, 14.2, 0.09, 4.0, M("#efe6d2", 0.7), 0, 6.58, -1.5, 0.2);
+var toitM = B(gd, 13.4, 0.1, 3.3, M("#3b3f4c", 0.9), 0, 6.62, -1.7, 0.5); toitM.userData.dyn = true; chaud(toitM, 0.92, 0.12, "grenier");
+for (i = 0; i < 17; i++) { B(gd, 0.62, 0.3, 0.16, PI, -6.7 + i * 0.8375, 6.67, 0.25, 0.15); } B(gd, 14.0, 0.07, 0.22, PI, 0, 6.97, 0.25, 0.15); panache(gd, 5, 2.2, -3.6, 6.7, -0.9, "grenier"); panache(gd, 5, 2.2, 3.6, 6.7, -0.9, "grenier");
+/* tuyau de cheminée */
+B(gd, 0.75, 1.5, 0.75, MT(TX(128, 256, function (x, w, h) { x.fillStyle = "#3a1d1a"; x.fillRect(0, 0, w, h); MOTIFS.briques(x, w, h, ["", "#8a4a38", "#a05a44"]); }), 0.85), 6.1, 6.7, -2.4, 0.4, 0.01); B(gd, 0.92, 0.12, 0.92, PI, 6.1, 8.2, -2.4, 0.3); [5.92, 6.28].forEach(function (x) { C(gd, 0.11, 0.13, 0.35, M("#b5622e", 0.8), x, 8.3, -2.4, 0.5); });
+/* panneaux solaires */
+var panM = MT(TX(256, 384, function (x, w, h) { x.fillStyle = "#0c1c44"; x.fillRect(0, 0, w, h); for (var j = 0; j < 6; j++) for (var i = 0; i < 4; i++) { var g = x.createLinearGradient(i * 64, j * 64, i * 64 + 64, j * 64 + 64); g.addColorStop(0, "#2a56b0"); g.addColorStop(1, "#142c6c"); x.fillStyle = g; x.fillRect(i * 64 + 3, j * 64 + 3, 58, 58); x.fillStyle = "rgba(220,230,255,.5)"; x.fillRect(i * 64 + 20, j * 64, 2, 64); x.fillRect(i * 64 + 42, j * 64, 2, 64); } }), 0.18, {metalness:0.35, emissive:"#1a3a90", emissiveIntensity:0.25}), reflets = [];
+[-4.35, 4.1].forEach(function (cx, a) { for (var i = 0; i < 3; i++) (function (i) { var g = G(gd, cx + (i - 1) * 1.16, 6.72, -0.75), c = G(g, 0, 0.12, 0); c.rotation.x = -0.62; B(c, 1.1, 1.75, 0.06, M("#cfd6da", 0.3, 0.7), 0, 0, 0, 0.15); PL(c, 1.02, 1.67, panM, 0, 0.875, 0.035, 0.18); [-0.4, 0.4].forEach(function (x) { C(g, 0.03, 0.03, 1.45, FER, x, 0, -0.95); }); reflets.push(halo(c, "#bfe0ff", 1.6, 0.25, 1.3, 0.12, 0)); quand("solaire", function (v) { var k = Math.min(1, Math.max(0, v * 2.2 - (a * 3 + i) * 0.2)); g.scale.set(1, k || 0.001, 1); g.visible = k > 0.01; g.position.y = 6.72 + (1 - k) * 1.5; }); })(i); });
+/* enseigne au néon */
+var sg = G(gd, 0, 6.7, -0.55, false); [-2.35, -0.8, 0.8, 2.35].forEach(function (x) { C(sg, 0.035, 0.035, 1.75, FER, x, 0, 0); var d = C(sg, 0.02, 0.02, 1.9, FER, x, -0.1, -0.45); d.rotation.x = 0.45; }); [0.62, 1.72].forEach(function (y) { B(sg, 4.95, 0.05, 0.05, FER, 0, y, 0); }); B(sg, 4.8, 1.02, 0.05, M("#191522", 0.7), 0, 0.68, -0.03);
+function neonF(plein) { return function (x, w, h) { x.textAlign = "center"; x.lineJoin = "round"; [["MAISON", 118, 74, "#ffcf6a"], ["BONCOURANT", 262, 124, "#7dffb4"]].forEach(function (q) { x.font = "700 " + q[2] + "px 'Josefin Sans', 'Century Gothic', sans-serif"; if (plein) { x.shadowColor = q[3]; x.shadowBlur = 34; x.fillStyle = q[3]; x.fillText(q[0], w / 2, q[1]); x.shadowBlur = 12; x.fillStyle = "#fbfff4"; } else x.fillStyle = "#4a4a55"; x.fillText(q[0], w / 2, q[1]); }); }; }
+PL(sg, 4.7, 1.5 * 0.94, texte(1024, 308, neonF(false)), 0, 1.16, 0.01, 0.3); var neM = texte(1024, 308, neonF(true)); neM.opacity = 0; neM.userData.neon = 1; var neP = PL(sg, 4.7, 1.41, neM, 0, 1.16, 0.03, 0.55); neP.userData.dyn = true; var neH = halo(sg, "#5dffa4", 7, 0, 1.1, 0.2, 0.3), neL = new T.PointLight("#7dffb4", 0, 9, 1.5); neL.position.set(0, 8, 1.2); zd.s.add(neL); var NEON = 0;
+/* lampadaire, arbres, banc */
+C(gd, 0.16, 0.2, 0.3, FER, -8.35, 0, 0.35); C(gd, 0.045, 0.06, 2.6, FER, -8.35, 0.3, 0.35); B(gd, 0.36, 0.05, 0.36, FER, -8.35, 2.86, 0.35); pose(gd, new T.CylinderGeometry(0.19, 0.13, 0.42, 6), lum(zd, "#ffe6b0", 2), -8.35, 3.13, 0.35, 0.66).castShadow = false; pose(gd, new T.ConeGeometry(0.27, 0.26, 6), FER, -8.35, 3.46, 0.35); zd.halos.push(halo(gd, "#ffd48a", 2.8, -8.35, 3.13, 0.6, 0.6)); lampeZ(zd, "#ffc97a", 9, -8.35, 3.0, 1.0, 9);
+var neiges = [], fleurs = []; function sapin(x, z, e) { var g = G(gd, x, 0, z, false); g.scale.setScalar(e); C(g, 0.1, 0.14, 0.5, BOISF, 0, 0, 0); var ng = G(g, 0, 0, 0); neiges.push(ng); for (var i = 0; i < 4; i++) { pose(g, new T.ConeGeometry(0.85 - i * 0.17, 1.0, 14), M(i % 2 ? "#1f5a45" : "#26694f", 0.85), 0, 0.85 + i * 0.58, 0); pose(ng, new T.ConeGeometry(0.62 - i * 0.13, 0.72, 14), M("#eef4ff", 0.9), 0, 1.02 + i * 0.58, 0, 0.03); } }
+sapin(-10.3, -1.6, 1.35); sapin(-12.4, -0.6, 1.0); sapin(12.8, -3.4, 1.5); sapin(-15, -4, 1.7); sapin(15.6, -2, 1.15); sapin(10.6, -7, 1.6);
+var pom = G(gd, -7.6, 0, -1.9, false); C(pom, 0.09, 0.13, 1.3, BOISF, 0, 0, 0); [[0, 1.8, 0.62], [-0.45, 1.5, 0.45], [0.42, 1.5, 0.42]].forEach(function (q) { S(pom, q[2], M("#2a6b52", 0.9), q[0], q[1], 0); }); var pn = G(pom, 0, 0, 0); neiges.push(pn); [[0, 2.02, 0.52], [-0.45, 1.68, 0.36], [0.42, 1.68, 0.34]].forEach(function (q) { S(pn, q[2], M("#eef4ff", 0.95), q[0], q[1], 0.02).scale.y = 0.8; });
+[0.42, 0.72].forEach(function (y) { B(gd, 1.5, 0.1, y < 0.5 ? 0.45 : 0.06, BOIS, -10.1, y, y < 0.5 ? 0.35 : 0.12, 0.12); }); [-10.7, -9.5].forEach(function (x) { B(gd, 0.07, 0.85, 0.45, FER, x, 0, 0.32); });
+poupee(gd, -7.55, 0, 0.55, {peau:"#8a5a3c", hab:"#23376b", chev:"#1c1210", coif:"", tuque:"#c2402f", echarpe:"#f0c36a", pant:"#30344a", act:"salue", rot:0.35, t:1.05});
+/* neige au sol, sur la maison; fleurs l'été */
+var ngt = G(gd, 0, 0, 0); neiges.push(ngt); B(ngt, 14.1, 0.1, 0.26, M("#eef4ff", 0.95), 0, 7.02, 0.26, 0.03, 0.05); [[-9.3, 0.9, 1.1], [-11.6, 0.4, 1.6], [8.0, 0.8, 0.8], [12.5, 0.7, 1.7], [-7.0, 0.2, 0.6], [7.2, -0.4, 0.6]].forEach(function (q) { var o = S(ngt, q[2], M("#eef4ff", 0.95), q[0], -0.02, q[1], 0.03); o.scale.set(1, 0.22, 0.5); }); B(ngt, 1.45, 0.07, 0.4, M("#eef4ff", 0.95), -10.1, 0.52, 0.33, 0.03, 0.035); B(ngt, 0.95, 0.12, 0.95, M("#eef4ff", 0.95), 6.1, 8.3, -2.4, 0.03, 0.05);
+var fg = G(gd, 0, 0, 0); fleurs.push(fg); for (i = 0; i < 46; i++) { var fx = (i % 2 ? 1 : -1) * (7.1 + H1() * 7), fz = 0.2 + H1() * 0.85, fh = 0.16 + H1() * 0.2; C(fg, 0.012, 0.012, fh, M("#3f8a4a"), fx, 0, fz, 0.3, 5); S(fg, 0.06, M(["#e2682c", "#f0c36a", "#d9584a", "#f8f2e4", "#8c4a9a"][i % 5], 0.7), fx, fh + 0.02, fz, 0.35); }
+/* thermopompe extérieure */
+var te1 = G(gd, 7.55, 0, -0.35); B(te1, 0.95, 0.85, 0.5, M("#e9ece6", 0.4), 0, 0.14, 0, 0.1, 0.05); TO(te1, 0.31, 0.03, FER, 0.05, 0.57, 0.26); var vex = G(te1, 0.05, 0.57, 0.27); for (i = 0; i < 4; i++) { var pq = B(vex, 0.1, 0.27, 0.02, M("#30344a"), 0, 0, 0); pq.position.set(-Math.sin(i * 1.571) * 0.14, Math.cos(i * 1.571) * 0.14, 0); pq.rotation.z = i * 1.571 + 0.25; } [-0.3, 0.3].forEach(function (x) { B(te1, 0.12, 0.14, 0.5, FER, x, 0, 0); }); tics.push(function (d) { vex.rotation.z -= d * 6 * POWER; }); quand("thermopompe", function (v) { te1.visible = v > 0.05; te1.scale.setScalar(Math.max(0.01, v)); });
+/* auto et vélo */
+var au = G(gd, 10.75, 0, -0.25), car = M("#c2402f", 0.25, 0.15); B(au, 2.6, 0.5, 1.15, car, 0, 0.28, 0, 0.35, 0.16); B(au, 1.45, 0.5, 1.02, car, -0.1, 0.72, 0, 0.35, 0.18); B(au, 1.28, 0.34, 1.05, M("#243056", 0.15), -0.1, 0.79, 0, 0.45, 0.1); B(au, 0.07, 0.42, 1.07, car, -0.1, 0.76, 0); [-0.8, 0.8].forEach(function (x) { [-0.5, 0.5].forEach(function (zq) { var r = C(au, 0.27, 0.27, 0.18, M("#17171d", 0.9), x, 0, 0, 0.4); r.rotation.x = 1.57; r.position.set(x, 0.27, zq); var e = C(au, 0.13, 0.13, 0.2, M("#cfd6da", 0.3, 0.7), x, 0, 0, 0.4); e.rotation.x = 1.57; e.position.set(x, 0.27, zq); }); }); B(au, 0.06, 0.13, 0.9, lum(zd, "#fff0c0", 2), 1.28, 0.46, 0, 0.7); B(au, 0.06, 0.1, 0.9, lum(zd, "#ff3b30", 1.2), -1.29, 0.5, 0, 0.6); B(au, 2.72, 0.1, 1.2, M("#cfd6da", 0.3, 0.7), 0, 0.24, 0, 0.35);
+var cap = B(au, 0.7, 0.06, 0.95, car, 0.85, 0.75, 0); cap.userData.dyn = true; chaud(cap, 1, 0.25, "auto"); vapeur(gd, 9.35, 0.25, 0.1, 10, 0.12, 0.9, "auto", "#a9a4b4", -0.7); panache(gd, 1.0, 1.0, 11.6, 0.7, 0.3, "auto"); tics.push(function () { au.position.y = Math.sin(temps * 38) * 0.008 * (1 - FIX.auto.v); });
+var ve2 = G(gd, 8.65, 0, 0.8, false); [-0.42, 0.42].forEach(function (x) { TO(ve2, 0.29, 0.022, M("#17171d"), x, 0.31, 0); }); [[[-0.42, 0.31, 0], [-0.12, 0.72, 0]], [[-0.12, 0.72, 0], [0.32, 0.74, 0]], [[0.32, 0.74, 0], [0.42, 0.31, 0]], [[-0.42, 0.31, 0], [0, 0.31, 0]], [[0, 0.31, 0], [0.32, 0.72, 0]], [[0, 0.31, 0], [-0.14, 0.82, 0]], [[0.32, 0.74, 0], [0.29, 0.92, 0]], [[0.18, 0.95, 0], [0.4, 0.92, 0]]].forEach(function (q) { TU(ve2, q, 0.02, M("#1f7a4d", 0.35)); }); B(ve2, 0.22, 0.05, 0.12, BOISF, -0.15, 0.82, 0);
+/* flocons */
+var fN = 260, fp = new Float32Array(fN * 3); for (i = 0; i < fN; i++) { fp[i * 3] = (H1() - 0.5) * 40; fp[i * 3 + 1] = H1() * 17 - 2; fp[i * 3 + 2] = H1() * 7 - 5; if (Math.abs(fp[i * 3]) < 7.2) fp[i * 3 + 2] = -6 - H1() * 9; } var fgm = new T.BufferGeometry(); fgm.setAttribute("position", new T.BufferAttribute(fp, 3)); var flo = new T.Points(fgm, new T.PointsMaterial({map:haloT, size:0.17, transparent:true, depthWrite:false, opacity:0.85})); flo.userData.dyn = true; gd.add(flo); tics.push(function (d) { if (SAISON > 0.6) return; for (var i = 0; i < fN; i++) { fp[i * 3 + 1] -= d * (0.5 + (i % 5) * 0.12); fp[i * 3] += Math.sin(temps + i) * d * 0.15; if (fp[i * 3 + 1] < -0.1) fp[i * 3 + 1] = 15; } fgm.attributes.position.needsUpdate = true; });
+/* courant : du toit à la batterie, puis aux pièces */
+var trajets = [[[-4.3, 6.75, 0.25], [-0.9, 6.75, 0.25], [-0.9, -0.09, 0.25], [0.9, -0.09, 0.25], [0.9, -1.6, 0.25], [4.9, -1.6, -2.7]], [[4.9, -1.6, -2.7], [0.9, -1.2, 0.25], [0.9, 2.66, 0.25], [3.4, 2.66, 0.25], [5.7, 2.66, 0.25]], [[0.9, 2.66, 0.25], [-0.9, 2.66, 0.25], [-5.7, 2.66, 0.25]]].map(function (q) { var c = new T.CurvePath(); for (var i = 1; i < q.length; i++) c.add(new T.LineCurve3(new T.Vector3(q[i - 1][0], q[i - 1][1], q[i - 1][2]), new T.Vector3(q[i][0], q[i][1], q[i][2]))); return c; }), jus = [];
+trajets.forEach(function (c, n) { for (var i = 0; i < 12; i++) { var s = halo(gd, "#35ff86", 0.36, 0, 0, 0, 1); s.renderOrder = 9; s.material.depthTest = n > 0 || true; jus.push([s, c, i / 12, n]); } });
+tics.push(function () { jus.forEach(function (q) { var a = (temps * 0.12 + q[2]) % 1, on = FIX.solaire.v * POWER * (q[3] === 0 ? JOUR : 1); q[0].visible = on > 0.05; if (q[0].visible) { q[1].getPoint(a, q[0].position); q[0].material.opacity = on * 0.95; } }); reflets.forEach(function (r) { r.material.opacity = JOUR * (0.35 + 0.2 * Math.sin(temps * 1.4)) * FIX.solaire.v; }); });
+/* ===== MOTEUR ===== */
+/* regroupe les pièces fixes par matériau pour alléger le dessin */
+function cuire(g) {
+  g.updateMatrixWorld(true); var inv = new T.Matrix4().copy(g.matrixWorld).invert(), pq = {}, sup = [];
+  (function va(o) { o.children.slice().forEach(function (c) { if (c.isMesh && !c.userData.dyn) { var h = Math.round((c.userData.h === undefined ? 0.5 : c.userData.h) * 14), k = c.material.uuid + "|" + h + "|" + c.castShadow + "|" + c.receiveShadow; (pq[k] = pq[k] || []).push(c); sup.push(c); if (c.children.length) va(c); } else if (c.isGroup) { if (c.userData.dyn) cuire(c); else va(c); } }); })(g);
+  for (var k in pq) {
+    var l = pq[k], P = [], N = [], U = [], v = new T.Vector3(), nm = new T.Matrix3();
+    l.forEach(function (m) { var q = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry, a = q.attributes, mt = new T.Matrix4().multiplyMatrices(inv, m.matrixWorld); nm.getNormalMatrix(mt); for (var i = 0; i < a.position.count; i++) { v.fromBufferAttribute(a.position, i).applyMatrix4(mt); P.push(v.x, v.y, v.z); v.fromBufferAttribute(a.normal, i).applyMatrix3(nm).normalize(); N.push(v.x, v.y, v.z); U.push(a.uv ? a.uv.getX(i) : 0, a.uv ? a.uv.getY(i) : 0); } });
+    var bg = new T.BufferGeometry(); bg.setAttribute("position", new T.Float32BufferAttribute(P, 3)); bg.setAttribute("normal", new T.Float32BufferAttribute(N, 3)); bg.setAttribute("uv", new T.Float32BufferAttribute(U, 2));
+    var n = new T.Mesh(bg, l[0].material); n.castShadow = l[0].castShadow; n.receiveShadow = l[0].receiveShadow; n.userData.h = l[0].userData.h; n.userData.cuit = 1; g.add(n);
+  }
+  sup.forEach(function (m) { m.removeFromParent(); m.geometry.dispose(); });
+}
+/* matériau de la caméra thermique */
+var thB = new T.ShaderMaterial({side:2, uniforms:{h:{value:0.5}}, vertexShader:"varying vec3 n; varying vec3 p; void main(){ n=normalize(normalMatrix*normal); vec4 q=modelViewMatrix*vec4(position,1.0); p=q.xyz; gl_Position=projectionMatrix*q; }",
+ fragmentShader:"varying vec3 n; varying vec3 p; uniform float h; vec3 r(float t){ vec3 a=vec3(0.03,0.02,0.13),b=vec3(0.32,0.06,0.5),c=vec3(0.79,0.16,0.39),d=vec3(0.97,0.53,0.15),e=vec3(1.0,0.97,0.68); return t<0.25?mix(a,b,t*4.0):t<0.5?mix(b,c,t*4.0-1.0):t<0.75?mix(c,d,t*4.0-2.0):mix(d,e,t*4.0-3.0); } void main(){ float f=abs(dot(normalize(n),normalize(-p))); gl_FragColor=vec4(r(clamp(h-0.17*(1.0-f)-0.03,0.0,1.0)),1.0); }"});
+ZONES.forEach(function (z) {
+  cuire(z.g); z.mail = []; z.cach = []; z.th = [];
+  z.s.traverse(function (o) { if (o.userData.therm) { o.visible = true; z.th.push(o); return; } if (o.isMesh) { var m = thB.clone(); m.uniforms.h.value = o.userData.h === undefined ? 0.5 : o.userData.h; z.mail.push([o, o.material, m]); } else if (o.isSprite || o.isPoints) z.cach.push(o); });
+  z.th.forEach(function (o) { o.userData.base = 1; });
+});
+/* --- état --- */
+var JOUR = 0, JOURc = 0, SAISON = 0, SAISONc = 0, POWER = 1, POWERc = 1, TH = 1, demarre = 0;
+function applique(id, on, vite) { FIX[id].but = on ? 1 : 0; if (vite) { FIX[id].v = FIX[id].but; FIX[id].f.forEach(function (f) { f(FIX[id].v); }); } compteur(); }
+for (var id0 in FIX) FIX[id0].f.forEach(function (f) { f(0); });
+function energie() {
+  var e = 6, h = 45, g = 0; GASPIS.forEach(function (a) { var w = !FIX[a.id].but; if (a.e && w) e += a.e; if (a.f && w && !(SAISONc && (a.id === "fenetre"))) h *= a.f; });
+  e += 0.2 + 1.7 + 0.2; /* ce qui reste après : DEL, douche courte, lavage à froid */
+  if (SAISONc) h *= 0.2; if (FIX.thermopompe.but) h /= 2.5; if (FIX.solaire.but) g = SAISONc ? 26 : 9; return {t:e + h, g:g, net:e + h - g};
+}
+function compteur() {
+  var q = energie(), n = Math.round(q.net), k = document.getElementById("kwh"); k.textContent = n < 0 ? "+" + (-n) : n;
+  document.getElementById("kwhNote").textContent = n < 0 ? "en surplus chaque jour d’été, envoyés au réseau" : (SAISONc ? "par jour d’été" : "par jour d’hiver") + (q.g ? ", Soleil déduit" : "");
+  document.getElementById("aig").style.transform = "rotate(" + (-84 + 168 * Math.max(0, Math.min(1, q.net / 100))) + "deg)";
+}
+/* --- caméra --- */
+var LG = 1, HT = 1, DPR = Math.min(1.75, window.devicePixelRatio || 1), VUE = "tout", vis = {x:0, y:3.4, d:40}, cur = null, sou = {x:0, y:0}, sx = 0, sy = 0, pan = {x:0, y:0, z:1};
+function cadre(v) {
+  if (v === "tout") return LG / HT < 0.8 ? {x:0, y:3.0, w:14.4, h:13.5} : (document.getElementById("carte").hidden ? {x:0, y:2.95, w:17, h:13.4} : {x:0, y:3.25, w:15.4, h:14.2});
+  if (v === "toit") return {x:0, y:7.3, w:13.4, h:4.0}; if (v === "dehors") return {x:9.4, y:1.9, w:6.2, h:4.6}; if (v === "grenier") return {x:-2.6, y:6.3, w:7, h:3.1};
+  var z = zz[v]; return v === "hall" ? {x:0, y:1.25, w:3, h:3.1} : {x:z.x, y:z.y + z.h / 2, w:z.w + 0.7, h:z.h + 0.6};
+}
+function cible() {
+  var q = cadre(VUE), t = Math.tan(cam.fov * Math.PI / 360), c = document.getElementById("carte"), pw = 0, ph = 0;
+  if (!c.hidden) { if (LG > 820) pw = c.offsetWidth + 30; else ph = Math.min(c.offsetHeight + 10, HT * 0.55); }
+  var bas = VUE === "tout" ? (LG > 820 ? 62 : 40) : (LG > 820 ? 84 : 60), hl = HT - ph - (ph ? 90 : bas), d = Math.max(q.h / (2 * t) * HT / hl, q.w / (2 * t * cam.aspect) * LG / (LG - pw)) * 1.02 * pan.z, u = 2 * t * d / HT;
+  return {x:q.x + pw / 2 * u + pan.x, y:q.y - (HT - hl) / 2 * u + (ph ? 80 * u : 0) + pan.y, d:d};
+}
+function vue(v) { VUE = v; pan.x = pan.y = 0; pan.z = 1; }
+function taille() { LG = innerWidth; HT = innerHeight; R.setPixelRatio(DPR); R.setSize(LG, HT, false); cam.aspect = LG / HT; cam.updateProjectionMatrix(); placeLoupe(); }
+/* --- loupe --- */
+var lo = document.getElementById("loupe"), lp = {x:0, y:0, r:120, bx:null, by:null, on:1}, rt = new T.WebGLRenderTarget(16, 16, {samples:4}), camL = cam.clone(), scQ = new T.Scene(), camQ = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+var qm = new T.ShaderMaterial({transparent:true, depthTest:false, depthWrite:false, toneMapped:false, uniforms:{t:{value:rt.texture}}, vertexShader:"varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.0,1.0); }", fragmentShader:"varying vec2 u; uniform sampler2D t; void main(){ float d=length(u-0.5); if(d>0.495) discard; gl_FragColor=vec4(texture2D(t,u).rgb,1.0); }"}); scQ.add(new T.Mesh(new T.PlaneGeometry(2, 2), qm));
+function placeLoupe() { lp.r = Math.max(74, Math.min(150, Math.min(LG, HT) * 0.17)); lo.style.width = lo.style.height = lp.r * 2 + "px"; if (lp.bx === null) { lp.x = lp.bx = LG > 820 ? LG / 2 + HT * 0.46 : LG - lp.r * 1.2; lp.y = lp.by = HT - lp.r * (LG > 820 ? 1.85 : 5.2); } lp.bx = Math.max(lp.r * 0.6, Math.min(LG - lp.r * 0.6, lp.bx)); lp.by = Math.max(lp.r * 0.6, Math.min(HT - lp.r * 0.6, lp.by)); }
+function loupeSur(x, y, z) { lp.suit = new T.Vector3(x, y, z); }
+(function () { var pr = null; lo.addEventListener("pointerdown", function (e) { lp.suit = null; pr = [e.clientX - lp.bx, e.clientY - lp.by]; lo.setPointerCapture(e.pointerId); }); lo.addEventListener("pointermove", function (e) { if (pr) { lp.bx = e.clientX - pr[0]; lp.by = e.clientY - pr[1]; placeLoupe(); } }); ["pointerup", "pointercancel"].forEach(function (n) { lo.addEventListener(n, function () { pr = null; }); }); })();
+/* --- repères --- */
+var REP = {}, repB = document.getElementById("reperes"); GASPIS.forEach(function (a) { var b = document.createElement("button"); b.className = "rep"; b.innerHTML = "<i></i>"; b.setAttribute("aria-label", a.titre); b.onclick = function () { ouvre(a.id); }; repB.appendChild(b); REP[a.id] = b; });
+function pos3(a) { if (a.piece === "toit") return [a.p[0], 6.6 + a.p[1] - 0.9, -0.4]; if (a.piece === "dehors") return a.p; var z = zz[a.piece]; return [z.x + a.p[0], z.y + a.p[1], a.p[2]]; }
+var v3 = new T.Vector3(), repMontre = function () { return false; };
+/* --- boucle --- */
+function rendu(th) { ZONES.forEach(function (z) { if (!z.vu) return; if (!th && ombre) R.shadowMap.needsUpdate = true; R.render(z.s, th ? camL : cam); }); }
+var ombre = true, nf = 0, dern = 0, lent = 0, cumul = 0, couN = new T.Color("#1b2a63"), couJ = new T.Color("#a9dcf5"), neig = new T.Color("#e6ecf6"), herb = new T.Color("#5f9a4f"), tmpC = new T.Color();
+function anime(dt) {
+  temps += dt; demarre += dt; var k = 1 - Math.exp(-dt * 3), kc = CAL ? 1 : 1 - Math.exp(-dt * 3.4);
+  JOUR += (JOURc - JOUR) * k; SAISON += (SAISONc - SAISON) * k; POWER += (POWERc - POWER) * (1 - Math.exp(-dt * 9));
+  for (var id in FIX) { var f = FIX[id]; if (f.v !== f.but) { f.v += Math.sign(f.but - f.v) * Math.min(Math.abs(f.but - f.v), CAL ? 1 : dt / 1.3); f.f.forEach(function (q) { q(f.v); }); } }
+  panT.uniforms.t.value = temps; tics.forEach(function (q) { q(dt); });
+  ZONES.forEach(function (z, i) {
+    var but = demarre > 0.5 + i * 0.16 ? 1 : 0; z.k += (but - z.k) * (1 - Math.exp(-dt * 7)); var q = z.k * POWER;
+    z.lums.forEach(function (l) { l[0].intensity = l[1] * 1.55 * q * (l[2] === undefined ? 1 : l[2]) * (1 - JOUR * 0.35); }); z.emis.forEach(function (e) { e.m.emissiveIntensity = e.i * q * e.on * (1 - JOUR * 0.25); }); z.halos.forEach(function (h) { h.material.opacity = h.userData.o * q * (1 - JOUR * 0.55); });
+    z.hemi.intensity = z === zd ? 0.85 + JOUR * 1.5 : 0.85 + JOUR * 1.0; z.jour.intensity = z === zd ? 0 : JOUR * 1.0;
+  });
+  lune.intensity = 1.5 + JOUR * 1.9; lune.color.set("#b9c8ff").lerp(tmpC.set("#fff0cf"), JOUR); zd.hemi.color.set("#8d9be8").lerp(tmpC.set("#cfe6ff"), JOUR);
+  ciel.uniforms.j.value = JOUR; ciel.uniforms.t.value = temps; vitreN.color.copy(couN).lerp(couJ, JOUR); gazM.color.copy(neig).lerp(herb, SAISON); lun.visible = JOUR < 0.5; sol2.visible = JOUR >= 0.5; haA.material.color.set(JOUR > 0.5 ? "#ffe08a" : "#aebdff"); astre.position.y = 10.2 - Math.sin(JOUR * Math.PI) * 9;
+  colM.forEach(function (m, i) { tmpC.copy(hW).lerp(hJ, SAISON).multiplyScalar(1 - i * 0.08); m.color.copy(hN).multiplyScalar(1 + i * 0.35).lerp(tmpC, JOUR); });
+  neiges.forEach(function (g) { g.visible = SAISON < 0.97; g.scale.setScalar(Math.max(0.01, 1 - SAISON * 0.3)); if (g === ngt) { g.scale.set(1, Math.max(0.01, 1 - SAISON), 1); g.visible = SAISON < 0.5; } else g.visible = SAISON < 0.5; }); fleurs.forEach(function (g) { g.visible = SAISON > 0.3; g.scale.set(1, Math.max(0.01, SAISON), 1); }); flo.visible = SAISON < 0.5;
+  var ts = demarre - 2.2, nb = ts < 0 ? 0 : ts < 0.1 ? 0.9 : ts < 0.2 ? 0.1 : ts < 0.36 ? 1 : ts < 0.44 ? 0.3 : 1; NEON = CAL ? 1 : nb; var nq = NEON * POWER * (1 - JOUR * 0.35); neM.opacity = nq; neH.material.opacity = 0.26 * nq * (1 - JOUR * 0.8); neL.intensity = 7 * nq;
+  DOLLS.forEach(function (d) { var s = Math.sin(temps * 1.7 + d.ph), q = Math.sin(temps * 0.6 + d.ph); d.t.scale.set(1 - s * 0.007, 1 + s * 0.012, 1); d.tete.rotation.set(s * 0.04, q * 0.22, q * 0.04); var a = d.br[0], b = d.br[1];
+    if (d.act === "tricote") { a.rotation.x = -1.05 + Math.sin(temps * 6) * 0.1; b.rotation.x = -1.05 - Math.sin(temps * 6) * 0.1; a.rotation.z = 0.25; b.rotation.z = -0.25; d.tete.rotation.x = 0.22 + s * 0.03; }
+    else if (d.act === "lit") { a.rotation.x = b.rotation.x = -1.1; a.rotation.z = 0.2; b.rotation.z = -0.2; d.tete.rotation.x = 0.25; }
+    else if (d.act === "pense") { var fv = FIX.frigo.v; b.rotation.x = -2.3 * (1 - fv); b.rotation.z = 0.22 - 0.85 * (1 - fv); }
+    else if (d.act === "chante") { a.rotation.z = -0.3 - Math.abs(s) * 0.7; b.rotation.x = -2.0 + q * 0.2; d.tete.rotation.z = Math.sin(temps * 2.4) * 0.2; }
+    else if (d.act === "mange") { b.rotation.x = -1.3 - Math.max(0, Math.sin(temps * 1.6)) * 0.7; b.rotation.z = -0.1; a.rotation.x = -0.9; }
+    else if (d.act === "salue") { b.rotation.z = 2.5 + Math.sin(temps * 5) * 0.28 * (Math.sin(temps * 0.7) > 0 ? 1 : 0); } });
+  sx += (sou.x - sx) * k; sy += (sou.y - sy) * k; var c = cible(); if (!cur) cur = {x:c.x, y:c.y, d:c.d}; cur.x += (c.x - cur.x) * kc; cur.y += (c.y - cur.y) * kc; cur.d += (c.d - cur.d) * kc;
+  var am = CAL ? 0 : cur.d * 0.035; cam.position.set(cur.x + sx * am, cur.y + 0.02 * cur.d - sy * am * 0.5, cur.d); cam.lookAt(cur.x, cur.y, -0.8); cam.updateMatrixWorld();
+  if (lp.suit) { v3.copy(lp.suit).project(cam); lp.bx = (v3.x + 1) / 2 * LG; lp.by = (1 - v3.y) / 2 * HT; placeLoupe(); }
+  lp.x += (lp.bx - lp.x) * (1 - Math.exp(-dt * 12)); lp.y += (lp.by - lp.y) * (1 - Math.exp(-dt * 12)); lo.style.transform = "translate(" + (lp.x - lp.r) + "px," + (lp.y - lp.r) + "px)";
+  GASPIS.forEach(function (a) { var b = REP[a.id], m = repMontre(a) && demarre > 3; if (m) { var p = pos3(a); v3.set(p[0], p[1], p[2]).project(cam); var x = (v3.x + 1) / 2 * LG, y = (1 - v3.y) / 2 * HT; m = x > 10 && x < LG - 10 && y > 10 && y < HT - 10; b.style.transform = "translate(" + x + "px," + y + "px)"; b.className = FIX[a.id].but ? "rep ok" : "rep"; } b.style.display = m ? "" : "none"; });
+}
+var fru = new T.Frustum(), mx = new T.Matrix4(), bx = new T.Box3();
+function dessine() {
+  fru.setFromProjectionMatrix(mx.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse.copy(cam.matrixWorld).invert())); ZONES.forEach(function (z) { bx.min.set(z.x - z.w / 2, z.y, -3.2); bx.max.set(z.x + z.w / 2, z.y + z.h, 0); z.vu = z === zd || fru.intersectsBox(bx); z.th.forEach(function (o) { o.userData.v = o.visible; o.visible = false; }); });
+  ombre = nf++ % 3 === 0; R.setRenderTarget(null); R.setClearColor("#12152b", 1); R.clear(); rendu(false);
+  if (lp.on) {
+    var s = Math.round(lp.r * 2 * DPR); if (rt.width !== s) rt.setSize(s, s); var re = lp.r * 2 / 1.3; camL.copy(cam); camL.setViewOffset(LG, HT, lp.x - re / 2, lp.y - re / 2, re, re); camL.updateMatrixWorld(true);
+    ZONES.forEach(function (z) { z.mail.forEach(function (q) { q[2].uniforms.h.value = q[0].userData.h; q[0].material = q[2]; }); z.cach.forEach(function (o) { o.userData.v = o.visible; o.visible = false; }); z.th.forEach(function (o) { o.visible = o.userData.v; }); });
+    flo.visible = false; R.setRenderTarget(rt); R.setClearColor("#05020f", 1); R.clear(); rendu(true); R.setRenderTarget(null);
+    ZONES.forEach(function (z) { z.mail.forEach(function (q) { q[0].material = q[1]; }); z.cach.forEach(function (o) { o.visible = o.userData.v; }); });
+    R.setViewport(lp.x - lp.r, HT - lp.y - lp.r, lp.r * 2, lp.r * 2); R.render(scQ, camQ); R.setViewport(0, 0, LG, HT);
+  }
+  ZONES.forEach(function (z) { z.th.forEach(function (o) { o.visible = o.userData.v; }); });
+}
+var MANUEL = false;
+function boucle(t) { requestAnimationFrame(boucle); if (MANUEL) return; var dt = Math.min(0.05, (t - dern) / 1000 || 0.016), reel = t - dern; dern = t; if (document.hidden) return; anime(dt); dessine();
+  if (demarre > 4 && reel < 500) { cumul += reel; lent++; if (lent === 50) { if (cumul / 50 > 27 && DPR > 0.8) { DPR = Math.max(0.75, DPR * 0.82); taille(); } lent = cumul = 0; } } }
+/* souris : regarder, tirer, zoomer, choisir une pièce */
+(function () { var pt = {}, dep = null, ec = 0; function n() { return Object.keys(pt).length; }
+  toile.addEventListener("pointerdown", function (e) { pt[e.pointerId] = [e.clientX, e.clientY]; if (n() === 1) dep = {x:e.clientX, y:e.clientY, m:0}; try { toile.setPointerCapture(e.pointerId); } catch (x) {} });
+  window.addEventListener("pointermove", function (e) { sou.x = e.clientX / LG * 2 - 1; sou.y = e.clientY / HT * 2 - 1; var p = pt[e.pointerId]; if (!p) return; var u = 2 * Math.tan(cam.fov * Math.PI / 360) * cur.d / HT, dx = e.clientX - p[0], dy = e.clientY - p[1]; pt[e.pointerId] = [e.clientX, e.clientY];
+    if (n() === 1) { dep.m += Math.abs(dx) + Math.abs(dy); if (dep.m > 8) { pan.x = Math.max(-9, Math.min(9, pan.x - dx * u)); pan.y = Math.max(-6, Math.min(6, pan.y + dy * u)); cur.x -= dx * u; cur.y += dy * u; } } else { dep.m = 99; var k = Object.keys(pt), d = Math.hypot(pt[k[0]][0] - pt[k[1]][0], pt[k[0]][1] - pt[k[1]][1]); if (ec) pan.z = Math.max(0.3, Math.min(1.5, pan.z * ec / d)); ec = d; } });
+  ["pointerup", "pointercancel"].forEach(function (q) { window.addEventListener(q, function (e) { if (!pt[e.pointerId]) return; delete pt[e.pointerId]; ec = 0; if (q === "pointerup" && dep && dep.m <= 8) { var u = 2 * Math.tan(cam.fov * Math.PI / 360) * cur.d / HT; clicMaison(cur.x + (e.clientX - LG / 2) * u, cur.y - (e.clientY - HT / 2) * u); } }); });
+  toile.addEventListener("wheel", function (e) { e.preventDefault(); pan.z = Math.max(0.3, Math.min(1.5, pan.z * (e.deltaY > 0 ? 1.1 : 0.9))); }, {passive:false}); })();
+/* ===== LEÇON, CHASSE, COIN PROF ===== */
+var NIV = 5, MODE = "libre", etape = 0, OUV = null, carte = document.getElementById("carte"), voile = document.getElementById("voile"), quiz = null, dernierF = null;
+function el(i) { return document.getElementById(i); }
+function virg(n) { return String(n).replace(".", ","); }
+function par(id) { for (var i = 0; i < GASPIS.length; i++) if (GASPIS[i].id === id) return GASPIS[i]; }
+function liste() { return GASPIS.filter(function (a) { return NIV !== 1 || a.n.indexOf(1) >= 0; }); }
+function faits() { return liste().filter(function (a) { return FIX[a.id].but; }).length; }
+function gain(id) { var a = par(id); if (id === "auto" || !FIX[id]) return 0; var s = FIX[id].but; FIX[id].but = 0; var x = energie().net; FIX[id].but = 1; var y = energie().net; FIX[id].but = s; return Math.round((x - y) * 10) / 10; }
+function phrase(id) { if (NIV === 1) return ""; if (id === "auto") return "<p><b>Économie :</b> de l’essence, donc pas de changement au compteur.</p>"; if (gain(id) <= 0) return "<p>L’été, ce geste change peu la consommation.</p>"; return "<p><b>" + (id === "solaire" ? "Production" : "Économie") + " :</b> environ " + virg(gain(id)) + " kWh par jour, avec la maison dans son état actuel.</p>"; }
+function etat() { el("bJour").textContent = JOURc ? "Passer à la nuit" : "Passer au jour"; el("bSaison").textContent = SAISONc ? "Passer à l’hiver" : "Passer à l’été"; el("bLoupe").setAttribute("aria-pressed", !!lp.on); lo.hidden = !lp.on; compteur(); }
+function montre(h, foc) { carte.innerHTML = h; carte.hidden = false; document.body.classList.add("ouvert"); carte.scrollTop = 0; el("barre").hidden = LG <= 820; if (LG <= 820) lo.style.opacity = 0.95; var b = carte.querySelector("h2"); if (b) { b.tabIndex = -1; b.style.outline = "none"; b.focus({preventScroll:true}); } }
+function ferme() { taisToi(); carte.hidden = true; document.body.classList.remove("ouvert"); el("barre").hidden = false; MODE = "libre"; OUV = null; quiz = null; POWERc = 1; vue("tout"); }
+/* lecture à voix haute */
+function taisToi() { try { speechSynthesis.cancel(); } catch (e) {} }
+function lis() { try { taisToi(); var c = carte.cloneNode(true); c.querySelectorAll(".pied,.phase,.inter").forEach(function (q) { q.remove(); }); var tx = []; c.querySelectorAll("h2,p,.choix button,.retro").forEach(function (q) { if (!q.closest(".retro") || q.classList.contains("retro")) tx.push(q.textContent); }); var u = new SpeechSynthesisUtterance(tx.join(". ")); u.lang = "fr-CA"; u.rate = 0.92; var vs = speechSynthesis.getVoices(), v = vs.filter(function (q) { return /^fr.CA/i.test(q.lang); })[0] || vs.filter(function (q) { return /^fr/i.test(q.lang); })[0]; if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) {} }
+var bLis = window.speechSynthesis ? "<button class='btn' data-a='lis'>Écouter</button>" : "";
+function barres(n) { var d = n === "USAGES" ? USAGES : RESEAU, mx = d[0][1]; return "<div class='barres'>" + d.map(function (q) { return "<div><span>" + q[0] + "</span><i class='" + (q[2] || "") + "' style='width:" + Math.max(1.5, q[1] / mx * 100) + "%'></i><span>" + virg(q[1]) + " %</span></div>"; }).join("") + "</div>"; }
+/* une question à choix : n = numéro de la bonne réponse */
+function question(q, c, n, ok, fin) {
+  var h = "<p><b>" + q + "</b></p><div class='choix'>" + c.map(function (t, i) { return "<button data-c='" + i + "'>" + t + "</button>"; }).join("") + "</div><div id='retro'></div>";
+  setTimeout(function () { carte.querySelectorAll("[data-c]").forEach(function (b) { b.onclick = function () { var i = +b.getAttribute("data-c"), r = el("retro"); if (i === n) { b.className = "bon"; carte.querySelectorAll("[data-c]").forEach(function (x) { x.disabled = true; }); r.innerHTML = "<div class='retro bon'>" + ok + "</div>"; fin(true); } else { b.className = "non"; b.disabled = true; r.innerHTML = "<div class='retro'>Pas tout à fait. Regarde bien la scène et essaie encore.</div>"; fin(false); } r.scrollIntoView({block:"nearest", behavior:CAL ? "auto" : "smooth"}); }; }); }, 0); return h;
+}
+/* --- leçon --- */
+function lecon() { MODE = "lecon"; etape = 0; GASPIS.forEach(function (a) { applique(a.id, false); }); JOURc = 0; SAISONc = 0; joue(); }
+function joue() {
+  taisToi(); var Lc = LECONS[NIV], s = Lc.etapes[etape], a = s.g ? par(s.g) : null, n = Lc.etapes.length; OUV = s.g || null;
+  if (s.jour !== undefined) JOURc = s.jour; if (s.saison !== undefined) SAISONc = s.saison; POWERc = s.noir ? 0 : 1; if (s.loupe) lp.on = 1;
+  var h = "<div class='phase'><span>" + s.ph + "</span><span>" + (etape + 1) + " de " + n + "</span></div><h2>" + (a ? a.titre : s.t) + "</h2><p>" + (a ? a.pb : s.x) + "</p>", bloque = false;
+  if (s.barres) h += barres(s.barres); if (s.gros) h += "<p class='gros'>" + s.gros + "</p>"; if (s.x2) h += "<p>" + s.x2 + "</p>";
+  if (a) { bloque = !FIX[a.id].but; if (bloque) h += question(a.q, a.c, a.b || 0, NIV === 1 && a.simple ? a.simple : a.ok, function (ok) { if (ok) { corrige(a.id); suite(); } }); else h += "<div class='retro bon'>C’est déjà réglé! " + (NIV === 1 && a.simple ? a.simple : a.ok) + "</div>"; }
+  else if (s.q) { bloque = true; h += question(s.q, s.c, s.b || 0, s.ok, function (ok) { if (ok) { if (s.noir) POWERc = 1; if (s.fix) corrige(s.fix); suite(); } }); }
+  h += "<div class='pied'><button class='btn' data-a='prec'" + (etape ? "" : " disabled") + ">Retour</button>" + bLis + "<button class='btn plein' data-a='suiv'>" + (etape === n - 1 ? (s.chasse ? "Commencer la chasse" : "Billet de sortie") : bloque ? "Passer" : "Suivant") + "</button><button class='btn' data-a='ferme'>Quitter</button></div>";
+  montre(h); vue(s.v); etat(); if (s.loupe) { var g = a || par("lampe"), p = pos3(g); setTimeout(function () { loupeSur(p[0], p[1], p[2]); }, 30); } else if (!carte.hidden) range();
+}
+function range() { lp.suit = null; lp.bx = lp.r * 0.8; lp.by = HT - lp.r * (LG > 820 ? 1.7 : 1); if (LG <= 820) { lp.bx = LG - lp.r * 1.1; lp.by = lp.r + 150; } placeLoupe(); }
+function suite() { var b = carte.querySelector("[data-a=suiv]"); if (b && b.textContent === "Passer") b.textContent = "Suivant"; }
+function corrige(id) { applique(id, true); etat(); }
+/* --- chasse --- */
+function chasse() { MODE = "chasse"; OUV = null; POWERc = 1; vue("tout"); range(); etat(); bilan(); }
+function bilan() {
+  var l = liste(), f = faits(), q = energie(), fin = f === l.length, h = "<div class='phase'><span>Chasse au gaspillage</span><span>" + f + " sur " + l.length + "</span></div>";
+  if (fin) h += "<h2>Bravo, la maison est écoénergétique!</h2><p>" + (NIV === 1 ? "La famille Boncourant te dit merci. Toi, quel geste feras-tu ce soir?" : "Le compteur est passé de " + depart() + " à " + Math.round(q.net) + " kWh par jour. Essaie maintenant le jour et l’été!") + "</p>";
+  else h += "<h2>" + (f ? "Il en reste " + (l.length - f) + "!" : "Où gaspille-t-on?") + "</h2><p>Touche un rond orange dans la maison. Déplace la caméra thermique pour voir où la chaleur s’échappe.</p>";
+  h += "<div class='pied'>" + (fin ? "<button class='btn plein' data-a='quiz'>Billet de sortie</button><button class='btn' data-a='zero'>Recommencer</button>" : bLis + "<button class='btn' data-a='quiz'>Billet de sortie</button>") + "<button class='btn' data-a='ferme'>Quitter</button></div>"; montre(h); etat();
+}
+function depart() { var s = {}; GASPIS.forEach(function (a) { s[a.id] = FIX[a.id].but; FIX[a.id].but = 0; }); var r = Math.round(energie().net); for (var i in s) FIX[i].but = s[i]; return r; }
+function ouvre(id) {
+  taisToi(); if (MODE === "lecon" && OUV !== id) return; if (MODE === "lecon") return; OUV = id; var a = par(id), g = FIX[id].but, tx = NIV === 1 && a.simple ? a.simple : a.ok, h = "<div class='phase'><span>" + (MODE === "chasse" ? "Chasse au gaspillage" : "Exploration") + "</span><span></span></div><h2>" + a.titre + "</h2><p>" + a.pb + "</p>";
+  vue(a.piece);
+  if (MODE === "chasse" && !g) h += question(a.q, a.c, a.b || 0, tx, function (ok) { if (ok) { corrige(id); el("retro").insertAdjacentHTML("beforeend", phrase(id)); } }) + "<div class='pied'>" + bLis + "<button class='btn plein' data-a='bilan'>Retour à la maison</button></div>";
+  else { h += "<button class='inter laiton' role='switch' data-a='inter' aria-checked='" + !!g + "'><i></i><span>" + (g ? "On économise" : "On gaspille") + "</span></button><div id='retro' style='margin-top:14px'>" + (g ? "<div class='retro bon'>" + tx + "</div>" + phrase(id) : "") + "</div><div class='pied'>" + bLis + "<button class='btn plein' data-a='" + (MODE === "chasse" ? "bilan" : "ferme") + "'>Retour à la maison</button></div>"; }
+  montre(h); var p = pos3(a); setTimeout(function () { if (a.f || a.id === "lampe" || a.id === "thermopompe") loupeSur(p[0], p[1], p[2]); else range(); }, 30);
+}
+function clicMaison(x, y) { if (MODE === "lecon" || !voile.hidden) return; if (VUE !== "tout" && carte.hidden) { vue("tout"); return; } for (var k in zz) { var z = zz[k]; if (k === "dehors" || k === "palier" || k === "cave") continue; if (Math.abs(x - z.x) < z.w / 2 && y > z.y && y < z.y + z.h) { VUE === k ? 0 : vue(k); return; } } if (y > 6.4 && Math.abs(x) < 7) vue("toit"); else if (x > 6.9) vue("dehors"); else vue("tout"); }
+repMontre = function (a) { if (!voile.hidden || quiz) return false; if (MODE === "lecon") return a.id === OUV; if (carte.hidden || MODE === "chasse") return NIV !== 1 || a.n.indexOf(1) >= 0; return a.id === OUV; };
+/* --- billet de sortie --- */
+function billet() { quiz = {i:0, b:0, rate:false}; POWERc = 1; vue("tout"); range(); etat(); posee(); }
+function posee() {
+  taisToi(); var Q = LECONS[NIV].quiz, q = Q[quiz.i], h = "<div class='phase'><span>Billet de sortie</span><span>";
+  if (!q) { montre(h + "</span></div><h2>" + quiz.b + " sur " + Q.length + " du premier coup</h2><p>" + (quiz.b === Q.length ? "Excellent! Explique maintenant à quelqu’un de ta famille ce que tu as appris." : "Bon travail! Retourne voir la maison, puis reprends le billet.") + "</p><p><b>Mon engagement :</b> cette semaine, je choisis un geste et je l’essaie à la maison ou à l’école.</p><div class='pied'><button class='btn' data-a='quiz'>Reprendre</button><button class='btn plein' data-a='ferme'>Retour à la maison</button></div>"); return; }
+  quiz.rate = false; montre(h + (quiz.i + 1) + " de " + Q.length + "</span></div><h2>Qu’as-tu retenu?</h2>" + question(q[0], q[1], q[2], q[3], function (ok) { if (ok) { if (!quiz.rate) quiz.b++; carte.querySelector("[data-a=qsuiv]").disabled = false; } else quiz.rate = true; }) + "<div class='pied'>" + bLis + "<button class='btn plein' data-a='qsuiv' disabled>Suivant</button><button class='btn' data-a='ferme'>Quitter</button></div>");
+}
+carte.addEventListener("click", function (e) {
+  var b = e.target.closest("[data-a]"); if (!b) return; var a = b.getAttribute("data-a"), n = LECONS[NIV].etapes.length;
+  if (a === "ferme") ferme(); else if (a === "lis") lis(); else if (a === "prec") { etape--; joue(); } else if (a === "suiv") { if (etape < n - 1) { etape++; joue(); } else if (LECONS[NIV].etapes[etape].chasse) chasse(); else billet(); }
+  else if (a === "bilan") chasse(); else if (a === "quiz") billet(); else if (a === "qsuiv") { quiz.i++; posee(); } else if (a === "zero") { GASPIS.forEach(function (g) { applique(g.id, false); }); chasse(); }
+  else if (a === "inter") { applique(OUV, !FIX[OUV].but); etat(); var on = !!FIX[OUV].but, g = par(OUV); b.setAttribute("aria-checked", on); b.querySelector("span").textContent = on ? "On économise" : "On gaspille"; el("retro").innerHTML = on ? "<div class='retro bon'>" + (NIV === 1 && g.simple ? g.simple : g.ok) + "</div>" + phrase(OUV) : ""; }
+});
+/* --- coin de l'enseignant et fiche --- */
+var seul = false; try { seul = window.top === window.self; } catch (e) {}
+var SOURCES = [["Ressources naturelles Canada, Cahier d’information sur l’énergie 2025-2026 (usages résidentiels, données de 2022)", "https://information-energie.canada.ca/sites/default/files/2025-11/cahier-information-energie-2025-2026-section-4.pdf"], ["Ressources naturelles Canada, Thermostats intelligents (20 °C et 17 °C)", "https://ressources-naturelles.canada.ca/efficacite-energetique/efficacite-energetique-produits/equipement-de-chauffage-usage-residentiel/thermostats-connectes-ou-intelligents/15782"], ["Commission de l’énergie de l’Ontario, sources d’électricité en 2025 (en anglais)", "https://www.oeb.ca/sites/default/files/2025-supply-mix-data-update.pdf"], ["Ressources naturelles Canada, microréseau de la Première Nation Gull Bay", "https://ressources-naturelles.canada.ca/financement-partenariats/projet-microreseau-compenser-consommation-diesel-premiere-nation-gull-bay"], ["SIERE, le microréseau de Kiashke Zaaging Anishinaabek (en anglais)", "https://ieso.ca/Powering-Tomorrow/2018/Fully-integrated-microgrid-at-Gull-Bay-First-Nation-first-of-its-kind-in-Canada"]];
+function prof(page) {
+  taisToi(); var p = PROF[NIV], Lc = LECONS[NIV], fi = FICHES[NIV], h = "<div class='hautf'>" + [1, 4, 5, 6].map(function (n) { return "<button class='btn' data-n='" + n + "' aria-pressed='" + (n === NIV) + "'>" + LECONS[n].nom + "</button>"; }).join("") + "<button class='btn' data-f='1'>" + (page === "fiche" ? "Guide de l’enseignant" : "Fiche de l’élève") + "</button>" + (seul && page === "fiche" ? "<button class='btn' data-i='1'>Imprimer</button>" : "") + "<button class='btn plein' data-x='1'>Fermer</button></div>";
+  if (page === "fiche") { h += "<div class='eleve'><p>Nom : ______________________________ &nbsp; Date : ________________</p><h2>" + fi.ti + "</h2><section><table><tr>" + fi.tab.map(function (t) { return "<th>" + t + "</th>"; }).join("") + "</tr>"; for (var i = 0; i < fi.n; i++) h += "<tr>" + fi.tab.map(function () { return "<td></td>"; }).join("") + "</tr>"; h += "</table></section>" + fi.q.map(function (q, i) { return "<section><p><b>" + (i + 1) + ". " + q + "</b></p>" + (NIV === 1 ? "<div style='height:190px;border:2px solid #876;border-radius:12px'></div>" : "<div class='li'></div><div class='li'></div><div class='li'></div>") + "</section>"; }).join("") + "</div>"; }
+  else h += "<h2>" + Lc.titre + "</h2><p>" + Lc.nom + " · Sciences et technologie (Ontario, 2022) · environ " + (NIV === 1 ? "30" : NIV === 4 ? "35" : "50 à 60") + " minutes, ou deux courtes séances</p><h3>Contenus du curriculum</h3><dl>" + p.cur.map(function (c) { return "<dt>" + c[0] + "</dt><dd>" + c[1] + "</dd>"; }).join("") + "</dl><h3>Critères de réussite</h3><ul>" + p.crit.map(function (c) { return "<li>" + c + "</li>"; }).join("") + "</ul><h3>Déroulement</h3><ol><li><b>Avant (5 min).</b> Demander : « Qu’est-ce qui utilise de l’énergie dans ta maison? » Noter les réponses.</li><li><b>Je fais.</b> Projeter la leçon et penser à voix haute devant chaque pièce.</li><li><b>Nous faisons.</b> Répondre ensemble. Faire justifier chaque choix avant de toucher l’écran.</li><li><b>Tu fais.</b> " + (NIV === 4 ? "Inventaire des sources de lumière de la classe, avec la fiche de l’élève." : "Chasse au gaspillage en dyades, avec la fiche de l’élève.") + "</li><li><b>Après (5 min).</b> Billet de sortie, puis engagement personnel.</li></ol><h3>Pour discuter</h3><ul>" + p.dis.map(function (c) { return "<li>" + c + "</li>"; }).join("") + "</ul><h3>Idée fausse à surveiller</h3><p>" + p.err + "</p><h3>Les autres années</h3><p>L’énergie est au cœur du programme en 1re (domaine C), en 5e (domaine E) et en 6e année (domaine C). En 4e, le lien passe par la lumière et la chaleur. En 2e et en 3e, aucun domaine de sciences ne porte sur l’énergie : la version de 1re année peut servir de réinvestissement.</p><h3>À propos des chiffres</h3><p>Le compteur représente une maison modèle, chauffée à l’électricité, pendant une journée froide d’hiver. Les économies sont des ordres de grandeur calculés pour la leçon; elles varient selon la maison. Avec sensibilité : toutes les familles ne peuvent pas rénover, et plusieurs gestes sont gratuits.</p><h3>Sources</h3><ul>" + SOURCES.map(function (s) { return "<li><a href='" + s[1] + "' target='_blank' rel='noopener'>" + s[0] + "</a></li>"; }).join("") + "</ul>";
+  el("feuille").innerHTML = h; voile.hidden = false; voile.scrollTop = 0; voile.setAttribute("data-p", page || "guide");
+}
+voile.addEventListener("click", function (e) { var b = e.target.closest("button"), p = voile.getAttribute("data-p"); if (!b) { if (e.target === voile) voile.hidden = true; return; } if (b.hasAttribute("data-x")) voile.hidden = true; else if (b.hasAttribute("data-n")) { niveau(+b.getAttribute("data-n")); prof(p); } else if (b.hasAttribute("data-f")) prof(p === "fiche" ? "guide" : "fiche"); else window.print(); });
+window.addEventListener("keydown", function (e) { if (e.key === "Escape") { if (!voile.hidden) voile.hidden = true; else if (!carte.hidden) ferme(); else vue("tout"); } });
+function niveau(n) { var ch = n !== NIV; NIV = n; el("niveaux").innerHTML = [1, 4, 5, 6].map(function (k) { return "<button class='pil' data-n='" + k + "' aria-pressed='" + (k === n) + "'>" + LECONS[k].nom + "</button>"; }).join(""); if (ch && !carte.hidden) { if (MODE === "lecon") lecon(); else if (MODE === "chasse") chasse(); else ferme(); } }
+el("niveaux").onclick = function (e) { var b = e.target.closest("button"); if (b) niveau(+b.getAttribute("data-n")); };
+el("bLecon").onclick = lecon; el("bChasse").onclick = function () { quiz = null; chasse(); }; el("bProf").onclick = function () { prof("guide"); };
+el("bLoupe").onclick = function () { lp.on = lp.on ? 0 : 1; etat(); }; el("bJour").onclick = function () { JOURc = JOURc ? 0 : 1; etat(); }; el("bSaison").onclick = function () { SAISONc = SAISONc ? 0 : 1; etat(); };
+el("bPlein").onclick = function () { var d = document, r = d.documentElement; if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; } var f = r.requestFullscreen || r.webkitRequestFullscreen; if (f) { var p = f.call(r); if (p && p.catch) p.catch(function () {}); } };
+document.addEventListener("fullscreenchange", function () { el("bPlein").textContent = document.fullscreenElement ? "Quitter le plein écran" : "Plein écran"; });
+window.addEventListener("resize", taille); taille(); niveau(5); etat(); lp.x = lp.bx; lp.y = lp.by;
+el("attente").style.opacity = 0; setTimeout(function () { el("attente").hidden = true; }, 850); requestAnimationFrame(boucle);
+window.MB = {anime:anime, dessine:dessine, R:R, lp:lp, ouvre:ouvre, vue:vue, energie:energie, FIX:FIX, applique:applique, manuel:function (v) { MANUEL = v; }, jour:function (j, s) { JOURc = JOUR = j; SAISONc = SAISON = s; etat(); }, niveau:niveau, prof:prof, loupeSur:loupeSur, gain:gain};
+}
+function erreur(m) { document.getElementById("attTxt").textContent = m; }
+(function () { var fait = false; function go() { if (fait) return; fait = true; if (!window.THREE) { erreur("La bibliothèque 3D n’a pas pu se charger. Vérifie la connexion Internet."); return; } setTimeout(function () { try { demarrer(); } catch (e) { console.error(e); erreur("La maison 3D ne peut pas s’afficher sur cet appareil."); } }, 30); } var f = document.fonts; if (f && f.load) Promise.all([f.load("700 40px Josefin Sans", "MAISON"), f.load("800 40px Nunito", "20")]).then(go, go); setTimeout(go, 2500); })();
+</script></body></html>

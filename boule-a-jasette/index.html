@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<title>La boule à jasette</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="description" content="Outil de discussion pour la classe, en français. On secoue une boule noire laquée très réaliste; elle se retourne et un dé remonte dans l'encre avec un sujet de discussion. 96 sujets pour la 1re à la 6e année, six thèmes, des questions de relance. Fond de papier coloré, style photo de studio. Dans l'esprit des boules à secouer qui répondent aux questions.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Une seule ambiance : studio photo, papier coloré, objet noir laqué. La couleur du papier suit le thème du sujet. */
+:root{color-scheme:light;--papier:#f4b942;--encre:#1b1524;--ivoire:#fff8e8}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--papier);color:var(--encre);font:700 17px/1.45 Nunito,"Trebuchet MS",sans-serif;transition:background .9s}
+button{font:800 17px/1.1 Nunito,"Trebuchet MS",sans-serif;color:var(--encre);min-height:54px;padding:0 20px;border:0;border-radius:27px;background:rgba(255,255,255,.5);cursor:pointer;touch-action:manipulation}
+button:hover{background:rgba(255,255,255,.75)}
+button:focus-visible,canvas:focus-visible{outline:4px solid var(--encre);outline-offset:3px}
+canvas:focus-visible{outline-offset:-6px}
+button[aria-pressed="true"]{background:var(--encre);color:var(--ivoire)}
+.fort{background:var(--encre);color:var(--ivoire)}
+.fort:hover{background:#3a2d4c}
+[hidden]{display:none!important}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#scene.tient{cursor:grabbing}
+#secours{position:fixed;inset:0;margin:auto;width:46vmin;height:46vmin;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff 0 4%,#6a6472 9%,#17121d 38%,#050308 80%);box-shadow:0 5vmin 6vmin rgba(40,20,0,.4);pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="../commun/declic.css?v=2">
+</head>
+<body>
+<canvas id="scene" tabindex="0" role="button" aria-label="Boule à secouer. Fais-la glisser dans tous les sens, ou appuie sur la barre d'espace."></canvas>
+<div id="secours" hidden></div>
+
+<style>
+header{position:fixed;inset:0 0 auto 0;padding:16px 22px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;pointer-events:none}
+header>*{pointer-events:auto}
+h1{font:400 clamp(24px,2.6vw,40px)/1 "Lilita One",Nunito,sans-serif;margin:0 auto 0 0;pointer-events:none}
+@media(max-width:700px){header{padding:10px 12px;gap:6px}h1{width:100%;font-size:26px}header button{font-size:15px;padding:0 13px;flex:1 1 auto}}
+</style>
+<header>
+  <h1>La boule à jasette</h1>
+  <button id="n1" type="button" aria-pressed="false">1re à 3e</button>
+  <button id="n2" type="button" aria-pressed="true">4e à 6e</button>
+  <button id="reglages" type="button">Thèmes et conseils</button>
+  <button id="son" type="button" aria-pressed="false">Couper le son</button>
+  <button id="plein" type="button">Plein écran</button>
+</header>
+
+<style>
+#sujet{position:fixed;left:54%;right:5%;top:50%;transform:translateY(-50%);pointer-events:none;opacity:0;visibility:hidden}
+#sujet.vu{opacity:1;visibility:visible;transition:opacity .6s}
+#sujet button{pointer-events:auto}
+#theme{margin:0 0 .5em;font-size:clamp(16px,1.5vw,24px);font-weight:800}
+#question{margin:0;font-weight:900;font-size:clamp(23px,min(3.5vw,6.2vh),68px);line-height:1.16;text-wrap:balance}
+#relances{list-style:none;margin:1.1em 0 0;padding:0;font-size:clamp(17px,min(2vw,3.6vh),36px);line-height:1.3}
+#relances li{padding:.45em 0;border-top:2px solid rgba(27,21,36,.28)}
+#actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:1.4em}
+#bas{position:fixed;left:0;right:0;bottom:max(20px,3vh);text-align:center;pointer-events:none;padding:0 16px}
+#bas button{pointer-events:auto;font-size:20px;min-height:60px;padding:0 30px;border-radius:30px}
+#indice{margin:0 0 12px;font-size:clamp(17px,1.7vw,26px);font-weight:800;min-height:1.4em}
+body.montre #bas,body.tourne #bas{display:none}
+body.debout #sujet{left:18px;right:18px;top:auto;bottom:18px;transform:none;text-align:center}
+body.debout #actions{justify-content:center;margin-top:.9em}
+body.debout #relances{margin-top:.6em}
+body.debout #question{font-size:clamp(20px,min(5.6vw,3.6vh),44px)}
+body.grand header button:not(#plein),body.grand h1{display:none}
+body.grand header{justify-content:flex-end}
+</style>
+<section id="sujet" aria-live="polite">
+  <p id="theme"></p>
+  <p id="question"></p>
+  <ul id="relances"></ul>
+  <div id="actions">
+    <button id="relance" type="button">Une relance</button>
+    <button id="encore" class="fort" type="button">Secouer encore</button>
+  </div>
+</section>
+<div id="bas">
+  <p id="indice" aria-live="polite">Attrape la boule et brasse-la, puis lâche-la.</p>
+  <button id="secouer" class="fort" type="button">Secouer pour moi</button>
+</div>
+
+<style>
+dialog{border:0;border-radius:26px;padding:26px 28px;width:min(660px,calc(100vw - 28px));max-height:calc(100% - 28px);overflow:auto;background:var(--ivoire);color:var(--encre)}
+dialog::backdrop{background:rgba(27,21,36,.55)}
+dialog h2{font:400 30px/1.05 "Lilita One",Nunito,sans-serif;margin:0 0 12px}
+dialog h3{font-size:19px;font-weight:900;margin:22px 0 4px}
+dialog p,dialog ol{margin:0 0 8px;font-weight:600}
+dialog ol{padding-left:1.3em}
+#listeThemes{display:flex;flex-wrap:wrap;gap:8px}
+#listeThemes button{border:3px solid var(--encre);background:transparent;opacity:.6}
+#listeThemes button[aria-pressed="true"]{background:var(--c);color:var(--encre);opacity:1}
+#compte{margin-top:10px}
+</style>
+<dialog id="panneau" aria-labelledby="titrePanneau">
+  <h2 id="titrePanneau">Thèmes et conseils</h2>
+  <p>Touche un thème pour le mettre dans la boule ou l'enlever.</p>
+  <div id="listeThemes"></div>
+  <p id="compte" aria-live="polite"></p>
+  <button id="mouvement" type="button" hidden>Activer la secousse de l'appareil</button>
+  <h3>Pour animer la discussion</h3>
+  <ol>
+    <li>Laissez de 20 à 30 secondes de réflexion en silence.</li>
+    <li>Les élèves échangent à deux, puis partagent avec le groupe.</li>
+    <li>Utilisez une relance quand la discussion s'essouffle.</li>
+  </ol>
+  <h3>Liens avec les programmes</h3>
+  <p>Ontario, français (2023), attente B1, Communication orale et non verbale : écoute efficace (B1.1), intentions et stratégies (B1.3), choix de mots et syntaxe (B1.5).</p>
+  <p>Québec, français, langue d'enseignement, primaire : compétence Communiquer oralement.</p>
+  <button id="fermer" class="fort" type="button">Fermer</button>
+</dialog>
+
+<script id="fs" type="x-shader/x-fragment">
+precision highp float;
+uniform vec2 uCentre; uniform float uS; uniform float uT;
+uniform vec3 uPos; uniform mat3 uRot; uniform mat3 uDe; uniform vec3 uDePos;
+uniform vec3 uPapier; uniform float uMousse;
+uniform vec4 uBulle[10];
+uniform sampler2D uTexte; uniform sampler2D uEmbleme;
+
+const float ZV=.76;      /* plan du hublot */
+const float RV=.60;      /* rayon du verre */
+const float RC=.53;      /* rayon du pentagone */
+const float HD=.7017;    /* demi-épaisseur du dé à 12 faces */
+const vec3 CLE=vec3(-.4657,.8009,.3763);
+
+float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+float bruit(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
+float fbm(vec2 p){ return .5*bruit(p)+.3*bruit(p*2.1+7.)+.2*bruit(p*4.3+3.); }
+
+/* Papier de studio : ombre douce de la lampe + occlusion au contact */
+vec3 sol(vec3 g){
+  vec3 oc=g-uPos; float b=dot(oc,CLE), d2=dot(oc,oc);
+  float dp=sqrt(max(d2-b*b,0.)), ta=max(-b,0.);
+  float w=.10+.17*ta;
+  float s=mix(1.,smoothstep(1.-w,1.+w,dp),smoothstep(-.1,.5,-b));
+  float l=sqrt(d2); float ao=1.-clamp(max(-oc.y/l,0.)/max(d2,1.),0.,1.);
+  vec3 ombre=mix(uPapier*uPapier*.55,vec3(1.)*uPapier,s);
+  float chute=1.-.012*dot(g.xz-vec2(-1.5,1.),g.xz-vec2(-1.5,1.));
+  return ombre*(.42+.60*ao)*clamp(chute,.72,1.);
+}
+vec3 mur(vec3 d){ return uPapier*(.93+.10*smoothstep(.3,-.1,d.y)); }
+vec3 decor(vec3 ro,vec3 rd){
+  vec3 m=mur(rd);
+  if(rd.y<-.001){ vec3 g=ro+rd*((-1.-ro.y)/rd.y); return mix(sol(g),m,smoothstep(1.,-9.,g.z)); }
+  return m;
+}
+/* Ce que la laque reflète : fenêtre à carreaux, bande lumineuse, plafond, pièce sombre derrière la caméra */
+vec3 piece(vec3 p,vec3 d){
+  vec3 c;
+  if(d.y<-.02){
+    vec3 g=p+d*((-1.-p.y)/d.y);
+    float loin=smoothstep(3.,16.,length(g.xz));
+    c=mix(sol(g),uPapier*.45,loin);
+    c=mix(c,c*.55,smoothstep(1.,7.,g.z));
+  } else {
+    c=mix(uPapier*.55,uPapier*.20+vec3(.03),smoothstep(-.25,.55,d.z));
+    c=mix(c,vec3(.75,.72,.68),smoothstep(.62,.98,d.y)*.8);
+  }
+  vec3 L=normalize(vec3(-.62,.66,.72)); float k=dot(d,L);
+  if(k>0.){
+    vec3 X=normalize(cross(vec3(0,1,0),L)), Y=cross(L,X);
+    vec2 q=vec2(dot(d,X),dot(d,Y))/k;
+    float m=smoothstep(.40,.375,abs(q.x))*smoothstep(.52,.495,abs(q.y));
+    m*=smoothstep(.014,.028,abs(q.x));
+    m*=smoothstep(.014,.028,abs(abs(q.y)-.17));
+    c+=m*vec3(13.,13.4,14.2)*(.75+.5*(q.y+.5));
+  }
+  vec3 L2=normalize(vec3(.93,.22,.22)); k=dot(d,L2);
+  if(k>0.){
+    vec3 X=normalize(cross(vec3(0,1,0),L2)), Y=cross(L2,X);
+    vec2 q=vec2(dot(d,X),dot(d,Y))/k;
+    c+=smoothstep(.16,.02,abs(q.x))*smoothstep(1.,.6,abs(q.y))*vec3(5.,4.6,4.);
+  }
+  return c;
+}
+float fresnel(float c,float f0){ return f0+(1.-f0)*pow(1.-clamp(c,0.,1.),5.); }
+
+vec3 axe(int i){
+  if(i==0) return vec3(0.,0.,1.);
+  float a=-1.5707963+1.2566371*float(i-1);
+  return vec3(.8944272*cos(a),.8944272*sin(a),.4472136);
+}
+/* Dodécaèdre : six paires de plans parallèles */
+float de(vec3 o,vec3 d,out vec3 n,out float face,out float quel){
+  float tn=-1e5,tf=1e5; n=vec3(0.,0.,1.); face=0.; quel=0.;
+  for(int i=0;i<6;i++){
+    vec3 a=axe(i); float x=dot(a,o),y=dot(a,d);
+    if(abs(y)<1e-5) y=1e-5;
+    float s=sign(y), t1=(-HD*s-x)/y, t2=(HD*s-x)/y;
+    if(t1>tn){ tn=t1; n=-a*s; face=(i==0&&s<0.)?1.:0.; quel=float(i); }
+    tf=min(tf,t2);
+  }
+  return (tn<tf&&tf>0.)?max(tn,0.):-1.;
+}
+
+/* Intérieur : encre qui absorbe, dé en résine ivoire, bulles */
+vec3 interieur(vec3 o,vec3 d,vec3 Lo){
+  vec3 od=(o-uDePos)*uDe, dd=d*uDe;   /* v*M = transpose(M)*v */
+  vec3 n; float f,quel; float t=de(od,dd,n,f,quel);
+  vec3 encre=vec3(.012,.050,.21)*(.75+.7*smoothstep(-.6,.6,o.y));
+  float fin=1.2; vec3 fond=vec3(.0);
+  if(t>=0.){
+    vec3 h=od+dd*t; vec3 a2=vec3(0.); float arete=0.;
+    for(int i=0;i<6;i++){ if(abs(float(i)-quel)<.5) continue;
+      vec3 a=axe(i); float v=dot(a,h), w=smoothstep(HD-.022,HD,abs(v));
+      a2+=a*sign(v)*w; arete=max(arete,w); }
+    vec3 nn=normalize(uDe*(n+a2*.8));
+    vec3 base=vec3(1.,.93,.78)*(1.-.28*arete)*mix(.55,1.,f);
+    if(f>.5){
+      vec2 uv=h.xy/RC*.5+.5;
+      float m=texture2D(uTexte,uv).r, m2=texture2D(uTexte,uv+vec2(-.0035,.0035)).r;
+      base=mix(base,vec3(.035,.022,.075),m);
+      base*=1.+.22*(1.-m)*(m2-m)*-1.;
+    }
+    float dif=.56+.66*max(dot(nn,Lo),0.);
+    fond=base*dif*(.97+.05*bruit(h.xy*40.));
+    float sp=pow(max(dot(reflect(d,nn),Lo),0.),24.); fond+=sp*.07;
+    fin=t;
+  }
+  vec3 T=exp(-fin*vec3(15.,10.,5.2));
+  vec3 c=fond*T+encre*(1.-T);
+  for(int i=0;i<10;i++){
+    vec4 B=uBulle[i]; if(B.w<.002) continue;
+    vec3 oc=o-B.xyz; float b=dot(oc,d),h=b*b-dot(oc,oc)+B.w*B.w;
+    if(h>0.){ float tb=-b-sqrt(h); if(tb>-.05&&tb<fin){
+      vec3 nb=(oc+d*tb)/B.w; float r=1.-abs(dot(nb,d));
+      c+=(pow(r,2.5)*vec3(.35,.5,.75)+smoothstep(.93,.98,dot(nb,Lo))*vec3(1.6)+.02)*exp(-max(tb,0.)*4.);
+    } }
+  }
+  if(uMousse>.01){
+    vec2 q=o.xy*4.+vec2(0.,-uT*.7);
+    float m=smoothstep(.35,.75,fbm(q+fbm(q*1.7+uT*.3)*1.6));
+    c=mix(c,vec3(.06,.17,.42),m*.8*uMousse);
+    for(int k=0;k<3;k++){            /* trois nappes de petites bulles rondes */
+      float e=9.+7.*float(k); vec2 g=o.xy*e+vec2(float(k)*3.7,-uT*(3.4-.6*float(k))); g.x+=.25*sin(g.y*.8+uT*2.);
+      vec2 id=floor(g), l=fract(g)-.5; float a=hash(id+float(k)*17.);
+      if(a<uMousse*.62){
+        l-=(vec2(hash(id+3.1),hash(id+8.7))-.5)*.5; float R=.09+.15*hash(id+5.3), rr=length(l)/R;
+        float an=smoothstep(.45,.95,rr)*smoothstep(1.1,.95,rr);
+        c+=an*vec3(.20,.32,.50)*(.5+.5*l.y/R)+smoothstep(.35,.1,length(l/R-vec2(-.35,.4)))*vec3(.7,.8,.9);
+      }
+    }
+  }
+  return c;
+}
+
+vec3 boule(vec3 ro,vec3 rd,out float couv){
+  vec3 oc=ro-uPos; float b=dot(oc,rd), d2=dot(oc,oc)-b*b;
+  float px=-b/uS; couv=1.-smoothstep(1.-px*1.2,1.+px*.3,sqrt(d2));
+  if(couv<=0.) return vec3(0.);
+  float h=sqrt(max(1.-d2,0.)); vec3 pw=oc+rd*(-b-h);
+  vec3 p=pw*uRot, d=rd*uRot;           /* monde vers boule */
+  vec3 Lo=CLE*uRot;
+  if(p.z>ZV){
+    float t=(ZV-p.z)/min(d.z,-1e-4); vec3 q=p+d*t; float r=length(q.xy);
+    if(d.z>0.||r>.6499){ if(d.z>0.||r>.70){ couv=0.; return vec3(0.); } r=.6499; }
+    vec3 qw=uPos+uRot*q; float bord=px*1.3;
+    /* anneau de laiton poli */
+    vec2 u=q.xy/max(r,1e-4); float s=clamp((r-(RV+.025))/.026,-1.,1.);
+    vec3 na=normalize(vec3(u*s*.95,sqrt(1.-.85*s*s)));
+    vec3 nw=uRot*na; vec3 laiton=vec3(.95,.66,.30)*min(piece(qw,reflect(rd,nw)),vec3(1.7))*.62+vec3(.05,.03,.012);
+    if(r>RV+bord) return laiton;
+    /* verre légèrement bombé + encre */
+    vec3 ng=uRot*normalize(vec3(q.xy*.42,1.));
+    vec3 di=refract(d,vec3(0.,0.,1.),.752);
+    vec3 c=interieur(q,di,Lo);
+    c*=mix(.35,1.,smoothstep(RV,RV-.09,r));      /* ombre du rebord */
+    c+=piece(qw,reflect(rd,ng))*fresnel(-dot(rd,ng),.035)*mix(.10,.8,smoothstep(.34,.58,r));
+    return mix(c,laiton,smoothstep(RV-bord,RV+bord,r));
+  }
+  vec3 n=pw; vec3 col=vec3(.010,.008,.014)*(.4+max(dot(n,CLE),0.));
+  float f0=.055;
+  if(p.z<0.){
+    float r=length(p.xy); float a=px*1.4;
+    if(r<.50){
+      vec4 e=texture2D(uEmbleme,vec2(p.x,-p.y)+.5);
+      vec3 iv=vec3(.90,.83,.68)*(.30+.72*max(dot(n,CLE),0.));
+      col=mix(col,mix(vec3(.012,.008,.02),iv,e.r),smoothstep(.44+a,.44-a,r));
+      float or=smoothstep(.013+a,.013,abs(r-.475));
+      vec3 lb=vec3(.95,.66,.30)*(piece(uPos+pw,reflect(rd,n))*.5+.05);
+      col=mix(col,lb,or);
+    }
+  }
+  /* traces de doigts et micro-rayures dans le vernis */
+  float voile=fbm(p.xy*3.+p.z*2.)*.5+.5*bruit(vec2(p.x*60.+p.y*9.,p.z*7.));
+  vec3 nr=normalize(n+(.0035)*vec3(bruit(p.yz*22.)-.5,bruit(p.zx*22.)-.5,bruit(p.xy*22.)-.5));
+  vec3 R=piece(uPos+pw,reflect(rd,nr));
+  float F=fresnel(-dot(rd,n),f0);
+  float halo=pow(max(dot(reflect(rd,n),normalize(vec3(-.62,.66,.72))),0.),14.);
+  return col+R*F*(.90+.10*voile)+halo*.035*voile;
+}
+
+void main(){
+  vec2 s=(gl_FragCoord.xy-uCentre)/uS;
+  vec3 ro=vec3(0.,.62,7.2), w=normalize(-ro), u=normalize(cross(w,vec3(0,1,0))), v=cross(u,w);
+  vec3 rd=normalize(s.x*u+s.y*v+w);
+  vec3 c=decor(ro,rd);
+  float k; vec3 bo=boule(ro,rd,k);
+  c=mix(c,bo,k);
+  vec3 haut=.82+.18*(1.-exp(-(c-.82)/.18));
+  c=mix(c,haut,step(.82,c));
+  c=mix(c*12.92,1.055*pow(max(c,1e-5),vec3(1./2.4))-.055,step(.0031,c));
+  c+=(hash(gl_FragCoord.xy+fract(uT)*61.)-.5)*.014;   /* grain photo */
+  gl_FragColor=vec4(c,1.);
+}
+</script>
+
+<script>
+/* ---------- Les sujets : [thème, niveau, mots sur le dé, question, relance, relance] ----------
+   Niveau 1 = 1re à 3e année, niveau 2 = 4e à 6e année. Ajoute une ligne pour ajouter un sujet. */
+var THEMES = {
+  imaginer: { nom: "Imagine un peu", c: "#f4b942" },
+  toi: { nom: "Parle-nous de toi", c: "#f2937a" },
+  choisir: { nom: "Choisis ton camp", c: "#86cdb6" },
+  monde: { nom: "Le monde autour", c: "#8cc4ea" },
+  drole: { nom: "Idées folles", c: "#f3a3c4" },
+  ecole: { nom: "La vie à l'école", c: "#c6d368" }
+};
+var SUJETS = [
+["imaginer",1,"Voler","Si tu pouvais voler, où irais-tu en premier?","Qui amènerais-tu avec toi?","Que verrais-tu de là-haut?"],
+["imaginer",1,"Tout petit","Si tu étais petit comme une fourmi, que ferais-tu dans la classe?","Qu'est-ce qui te ferait peur?","Où dormirais-tu?"],
+["imaginer",1,"Une porte magique","Tu trouves une porte magique dans la cour. Qu'y a-t-il derrière?","Est-ce que tu entres? Pourquoi?","Quel est le mot de passe?"],
+["imaginer",1,"Ton dragon","Si tu avais un petit dragon, comment t'en occuperais-tu?","Comment s'appellerait-il?","Que mangerait-il?"],
+["imaginer",1,"Sous la mer","Si tu vivais sous la mer, à quoi ressemblerait ta maison?","Qui seraient tes voisins?","À quoi jouerais-tu?"],
+["imaginer",1,"Une fête","Si tu inventais une nouvelle fête, qu'est-ce qu'on fêterait?","Que mangerait-on ce jour-là?","Qui serait invité?"],
+["imaginer",1,"Les jouets vivants","Que font les jouets la nuit, quand tout le monde dort?","Lequel est le chef?","Que font-ils quand tu te réveilles?"],
+["imaginer",1,"Ta planète","Tu découvres une nouvelle planète. Comment est-elle?","Quel nom lui donnes-tu?","Qui y habite?"],
+["imaginer",2,"Une journée invisible","Si tu étais invisible pendant une journée, que ferais-tu?","Qu'est-ce que tu refuserais de faire, même invisible?","Au bout de combien de temps voudrais-tu qu'on te voie?"],
+["imaginer",2,"La machine du temps","Si tu pouvais visiter une époque pendant une heure, laquelle choisirais-tu?","Quelle question poserais-tu aux gens de cette époque?","Que cacherais-tu pour ne pas te faire remarquer?"],
+["imaginer",2,"Le 8e jour","Si la semaine avait un huitième jour, à quoi servirait-il?","Comment s'appellerait-il?","Faudrait-il une règle spéciale ce jour-là?"],
+["imaginer",2,"Une île déserte","Ta classe échoue sur une île déserte. Quelle est la première chose à faire?","Qui prend les décisions, et comment?","Quel talent d'un camarade serait le plus utile?"],
+["imaginer",2,"Parler aux animaux","Si tu pouvais parler à une seule espèce animale, laquelle choisirais-tu?","Que lui demanderais-tu en premier?","Que penserait-elle des humains?"],
+["imaginer",2,"Ta ville","Si tu dessinais une ville toute neuve, qu'y mettrais-tu en premier?","Comment les gens s'y déplaceraient-ils?","Qu'est-ce qui n'existerait pas dans ta ville?"],
+["imaginer",2,"Un nouveau sens","Si tu pouvais avoir un sixième sens, que percevrais-tu?","Quand voudrais-tu pouvoir l'éteindre?","Est-ce que tu en parlerais aux autres?"],
+["imaginer",2,"Lettre du futur","Tu reçois une lettre de toi à 30 ans. Que te dit-elle?","Voudrais-tu vraiment la lire? Pourquoi?","Que lui répondrais-tu?"],
+
+["toi",1,"Ce qui te fait rire","Qu'est-ce qui te fait rire très fort?","Qui te fait rire le plus souvent?","Raconte la dernière fois."],
+["toi",1,"Ton endroit préféré","Quel est ton endroit préféré?","Qu'est-ce que tu y entends?","Avec qui aimes-tu y aller?"],
+["toi",1,"Un grand courage","Raconte un moment où tu as eu du courage.","Qu'est-ce qui t'a aidé?","Comment te sentais-tu après?"],
+["toi",1,"Tu sais faire","Qu'est-ce que tu sais bien faire?","Comment l'as-tu appris?","À qui pourrais-tu le montrer?"],
+["toi",1,"Un bon ami","Qu'est-ce qu'un bon ami fait pour toi?","Et toi, que fais-tu pour tes amis?","Peut-on avoir plusieurs meilleurs amis?"],
+["toi",1,"Ton plat préféré","Si tu pouvais manger une seule chose toute la semaine, ce serait quoi?","Sais-tu comment on la prépare?","En aurais-tu assez à la fin?"],
+["toi",1,"Quand tu es fâché","Qu'est-ce qui t'aide à te calmer quand tu es fâché?","Est-ce que ça marche toujours?","Que peut faire un ami pour t'aider?"],
+["toi",1,"Ton trésor","Quel objet est un trésor pour toi?","D'où vient-il?","Où le gardes-tu?"],
+["toi",2,"Une fierté","De quoi es-tu fier, même si personne ne l'a remarqué?","Qu'est-ce qui a été difficile?","Est-ce important que les autres le voient?"],
+["toi",2,"Une erreur utile","Raconte une erreur qui t'a appris quelque chose.","Que ferais-tu autrement aujourd'hui?","Pourquoi est-ce gênant de parler de ses erreurs?"],
+["toi",2,"Un conseil en or","Quel est le meilleur conseil qu'on t'a donné?","Qui te l'a donné?","L'as-tu suivi tout de suite?"],
+["toi",2,"Ta chanson","Quelle chanson te met de bonne humeur, et pourquoi?","À quel moment l'écoutes-tu?","Une chanson triste peut-elle faire du bien?"],
+["toi",2,"Tu as changé d'idée","Raconte une fois où tu as changé d'idée sur quelque chose.","Qu'est-ce qui t'a convaincu?","Est-ce une force de changer d'idée?"],
+["toi",2,"Une personne inspirante","Qui t'inspire dans ta vie de tous les jours?","Quelle qualité voudrais-tu lui emprunter?","Et toi, qui pourrais-tu inspirer?"],
+["toi",2,"Apprendre à fond","Si tu pouvais devenir expert en une chose, que choisirais-tu?","Par quoi commencerais-tu demain?","À qui cela servirait-il?"],
+["toi",2,"Une tradition","Quelle tradition ou habitude aimerais-tu garder toute ta vie?","D'où vient-elle?","Qu'est-ce que tu y ajouterais?"],
+
+["choisir",1,"Chat ou chien?","Préfères-tu vivre avec un chat ou avec un chien?","Donne une bonne raison.","Qu'est-ce que l'autre animal a de mieux?"],
+["choisir",1,"Neige ou plage?","Préfères-tu une journée dans la neige ou une journée à la plage?","Que ferais-tu en premier?","Qu'apporterais-tu?"],
+["choisir",1,"Le jour ou la nuit?","Préfères-tu le jour ou la nuit?","Que peut-on faire seulement la nuit?","Quels animaux sont de ton avis?"],
+["choisir",1,"Géant ou minuscule?","Préfères-tu être géant ou minuscule?","Qu'est-ce qui serait difficile?","Où habiterais-tu?"],
+["choisir",1,"Livre ou film?","Préfères-tu une histoire dans un livre ou dans un film?","Où vois-tu le mieux les personnages?","Quelle histoire existe dans les deux?"],
+["choisir",1,"Dedans ou dehors?","Préfères-tu jouer dedans ou dehors?","Et quand il pleut?","Quel jeu marche aux deux endroits?"],
+["choisir",1,"Sucré ou salé?","Préfères-tu le sucré ou le salé?","Peut-on mélanger les deux?","Que mangerais-tu au déjeuner?"],
+["choisir",1,"Seul ou en groupe?","Préfères-tu jouer seul ou en groupe?","Quand est-ce que ça change?","Comment inviter quelqu'un qui est seul?"],
+["choisir",2,"Passé ou futur?","Préfères-tu visiter le passé ou le futur?","Que risques-tu de découvrir?","Voudrais-tu pouvoir y changer quelque chose?"],
+["choisir",2,"Vérité ou gentillesse?","Vaut-il mieux dire toute la vérité ou éviter de blesser quelqu'un?","Peut-on faire les deux à la fois?","Donne un exemple où c'est difficile."],
+["choisir",2,"Très fort ou très sage?","Préfères-tu être la personne la plus forte ou la plus sage du monde?","De laquelle le monde a-t-il le plus besoin?","Comment devient-on sage?"],
+["choisir",2,"Gagner ou s'amuser?","Dans un jeu, qu'est-ce qui compte le plus : gagner ou s'amuser?","Est-ce pareil dans un vrai tournoi?","Que dirais-tu à un mauvais perdant?"],
+["choisir",2,"Ville ou campagne?","Préfères-tu vivre au centre d'une grande ville ou au milieu de la campagne?","Qu'est-ce qui te manquerait?","Où serait-il plus facile de se faire des amis?"],
+["choisir",2,"Océan ou espace?","Vaut-il mieux explorer le fond des océans ou l'espace?","Que pourrait-on y trouver d'utile?","Lequel est le plus dangereux?"],
+["choisir",2,"Un don ou l'effort?","Préfères-tu avoir un grand talent ou une grande persévérance?","Peut-on réussir avec un seul des deux?","Lequel se développe?"],
+["choisir",2,"Tout savoir?","Voudrais-tu connaître la réponse à toutes les questions?","Que resterait-il à découvrir?","Quelle question garderais-tu sans réponse?"],
+
+["monde",1,"Les nuages","À quoi ressemblent les nuages que tu vois?","De quoi sont-ils faits, à ton avis?","Que ferais-tu sur un nuage?"],
+["monde",1,"Aider la Terre","Que peux-tu faire pour prendre soin de la Terre?","Que fais-tu déjà?","Qui peut t'aider?"],
+["monde",1,"Les saisons","Quelle saison garderais-tu toute l'année?","Que perdrait-on sans les autres?","Que font les animaux pendant cette saison?"],
+["monde",1,"Un métier","Quel métier te semble le plus important?","Que se passerait-il si personne ne le faisait?","Voudrais-tu l'essayer?"],
+["monde",1,"Dire bonjour","De combien de façons peut-on dire bonjour?","Peut-on le dire sans parler?","Dans quelles langues le sais-tu?"],
+["monde",1,"Les arbres","À quoi servent les arbres?","Qui habite dans un arbre?","Que dirait un très vieil arbre?"],
+["monde",1,"Sans électricité","Que ferait-on pendant une soirée sans électricité?","Comment ferait-on de la lumière?","Est-ce que ce serait amusant?"],
+["monde",1,"Ton quartier","Que montrerais-tu à un visiteur dans ton quartier?","Quel est l'endroit le plus joli?","Qu'est-ce qui manque?"],
+["monde",2,"Sans Internet","À quoi ressemblerait une semaine sans Internet?","Qu'est-ce qui deviendrait plus difficile?","Qu'est-ce qui deviendrait meilleur?"],
+["monde",2,"La plus belle invention","Quelle invention a le plus changé la vie des gens?","De laquelle pourrait-on se passer?","Quelle invention manque encore?"],
+["monde",2,"Vivre en français","Où entends-tu du français en dehors de l'école?","Qu'est-ce que cela change de parler plus d'une langue?","Comment ferais-tu aimer le français à quelqu'un?"],
+["monde",2,"Robots au travail","Quels métiers ne devrait-on jamais confier à un robot?","Qu'est-ce qu'un humain fait de mieux?","Quel travail lui donnerais-tu tout de suite?"],
+["monde",2,"Un seul geste","Si tout le monde sur Terre faisait un même geste aujourd'hui, lequel choisirais-tu?","Comment convaincrais-tu les gens?","Que verrait-on changer en premier?"],
+["monde",2,"L'eau","Comment ta journée changerait-elle si tu avais seulement un seau d'eau?","Pour quoi l'utiliserais-tu en premier?","Où gaspille-t-on de l'eau sans le voir?"],
+["monde",2,"Vraie ou fausse nouvelle?","Comment sais-tu qu'une nouvelle est vraie?","À qui fais-tu confiance, et pourquoi?","Que faire quand on a partagé une fausse nouvelle?"],
+["monde",2,"Une capsule","Quels trois objets mettrais-tu dans une capsule à ouvrir dans 100 ans?","Que raconteraient-ils sur nous?","Lequel ferait rire les gens du futur?"],
+
+["drole",1,"Des pieds géants","Que ferais-tu avec des pieds géants?","Où trouverais-tu des souliers?","À quel sport serais-tu bon?"],
+["drole",1,"Il pleut des crêpes","Un matin, il pleut des crêpes. Que fais-tu?","Et s'il neigeait du sucre?","Qui nettoie la rue?"],
+["drole",1,"Une vache en classe","Une vache entre dans la classe. Que se passe-t-il?","Où va-t-elle s'asseoir?","Que veut-elle apprendre?"],
+["drole",1,"Parler en chantant","Si on devait toujours chanter pour parler, comment serait ta journée?","Comment demanderais-tu du lait?","Montre-nous!"],
+["drole",1,"Ton nez clignote","Si ton nez clignotait, à quel moment le ferait-il?","À quoi cela serait-il utile?","De quelle couleur serait-il?"],
+["drole",1,"Une licorne au lunch","Une licorne vient dîner avec toi. Que lui sers-tu?","De quoi parlez-vous?","Où range-t-elle sa corne?"],
+["drole",1,"Tout à l'envers","Et si on faisait la journée à l'envers?","Par quoi commencerait-on?","Quand mettrait-on son pyjama?"],
+["drole",1,"Des cheveux magiques","Si tes cheveux changeaient de couleur avec ton humeur, de quelle couleur seraient-ils maintenant?","Et quand tu es surpris?","Est-ce que tu porterais un chapeau?"],
+["drole",2,"Gravité en pause","La gravité s'arrête cinq minutes par jour. Que faut-il prévoir?","Que faire de la soupe?","Quel sport inventerais-tu?"],
+["drole",2,"Le chat président","Un chat devient chef du pays. Quelle est sa première loi?","Qui seraient ses conseillers?","Que diraient les chiens?"],
+["drole",2,"La plus mauvaise idée","Quelle serait la pire invention du monde?","Essaie de nous la vendre quand même.","À qui pourrait-elle servir malgré tout?"],
+["drole",2,"Objets bavards","Si les objets de ta chambre parlaient, lequel se plaindrait le plus?","Que dirait ton sac à dos?","Lequel garderait tes secrets?"],
+["drole",2,"Superpouvoir inutile","Quel serait le superpouvoir le plus inutile?","Trouve une situation où il sauverait la journée.","Quel serait ton nom de héros?"],
+["drole",2,"Un légume vedette","Un brocoli devient une vedette. Comment est-ce arrivé?","Quelle est sa chanson la plus connue?","Qui est jaloux de lui?"],
+["drole",2,"Un extraterrestre visite","Un extraterrestre te demande à quoi sert une cravate. Que réponds-tu?","Quel autre objet serait dur à expliquer?","Que rapporterait-il chez lui?"],
+["drole",2,"Monde sans chaises","Les chaises n'ont jamais existé. À quoi ressemble notre vie?","Comment mange-t-on au restaurant?","Qu'aurait-on inventé à la place?"],
+
+["ecole",1,"La récré parfaite","À quoi ressemble la récréation parfaite?","Quel jeu y jouerais-tu?","Comment faire pour que personne ne soit seul?"],
+["ecole",1,"Un nouvel élève","Un nouvel élève arrive. Comment l'accueilles-tu?","Que lui montres-tu en premier?","Comment se sent-il, à ton avis?"],
+["ecole",1,"Tu es l'enseignant","Si tu enseignais pendant une journée, que ferait-on?","Quelle serait ta première règle?","Qu'est-ce qui serait difficile?"],
+["ecole",1,"Une mascotte","Quel animal serait la mascotte de la classe?","Pourquoi nous ressemble-t-il?","Quel serait son cri?"],
+["ecole",1,"Apprendre","Qu'as-tu appris cette semaine?","Est-ce que c'était facile?","À qui vas-tu le raconter?"],
+["ecole",1,"Demander de l'aide","Quand as-tu besoin d'aide?","À qui peux-tu la demander?","Comment aider sans donner la réponse?"],
+["ecole",1,"Les mots gentils","Quel mot gentil aimes-tu entendre?","Qui pourrait en avoir besoin aujourd'hui?","Comment te sens-tu quand tu l'entends?"],
+["ecole",1,"L'école de tes rêves","Qu'y aurait-il dans l'école de tes rêves?","Et dans la cour?","Que garderais-tu de notre école?"],
+["ecole",2,"Une nouvelle matière","Si tu ajoutais une matière à l'horaire, laquelle serait-ce?","Qui pourrait l'enseigner?","Comment saurait-on qu'on a bien appris?"],
+["ecole",2,"Une règle à changer","Quelle règle de l'école changerais-tu, et par quoi la remplacerais-tu?","Pourquoi cette règle existe-t-elle?","Serait-elle juste pour tout le monde?"],
+["ecole",2,"Sans notes","L'école serait-elle meilleure sans notes?","Comment saurais-tu que tu progresses?","Travaillerais-tu autant?"],
+["ecole",2,"Les devoirs","Les devoirs sont-ils utiles?","Quel devoir ferais-tu avec plaisir?","Que dirait quelqu'un qui n'est pas d'accord?"],
+["ecole",2,"Le travail d'équipe","Qu'est-ce qui fait une bonne équipe?","Quel rôle prends-tu souvent?","Que faire si quelqu'un ne participe pas?"],
+["ecole",2,"Un vrai leader","Faut-il parler fort pour être un leader?","Connais-tu un leader discret?","Quand est-ce utile de suivre plutôt que de mener?"],
+["ecole",2,"La cour en mieux","Tu as un petit budget pour améliorer la cour d'école. Que fais-tu?","Qui faut-il consulter?","Comment penser aux plus petits?"],
+["ecole",2,"C'est juste?","Est-ce juste que chacun reçoive exactement la même chose?","Donne un exemple en classe.","Quelle est la différence entre égal et équitable?"]
+];
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (i) { return document.getElementById(i); };
+  var cv = $("scene"), corps = document.body;
+  var doux = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- Réglages gardés dans ce navigateur ---------- */
+  var reg = { n1: false, n2: true, themes: Object.keys(THEMES), son: true };
+  try {
+    var lu = JSON.parse(localStorage.getItem("jasette") || "null");
+    if (lu && lu.themes && lu.themes.length) {
+      lu.themes = lu.themes.filter(function (t) { return THEMES[t]; });
+      if (lu.themes.length && (lu.n1 || lu.n2)) { reg = lu; }
+    }
+  } catch (e) {}
+  function garder() { try { localStorage.setItem("jasette", JSON.stringify(reg)); } catch (e) {} }
+
+  /* ---------- Pige sans répétition ---------- */
+  var paquet = [], dernier = null, choisi = null;
+  function permis(s) { return ((s[1] === 1 && reg.n1) || (s[1] === 2 && reg.n2)) && reg.themes.indexOf(s[0]) >= 0; }
+  function piger() {
+    if (!paquet.length) {
+      paquet = SUJETS.filter(permis);
+      for (var i = paquet.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1)), t = paquet[i]; paquet[i] = paquet[j]; paquet[j] = t;
+      }
+      if (paquet.length > 1 && paquet[paquet.length - 1] === dernier) { paquet.unshift(paquet.pop()); }
+    }
+    dernier = paquet.pop();
+    return dernier;
+  }
+
+  /* ---------- Petites mathématiques ---------- */
+  function mul(a, b) { /* matrices 3x3 en colonnes */
+    var r = [], c, l;
+    for (c = 0; c < 3; c++) { for (l = 0; l < 3; l++) { r.push(a[l] * b[c * 3] + a[3 + l] * b[c * 3 + 1] + a[6 + l] * b[c * 3 + 2]); } }
+    return r;
+  }
+  function rx(a) { var c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c, s, 0, -s, c]; }
+  function ry(a) { var c = Math.cos(a), s = Math.sin(a); return [c, 0, -s, 0, 1, 0, s, 0, c]; }
+  function rz(a) { var c = Math.cos(a), s = Math.sin(a); return [c, s, 0, -s, c, 0, 0, 0, 1]; }
+  function borne(x, a, b) { return x < a ? a : x > b ? b : x; }
+  function lisse(x) { x = borne(x, 0, 1); return x * x * (3 - 2 * x); }
+  function lineaire(hex) {
+    return [1, 3, 5].map(function (i) { var v = parseInt(hex.substr(i, 2), 16) / 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
+  }
+
+  /* ---------- WebGL ---------- */
+  var gl = null, U = {}, texTexte, texEmbleme;
+  try { gl = cv.getContext("webgl", { antialias: false, alpha: false, powerPreference: "high-performance", preserveDrawingBuffer: false }); } catch (e) {}
+  function preparer() {
+    function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { throw new Error(gl.getShaderInfoLog(s)); } return s; }
+    var p = gl.createProgram();
+    gl.attachShader(p, sh(gl.VERTEX_SHADER, "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"));
+    gl.attachShader(p, sh(gl.FRAGMENT_SHADER, $("fs").textContent));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { throw new Error(gl.getProgramInfoLog(p)); }
+    gl.useProgram(p);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    var a = gl.getAttribLocation(p, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    ["uCentre", "uS", "uT", "uPos", "uRot", "uDe", "uDePos", "uPapier", "uMousse", "uBulle", "uTexte", "uEmbleme"].forEach(function (n) { U[n] = gl.getUniformLocation(p, n); });
+    texTexte = gl.createTexture(); texEmbleme = gl.createTexture();
+    gl.uniform1i(U.uTexte, 0); gl.uniform1i(U.uEmbleme, 1);
+    envoyer(0, texTexte, dessinerTexte(choisi ? choisi[2] : "")); envoyer(1, texEmbleme, dessinerEmbleme());
+  }
+  function envoyer(unite, tex, toile) {
+    gl.activeTexture(gl.TEXTURE0 + unite); gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, toile);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    var x = gl.getExtension("EXT_texture_filter_anisotropic");
+    if (x) { gl.texParameterf(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, 4); }
+  }
+  function toile() { var c = document.createElement("canvas"); c.width = c.height = 1024; var g = c.getContext("2d"); g.fillStyle = "#000"; g.fillRect(0, 0, 1024, 1024); g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "alphabetic"; return [c, g]; }
+  var POLICE = "px 'Lilita One', Nunito, 'Arial Black', sans-serif";
+  function largeur(y) { /* demi-largeur du pentagone (pointe en haut, rayon 1) à la hauteur y */
+    if (y > .309) { return .951 * (1 - (y - .309) / .691); }
+    return .588 + (y + .809) / 1.118 * .363;
+  }
+  function dessinerTexte(txt) {
+    var T = toile(), c = T[0], g = T[1], mots = txt.toUpperCase().split(" "), mieux = { t: 0, l: [] };
+    g.font = "100" + POLICE;
+    /* essaie toutes les coupures de lignes et garde la plus grosse lettre qui entre dans le pentagone */
+    for (var m = 0; m < (1 << (mots.length - 1)); m++) {
+      var lignes = [mots[0]];
+      for (var i = 1; i < mots.length; i++) { if (m & (1 << (i - 1))) { lignes.push(mots[i]); } else { lignes[lignes.length - 1] += " " + mots[i]; } }
+      if (lignes.length > 4) { continue; }
+      var larg = lignes.map(function (l) { return g.measureText(l).width / 100; });
+      for (var t = .42; t > mieux.t; t -= .01) {
+        var ok = true, H = lignes.length * t * .98;
+        for (i = 0; i < lignes.length && ok; i++) {
+          var haut = -.03 + H / 2 - i * t * .98, bas = haut - t * .95;
+          if (haut > .72 || bas < -.74 || larg[i] * t / 2 > .87 * Math.min(largeur(haut), largeur(bas))) { ok = false; }
+        }
+        if (ok) { mieux = { t: t, l: lignes }; break; }
+      }
+    }
+    var px = mieux.t * 512; g.font = px + POLICE;
+    var HH = mieux.l.length * px * .98, y0 = 512 + .03 * 512 - HH / 2;
+    mieux.l.forEach(function (l, k) { g.fillText(l, 512, y0 + k * px * .98 + px * .84); });
+    return c;
+  }
+  function dessinerEmbleme() { /* pastille ivoire avec une bulle de parole en réserve */
+    var T = toile(), c = T[0], g = T[1];
+    g.fillRect(0, 0, 1024, 1024); g.fillStyle = "#000";
+    g.beginPath(); g.ellipse(512, 480, 255, 205, 0, 0, 7); g.fill();
+    g.beginPath(); g.moveTo(400, 620); g.quadraticCurveTo(400, 730, 310, 775); g.quadraticCurveTo(480, 770, 570, 650); g.fill();
+    g.fillStyle = "#fff"; [400, 512, 624].forEach(function (x) { g.beginPath(); g.arc(x, 480, 35, 0, 7); g.fill(); });
+    return c;
+  }
+
+  /* ---------- Sons fabriqués sur place ---------- */
+  var ac = null, bruitB = null;
+  function reveillerSon() {
+    if (!reg.son) { return; }
+    try {
+      if (!ac) {
+        ac = new (window.AudioContext || window.webkitAudioContext)();
+        bruitB = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+        var d = bruitB.getChannelData(0); for (var i = 0; i < d.length; i++) { d[i] = Math.random() * 2 - 1; }
+      }
+      if (ac.state === "suspended") { ac.resume(); }
+    } catch (e) { ac = null; }
+  }
+  function enveloppe(v, a, d) { var g = ac.createGain(), t = ac.currentTime; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); g.connect(ac.destination); return g; }
+  function clapotis(f) {
+    if (!ac || !reg.son) { return; }
+    var s = ac.createBufferSource(), b = ac.createBiquadFilter(), t = ac.currentTime; s.buffer = bruitB; b.type = "bandpass"; b.Q.value = 2.2;
+    b.frequency.setValueAtTime(260 + Math.random() * 160, t); b.frequency.exponentialRampToValueAtTime(700 + Math.random() * 500, t + .16);
+    s.connect(b); b.connect(enveloppe(.35 * f, .03, .2)); s.start(t, Math.random() * .6, .3);
+  }
+  function toc(f, h) {
+    if (!ac || !reg.son) { return; }
+    var t = ac.currentTime, o = ac.createOscillator(); o.frequency.setValueAtTime(h, t); o.frequency.exponentialRampToValueAtTime(h * .6, t + .09);
+    o.connect(enveloppe(.3 * f, .002, .1)); o.start(t); o.stop(t + .13);
+    var s = ac.createBufferSource(), b = ac.createBiquadFilter(); s.buffer = bruitB; b.type = "bandpass"; b.frequency.value = h * 7; b.Q.value = 3;
+    s.connect(b); b.connect(enveloppe(.22 * f, .001, .03)); s.start(t, Math.random() * .8, .05);
+  }
+  function glou() {
+    if (!ac || !reg.son) { return; }
+    var t = ac.currentTime, o = ac.createOscillator(), h = 220 + Math.random() * 260; o.frequency.setValueAtTime(h, t); o.frequency.exponentialRampToValueAtTime(h * 2.3, t + .09);
+    o.connect(enveloppe(.13, .012, .085)); o.start(t); o.stop(t + .12);
+  }
+
+  /* ---------- État de la boule ---------- */
+  var etat = "repos";           /* repos, brasse, retourne, montre */
+  var p = [0, 0, 0], v = [0, 0, 0], cible = [0, 0, 0], f = 0, vf = 0;
+  var tilt = [0, 0], vt = [0, 0], tour = 0;
+  var dep = 0, sens = 0, lv = [0, 0], prochainToc = 0;
+  var tEtat = 0, auto = 0, tiens = null, survol = [0, 0], mousse = 0, monte = 0, deA = [1, 2, .5], deV = [0, 0], deP = [0, 0];
+  var bulles = [], papier = lineaire("#f4b942"), papierC = papier.slice();
+  for (var i = 0; i < 10; i++) { bulles.push({ x: 0, y: 2, z: .7, r: 0, v: 0, d: 0 }); }
+  var cadre = null, temps = 0, revele = false;
+
+  function indice(t) { $("indice").textContent = t; }
+  function cacher() { $("sujet").classList.remove("vu"); corps.classList.remove("montre"); revele = false; }
+
+  function brasser() { /* début d'une brasse : la question disparaît, la boule se retourne */
+    if (etat === "brasse") { return; }
+    etat = "brasse"; tEtat = 0; cacher(); indice("Brasse, brasse, brasse...");
+  }
+  function secouerSeul() {
+    if (auto > 0 || tiens || etat === "retourne") { return; }
+    reveillerSon(); dep = 9; sens = 9; auto = doux ? .5 : 1.6; brasser();
+  }
+  function pret() { return dep > 5 && sens >= 3; }
+  function reveler() {
+    choisi = piger(); etat = "retourne"; corps.classList.add("tourne"); tEtat = 0; monte = 0; dep = 0; sens = 0; indice("");
+    deA = [1.6 + Math.random(), 1.2 - Math.random() * 2.4, 2 * Math.random() - 1];
+    if (gl) { envoyer(0, texTexte, dessinerTexte(choisi[2])); }
+    var c = THEMES[choisi[0]].c; papierC = lineaire(c); corps.style.setProperty("--papier", c);
+    bulles.forEach(function (b, k) { b.x = (Math.random() - .5) * .9; b.y = -.75 - Math.random() * .5; b.z = .66 + Math.random() * .07; b.r = .012 + Math.random() * .026; b.v = .45 + Math.random() * .6; b.d = .5 + k * .11; });
+    mousse = 1;
+  }
+  function afficher() {
+    revele = true;
+    $("theme").textContent = THEMES[choisi[0]].nom + " : " + choisi[2];
+    $("question").textContent = choisi[3];
+    $("relances").textContent = ""; $("relance").hidden = false; $("relance").textContent = "Une relance";
+    $("sujet").classList.add("vu"); corps.classList.add("montre"); corps.classList.remove("tourne");
+  }
+  $("relance").onclick = function () {
+    var n = $("relances").children.length; if (!choisi || n > 1) { return; }
+    var li = document.createElement("li"); li.textContent = choisi[4 + n]; $("relances").appendChild(li);
+    if (n === 1) { this.hidden = true; } else { this.textContent = "Une autre relance"; }
+    placer();
+  };
+  $("encore").onclick = $("secouer").onclick = secouerSeul;
+
+  /* ---------- Attraper la boule ---------- */
+  function sur(e) { if (!cadre) { return false; } var dx = e.clientX - cadre.x - p[0] * cadre.r, dy = e.clientY - cadre.y + p[1] * cadre.r; return dx * dx + dy * dy < cadre.r * cadre.r * 1.25; }
+  cv.addEventListener("pointerdown", function (e) {
+    reveillerSon();
+    if (!sur(e) || etat === "retourne" || auto > 0) { return; }
+    tiens = { id: e.pointerId, x: e.clientX, y: e.clientY, px: p[0], py: p[1] }; cv.classList.add("tient");
+    dep = 0; sens = 0; try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+  });
+  cv.addEventListener("pointermove", function (e) {
+    survol = [e.clientX / innerWidth - .5, e.clientY / innerHeight - .5];
+    if (!tiens) { cv.style.cursor = sur(e) ? "" : "default"; return; }
+    if (e.pointerId !== tiens.id) { return; }
+    cible[0] = borne(tiens.px + (e.clientX - tiens.x) / cadre.r, -2.6, 2.6);
+    cible[1] = borne(tiens.py - (e.clientY - tiens.y) / cadre.r, -.05, 1.6);
+  });
+  function lacher(e) {
+    if (!tiens || (e && e.pointerId !== tiens.id)) { return; }
+    tiens = null; cv.classList.remove("tient"); cible = [0, 0, 0];
+    if (etat === "brasse" && !pret()) { etat = "repos"; indice("Plus fort! Brasse dans tous les sens."); }
+    else if (etat === "repos") { indice("Attrape la boule et brasse-la, puis lâche-la."); }
+  }
+  cv.addEventListener("pointerup", lacher); cv.addEventListener("pointercancel", lacher);
+  cv.addEventListener("keydown", function (e) { if (e.key === " " || e.key === "Enter") { e.preventDefault(); secouerSeul(); } });
+
+  /* ---------- Secouer la tablette ou le téléphone ---------- */
+  var sec = { t: 0, n: 0 };
+  function bouge(e) {
+    var a = e.acceleration; if (!a || a.x === null || $("panneau").open || etat === "retourne" || tiens || auto > 0) { return; }
+    var m = Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
+    if (m > 11) {
+      if (etat !== "brasse" && ++sec.n < 4) { sec.t = temps; return; }
+      brasser(); sec.t = temps; dep += .25; sens += .3;
+      cible = [borne(a.x * .06, -1.2, 1.2), borne(.3 + a.y * .04, 0, 1.2), 0];
+    }
+  }
+  if (window.DeviceMotionEvent && navigator.maxTouchPoints > 0) {
+    if (typeof DeviceMotionEvent.requestPermission === "function") {
+      $("mouvement").hidden = false;
+      $("mouvement").onclick = function () {
+        var b = this;
+        DeviceMotionEvent.requestPermission().then(function (r) {
+          if (r === "granted") { addEventListener("devicemotion", bouge); b.textContent = "Secousse activée"; b.disabled = true; } else { b.textContent = "Secousse refusée par l'appareil"; }
+        }).catch(function () { b.textContent = "Secousse non disponible ici"; });
+      };
+    } else { addEventListener("devicemotion", bouge); }
+  }
+
+  /* ---------- Mise en page de la boule ---------- */
+  function placer() {
+    var W = innerWidth, H = innerHeight, debout = W < H * 1.05 || W < 640, haut = document.querySelector("header").offsetHeight;
+    corps.classList.toggle("debout", debout);
+    var m = corps.classList.contains("montre") || etat === "retourne", c;
+    if (!m) { var bas = 150, h = H - haut - bas, r = Math.min(W * .36, h * .46); c = { x: W / 2, y: haut + h * .5, r: r }; }
+    else if (debout) {
+      var libre = H - haut - Math.max(revele ? $("sujet").offsetHeight : 0, H * .32) - 40;
+      r = Math.max(60, Math.min(W * .46, libre * .5)); c = { x: W / 2, y: haut + 6 + Math.max(libre, 120) * .5, r: r };
+    } else { r = Math.min(W * .235, (H - haut) * .455); c = { x: W * .275, y: haut + (H - haut) * .48, r: r }; }
+    if (!cadre) { cadre = { x: c.x, y: c.y, r: c.r }; } cadre.c = c;
+  }
+  var qualite = 1, lents = 0, vites = 0;
+  function taille() {
+    var d = Math.min(window.devicePixelRatio || 1, 2) * qualite;
+    var maxi = Math.sqrt(3600000 / (innerWidth * innerHeight)); d = Math.min(d, maxi);
+    cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); placer();
+  }
+  addEventListener("resize", taille);
+
+  /* ---------- Physique ---------- */
+  function pas(dt) {
+    var k, a; temps += dt; tEtat += dt;
+    if (auto > 0) {
+      auto -= dt; var am = Math.min(1, tEtat * 4) * (doux ? .15 : 1);
+      cible = [Math.sin(temps * 21) * .8 * am, .55 * am + Math.sin(temps * 27 + 1) * .5 * am, Math.sin(temps * 13) * .35 * am];
+      if (auto <= 0) { cible = [0, 0, 0]; }
+    }
+    if (etat === "brasse" && !tiens && auto <= 0) {
+      if (sec.n && temps - sec.t < .35) { /* l'appareil bouge encore */ }
+      else if (f < .12) { sec.n = 0; cible = [0, 0, 0]; if (pret()) { reveler(); } else { etat = "repos"; indice("Plus fort! Brasse dans tous les sens."); } }
+    }
+    /* ressorts */
+    var raide = tiens || auto > 0 ? 520 : 150, amort = tiens || auto > 0 ? 30 : 17;
+    for (k = 0; k < 3; k++) { a = (cible[k] - p[k]) * raide - v[k] * amort; v[k] += a * dt; p[k] += v[k] * dt; }
+    if (p[1] < 0) { if (v[1] < -1.2) { toc(borne(-v[1] / 6, .15, .8), 120); } p[1] = 0; v[1] = Math.abs(v[1]) * .28; }
+    /* compter les vraies secousses */
+    var vit = Math.sqrt(v[0] * v[0] + v[1] * v[1]);
+    if (tiens || auto > 0) {
+      dep += vit * dt;
+      if (vit > 1.2) {
+        if (v[0] * lv[0] + v[1] * lv[1] < 0) { sens++; clapotis(borne(vit / 7, .3, 1)); if (temps > prochainToc) { toc(.35 + Math.random() * .4, 230 + Math.random() * 130); prochainToc = temps + .07; } }
+        lv = [v[0], v[1]];
+      }
+      if (tiens && dep > 1.1 && etat !== "brasse") { brasser(); }
+      if (tiens && etat === "brasse" && pret() && dep > 9) { indice("Lâche la boule!"); }
+    }
+    /* la boule penche selon son mouvement */
+    var bx = borne(-v[1] * .07, -.6, .6), by = borne(v[0] * .10, -.8, .8);
+    if (etat === "montre" || etat === "repos") { bx += survol[1] * .16; by += survol[0] * .22; }
+    vt[0] += ((bx - tilt[0]) * 170 - vt[0] * 17) * dt; vt[1] += ((by - tilt[1]) * 170 - vt[1] * 17) * dt;
+    tilt[0] += vt[0] * dt; tilt[1] += vt[1] * dt; tour += (borne(-p[0] * .35, -.5, .5) - tour) * Math.min(1, dt * 14);
+    /* demi-tour : 0 = emblème devant, 1 = hublot devant */
+    var but = etat === "retourne" || etat === "montre" ? 1 : etat === "repos" && choisi && f > .5 ? 1 : 0;
+    vf += ((but - f) * (but ? 62 : 130) - vf * (but ? 13.5 : 20)) * dt; f += vf * dt;
+    /* le dé remonte dans l'encre */
+    if (etat === "brasse") { monte = Math.max(0, monte - dt * 4); mousse = Math.min(1, mousse + dt * 3); }
+    if (etat === "retourne") {
+      if (tEtat > .75) { var av = monte; monte = Math.min(1, monte + dt / (doux ? .6 : 1.75)); if (av < .86 && monte >= .86) { toc(.55, 420); deV[0] = 1.1; deV[1] = -1.4; } if (Math.random() < dt * 7 && monte < .7) { glou(); } }
+      if (monte >= 1 && tEtat > .9) { etat = "montre"; afficher(); }
+    }
+    if (etat !== "brasse") { mousse = Math.max(0, mousse - dt * (tEtat > .8 ? .62 : .1)); }
+    for (k = 0; k < 2; k++) { deV[k] += ((-tilt[k] * .28 - deP[k]) * 46 - deV[k] * 5) * dt; deP[k] = borne(deP[k] + deV[k] * dt, -.12, .12); }
+    bulles.forEach(function (b, n) {
+      if (b.r <= 0 || etat === "brasse") { if (etat === "brasse") { b.r = 0; } return; }
+      if (etat === "retourne" && tEtat < b.d) { return; }
+      var bord = Math.sqrt(Math.max(0, .55 * .55 - b.x * b.x)) - b.r;
+      if (b.y < bord) { b.y += b.v * dt; b.x += Math.sin(temps * 6 + n * 2) * .06 * dt; }
+      else { b.y = bord; b.x *= 1 - dt * .4; if (n > 3) { b.r -= dt * .03; } }
+    });
+    /* cadrage et papier */
+    placer(); var c = cadre.c, q = Math.min(1, dt * 4.2);
+    cadre.x += (c.x - cadre.x) * q; cadre.y += (c.y - cadre.y) * q; cadre.r += (c.r - cadre.r) * q;
+    for (k = 0; k < 3; k++) { papier[k] += (papierC[k] - papier[k]) * Math.min(1, dt * 2.4); }
+  }
+
+  function dessiner() {
+    var d = cv.width / innerWidth, hop = Math.sin(Math.PI * borne(f, 0, 1)) * .32;
+    var R = mul(ry(tilt[1]), mul(rx(tilt[0] - .085), mul(rz(tour), rx(Math.PI * (1 - f)))));
+    var m = lisse(monte), reste = Math.pow(1 - borne(monte / .86, 0, 1), 1.6), fl = etat === "montre" ? 1 : 0;
+    var D = mul(rx(deA[0] * reste + deP[0] * .8 + Math.sin(temps * .9) * .008 * fl), mul(ry(deA[1] * reste + deP[1] * .8 + Math.sin(temps * .7 + 1) * .010 * fl), rz(deA[2] * reste + Math.sin(temps * .5) * .012 * fl)));
+    /* le coin le plus avancé du dé ne doit pas traverser le verre */
+    var pen = Math.abs(deP[0] * .8) * .5 + Math.abs(deP[1] * .8) * .5 + reste * .13;
+    var z = .76 - .7017 - .012 - pen - (1 - m) * .30;
+    gl.viewport(0, 0, cv.width, cv.height);
+    gl.uniform2f(U.uCentre, cadre.x * d, cv.height - cadre.y * d); gl.uniform1f(U.uS, cadre.r * d * 7.157); gl.uniform1f(U.uT, temps % 500);
+    gl.uniform3f(U.uPos, p[0], p[1] + hop, p[2]); gl.uniformMatrix3fv(U.uRot, false, R); gl.uniformMatrix3fv(U.uDe, false, D);
+    gl.uniform3f(U.uDePos, Math.sin(temps * 2.1) * .07 * reste, -.16 * (1 - m) + Math.sin(temps * .8) * .003, z);
+    gl.uniform3f(U.uPapier, papier[0], papier[1], papier[2]); gl.uniform1f(U.uMousse, mousse);
+    var B = []; bulles.forEach(function (b) { B.push(b.x, b.y, b.z, Math.max(0, b.r)); }); gl.uniform4fv(U.uBulle, new Float32Array(B));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  var avant = 0;
+  function avancer(dt) { var n = Math.ceil(dt / .008); for (var i = 0; i < n; i++) { pas(dt / n); } }
+  function boucle(t) {
+    requestAnimationFrame(boucle); if (window.__arret) { return; }
+    var brut = (t - avant) / 1000; avant = t; if (document.hidden) { return; }
+    var dt = Math.min(brut, .05); if (dt <= 0) { return; }
+    /* qualité adaptée à l'appareil */
+    if (brut < .5 && gl) {
+      if (brut > .030) { lents++; } else { lents = Math.max(0, lents - .5); }
+      if (lents > 14 && qualite > .5) { qualite *= .8; lents = 0; taille(); }
+    }
+    avancer(dt); if (gl && !gl.isContextLost()) { dessiner(); }
+    else { $("secours").style.transform = "translate(" + (cadre.x - innerWidth / 2 + p[0] * cadre.r) + "px," + (cadre.y - innerHeight / 2 - p[1] * cadre.r) + "px)"; }
+  }
+
+  /* ---------- Boutons ---------- */
+  function montrerReglages() {
+    $("n1").setAttribute("aria-pressed", reg.n1); $("n2").setAttribute("aria-pressed", reg.n2);
+    $("son").setAttribute("aria-pressed", !reg.son); $("son").textContent = reg.son ? "Couper le son" : "Remettre le son";
+    Array.prototype.forEach.call($("listeThemes").children, function (b) { b.setAttribute("aria-pressed", reg.themes.indexOf(b.dataset.t) >= 0); });
+    $("compte").textContent = SUJETS.filter(permis).length + " sujets dans la boule.";
+  }
+  function change() { paquet = []; garder(); montrerReglages(); }
+  function niveau(a, b) { return function () { reg[a] = !reg[a]; if (!reg[a] && !reg[b]) { reg[b] = true; } change(); }; }
+  $("n1").onclick = niveau("n1", "n2"); $("n2").onclick = niveau("n2", "n1");
+  Object.keys(THEMES).forEach(function (t) {
+    var b = document.createElement("button"); b.type = "button"; b.dataset.t = t; b.textContent = THEMES[t].nom; b.style.setProperty("--c", THEMES[t].c);
+    b.onclick = function () { var i = reg.themes.indexOf(t); if (i < 0) { reg.themes.push(t); } else if (reg.themes.length > 1) { reg.themes.splice(i, 1); } change(); };
+    $("listeThemes").appendChild(b);
+  });
+  $("son").onclick = function () { reg.son = !reg.son; garder(); montrerReglages(); reveillerSon(); };
+  $("reglages").onclick = function () { $("panneau").showModal(); };
+  $("fermer").onclick = function () { $("panneau").close(); };
+  function estPlein() { return document.fullscreenElement || document.webkitFullscreenElement || corps.classList.contains("grand"); }
+  function libellePlein() { $("plein").textContent = estPlein() ? "Quitter le plein écran" : "Plein écran"; }
+  $("plein").onclick = function () {
+    var e = document.documentElement, fin;
+    if (corps.classList.contains("grand")) { corps.classList.remove("grand"); libellePlein(); return; }
+    if (estPlein()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    function repli() { corps.classList.add("grand"); libellePlein(); }
+    try { fin = (e.requestFullscreen || e.webkitRequestFullscreen).call(e); if (fin && fin.catch) { fin.catch(repli); } } catch (x) { repli(); }
+  };
+  document.addEventListener("fullscreenchange", libellePlein); document.addEventListener("webkitfullscreenchange", libellePlein);
+
+  /* ---------- Départ ---------- */
+  montrerReglages();
+  if (gl) {
+    try { preparer(); } catch (e) { console.error(e); gl = null; }
+    cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); });
+    cv.addEventListener("webglcontextrestored", function () { preparer(); });
+  }
+  if (!gl) { $("secours").hidden = false; }
+  if (document.fonts && document.fonts.load) { document.fonts.load("100px 'Lilita One'").then(function () { if (gl && choisi) { envoyer(0, texTexte, dessinerTexte(choisi[2])); } }).catch(function () {}); }
+  taille(); requestAnimationFrame(boucle);
+  window.__jasette = { avancer: avancer, dessiner: function () { dessiner(); }, etat: function () { return etat; }, secouer: secouerSeul };
+}());
+</script>
+</body>
+</html>
