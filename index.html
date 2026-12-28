@@ -25,7 +25,17 @@ button{cursor:pointer}
 ::selection{background:var(--jaune);color:var(--encre)}
 .large{max-width:1360px;margin:0 auto;padding-inline:var(--marge)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><link rel="preload" as="image" href="apercus/declic-3d.webp" type="image/webp" media="(prefers-reduced-motion: no-preference)">
+<style>
+/* L'ampoule 3D de l'ouverture, posée exactement sur le dessin (cadre du film : -26 -36 260 264, dessin : 14 4 180 184) */
+@media(min-width:561px){#ampoule{position:relative}}
+.ampoule canvas{position:absolute;left:-22.222%;top:-21.739%;width:144.444%;height:143.478%;pointer-events:none;opacity:0}
+/* La mini-ampoule 3D qui sort de derrière un bord. La boîte coupe tout ce qui est sous le bord. */
+.lutin{position:absolute;z-index:1;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.lutin canvas{display:block;width:100%;height:100%;will-change:transform}
+.rien canvas{display:block;width:120px;height:auto;margin:0 0 14px}
+</style>
+</head><body>
 
 <style>
 .enseigne .large{padding-block:14px;display:flex;align-items:center}
@@ -865,12 +875,109 @@ function monterDeclic(el){
    .fromTo("#vedette",{"--papier":"#FBD98A"},{"--papier":"#FFFFFF", duration:.3},1.2)
    .to(pen,{rotation:0, svgOrigin:"100 120", duration:.45, ease:"back.out(2)"},2.15)
    .set(q(".ouvert"),{opacity:0},2.2).set(q(".clin"),{opacity:1},2.2);
-  return function(){lum.style.clipPath = "circle(0px at 50% 50%)"; t.play(0);};
+  /* En 3D : le dessin prend du volume, la flèche clique, l'ampoule tourne sur elle-même, puis elle se fond dans le dessin 2D.
+     Le film (apercus/declic-3d.webp) contient 73 images de 400 x 406, 9 par rangée, 24 par seconde. */
+  var svg = el.querySelector("svg"), c = document.createElement("canvas"), film3d = null, enCours = null;
+  c.width = 400; c.height = 406; el.appendChild(c);
+  function plat(){if(enCours){enCours.kill(); enCours = null;} G.set(c,{opacity:0}); G.set(svg,{opacity:1}); lum.style.clipPath = "circle(0px at 50% 50%)"; t.play(0);}
+  function volume(){
+    if(enCours){enCours.kill();}
+    var o = {i:0}, d = {p:0}; lum.style.clipPath = "circle(0px at 50% 50%)"; t.pause(0); film3d.montrer(c,0);
+    enCours = G.timeline({onComplete:function(){enCours = null;}})
+      .fromTo(c,{opacity:0},{opacity:1, duration:.18},0).set(svg,{opacity:0},.18)
+      .to(o,{i:72, duration:3, ease:"none", onUpdate:function(){film3d.montrer(c,Math.round(o.i));}},.1)
+      .to(d,{p:1, duration:.75, ease:"power2.out", onUpdate:function(){rond(d.p);}},1.25)
+      .fromTo("#vedette",{y:14},{y:0, duration:.6, ease:"back.out(2.2)"},1.3)
+      .fromTo("#vedette",{"--papier":"#FBD98A"},{"--papier":"#FFFFFF", duration:.3},1.3)
+      .add(function(){t.progress(1).pause(); G.set(svg,{opacity:1});},2.85)
+      .to(c,{opacity:0, duration:.6, ease:"power1.inOut"},2.9);
+  }
+  return {ouvrir:function(){
+      t.pause(0); lum.style.clipPath = "circle(0px at 50% 50%)"; var parti = false;
+      function partir(){if(!parti){parti = true; if(film3d){volume();}else{plat();}}}
+      planche("apercus/declic-3d.webp",400,406,9,function(p){film3d = p; partir();});
+      setTimeout(partir,2500);                        /* connexion lente : on joue le déclic en 2D, sans attendre */
+    }, jouer:function(){if(film3d){volume();}else{plat();}}};
+}
+/* Une planche d'images 3D : montrer(toile, numéro) dessine une case */
+function planche(url,l,h,cols,pret){
+  var i = new Image();
+  i.onload = function(){pret({l:l, h:h, montrer:function(c,n){var x = c.getContext("2d"); x.clearRect(0,0,l,h); x.drawImage(i,(n % cols) * l,Math.floor(n / cols) * h,l,h,0,0,l,h);}});};
+  i.src = url;
 }
 if(window.gsap && !calme){
-  var jouer = monterDeclic($("ampoule"));
-  jouer(); $("ampoule").addEventListener("click",jouer);
+  var declic = monterDeclic($("ampoule"));
+  declic.ouvrir(); $("ampoule").addEventListener("click",declic.jouer);
 }
+
+/* ---------- La mini-ampoule ----------
+   Quand on s'arrête de défiler, elle sort parfois de derrière un bord : elle cherche, s'allume, fait un clin d'œil et une pirouette,
+   puis se recache. Jamais deux fois au même endroit, jamais par-dessus un texte ou un bouton, et jamais si les animations sont arrêtées.
+   Planche apercus/declic-mini.webp : 84 images de 160 x 190, 12 par rangée, 20 par seconde. */
+(function(){
+  if(!window.gsap){return;}
+  var mini = null, demande = false, lutin = null, vus = [], prochaine = 0, attente = 0, G = window.gsap;
+  function charger(suite){
+    if(mini){suite(); return;}
+    if(demande){return;}
+    demande = true; planche("apercus/declic-mini.webp",160,190,12,function(p){mini = p; suite();});
+  }
+  function partir(){if(lutin){G.killTweensOf(lutin.o); if(lutin.t){lutin.t.kill();} lutin.b.remove(); lutin = null;}}
+  /* Un bord convient si la place au-dessus est libre et si un vrai panneau commence dessous. */
+  function libre(x,y,l,h){
+    for(var a = 0; a <= 4; a++){for(var b = 0; b <= 3; b++){
+      var e = document.elementFromPoint(x + l * a / 4,y - 3 - (h - 6) * b / 3);
+      if(!e || e.closest("a,button,p,li,span,img,.film,.scene,.barre,#barre,.enseigne")){return false;}
+      if(e.matches("h2,h3")){var r = document.createRange(); r.selectNodeContents(e); if(r.getBoundingClientRect().right > x - 12){return false;}}
+    }}
+    var s = document.elementFromPoint(x + l / 2,y + 16);
+    return !!(s && s.closest(".groupe,.outil,.bureau,.voyages,.jeux"));
+  }
+  function chercher(){
+    if(!bouge || lutin || document.hidden || document.querySelector(".rien") || Date.now() < prochaine){return;}
+    var bords = Array.prototype.map.call(document.querySelectorAll(".matiere-t"),function(h){return h.nextElementSibling;}).concat(Array.prototype.slice.call(document.querySelectorAll(".voyages,.jeux,#bureau")));
+    var l = Math.round(Math.max(72,Math.min(118,innerWidth * .075))), h = Math.round(l * 190 / 160), haut = $("barre").getBoundingClientRect().bottom, trouve = null;
+    if(getComputedStyle($("barre")).position !== "sticky"){haut = 0;}
+    bords.some(function(b){
+      if(!b || vus.indexOf(b) > -1){return false;}
+      var r = b.getBoundingClientRect(); if(r.top - h < haut + 8 || r.top > innerHeight - 70){return false;}
+      var g = Math.max(r.left,(innerWidth - 1360) / 2), d = Math.min(r.right,(innerWidth + 1360) / 2);
+      return [d - l - 34, d - l - (d - g) * .22, g + (d - g) * .56].some(function(x){if(x > g && libre(x,r.top,l,h)){trouve = {b:b, x:x, y:r.top}; return true;} return false;});
+    });
+    if(!trouve){return;}
+    vus.push(trouve.b);
+    if(prochaine && Math.random() > .65){prochaine = Date.now() + 6000; return;}      /* parfois seulement */
+    charger(function(){sortir(trouve,l,h);});
+  }
+  function sortir(p,l,h){
+    var r = p.b.getBoundingClientRect(); if(lutin || !p.b.isConnected || r.top < h || r.top > innerHeight){return;}
+    var b = document.createElement("div"), c = document.createElement("canvas"), o = {i:0};
+    b.className = "lutin"; b.setAttribute("aria-hidden","true"); c.width = 160; c.height = 190; b.appendChild(c);
+    b.style.cssText = "left:" + (p.x + scrollX) + "px;top:" + (r.top + scrollY - h) + "px;width:" + l + "px;height:" + h + "px";
+    document.body.appendChild(b); mini.montrer(c,0); prochaine = Date.now() + 16000;
+    function film(de,a){return G.fromTo(o,{i:de},{i:a, duration:(a - de) / 20, ease:"none", onUpdate:function(){mini.montrer(c,Math.round(o.i));}});}
+    lutin = {b:b, o:o, t:G.timeline({onComplete:partir}).fromTo(c,{yPercent:104},{yPercent:0, duration:.5, ease:"power3.out"},0).add(film(0,83),.45).to(c,{yPercent:104, duration:.32, ease:"back.in(1.6)"},"+=.7")};
+    /* On la touche : une autre pirouette, puis elle se recache. */
+    b.addEventListener("click",function(){
+      if(!lutin || lutin.b !== b){return;}
+      lutin.t.kill(); G.set(c,{yPercent:0}); lutin.t = G.timeline({onComplete:partir}).add(film(42,83)).to(c,{yPercent:104, duration:.32, ease:"back.in(1.6)"},"+=.5");
+    });
+  }
+  addEventListener("scroll",function(){clearTimeout(attente); attente = setTimeout(chercher,450);},{passive:true});
+  addEventListener("resize",partir);
+  /* Aucun outil trouvé : elle cherche avec toi, encore éteinte. */
+  function vide(){
+    partir();
+    var z = document.querySelector(".rien"); if(!z){return;}
+    charger(function(){
+      z = document.querySelector(".rien"); if(!z || z.querySelector("canvas")){return;}
+      var c = document.createElement("canvas"), o = {i:0}; c.width = 160; c.height = 190; c.setAttribute("aria-hidden","true"); z.insertBefore(c,z.firstChild); mini.montrer(c,0);
+      if(bouge){G.to(o,{i:40, duration:2.1, ease:"none", repeat:3, repeatDelay:.7, onUpdate:function(){if(c.isConnected){mini.montrer(c,Math.round(o.i));}}});}
+    });
+  }
+  new MutationObserver(vide).observe($("mosaique"),{childList:true}); 
+  document.addEventListener("click",function(e){if(e.target.closest("#pause") && !bouge){partir();}});
+})();
 }
 </script>
 </body></html>
