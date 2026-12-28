@@ -36,7 +36,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}#pVoyage{flex:1;min-
 #titre p{margin:.5em 0 0;background:#fff;border:4px solid var(--n);border-radius:6px;padding:8px 18px;font-size:clamp(17px,calc(.6vw + 1.1vh),28px);font-weight:700;color:var(--n);max-width:30em}
 #bGo{position:absolute;width:max-content;min-height:84px;padding:0 38px;font-size:clamp(23px,calc(.9vw + 1.6vh),40px);border-radius:24px}
 /* le saut de case */
-#saut{position:absolute;inset:0;z-index:7;background:#fff;border-left:5px solid var(--n);border-right:5px solid var(--n);display:none;flex-direction:column;align-items:center;justify-content:center;gap:4vh}.recit{margin:0;background:#FFE88F;border:4px solid var(--n);padding:14px 26px;font-size:clamp(20px,calc(1vw + 1.6vh),40px);font-weight:800;color:var(--n);max-width:86%;text-align:center;text-wrap:balance}.prSaut{height:46%;width:auto}
+#saut{position:absolute;inset:0;z-index:7;background:#fff;border-left:5px solid var(--n);border-right:5px solid var(--n);display:none;flex-direction:column;align-items:center;justify-content:center;gap:4vh}.recit{margin:0;background:#FFE88F;border:4px solid var(--n);padding:14px 26px;font-size:clamp(20px,calc(1vw + 1.6vh),40px);font-weight:800;color:var(--n);max-width:86%;text-align:center;text-wrap:balance}.prSaut{height:min(46%,calc(100% - 270px));width:auto}@media(max-height:560px){#saut{gap:8px}.prSaut{height:38%}.recit{padding:8px 16px;font-size:18px}}
 /* la barre du trajet */
 .barre{display:flex;align-items:center;gap:14px;padding-top:9px;flex:none;min-height:66px}.barre.off>*:not(.credit){visibility:hidden}.barre ol{list-style:none;margin:0;padding:0;display:flex;align-items:center;position:relative}.barre ol::before{content:"";position:absolute;left:24px;right:24px;top:50%;height:5px;margin-top:-2.5px;background:var(--t)}
 .barre li button{position:relative;width:54px;height:54px;border:0;background:none;padding:0;display:grid;place-items:center}.barre li span{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#fff;border:4px solid var(--t);font-size:17px;color:var(--g)}.barre li .vu span{background:var(--e);border-color:var(--e);color:#fff}.barre li .ici span{width:50px;height:50px;background:var(--j);border-color:var(--n);color:var(--n);font-size:22px}
@@ -818,13 +818,18 @@ function transIris(px, py, milieu, coul) {
   tl.call(function () { milieu(); }).to(o, { r: R0, duration: 0.7, delay: 0.12, ease: "power2.out", onUpdate: function () { irisTrace(EC.l / 2, EC.h * 0.55, o.r); } });
 }
 var TRANS = { on: false };
-/* le truc de bande dessinée : on sort de la case et on passe dans la suivante */
-function transCase(txt, milieu) {
-  var c = $("saut"), tl; if (CALME) { milieu(); return; }
-  c.innerHTML = "<p class='recit'>" + apo(txt) + "</p>" + profFixe("saut", { pose: "surpris", mgx: -100, mgy: -200, mdx: 104, mdy: -170, pgx: -62, pgy: -26, pdx: 66, pdy: -8, tronc: 10, ag: 40, ad: -16, bo: 0.8, rx: 0.9 }, "prSaut"); c.style.display = "flex"; TRANS.on = true; SON.effet("page");
-  tl = gsap.timeline({ onComplete: function () { c.style.display = "none"; TRANS.on = false; } });
-  tl.fromTo(c, { xPercent: 104 }, { xPercent: 0, duration: 0.42, ease: "power3.out" }).call(function () { milieu(); SON.effet("helice"); }).fromTo(c.querySelector(".prSaut"), { x: -EC.l * 0.3 }, { x: EC.l * 0.3, duration: 1.25, ease: "none" }).to(c.querySelector(".prSaut"), { y: -26, duration: 0.156, repeat: 7, yoyo: true, ease: "sine.out" }, "<").to(c, { xPercent: -104, duration: 0.42, ease: "power3.in" });
+/* le truc de bande dessinée : on sort de la case, on lit le récit à son rythme, puis on continue */
+function transCase(txt, milieu, rev) {
+  var c = $("saut"), w = rev ? -1 : 1, b, pr, va = false;
+  c.innerHTML = "<p class='recit'>" + apo(txt) + "</p>" + profFixe("saut", { pose: "surpris", mgx: -100, mgy: -200, mdx: 104, mdy: -170, pgx: -62, pgy: -26, pdx: 66, pdy: -8, tronc: 10, ag: 40, ad: -16, bo: 0.8, rx: 0.9 }, "prSaut") + "<button type='button' class='bt fort' id='sautB'><span>Continuer</span>" + ico("av") + "</button>";
+  c.style.display = "flex"; TRANS.on = true; c.classList.toggle("rev", !!rev); $("dit").textContent = txt; b = $("sautB"); pr = c.querySelector(".prSaut");
+  function fini() { fermerSaut(); }
+  TRANS.suite = function () { if (va) { return; } va = true; SON.effet("clic"); b.disabled = true; milieu(); if (CALME) { fini(); return; } gsap.to(c, { xPercent: -104 * w, duration: 0.6, delay: 0.1, ease: "power2.in", onComplete: fini }); };
+  b.onclick = function () { TRANS.suite(); }; b.focus({ preventScroll: true }); if (CALME) { gsap.set(c, { xPercent: 0 }); return; }
+  SON.effet("page"); gsap.fromTo(c, { xPercent: 104 * w }, { xPercent: 0, duration: 0.6, ease: "power3.out", onComplete: function () { SON.effet(rev ? "rembobine" : "helice"); } });
+  gsap.fromTo(pr, { x: -EC.l * 0.12 * w }, { x: EC.l * 0.12 * w, duration: 2.6, repeat: -1, yoyo: true, ease: "sine.inOut" }); gsap.to(pr, { y: -22, duration: 0.33, repeat: -1, yoyo: true, ease: "sine.out" });
 }
+function fermerSaut() { var c = $("saut"), p = c.querySelector(".prSaut"); gsap.killTweensOf(c); if (p) { gsap.killTweensOf(p); } if (TRANS.suite) { TRANS.suite = null; TRANS.on = false; } c.style.display = "none"; }
 /* une image fixe du professeur, avec ses propres identifiants */
 var nFixe = 0;
 function profFixe(nom, plus, classe) {
@@ -1196,17 +1201,17 @@ var ETAPES = [
     av: function () { PROF.mettre({ x: 260, y: 850, elec: 0 }); SC.cerveau.vus = {}; SC.cerveau.puzzle(); $("nuagePensee").style.display = ""; if (!CALME) { gsap.from("#nuagePensee", { scale: 0.3, opacity: 0, transformOrigin: "0% 100%", duration: 0.5, ease: "back.out(1.8)" }); } },
     it: function (fini) {
       var n = 0, k = source(), rep = [function () { return "Quelles cellules ciliées ont parlé? Celles qui réagissent aux sons comme celui-ci : un son <b>" + (k.haut.indexOf("ni") === 0 ? "ni grave ni aigu" : k.haut) + "</b>."; }, function () { return "Le message d'une oreille arrive un tout petit peu avant l'autre.|Le cerveau compare, et trouve la <b>direction</b> du son."; }, function () { return "Le cerveau fouille dans sa mémoire…|Charlie a déjà entendu ce son!"; }], b;
-      function va(i) { var v = SC.cerveau.vus; SC.cerveau.allume(); if (v[i]) { texte(rep[i]()); return; } v[i] = 1; n++; SC.cerveau.puzzle(); SON.effet("pop"); pose(["montreHaut", "tient", "surpris"][n - 1], 0.3); texte(rep[i]()); b[i].setAttribute("aria-pressed", "true"); if (n === 3) { apresVoix(CALME ? 0 : 2.4, function () { if (VO.sc !== "cerveau") { return; } SON.effet("bravo"); SON.source(SRC.choix, "air", 0.8); ono(k.un.split(" qui ")[0].replace("un ", "Un ") + "!", 1010, 330, { taille: 130, duree: 1.8 }); coupeHumeur(true); pose("rire", 0.3); texte("Ça y est! Charlie a compris : c'est <b>" + k.un + "</b>!"); fini(); }); } }
+      function va(i) { var v = SC.cerveau.vus; SC.cerveau.allume(); if (v[i]) { texte(rep[i]()); return; } v[i] = 1; n++; SC.cerveau.puzzle(); SON.effet("pop"); pose(["montreHaut", "tient", "surpris"][n - 1], 0.3); texte(rep[i]()); b[i].setAttribute("aria-pressed", "true"); if (n === 3) { apresVoix(lecture(), function () { if (VO.sc !== "cerveau") { return; } SON.effet("bravo"); SON.source(SRC.choix, "air", 0.8); ono(k.un.split(" qui ")[0].replace("un ", "Un ") + "!", 1010, 330, { taille: 130, duree: 1.8 }); coupeHumeur(true); pose("rire", 0.3); texte("Ça y est! Charlie a compris : c'est <b>" + k.un + "</b>!"); fini(); }); } }
       b = dock([{ t: "Grave ou aigu?", a: function () { va(0); } }, { t: "D'où vient-il?", a: function () { va(1); } }, { t: "Je le connais?", a: function () { va(2); } }]); } },
   { st: 8, sc: "cerveau", pf: [260, 850, 1], voir: [[505, 150, 715, 420], [560, 560, 640, 310], [1175, 30, 455, 330]], t: "Retiens bien ceci : l'oreille <b>capte</b> le son,|mais c'est le cerveau qui le <b>comprend</b>.", p: "fier", v: [800, 450, 1600, 900], vp: [800, 480, 1360, 960],
     av: function () { PROF.mettre({ x: 260, y: 850, elec: 0 }); SC.cerveau.vus = { 0: 1, 1: 1, 2: 1 }; SC.cerveau.puzzle(); $("nuagePensee").style.display = ""; gsap.delayedCall(CALME ? 0 : 1.2, function () { if (VO.i === 34) { SC.cerveau.signal(); } }); coupeHumeur(true); } },
   { st: 8, sc: "trajet", pf: [1480, 870, 0.62], voir: TRAJET, t: "Regarde tout le voyage d'un seul coup.|En vrai, il dure moins longtemps qu'un clin d'œil!", p: "montreHaut", v: [810, 430, 1580, 800], vp: [810, 430, 1580, 800],
     av: function () { profBase(1480, 870, 0.62); },
-    it: function (fini) { var ok = false, av = false; function va() { if (av) { return; } av = true; $("bulle").hidden = true; filer(function () { av = false; if (VO.sc !== "trajet" || !VO.actif) { return; } $("bulle").hidden = false; if (!ok) { ok = true; fini(); } }); } dock([{ t: "Revoir le trajet", ic: "son", a: va }]); apresVoix(CALME ? 0 : 3.2, function () { if (VO.sc === "trajet" && !av && !ok) { va(); } }); } },
+    it: function (fini) { var ok = false, av = false; function va() { if (av) { return; } av = true; $("bulle").hidden = true; filer(function () { av = false; if (VO.sc !== "trajet" || !VO.actif) { return; } $("bulle").hidden = false; if (!ok) { ok = true; fini(); } }); } dock([{ t: "Revoir le trajet", ic: "son", a: va }]); apresVoix(lecture(), function () { if (VO.sc === "trajet" && !av && !ok) { va(); } }); } },
   { st: 8, sc: "parc", pf: [330, 800, 1], voir: parcChoix, t: "Ouf! De retour à ma vraie taille…", p: "surpris", v: [800, 450, 1600, 900], vp: [860, 530, 1420, 860],
     av: function () {
-      var p; $("avant").innerHTML = ""; profBase(OCH.x, OCH.y + 18, 0.09); p = PROF.pose; SC.parc.choisir(SRC.choix, 0); charlieHumeur("joie"); SON.effet("pop"); ono("POP!", 1180, 330, { taille: 120 }); $("dock").hidden = true;
-      sauter(330, 800, 0.9, 330, { tour: -2 }).to(p, { e: 0.5, duration: CALME ? 0.01 : 0.4, ease: "back.out(2)" }).call(function () { SON.effet("zap"); }).to(p, { e: 0.62, duration: CALME ? 0.01 : 0.3 }).call(function () { pose("pense", 0.3); }).to(p, { e: 1, duration: CALME ? 0.01 : 0.6, delay: CALME ? 0 : 0.7, ease: "elastic.out(1.1,0.5)" }).call(function () { SON.effet("boing"); pose("rire", 0.3); texte("…voilà! Merci pour la balade!|Maintenant, à toi de montrer ce que tu as compris."); confettis(); }); },
+      var p, t0 = gsap.globalTimeline.time(), i0 = VO.i; $("avant").innerHTML = ""; profBase(OCH.x, OCH.y + 18, 0.09); p = PROF.pose; SC.parc.choisir(SRC.choix, 0); charlieHumeur("joie"); SON.effet("pop"); ono("POP!", 1180, 330, { taille: 120 }); $("dock").hidden = true;
+      sauter(330, 800, 0.9, 330, { tour: -2 }).to(p, { e: 0.5, duration: CALME ? 0.01 : 0.4, ease: "back.out(2)" }).call(function () { SON.effet("zap"); }).to(p, { e: 0.62, duration: CALME ? 0.01 : 0.3 }).call(function () { pose("pense", 0.3); }).to(p, { e: 1, duration: CALME ? 0.01 : 0.6, delay: CALME ? 0 : 0.7, ease: "elastic.out(1.1,0.5)" }).call(function () { SON.effet("boing"); pose("rire", 0.3); apresVoix(Math.max(0.1, lecture() + t0 - gsap.globalTimeline.time()), function () { if (VO.i !== i0 || !VO.actif) { return; } texte("…voilà! Merci pour la balade!|Maintenant, à toi de montrer ce que tu as compris."); confettis(); }); }); },
     it: function (fini) { dock([{ t: "Passer aux missions", ic: "ok", fort: 1, a: function () { aller("missions"); } }, { t: "Recommencer avec un autre son", ic: "der", a: function () { VO.dep = 2; etape(1); etape(2); } }]); fini(); }, der: 1 }
 ];
 /* ---------- petites aides du scénario ---------- */
@@ -1418,7 +1423,7 @@ function boucle(t, ms) {
 /* ---------- pages ---------- */
 function aller(nom) {
   ["Voyage", "Missions", "Prof"].forEach(function (p) { $("p" + p).hidden = p.toLowerCase() !== nom; }); var l = document.querySelectorAll(".entete nav button"), i; for (i = 0; i < l.length; i++) { if (l[i].getAttribute("data-p") === nom) { l[i].setAttribute("aria-current", "page"); } else { l[i].removeAttribute("aria-current"); } }
-  SON.tais(); window.scrollTo(0, 0); if (nom === "voyage") { VO.actif = false; VO.sc = null; accueil(); } else { finirAnims(); VO.sc = null; $("monde").innerHTML = ""; $("fond").innerHTML = ""; $("avant").innerHTML = ""; if (nom === "missions") { missions(); } else { enseignant(); } }
+  fermerSaut(); SON.tais(); window.scrollTo(0, 0); if (nom === "voyage") { VO.actif = false; VO.sc = null; accueil(); } else { finirAnims(); VO.sc = null; $("monde").innerHTML = ""; $("fond").innerHTML = ""; $("avant").innerHTML = ""; if (nom === "missions") { missions(); } else { enseignant(); } }
 }
 /* plein écran : si le cadre le bloque, on rouvre l'outil dans un onglet */
 var MOI = document.documentElement.outerHTML;
@@ -1432,6 +1437,8 @@ function plein() {
 function sonBouton() { var m = SON.muet(), v = SON.sansVoix(); $("bSon").innerHTML = ico(m ? "muet" : v ? "son" : "dit") + "<span>" + (m ? "Son coupé" : v ? "Sons, sans la voix" : "Voix et sons") + "</span>"; $("bSon").setAttribute("aria-label", "Son : " + (m ? "coupé" : v ? "les sons, sans la voix" : "la voix et les sons")); $("bRedire").hidden = m || v; if (VO.actif) { ajuster(); } }
 function changerSon() { if (SON.muet()) { SON.muet(false); SON.sansVoix(false); } else if (SON.sansVoix()) { SON.muet(true); } else { SON.sansVoix(true); } sonBouton(); }
 /* attendre que le professeur ait fini sa phrase */
+/* le temps de lire la bulle affichée, même sans le son */
+function lecture() { return Math.max(3.5, 1 + (VO.dernier || "").replace(/<[^>]+>/g, "").length / 11); }
 function apresVoix(d, f) { gsap.delayedCall(d, function g() { if (SON.parle()) { gsap.delayedCall(0.25, g); } else { f(); } }); }
 
 function debut() {
@@ -1441,7 +1448,7 @@ function debut() {
   PROF.installer($("prof")); $("bSuite").onclick = suite; $("bPrec").onclick = precedent; $("bGo").onclick = function () { SON.effet("pop"); demarrer(0); }; $("plein").onclick = plein; $("bSon").onclick = changerSon; $("bRedire").onclick = function () { SON.tais(); parler(VO.dernier); }; sonBouton();
   Array.prototype.forEach.call(document.querySelectorAll("[data-p]"), function (b) { b.onclick = function () { aller(b.getAttribute("data-p")); }; });
   document.addEventListener("fullscreenchange", function () { $("plein").querySelector("span").textContent = document.fullscreenElement ? "Quitter" : "Plein écran"; });
-  document.addEventListener("keydown", function (e) { if ($("pVoyage").hidden || !VO.actif) { return; } if (e.key === "ArrowRight") { suite(); } if (e.key === "ArrowLeft") { precedent(); } });
+  document.addEventListener("keydown", function (e) { if ($("pVoyage").hidden || !VO.actif) { return; } if (TRANS.suite) { if (e.key === "ArrowRight") { TRANS.suite(); } return; } if (e.key === "ArrowRight") { suite(); } if (e.key === "ArrowLeft") { precedent(); } });
   window.addEventListener("resize", ajuster); if (window.ResizeObserver) { new ResizeObserver(function () { if (Math.abs($("case").clientWidth - EC.l) > 1 || Math.abs($("case").clientHeight - EC.h) > 1) { ajuster(); } }).observe($("case")); } if (document.fonts && document.fonts.ready) { document.fonts.ready.then(ajuster); }
   gsap.ticker.lagSmoothing(200, 33); gsap.ticker.add(boucle); aller("voyage");
 }

@@ -36,7 +36,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}#pVoyage{flex:1;min-
 #titre p{margin:.5em 0 0;background:#fff;border:4px solid var(--n);border-radius:6px;padding:8px 18px;font-size:clamp(17px,calc(.6vw + 1.1vh),28px);font-weight:700;color:var(--n);max-width:30em}
 #bGo{position:absolute;width:max-content;min-height:84px;padding:0 38px;font-size:clamp(23px,calc(.9vw + 1.6vh),40px);border-radius:24px}
 /* le saut de case */
-#saut{position:absolute;inset:0;z-index:7;background:#fff;border-left:5px solid var(--n);border-right:5px solid var(--n);display:none;flex-direction:column;align-items:center;justify-content:center;gap:4vh}.recit{margin:0;background:#FFE88F;border:4px solid var(--n);padding:14px 26px;font-size:clamp(20px,calc(1vw + 1.6vh),40px);font-weight:800;color:var(--n);max-width:86%;text-align:center;text-wrap:balance}.prSaut{height:46%;width:auto}
+#saut{position:absolute;inset:0;z-index:7;background:#fff;border-left:5px solid var(--n);border-right:5px solid var(--n);display:none;flex-direction:column;align-items:center;justify-content:center;gap:4vh}.recit{margin:0;background:#FFE88F;border:4px solid var(--n);padding:14px 26px;font-size:clamp(20px,calc(1vw + 1.6vh),40px);font-weight:800;color:var(--n);max-width:86%;text-align:center;text-wrap:balance}.prSaut{height:min(46%,calc(100% - 270px));width:auto}@media(max-height:560px){#saut{gap:8px}.prSaut{height:38%}.recit{padding:8px 16px;font-size:18px}}
 /* la barre du trajet */
 .barre{display:flex;align-items:center;gap:14px;padding-top:9px;flex:none;min-height:66px}.barre.off>*:not(.credit){visibility:hidden}.barre ol{list-style:none;margin:0;padding:0;display:flex;align-items:center;position:relative}.barre ol::before{content:"";position:absolute;left:24px;right:24px;top:50%;height:5px;margin-top:-2.5px;background:var(--t)}
 .barre li button{position:relative;width:54px;height:54px;border:0;background:none;padding:0;display:grid;place-items:center}.barre li span{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#fff;border:4px solid var(--t);font-size:17px;color:var(--g)}.barre li .vu span{background:var(--e);border-color:var(--e);color:#fff}.barre li .ici span{width:50px;height:50px;background:var(--j);border-color:var(--n);color:var(--n);font-size:22px}
@@ -1039,13 +1039,18 @@ function transIris(px, py, milieu, coul) {
   tl.call(function () { milieu(); }).to(o, { r: R0, duration: 0.7, delay: 0.12, ease: "power2.out", onUpdate: function () { irisTrace(EC.l / 2, EC.h * 0.55, o.r); } });
 }
 var TRANS = { on: false };
-/* le truc de bande dessinée : on sort de la case et on passe dans la suivante */
+/* le truc de bande dessinée : on sort de la case, on lit le récit à son rythme, puis on continue */
 function transCase(txt, milieu, rev) {
-  var c = $("saut"), w = rev ? -1 : 1, tl; if (CALME) { milieu(); return; }
-  c.innerHTML = "<p class='recit'>" + apo(txt) + "</p>" + profFixe("saut", { pose: "surpris", mgx: -100, mgy: -200, mdx: 104, mdy: -170, pgx: -62, pgy: -26, pdx: 66, pdy: -8, tronc: 10, ag: 40, ad: -16, bo: 0.8, rx: 0.9 }, "prSaut"); c.style.display = "flex"; TRANS.on = true; SON.effet("page"); c.classList.toggle("rev", !!rev);
-  tl = gsap.timeline({ onComplete: function () { c.style.display = "none"; TRANS.on = false; } });
-  tl.fromTo(c, { xPercent: 104 * w }, { xPercent: 0, duration: 0.42, ease: "power3.out" }).call(function () { milieu(); SON.effet(rev ? "rembobine" : "helice"); }).fromTo(c.querySelector(".prSaut"), { x: -EC.l * 0.3 * w, scaleX: 1 }, { x: EC.l * 0.3 * w, duration: 1.25, ease: "none" }).to(c.querySelector(".prSaut"), { y: -26, duration: 0.156, repeat: 7, yoyo: true, ease: "sine.out" }, "<").to(c, { xPercent: -104 * w, duration: 0.42, ease: "power3.in" });
+  var c = $("saut"), w = rev ? -1 : 1, b, pr, va = false;
+  c.innerHTML = "<p class='recit'>" + apo(txt) + "</p>" + profFixe("saut", { pose: "surpris", mgx: -100, mgy: -200, mdx: 104, mdy: -170, pgx: -62, pgy: -26, pdx: 66, pdy: -8, tronc: 10, ag: 40, ad: -16, bo: 0.8, rx: 0.9 }, "prSaut") + "<button type='button' class='bt fort' id='sautB'><span>Continuer</span>" + ico("av") + "</button>";
+  c.style.display = "flex"; TRANS.on = true; c.classList.toggle("rev", !!rev); $("dit").textContent = txt; b = $("sautB"); pr = c.querySelector(".prSaut");
+  function fini() { fermerSaut(); }
+  TRANS.suite = function () { if (va) { return; } va = true; SON.effet("clic"); b.disabled = true; milieu(); if (CALME) { fini(); return; } gsap.to(c, { xPercent: -104 * w, duration: 0.6, delay: 0.1, ease: "power2.in", onComplete: fini }); };
+  b.onclick = function () { TRANS.suite(); }; b.focus({ preventScroll: true }); if (CALME) { gsap.set(c, { xPercent: 0 }); return; }
+  SON.effet("page"); gsap.fromTo(c, { xPercent: 104 * w }, { xPercent: 0, duration: 0.6, ease: "power3.out", onComplete: function () { SON.effet(rev ? "rembobine" : "helice"); } });
+  gsap.fromTo(pr, { x: -EC.l * 0.12 * w }, { x: EC.l * 0.12 * w, duration: 2.6, repeat: -1, yoyo: true, ease: "sine.inOut" }); gsap.to(pr, { y: -22, duration: 0.33, repeat: -1, yoyo: true, ease: "sine.out" });
 }
+function fermerSaut() { var c = $("saut"), p = c.querySelector(".prSaut"); gsap.killTweensOf(c); if (p) { gsap.killTweensOf(p); } if (TRANS.suite) { TRANS.suite = null; TRANS.on = false; } c.style.display = "none"; }
 /* une image fixe du professeur, avec ses propres identifiants */
 var nFixe = 0;
 function profFixe(nom, plus, classe) {
@@ -1162,7 +1167,7 @@ var ETAPES = [
   { st: 4, sc: "villi", pf: [240, 440, 0.45], voir: [[452, 66, 924, 660]], t: "La paroi de l'intestin est couverte de petits doigts, les <b>villosités</b>. Ma soupe est devenue des <b>nutriments</b>.|Touche-les pour les envoyer dans le sang.", p: "montre", v: VT, vp: [860, 460, 1240, 900],
     av: function () { profBase(-200, 440, 0.45, "chyme", true); anim().to(PROF.pose, { x: 240, duration: CALME ? 0.01 : 0.8, ease: "power2.out" }); SON.effet("glisse"); },
     it: function (fini) { var s = SC.villi, n = 0, fib = false, fait = false, occ = 0;
-      function fin() { if (n < 5 || !fib || occ || fait) { return; } fait = true; $("dock").hidden = true; apresVoix(CALME ? 0 : 0.8, la(function () { pose("pouce", 0.3); texte("C'est l'<b>absorption</b> : les nutriments traversent la paroi et entrent dans le sang."); fini(); })); }
+      function fin() { if (n < 5 || !fib || occ || fait) { return; } fait = true; $("dock").hidden = true; apresVoix(lecture(), la(function () { pose("pouce", 0.3); texte("C'est l'<b>absorption</b> : les nutriments traversent la paroi et entrent dans le sang."); fini(); })); }
       function va(i) { if (i < 0 || s.pris[i]) { return; } occ++; if (i === 5) { s.absorber(5, la(function () { occ--; if (!fib) { fib = true; pose("surpris", 0.3); texte("La <b>fibre</b> rebondit! Le corps ne la digère pas. Elle continue son chemin."); } fin(); })); return; } n++; pose(n % 2 ? "rire" : "pouce", 0.2); s.absorber(i, la(function () { occ--; fin(); })); }
       s.n.forEach(function (g, i) { toucher(g, function () { va(i); }); }); dock([{ t: "Envoyer un nutriment", ic: "bas", a: function () { var i; for (i = 0; i < 5; i++) { if (!s.pris[i]) { va(i); return; } } if (!fib) { va(5); } } }]); } },
   { st: 4, sc: "villi", pf: [240, 440, 0.45], voir: [[452, 66, 924, 660]], t: "Les nutriments sont partis nourrir le corps. Il reste surtout de l'eau et des <b>fibres</b>.|Suivons d'abord ces restes!", p: "montre", v: VT, vp: [860, 460, 1240, 900],
@@ -1180,7 +1185,7 @@ var ETAPES = [
     it: function (fini) { var n = 0, s = SC.colon, vu = [0, 0, 0], a = $("avant").querySelectorAll(".anneau"), l = tous(".ba");
       function va(i) { if (i < 0 || vu[i]) { return; } vu[i] = 1; n++; a[i].remove(); humeurDe(l[i], i === 2 ? -14 : 0, i === 2 ? 6 : 0, 0.75, "rit"); SON.effet("pop");
         if (n === 1) { pose("pouce", 0.3); texte("Elles se nourrissent des fibres que ton corps ne digère pas."); } if (n === 2) { pose("rire", 0.3); texte("Elles fabriquent aussi des vitamines pour toi."); }
-        if (n === 3) { boutonsOff(); texte("Et elles produisent… des gaz!"); apresVoix(CALME ? 0 : 1.2, la(function () { SON.effet("pffft"); ono("PFFFT!", 700, 560, { coul: "#D8E08A", taille: 150 }); secousse(10); pose("surpris", 0.2); gsap.delayedCall(CALME ? 0 : 1.3, la(function () { $("dock").hidden = true; pose("fier", 0.3, { rx: -0.9, ry: -0.6, lid: 0 }); texte("Hum… ce n'était pas moi, je le jure!"); fini(); })); })); } }
+        if (n === 3) { boutonsOff(); texte("Et elles produisent… des gaz!"); apresVoix(lecture(), la(function () { SON.effet("pffft"); ono("PFFFT!", 700, 560, { coul: "#D8E08A", taille: 150 }); secousse(10); pose("surpris", 0.2); gsap.delayedCall(CALME ? 0 : 1.3, la(function () { $("dock").hidden = true; pose("fier", 0.3, { rx: -0.9, ry: -0.6, lid: 0 }); texte("Hum… ce n'était pas moi, je le jure!"); fini(); })); })); } }
       l.forEach(function (g, i) { toucher(g, function () { va(i); }); }); dock([{ t: "Saluer une bactérie", ic: "main", a: function () { va(vu.indexOf(0)); } }]); } },
   { st: 5, sc: "colon", pf: [2010, 790, 0.5], voir: [[2350, 740, 430, 190], [2800, 440, 490, 510]], t: "Les restes attendent dans le <b>rectum</b>. On les appelle les <b>selles</b>.|Un instant… la sortie, c'est par LÀ?", p: "surpris", v: [2570, 560, 1800, 1000], vp: [2570, 600, 1600, 1100],
     av: function () { profBase(CALME ? 2010 : 400, 790, 0.5, "reste"); $("bac").style.display = "none"; SC.colon.u = 1; marcher(2010, 1.6); SON.effet("glisse"); anim().call(function () { pose("peur", 0.3); }, null, CALME ? 0 : 3.4); },
@@ -1205,13 +1210,13 @@ var ETAPES = [
   { st: 6, sc: "cuisine", pf: [250, 800, 1], voir: CUI, t: "Le sang me ramène aux poumons, et Charlie me souffle dehors!", p: "", v: VT, vp: VCU, tx: ["Les systèmes digestif, circulatoire, respiratoire et musculaire ont travaillé <b>ensemble</b>.|Bravo, l'équipe!"],
     av: function () { var s = SC.cuisine, p = PROF.pose; s.n = 1; s.peindre(); profBase(BCH[0] - 10, BCH[1] + 8, 0.05, "co2"); $("prof").style.display = "none"; pose("surpris", 0.01);
       anim().to({}, { duration: CALME ? 0.01 : 1 }).call(function () { s.bouche(true); $("prof").style.display = ""; SON.effet("vent"); ono("FIOUUU!", 1010, 330, { coul: "#CDEBFB", taille: 130 }); }).to(p, { x: 560, y: 330, e: 0.42, rot: -360, duration: CALME ? 0.01 : 1.1, ease: "power1.out" }).call(function () { s.bouche(false); SON.effet("zap"); costume(""); p.rot = 0; }).to(p, { x: 250, y: 800, e: 1, duration: CALME ? 0.01 : 0.6, ease: "bounce.out" }).call(function () { SON.effet("boing"); pose("rire", 0.3); charlieHumeur("joie"); }); },
-    it: function (fini) { apresVoix(CALME ? 0 : 3.4, la(function () { pose("pouce", 0.4); texte(ETAPES[VO.i].tx[0]); fini(); })); },
+    it: function (fini) { apresVoix(lecture(), la(function () { pose("pouce", 0.4); texte(ETAPES[VO.i].tx[0]); fini(); })); },
     fin: function () { costume(""); $("prof").style.display = ""; PROF.mettre({ rot: 0 }); SC.cuisine.bouche(false); } },
 
   /* ---------- 8. Le trajet complet ---------- */
   { st: 7, sc: "trajet", pf: [180, 1184, 0.6], voir: BTRA, t: "Et les restes du sandwich? Suis-les d'un bout à l'autre, et surveille l'horloge!", p: "montreHaut", v: VTRA, vp: VTRA,
     av: function () { profBase(180, 1184, 0.6); SC.trajet.horloge(0, "Départ!"); },
-    it: function (fini) { var ok = false, enc = false; function va() { if (enc) { return; } enc = true; parcourir(la(function () { enc = false; if (!ok) { ok = true; pose("surpris", 0.3); texte("Un à trois jours! Avais-tu la bonne idée?|C'est dans le <b>gros intestin</b> que les restes passent le plus de temps."); fini(); } })); } dock([{ t: "Refaire le trajet", ic: "der", a: va }]); apresVoix(CALME ? 0 : 2.4, la(function () { if (!enc && !ok) { va(); } })); } },
+    it: function (fini) { var ok = false, enc = false; function va() { if (enc) { return; } enc = true; parcourir(la(function () { enc = false; if (!ok) { ok = true; pose("surpris", 0.3); texte("Un à trois jours! Avais-tu la bonne idée?|C'est dans le <b>gros intestin</b> que les restes passent le plus de temps."); fini(); } })); } dock([{ t: "Refaire le trajet", ic: "der", a: va }]); apresVoix(lecture(), la(function () { if (!enc && !ok) { va(); } })); } },
   { st: 7, sc: "trajet", pf: [180, 1184, 0.6], voir: BTRA, t: "De la table jusqu'aux muscles, quel voyage pour un sandwich!|À ton tour de montrer ce que tu sais.", p: "rire", v: VTRA, vp: VTRA,
     av: function () { profBase(180, 1184, 0.6); $("mob").innerHTML = ""; tousNoms(); SC.trajet.horloge(9, "1 à 3 jours"); gsap.delayedCall(CALME ? 0 : 0.5, la(function () { SON.effet("bravo"); confettis(); })); },
     it: function (fini) { dock([{ t: "Passer aux missions", ic: "ok", fort: 1, a: function () { aller("missions"); } }, { t: "Refaire le voyage", ic: "der", a: function () { quitterEtape(); VO.i = -1; VO.sc = null; etape(0); } }]); fini(); }, der: 1 }
@@ -1446,7 +1451,7 @@ function boucle(t, ms) {
 /* ---------- pages ---------- */
 function aller(nom) {
   ["Voyage", "Missions", "Prof"].forEach(function (p) { $("p" + p).hidden = p.toLowerCase() !== nom; }); var l = document.querySelectorAll(".entete nav button"), i; for (i = 0; i < l.length; i++) { if (l[i].getAttribute("data-p") === nom) { l[i].setAttribute("aria-current", "page"); } else { l[i].removeAttribute("aria-current"); } }
-  SON.tais(); window.scrollTo(0, 0); if (nom === "voyage") { VO.actif = false; VO.sc = null; accueil(); } else { finirAnims(); costume(""); VO.sc = null; $("monde").innerHTML = ""; $("fond").innerHTML = ""; $("avant").innerHTML = ""; if (nom === "missions") { missions(); } else { enseignant(); } }
+  fermerSaut(); SON.tais(); window.scrollTo(0, 0); if (nom === "voyage") { VO.actif = false; VO.sc = null; accueil(); } else { finirAnims(); costume(""); VO.sc = null; $("monde").innerHTML = ""; $("fond").innerHTML = ""; $("avant").innerHTML = ""; if (nom === "missions") { missions(); } else { enseignant(); } }
 }
 /* plein écran : si le cadre le bloque, on rouvre l'outil dans un onglet */
 var MOI = document.documentElement.outerHTML;
@@ -1460,6 +1465,8 @@ function plein() {
 function sonBouton() { var m = SON.muet(), v = SON.sansVoix(); $("bSon").innerHTML = ico(m ? "muet" : v ? "son" : "dit") + "<span>" + (m ? "Son coupé" : v ? "Sons, sans la voix" : "Voix et sons") + "</span>"; $("bSon").setAttribute("aria-label", "Son : " + (m ? "coupé" : v ? "les sons, sans la voix" : "la voix et les sons")); $("bRedire").hidden = m || v; if (VO.actif) { ajuster(); } }
 function changerSon() { if (SON.muet()) { SON.muet(false); SON.sansVoix(false); } else if (SON.sansVoix()) { SON.muet(true); } else { SON.sansVoix(true); } sonBouton(); }
 /* attendre que le professeur ait fini sa phrase */
+/* le temps de lire la bulle affichée, même sans le son */
+function lecture() { return Math.max(3.5, 1 + (VO.dernier || "").replace(/<[^>]+>/g, "").length / 11); }
 function apresVoix(d, f) { gsap.delayedCall(d, function g() { if (SON.parle()) { gsap.delayedCall(0.25, g); } else { f(); } }); }
 
 function debut() {
@@ -1469,7 +1476,7 @@ function debut() {
   PROF.installer($("prof")); $("bSuite").onclick = suite; $("bPrec").onclick = precedent; $("bGo").onclick = function () { SON.effet("pop"); demarrer(0); }; $("plein").onclick = plein; $("bSon").onclick = changerSon; $("bRedire").onclick = function () { SON.tais(); parler(VO.dernier); }; sonBouton();
   Array.prototype.forEach.call(document.querySelectorAll("[data-p]"), function (b) { b.onclick = function () { aller(b.getAttribute("data-p")); }; });
   document.addEventListener("fullscreenchange", function () { $("plein").querySelector("span").textContent = document.fullscreenElement ? "Quitter" : "Plein écran"; });
-  document.addEventListener("keydown", function (e) { if ($("pVoyage").hidden || !VO.actif) { return; } if (e.key === "ArrowRight") { suite(); } if (e.key === "ArrowLeft") { precedent(); } });
+  document.addEventListener("keydown", function (e) { if ($("pVoyage").hidden || !VO.actif) { return; } if (TRANS.suite) { if (e.key === "ArrowRight") { TRANS.suite(); } return; } if (e.key === "ArrowRight") { suite(); } if (e.key === "ArrowLeft") { precedent(); } });
   window.addEventListener("resize", ajuster); if (window.ResizeObserver) { new ResizeObserver(function () { if (Math.abs($("case").clientWidth - EC.l) > 1 || Math.abs($("case").clientHeight - EC.h) > 1) { ajuster(); } }).observe($("case")); } if (document.fonts && document.fonts.ready) { document.fonts.ready.then(ajuster); }
   gsap.ticker.lagSmoothing(200, 33); gsap.ticker.add(boucle); aller("voyage");
 }
