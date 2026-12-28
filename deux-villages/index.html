@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="fr-CA"><head><meta charset="utf-8">
+<title>Deux villages, un même lac</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="description" content="Leçon interactive d'études sociales de 3e année : une carte animée 3D en papier découpé s'ouvre et fait lever deux villages du lac Ontario vers 1800, celui des Mississaugas de Credit et celui de colons loyalistes. La classe observe, touche les objets, compare les modes de vie, passe du jour à la nuit et classe des énoncés. Livre pop-up, carte qui s'ouvre.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400;900&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Papier découpé : safran de fin de journée, bleu du lac, un seul accent vermillon. La nuit, la même table au clair de lune. */
+:root{color-scheme:light;--lac:#14505c;--encre:#12343b;--papier:#fff8e8;--verm:#cf3f28;--safran:#f5bd55}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{display:flex;flex-direction:column;font:500 19px/1.45 Nunito,"Trebuchet MS",sans-serif;color:var(--encre);background:var(--safran)}
+h1,h2,h3{font-family:"Londrina Solid",Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:800 18px/1.15 Nunito,"Trebuchet MS",sans-serif;color:inherit;min-height:54px;padding:8px 20px;border:0;border-radius:14px;background:var(--papier);cursor:pointer}
+button:hover{filter:brightness(1.05)}
+:focus-visible{outline:4px solid var(--verm);outline-offset:3px}
+.fort{background:var(--verm);color:#fff}
+[hidden]{display:none!important}
+#scene{position:relative;flex:1;min-height:0;background:radial-gradient(ellipse at 50% 45%,#ffe0a0,#f5bd55 70%,#e9a63d)}
+#scene::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#23506a,#10293f 70%,#0a1c2e);opacity:0;transition:opacity 1.4s}
+.nuit #scene::before{opacity:1}
+#toile{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#haut{position:absolute;z-index:2;top:12px;left:16px;right:16px;display:flex;justify-content:space-between;gap:12px;pointer-events:none}
+#haut h1{font-size:30px;transition:color 1.4s}
+.nuit #haut h1{color:#fff3d6}
+#haut div{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#haut button{pointer-events:auto;font-size:16px;padding:6px 16px}
+#indice{position:absolute;z-index:2;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);bottom:10px;padding:5px 18px;border-radius:14px;background:var(--papier);text-align:center;font-weight:800;pointer-events:none}#indice:empty{display:none}
+#bas{background:var(--lac);color:#fff;padding:14px max(16px,3vw) 16px;max-height:54%;overflow:auto}
+#bas button{color:var(--encre)}#bas .fort{color:#fff}
+.ligne{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.accueil{justify-content:space-between;max-width:1200px;margin:auto}
+.accueil h2{font-size:34px}.accueil>div{flex:1 1 420px}
+#themes{margin-top:0}
+#themes button{flex:1 1 150px;max-width:220px}
+#themes .vu{background:#cfe3d4}
+.tete{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap}
+.tete h2{font-size:32px;flex:1 1 380px}
+.duo{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.duo>*{display:flex;flex-direction:column;justify-content:flex-start;gap:4px;text-align:left;border-radius:14px;padding:14px 18px;min-height:128px;color:var(--encre);background:var(--papier);font:500 18px/1.42 Nunito,sans-serif}
+.duo h3{font-size:25px}
+.duo small{font:800 15px/1.2 Nunito,sans-serif;color:#80402f}
+.duo .ferme{justify-content:center;align-items:center;text-align:center;background:#2b7380;color:#fff!important}
+.duo .ferme small{color:#ffe0a0;font-size:17px}
+.duo .pq{background:#ffe0a0}.duo .pq.ferme{background:#a53220}
+.enonce{font:400 34px/1.1 "Londrina Solid",sans-serif;text-align:center;max-width:26em;margin:4px auto 14px}
+.choix{outline:5px solid var(--safran)}
+.retour{max-width:44em;margin:12px auto 0;text-align:center;min-height:1.5em}
+.fins{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.fins p{background:var(--papier);color:var(--encre);border-radius:14px;padding:14px 18px;font-size:21px}
+#prof{position:fixed;inset:0;z-index:9;background:rgba(8,30,38,.72);display:grid;place-items:center;padding:16px}
+#prof section{background:var(--papier);width:min(860px,100%);max-height:100%;overflow:auto;border-radius:18px;padding:26px 30px}
+#prof h2{font-size:36px;margin-bottom:10px}#prof h3{font-size:25px;margin:18px 0 4px}
+#prof ul,#prof ol{margin:0;padding-left:22px}#prof li{margin:4px 0}
+#prof a{color:#9a2b18;font-weight:700}
+#prof .fort{margin-top:20px}
+.grand #haut h1,.grand #indice{display:none}
+@media(max-width:820px){body{font-size:17px}#haut{flex-direction:column;gap:6px}#haut h1{font-size:22px}#haut div{flex-wrap:nowrap;justify-content:flex-start;gap:6px}#haut button{font-size:13px;padding:4px 9px;min-height:44px}.duo{grid-template-columns:1fr}.duo>*{min-height:60px}.duo>*:not(.ferme){min-height:0}.fins{grid-template-columns:1fr}#themes button{flex:1 1 30%;font-size:15px;padding:6px 8px}.tete h2,.accueil h2{font-size:26px}.enonce{font-size:26px}#indice{font-size:15px}}
+@media(max-width:820px){#bPlein#bPlein#bPlein{white-space:normal}#bPlein#bPlein#bPlein::before{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before{transition:none!important}}
+</style>
+<link rel="stylesheet" href="../commun/declic.css?v=2"></head><body>
+<div id="scene">
+  <canvas id="toile" aria-label="Carte 3D en papier découpé montrant deux villages au bord du lac Ontario"></canvas>
+  <div id="haut"><h1>Deux villages, un même lac</h1><div>
+    <button id="bNuit" type="button" hidden>Voir la nuit</button>
+    <button id="bFermer" type="button" hidden>Refermer la carte</button>
+    <button id="bProf" type="button">Pour l’enseignant</button>
+    <button id="bPlein" type="button">Plein écran</button></div></div>
+  <p id="indice"></p>
+</div>
+<div id="bas" aria-live="polite"></div>
+<div id="prof" role="dialog" aria-modal="true" aria-labelledby="profT" hidden><section>
+  <h2 id="profT">Pour l’enseignant</h2>
+  <p>Études sociales, 3e année, Ontario. Domaine A : Les communautés du Canada, 1780 à 1850. Durée : environ 45 minutes.</p>
+  <h3>Attentes</h3>
+  <ul><li><b>A2</b> Comparer le mode de vie de diverses communautés du Canada entre 1780 et 1850, incluant quelques communautés des Premières Nations, des Métis et des Inuit, et décrire certains changements qui ont eu lieu depuis cette époque.</li>
+  <li><b>A3</b> Décrire diverses communautés du Canada, incluant quelques communautés des Premières Nations, des Métis ou des Inuit, entre 1780 et 1850, ainsi que les relations qu’elles entretenaient entre elles et avec leur environnement.</li></ul>
+  <h3>Contenus touchés</h3>
+  <ul><li><b>A2.1</b> Similarités et différences entre les modes de vie de divers groupes et communautés.</li>
+  <li><b>A3.4 et A3.6</b> Principaux défis et aspects clés de la vie dans ces communautés.</li>
+  <li><b>A3.7 et A3.8</b> Introduction aux traités et aux relations entre les communautés.</li></ul>
+  <h3>Déroulement suggéré</h3>
+  <ol><li><b>Prédire (5 min).</b> La carte reste fermée. Chaque élève nomme une chose qui sera pareille et une chose qui sera différente.</li>
+  <li><b>Observer et comparer (25 min).</b> Pour chaque thème, les élèves décrivent d’abord ce qu’ils voient. Dévoilez ensuite chaque village, puis le « pourquoi ».</li>
+  <li><b>Classer (10 min).</b> La classe vote, un élève justifie, puis on vérifie.</li>
+  <li><b>Expliquer (5 min).</b> Une ressemblance et une différence au cahier, avec « parce que ».</li></ol>
+  <h3>Précautions</h3>
+  <ul><li>La carte réunit plusieurs moments de l’année et deux lieux éloignés : l’embouchure de la rivière Credit et la baie de Quinte. Les villages n’étaient pas voisins.</li>
+  <li>Aucun village n’est « en avance » ou « en retard » : chacun répond à ses besoins et à sa façon d’habiter la terre.</li>
+  <li>Entre les années 1790 et 1820, des maladies venues d’Europe ont tué une grande partie des Mississaugas. La leçon ne l’aborde pas à l’écran; à vous de juger si votre groupe est prêt.</li>
+  <li>Parlez des Mississaugas au présent aussi. Une ressource ou une personne de la Première Nation enrichirait la leçon. Les dessins sont des interprétations simplifiées, à faire valider au besoin.</li></ul>
+  <h3>Sources</h3>
+  <ul><li><a href="https://mncfn.ca/?p=33587" target="_blank" rel="noopener">Première Nation des Mississaugas de Credit</a> : wigwams, canots, pêche au saumon</li>
+  <li><a href="https://ontariohistoricalsociety.ca/podcast/in-hindsight-episode-06/" target="_blank" rel="noopener">Ontario Historical Society</a> : cycle des saisons, plainte de 1793</li>
+  <li><a href="https://thecanadianencyclopedia.ca/en/article/mississaugas-of-the-credit-first-nation" target="_blank" rel="noopener">L’Encyclopédie canadienne</a> : traités, communauté d’aujourd’hui</li>
+  <li><a href="https://www.thecanadianencyclopedia.ca/fr/article/colons-vie-des" target="_blank" rel="noopener">L’Encyclopédie canadienne</a> : vie des colons</li>
+  <li><a href="https://gutenberg.org/files/45662/old/45662-h/45662-h.html" target="_blank" rel="noopener">W. S. Herrington, Pioneer Life among the Loyalists (1915)</a> : cabanes, corvées, nourriture</li></ul>
+  <button id="bProfX" class="fort" type="button">Revenir à la leçon</button>
+</section></div>
+<script>var PAGE = "<!DOCTYPE html>" + document.documentElement.outerHTML;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ===== 1. Textes de la leçon ===== */
+var NOM = { m: "Chez les Mississaugas de Credit", c: "Chez les colons loyalistes" };
+var THEMES = [
+ { id: "loger", nom: "Se loger", q: "En quoi ces deux maisons sont-elles faites? Laquelle est la plus facile à quitter?",
+   m: ["Le wigwam", "Des perches de bois couvertes d'écorce. On l'installe près de la rivière, puis on repart quand la saison change."],
+   c: ["La cabane en rondins", "Des troncs de pin empilés, sans clous ni vis. Les fenêtres sont petites, parfois couvertes de papier huilé."],
+   p: "Les Mississaugas suivent les saisons : leur maison doit se monter vite. Les colons restent sur la même terre : la leur doit durer." },
+ { id: "nourrir", nom: "Se nourrir", q: "D'où vient la nourriture dans chaque village?",
+   m: ["Le saumon séché", "Au printemps et à l'automne, on pêche le saumon. On le fait sécher pour l'hiver. On mange aussi du maïs, des petits fruits, du riz sauvage et du gibier."],
+   c: ["Le champ", "On sème du maïs et des navets entre les souches. On mange du porc salé ou fumé, de la bouillie de maïs, du poisson et des petits fruits."],
+   p: "Les Mississaugas vont là où la nourriture se trouve, saison après saison. Les colons coupent la forêt pour cultiver toujours au même endroit." },
+ { id: "deplacer", nom: "Se déplacer", q: "Par où passe-t-on pour voyager? Que transporte-t-on?",
+   m: ["Le canot d'écorce", "Il est léger et facile à manœuvrer. Il sert à voyager et à pêcher. La nuit, une torche éclaire l'eau et montre les poissons."],
+   c: ["Les bœufs et la charrette", "Les bœufs sont lents, mais très forts. Ils tirent les charges et les souches. Les chemins sont mauvais, alors on voyage aussi en bateau."],
+   p: "Dans les deux villages, l'eau est le meilleur chemin. Mais les colons doivent aussi déplacer de lourdes charges sur leurs terres." },
+ { id: "ensemble", nom: "Travailler ensemble", q: "Que font ces personnes? Pourquoi sont-elles plusieurs?",
+   m: ["Le temps des sucres", "Quand la sève coule, parents et amis se retrouvent à l'érablière pendant plusieurs semaines. On recueille l'eau d'érable et on la fait bouillir."],
+   c: ["La corvée", "Les voisins viennent lever la charpente d'une grange. Une famille seule ne pourrait pas soulever ces grosses poutres."],
+   p: "Certains travaux sont trop gros pour une seule famille. Dans les deux villages, on s'entraide, et c'est aussi une occasion de se retrouver." },
+ { id: "defi", nom: "Un grand défi", q: "Regarde la forêt des deux côtés. Qu'est-ce qui est en train de changer?",
+   m: ["Garder ses lieux de vie", "Des fermes s'installent sur les lieux de chasse et de pêche. En 1793, les Mississaugas se plaignent par écrit au lieutenant-gouverneur Simcoe."],
+   c: ["Défricher la forêt", "Il faut abattre les arbres, brûler le bois et arracher les souches. C'est long et épuisant, et on vit loin de tout."],
+   p: "C'est la même forêt! Ce que les colons voient comme une terre à défricher est déjà un lieu de vie pour les Mississaugas." },
+ { id: "traite", nom: "Côte à côte", q: "Voici un traité, une entente sur la terre. Est-ce que tout le monde le comprend de la même façon?",
+   m: ["Partager la terre", "Pour les Mississaugas, signer un traité veut dire partager la terre avec les nouveaux arrivants."],
+   c: ["Acheter la terre", "Pour la Couronne britannique, qui installe les colons, signer un traité veut dire que la terre lui appartient."],
+   p: "Une même entente, deux façons de la comprendre. Les Mississaugas ont perdu presque toutes leurs terres. Leur Première Nation est toujours vivante : elle compte près de 3 000 membres et défend ses droits." }
+];
+var ENONCES = [
+ ["On change de place selon les saisons.", "m", "Les Mississaugas vont à l'érablière, à la rivière, au lac, puis en forêt. Les colons restent sur leur terre."],
+ ["On cultive du maïs.", "d", "Le maïs pousse dans les deux villages : près de la rivière chez les uns, entre les souches chez les autres."],
+ ["On coupe la forêt pour agrandir son champ.", "c", "Les colons défrichent un peu plus chaque année."],
+ ["On se réunit pour faire un gros travail.", "d", "Le temps des sucres d'un côté, la corvée de l'autre."],
+ ["On élève des bœufs pour tirer les charges.", "c", "Les bœufs tirent la charrette et aident à arracher les souches."],
+ ["On se sucre le bec avec du sucre d'érable.", "d", "Les colons aussi en mangeaient : c'était leur principal sucre."],
+ ["Notre maison se monte vite, près de la rivière.", "m", "C'est le wigwam, fait de perches et d'écorce."],
+ ["On mange du poisson du lac et des rivières.", "d", "Le lac Ontario et ses rivières nourrissent tout le monde."]
+];
+
+/* ===== 2. Dessins en papier découpé (SVG) ===== */
+function P(d, f, x) { return "<path d='" + d + "' fill='" + (f || "none") + "' " + (x || "") + "/>"; }
+function R(x, y, w, h, f, r, e) { return "<rect x='" + x + "' y='" + y + "' width='" + w + "' height='" + h + "' rx='" + (r || 0) + "' fill='" + f + "' " + (e || "") + "/>"; }
+function C(x, y, r, f, ry) { return "<ellipse cx='" + x + "' cy='" + y + "' rx='" + r + "' ry='" + (ry || r) + "' fill='" + f + "'/>"; }
+function L(d, c, w) { return P(d, "none", "stroke='" + c + "' stroke-width='" + w + "' stroke-linecap='round' stroke-linejoin='round'"); }
+function G(x, y, s, t, miroir) { return "<g transform='translate(" + x + " " + y + ") scale(" + (miroir ? -s : s) + " " + s + ")'>" + t + "</g>"; }
+function sapin(x, b, h, c, c2) {
+  var s = R(-5, -26, 10, 28, "#6b4430"), i, y, w;
+  for (i = 0; i < 5; i++) { y = -16 - i * 34; w = 48 - i * 8;
+    s += P("M" + (-w) + " " + y + " Q" + (-w * .45) + " " + (y - 14) + " 0 " + (y - 56) + " Q" + (w * .45) + " " + (y - 14) + " " + w + " " + y + " Q0 " + (y + 12) + " " + (-w) + " " + y + "Z", c);
+    s += P("M0 " + (y - 56) + " Q" + (w * .45) + " " + (y - 14) + " " + w + " " + y + " Q" + (w * .4) + " " + (y + 7) + " 6 " + (y + 6) + "Z", c2); }
+  return G(x, b, h / 210, s);
+}
+function erable(x, b, h, c, c2) {
+  var s = P("M-10 2 Q-5 -60 -8 -100 L8 -100 Q6 -60 12 2Z", "#6b4430") + L("M0 -70 L-26 -108 M0 -80 L24 -112", "#6b4430", 7);
+  s += C(-30, -124, 33, c) + C(28, -126, 35, c) + C(0, -160, 40, c) + C(0, -118, 30, c) + C(38, -132, 22, c2) + C(12, -172, 24, c2) + C(-22, -130, 17, c2);
+  return G(x, b, h / 200, s);
+}
+/* érable sans feuilles : au temps des sucres, c'est la fin de l'hiver */
+function nu(x, b, h) {
+  return G(x, b, h / 200, P("M-11 2 Q-5 -60 -7 -112 L7 -112 Q5 -60 13 2Z", "#7d5a48") + L("M0 -106 L-4 -188 M0 -74 L-34 -118 L-44 -160 M-34 -118 L-22 -156 M0 -88 L32 -128 L44 -168 M32 -128 L22 -172 M-2 -134 L-20 -180 M-2 -148 L14 -190", "#7d5a48", 7));
+}
+/* personnage : o = {haut, bas, jupe, ch(eveux), chapeau, peau, g:[x,y], d:[x,y]} */
+function perso(x, b, h, o, miroir) {
+  var peau = o.peau || "#c98f66", s = "";
+  if (o.jupe) s += R(-8, -10, 7, 10, "#4b3327", 2) + R(2, -10, 7, 10, "#4b3327", 2) + P("M-9 -52 L9 -52 L18 -7 Q0 -2 -18 -7Z", o.bas);
+  else s += R(-10, -46, 9, 46, o.bas, 3) + R(1, -46, 9, 46, o.bas, 3) + R(-12, -4, 12, 5, "#4b3327", 2) + R(1, -4, 12, 5, "#4b3327", 2);
+  if (o.ch === "long") s += P("M-11 -92 Q0 -110 11 -92 L12 -66 L-12 -66Z", "#22191a");
+  s += P("M-12 -76 Q0 -84 12 -76 L13 -40 Q0 -36 -13 -40Z", o.haut);
+  s += L("M-10 -73 L" + o.g[0] + " " + o.g[1], o.haut, 8) + L("M10 -73 L" + o.d[0] + " " + o.d[1], o.haut, 8);
+  s += C(o.g[0], o.g[1], 4.5, peau) + C(o.d[0], o.d[1], 4.5, peau) + R(-3, -84, 6, 8, peau) + C(0, -92, 9.5, peau);
+  if (o.ch === "long") s += P("M-10 -92 Q-8 -105 1 -104 Q11 -103 10 -91 Q4 -98 -4 -98 Q-9 -97 -10 -92Z", "#22191a");
+  else if (o.ch === "bonnet") s += P("M-11 -88 Q-12 -106 0 -106 Q12 -106 11 -88 Q6 -99 0 -99 Q-6 -99 -11 -88Z", "#fff8e8");
+  else s += P("M-10 -92 Q-9 -104 0 -104 Q10 -104 10 -92 Q0 -99 -10 -92Z", "#5a3a25");
+  if (o.chapeau) s += R(-17, -101, 34, 4, "#3a2b25", 2) + R(-9, -113, 18, 13, "#3a2b25", 3);
+  s += C(-3.4, -91, 1.2, "#22191a") + C(3.4, -91, 1.2, "#22191a");
+  return G(x, b, h / 108, s, miroir);
+}
+function feu(x, b, s) {
+  return G(x, b, s, L("M-22 0 L20 -7 M-20 -7 L22 0", "#5b3826", 7) + P("M-15 -6 Q-22 -26 -8 -40 Q-6 -28 0 -58 Q8 -40 13 -34 Q21 -18 14 -6Z", "#e2532d") + P("M-8 -6 Q-11 -20 0 -34 Q11 -18 8 -6Z", "#ffc94d"));
+}
+function saumon(x, y, s, v) {
+  return "<g transform='translate(" + x + " " + y + ") rotate(" + (v ? 90 : 0) + ") scale(" + s + ")'>" + P("M-30 0 Q-6 -14 24 -2 L38 -11 L34 1 L38 12 L24 3 Q-6 13 -30 0Z", "#dc7355") + P("M-30 0 Q-6 -14 24 -2 L4 0Z", "#8d4a47") + C(-21, -1, 1.8, "#22191a") + "</g>";
+}
+function souche(x, b, s) { return G(x, b, s, P("M-22 0 Q-14 -8 -14 -26 L14 -26 Q14 -8 24 0Z", "#80553a") + C(0, -26, 14, "#e6c08c", 5) + "<ellipse cx='0' cy='-26' rx='7' ry='2.4' fill='none' stroke='#a87546' stroke-width='1.5'/>"); }
+function mais(x, b, h) { return G(x, b, h / 100, L("M0 0 Q-2 -50 0 -92", "#5d8a3a", 6) + P("M0 -30 Q-26 -58 -30 -36 Q-16 -42 0 -20Z", "#79a744") + P("M0 -50 Q26 -78 32 -54 Q16 -62 0 -40Z", "#6a983c") + P("M0 -64 Q-20 -88 -25 -70 Q-12 -74 0 -56Z", "#79a744") + C(5, -48, 5, "#f2b93b", 12) + L("M0 -92 L-7 -104 M0 -92 L0 -107 M0 -92 L7 -104", "#c99a3e", 3)); }
+
+var MISS = { peau: "#bd8057", ch: "long" };
+function mi(haut, bas, g, d, jupe) { return { peau: MISS.peau, ch: "long", haut: haut, bas: bas, g: g, d: d, jupe: jupe }; }
+function co(haut, bas, g, d, jupe) { return { peau: "#e7b48f", ch: jupe ? "bonnet" : "court", chapeau: !jupe, haut: haut, bas: bas, g: g, d: d, jupe: jupe }; }
+
+function dWigwam(petit) {
+  var s = "", i, tons = ["#c89a66", "#b5834f", "#d3a873", "#a97546", "#c39260"];
+  s += "<defs><clipPath id='d'><path d='M12 300 Q14 60 190 48 Q366 60 368 300Z'/></clipPath></defs><g clip-path='url(#d)'>" + R(0, 0, 400, 300, "#c08e5a");
+  for (i = 0; i < 5; i++) s += P("M-10 " + (40 + i * 54) + " Q190 " + (10 + i * 54) + " 400 " + (40 + i * 54) + " L400 " + (104 + i * 54) + " Q190 " + (74 + i * 54) + " -10 " + (104 + i * 54) + "Z", tons[i]);
+  for (i = 0; i < 5; i++) s += L("M-10 " + (94 + i * 54) + " Q190 " + (64 + i * 54) + " 400 " + (94 + i * 54), "#7b5130", 3);
+  for (i = 0; i < 17; i++) s += L("M" + (20 + (i * 83) % 350) + " " + (80 + (i * 47) % 215) + " l" + (13 + i % 4 * 4) + " -1", "#8a5e39", 3);
+  s += P("M260 40 Q400 100 380 310 L300 310 Q330 140 240 48Z", "#7b4b2c", "opacity='.28'") + "</g>";
+  s += L("M70 300 Q74 110 182 44 M310 300 Q306 110 198 44 M26 214 Q190 176 354 214 M52 130 Q190 96 328 130", "#6b4430", 6);
+  s += P("M172 52 Q190 38 208 52 Q190 60 172 52Z", "#3a2619");
+  s += P("M146 300 Q146 196 190 194 Q236 196 236 300Z", "#33211a") + P("M236 300 Q236 196 196 194 Q222 226 214 300Z", "#a5452f");
+  if (!petit) s += perso(330, 300, 118, mi("#2c6b86", "#8f3427", [-14, -52], [17, -56], true)) + G(330, 300, 1, P("M13 -76 l26 0 l-4 22 l-18 0Z", "#d9b37c") + L("M13 -76 l26 0", "#6b4430", 3)) + perso(54, 300, 82, mi("#efe0bd", "#365b72", [-18, -90], [15, -46]));
+  return s;
+}
+function dSechoir() {
+  var s = L("M60 270 L100 60 M140 270 L96 60 M330 270 L372 60 M412 270 L368 60", "#75492f", 9) + L("M70 82 L400 82", "#8b5a39", 10) + L("M86 150 L386 150", "#8b5a39", 8), i;
+  for (i = 0; i < 6; i++) s += L("M" + (130 + i * 42) + " 82 l0 8", "#fff1d2", 3) + saumon(130 + i * 42, 116, .86, true);
+  for (i = 0; i < 5; i++) s += L("M" + (150 + i * 42) + " 150 l0 8", "#fff1d2", 3) + saumon(150 + i * 42, 184, .86, true);
+  s += feu(236, 270, .82) + perso(462, 270, 166, mi("#b8412e", "#234e63", [-46, -88], [17, -50], true)) + saumon(392, 128, .8);
+  return s + perso(26, 270, 120, mi("#e8d2a0", "#7c4a33", [-13, -48], [26, -66])) + P("M44 200 l36 0 l-5 24 l-26 0Z", "#d9b37c");
+}
+function dCanot() {
+  var s = L("M452 172 L486 52", "#5b3826", 7) + P("M466 44 L506 44 L498 64 L474 64Z", "#3a3130") + P("M470 44 Q460 14 480 -4 Q482 10 490 -14 Q508 12 502 44Z", "#e2532d") + P("M478 44 Q474 26 486 10 Q498 28 494 44Z", "#ffc94d");
+  s += perso(352, 196, 168, mi("#efe0bd", "#8f3427", [-20, -88], [32, -58])) + L("M324 26 L438 216", "#6b4430", 5) + L("M438 216 l-16 -10 M438 216 l1 -20", "#3a3130", 4);
+  s += perso(148, 200, 142, mi("#2c6b86", "#7c4a33", [-24, -44], [16, -66])) + L("M174 92 L104 216", "#8b5a39", 6) + P("M104 206 q-20 14 -18 40 q18 -8 28 -34Z", "#8b5a39");
+  s += P("M14 118 Q40 172 96 178 L430 178 Q490 172 520 112 Q528 208 442 236 L88 236 Q4 210 14 118Z", "#d6ab72") + P("M10 196 Q60 236 88 236 L442 236 Q492 224 516 178 Q490 206 432 208 L96 208 Q40 206 18 172Z", "#ab7543");
+  return s + L("M14 118 Q40 172 96 178 L430 178 Q490 172 520 112", "#6b4430", 7) + L("M130 180 L126 234 M214 180 L212 234 M300 180 L301 234 M388 180 L392 234", "#6b4430", 4) + L("M40 246 Q80 236 120 246 T200 246 T280 246 T360 246 T440 246 T500 246", "#a7d3cf", 6);
+}
+function dErabliere() {
+  var s = P("M0 302 L0 276 Q80 262 170 278 T340 272 T500 280 L500 302Z", "#f3f6f2") + nu(76, 300, 290) + nu(230, 300, 250) + nu(400, 300, 300), i, x = [76, 230, 400];
+  for (i = 0; i < 3; i++) s += L("M" + (x[i] + 5) + " 226 l14 5", "#5b3826", 4) + P("M" + (x[i] + 6) + " 266 l30 0 l-5 30 l-20 0Z", "#e6c491") + L("M" + (x[i] + 6) + " 266 l30 0", "#6b4430", 4);
+  s += L("M276 300 L316 196 L356 300", "#75492f", 6) + feu(316, 300, .8) + L("M316 200 L316 226", "#3a3130", 3) + P("M290 228 L342 228 Q344 262 316 262 Q288 262 290 228Z", "#3a3130");
+  return s + perso(160, 300, 128, mi("#2c6b86", "#a5452f", [22, -70], [28, -50], true)) + perso(462, 300, 130, mi("#efe0bd", "#365b72", [-30, -64], [14, -46])) + perso(120, 300, 84, mi("#b8412e", "#6d4a34", [-14, -48], [18, -84]));
+}
+function dForet(clair) {
+  var s = "", i, x, a = clair ? ["#5d8c6a", "#4c7a5b"] : ["#2f6654", "#245344"], b = clair ? ["#7aa577", "#679367"] : ["#437b5c", "#356a4e"];
+  s += P("M0 300 L0 236 Q150 206 300 230 T600 222 L640 300Z", clair ? "#a8bb74" : "#5f8f5c");
+  for (i = 0; i < 9; i++) { x = 36 + i * 71; if (clair && (i === 2 || i === 3 || i === 6)) continue; s += sapin(x, 282, 210 + (i * 53) % 74, a[0], a[1]); }
+  for (i = 0; i < 8; i++) { x = 72 + i * 71; if (clair && (i === 1 || i === 2 || i === 3 || i === 5 || i === 6)) { s += souche(x, 298, .7); continue; } s += (i % 3 === 1 ? erable(x, 300, 178, "#c98a3a", "#dda24d") : sapin(x, 300, 156 + (i * 37) % 50, b[0], b[1])); }
+  if (!clair) s += G(338, 300, 1, P("M-34 -52 Q0 -62 30 -52 L40 -84 L56 -88 L62 -78 L50 -72 L42 -34 L38 0 L32 0 L30 -30 L-20 -30 L-24 0 L-30 0 L-32 -30Z", "#a5653a") + L("M46 -88 q-4 -16 -14 -22 M48 -88 q6 -14 16 -18 M40 -102 l-12 2 M56 -100 l10 2", "#7b4b2c", 4) + P("M-34 -52 l-9 10 l11 2Z", "#fff1d2"));
+  return s;
+}
+function dCabane() {
+  var s = P("M286 24 L330 24 L336 140 L280 140Z", "#a39a8c") + L("M288 50 l40 0 M284 78 l48 0 M300 26 l0 24 M314 52 l0 24 M296 80 l0 24", "#766d62", 4), i;
+  for (i = 0; i < 7; i++) s += R(46, 146 + i * 22, 300, 21, i % 2 ? "#a96f43" : "#b97f50", 10) + C(48, 156 + i * 22, 8, "#e6c08c", 9) + C(344, 156 + i * 22, 8, "#e6c08c", 9);
+  s += P("M20 152 L98 54 L300 54 L374 152Z", "#77503a");
+  for (i = 0; i < 4; i++) s += L("M" + (84 - i * 18) + " " + (76 + i * 23) + " L" + (314 + i * 17) + " " + (76 + i * 23), "#5b3a29", 4);
+  for (i = 0; i < 10; i++) s += L("M" + (110 + i * 20) + " 56 l" + ((i - 4.5) * 4) + " 94", "#8d6348", 3);
+  s += R(160, 196, 62, 104, "#5b3826", 3) + L("M181 200 l0 98 M202 200 l0 98", "#43291c", 3) + C(212, 250, 4, "#e6c08c") + R(256, 194, 54, 48, "#5b3826", 3) + R(262, 200, 42, 36, "#f1d9a0") + L("M283 200 l0 36 M262 218 l42 0", "#5b3826", 4);
+  return s + perso(110, 300, 128, co("#6f86a8", "#a5452f", [-15, -48], [17, -52], true)) + perso(378, 300, 88, co("#e8d2a0", "#4d6b57", [-18, -58], [14, -46])) + G(378, 300, 1, P("M-46 -48 l26 0 l-3 14 l-20 0Z", "#8b5a39"));
+}
+function dGrange() {
+  var s = L("M60 290 L60 130 M180 290 L180 130 M300 290 L300 130 M420 290 L420 130", "#c18a55", 15) + L("M48 130 L432 130 M60 210 L420 210", "#a96f43", 14) + L("M60 130 L120 40 L180 130 M180 130 L240 40 L300 130 M300 130 L360 40 L420 130 M120 40 L360 40", "#d39d65", 11) + L("M60 172 L100 130 M420 172 L380 130 M180 172 L220 130 M300 172 L262 130", "#a96f43", 9);
+  s += L("M336 292 L388 128 M362 292 L412 128", "#80553a", 6); var i; for (i = 0; i < 6; i++) s += L("M" + (342 + i * 8) + " " + (270 - i * 25) + " l26 0", "#80553a", 5);
+  s += L("M118 210 L150 60 M214 220 L190 64", "#8b5a39", 6);
+  s += perso(110, 292, 128, co("#a5452f", "#4a5b66", [-6, -88], [22, -86])) + perso(218, 292, 128, co("#d9c08a", "#5b4636", [-20, -88], [4, -90])) + perso(280, 292, 126, co("#4d7a6b", "#4a3f3a", [-17, -96], [18, -96]));
+  return s + perso(248, 126, 96, co("#e0a33e", "#4a5b66", [-20, -88], [20, -60])) + perso(462, 292, 120, co("#8a5a7c", "#e8d2a0", [-22, -58], [15, -50], true)) + G(462, 292, 1, P("M-40 -66 l22 0 l-2 18 l-18 0Z", "#c9c2b4"));
+}
+function dChamp() {
+  var s = P("M0 262 Q120 226 260 238 T520 234 L520 272 L0 272Z", "#8b5f3c"), i;
+  for (i = 0; i < 9; i++) if (i !== 3 && i !== 6) s += mais(34 + i * 56, 246, 128 + (i * 31) % 26);
+  s += souche(206, 256, 1.05) + souche(372, 258, .9);
+  s += P("M0 272 Q160 240 340 252 T520 250 L520 272Z", "#a3714a");
+  for (i = 0; i < 5; i++) if (i !== 2) s += mais(60 + i * 104, 268, 88);
+  for (i = 0; i < 6; i++) s += G(28 + i * 88, 268, 1, P("M0 -6 Q-15 -26 -11 -29 Q-3 -24 0 -8 Q2 -34 8 -31 Q10 -22 0 -6Z", "#6a983c") + C(0, -4, 8, "#f3e3ec", 6));
+  return s + perso(286, 268, 158, co("#6f86a8", "#c08a45", [12, -48], [30, -58], true)) + L("M292 168 L352 262 M352 262 l-22 4", "#5b3826", 6);
+}
+function dBoeufs() {
+  function boeuf(x, c, c2) { return G(x, 250, 1, P("M-70 -92 Q-30 -106 34 -98 Q50 -116 70 -112 Q92 -108 92 -86 Q90 -72 72 -72 Q56 -70 50 -56 L46 0 L34 0 L32 -42 L-40 -42 L-44 0 L-56 0 L-58 -42 Q-78 -52 -70 -92Z", c) + P("M-66 -62 Q-10 -46 48 -58 L46 -44 L-56 -42Z", c2) + L("M62 -112 Q60 -132 78 -132", "#fff1d2", 6) + L("M-70 -90 Q-84 -66 -78 -40", c2, 5) + C(76, -96, 2.6, "#22191a") + C(88, -84, 4, "#d9a48a")); }
+  var i, s = "", a;
+  s += boeuf(398, "#a96a3f", "#8a5230") + boeuf(366, "#d9b48a", "#b98f66") + L("M404 142 L450 136", "#5b3826", 10) + L("M230 176 L420 150", "#75492f", 8);
+  s += P("M52 122 L246 122 L238 188 L62 188Z", "#b97f50") + L("M58 144 L244 144 M60 166 L242 166", "#8b5a39", 4) + L("M52 122 L246 122", "#6b4430", 7);
+  s += C(92, 112, 24, "#e6c491", 20) + C(140, 108, 26, "#d9b37c", 24) + R(170, 82, 52, 40, "#8b5a39", 4) + L("M178 82 l0 40 M213 82 l0 40", "#5b3826", 4);
+  s += C(146, 200, 50, "#5b3826") + C(146, 200, 40, "#f0cf93"); for (i = 0; i < 8; i++) { a = i * Math.PI / 4; s += L("M146 200 L" + (146 + 42 * Math.cos(a)) + " " + (200 + 42 * Math.sin(a)), "#75492f", 6); }
+  return s + C(146, 200, 9, "#5b3826") + perso(278, 250, 164, co("#4d7a6b", "#5b4636", [-14, -46], [30, -76])) + L("M322 142 L372 72", "#75492f", 5);
+}
+function dSouches() {
+  var s = "<g transform='rotate(10 90 290)'>" + sapin(90, 292, 285, "#4c8262", "#3b6e50") + "</g>" + P("M74 262 L104 272 L78 280Z", "#f0cf93");
+  s += souche(212, 296, 1.35) + souche(330, 298, 1.05) + souche(396, 298, .8) + L("M250 292 L384 286 M262 282 L372 276", "#a96f43", 14) + C(250, 292, 6, "#e6c08c", 7) + C(262, 282, 6, "#e6c08c", 7);
+  return s + perso(158, 294, 156, co("#a5452f", "#4a5b66", [-26, -70], [-24, -62])) + L("M150 212 L112 186", "#75492f", 6) + P("M118 194 L102 200 L96 178 L112 176Z", "#c9cfd0");
+}
+function dTraite() {
+  var s = R(24, 156, 212, 16, "#8b5a39", 5) + L("M52 172 L36 270 M208 172 L224 270 M46 226 L214 226", "#75492f", 10), i;
+  s += P("M62 20 Q130 8 198 20 L204 150 Q130 160 56 150Z", "#fff1cf") + P("M56 20 Q130 6 204 20 L202 34 Q130 22 58 34Z", "#e6c98f") + P("M54 150 Q130 164 206 150 L204 162 Q130 172 56 162Z", "#e6c98f");
+  for (i = 0; i < 5; i++) s += L("M80 " + (50 + i * 14) + " Q130 " + (44 + i * 14) + " " + (178 - (i % 2) * 22) + " " + (50 + i * 14), "#7a6a56", 3.5);
+  return s + L("M82 134 q12 -14 20 0 t18 -2", "#12343b", 4) + C(168, 132, 13, "#cf3f28") + C(168, 132, 7, "#a53220") + P("M212 150 Q222 90 252 62 Q250 110 220 152Z", "#f7f1e4") + R(204, 142, 20, 16, "#22343b", 3);
+}
+function dVagues(c, d) { var s = "M0 60 L0 26", i; for (i = 0; i < 10; i++) s += " q15 " + (-d) + " 30 0 t30 0"; return P(s + " L600 60Z", c); }
+function dSaumonSaut() { return "<g transform='rotate(-32 60 50)'>" + G(60, 50, 1.3, saumon(0, 0, 1)) + "</g>" + L("M20 92 q12 -12 22 0 M78 94 q12 -12 22 0", "#d8efec", 6); }
+function dAstre(nuit) { return C(100, 100, 92, nuit ? "#f4efd9" : "#e4572e") + (nuit ? C(70, 78, 15, "#ded6b8") + C(122, 124, 22, "#ded6b8") + C(130, 64, 9, "#ded6b8") : C(100, 100, 74, "#f0733c")); }
+
+/* id, page (-1 gauche, 1 droite, 0 centre), x, z, largeur, boîte [L,H], dessin, thème, lueurs [x,y,rayon,force] en px */
+var PIECES = [
+ ["foretG", -1, -2.62, -3.05, 5.1, [640, 302], function () { return dForet(false); }, "defi", []],
+ ["foretD", 1, 2.62, -3.05, 5.1, [640, 302], function () { return dForet(true); }, "", []],
+ ["erabliere", -1, -3.75, -2.05, 2.75, [500, 302], dErabliere, "ensemble", [[316, 262, 120, 1]]],
+ ["wigwam2", -1, -.95, -2.15, 1.35, [380, 302], function () { return dWigwam(true); }, "", [[180, 262, 80, .6]]],
+ ["wigwam", -1, -1.72, -.85, 2.15, [380, 302], function () { return dWigwam(false); }, "loger", [[180, 262, 110, .9]]],
+ ["sechoir", -1, -3.95, .25, 2.35, [500, 272], dSechoir, "nourrir", [[236, 240, 110, 1]]],
+ ["grange", 1, 3.7, -2.05, 2.5, [490, 294], dGrange, "ensemble", []],
+ ["cabane", 1, 1.6, -1.05, 2.2, [410, 302], dCabane, "loger", [[283, 218, 90, 1]]],
+ ["champ", 1, 3.75, -.35, 2.6, [520, 272], dChamp, "nourrir", []],
+ ["boeufs", 1, 1.72, .75, 2.3, [500, 252], dBoeufs, "deplacer", []],
+ ["souches", 1, 4.0, 1.2, 1.95, [420, 302], dSouches, "defi", []],
+ ["traite", 0, 0, 1.05, .95, [262, 274], dTraite, "traite", []],
+ ["vG1", -1, -2.62, 1.75, 5.1, [600, 60], function () { return dVagues("#3f97a0", 16); }, "", []],
+ ["vD1", 1, 2.62, 2.0, 5.1, [600, 60], function () { return dVagues("#3f97a0", 16); }, "", []],
+ ["canot", -1, -2.55, 2.4, 2.6, [534, 254], dCanot, "deplacer", [[486, 26, 170, 1.5]]],
+ ["saut", -1, -.75, 2.55, .55, [120, 100], dSaumonSaut, "", []],
+ ["vG2", -1, -2.62, 2.95, 5.1, [600, 60], function () { return dVagues("#1f6f7a", 13); }, "", []],
+ ["vD2", 1, 2.62, 2.95, 5.1, [600, 60], function () { return dVagues("#1f6f7a", 13); }, "", []]
+];
+
+/* ===== 3. Scène 3D ===== */
+var el = function (i) { return document.getElementById(i); };
+var toile = el("toile"), sceneEl = el("scene"), doux = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var etat = { ouvert: false, nuit: false, theme: null, lus: {}, vus: {}, zoom: null };
+var trois = null;
+
+function image(corps, w, h, k) {
+  return new Promise(function (ok, non) {
+    var im = new Image(); im.onload = function () { ok(im); }; im.onerror = non;
+    im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='" + (w * k) + "' height='" + (h * k) + "' viewBox='0 0 " + w + " " + h + "'>" + corps + "</svg>");
+  });
+}
+function toileDe(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+function grain(g, w, h, n) { var i; for (i = 0; i < n; i++) { g.fillStyle = Math.random() < .5 ? "rgba(255,255,255,.07)" : "rgba(60,30,10,.06)"; g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 7, 1 + Math.random() * 1.5); } }
+var MARGE = 16; /* espace du liseré, en px du dessin */
+function decoupe(corps, w, h, k) {
+  var W = w + MARGE * 2, H = h + MARGE;
+  return image("<g transform='translate(" + MARGE + " " + MARGE + ")'>" + corps + "</g>", W, H, k).then(function (im) {
+    var c = toileDe(W * k, H * k), g = c.getContext("2d"), t = toileDe(c.width, c.height), tg = t.getContext("2d"), i, a;
+    tg.drawImage(im, 0, 0); tg.globalCompositeOperation = "source-in"; tg.fillStyle = "#fff4d9"; tg.fillRect(0, 0, t.width, t.height);
+    for (i = 0; i < 20; i++) { a = i * Math.PI / 10; g.drawImage(t, Math.cos(a) * 5.5 * k, Math.sin(a) * 5.5 * k); }
+    g.drawImage(im, 0, 0); g.globalCompositeOperation = "source-atop"; grain(g, c.width, c.height, 2600);
+    return c;
+  });
+}
+function sol(gauche) {
+  var c = toileDe(1040, 1360), g = c.getContext("2d");
+  g.fillStyle = gauche ? "#a9b863" : "#c6bd6a"; g.fillRect(0, 0, 1040, 1360);
+  function forme(col, f) { g.fillStyle = col; g.beginPath(); f(); g.closePath(); g.fill(); }
+  forme(gauche ? "#97a955" : "#b5ad5b", function () { g.moveTo(0, 0); g.lineTo(1040, 0); g.lineTo(1040, 210); g.bezierCurveTo(700, 330, 380, 190, 0, 320); });
+  if (gauche) { forme("#fff0c6", function () { g.moveTo(1040, 300); g.bezierCurveTo(760, 470, 430, 440, 470, 640); g.bezierCurveTo(500, 800, 560, 880, 520, 1060); g.lineTo(800, 1060); g.bezierCurveTo(840, 860, 730, 760, 700, 660); g.bezierCurveTo(680, 540, 900, 520, 1040, 420); });
+    forme("#3f97a0", function () { g.moveTo(1040, 318); g.bezierCurveTo(780, 490, 450, 450, 492, 640); g.bezierCurveTo(520, 800, 590, 880, 540, 1070); g.lineTo(780, 1070); g.bezierCurveTo(815, 860, 710, 760, 680, 660); g.bezierCurveTo(660, 530, 890, 505, 1040, 400); }); }
+  else { forme("#dcb779", function () { g.moveTo(0, 860); g.bezierCurveTo(300, 780, 520, 900, 1040, 640); g.lineTo(1040, 720); g.bezierCurveTo(560, 980, 330, 880, 0, 960); });
+    forme("#9b6b45", function () { g.moveTo(500, 470); g.lineTo(1040, 430); g.lineTo(1040, 640); g.lineTo(470, 660); });
+    g.strokeStyle = "#7d5436"; g.lineWidth = 9; var i; for (i = 0; i < 6; i++) { g.beginPath(); g.moveTo(500, 490 + i * 30); g.lineTo(1040, 455 + i * 32); g.stroke(); } }
+  var y0 = gauche ? 1040 : 1086;
+  forme("#fff0c6", function () { g.moveTo(0, y0); g.bezierCurveTo(340, y0 - 45, 700, y0 + 30, 1040, 1055); g.lineTo(1040, 1360); g.lineTo(0, 1360); });
+  forme("#2f8590", function () { g.moveTo(0, y0 + 24); g.bezierCurveTo(340, y0 - 20, 700, y0 + 54, 1040, 1080); g.lineTo(1040, 1360); g.lineTo(0, 1360); });
+  grain(g, 1040, 1360, 9000); return c;
+}
+function couverture() {
+  var s = R(0, 0, 780, 1020, "#f5bd55") + C(390, 520, 150, "#fff0c6") + C(390, 520, 118, "#e4572e");
+  s += P("M0 560 Q200 500 390 548 T780 530 L780 760 L0 760Z", "#4a8a78") + P("M0 640 Q170 560 300 640 Q250 700 0 740Z", "#24594a") + P("M780 640 Q610 560 480 640 Q530 700 780 740Z", "#24594a");
+  s += sapin(40, 660, 210, "#2f6654", "#1d4a3c") + sapin(104, 668, 160, "#437b5c", "#2f6654") + sapin(742, 660, 210, "#2f6654", "#1d4a3c") + sapin(682, 668, 150, "#437b5c", "#2f6654");
+  s += G(150, 566, .34, dWigwam(true)) + G(484, 566, .34, dCabane());
+  s += L("M214 566 Q190 510 226 470 Q256 430 222 390", "#fff4d9", 13) + L("M588 566 Q614 516 584 474 Q556 434 590 390", "#fff4d9", 13);
+  s += P("M0 720 Q130 690 260 718 T520 716 T780 712 L780 1020 L0 1020Z", "#3f97a0") + P("M0 800 Q130 772 260 800 T520 798 T780 794 L780 1020 L0 1020Z", "#1f6f7a") + P("M0 890 Q130 862 260 890 T520 888 T780 884 L780 1020 L0 1020Z", "#14505c") + P("M300 722 Q390 700 480 722 L460 752 Q390 764 320 752Z", "#e4572e");
+  return image(s, 780, 1020, 1.4).then(function (im) {
+    var c = toileDe(1092, 1428), g = c.getContext("2d"); g.drawImage(im, 0, 0);
+    g.textAlign = "center"; g.fillStyle = "#12343b"; g.font = "400 176px 'Londrina Solid', Nunito, sans-serif"; g.fillText("Deux villages,", 546, 220); g.fillText("un même lac", 546, 396);
+    g.fillStyle = "#fff4d9"; g.font = "400 78px 'Londrina Solid', Nunito, sans-serif"; g.fillText("Lac Ontario, vers 1800", 546, 1356); grain(g, 1092, 1428, 9000);
+    g.strokeStyle = "#fff4d9"; g.lineWidth = 26; g.strokeRect(13, 13, 1066, 1402); return c;
+  });
+}
+function halo() { var c = toileDe(128, 128), g = c.getContext("2d"), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, "rgba(255,226,150,1)"); r.addColorStop(.3, "rgba(255,160,60,.5)"); r.addColorStop(1, "rgba(255,110,30,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return c; }
+
+function monter() {
+  var T = window.THREE, rendu = new T.WebGLRenderer({ canvas: toile, antialias: true, alpha: true });
+  rendu.outputEncoding = T.sRGBEncoding; rendu.shadowMap.enabled = true; rendu.shadowMap.type = T.PCFSoftShadowMap; rendu.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  var sc = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .1, 80), W = 5.2, D = 6.8;
+  var ciel = new T.HemisphereLight(0xfff6e0, 0xd9a75a, .62), soleil = new T.DirectionalLight(0xfff0d0, .62);
+  soleil.position.set(-5, 9, 7); soleil.castShadow = true; soleil.shadow.mapSize.set(2048, 2048); soleil.shadow.radius = 4; soleil.shadow.bias = -.0012;
+  var oc = soleil.shadow.camera; oc.left = -8; oc.right = 8; oc.top = 8; oc.bottom = -8; oc.far = 30; sc.add(ciel, soleil);
+  function tex(c) { var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8; return t; }
+  var table = new T.Mesh(new T.PlaneGeometry(60, 60), new T.ShadowMaterial({ opacity: .28 })); table.rotation.x = -Math.PI / 2; table.position.y = -.09; table.receiveShadow = true; sc.add(table);
+  var pageG = new T.Group(), pageD = new T.Group(), centre = new T.Group(); pageG.position.y = pageD.position.y = .01; sc.add(pageG, pageD, centre);
+  [[pageG, -1], [pageD, 1]].forEach(function (a) {
+    var b = new T.Mesh(new T.BoxGeometry(W, .07, D), new T.MeshStandardMaterial({ color: 0xfff1d2, roughness: 1 })); b.position.set(a[1] * W / 2, -.036, 0); b.castShadow = b.receiveShadow = true; a[0].add(b);
+    var s = new T.Mesh(new T.PlaneGeometry(W - .1, D - .1), new T.MeshStandardMaterial({ map: tex(sol(a[1] < 0)), roughness: 1 })); s.rotation.x = -Math.PI / 2; s.position.set(a[1] * W / 2, .004, 0); s.receiveShadow = true; a[0].add(s);
+  });
+  var o = { T: T, rendu: rendu, sc: sc, cam: cam, pieces: {}, liste: [], lueurs: [], fumees: [], pageG: pageG, soleil: soleil, ciel: ciel, table: table, ouvre: 0, nuit: 0, yaw: 0, pit: 0, vue: null, W: W, D: D };
+  var th = tex(halo());
+  var travaux = PIECES.map(function (p) {
+    var w = p[5][0], h = p[5][1], k = Math.min(3, Math.max(1.6, p[4] * 420 / w));
+    return decoupe(p[6](), w, h, k).then(function (c) {
+      var u = p[4] / w, WW = (w + MARGE * 2) * u, HH = (h + MARGE) * u, t = tex(c), geo = new T.PlaneGeometry(WW, HH); geo.translate(0, HH / 2 - .01, 0);
+      var mat = new T.MeshStandardMaterial({ map: t, alphaTest: .3, alphaToCoverage: true, roughness: 1, side: T.FrontSide }), m = new T.Mesh(geo, mat);
+      m.castShadow = m.receiveShadow = true; m.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: t, alphaTest: .5, side: T.DoubleSide });
+      var dos = new T.Mesh(geo, new T.MeshStandardMaterial({ map: t, alphaTest: .3, alphaToCoverage: true, color: 0xcdb58c, roughness: 1, side: T.DoubleSide })); dos.position.z = -.035;
+      var g = new T.Group(); g.add(m, dos); g.position.set(p[2], .01, p[3]); g.visible = false; (p[1] < 0 ? pageG : p[1] > 0 ? pageD : centre).add(g);
+      var pe = c.getContext("2d"), q = { id: p[0], theme: p[7], cote: p[1] < 0 ? "m" : "c", g: g, m: m, dos: dos, x: p[2], z: p[3], l: WW, h: HH, tir: 0, pli: 1, ton: 1, saut: 0, ordre: 0, alpha: function (uv) { return pe.getImageData(Math.floor(uv.x * (c.width - 1)), Math.floor((1 - uv.y) * (c.height - 1)), 1, 1).data[3] > 90; } };
+      p[8].forEach(function (f) {
+        var lx = (f[0] - w / 2) * u, ly = (h - f[1]) * u, sp = new T.Sprite(new T.SpriteMaterial({ map: th, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
+        sp.position.set(lx, ly, .06); sp.scale.setScalar(f[2] * u * 2.1); sp.raycast = function () {}; g.add(sp);
+        var pl = new T.PointLight(0xff9a3c, 0, 3.4, 1.6); pl.position.set(lx, ly + .12, .5); g.add(pl); o.lueurs.push({ sp: sp, pl: pl, f: f[3], n: Math.random() * 9, e: f[2] * u * 2.1 });
+      });
+      o.pieces[p[0]] = q; o.liste.push(q);
+    });
+  });
+  var fumT = (function () { var c = toileDe(64, 64), g = c.getContext("2d"); g.fillStyle = "#fff6e2"; g.beginPath(); g.arc(32, 32, 27, 0, 7); g.fill(); return tex(c); })();
+  [[pageG, -1.72, 1.55, -.88], [pageG, -3.36, .75, -2.0], [pageD, 2.14, 1.62, -1.1]].forEach(function (f) { var i, s; for (i = 0; i < 5; i++) { s = new T.Sprite(new T.SpriteMaterial({ map: fumT, transparent: true, opacity: 0, depthWrite: false })); s.raycast = function () {}; f[0].add(s); o.fumees.push({ s: s, x: f[1], y: f[2], z: f[3], n: i / 5 }); } });
+  travaux.push(couverture().then(function (c) {
+    var h = new T.Group(); h.rotation.z = Math.PI; pageG.add(h);
+    var m = new T.Mesh(new T.PlaneGeometry(W, D), new T.MeshStandardMaterial({ map: tex(c), roughness: 1 })); m.rotation.x = -Math.PI / 2; m.position.set(W / 2, .076, 0); m.receiveShadow = true; h.add(m); o.couv = m;
+  }));
+  travaux.push(Promise.all([decoupe(dAstre(false), 200, 200, 2), decoupe(dAstre(true), 200, 200, 2)]).then(function (cs) {
+    o.astre = new T.Group(); o.astre.visible = false; sc.add(o.astre);
+    cs.forEach(function (c, i) { var m = new T.Mesh(new T.PlaneGeometry(1.5, 1.4), new T.MeshStandardMaterial({ map: tex(c), alphaTest: .5, roughness: 1, emissive: i ? 0x9a9580 : 0, emissiveMap: i ? tex(c) : null })); m.rotation.y = i ? Math.PI : 0; o.astre.add(m); });
+  }));
+  return Promise.all(travaux).then(function () { o.liste.sort(function (a, b) { return a.z - b.z; }); o.liste.forEach(function (q, i) { q.ordre = i / o.liste.length; }); return o; });
+}
+function lisse(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+function rebond(x) { x = Math.max(0, Math.min(1, x)); if (x === 0 || x === 1) return x; return 1 + 2.1 * Math.pow(x - 1, 3) + 1.1 * Math.pow(x - 1, 2); }
+function mesurer() {
+  var w = sceneEl.clientWidth, h = sceneEl.clientHeight; if (!w || !h || !trois) return;
+  trois.rendu.setSize(w, h, false); trois.cam.aspect = w / h; trois.cam.updateProjectionMatrix();
+}
+function viser() {
+  var o = trois, a = o.cam.aspect, t = Math.tan(o.cam.fov * Math.PI / 360), v, q, dist;
+  if (etat.zoom) { q = o.pieces[etat.zoom]; v = [q.x, q.h * .5, q.z, 0, .2]; dist = Math.max(q.h * 1.5 / 2 / t, q.l * 1.25 / 2 / t / a) + .6; }
+  else if (etat.ouvert) { v = [0, .86, .1, 0, .5]; dist = Math.max(6.7 / 2 / t, 10.6 / 2 / t / a + 2.2); }
+  else { v = [2.6, 0, 0, 0, 1.12]; dist = Math.max(7.6 / 2 / t, 6 / 2 / t / a); }
+  return [v[0], v[1], v[2], v[3] + (etat.ouvert ? o.yaw : o.yaw * .4), Math.max(.12, v[4] + o.pit), dist];
+}
+function image3d(dt, tps) {
+  var o = trois, v = viser(), i, k = doux ? 1 : 1 - Math.pow(.012, dt), but = etat.ouvert ? 1 : 0, vit = doux ? 9 : (etat.ouvert ? 1 / 3.4 : 1 / 2.2), n;
+  if (!o.vue) o.vue = v.slice(); for (i = 0; i < 6; i++) o.vue[i] += (v[i] - o.vue[i]) * k; v = o.vue;
+  o.cam.position.set(v[0] + v[5] * Math.sin(v[3]) * Math.cos(v[4]), v[1] + v[5] * Math.sin(v[4]), v[2] + v[5] * Math.cos(v[3]) * Math.cos(v[4])); o.cam.lookAt(v[0], v[1], v[2]);
+  o.ouvre = but ? Math.min(1, o.ouvre + dt * vit) : Math.max(0, o.ouvre - dt * vit);
+  o.pageG.rotation.z = -Math.PI * (1 - lisse(o.ouvre / .55));
+  o.nuit += ((etat.nuit ? 1 : 0) - o.nuit) * (doux ? 1 : Math.min(1, dt * 2.4)); n = o.nuit;
+  o.ciel.intensity = .62 - .3 * n; o.ciel.color.setRGB(1 - .55 * n, .96 - .36 * n, .88 + .06 * n); o.ciel.groundColor.setRGB(.85 - .7 * n, .65 - .43 * n, .35 + .03 * n);
+  o.soleil.intensity = .62 - .28 * n; o.soleil.color.setRGB(1 - .45 * n, .94 - .24 * n, .82 + .18 * n); o.table.material.opacity = .28 + .14 * n;
+  o.liste.forEach(function (q) {
+    var p = rebond((o.ouvre - .5 - q.ordre * .28) / .22), on = etat.theme && q.theme === etat.theme, cible = etat.theme ? (on ? 1.06 : .34) : 1, ech = on ? 1.1 : 1;
+    /* de près, ce qui est devant l'objet choisi se replie sur la page */
+    var z = etat.zoom && o.pieces[etat.zoom]; q.pli += ((z && q !== z && q.z > z.z + .15 ? 0 : 1) - q.pli) * k; p *= q.pli;
+    q.g.visible = p > .02; q.g.rotation.x = -(1 - p) * Math.PI / 2; q.ton += (cible - q.ton) * k; q.tir += (ech - q.tir) * k; q.g.scale.setScalar(q.tir || 1);
+    q.m.material.color.setScalar(q.ton); q.dos.material.color.setRGB(.8 * q.ton, .71 * q.ton, .55 * q.ton);
+    if (!doux) { if (q.id === "canot") { q.g.position.y = .03 + Math.sin(tps * 1.5) * .025; q.g.rotation.z = Math.sin(tps * 1.1) * .018; }
+      if (q.id.charAt(0) === "v" && q.id.length === 3) q.g.position.x = q.x + Math.sin(tps * .7 + q.z * 2) * .045;
+      if (q.id === "saut") { var s = (tps * .28) % 1; q.g.position.y = s < .3 ? Math.sin(s / .3 * Math.PI) * .55 - .3 : -.5; q.g.rotation.z = s < .3 ? .4 - s * 4 : 0; q.g.visible = q.g.visible && s < .3; } }
+  });
+  o.lueurs.forEach(function (l) { var f = doux ? 1 : .86 + .14 * Math.sin(tps * 9 + l.n) * Math.sin(tps * 5.3 + l.n * 2), a = o.ouvre > .95 ? 1 : 0; l.sp.material.opacity = a * f * (.1 + .72 * n); l.sp.scale.setScalar(l.e * (.8 + .2 * f)); l.pl.intensity = a * n * 1.5 * l.f * f; });
+  o.fumees.forEach(function (f) { var c = doux ? f.n : (tps * .16 + f.n) % 1; f.s.position.set(f.x + Math.sin(c * 5 + f.n) * .1, f.y + c * .95, f.z); f.s.scale.setScalar(.1 + c * .2); f.s.material.opacity = o.ouvre > .97 ? Math.sin(c * Math.PI) * (.75 - .4 * n) : 0; });
+  var pa = lisse((o.ouvre - .7) / .3); o.astre.visible = pa > .01; o.astre.position.set(-.1, -.4 + pa * 2.75, -3.3); o.astre.rotation.y = Math.PI * lisse(n);
+  o.rendu.render(o.sc, o.cam);
+}
+var avant = 0, arret = false;
+function boucle(t) { if (arret) return; var dt = Math.min(.05, (t - avant) / 1000 || .016); avant = t; image3d(dt, t / 1000); requestAnimationFrame(boucle); }
+
+/* ===== 4. Panneau de la leçon ===== */
+var bas = el("bas"), quiz = null;
+function B(id, txt, cl, attr) { return "<button type='button' id='" + id + "' class='" + (cl || "") + "' " + (attr || "") + ">" + txt + "</button>"; }
+function indice(t) { el("indice").textContent = t || ""; }
+function theme(id) { return THEMES.filter(function (t) { return t.id === id; })[0]; }
+function accueil() {
+  bas.innerHTML = "<div class='ligne accueil'><div><h2>Vers 1800, comment vivait-on au bord du lac Ontario?</h2><p>Avant d'ouvrir, fais ta prédiction : nomme une chose qui sera pareille dans les deux villages, et une chose qui sera différente.</p></div>" + B("ouvrir", "Ouvrir la carte", "fort") + "</div>";
+  indice(""); el("ouvrir").onclick = function () { basculer(true); };
+}
+function menu() {
+  etat.theme = etat.zoom = null; quiz = null; var n = Object.keys(etat.vus).length;
+  bas.innerHTML = "<div class='ligne' id='themes'>" + THEMES.map(function (t) { return B("t-" + t.id, t.nom, etat.vus[t.id] ? "vu" : "", "data-t='" + t.id + "'"); }).join("") + B("classer", "Pareil ou différent?", "fort") + "</div>";
+  indice(n ? "Choisis un autre thème, ou touche un objet dans la carte." : "À gauche, les Mississaugas de Credit. À droite, des colons loyalistes. Que remarques-tu?");
+  Array.prototype.forEach.call(bas.querySelectorAll("[data-t]"), function (b) { b.onclick = function () { montrer(b.getAttribute("data-t")); }; });
+  el("classer").onclick = demarrerQuiz;
+}
+function montrer(id, cote) {
+  if (etat.theme !== id) etat.lus = {}; etat.theme = id; etat.vus[id] = 1; quiz = null; if (cote) etat.lus[cote] = 1;
+  var t = theme(id), i = THEMES.indexOf(t), suite = THEMES[i + 1];
+  function carte(c) {
+    var lu = etat.lus[c], x = t[c], nom = id === "traite" && c === "c" ? "Pour la Couronne britannique" : id === "traite" ? "Pour les Mississaugas" : NOM[c];
+    return "<button type='button' data-c='" + c + "' class='" + (lu ? "" : "ferme") + "'><small>" + nom + "</small>" + (lu ? "<h3>" + x[0] + "</h3><span>" + x[1] + "</span>" : "<h3>Observe, puis touche pour lire</h3>") + "</button>";
+  }
+  bas.innerHTML = "<div class='tete'><h2>" + t.q + "</h2><div class='ligne'>" + B("retour", "Tous les thèmes") + (suite ? B("suite", suite.nom, "fort") : B("suite", "Pareil ou différent?", "fort")) + "</div></div><div class='duo'>" + carte("m") + carte("c") +
+    "<button type='button' data-c='p' class='pq " + (etat.lus.p ? "" : "ferme") + "'>" + (etat.lus.p ? "<h3>" + (id === "traite" ? "Et ensuite?" : "Pourquoi?") + "</h3><span>" + t.p + "</span>" : "<h3>" + (id === "traite" ? "Et ensuite?" : "Pourquoi, d'après toi?") + "</h3><small>Discutez, puis dévoilez</small>") + "</button></div>";
+  indice(etat.zoom ? "Touche le décor pour revoir les deux villages." : "");
+  el("retour").onclick = menu; el("suite").onclick = function () { etat.zoom = null; if (suite) montrer(suite.id); else demarrerQuiz(); };
+  Array.prototype.forEach.call(bas.querySelectorAll("[data-c]"), function (b) { b.onclick = function () { var c = b.getAttribute("data-c"); etat.lus[c] = 1; var q = c === "p" || !trois ? null : trois.liste.filter(function (q) { return q.theme === id && (q.cote === c || id === "traite"); })[0]; etat.zoom = q && etat.zoom !== q.id ? q.id : null; montrer(id); var f = bas.querySelector("[data-c='" + c + "']"); if (f) f.focus({ preventScroll: true }); }; });
+}
+function melanger(a) { var i, j, x; a = a.slice(); for (i = a.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+function demarrerQuiz() { etat.theme = etat.zoom = null; quiz = { l: melanger(ENONCES), i: 0, choix: null, vu: false }; question(); }
+function question() {
+  var e = quiz.l[quiz.i]; indice(""); if (!e) return finir();
+  function z(c, t) { return B("z" + c, t, quiz.choix === c ? "choix" : "", "aria-pressed='" + (quiz.choix === c) + "' data-z='" + c + "'"); }
+  bas.innerHTML = "<p class='enonce'>« " + e[0] + " »</p><div class='ligne'>" + z("m", "Village mississauga") + z("d", "Les deux villages") + z("c", "Village de colons") + "</div><p class='retour'>" + (quiz.vu ? "<b>" + (quiz.choix === e[1] ? "Oui! " : "Regardons encore. ") + "</b>" + e[2] : "Énoncé " + (quiz.i + 1) + " sur " + quiz.l.length + ". Votez, puis expliquez votre choix.") + "</p><div class='ligne' style='margin-top:12px'>" + B("qRetour", "Revoir les thèmes") + (quiz.vu ? B("qSuite", quiz.i + 1 < quiz.l.length ? "Énoncé suivant" : "Terminer", "fort") : B("qVerif", "Vérifier", "fort", quiz.choix ? "" : "hidden")) + "</div>";
+  Array.prototype.forEach.call(bas.querySelectorAll("[data-z]"), function (b) { b.onclick = function () { if (quiz.vu) return; quiz.choix = b.getAttribute("data-z"); question(); el(b.id).focus({ preventScroll: true }); }; });
+  el("qRetour").onclick = menu; if (el("qVerif")) el("qVerif").onclick = function () { quiz.vu = true; question(); };
+  if (el("qSuite")) el("qSuite").onclick = function () { quiz.i++; quiz.choix = null; quiz.vu = false; question(); };
+}
+function finir() {
+  bas.innerHTML = "<div class='tete'><h2>À toi d'expliquer dans ton cahier</h2></div><div class='fins'><p><b>Une ressemblance</b><br>Dans les deux villages, on… parce que…</p><p><b>Une différence</b><br>Chez les Mississaugas, on… Chez les colons, on… parce que…</p></div><div class='ligne'>" + B("fRetour", "Revoir la carte") + B("fQuiz", "Refaire le classement") + "</div>";
+  el("fRetour").onclick = menu; el("fQuiz").onclick = demarrerQuiz;
+}
+function basculer(o) { etat.ouvert = o; el("bNuit").hidden = el("bFermer").hidden = !o; if (trois) trois.yaw = trois.pit = 0; if (o) menu(); else { etat.theme = etat.zoom = null; etat.vus = {}; if (etat.nuit) nuit(); accueil(); } }
+function nuit() { etat.nuit = !etat.nuit; document.body.classList.toggle("nuit", etat.nuit); el("bNuit").textContent = etat.nuit ? "Voir le jour" : "Voir la nuit"; }
+el("bNuit").onclick = nuit; el("bFermer").onclick = function () { basculer(false); };
+el("bProf").onclick = function () { el("prof").hidden = false; el("bProfX").focus({ preventScroll: true }); el("prof").firstElementChild.scrollTop = 0; };
+function fermeProf() { el("prof").hidden = true; el("bProf").focus(); }
+el("bProfX").onclick = fermeProf; el("prof").onclick = function (e) { if (e.target === el("prof")) fermeProf(); };
+document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !el("prof").hidden) fermeProf(); });
+
+/* Plein écran : vrai plein écran, sinon nouvel onglet, sinon mode « grand » */
+function enPlein() { return document.fullscreenElement || document.webkitFullscreenElement || document.body.classList.contains("grand"); }
+function libelle() { el("bPlein").textContent = enPlein() ? "Quitter" : "Plein écran"; }
+function repli() {
+  var w = null;
+  if (window.self !== window.top) { try { w = window.open(URL.createObjectURL(new Blob([PAGE + "</body></html>"], { type: "text/html;charset=utf-8" })), "_blank"); } catch (e) { w = null; } }
+  if (!w) { document.body.classList.add("grand"); libelle(); }
+}
+el("bPlein").onclick = function () {
+  var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen, r;
+  if (document.fullscreenElement || document.webkitFullscreenElement) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  if (document.body.classList.contains("grand")) { document.body.classList.remove("grand"); libelle(); return; }
+  if (!f) return repli(); try { r = f.call(d); if (r && r.catch) r.catch(repli); } catch (e) { repli(); }
+};
+document.addEventListener("fullscreenchange", libelle); document.addEventListener("webkitfullscreenchange", libelle);
+
+/* Toucher et tourner */
+var pt = null;
+toile.addEventListener("pointerdown", function (e) { if (!trois) return; pt = { x: e.clientX, y: e.clientY, a: trois.yaw, b: trois.pit, m: 0 }; toile.setPointerCapture(e.pointerId); });
+toile.addEventListener("pointermove", function (e) { if (!pt) return; var dx = e.clientX - pt.x, dy = e.clientY - pt.y; pt.m = Math.max(pt.m, Math.abs(dx) + Math.abs(dy)); if (pt.m < 8) return; trois.yaw = Math.max(-.75, Math.min(.75, pt.a - dx * .004)); trois.pit = Math.max(-.32, Math.min(.6, pt.b + dy * .003)); });
+toile.addEventListener("pointercancel", function () { pt = null; });
+toile.addEventListener("pointerup", function (e) {
+  var p = pt; pt = null; if (!p || p.m >= 8) return; if (!etat.ouvert) { basculer(true); return; } if (trois.ouvre < 1) return;
+  var r = toile.getBoundingClientRect(), T = trois.T, ray = new T.Raycaster(), i, q, h;
+  ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), trois.cam);
+  h = ray.intersectObjects(trois.liste.filter(function (q) { return q.g.visible; }).map(function (q) { q.m.userData.q = q; return q.m; }));
+  for (i = 0; i < h.length; i++) { q = h[i].object.userData.q; if (q.alpha(h[i].uv)) break; q = null; }
+  if (q && q.id === "wigwam2") q = trois.pieces.wigwam;
+  if (q && q.theme && etat.zoom !== q.id) { etat.zoom = q.id; montrer(q.theme, q.theme === "traite" ? "" : q.cote); }
+  else if (etat.zoom) { etat.zoom = null; montrer(etat.theme); }
+});
+
+/* Départ */
+accueil(); indice("La carte se prépare…");
+function sans3d() { indice("La carte 3D ne peut pas s'afficher sur cet appareil. Les textes et l'activité fonctionnent quand même."); }
+if (!window.THREE) sans3d();
+else {
+  var polices = document.fonts ? Promise.race([document.fonts.load("400 60px 'Londrina Solid'"), new Promise(function (r) { setTimeout(r, 2500); })]) : Promise.resolve();
+  polices.then(monter).then(function (o) { trois = o; window.CARTE = o; mesurer(); if (!etat.ouvert) indice("Touche la carte pour l'ouvrir."); var obs = new ResizeObserver(function () { mesurer(); if (!arret) image3d(0, avant / 1000); }); obs.observe(sceneEl); requestAnimationFrame(boucle); }).catch(function (e) { console.error(e); sans3d(); });
+}
+</script></body></html>

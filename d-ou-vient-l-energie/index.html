@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D’où vient l’énergie? Sciences, 1re année</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="description" content="Leçon interactive de sciences de 1re année (Ontario, C1 et C2) sur l’énergie dans nos vies, pour le tableau interactif.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--encre:#1b2450;--papier:#fff;--soleil:#ffc21f;--ambre:#e88a00;--bouge:#e4532a;--change:#0b8582;--oui:#1d8f4e;--gris:#5d668c;--trait:#d3daf0;--h1:#16205a;--h2:#33408f}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:Andika,"Comic Sans MS",sans-serif;color:var(--encre);overflow:hidden;background:#16205a;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,[tabindex]:focus-visible{outline:5px solid var(--soleil);outline-offset:4px;border-radius:18px}
+#ciel{position:fixed;inset:0;background:linear-gradient(var(--h1),var(--h2))}
+#monde3d{position:fixed;inset:0;width:100%;height:100%;display:none;touch-action:none}
+#collines{position:fixed;left:0;right:0;bottom:0;height:34%;width:100%}
+#scene{position:fixed;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;transform-origin:50% 50%}
+#zone,#effets{position:absolute;inset:0}
+#effets{pointer-events:none;overflow:visible}
+.abs{position:absolute}
+img.em{display:block;-webkit-user-drag:none;pointer-events:none;filter:drop-shadow(0 10px 8px rgba(20,28,80,.22))}
+span.em{display:grid;place-items:center;line-height:1}
+.miroir{transform:scaleX(-1)}
+/* Barre du haut */
+#haut{position:absolute;left:24px;right:24px;top:12px;height:60px;display:flex;align-items:center;gap:12px;z-index:20}
+#phase{font-weight:700;font-size:22px;min-width:170px;color:var(--encre);background:#fff;border-radius:30px;padding:10px 20px;text-align:center}
+#course{flex:1;position:relative;height:60px}
+#course svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#course button{position:absolute;width:44px;height:54px;margin:-27px 0 0 -22px;display:grid;place-items:center}
+#course button i{width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(27,36,80,.35)}
+#course button.vu i{background:var(--soleil)}
+#astre{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;pointer-events:none}
+.outil{height:56px;border-radius:28px;background:#fff;padding:0 18px;font-size:18px;font-weight:700}
+/* Titre, message, navigation */
+#titre{position:absolute;left:120px;right:120px;top:84px;height:64px;display:flex;align-items:center;justify-content:center;gap:16px;font-size:42px;font-weight:700;line-height:1.1;text-align:center}
+.nuit #titre,.nuit .surciel{color:#fff}
+#bas{position:absolute;left:24px;right:24px;bottom:16px;height:96px;display:flex;align-items:center;gap:18px;z-index:20}
+.fleche{width:92px;height:92px;border-radius:50%;background:var(--encre);color:#fff;flex:none;display:grid;place-items:center;box-shadow:0 6px 0 rgba(0,0,0,.22)}
+.fleche:active{transform:translateY(5px);box-shadow:none}
+.fleche:disabled{opacity:.25;cursor:default}
+#suiv{background:var(--soleil);color:var(--encre)}
+#message{flex:1;min-height:92px;background:#fff;border-radius:26px;display:flex;align-items:center;gap:16px;padding:8px 14px 8px 28px;font-size:29px;line-height:1.25;font-weight:700}
+#message p{margin:0;flex:1}
+#dire{width:68px;height:68px;border-radius:50%;background:#e9eefc;flex:none;display:grid;place-items:center}
+#dire.parle{background:var(--soleil)}
+.btn{min-height:68px;padding:8px 30px;border-radius:34px;background:var(--encre);color:#fff;font-size:28px;font-weight:700;box-shadow:0 6px 0 rgba(0,0,0,.22);white-space:nowrap}
+.btn:active{transform:translateY(5px);box-shadow:none}
+.btn.or{background:var(--soleil);color:var(--encre)}.btn.vert{background:var(--oui)}.btn.pale{background:#fff;color:var(--encre)}
+.btn[disabled]{opacity:.35;cursor:default}
+.prise-main{touch-action:none;cursor:grab;z-index:8}
+.prise-main:active{cursor:grabbing}
+.appel{position:absolute;inset:-12px;border-radius:50%;border:6px solid var(--soleil);pointer-events:none}
+.ombre{position:absolute;border-radius:50%;background:rgba(20,28,80,.2)}
+.etiq{border-radius:22px;padding:6px 26px;color:#fff;font-weight:700;font-size:38px;white-space:nowrap}
+.bouge{background:var(--bouge)}.change{background:var(--change)}
+.bac{background:rgba(255,255,255,.88);border-radius:34px;border:6px solid;padding:14px;text-align:center;font-size:40px;font-weight:700}
+.bac.survol{background:#fff}
+.puceSource{width:172px;text-align:center;font-size:23px;white-space:nowrap;font-weight:700;background:#fff;border-radius:26px;padding:10px 4px 6px;line-height:1.1}
+.choix{background:#fff;border-radius:34px;text-align:center;font-size:32px;font-weight:700;padding:16px;border:6px solid #fff}
+.choix.bon{border-color:var(--oui)}
+.mains{display:flex;gap:8px;justify-content:center;align-items:center;font-size:32px;font-weight:700}
+.mains button{height:62px;border-radius:31px;background:#fff;min-width:62px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px}
+.badge{background:#fff;border-radius:24px;padding:8px 18px 8px 10px;display:flex;align-items:center;gap:12px;font-size:28px;font-weight:700;opacity:.55}
+.badge.on{opacity:1;background:var(--soleil)}
+.label3d{background:var(--bouge);color:#fff;font-weight:700;font-size:28px;border-radius:18px;padding:2px 18px;margin-left:-50px;width:100px;text-align:center;white-space:nowrap;padding:2px 0}
+.piece{border-radius:30px;overflow:hidden;background:#fbe3b4}
+/* Fenêtres */
+.voile{position:absolute;inset:0;background:rgba(18,24,64,.6);z-index:50;display:none;place-items:center}
+.voile.on{display:grid}
+.feuille{background:#fff;border-radius:34px;padding:32px 40px;width:920px;max-height:660px;overflow:auto;font-size:23px;line-height:1.5}
+.feuille h2{font-size:36px;margin:0 0 14px;line-height:1.15}
+.feuille h3{font-size:23px;margin:16px 0 2px;color:var(--bouge)}
+.feuille p{margin:0 0 8px}
+.crit{display:flex;align-items:center;gap:20px;font-size:28px;font-weight:700;margin:12px 0;line-height:1.25}
+.crit>*:first-child{flex:none}
+#attente{position:fixed;inset:0;display:grid;place-items:center;color:#fff;font-size:28px;background:#16205a;z-index:90;text-align:center;padding:30px}
+#tourne{display:none}
+@media(orientation:portrait) and (max-width:700px){#tourne{display:block;position:fixed;left:16px;right:16px;top:9vh;margin:0;text-align:center;color:#fff;font-size:20px;font-weight:700;text-shadow:0 1px 6px #16205a}}
+body.large #haut .outil:not(#plein),body.large #course{visibility:hidden}
+</style>
+<link rel="stylesheet" href="../commun/declic.css?v=2">
+</head>
+<body>
+<div id="ciel"></div>
+<canvas id="monde3d"></canvas>
+<svg id="collines" viewBox="0 0 1280 245" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90C200 20 380 30 560 80s420 60 720-30v205H0z" fill="#8fd06a"/><path d="M0 150c260-70 480-40 700-10s400 20 580-30v135H0z" fill="#6cbc4c"/></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f4fb"/><stop offset="1" stop-color="#b9b3cf"/></linearGradient>
+<linearGradient id="gRouge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b5e"/><stop offset="1" stop-color="#d4264a"/></linearGradient>
+<linearGradient id="gBleu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b7dff"/><stop offset="1" stop-color="#1f3fc4"/></linearGradient>
+<linearGradient id="gJaune" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#ffb21f"/></linearGradient>
+<linearGradient id="gBois" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d99a63"/><stop offset="1" stop-color="#a8683a"/></linearGradient>
+<linearGradient id="gPain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3ad"/><stop offset="1" stop-color="#f3bf74"/></linearGradient>
+<linearGradient id="gEau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9ecff"/><stop offset="1" stop-color="#3aa6ef"/></linearGradient>
+<radialGradient id="gLueur"><stop offset="0" stop-color="#fff3a8"/><stop offset=".45" stop-color="#ffdf5a" stop-opacity=".55"/><stop offset="1" stop-color="#ffdf5a" stop-opacity="0"/></radialGradient>
+</defs></svg>
+<p id="tourne">Tourne ton appareil pour voir plus grand.</p>
+<div id="scene">
+  <div id="haut">
+    <div id="phase"></div>
+    <div id="course"></div>
+    <button class="outil" id="bCrit" type="button">J’apprends à…</button>
+    <button class="outil" id="bNote" type="button">Pour l’enseignant</button>
+    <button class="outil" id="plein" type="button">Plein écran</button>
+  </div>
+  <div id="titre"></div>
+  <div id="zone"></div>
+  <div id="effets"></div>
+  <div id="bas">
+    <button class="fleche" id="prec" type="button" aria-label="Écran précédent"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button>
+    <div id="message" aria-live="polite"><p id="msg"></p><button id="dire" type="button" aria-label="Lire à voix haute"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#1b2450" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#1b2450"/><path d="M16.500 8.500a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/></svg></button></div>
+    <button class="fleche" id="suiv" type="button" aria-label="Écran suivant"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4l8 8-8 8"/></svg></button>
+  </div>
+  <div class="voile" id="voile"><div class="feuille" id="feuille" role="dialog" aria-modal="true"></div></div>
+</div>
+<div id="attente">Le Soleil se prépare…</div>
+<script>
+/* ===== Outils de base ===== */
+var SOURCE = "<!DOCTYPE html>" + document.documentElement.outerHTML;
+var CDN = ["https://cdn.jsdelivr.net/npm/", "https://unpkg.com/"];
+var CALME = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function $(id) { return document.getElementById(id); }
+/* nom : [code du fichier, caractère de secours] */
+var EM = {
+  soleil: ["1f31e", "🌞"], lune: ["1f319", "🌙"], robot: ["1f916", "🤖"], pile: ["1f50b", "🔋"], auto: ["1f697", "🚗"],
+  ampoule: ["1f4a1", "💡"], glace: ["1f9ca", "🧊"], ballon: ["26bd", "⚽"], neige: ["26c4", "⛄"], velo: ["1f6b2", "🚲"],
+  ble: ["1f33e", "🌾"], pain: ["1f35e", "🍞"], vache: ["1f404", "🐄"], lait: ["1f95b", "🥛"], court: ["1f3c3", "🏃"],
+  dort: ["1f6cc", "🛌"], pomme: ["1f34e", "🍎"], momo: ["1face", "🫎"], feuilles: ["1f33f", "🌿"], herbe: ["1f340", "🍀"],
+  lampe: ["1f526", "🔦"], chat: ["1f408", "🐈"], cerf: ["1fa81", "🪁"], tele: ["1f4fa", "📺"], fleur: ["1f33b", "🌻"],
+  voilier: ["26f5", "⛵"], fiche: ["1f50c", "🔌"], vent: ["1f32c-fe0f", "🌬️"], fumee: ["1f4a8", "💨"], sandwich: ["1f96a", "🥪"],
+  ordi: ["1f4bb", "💻"], marche: ["1f6b6", "🚶"], porte: ["1f6aa", "🚪"], flocon: ["2744-fe0f", "❄️"], fenetre: ["1fa9f", "🪟"],
+  essence: ["26fd", "⛽"], poisson: ["1f420", "🐠"], pot: ["1fab4", "🪴"], maison: ["1f3e0", "🏠"], soulier: ["1f45f", "👟"],
+  main: ["270b", "✋"], goutte: ["1f4a7", "💧"], etoile: ["1f31f", "🌟"], chandail: ["1f455", "👕"], jeans: ["1f456", "👖"],
+  bas: ["1f9e6", "🧦"], terre: ["1f30e", "🌎"], lunettes: ["1f576-fe0f", "🕶️"], ecole: ["1f3eb", "🏫"], feu: ["1f525", "🔥"]
+};
+function im(nom, t, cls) {
+  var e = EM[nom];
+  return "<img class='em " + (cls || "") + "' alt='' draggable='false' width='" + t + "' height='" + t + "' data-nom='" + nom + "' data-c='0' onerror='secours(this)' src='" + CDN[0] + "@lobehub/fluent-emoji-3d@1.1.0/assets/" + e[0] + ".webp'>";
+}
+/* Si la bibliothèque d’images est bloquée : 2e serveur, puis emoji de l’appareil */
+function secours(i) {
+  var nom = i.getAttribute("data-nom");
+  if (i.getAttribute("data-c") === "0") {
+    i.setAttribute("data-c", "1");
+    i.src = CDN[1] + "@lobehub/fluent-emoji-3d@1.1.0/assets/" + EM[nom][0] + ".webp";
+    return;
+  }
+  var s = document.createElement("span");
+  s.className = i.className; s.textContent = EM[nom][1];
+  s.style.width = i.width + "px"; s.style.height = i.height + "px"; s.style.fontSize = Math.round(i.width * 0.78) + "px";
+  if (i.parentNode) i.parentNode.replaceChild(s, i);
+}
+/* Dessins maison, dans le même style que la bibliothèque */
+function sv(t, vb, d) { return "<svg class='em' width='" + t + "' height='" + Math.round(t * vb[1] / vb[0]) + "' viewBox='0 0 " + vb[0] + " " + vb[1] + "' style='display:block;overflow:visible;pointer-events:none;filter:drop-shadow(0 8px 6px rgba(20,28,80,.2))'>" + d + "</svg>"; }
+var DES = {
+  grillepain: function (t) { return sv(t, [200, 180], "<g class='tranche'><path d='M55 60c-14-34 14-46 30-40 16-6 44 6 30 40v50H55z' fill='url(#gPain)' stroke='#c98237' stroke-width='7'/><path class='roti' d='M55 60c-14-34 14-46 30-40 16-6 44 6 30 40v50H55z' fill='#a85e22' opacity='0'/></g><rect x='14' y='70' width='160' height='96' rx='30' fill='url(#gRouge)'/><rect x='34' y='78' width='120' height='10' rx='5' fill='#8d1734'/><path d='M34 104c0-8 6-12 14-12' stroke='#ffb3ab' stroke-width='8' stroke-linecap='round' fill='none'/><rect class='levier' x='170' y='92' width='22' height='14' rx='7' fill='#4a3b63'/><rect x='30' y='162' width='24' height='12' rx='5' fill='#4a3b63'/><rect x='134' y='162' width='24' height='12' rx='5' fill='#4a3b63'/>"); },
+  solaire: function (t) { return sv(t, [200, 180], "<path d='M96 118h12v44H96z' fill='#8d86a8'/><rect x='66' y='158' width='72' height='14' rx='7' fill='url(#gMetal)'/><path d='M44 18h116l28 104H12z' fill='url(#gMetal)'/><path d='M52 28h96l22 84H30z' fill='url(#gBleu)'/><path d='M82 28l-8 84M118 28l8 84M46 56h108M38 84h124' stroke='#9db8ff' stroke-width='4'/><path class='reflet' d='M60 32h18l-24 76H36z' fill='#fff' opacity='.3'/>"); },
+  prise: function (t) { return sv(t, [120, 150], "<rect x='8' y='6' width='104' height='138' rx='22' fill='url(#gMetal)'/><rect x='24' y='24' width='72' height='102' rx='18' fill='#fff'/><rect x='40' y='44' width='10' height='30' rx='4' fill='#3d3357'/><rect x='70' y='44' width='10' height='30' rx='4' fill='#3d3357'/><path d='M50 98a10 10 0 0 1 20 0v8H50z' fill='#3d3357'/>"); },
+  lampadaire: function (t) { return sv(t, [140, 300], "<circle class='lueur' cx='70' cy='70' r='130' fill='url(#gLueur)'/><rect x='64' y='90' width='12' height='190' fill='#5b4a78'/><rect x='30' y='276' width='80' height='18' rx='9' fill='#5b4a78'/><path class='abat' d='M42 14h56l32 82H10z' fill='url(#gJaune)'/>"); },
+  plafonnier: function (t) { return sv(t, [200, 160], "<circle class='lueur' cx='100' cy='100' r='150' fill='url(#gLueur)'/><rect x='96' y='0' width='8' height='50' fill='#5b4a78'/><circle class='abat' cx='100' cy='106' r='20' fill='url(#gJaune)'/><path d='M100 44c44 0 70 30 74 62H26c4-32 30-62 74-62z' fill='url(#gRouge)'/>"); },
+  frigo: function (t) { return sv(t, [180, 330], "<rect x='10' y='6' width='150' height='312' rx='22' fill='url(#gMetal)'/><g class='ouvert'><rect x='22' y='18' width='126' height='288' rx='14' fill='#fffbe2'/><path d='M22 100h126M22 180h126M22 250h126' stroke='#cfc8e2' stroke-width='6'/><circle cx='54' cy='82' r='16' fill='url(#gRouge)'/><rect x='92' y='56' width='26' height='42' rx='6' fill='#fff' stroke='#b9b3cf' stroke-width='3'/><rect x='40' y='146' width='66' height='32' rx='8' fill='url(#gJaune)'/><circle cx='62' cy='232' r='16' fill='#58b84a'/><circle cx='100' cy='232' r='16' fill='#ff9a3c'/></g><g class='portes'><rect x='10' y='6' width='150' height='312' rx='22' fill='url(#gMetal)'/><path d='M10 112h150' stroke='#8d86a8' stroke-width='6'/><path d='M34 50v36M34 136v62' stroke='#5b4a78' stroke-width='11' stroke-linecap='round'/></g>"); },
+  robinet: function (t) { return sv(t, [200, 200], "<path class='jet' d='M146 76v78' stroke='#4db8f5' stroke-width='16' stroke-linecap='round'/><path d='M40 70V44c0-14 10-24 24-24h62c18 0 28 12 28 28v26h-24V52c0-6-3-8-8-8H64v26z' fill='url(#gMetal)'/><rect x='60' y='2' width='40' height='18' rx='9' fill='url(#gRouge)'/><path d='M10 150h180c0 34-22 46-50 46H60c-28 0-50-12-50-46z' fill='#fff'/><rect x='4' y='140' width='192' height='18' rx='9' fill='url(#gMetal)'/><rect x='34' y='66' width='38' height='78' rx='8' fill='url(#gMetal)'/>"); },
+  aquarium: function (t) { return sv(t, [240, 180], "<rect x='6' y='10' width='228' height='160' rx='18' fill='#dff6ff'/><rect x='14' y='34' width='212' height='128' rx='12' fill='url(#gEau)'/><path d='M14 150h212v2a12 12 0 0 1-12 12H26a12 12 0 0 1-12-12z' fill='#f0c987'/><path d='M196 150c-14-26 8-34-2-58M176 150c-8-18 4-24-2-42' stroke='#2f9a4a' stroke-width='9' fill='none' stroke-linecap='round'/><g class='bulles' fill='#fff'><circle cx='40' cy='136' r='6'/><circle cx='46' cy='112' r='5'/><circle cx='38' cy='88' r='7'/><circle cx='46' cy='62' r='5'/></g><rect x='28' y='2' width='30' height='18' rx='6' fill='#5b4a78'/>"); },
+  radiateur: function (t) { return sv(t, [220, 160], "<g class='chaleur' stroke='#ff7a4d' stroke-width='9' stroke-linecap='round' fill='none'><path d='M60 42c-14-14 14-22 0-38M110 42c-14-14 14-22 0-38M160 42c-14-14 14-22 0-38'/></g><rect x='10' y='56' width='200' height='92' rx='18' fill='url(#gMetal)'/><path d='M40 70v64M75 70v64M110 70v64M145 70v64M180 70v64' stroke='#9c95b8' stroke-width='11' stroke-linecap='round'/>"); },
+  ventilateur: function (t) { return sv(t, [200, 240], "<rect x='92' y='130' width='16' height='90' fill='#5b4a78'/><rect x='50' y='212' width='100' height='20' rx='10' fill='#5b4a78'/><circle cx='100' cy='92' r='84' fill='#eaf6ff' stroke='#8d86a8' stroke-width='8'/><g class='pales' fill='url(#gBleu)'><path d='M100 92c-24-26-20-62 6-68 22 10 18 46-6 68z'/><path d='M100 92c35-8 64 13 57 38-19 14-48-7-57-38z'/><path d='M100 92c-11 34-44 49-62 30-3-24 30-38 62-30z'/></g><circle cx='100' cy='92' r='14' fill='url(#gMetal)'/>"); },
+  corde: function (t) { return "<div style='position:relative;width:" + t + "px;height:" + Math.round(t * 0.75) + "px'><svg class='em' width='" + t + "' height='40' viewBox='0 0 200 34' style='position:absolute;left:0;top:0;overflow:visible'><path d='M0 6q100 30 200 0' stroke='#5b4a78' stroke-width='6' fill='none'/></svg><div class='linge' style='position:absolute;left:4%;top:12%;transform-origin:50% 0'>" + im("chandail", Math.round(t * 0.5)) + "</div><div class='linge' style='position:absolute;left:48%;top:12%;transform-origin:50% 0'>" + im("jeans", Math.round(t * 0.5)) + "</div></div>"; }
+};
+function pic(nom, t, cls) { return DES[nom] ? DES[nom](t) : im(nom, t, cls); }
+
+/* ===== Sons ===== */
+var ctxSon = null;
+function note(f, debut, duree, type, vol) {
+  try {
+    if (!ctxSon) ctxSon = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctxSon.state === "suspended") ctxSon.resume();
+    var o = ctxSon.createOscillator(), g = ctxSon.createGain(), t = ctxSon.currentTime + debut;
+    o.type = type || "sine"; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.12, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+    o.connect(g); g.connect(ctxSon.destination); o.start(t); o.stop(t + duree + 0.05);
+  } catch (e) { ctxSon = null; }
+}
+function son(n) {
+  if (n === "pop") note(520, 0, 0.12, "triangle");
+  if (n === "bon") { note(523, 0, 0.25, "triangle"); note(659, 0.1, 0.25, "triangle"); note(784, 0.2, 0.45, "triangle"); }
+  if (n === "non") { note(240, 0, 0.2, "sine"); note(200, 0.14, 0.3, "sine"); }
+  if (n === "energie") { for (var i = 0; i < 7; i++) note(440 + i * 90, i * 0.08, 0.16, "sine", 0.07); }
+  if (n === "panne") { note(300, 0, 0.3, "sawtooth", 0.05); note(150, 0.2, 0.4, "sawtooth", 0.05); note(75, 0.5, 0.6, "sawtooth", 0.05); }
+}
+function parler(t) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance(t), v = window.speechSynthesis.getVoices(), i, choix = null;
+  for (i = 0; i < v.length; i++) { if (v[i].lang.indexOf("fr") === 0 && (!choix || v[i].lang.indexOf("CA") > 0)) choix = v[i]; }
+  if (choix) u.voice = choix;
+  u.lang = "fr-CA"; u.rate = 0.88;
+  u.onend = u.onerror = function () { $("dire").classList.remove("parle"); };
+  $("dire").classList.add("parle");
+  window.speechSynthesis.speak(u);
+}
+
+/* ===== Scène et animation ===== */
+var echelle = 1, minuteries = [], jeton = 0;
+function ajuster() {
+  var d = document.documentElement;
+  echelle = Math.min(d.clientWidth / 1280, d.clientHeight / 720);
+  $("scene").style.transform = "scale(" + echelle + ")";
+  if (monde) monde.taille();
+}
+function versScene(x, y) { var r = $("scene").getBoundingClientRect(); return { x: (x - r.left) / echelle, y: (y - r.top) / echelle }; }
+function centre(e) { var r = e.getBoundingClientRect(); return versScene(r.left + r.width / 2, r.top + r.height / 2); }
+function pose(html, x, y, w, h, cls, parent) {
+  var d = document.createElement("div");
+  d.className = "abs " + (cls || ""); d.innerHTML = html || "";
+  d.style.left = x + "px"; d.style.top = y + "px";
+  if (w) d.style.width = w + "px"; if (h) d.style.height = h + "px";
+  (parent || $("zone")).appendChild(d); return d;
+}
+function bouton(t, x, y, cls, f, parent) {
+  var b = document.createElement("button"); b.type = "button"; b.className = "abs btn " + (cls || ""); b.textContent = t;
+  b.style.left = x + "px"; b.style.top = y + "px"; b.addEventListener("click", function () { son("pop"); f(b); });
+  (parent || $("zone")).appendChild(b); return b;
+}
+function retirer(e) { if (e && e.parentNode) e.parentNode.removeChild(e); }
+function plusTard(s, f) { var j = jeton; var t = gsap.delayedCall(s, function () { if (j === jeton) f(); }); minuteries.push(t); return t; }
+function suivre(t) { minuteries.push(t); return t; }
+function boucle(e, o) { if (CALME) return null; o.repeat = -1; if (o.yoyo === undefined) o.yoyo = true; if (!o.ease) o.ease = "sine.inOut"; return suivre(gsap.to(e, o)); }
+function entrer(e, d) { gsap.from(e, { scale: 0, duration: 0.6, delay: d || 0, ease: "back.out(1.8)", clearProps: "scale" }); }
+var phrase = "";
+function dit(t) {
+  phrase = t; var p = $("msg"); p.textContent = t.split(" :").join(" :");
+  p.style.fontSize = t.length > 105 ? "25px" : "";
+  gsap.fromTo(p, { y: 12, opacity: 0.2 }, { y: 0, opacity: 1, duration: 0.35 });
+}
+function sansAppel(e) { retirer(e.querySelector(".appel")); }
+function appel(e) { var a = document.createElement("i"); a.className = "appel"; e.appendChild(a); if (CALME) return a; suivre(gsap.fromTo(a, { scale: 0.8, opacity: 1 }, { scale: 1.25, opacity: 0, duration: 1.3, repeat: -1 })); return a; }
+
+/* Glisser, ou simplement toucher */
+function glisser(e, o) {
+  e.classList.add("prise-main"); e.tabIndex = 0; e.setAttribute("role", "button"); if (o.nom) e.setAttribute("aria-label", o.nom);
+  var a = null, bouge = false;
+  function rentrer() { gsap.to(e, { x: 0, y: 0, scale: 1, duration: 0.6, ease: "back.out(1.4)" }); }
+  e.addEventListener("pointerdown", function (v) {
+    if (e.fige) return;
+    var b = gsap.getProperty(e, "x"), c = gsap.getProperty(e, "y");
+    a = { x: v.clientX, y: v.clientY, bx: b, by: c }; bouge = false;
+    try { e.setPointerCapture(v.pointerId); } catch (z) { a.sans = 1; }
+    gsap.to(e, { scale: 1.12, duration: 0.15 }); v.preventDefault();
+  });
+  e.addEventListener("pointermove", function (v) {
+    if (!a) return;
+    var dx = (v.clientX - a.x) / echelle, dy = (v.clientY - a.y) / echelle;
+    if (Math.abs(dx) + Math.abs(dy) > 14) bouge = true;
+    if (bouge) gsap.set(e, { x: a.bx + dx, y: a.by + dy });
+  });
+  function lacher() {
+    if (!a) return; a = null;
+    gsap.to(e, { scale: 1, duration: 0.15 });
+    if (!bouge) { if (o.touche) o.touche(e); return; }
+    var c = centre(e), i, r, m, cibles = typeof o.cibles === "function" ? o.cibles() : o.cibles;
+    for (i = 0; i < cibles.length; i++) {
+      r = cibles[i].getBoundingClientRect(); m = 45 * echelle;
+      var p = versScene(r.left - m, r.top - m), q = versScene(r.right + m, r.bottom + m);
+      if (c.x > p.x && c.x < q.x && c.y > p.y && c.y < q.y) { if (o.depose(cibles[i], e) === false) rentrer(); return; }
+    }
+    rentrer();
+  }
+  e.addEventListener("pointerup", lacher); e.addEventListener("pointercancel", lacher);
+  e.addEventListener("keydown", function (v) { if ((v.key === "Enter" || v.key === " ") && !e.fige && o.touche) { v.preventDefault(); o.touche(e); } });
+  e.rentrer = rentrer; return e;
+}
+function touchable(e, nom, f) { e.tabIndex = 0; e.style.cursor = "pointer"; e.setAttribute("role", "button"); e.setAttribute("aria-label", nom); e.addEventListener("click", f); e.addEventListener("keydown", function (v) { if (v.key === "Enter" || v.key === " ") { v.preventDefault(); f(); } }); return e; }
+
+/* L’énergie visible : des étincelles qui voyagent d’un endroit à l’autre */
+function energie(a, b, fin) {
+  var n = CALME ? 1 : 22, i, j = jeton; son("energie");
+  for (i = 0; i < n; i++) (function (k) {
+    var t = 12 + Math.random() * 16, d = pose("", a.x, a.y, t, t, "", $("effets"));
+    d.style.borderRadius = "50%"; d.style.background = k % 4 ? "#ffc21f" : "#fff"; d.style.boxShadow = "0 0 18px 6px rgba(255,200,40,.75)"; d.style.margin = -t / 2 + "px";
+    var h = 60 + Math.random() * 130, o = { t: 0 }, cx = (a.x + b.x) / 2, cy = Math.min(a.y, b.y) - h;
+    gsap.set(d, { opacity: 0 });
+    gsap.to(o, { t: 1, duration: 0.9, delay: k * 0.035, ease: "power1.inOut", onUpdate: function () {
+      var u = o.t, w = 1 - u;
+      gsap.set(d, { opacity: 1, x: w * w * a.x + 2 * w * u * cx + u * u * b.x - a.x, y: w * w * a.y + 2 * w * u * cy + u * u * b.y - a.y });
+    }, onComplete: function () { retirer(d); if (k === n - 1 && j === jeton && fin) fin(); } });
+  })(i);
+}
+function gerbe(x, y, n) {
+  var c = ["#ffc21f", "#e4532a", "#0b8582", "#4b7dff", "#ff8fb1"], i;
+  if (CALME) return;
+  for (i = 0; i < n; i++) (function () {
+    var t = 10 + Math.random() * 14, d = pose("", x, y, t, t * (Math.random() > 0.5 ? 1 : 0.5), "", $("effets")), g = Math.random() * 6.28, v = 120 + Math.random() * 330;
+    d.style.background = c[Math.floor(Math.random() * 5)]; d.style.borderRadius = Math.random() > 0.5 ? "50%" : "3px";
+    gsap.to(d, { x: Math.cos(g) * v, duration: 1.5, ease: "power2.out" });
+    gsap.to(d, { y: Math.sin(g) * v - 160, duration: 0.6, ease: "power2.out" });
+    gsap.to(d, { y: 520, rotation: 400, opacity: 0, duration: 1.3, delay: 0.6, ease: "power1.in", onComplete: function () { retirer(d); } });
+  })();
+}
+
+/* Comment chaque chose prend vie */
+function vivre(e, type) {
+  var q = function (s) { return e.querySelectorAll(s); };
+  if (CALME && type !== "grille" && type !== "fond") return;
+  if (type === "roule") { boucle(e, { x: "+=70", duration: 1.1 }); boucle(e.firstChild, { rotation: 360, duration: 1.1 }); }
+  if (type === "saute") boucle(e, { y: "-=46", duration: 0.32, ease: "power2.out" });
+  if (type === "court") { boucle(e, { y: "-=16", duration: 0.17 }); boucle(e.firstChild, { rotation: 6, duration: 0.34 }); }
+  if (type === "pedale") { boucle(e, { x: "-=60", duration: 1.3 }); boucle(e, { rotation: -4, duration: 0.25 }); }
+  if (type === "vole") { boucle(e, { y: "-=50", rotation: 14, duration: 1.2 }); boucle(e, { x: "+=60", duration: 1.9 }); }
+  if (type === "flotte") { boucle(e, { rotation: 7, duration: 0.9 }); boucle(e, { x: "+=50", duration: 2 }); }
+  if (type === "joue") { boucle(e, { y: "-=26", rotation: -7, duration: 0.4 }); boucle(e, { x: "+=60", duration: 1.6 }); }
+  if (type === "pousse") { gsap.fromTo(e, { scaleY: 0.5, transformOrigin: "50% 100%" }, { scaleY: 1, duration: 1.6, ease: "elastic.out(1,.5)" }); boucle(e, { rotation: 5, transformOrigin: "50% 100%", duration: 1.2 }); }
+  if (type === "seche") boucle(q(".linge"), { rotation: 14, duration: 0.7, stagger: 0.15 });
+  if (type === "ecran") boucle(e, { scale: 1.05, duration: 0.5 });
+  if (type === "reflet") boucle(q(".reflet"), { x: 92, opacity: 0.7, duration: 1.3 });
+  if (type === "tourne") boucle(q(".pales"), { rotation: 360, svgOrigin: "100 92", duration: 0.7, yoyo: false, ease: "none" });
+  if (type === "chauffe") boucle(q(".chaleur"), { y: -14, opacity: 0.4, duration: 0.7 });
+  if (type === "brille") {
+    var l = pose("<svg width='420' height='420' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='url(#gLueur)'/></svg>", e.offsetWidth / 2 - 210, e.offsetHeight / 2 - 230, 420, 420, "", e);
+    e.insertBefore(l, e.firstChild); l.style.zIndex = -1; boucle(l, { scale: 1.12, duration: 0.8 });
+  }
+  if (type === "fond") { gsap.to(e, { scaleY: 0.22, scaleX: 1.25, transformOrigin: "50% 100%", opacity: 0.75, duration: 2.6, ease: "power1.in" }); }
+  if (type === "grille") {
+    var tl = gsap.timeline(); suivre(tl);
+    tl.to(q(".tranche"), { y: 42, duration: 0.3 }).to(q(".levier"), { y: 34, duration: 0.3 }, 0).to(q(".roti"), { opacity: 0.65, duration: 1.2 }).to(q(".tranche"), { y: -46, duration: 0.35, ease: "back.out(2)" }).to(q(".levier"), { y: 0, duration: 0.2 }, "<").to(q(".tranche"), { y: -8, duration: 0.3, ease: "bounce.out" });
+  }
+}
+/* Couleur du ciel selon la hauteur du Soleil (-0,3 = nuit, 1 = midi) */
+var cielE = { v: -0.3 };
+function mel(a, b, t) { var r = "#", i; for (i = 1; i < 7; i += 2) { var x = parseInt(a.substr(i, 2), 16), y = parseInt(b.substr(i, 2), 16); r += ("0" + Math.round(x + (y - x) * t).toString(16)).slice(-2); } return r; }
+function peindreCiel(e) {
+  cielE.v = e; var P = [[-0.3, "#121a4d", "#2c3a86"], [-0.05, "#2d3480", "#c96b8b"], [0.1, "#6f86d8", "#ffc58a"], [0.35, "#6fc0f7", "#d9f1ff"], [1, "#4fb2f5", "#d3f0ff"]], i = 0;
+  e = Math.max(-0.3, Math.min(1, e));
+  while (i < 3 && e > P[i + 1][0]) i++;
+  var t = (e - P[i][0]) / (P[i + 1][0] - P[i][0]), s = $("ciel").style;
+  s.setProperty("--h1", mel(P[i][1], P[i + 1][1], t)); s.setProperty("--h2", mel(P[i][2], P[i + 1][2], t));
+  document.body.classList.toggle("nuit", e < 0.12);
+  $("collines").style.filter = "brightness(" + (0.42 + 0.58 * Math.max(0, Math.min(1, (e + 0.2) / 0.5))) + ")";
+}
+function ciel(e) { gsap.killTweensOf(cielE); gsap.to(cielE, { v: e, duration: 1.2, onUpdate: function () { peindreCiel(cielE.v); } }); }
+/* ===== Le petit monde en 3D (Three.js) ===== */
+var monde = null;
+function creerMonde(T) {
+  var cv = $("monde3d"), R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+  R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+  var S = new T.Scene(), cam = new T.PerspectiveCamera(30, 1.78, 0.1, 100), G = new T.Group(); S.add(G);
+  var E = { a: -0.35, hiver: 0, pousse: 0.12, eveil: 0, maison: 1, auto: true };
+  function mat(c, o) { var m = new T.MeshStandardMaterial({ color: c, roughness: 0.85 }); if (o) { for (var k in o) m[k] = o[k]; } return m; }
+  function mesh(g, m, x, y, z, p) { var o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; (p || G).add(o); return o; }
+  function box(a, b, c) { return new T.BoxGeometry(a, b, c); }
+  function cyl(a, b, h, n) { return new T.CylinderGeometry(a, b, h, n || 24); }
+  function sph(r) { return new T.SphereGeometry(r, 24, 18); }
+  var C = function (h) { return new T.Color(h); };
+  /* île */
+  var mSol = mat("#7ccb55"), mLeaf = mat("#4fae4a"), mLeaf2 = mat("#86c94c"), mBois = mat("#96623a"), mToit = mat("#e4532a"), mEau = mat("#3f9fee", { roughness: 0.15 });
+  mesh(cyl(7.4, 7.1, 0.7, 64), mSol, 0, -0.35, 0); mesh(cyl(7.1, 4.4, 1.9, 40), mat("#a8703f"), 0, -1.65, 0); mesh(cyl(4.4, 1.5, 1.3, 24), mat("#8a5831"), 0, -3.2, 0);
+  mesh(cyl(1.9, 1.9, 0.06, 40), mEau, 1.1, 0.02, 2.9).scale.z = 0.62;
+  /* maison */
+  var mais = new T.Group(); mais.position.set(-3.2, 0, 0.2); mais.rotation.y = 0.35; G.add(mais);
+  mesh(box(2.8, 1.8, 2.1), mat("#fff1d6"), 0, 0.9, 0, mais);
+  var toit = mesh(cyl(0.01, 2.25, 1.35, 4), mToit, 0, 2.45, 0, mais); toit.rotation.y = Math.PI / 4; toit.scale.set(1.08, 1, 0.86);
+  mesh(box(0.38, 1, 0.38), mat("#b5533a"), 0.75, 2.6, -0.2, mais); mesh(box(0.62, 1.1, 0.08), mBois, 0, 0.55, 1.07, mais);
+  var mVit = mat("#bfe6ff", { emissive: C("#ffc845"), emissiveIntensity: 0 });
+  mesh(box(0.6, 0.6, 0.06), mVit, -0.85, 1, 1.06, mais); mesh(box(0.6, 0.6, 0.06), mVit, 0.85, 1, 1.06, mais);
+  var lueur = new T.PointLight("#ffc65c", 0, 7, 1.6); lueur.position.set(0, 1.1, 2.1); mais.add(lueur);
+  var fum = [], i, j; for (i = 0; i < 6; i++) { var f = mesh(sph(0.2), mat("#ffffff", { transparent: true, opacity: 0.8 }), 0, 0, 0, mais); f.castShadow = false; fum.push(f); }
+  /* arbres */
+  var arbres = [[-5.6, -1.4, 1.1, 0], [-4.6, -3.4, 1.35, 0], [3.4, -3.6, 1.3, 0], [5.5, -1.7, 1.05, 0], [-5.4, 2, 0.8, 1], [0.6, -4.6, 1.1, 1], [5.6, 1.2, 0.8, 1]], feuill = [];
+  arbres.forEach(function (a) {
+    var g = new T.Group(); g.position.set(a[0], 0, a[1]); g.scale.setScalar(a[2]); G.add(g); mesh(cyl(0.13, 0.18, 0.8, 10), mBois, 0, 0.4, 0, g);
+    if (a[3]) { var b = mesh(sph(0.8), mLeaf2, 0, 1.4, 0, g); mesh(sph(0.55), mLeaf2, 0.5, 1.15, 0.2, g); feuill.push(b); }
+    else { mesh(cyl(0.01, 0.95, 1.2, 9), mLeaf, 0, 1.2, 0, g); mesh(cyl(0.01, 0.75, 1.05, 9), mLeaf, 0, 1.85, 0, g); mesh(cyl(0.01, 0.5, 0.9, 9), mLeaf, 0, 2.45, 0, g); }
+    g.ph = a[0]; feuill.push(g);
+  });
+  /* éolienne */
+  mesh(cyl(0.09, 0.2, 4.2, 14), mat("#ffffff"), 2.1, 2.1, -2.2); var hel = new T.Group(); hel.position.set(2.1, 4.2, -1.95); G.add(hel); mesh(sph(0.2), mat("#ffffff"), 0, 0, 0, hel);
+  for (i = 0; i < 3; i++) { var pg = new T.Group(); pg.rotation.z = i * 2.094; hel.add(pg); mesh(box(0.2, 1.5, 0.05), mat("#ffffff"), 0, 0.85, 0, pg); }
+  /* fleur qui pousse */
+  var fl = new T.Group(); fl.position.set(3.9, 0, 2.6); G.add(fl); mesh(cyl(0.07, 0.09, 2, 10), mat("#3d9a3f"), 0, 1, 0, fl);
+  [-1, 1].forEach(function (s) { var l = mesh(sph(0.36), mat("#4fb84a"), s * 0.36, 0.75, 0, fl); l.scale.set(1, 0.25, 0.5); l.rotation.z = s * 0.5; });
+  var tete = new T.Group(); tete.position.set(0, 2.05, 0.05); tete.rotation.x = -0.25; fl.add(tete);
+  for (i = 0; i < 10; i++) { var pt = mesh(sph(0.27), mat("#ffc21f"), Math.cos(i * 0.628) * 0.46, Math.sin(i * 0.628) * 0.46, 0, tete); pt.scale.set(1, 0.6, 0.35); pt.rotation.z = i * 0.628; }
+  var co = mesh(sph(0.34), mat("#7a4420"), 0, 0, 0.05, tete); co.scale.z = 0.45;
+  /* corde à linge (été) */
+  var cor = new T.Group(); cor.position.set(-0.4, 0, -1.4); G.add(cor); mesh(cyl(0.05, 0.05, 1.7, 8), mBois, -1, 0.85, 0, cor); mesh(cyl(0.05, 0.05, 1.7, 8), mBois, 1, 0.85, 0, cor); mesh(box(2, 0.03, 0.03), mat("#ffffff"), 0, 1.6, 0, cor);
+  var lin = []; ["#4b7dff", "#ff8fb1", "#ffc21f"].forEach(function (c, k) { var p = new T.Group(); p.position.set(-0.6 + k * 0.6, 1.58, 0); cor.add(p); mesh(box(0.45, 0.7, 0.04), mat(c), 0, -0.36, 0, p); lin.push(p); });
+  /* bonhomme de neige (hiver) */
+  var bon = new T.Group(); bon.position.set(3.7, 0, 2.8); G.add(bon); var mN = mat("#ffffff"); mesh(sph(0.6), mN, 0, 0.5, 0, bon); mesh(sph(0.42), mN, 0, 1.3, 0, bon); mesh(sph(0.3), mN, 0, 1.88, 0, bon); var nz = mesh(cyl(0.01, 0.07, 0.36, 8), mat("#f0802c"), 0, 1.86, 0.4, bon); nz.rotation.x = Math.PI / 2; mesh(sph(0.045), mat("#222222"), -0.11, 1.97, 0.27, bon); mesh(sph(0.045), mat("#222222"), 0.11, 1.97, 0.27, bon);
+  /* Momo l’orignal */
+  var mo = new T.Group(); mo.position.set(-1.3, 0, 2.2); mo.rotation.y = -0.6; mo.scale.setScalar(0.95); G.add(mo); var br = mat("#7d4f36"), bp = mat("#5d3826"), an = mat("#f3b98a"), corps = new T.Group(); mo.add(corps);
+  var cc = mesh(sph(0.62), br, 0, 1.05, 0, corps); cc.scale.set(1.3, 0.95, 0.85); var hd = new T.Group(); hd.position.set(0.85, 1.55, 0); corps.add(hd);
+  var cr = mesh(sph(0.36), br, 0, 0.1, 0, hd); cr.scale.y = 1.1; var mu = mesh(sph(0.31), mat("#b27a57"), 0.36, -0.08, 0, hd); mu.scale.set(1.15, 0.85, 0.95);
+  [-1, 1].forEach(function (s) { var o = mesh(sph(0.055), mat("#1b1420"), 0.25, 0.24, s * 0.2, hd); o.nomOeil = 1; mesh(sph(0.04), bp, 0.66, 0, s * 0.11, hd); var or = mesh(sph(0.14), br, -0.12, 0.3, s * 0.36, hd); or.scale.set(0.6, 0.5, 1.3); var b1 = mesh(cyl(0.06, 0.07, 0.5, 8), an, -0.05, 0.55, s * 0.28, hd); b1.rotation.x = s * 0.9; var b2 = mesh(sph(0.3), an, -0.05, 0.86, s * 0.62, hd); b2.scale.set(0.35, 0.9, 1); for (var u = 0; u < 3; u++) { var d = mesh(sph(0.09), an, -0.05, 1.12 - u * 0.08, s * (0.5 + u * 0.2), hd); d.scale.y = 1.7; } });
+  var pat = []; [[0.45, 0.28], [0.45, -0.28], [-0.45, 0.28], [-0.45, -0.28]].forEach(function (p) { var g = new T.Group(); g.position.set(p[0], 0.85, p[1]); mo.add(g); mesh(cyl(0.12, 0.1, 0.85, 10), bp, 0, -0.42, 0, g); pat.push(g); });
+  /* nuages, neige, étoiles */
+  var nua = []; for (i = 0; i < 4; i++) { var n = new T.Group(); n.bx = [-13.5, -9.6, 10.2, 14][i]; n.position.set(n.bx, [4.6, 6.6, 6.2, 4.2][i], -6); S.add(n); var mm = mat("#ffffff"); [[0, 0, 0.8], [0.9, -0.1, 0.6], [-0.9, -0.12, 0.62], [0.35, 0.4, 0.6]].forEach(function (b) { var o = mesh(sph(b[2]), mm, b[0], b[1], 0, n); o.castShadow = false; }); n.m = mm; nua.push(n); }
+  function points(nb, f, t, c) { var a = new Float32Array(nb * 3); for (var k = 0; k < nb; k++) { var p = f(); a[k * 3] = p[0]; a[k * 3 + 1] = p[1]; a[k * 3 + 2] = p[2]; } var g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(a, 3)); var o = new T.Points(g, new T.PointsMaterial({ color: c, size: t, transparent: true, opacity: 0, depthWrite: false })); S.add(o); return o; }
+  function h(a, b) { return a + Math.random() * (b - a); }
+  var flo = points(420, function () { return [h(-9, 9), h(0, 9), h(-6, 7)]; }, 0.13, "#ffffff"), eto = points(170, function () { return [h(-26, 26), h(-4, 16), -16]; }, 0.16, "#fff6cf");
+  /* Soleil, Lune, lumières */
+  var tex = document.createElement("canvas"); tex.width = tex.height = 128; var x = tex.getContext("2d"), gr = x.createRadialGradient(64, 64, 10, 64, 64, 64); gr.addColorStop(0, "rgba(255,240,170,1)"); gr.addColorStop(0.35, "rgba(255,210,80,.55)"); gr.addColorStop(1, "rgba(255,200,60,0)"); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+  var sol = new T.Group(); S.add(sol); var hal = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(tex), depthWrite: false, transparent: true })); hal.scale.set(6, 6, 1); sol.add(hal);
+  var disque = new T.Mesh(sph(0.95), new T.MeshBasicMaterial({ color: "#ffcb2e" })); sol.add(disque);
+  var ray = new T.Group(); sol.add(ray); for (i = 0; i < 12; i++) { var rr = new T.Mesh(new T.ConeGeometry(0.17, 0.5, 8), new T.MeshBasicMaterial({ color: "#ffae1a" })); rr.position.set(Math.cos(i * 0.5236) * 1.3, Math.sin(i * 0.5236) * 1.3, 0); rr.rotation.z = i * 0.5236 - 1.571; ray.add(rr); }
+  [-0.32, 0.32].forEach(function (q) { var o = new T.Mesh(sph(0.1), new T.MeshBasicMaterial({ color: "#5a2f00" })); o.position.set(q, 0.18, 0.88); sol.add(o); }); var sou = new T.Mesh(new T.TorusGeometry(0.34, 0.055, 8, 20, Math.PI), new T.MeshBasicMaterial({ color: "#5a2f00" })); sou.rotation.z = Math.PI; sou.position.set(0, -0.08, 0.93); sol.add(sou);
+  var lun = new T.Mesh(sph(0.75), new T.MeshBasicMaterial({ color: "#f3ecc6" })); S.add(lun);
+  var amb = new T.HemisphereLight("#dff1ff", "#7d9a55", 1), dir = new T.DirectionalLight("#fff3d6", 2); dir.castShadow = true; dir.shadow.mapSize.set(1024, 1024); var sc = dir.shadow.camera; sc.left = -9; sc.right = 9; sc.top = 9; sc.bottom = -9; sc.far = 50; dir.shadow.bias = -0.0008; dir.shadow.normalBias = 0.03; S.add(amb, dir, dir.target);
+  var cSol = C("#7ccb55"), cBla = C("#f4f9ff"), cF1 = C("#4fae4a"), cF1h = C("#a9cdb9"), cF2 = C("#86c94c"), cEau = C("#3f9fee"), cGl = C("#d5efff"), cTo = C("#e4532a"), cCha = C("#ff9a55"), cMid = C("#fff6e2");
+  var actif = false, t0 = 0, vh = 1, RX = 9.6, RY = 4;
+  var M = { etat: E, coeur: 0 };
+  M.elev = function () { return Math.sin(E.a) * (1 - 0.38 * E.hiver); };
+  M.taille = function () { var w = window.innerWidth, hh = window.innerHeight; if (!w || !hh) return; R.setSize(w, hh, false); cam.aspect = w / hh; vh = Math.max(1, 1.62 / cam.aspect); cam.position.set(0, 6.2 * vh + 0.6, 23 * vh); cam.lookAt(0, 2.15, 0); cam.updateProjectionMatrix(); if (actif) M.image(performance.now()); };
+  M.ecran = function (px, py, pz) { var v = new T.Vector3(px, py, pz).project(cam); return versScene((v.x + 1) / 2 * window.innerWidth, (1 - v.y) / 2 * window.innerHeight); };
+  M.soleil = function () { return M.ecran(sol.position.x, sol.position.y, sol.position.z); };
+  M.angle = function (cx, cy) { var c = M.ecran(0, 0.4, -4), p = versScene(cx, cy), b = M.ecran(RX, 0.4, -4), tt = M.ecran(0, 0.4 + RY, -4); return Math.atan2((c.y - p.y) / (c.y - tt.y), (p.x - c.x) / (b.x - c.x) * -1); };
+  M.saut = function () { gsap.fromTo(M, { coeur: 0 }, { coeur: 3, duration: 1.5, ease: "none" }); };
+  M.image = function (ms) {
+    var t = CALME ? 0 : ms / 1000, e = M.elev(), jour = Math.max(0, Math.min(1, (e + 0.05) / 0.4)), H = E.hiver;
+    sol.position.set(-Math.cos(E.a) * RX, 0.4 + (e < 0 ? e * 3.2 : e) * RY, -4); ray.rotation.z = t * 0.3; hal.material.opacity = 0.55 + jour * 0.4; var pu = 1 + Math.sin(t * 2) * 0.03; sol.scale.setScalar(pu);
+    lun.position.set(9.6, 5 - jour * 9, -7); lun.visible = jour < 0.6;
+    dir.position.set(-Math.cos(E.a) * 12, Math.max(1.6, e * 14), 6); dir.intensity = 3 * jour; dir.color.copy(cCha).lerp(cMid, Math.min(1, Math.max(0, e * 2))); amb.intensity = 0.55 + 1.5 * jour;
+    mSol.color.copy(cSol).lerp(cBla, H); mLeaf.color.copy(cF1).lerp(cF1h, H); mLeaf2.color.copy(cF2).lerp(cBla, H * 0.9); mEau.color.copy(cEau).lerp(cGl, H); mToit.color.copy(cTo).lerp(cBla, H * 0.9);
+    var lu = E.maison * (1 - jour); if (H > 0.5) lu = Math.max(lu, E.maison * 0.75); mVit.emissiveIntensity = lu * 1.6; lueur.intensity = lu * 14;
+    fum.forEach(function (o, k) { var c = (t * 0.28 + k / 6) % 1; o.position.set(0.75 + c * 0.8, 3.2 + c * 2.1, -0.2); o.scale.setScalar(0.5 + c * 1.6); o.material.opacity = (1 - c) * 0.85 * H; o.visible = H > 0.05; });
+    feuill.forEach(function (g, k) { if (g.isGroup) g.rotation.z = Math.sin(t * 1.4 + g.ph) * 0.025; });
+    hel.rotation.z = -t * 1.7; lin.forEach(function (p, k) { p.rotation.x = Math.sin(t * 2.4 + k * 0.7) * 0.32; }); cor.scale.setScalar(Math.max(0.001, 1 - H)); cor.visible = H < 0.98; bon.scale.setScalar(Math.max(0.001, H)); bon.visible = H > 0.02;
+    var g = E.pousse * (1 - H); fl.visible = g > 0.02; fl.scale.set(0.45 + 0.75 * g, 0.3 + 1.15 * g, 0.45 + 0.75 * g); tete.scale.setScalar(Math.max(0.01, Math.min(1, (g - 0.25) * 1.6))); fl.rotation.z = Math.sin(t * 1.3) * 0.05;
+    var v = E.eveil, rebond = M.coeur > 0 && M.coeur < 3 ? Math.abs(Math.sin(M.coeur * Math.PI)) * 0.8 : 0; mo.position.y = -0.62 * (1 - v) + rebond; hd.rotation.z = -0.75 * (1 - v) + Math.sin(t * 1.5) * 0.05 * v; hd.position.y = 1.55 - 0.25 * (1 - v); corps.scale.y = 1 + Math.sin(t * 1.8) * 0.025;
+    pat.forEach(function (p, k) { p.rotation.z = (k < 2 ? 1 : -1) * 1.4 * (1 - v) + (rebond ? (k < 2 ? 0.5 : -0.5) : 0); });
+    nua.forEach(function (n, k) { n.position.x = n.bx + Math.sin(t * 0.15 + k * 2) * 0.7; n.m.color.setScalar(0.35 + 0.65 * jour); });
+    flo.material.opacity = H * 0.95; flo.visible = H > 0.03; if (flo.visible && !CALME) { var a = flo.geometry.attributes.position; for (var k = 0; k < a.count; k++) { var y = a.getY(k) - 0.022 - (k % 5) * 0.004; a.setY(k, y < -0.2 ? 9 : y); a.setX(k, a.getX(k) + Math.sin(t + k) * 0.006); } a.needsUpdate = true; }
+    eto.material.opacity = 1 - Math.min(1, jour * 1.6); G.rotation.y = Math.sin(t * 0.18) * 0.09;
+    if (E.auto) peindreCiel(e);
+    if (M.chaque) M.chaque(e, t); R.render(S, cam);
+  };
+  function tour(ms) { if (!actif) return; M.image(ms); requestAnimationFrame(tour); }
+  M.montrer = function (o) { cv.style.display = o ? "block" : "none"; $("collines").style.display = o ? "none" : "block"; M.chaque = null; if (o && !actif) { actif = true; M.taille(); requestAnimationFrame(tour); } if (!o) actif = false; };
+  return M;
+}
+/* ===== La leçon ===== */
+var CRIT = [["auto", "Je peux dire que l’énergie fait bouger ou changer les choses."], ["soleil", "Je peux dire ce que le Soleil fait pour la Terre."], ["pomme", "Je peux dire que la nourriture me donne de l’énergie."], ["prise", "Je peux dire d’où vient l’énergie de mes objets."], ["main", "Je peux montrer comment économiser l’énergie."]];
+var ECRANS = [];
+function mode3d(o) { if (monde) monde.montrer(o); }
+function apresReussite(txt, f) { var b = bouton(txt, 0, 516, "or", f); b.style.left = "50%"; b.style.transform = "translateX(-50%)"; gsap.from(b, { opacity: 0, duration: 0.4 }); return b; }
+
+/* 1. Accueil */
+ECRANS.push({ phase: "Accueil", titre: "", e: -0.3, monde: true,
+  note: { codes: "C1 et C2, vue d’ensemble", pense: "Tout le monde dort. Il fait noir et froid. De quoi a-t-on besoin pour commencer la journée?", retenir: "Toute la leçon se passe en une journée : le Soleil avance en haut de l’écran.", faire: "Demandez : « Qu’est-ce qui va changer quand le Soleil va se lever? » Écoutez quelques réponses, puis réveillez le Soleil." },
+  monter: function () {
+    var t = pose("D’où vient l’énergie?", 60, 88, 1160, 90, "surciel"); t.style.fontSize = "76px"; t.style.fontWeight = "700"; t.style.lineHeight = "1.1"; t.style.textAlign = "center";
+    dit("C’est la nuit. Momo l’orignal dort.");
+    if (monde) { var E = monde.etat; E.a = -0.35; E.hiver = 0; E.pousse = 0.75; E.eveil = 0; E.maison = 1; E.auto = true; }
+    var b = bouton("Réveiller le Soleil", 0, 520, "or", function () {
+      retirer(b); son("energie");
+      if (monde) { suivre(gsap.to(monde.etat, { a: 1.0, duration: 4, ease: "power1.inOut" })); suivre(gsap.to(monde.etat, { eveil: 1, duration: 1, delay: 2.4, ease: "back.out(2)" })); } else ciel(0.6);
+      plusTard(3.6, function () { if (monde) monde.saut(); son("bon"); dit("Bonjour! Aujourd’hui, j’apprends ce que fait l’énergie et d’où elle vient."); });
+    }); b.style.left = "50%"; b.style.transform = "translateX(-50%)";
+  } });
+
+/* 2. Robot */
+ECRANS.push({ phase: "On bouge", titre: "Le robot à pile", e: 0.3,
+  note: { codes: "C2.1", pense: "La pile est pleine : le robot a beaucoup d’énergie. La pile est vide : il ne bouge plus.", retenir: "Sans énergie, le robot ne peut pas bouger.", faire: "Tous debout. Les élèves imitent le robot. Changez la pile 6 à 8 fois, puis finissez avec « Pile vide »." },
+  monter: function (z) {
+    pose("", 330, 470, 260, 34, "ombre");
+    var r = pose(im("robot", 300), 310, 176, 300, 300), g = pose("<svg width='190' height='320' viewBox='0 0 190 320'><rect x='60' y='0' width='70' height='30' rx='10' fill='#8d86a8'/><rect x='8' y='22' width='174' height='290' rx='34' fill='#fff' stroke='#1b2450' stroke-width='10'/><rect id='niv' x='24' y='246' width='142' height='50' rx='16' fill='#c9cfe4'/></svg>", 760, 166);
+    var ac = pose("", 980, 250, 250, 160, "surciel"); ac.style.fontSize = "36px"; ac.style.fontWeight = "700"; ac.style.lineHeight = "1.2";
+    var L = [[2, "Pile pleine", "Saute sur place!"], [1, "Demi-pile", "Marche tout doucement."], [2, "Pile pleine", "Cours sur place!"], [0, "Pile vide", "Statue!"], [1, "Demi-pile", "Bouge les bras lentement."], [2, "Pile pleine", "Danse!"], [0, "Pile vide", "Statue!"]], n = -1;
+    gsap.set(r, { filter: "grayscale(.8)" });
+    dit("Tu es un robot. Regarde la pile, puis bouge comme le robot!");
+    var b = bouton("Nouvelle pile", 740, 510, "or", function () {
+      n = (n + 1) % L.length; var p = L[n], v = p[0], h = [26, 120, 256][v]; son(v ? "energie" : "panne");
+      gsap.killTweensOf(r); gsap.to("#niv", { attr: { height: h, y: 296 - h }, fill: ["#d4264a", "#f2a51d", "#2fae5f"][v], duration: 0.6 });
+      gsap.to(r, { y: 0, x: 0, rotation: v ? 0 : -7, scaleY: 1, scaleX: 1, filter: v ? "grayscale(0)" : "grayscale(1)", duration: 0.25, onComplete: function () {
+        if (v === 2) { boucle(r, { y: -90, duration: 0.3, ease: "power2.out" }); boucle(r, { rotation: 10, duration: 0.6 }); }
+        if (v === 1) { boucle(r, { x: 50, rotation: 5, duration: 1.8 }); }
+      } });
+      ac.textContent = p[1]; dit(p[2]);
+    });
+  } });
+
+/* 3. Trois expériences */
+ECRANS.push({ phase: "Je fais", titre: "Que fait l’énergie?", e: 0.45,
+  note: { codes: "C2.1", pense: "Sans pile, l’auto ne bouge pas. Je mets une pile : l’auto roule! La pile lui donne de l’énergie. Et le glaçon? Le Soleil lui donne de l’énergie : il change, il fond.", retenir: "L’énergie fait bouger ou changer les choses. On ne voit pas l’énergie, on voit ce qu’elle fait.", faire: "Avant chaque geste, faites prédire : « Que va-t-il arriver? » Puis glissez l’objet, ou touchez-le simplement." },
+  monter: function (z) { experience(0); } });
+function experience(k) {
+  arreter(); var Z = $("zone"), fini = false, src, cible; Z.innerHTML = ""; $("effets").innerHTML = "";
+  function verdict(cls, mot, txt) {
+    fini = true; son("bon"); dit(txt);
+    var e = pose(mot, 0, 160, 0, 0, "etiq " + cls); e.style.left = "50%"; e.style.width = "auto"; e.style.height = "auto"; gsap.set(e, { xPercent: -50 }); entrer(e);
+    plusTard(1.5, function () { apresReussite(k < 2 ? "Autre expérience" : "Alors, que fait l’énergie?", function () { experience(k + 1); }); });
+  }
+  if (k === 0) {
+    var route = pose("<svg width='1280' height='70'><rect width='1280' height='70' fill='#5d668c'/><path id='tirets' d='M-200 35H1480' stroke='#fff' stroke-width='8' stroke-dasharray='60 40'/></svg>", 0, 430);
+    cible = pose("<div class='miroir' style='position:relative'>" + im("auto", 260) + "</div>", 250, 206, 260, 260);
+    src = pose(im("pile", 150), 950, 210, 150, 150); appel(src); dit("L’auto n’a pas de pile. Que va-t-il arriver si je lui donne une pile?");
+    var partir = function () { if (fini) return; fini = true; src.fige = true; sansAppel(src); gsap.to(src, { scale: 0, opacity: 0, duration: 0.3 }); energie(centre(src), centre(cible), function () {
+      verdict("bouge", "Bouger", "La pile donne de l’énergie. L’auto roule : elle bouge!");
+      boucle(cible, { y: -7, duration: 0.12 }); suivre(gsap.to(cible, { x: 1100, duration: 1.8, ease: "power1.in", onComplete: function () { gsap.set(cible, { x: -700 }); suivre(gsap.to(cible, { x: 260, duration: 1.8, ease: "power2.out" })); } }));
+      suivre(gsap.to("#tirets", { strokeDashoffset: 400, duration: 1.4, repeat: CALME ? 0 : -1, ease: "none" }));
+    }); };
+    glisser(src, { nom: "La pile", cibles: [cible], depose: partir, touche: partir });
+  }
+  if (k === 1) {
+    ciel(-0.2); $("titre").firstChild.textContent = "Que fait l’énergie?";
+    cible = pose(im("ampoule", 270), 250, 180, 270, 270); gsap.set(cible, { filter: "grayscale(1) brightness(.6)" });
+    var pr = pose(DES.prise(150), 990, 230, 150, 188), fil = pose("<svg width='1280' height='720' style='overflow:visible'><path id='fil' d='' fill='none' stroke='#cfc8e2' stroke-width='12' stroke-linecap='round'/></svg>", 0, 0); fil.style.pointerEvents = "none";
+    src = pose("<div style='transform:rotate(90deg)'>" + im("fiche", 120) + "</div>", 660, 370, 120, 120); appel(src);
+    var tir = function () { if (!$("fil")) return; var x = gsap.getProperty(src, "x") + 664, y = gsap.getProperty(src, "y") + 430; $("fil").setAttribute("d", "M385 430C385 560 " + (x - 180) + " " + (y + 130) + " " + x + " " + y); };
+    gsap.ticker.add(tir); minuteries.push({ kill: function () { gsap.ticker.remove(tir); } });
+    dit("La lampe est éteinte. Que va-t-il arriver si je la branche?");
+    var branche = function () { if (fini) return; fini = true; src.fige = true; sansAppel(src); gsap.to(src, { x: 262, y: -106, duration: 0.5, ease: "power2.in", onComplete: function () { energie(centre(pr), centre(cible), function () { gsap.to(cible, { filter: "grayscale(0) brightness(1.1)", duration: 0.3 }); vivre(cible, "brille"); verdict("change", "Changer", "L’électricité donne de l’énergie. La lampe éclaire : elle change!"); }); } }); };
+    glisser(src, { nom: "La fiche électrique", cibles: [pr], depose: branche, touche: branche });
+  }
+  if (k === 2) {
+    ciel(0.55);
+    var fl = pose("", 290, 452, 300, 44, "ombre"); fl.style.background = "#fff";
+    var fq = pose("", 330, 456, 220, 32); fq.style.cssText += "border-radius:50%;background:linear-gradient(#a9ecff,#3aa6ef)"; gsap.set(fq, { scale: 0.2 });
+    cible = pose(im("glace", 230), 325, 244, 230, 230); src = pose(im("soleil", 210), 900, 180, 210, 210); appel(src);
+    dit("Le glaçon est dur et froid. Que va-t-il arriver si je le mets au Soleil?");
+    var fondre = function () { if (fini) return; fini = true; src.fige = true; sansAppel(src); gsap.to(src, { x: -560, y: -40, scale: 0.8, duration: 0.9, onComplete: function () { boucle(src, { rotation: 20, duration: 2 }); energie(centre(src), centre(cible), function () { vivre(cible, "fond"); gsap.to(fq, { scale: 1.25, duration: 2.6 }); plusTard(2.2, function () { verdict("change", "Changer", "Le Soleil donne de l’énergie. Le glaçon fond : il change!"); }); }); } }); };
+    glisser(src, { nom: "Le Soleil", cibles: [cible], depose: fondre, touche: fondre });
+  }
+  if (k === 3) {
+    var a = pose("<div class='miroir'>" + im("auto", 210) + "</div>", 180, 200, 210, 210), b = pose(im("ampoule", 210), 700, 180, 210, 210), c = pose(im("glace", 170), 960, 250, 170, 170);
+    vivre(a, "roule_doux"); boucle(a, { x: 60, duration: 0.9 }); vivre(b, "brille"); boucle(c, { scaleY: 0.4, scaleX: 1.15, transformOrigin: "50% 100%", duration: 2 });
+    var u = pose("Bouger", 200, 450, 0, 0, "etiq bouge"), v = pose("Changer", 830, 450, 0, 0, "etiq change"); u.style.width = v.style.width = "auto"; u.style.height = v.style.height = "auto"; entrer(u); entrer(v, 0.3);
+    dit("L’énergie fait bouger ou changer les choses.");
+  }
+}
+
+/* Trier : une chose à la fois, au centre */
+function trier(o) {
+  var i = -1, L = o.items, bacs = [], cur = null, occupe = false;
+  o.zones.forEach(function (q, k) {
+    var b = pose("<div class='etiq' style='background:" + q.c + ";display:inline-block'>" + q.t + "</div><div class='recu' style='display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px'></div>", k ? 890 : 50, 170, 340, 390, "bac"); b.style.borderColor = q.c;
+    touchable(b, q.t, function () { if (cur && !occupe) reponse(k); }); bacs.push(b);
+  });
+  function suivant() {
+    i++; occupe = false; if (cur) retirer(cur); cur = null;
+    if (i >= L.length) { son("bon"); gerbe(640, 330, 70); dit(o.fin); return; }
+    var q = L[i]; cur = pose(pic(q.i, 220), 530, 230, 220, 220); if (q.m) cur.firstChild.classList.add("miroir"); entrer(cur); dit(q.t);
+    glisser(cur, { nom: q.t, cibles: bacs, depose: function (b) { return reponse(bacs.indexOf(b)); }, touche: function (e) { if (q.v !== "fond") montre(q, e, 1); else gsap.fromTo(e, { rotation: -5 }, { rotation: 0, duration: 0.6, ease: "elastic.out(2,.3)" }); } });
+  }
+  function montre(q, e) { if (!e.vit) { e.vit = 1; son("energie"); vivre(e, q.v); } }
+  function reponse(k) {
+    var q = L[i]; if (occupe) return false;
+    if (k !== q.r) { son("non"); dit(q.non); gsap.fromTo(bacs[k], { x: -10 }, { x: 0, duration: 0.5, ease: "elastic.out(3,.2)" }); return false; }
+    occupe = true; son("bon"); dit(q.oui); cur.fige = true; gsap.killTweensOf(cur);
+    gsap.to(cur, { x: 0, y: 0, rotation: 0, duration: 0.3, onComplete: function () { cur.vit = 0; montre(q, cur); } });
+    plusTard(q.d || 3.2, function () {
+      gsap.killTweensOf(cur); var c = centre(bacs[k]);
+      gsap.to(cur, { x: c.x - 640, y: c.y - 340, scale: 0.4, scaleX: 0.4, scaleY: 0.4, duration: 0.5, onComplete: function () { var m = document.createElement("div"); m.innerHTML = pic(q.i, 88); if (q.m) m.firstChild.classList.add("miroir"); bacs[k].querySelector(".recu").appendChild(m); entrer(m); suivant(); } });
+    });
+    return true;
+  }
+  suivant();
+}
+/* 4. Bouger ou changer */
+ECRANS.push({ phase: "Nous faisons", titre: "Bouger ou changer?", e: 0.65,
+  note: { codes: "C2.1", pense: "Je me demande : est-ce que la chose va d’un endroit à un autre? Alors elle bouge. Est-ce qu’elle devient différente? Alors elle change.", retenir: "Bouger, c’est se déplacer. Changer, c’est devenir différent.", faire: "Les élèves montrent leur réponse avec le corps : ils courent sur place pour « bouger », ils ouvrent les mains pour « changer ». Un élève glisse l’image. Toucher l’image la fait bouger." },
+  monter: function () {
+    var nb = "Regarde bien : est-ce que ça se déplace?", nc = "Regarde bien : est-ce que ça devient différent?";
+    trier({ zones: [{ t: "Bouger", c: "#e4532a" }, { t: "Changer", c: "#0b8582" }], fin: "Bravo! Tu sais ce que fait l’énergie.", items: [
+      { i: "ballon", t: "Le ballon roule.", r: 0, v: "roule", oui: "Oui! Le ballon va plus loin : il bouge.", non: nb },
+      { i: "grillepain", t: "Le pain devient une rôtie.", r: 1, v: "grille", oui: "Oui! Le pain devient brun et chaud : il change.", non: nc },
+      { i: "court", t: "L’enfant court.", r: 0, v: "court", oui: "Oui! L’énergie de son corps le fait bouger.", non: nb },
+      { i: "neige", t: "Le bonhomme de neige fond.", r: 1, v: "fond", oui: "Oui! La neige devient de l’eau : elle change.", non: nc, d: 3.6 },
+      { i: "velo", t: "Le vélo avance.", r: 0, v: "pedale", oui: "Oui! L’énergie des jambes fait bouger le vélo.", non: nb },
+      { i: "ampoule", t: "La lampe s’allume.", r: 1, v: "brille", oui: "Oui! La lampe donne de la lumière : elle change.", non: nc }] });
+  } });
+
+/* 5. Le Soleil en 3D */
+ECRANS.push({ phase: "Je fais", titre: "Que fait le Soleil pour la Terre?", e: -0.2, monde: true,
+  note: { codes: "C2.2", pense: "Je monte le Soleil. D’abord, tout devient clair. Ensuite, je sens la chaleur : l’air, l’eau et le sol se réchauffent. Et regardez la fleur : elle pousse!", retenir: "Le Soleil est la principale source d’énergie sur la Terre. Une source, c’est ce qui donne l’énergie. Attention : on ne regarde jamais le Soleil directement.", faire: "Un élève glisse le Soleil dans le ciel, lentement. Les autres disent ce qui change. Puis ramenez la nuit et observez le thermomètre." },
+  monter: function () {
+    var noms = [["Il éclaire", "ampoule"], ["Il réchauffe", "feu"], ["Il fait pousser", "fleur"]], B = [], ok = [0, 0, 0], chaleur = 0.15, dernier = 0, lab = [], fini = false;
+    noms.forEach(function (n, k) { var b = pose(im(n[1], 54) + "<span>" + n[0] + "</span>", 966, 172 + k * 84, 290, 72, "badge"); b.style.display = "flex"; B.push(b); });
+    var th = pose("<svg width='92' height='330' viewBox='0 0 92 330'><rect x='24' y='6' width='44' height='280' rx='22' fill='#fff' stroke='#1b2450' stroke-width='7'/><circle cx='46' cy='286' r='36' fill='#e4532a' stroke='#1b2450' stroke-width='7'/><rect id='merc' x='36' y='200' width='20' height='90' rx='9' fill='#e4532a'/></svg>", 24, 172);
+    dit("C’est la nuit. Glisse le Soleil dans le ciel. Qu’est-ce qui change?");
+    function gagne(k, t) { ok[k] = 1; B[k].classList.add("on"); entrer(B[k]); son("bon"); dit(t); dernier = performance.now(); }
+    if (!monde) { sansMonde(gagne); return; }
+    var E = monde.etat; E.auto = true; E.a = -0.1; E.hiver = 0; E.pousse = 0.08; E.eveil = 0; E.maison = 1;
+    var prise = pose("", 0, 0, 170, 170); prise.style.cssText += "left:-85px;top:-85px;border-radius:50%;touch-action:none;cursor:grab;z-index:9"; prise.tabIndex = 0; prise.setAttribute("role", "slider"); prise.setAttribute("aria-label", "Hauteur du Soleil"); appel(prise);
+    var tire = false;
+    function borne(a) { if (a < -1.7) a += 6.283; return Math.max(-0.15, Math.min(3.29, a)); }
+    prise.addEventListener("pointerdown", function (v) { tire = true; gsap.killTweensOf(E, "a"); try { prise.setPointerCapture(v.pointerId); } catch (z) { tire = true; } if (prise.firstChild) retirer(prise.firstChild); v.preventDefault(); });
+    prise.addEventListener("pointermove", function (v) { if (tire) E.a = borne(monde.angle(v.clientX, v.clientY)); });
+    prise.addEventListener("pointerup", function () { tire = false; }); prise.addEventListener("pointercancel", function () { tire = false; });
+    prise.addEventListener("keydown", function (v) { var d = v.key === "ArrowUp" ? 0.12 : v.key === "ArrowDown" ? -0.12 : 0; if (d) { v.preventDefault(); v.stopPropagation(); E.a = borne(E.a + d); } });
+    [["l’air", -1.5, 4.2, 0], ["l’eau", 1.1, 0.35, 2.9], ["le sol", 5.2, 0.2, -0.3]].forEach(function (q) { var d = pose(q[0], 0, 0, 100, 0, "label3d"); d.style.height = "auto"; d.p = q; d.style.opacity = 0; lab.push(d); });
+    var bb = bouton("Faire coucher le Soleil", 880, 524, "pale", function () { gsap.killTweensOf(E, "a"); var j = E.a > 0.1 && E.a < 3; suivre(gsap.to(E, { a: j ? 3.4 : 1.3, duration: 2.6, ease: "power1.inOut", onStart: function () { if (!j && E.a > 3) E.a = -0.25; } })); });
+    bb.style.zIndex = 10; var avant = "";
+    monde.chaque = function (e) {
+      var s = monde.soleil(), now = performance.now(), jour = e > 0.12; gsap.set(prise, { x: s.x, y: Math.min(s.y, 560) });
+      chaleur += ((e > 0 ? 0.15 + e * 0.85 : 0.08) - chaleur) * 0.02; var h = 40 + chaleur * 215; $("merc").setAttribute("height", h); $("merc").setAttribute("y", 286 - h);
+      E.eveil += ((jour ? 1 : 0) - E.eveil) * 0.05; if (e > 0.25) E.pousse = Math.min(1, E.pousse + 0.0022);
+      lab.forEach(function (d) { var p = monde.ecran(d.p[1], d.p[2], d.p[3]); gsap.set(d, { x: p.x, y: p.y - 20 + Math.sin(now / 400 + d.p[1]) * 5 }); d.style.opacity = ok[1] ? Math.max(0, Math.min(1, (chaleur - 0.4) * 5)) : 0; });
+      var pret = now - dernier > 3200;
+      if (!ok[0] && e > 0.2) gagne(0, "Le Soleil éclaire la Terre. On voit tout!");
+      else if (ok[0] && !ok[1] && e > 0.62 && pret) gagne(1, "Le Soleil réchauffe l’air, l’eau et le sol.");
+      else if (ok[1] && !ok[2] && E.pousse > 0.85 && pret) { gagne(2, "Avec la lumière du Soleil, la fleur pousse!"); monde.saut(); }
+      else if (ok[2] && !fini && pret) { fini = true; dit("Le Soleil est notre plus grande source d’énergie."); }
+      else if (fini && !jour && avant !== "n") { avant = "n"; dit("Le Soleil est couché. Il fait noir et l’air refroidit."); }
+      if (jour) avant = "j";
+      var tx = E.a > 0.1 && E.a < 3 ? "Faire coucher le Soleil" : "Faire lever le Soleil"; if (bb.textContent !== tx) bb.textContent = tx;
+    };
+  } });
+/* Version simple si la 3D ne fonctionne pas sur l’appareil */
+function sansMonde(gagne) {
+  var s = pose(im("soleil", 170), 555, 390, 170, 170), f = pose(im("fleur", 200), 800, 350, 200, 200), n = 0; gsap.set(f, { scale: 0.3, transformOrigin: "50% 100%" }); appel(s);
+  function monte() { n++; if (n > 3) return; gsap.to(s, { x: 0, y: -80 * n, duration: 1 }); ciel([0, 0.2, 0.6, 1][n]); if (n === 1) gagne(0, "Le Soleil éclaire la Terre. On voit tout!"); if (n === 2) gagne(1, "Le Soleil réchauffe l’air, l’eau et le sol."); if (n === 3) { gsap.to(f, { scale: 1, duration: 2 }); gagne(2, "Avec la lumière du Soleil, la fleur pousse!"); } }
+  touchable(s, "Le Soleil", monte);
+}
+
+/* 6. Le voyage de l’énergie */
+var VOYAGES = [
+  [["soleil", "Le Soleil", "Le Soleil donne sa lumière au blé."], ["ble", "Le blé", "Le blé pousse. Avec le blé, on fait du pain."], ["pain", "Le pain", "Je mange le pain."], ["court", "Moi!", "J’ai de l’énergie pour courir! Elle vient du Soleil."]],
+  [["soleil", "Le Soleil", "Le Soleil donne sa lumière à l’herbe."], ["herbe", "L’herbe", "L’herbe pousse. La vache la mange."], ["vache", "La vache", "La vache donne du lait."], ["lait", "Le lait", "Je bois le lait."], ["court", "Moi!", "J’ai de l’énergie pour jouer! Elle vient du Soleil."]],
+  [["soleil", "Le Soleil", "Le Soleil donne sa lumière aux plantes."], ["feuilles", "Les feuilles", "Les feuilles poussent. Momo les mange."], ["momo", "Momo", "Momo a de l’énergie! Elle vient du Soleil, elle aussi."]]];
+ECRANS.push({ phase: "Je fais", titre: "Le voyage de l’énergie", e: 0.95,
+  note: { codes: "C2.2, C2.3", pense: "Je mange du pain. Il me donne de l’énergie pour courir. Le pain est fait avec du blé, et le blé a poussé grâce au Soleil. Donc, l’énergie de mon pain vient du Soleil!", retenir: "La nourriture donne de l’énergie aux humains et aux animaux. Cette énergie vient du Soleil, grâce aux plantes.", faire: "Touchez l’image qui brille pour envoyer l’énergie plus loin. À la 2e histoire, faites deviner l’étape suivante." },
+  monter: function () { voyage(0); } });
+function voyage(n) {
+  arreter();
+  var V = VOYAGES[n], k, N = [], p = 0, occ = false, pas = 1160 / V.length, t = Math.min(200, pas - 40); $("zone").innerHTML = "";
+  for (k = 0; k < V.length; k++) {
+    var x = 60 + pas * k + (pas - t) / 2, y = 200 + (k % 2) * 56, e = pose("<div>" + im(V[k][0], t, V[k][0] === "court" ? "miroir" : "") + "</div><div class='nomv' style='text-align:center;font-size:30px;font-weight:700;margin-top:8px'>" + V[k][1] + "</div>", x, y, t);
+    N.push(e); if (k) gsap.set(e, { opacity: 0.45, filter: "grayscale(1)" });
+    (function (q) { touchable(e, V[q][1], function () { if (q === p && !occ && q < V.length - 1) aller(); }); })(k);
+  }
+  var ap = appel(N[0].firstChild); N[0].firstChild.style.position = "relative"; boucle(N[0].firstChild, { rotation: 8, duration: 1.4 }); dit("Touche le Soleil. Où va son énergie?");
+  function aller() {
+    occ = true; retirer(ap); dit(V[p][2]);
+    var a = centre(N[p].firstChild), b = centre(N[p + 1].firstChild);
+    energie(a, b, function () {
+      p++; gsap.to(N[p], { opacity: 1, filter: "grayscale(0)", duration: 0.3 }); var d = N[p].firstChild; d.style.position = "relative"; gsap.fromTo(d, { scale: 0.7 }, { scale: 1, duration: 0.7, ease: "elastic.out(1.2,.4)" });
+      if (p === V.length - 1) { vivre(d, V[p][0] === "momo" ? "joue" : "saute"); son("bon"); dit(V[p][2]); gerbe(b.x, b.y, 40); plusTard(1.6, function () { apresReussite(n < 2 ? "Une autre histoire" : "Revoir la première", function () { voyage((n + 1) % 3); }); }); }
+      else { if (V[p][0] === "ble" || V[p][0] === "herbe" || V[p][0] === "feuilles") gsap.fromTo(d, { scaleY: 0.2, transformOrigin: "50% 100%" }, { scaleY: 1, duration: 1.2, ease: "elastic.out(1,.5)" }); ap = appel(d); occ = false; }
+    });
+  }
+}
+
+/* Questions à main levée */
+function questions(L, finTxt) {
+  var i = 0, V = L.map(function (q) { return q.o.map(function () { return 0; }); });
+  function voir() {
+    arreter();
+    var Z = $("zone"), q = L[i], n = q.o.length, vu = false, C = [], W = q.i ? 860 : 1100, x0 = q.i ? 360 : 90, w = Math.min(330, (W - (n - 1) * 26) / n), g = (W - n * w - (n - 1) * 26) / 2; Z.innerHTML = ""; $("effets").innerHTML = "";
+    $("titre").firstChild.textContent = q.q; $("titre").style.fontSize = q.q.length > 44 ? "36px" : ""; dit(q.p || "Pense dans ta tête. Lève la main pour ta réponse.");
+    if (q.i) { var s = pose("", 70, 200, 230, 230); q.i.forEach(function (m, k) { var d = pose(pic(m, k ? 110 : 220), k ? 130 : 0, k ? 130 : 0, k ? 110 : 220, 0, "", s); d.style.height = "auto"; if (q.m && !k) d.firstChild.classList.add("miroir"); }); entrer(s); if (q.v) vivre(s, q.v); }
+    q.o.forEach(function (o, k) {
+      var c = pose("<div style='height:180px;display:grid;place-items:center;position:relative'>" + pic(o[1], DES[o[1]] ? 140 : 170) + "</div><div style='line-height:1.15;min-height:74px;display:grid;place-items:center'>" + o[0] + "</div>", x0 + g + k * (w + 26), 166, w, 290, "choix"); entrer(c, 0.1 * k); C.push(c); if (o[1] === "court") c.querySelector("img").classList.add("miroir");
+      var m = pose("<button type='button' aria-label='Ajouter une main'>" + im("main", 38) + "<span>" + V[i][k] + "</span></button><button type='button' aria-label='Retirer une main'>−</button>", x0 + g + k * (w + 26), 466, w, 64, "mains"), b = m.querySelectorAll("button"), sp = m.querySelector("span"), idx = i;
+      b[0].addEventListener("click", function () { V[idx][k]++; sp.textContent = V[idx][k]; son("pop"); gsap.fromTo(b[0].firstChild, { y: -14, rotation: -15 }, { y: 0, rotation: 0, duration: 0.4, ease: "back.out(3)" }); });
+      b[1].addEventListener("click", function () { if (V[idx][k]) V[idx][k]--; sp.textContent = V[idx][k]; });
+    });
+    var bt = bouton("Voir la réponse", 0, 544, "vert", function () {
+      if (vu) { i++; if (i < L.length) voir(); else { i = 0; voir(); } return; }
+      vu = true; son("bon"); dit(q.r);
+      C.forEach(function (c, k) { if (k === q.b) { c.classList.add("bon"); gsap.to(c, { scale: 1.06, duration: 0.5, ease: "back.out(3)" }); var a = c.querySelector(".em"); boucle(a, { y: -10, duration: 0.4 }); } else gsap.to(c, { opacity: 0.35, scale: 0.92, duration: 0.4 }); });
+      if (q.f) q.f();
+      bt.textContent = i < L.length - 1 ? "Question suivante" : "Recommencer"; bt.classList.remove("vert"); bt.classList.add(i < L.length - 1 ? "or" : "pale");
+      if (i === L.length - 1) { gerbe(640, 300, 60); if (finTxt) plusTard(5.5, function () { dit(finTxt); }); }
+    }); bt.style.left = "50%"; bt.style.transform = "translateX(-50%)"; bt.style.minHeight = "56px";
+  }
+  voir();
+}
+/* 7. Nourriture : questions */
+ECRANS.push({ phase: "Nous faisons", titre: "?", e: 1,
+  note: { codes: "C2.3", pense: "Mon corps travaille même quand je dors : mon cœur bat et je respire. J’ai toujours besoin d’énergie.", retenir: "Les animaux prennent leur énergie en mangeant. La plante ne mange pas comme nous : elle utilise la lumière du Soleil.", faire: "Laissez 5 secondes de silence avant les mains levées. Touchez la main pour compter les votes." },
+  monter: function () { questions([
+    { q: "Qui utilise le plus d’énergie?", o: [["L’enfant qui dort", "dort"], ["L’enfant qui court", "court"]], b: 1, r: "Courir demande beaucoup d’énergie. Dormir en demande un peu : ton cœur bat et tu respires." },
+    { q: "Où le chat prend-il son énergie?", i: ["chat"], v: "joue", o: [["Dans la prise", "prise"], ["Dans sa nourriture", "poisson"]], b: 1, r: "Le chat est vivant. Il mange pour avoir de l’énergie." },
+    { q: "Où la plante prend-elle son énergie?", i: ["pot"], o: [["Du Soleil", "soleil"], ["D’un sandwich", "sandwich"]], b: 0, r: "La plante utilise la lumière du Soleil. Elle a aussi besoin d’eau et d’air." }]); } });
+
+/* 8. Réveiller les objets */
+ECRANS.push({ phase: "Nous faisons", titre: "D’où vient son énergie?", e: 1,
+  note: { codes: "C2.4, C2.5", pense: "Je regarde l’objet. A-t-il un fil? Une petite porte pour les piles? Est-ce qu’il est vivant?", retenir: "Nos objets prennent leur énergie dans une prise, une pile, le Soleil ou le vent. Les êtres vivants la prennent dans la nourriture.", faire: "L’objet dort. Les élèves nomment la bonne source, puis un élève la glisse sur l’objet pour le réveiller. Pour le linge, le Soleil et le vent sont deux bonnes réponses." },
+  monter: function () {
+    var S = [["prise", "La prise", "prise"], ["pile", "La pile", "pile"], ["soleil", "Le Soleil", "soleil"], ["vent", "Le vent", "vent"], ["nour", "La nourriture", "pomme"]];
+    var L = [{ i: "lampe", n: "La lampe de poche", r: ["pile"], v: "ecran", t: "Il y a une pile dans la lampe de poche." }, { i: "chat", n: "Le chat", r: ["nour"], v: "joue", t: "Le chat est vivant : il prend son énergie dans la nourriture." }, { i: "cerf", n: "Le cerf-volant", r: ["vent"], v: "vole", t: "Le vent pousse le cerf-volant dans le ciel." }, { i: "grillepain", n: "Le grille-pain", r: ["prise"], v: "grille", t: "On branche le grille-pain dans la prise." }, { i: "corde", n: "Le linge mouillé", d: "Le linge est mouillé. Qu’est-ce qui peut le sécher?", r: ["soleil", "vent"], v: "seche", t: "Le Soleil et le vent sèchent le linge." }, { i: "ventilateur", n: "Le ventilateur", r: ["prise"], v: "tourne", t: "Le ventilateur utilise l’électricité de la prise." }, { i: "voilier", n: "Le voilier", r: ["vent"], v: "flotte", t: "Le vent pousse le voilier sur l’eau." }, { i: "solaire", n: "Le panneau solaire", r: ["soleil"], v: "reflet", t: "Le panneau change la lumière du Soleil en électricité." }];
+    var i = -1, obj, occ = false, rang = pose("", 40, 158, 230, 0), nom = pose("", 340, 372, 600, 44); rang.style.cssText += "display:flex;flex-wrap:wrap;gap:8px;height:auto"; nom.style.cssText += "text-align:center;font-size:34px;font-weight:700";
+    S.forEach(function (s, k) { var e = pose("<div style='height:94px;display:grid;place-items:center'>" + pic(s[2], s[2] === "prise" ? 72 : 88) + "</div>" + s[1], 180 + k * 187, 428, 172, 150, "puceSource"); entrer(e, k * 0.08); glisser(e, { nom: s[1], cibles: function () { return [obj]; }, depose: function (c, el) { return essai(s[0], el); }, touche: function (el) { essai(s[0], el); } }); });
+    function suivant() { i++; occ = false; retirer(obj); if (i >= L.length) { nom.textContent = ""; dit("Bravo! Tout le monde a trouvé son énergie."); gerbe(640, 300, 80); son("bon"); obj = pose(im("etoile", 200), 540, 170, 200, 200); entrer(obj); occ = true; return; }
+      var q = L[i]; obj = pose(pic(q.i, q.i === "ventilateur" ? 170 : 200), 540, 164, 200, 200); gsap.set(obj, { filter: "grayscale(1) opacity(.75)" }); entrer(obj); nom.textContent = q.n; dit(q.d || q.n + " a besoin d’énergie. Laquelle?"); }
+   
+    function essai(s, el) {
+      if (occ) return false; var q = L[i];
+      if (q.r.indexOf(s) < 0) { son("non"); dit(s === "nour" ? "Est-ce que ça mange? Cherche une autre source." : q.r[0] === "nour" ? "Il est vivant. Que fait-il pour avoir de l’énergie?" : "Rien ne se passe. Essaie une autre source!"); gsap.fromTo(obj, { rotation: -8 }, { rotation: 0, duration: 0.7, ease: "elastic.out(2,.3)" }); return false; }
+      occ = true; var a = centre(el); if (el.rentrer) el.rentrer();
+      energie(a, centre(obj), function () { gsap.to(obj, { filter: "grayscale(0) opacity(1)", duration: 0.3 }); son("bon"); dit(q.t); vivre(obj, q.v); plusTard(4, function () { var m = document.createElement("div"); m.innerHTML = pic(q.i, 62); rang.appendChild(m); entrer(m); suivant(); }); });
+      return true;
+    }
+    suivant();
+  } });
+
+/* 9. Été ou hiver */
+ECRANS.push({ phase: "Nous faisons", titre: "En été ou en hiver?", e: 0.7, monde: true,
+  note: { codes: "C2.6", pense: "En hiver, le Soleil est plus bas, il fait froid et la nuit arrive tôt : on chauffe et on allume plus souvent. En été, le Soleil sèche le linge pour nous.", retenir: "On n’utilise pas la même énergie en été et en hiver.", faire: "Commencez par changer de saison et faites décrire la maison : la fumée, les lumières, la corde à linge. Ensuite, répondez aux questions avec les mêmes boutons." },
+  monter: function () {
+    var L = [["radiateur", "On chauffe la maison. Quelle saison?", 1, "En hiver, il fait froid : on utilise de l’énergie pour chauffer.", "chauffe"], ["corde", "On sèche le linge dehors. Quelle saison?", 0, "En été, le Soleil chaud sèche le linge. Pas besoin de sécheuse!", "seche"], ["lampadaire", "On allume les lampes avant le souper. Quelle saison?", 1, "En hiver, la nuit arrive tôt : on allume plus longtemps.", ""], ["ventilateur", "Le ventilateur tourne. Quelle saison?", 0, "En été, il fait chaud : le ventilateur nous rafraîchit.", "tourne"]];
+    var i = -1, carte = null, occ = false, vus = [0, 0];
+    if (monde) { var E = monde.etat; E.auto = true; E.a = 1.15; E.hiver = 0; E.pousse = 1; E.eveil = 1; E.maison = 1; }
+    function saison(h) { if (monde) { suivre(gsap.to(monde.etat, { hiver: h, duration: 1.8 })); suivre(gsap.to(monde.etat, { a: h ? 0.55 : 1.15, duration: 1.8 })); } else ciel(h ? 0.2 : 0.9); }
+    function suivant() { i++; occ = false; retirer(carte); carte = null; if (i >= L.length) { dit("Selon la saison, on utilise l’énergie autrement."); son("bon"); gerbe(640, 260, 60); return; } carte = pose("<div style='height:210px;display:grid;place-items:center'>" + DES[L[i][0]]({ radiateur: 210, corde: 230, lampadaire: 88, ventilateur: 160 }[L[i][0]]) + "</div>", 24, 200, 290, 246, "choix"); entrer(carte); dit(L[i][1]); }
+    function clic(k) { if (occ) return; saison(k); son("pop");
+      if (i < 0) { vus[k] = 1; dit(k ? "C’est l’hiver. Qu’est-ce que tu vois?" : "C’est l’été. Qu’est-ce que tu vois?"); if (vus[0] && vus[1]) plusTard(5, function () { if (i < 0) suivant(); }); return; }
+      if (i >= L.length) return; occ = true;
+      if (k !== L[i][2]) { plusTard(1.6, function () { son("non"); dit("Regarde la maison. Est-ce la bonne saison?"); occ = false; }); return; }
+      plusTard(1.4, function () { son("bon"); dit(L[i][3]); if (L[i][4]) vivre(carte, L[i][4]); carte.classList.add("bon"); plusTard(5, suivant); }); }
+    bouton("L’été", 420, 516, "or", function () { clic(0); }); bouton("L’hiver", 700, 516, "pale", function () { clic(1); });
+    dit("Touche « L’hiver », puis « L’été ». Qu’est-ce qui change?");
+  } });
+
+/* 10. Panne */
+ECRANS.push({ phase: "Nous faisons", titre: "Panne de courant!", e: -0.25,
+  note: { codes: "C1.2", pense: "L’électricité est une forme d’énergie. Elle arrive par des fils jusqu’aux prises. Quand elle s’arrête, beaucoup de choses s’arrêtent.", retenir: "Sans électricité : plus de lampe, plus de télé, le frigo se réchauffe, la maison refroidit. Le poisson n’a plus sa pompe à air. Le chat et la plante n’utilisent pas l’électricité.", faire: "Coupez le courant, puis promenez la lampe de poche avec le doigt. Touchez chaque chose. Terminez avec « On en parle »." },
+  monter: function (z) {
+    var P = pose("<svg width='1130' height='426' style='position:absolute;left:0;top:0'><rect width='1130' height='330' fill='#fbdfae'/><rect y='324' width='1130' height='102' fill='url(#gBois)'/><rect y='318' width='1130' height='10' fill='#fff5df'/><rect x='455' y='30' width='150' height='130' rx='12' fill='#1c2659' stroke='#fff5df' stroke-width='12'/><circle cx='565' cy='66' r='16' fill='#f3ecc6'/><rect x='390' y='296' width='270' height='70' rx='10' fill='#b5714a'/></svg>", 75, 156, 1130, 358, "piece"), coupe = false, vus = {}, nb = 0, parle = null;
+    var O = {};
+    function obj(id, h, x, y, w, ht, t1, t2, sans) { var e = pose(h, x, y, w, ht, "", P); O[id] = e; touchable(e, id, function () { if (coupe) { dit(t2); son(sans ? "bon" : "non"); if (sans) gsap.fromTo(e, { y: -16 }, { y: 0, duration: 0.6, ease: "bounce.out" }); if (!vus[id]) { vus[id] = 1; nb++; } if (nb >= 4 && !parle) parle = bouton("On en parle", 880, 526, "pale", function () { ppp(); }); } else { dit(t1); son("pop"); } }); return e; }
+    obj("Lampe", DES.lampadaire(140), 40, 46, 140, 300, "La lampe éclaire le salon.", "La lampe ne marche plus. Il fait noir.");
+    obj("Radiateur", DES.radiateur(170), 215, 236, 170, 130, "Le chauffage réchauffe la maison.", "Le chauffage s’arrête. La maison devient froide.");
+    obj("Télévision", im("tele", 170), 440, 158, 170, 170, "La télé est allumée.", "La télé ne marche plus.");
+    obj("Aquarium", DES.aquarium(180) + "<div class='abs' id='pois' style='left:66px;top:46px'>" + im("poisson", 66) + "</div>", 680, 232, 180, 136, "Une pompe donne de l’air au poisson.", "La pompe à air s’arrête. Le poisson a besoin d’aide!");
+    obj("Réfrigérateur", DES.frigo(150), 940, 62, 150, 280, "Le frigo garde la nourriture froide.", "Le frigo se réchauffe. La nourriture peut se gâter.").querySelector(".ouvert").style.display = "none";
+    obj("Plante", im("pot", 110), 636, 40, 0, 0, "La plante pousse à la lumière.", "").style.display = "none";
+    obj("Chat", im("chat", 112), 330, 238, 112, 112, "Le chat joue.", "Le chat va bien! Son énergie vient de sa nourriture.", 1);
+    vivre(O.Radiateur, "chauffe"); boucle($("pois"), { x: 34, duration: 1.6 }); boucle(O.Chat, { x: 60, duration: 2.2 }); boucle(P.querySelectorAll(".bulles circle"), { y: -34, opacity: 0, duration: 1.1, stagger: 0.2, yoyo: false, ease: "none" });
+    var ecran = pose("", 475, 201, 88, 76, "", P); ecran.style.cssText += "background:#111a33;border-radius:8px;opacity:0;pointer-events:none";
+    var nuit = pose("", 0, 0, 1130, 358, "", P); nuit.style.cssText += "pointer-events:none;opacity:0;z-index:5"; var lum = { x: 565, y: 200 }, faisceau = false;
+    function peindre() { nuit.style.background = faisceau ? "radial-gradient(circle 175px at " + lum.x + "px " + lum.y + "px,rgba(255,238,150,.12) 0,rgba(10,14,46,.2) 65%,rgba(10,14,46,.95) 100%)" : "rgba(10,14,46,.95)"; }
+    var lp = pose("<div style='transform:rotate(-90deg)'>" + im("lampe", 100) + "</div>", 0, 0, 100, 100, "", P); lp.style.cssText += "pointer-events:none;display:none;z-index:6";
+    function bouge(v) { if (!faisceau) return; var p = versScene(v.clientX, v.clientY); lum.x = p.x - 75; lum.y = p.y - 156; gsap.set(lp, { x: lum.x + 70, y: lum.y + 70 }); peindre(); }
+    P.style.touchAction = "none"; P.addEventListener("pointermove", bouge); P.addEventListener("pointerdown", bouge);
+    dit("C’est le soir. Touche les objets. Lesquels utilisent l’électricité?");
+    var b = bouton("Couper le courant", 340, 526, "", function () {
+      coupe = !coupe; b.textContent = coupe ? "Rétablir le courant" : "Couper le courant"; son(coupe ? "panne" : "bon");
+      gsap.to(P.querySelectorAll(".lueur,.chaleur"), { autoAlpha: coupe ? 0 : 1, duration: 0.2 }); ecran.style.opacity = coupe ? 1 : 0; P.querySelector(".bulles").style.display = coupe ? "none" : ""; faisceau = false; lp.style.display = "none"; peindre(); gsap.to(nuit, { opacity: coupe ? 1 : 0, duration: 0.15, repeat: coupe ? 2 : 0, yoyo: coupe });
+      lf.style.display = coupe ? "" : "none"; dit(coupe ? "Oh non! Tout s’arrête. Qu’est-ce qui marche encore?" : "Le courant est revenu. Tout marche de nouveau!");
+    });
+    var lf = bouton("Lampe de poche", 690, 526, "or", function () { faisceau = true; lp.style.display = ""; gsap.set(lp, { x: lum.x + 70, y: lum.y + 70 }); peindre(); lf.style.display = "none"; dit("La lampe de poche marche : elle a une pile! Promène la lumière."); }); lf.style.display = "none";
+  } });
+
+/* 11. Chasse au gaspillage */
+ECRANS.push({ phase: "Nous faisons", titre: "La chasse au gaspillage", e: 0.4,
+  note: { codes: "C1.1", pense: "Il n’y a personne dans la maison, mais la télé est allumée. Personne ne la regarde : c’est du gaspillage. Je l’éteins.", retenir: "Gaspiller l’énergie, c’est l’utiliser pour rien. Économiser l’énergie, c’est utiliser seulement ce qu’il faut.", faire: "Il y a 6 gaspillages. L’élève nomme le problème avant de toucher l’objet. Le compteur, à droite, ralentit à chaque bon geste." },
+  monter: function () {
+    var P = pose("<svg width='980' height='426' style='position:absolute;left:0;top:0'><rect width='980' height='330' fill='#d5ecd9'/><rect y='324' width='980' height='102' fill='url(#gBois)'/><rect y='318' width='980' height='10' fill='#fff'/><rect x='500' y='262' width='260' height='74' rx='10' fill='#fff'/><rect x='490' y='250' width='280' height='18' rx='9' fill='#b5714a'/><rect x='258' y='288' width='200' height='70' rx='10' fill='#b5714a'/></svg>", 40, 156, 980, 426, "piece"), n = 0, F = {};
+    var cpt = pose("<svg width='190' height='300' viewBox='0 0 190 300'><rect x='6' y='6' width='178' height='288' rx='34' fill='#fff' stroke='#1b2450' stroke-width='9'/><circle cx='95' cy='100' r='66' fill='#e9eefc'/><g id='disque'><path d='M95 100L95 40A60 60 0 0 1 147 130z' fill='#e4532a'/><circle cx='95' cy='100' r='12' fill='#1b2450'/></g><g id='lignes'></g></svg>", 1050, 170), tours = { v: 1 }, h = "", k;
+    for (k = 0; k < 6; k++) h += "<rect id='li" + k + "' x='" + (24 + k * 24.5) + "' y='" + (258 - k * 11) + "' width='19' height='" + (22 + k * 11) + "' rx='6' fill='#e4532a'/>"; $("lignes").innerHTML = h;
+    if (!CALME) { var tw = gsap.to("#disque", { rotation: 360, svgOrigin: "95 100", duration: 0.7, repeat: -1, ease: "none" }); suivre(tw); tours = tw; }
+    function g(id, html, x, y, w, ht, t, f) { var e = pose(html, x, y, w, ht, "", P); F[id] = e; touchable(e, id, function () { if (e.ok) return; e.ok = 1; n++; f(e); son("bon"); dit(t); gsap.to("#li" + (6 - n), { attr: { fill: "#d3daf0" }, duration: 0.3 }); if (tours.timeScale) gsap.to(tours, { timeScale: Math.max(0.05, 1 - n * 0.16), duration: 0.6 }); var c = centre(e); gerbe(c.x, c.y, 16); if (n === 6) plusTard(3.6, function () { dit("Bravo! La maison ne gaspille plus d’énergie."); gerbe(530, 330, 90); son("bon"); }); }); }
+    g("Lumière", DES.plafonnier(170), 400, 0, 170, 130, "J’éteins la lumière quand je sors.", function (e) { gsap.to(e.querySelector(".lueur"), { opacity: 0, duration: 0.3 }); e.querySelector(".abat").setAttribute("fill", "#b9b3cf"); });
+    g("Fenêtre ouverte", "<svg width='210' height='200' viewBox='0 0 210 200' style='overflow:visible;display:block'><rect x='30' y='14' width='160' height='150' rx='10' fill='#cfe9ff' stroke='#fff' stroke-width='14'/><path d='M30 164V120q40-30 80 0t80-12v56z' fill='#fff'/><g class='fl' fill='#fff' stroke='#8fc3ec' stroke-width='2'><circle cx='70' cy='40' r='8'/><circle cx='120' cy='60' r='7'/><circle cx='160' cy='36' r='8'/><circle cx='96' cy='84' r='7'/></g><g class='vitre'><rect x='30' y='14' width='160' height='150' rx='10' fill='#9fd4ff' fill-opacity='.55' stroke='#fff' stroke-width='14'/><path d='M110 14v150' stroke='#fff' stroke-width='10'/></g></svg>", 14, 30, 210, 200, "Je ferme la fenêtre. La chaleur reste dans la maison.", function (e) { gsap.killTweensOf(e.querySelectorAll(".fl circle")); gsap.set(e.querySelectorAll(".fl circle"), { x: 0, y: 0, opacity: 1 }); gsap.to(e.querySelector(".vitre"), { scaleX: 1, skewY: 0, duration: 0.5 }); });
+    gsap.set(F["Fenêtre ouverte"].querySelector(".vitre"), { scaleX: 0.28, skewY: 14, transformOrigin: "0% 50%" }); boucle(F["Fenêtre ouverte"].querySelectorAll(".fl circle"), { x: 90, y: 130, opacity: 0, duration: 1.5, stagger: 0.3, yoyo: false, ease: "none" });
+    g("Télévision allumée", "<div style='position:relative'>" + im("tele", 170) + "<div class='abs ec' style='left:35px;top:43px;width:88px;height:76px;border-radius:8px;background:#111a33;opacity:0'></div></div>", 272, 146, 170, 170, "J’éteins la télé quand personne ne la regarde.", function (e) { gsap.killTweensOf(e); gsap.to(e, { scale: 1, duration: 0.2 }); e.querySelector(".ec").style.opacity = 1; }); vivre(F["Télévision allumée"], "ecran");
+    g("Robinet ouvert", DES.robinet(130), 500, 152, 130, 130, "Je ferme le robinet. Chauffer l’eau demande de l’énergie.", function (e) { gsap.killTweensOf(e.querySelector(".jet")); gsap.to(e.querySelector(".jet"), { opacity: 0, duration: 0.3 }); }); boucle(F["Robinet ouvert"].querySelector(".jet"), { opacity: 0.55, duration: 0.2 });
+    g("Ordinateur allumé", "<div style='position:relative'>" + im("ordi", 130) + "<svg class='abs ec' width='130' height='130' viewBox='0 0 130 130' style='left:0;top:0;opacity:0'><rect x='21' y='16' width='88' height='58' rx='4' fill='#111a33'/></svg></div>", 640, 142, 130, 120, "J’éteins l’ordinateur quand j’ai fini.", function (e) { e.querySelector(".ec").style.opacity = 1; });
+    g("Réfrigérateur ouvert", DES.frigo(150), 806, 64, 150, 280, "Je ferme la porte du frigo. Le froid reste dedans.", function (e) { gsap.to(e.querySelector(".portes"), { scaleX: 1, skewY: 0, duration: 0.5 }); }); gsap.set(F["Réfrigérateur ouvert"].querySelector(".portes"), { scaleX: 0.2, skewY: -10, transformOrigin: "100% 50%" });
+    dit("Il n’y a personne dans la maison. Trouve 6 choses qui gaspillent l’énergie.");
+    bouton("Un indice", 0, 500, "pale", function () { for (var q in F) { if (!F[q].ok) { gsap.fromTo(F[q], { rotation: -7 }, { rotation: 0, duration: 1.2, ease: "elastic.out(3,.25)" }); return; } } }).style.cssText += "left:1050px;padding:8px 22px";
+  } });
+
+/* 12. Économiser ou gaspiller */
+var EG = [["J’économise", "etoile"], ["Je gaspille", "fumee"]];
+ECRANS.push({ phase: "Nous faisons", titre: "?", e: 0.3,
+  note: { codes: "C1.1, C2.5", pense: "Je me demande : est-ce que cette énergie sert à quelqu’un?", retenir: "Les humains prennent leur énergie dans la nature : le Soleil, le vent, l’eau, le bois, l’essence. Certaines ressources, comme l’essence, sont en quantité limitée.", faire: "Faites justifier avec « parce que ». Après la question de l’auto, parlez des ressources qui peuvent finir par manquer." },
+  monter: function () { questions([
+    { q: "J’éteins la lumière en sortant de la classe.", i: ["ampoule"], o: EG, b: 0, r: "Une classe vide n’a pas besoin de lumière. J’économise!" },
+    { q: "L’ordinateur reste allumé toute la nuit.", i: ["ordi", "lune"], o: EG, b: 1, r: "La nuit, personne ne l’utilise. On l’éteint!" },
+    { q: "Je vais à l’école à pied.", i: ["marche"], v: "court", o: EG, b: 0, r: "Mes jambes me font avancer. Pas besoin d’essence!" },
+    { q: "L’hiver, je laisse la porte ouverte.", i: ["porte", "flocon"], o: EG, b: 1, r: "La chaleur sort. Il faut chauffer encore plus!" },
+    { q: "J’ouvre les rideaux pour avoir la lumière du Soleil.", i: ["fenetre", "soleil"], o: EG, b: 0, r: "Le Soleil éclaire la pièce. La lampe peut rester éteinte." },
+    { q: "L’auto est arrêtée, mais son moteur tourne.", i: ["auto", "fumee"], o: EG, b: 1, r: "Elle utilise de l’essence pour rien. Et l’essence de la Terre peut finir par manquer." }], "J’utilise seulement l’énergie qu’il me faut."); } });
+
+/* 13. Billet de sortie */
+ECRANS.push({ phase: "Tu fais", titre: "?", e: 0.15,
+  note: { codes: "C1.1, C2.1 à C2.4", pense: "", retenir: "Notez les questions où plusieurs élèves hésitent : ce sont celles à reprendre demain.", faire: "Chaque élève répond seul, les yeux fermés si possible : il montre 1, 2 ou 3 doigts. Comptez, puis dévoilez." },
+  monter: function () { var p = "Réponds seul. Montre ta réponse avec tes doigts."; questions([
+    { q: "L’auto-jouet n’a pas de pile. Que fait-elle?", p: p, i: ["auto"], m: 1, o: [["1. Elle roule", "vent"], ["2. Elle ne bouge pas", "porte"]].map(function (o, k) { return k ? [o[0], "stop"] : [o[0], "roule"]; }), b: 1, r: "Sans énergie, elle ne bouge pas. Il lui faut une pile." },
+    { q: "Quelle est la plus grande source d’énergie de la Terre?", p: p, i: ["terre"], o: [["1. La Lune", "lune"], ["2. Le Soleil", "soleil"], ["3. La lampe", "ampoule"]], b: 1, r: "Le Soleil nous éclaire, nous réchauffe et fait pousser les plantes." },
+    { q: "Qu’est-ce qui donne de l’énergie à ton corps?", p: p, i: ["court"], m: 1, o: [["1. La télé", "tele"], ["2. Les souliers", "soulier"], ["3. La nourriture", "pomme"]], b: 2, r: "La nourriture donne de l’énergie à ton corps." },
+    { q: "D’où vient l’énergie de la lampe de poche?", p: p, i: ["lampe"], o: [["1. De la pile", "pile"], ["2. Du vent", "vent"], ["3. D’une pomme", "pomme"]], b: 0, r: "La lampe de poche fonctionne avec une pile." },
+    { q: "Tu sors et la lumière est allumée. Que fais-tu?", p: p, i: ["ampoule"], o: [["1. Je l’éteins", "main"], ["2. Je la laisse allumée", "ampoule"]], b: 0, r: "J’éteins la lumière : j’économise l’énergie." }], "Bravo! Tu as fini ton billet de sortie."); } });
+DES.stop = function (t) { return sv(t, [140, 140], "<path d='M44 6h52l38 38v52l-38 38H44L6 96V44z' fill='url(#gRouge)'/><rect x='32' y='58' width='76' height='24' rx='8' fill='#fff'/>"); };
+DES.roule = function (t) { return sv(t, [140, 140], "<rect x='6' y='6' width='128' height='128' rx='40' fill='#2fae5f'/><path d='M32 70h66M74 42l28 28-28 28' stroke='#fff' stroke-width='16' fill='none' stroke-linecap='round' stroke-linejoin='round'/>"); };
+
+/* 14. Fin de la journée */
+ECRANS.push({ phase: "On retient", titre: "D’où vient l’énergie?", e: 0.1, monde: true,
+  note: { codes: "C1 et C2, retour", pense: "Ce matin, on se demandait d’où vient l’énergie. Maintenant, je peux le dire.", retenir: "L’énergie fait bouger et changer les choses. Elle vient surtout du Soleil. Mes objets la prennent dans une prise, une pile, le Soleil ou le vent. Je ne la gaspille pas.", faire: "Pour chaque phrase, les élèves montrent le pouce : en haut, au milieu ou en bas. Touchez la phrase pour lui donner son étoile. À la fin, éteignez la lumière de la maison." },
+  monter: function () {
+    var n = 0, C = [["auto", "Je sais ce que fait l’énergie."], ["soleil", "Je sais ce que fait le Soleil."], ["pomme", "Je sais ce que me donne la nourriture."], ["prise", "Je sais d’où vient l’énergie de mes objets."], ["main", "Je sais économiser l’énergie."]];
+    if (monde) { var E = monde.etat; E.auto = true; E.a = 2.8; E.hiver = 0; E.pousse = 1; E.eveil = 1; E.maison = 1; }
+    C.forEach(function (c, k) {
+      var e = pose("<div style='height:104px;display:grid;place-items:center'>" + pic(c[0], c[0] === "prise" ? 78 : 100) + "</div><div style='font-size:24px;font-weight:700;line-height:1.15'>" + c[1] + "</div>", 34 + k * 246, 158, 228, 214, "choix"); e.style.padding = "8px"; entrer(e, k * 0.12);
+      touchable(e, c[1], function () { dit(c[1]); if (e.ok) return; e.ok = 1; n++; son("bon"); e.classList.add("bon"); var s = pose(im("etoile", 74), 164, -24, 74, 74, "", e); entrer(s); if (n === 5) plusTard(2, soir); });
+    });
+    dit("Touche une phrase. Montre avec ton pouce si tu le sais.");
+    function soir() {
+      gsap.to($("zone").querySelectorAll(".choix"), { y: -20, scale: 0, stagger: 0.08, duration: 0.4 }); dit("L’énergie vient surtout du Soleil. Bonne nuit, Soleil!");
+      if (monde) { monde.saut(); suivre(gsap.to(monde.etat, { a: 3.45, duration: 4, delay: 0.8 })); suivre(gsap.to(monde.etat, { eveil: 0, duration: 1.5, delay: 4 })); } else ciel(-0.3);
+      plusTard(5.2, function () { dit("Oh! La maison gaspille de l’énergie. Que faut-il faire?"); var b = bouton("Éteindre la lumière", 0, 520, "or", function () { retirer(b); if (monde) suivre(gsap.to(monde.etat, { maison: 0, duration: 0.4 })); son("bon"); gerbe(640, 260, 120); dit("Bravo! Tu économises l’énergie. Bonne nuit, Momo!"); }); b.style.left = "50%"; b.style.transform = "translateX(-50%)"; });
+    }
+  } });
+
+/* ===== Navigation, notes et fenêtres ===== */
+var cur = window.DEPART || 0;
+function posCourse(k) { var x = k / (ECRANS.length - 1); return { x: 4 + x * 92, y: 78 - Math.sin(x * Math.PI) * 56 }; }
+function construireCourse() {
+  var c = $("course"), k, d = "", h; for (k = 0; k <= 40; k++) { var x = k / 40; d += (k ? "L" : "M") + (4 + x * 92) + " " + (78 - Math.sin(x * Math.PI) * 56); }
+  h = "<svg viewBox='0 0 100 100' preserveAspectRatio='none'><path d='" + d + "' fill='none' stroke='#fff' stroke-width='4' vector-effect='non-scaling-stroke' stroke-dasharray='2 9' stroke-linecap='round'/></svg>";
+  for (k = 0; k < ECRANS.length; k++) { var p = posCourse(k); h += "<button type='button' data-k='" + k + "' aria-label='Aller à l’écran " + (k + 1) + "' style='left:" + p.x + "%;top:" + p.y + "%'><i></i></button>"; }
+  c.innerHTML = h + "<div id='astre'>" + im("soleil", 52) + "</div>";
+  c.addEventListener("click", function (v) { var b = v.target.closest("button"); if (b) aller(+b.getAttribute("data-k")); });
+}
+function arreter() { minuteries.forEach(function (t) { t.kill(); }); minuteries = []; }
+function nettoyer() {
+  jeton++; arreter();
+  gsap.killTweensOf($("zone").querySelectorAll("*")); gsap.killTweensOf($("effets").querySelectorAll("*")); if (monde) { gsap.killTweensOf(monde.etat); monde.coeur = 0; }
+  $("zone").innerHTML = ""; $("effets").innerHTML = ""; if (window.speechSynthesis) window.speechSynthesis.cancel(); $("dire").classList.remove("parle");
+}
+function aller(k) {
+  if (k < 0 || k >= ECRANS.length) return; nettoyer(); cur = k; var E = ECRANS[k], i, p = posCourse(k), bs = $("course").querySelectorAll("button");
+  $("phase").textContent = E.phase; $("titre").style.fontSize = ""; $("titre").innerHTML = "<span></span>"; $("titre").firstChild.textContent = E.titre;
+  for (i = 0; i < bs.length; i++) bs[i].classList.toggle("vu", i <= k);
+  gsap.to("#astre", { left: p.x + "%", top: p.y + "%", duration: 0.8, ease: "power2.inOut" });
+  $("prec").disabled = k === 0; $("suiv").disabled = k === ECRANS.length - 1;
+  mode3d(!!E.monde); if (!E.monde || !monde) ciel(E.e); else gsap.killTweensOf(cielE);
+  E.monter();
+}
+function ouvrir(h) { h = h.split(" :").join(" :"); $("feuille").innerHTML = h + "<div style='text-align:right;margin-top:14px'><button type='button' class='btn' id='fermer'>Fermer</button></div>"; $("voile").classList.add("on"); $("fermer").addEventListener("click", fermer); $("fermer").focus({ preventScroll: true }); $("feuille").scrollTop = 0; }
+var tic = null;
+function fermer() { $("voile").classList.remove("on"); if (tic) clearInterval(tic); tic = null; }
+function ppp() {
+  ouvrir("<h2>Sans électricité, qu’est-ce qui change pour toi? Et pour les animaux?</h2><div style='display:flex;gap:14px;margin:18px 0'><button type='button' class='btn or' data-p='Pense'>Je pense</button><button type='button' class='btn or' data-p='Parle'>On se parle</button><button type='button' class='btn or' data-p='Partage'>On partage</button></div><div id='ppp' style='font-size:64px;font-weight:700;text-align:center;min-height:100px'></div><button type='button' class='btn vert' id='rep'>Réponse possible</button><p id='repT' style='display:none;margin-top:16px'>Pour moi : plus de lumière le soir, plus de télé, le frigo se réchauffe, la maison est froide l’hiver. Pour les animaux : le poisson de l’aquarium n’a plus sa pompe à air, les animaux de la ferme peuvent manquer de chaleur ou d’eau. Les animaux sauvages, comme l’orignal, n’utilisent pas l’électricité.</p>");
+  $("feuille").querySelectorAll("[data-p]").forEach(function (b) { b.addEventListener("click", function () { var p = b.getAttribute("data-p"), s = 30, d = $("ppp"); if (tic) clearInterval(tic); if (p === "Partage") { d.textContent = "On partage!"; return; } d.textContent = s; tic = setInterval(function () { s--; d.textContent = s > 0 ? s : p === "Pense" ? "On se parle!" : "On partage!"; if (s <= 0) { clearInterval(tic); son("bon"); } }, 1000); }); });
+  $("rep").addEventListener("click", function () { $("repT").style.display = ""; });
+}
+$("bCrit").addEventListener("click", function () { ouvrir("<h2>J’apprends ce que fait l’énergie et d’où elle vient.</h2>" + CRIT.map(function (c) { return "<div class='crit'>" + pic(c[0], c[0] === "prise" ? 52 : 64) + "<span>" + c[1] + "</span></div>"; }).join("")); });
+var PROG = {
+  "C1": "Examiner différentes utilisations de l’énergie à la maison, à l’école et dans la communauté, et proposer des façons d’utiliser l’énergie de manière responsable.",
+  "C2": "Démontrer sa compréhension de l’incidence de l’énergie dans sa vie, et du fait que le Soleil est la principale source d’énergie sur la Terre.",
+  "C1.1": "Décrire l’usage quotidien de l’énergie à l’école et à la maison, et proposer des façons d’utiliser l’énergie de manière responsable.",
+  "C1.2": "Décrire les façons dont la vie des humains et des autres êtres vivants changerait si l’énergie électrique n’était plus disponible.",
+  "C2.1": "Reconnaître que l’énergie est nécessaire pour effectuer un mouvement ou entraîner un changement.",
+  "C2.2": "Expliquer que le Soleil est la source principale d’énergie sur la Terre.",
+  "C2.3": "Reconnaître que la nourriture est une source d’énergie pour les êtres vivants.",
+  "C2.4": "Dresser une liste d’utilisations quotidiennes de diverses sources d’énergie.",
+  "C2.5": "Expliquer que les humains obtiennent les ressources énergétiques nécessaires du monde qui les entoure et que plusieurs de ces ressources sont en quantités limitées.",
+  "C2.6": "Décrire différentes façons d’utiliser l’énergie et diverses formes d’énergie utilisées selon les saisons."
+};
+function programme(codes) {
+  var c = codes.replace("C2.1 à C2.4", "C2.1, C2.2, C2.3, C2.4"), h = "";
+  ["C1", "C2"].forEach(function (a) { if (c.indexOf(a) >= 0) h += "<p><b>Attente " + a + ".</b> " + PROG[a] + "</p>"; });
+  (c.match(/C[12][.][1-6]/g) || []).forEach(function (k) { h += "<p><b>Contenu " + k + ".</b> " + PROG[k] + "</p>"; });
+  return h;
+}
+$("bNote").addEventListener("click", function () { var n = ECRANS[cur].note; ouvrir("<h2>Pour l’enseignant</h2><h3>À faire</h3><p>" + n.faire + "</p>" + (n.pense ? "<h3>Je pense à voix haute</h3><p>" + n.pense + "</p>" : "") + "<h3>À retenir</h3><p>" + n.retenir + "</p><h3>Curriculum de l’Ontario</h3><p>Sciences et technologie, 1re année (2022), domaine C, L’énergie dans nos vies : " + n.codes + "</p>" + programme(n.codes)); });
+$("voile").addEventListener("click", function (v) { if (v.target === $("voile")) fermer(); });
+$("dire").addEventListener("click", function () { var t = $("titre").textContent; parler((t ? t + " " : "") + phrase); });
+$("prec").addEventListener("click", function () { aller(cur - 1); }); $("suiv").addEventListener("click", function () { aller(cur + 1); });
+document.addEventListener("keydown", function (v) { if (v.key === "Escape") fermer(); if ($("voile").classList.contains("on")) return; if (v.key === "ArrowRight" || v.key === "PageDown") aller(cur + 1); if (v.key === "ArrowLeft" || v.key === "PageUp") aller(cur - 1); });
+/* Plein écran, avec repli si la page est dans un cadre */
+function majPlein() { $("plein").textContent = document.fullscreenElement || document.webkitFullscreenElement || document.body.classList.contains("large") ? "Quitter" : "Plein écran"; }
+function repli() {
+  if (window.self !== window.top) { var h = SOURCE.replace("</head>", "<scr" + "ipt>window.DEPART=" + cur + ";</scr" + "ipt></head>"), w = null; try { w = window.open(URL.createObjectURL(new Blob([h], { type: "text/html;charset=utf-8" })), "_blank"); } catch (e) { w = null; } if (w) return; }
+  document.body.classList.toggle("large"); majPlein();
+}
+$("plein").addEventListener("click", function () {
+  if (document.body.classList.contains("large")) { document.body.classList.remove("large"); majPlein(); return; }
+  if (document.fullscreenElement || document.webkitFullscreenElement) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  var e = document.documentElement, r = e.requestFullscreen || e.webkitRequestFullscreen, p; if (!r) { repli(); return; }
+  try { p = r.call(e); } catch (z) { repli(); return; } if (p && p.catch) p.catch(repli);
+});
+document.addEventListener("fullscreenchange", majPlein); document.addEventListener("webkitfullscreenchange", majPlein); window.addEventListener("resize", ajuster);
+
+/* ===== Démarrage : bibliothèques, puis leçon ===== */
+function chargerGsap(k) {
+  if (k >= CDN.length) { $("attente").textContent = "La leçon a besoin d’Internet pour s’ouvrir. Vérifiez la connexion, puis rechargez la page."; return; }
+  var s = document.createElement("script"); s.src = CDN[k] + "gsap@3.15.1/dist/gsap.min.js"; s.onload = function () { chargerTrois(0); }; s.onerror = function () { chargerGsap(k + 1); }; document.head.appendChild(s);
+}
+function chargerTrois(k) {
+  if (k >= CDN.length) { lancer(); return; }
+  import(CDN[k] + "three@0.170.0/build/three.module.min.js").then(function (T) { try { monde = creerMonde(T); } catch (e) { monde = null; } lancer(); }, function () { chargerTrois(k + 1); });
+}
+function lancer() { construireCourse(); ajuster(); peindreCiel(-0.3); aller(cur); retirer($("attente")); for (var n in EM) { if (n !== "x") { var i = new Image(); i.src = CDN[0] + "@lobehub/fluent-emoji-3d@1.1.0/assets/" + EM[n][0] + ".webp"; } } }
+chargerGsap(0);
+</script>
+</body>
+</html>

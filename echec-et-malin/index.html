@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="fr-CA" data-cadre="declic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Échec et malin</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="description" content="Jeu d’échecs en français pour la classe, sur un grand échiquier 3D ou en vue 2D. On joue à deux équipes ou contre l’ordinateur, on apprend le mouvement de chaque pièce en ramassant des étoiles, on résout des défis de mat et on découvre huit ouvertures célèbres. Fond jaune soleil et cases sarcelle au départ, avec sept palettes et des couleurs sur mesure, gros boutons pour tableau interactif.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Échec et malin : jeu d'échecs pour la classe. Table jaune soleil, plateau sarcelle, pièces ivoire et prune, accent corail. */
+:root{--soleil:#ffc93c;--prune:#3d1f4e;--sarc:#24807d;--sable:#f7dfae;--corail:#d93a22;--ivoire:#fffaf0;--ligne:#e4d9ea;--fond:#ffc93c;--cadre:#d93a22;--lettres:#fff;--claire:#f7dfae;--foncee:#24807d;--pb:#fffaf0;--pn:#3d1f4e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--fond);color:var(--prune);font:500 18px/1.45 Nunito,system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr)}
+button{font:700 17px/1.15 Nunito,system-ui,sans-serif;color:inherit;cursor:pointer;min-height:54px;border:2px solid var(--ligne);background:#fff;border-radius:14px;padding:6px 14px}
+button:hover{border-color:var(--prune)}
+button:focus-visible{outline:4px solid var(--corail);outline-offset:2px}
+button[aria-pressed=true],button.fort{background:var(--prune);border-color:var(--prune);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:0;line-height:1.1}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<link rel="stylesheet" href="../commun/declic.css?v=2">
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:10px 20px;background:var(--prune);color:#fff}
+h1{font-size:32px;color:var(--soleil)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+header button{background:transparent;border-color:transparent;color:#fff}
+header button:hover{border-color:#fff}
+nav button[aria-pressed=true]{background:var(--soleil);border-color:var(--soleil);color:var(--prune)}
+.outils{margin-left:auto;display:flex;gap:6px}
+.outils button{border-color:#7d6190}
+</style>
+<header>
+  <h1>Échec et malin</h1>
+  <nav id="nav" aria-label="Activités">
+    <button type="button" data-mode="jouer">Jouer</button>
+    <button type="button" data-mode="apprendre">Apprendre</button>
+    <button type="button" data-mode="defis">Défis</button>
+    <button type="button" data-mode="ouvertures">Ouvertures</button>
+  </nav>
+  <div class="outils">
+    <button type="button" id="bVue">Vue 2D</button>
+    <button type="button" id="bCoul">Couleurs</button>
+    <button type="button" id="bSon" aria-pressed="false">Son</button>
+    <button type="button" id="bPlein">Plein écran</button>
+    <button type="button" id="bAide">Aide</button>
+  </div>
+</header>
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:0}
+#scene{position:relative;overflow:hidden;min-height:0}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#avis{z-index:1;width:max-content;position:absolute;left:50%;top:14px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:94%;padding:8px 22px 8px 12px;border-radius:999px;background:#fff;font:600 24px/1.15 Fredoka,Nunito,sans-serif;pointer-events:none;box-shadow:0 4px 0 rgba(61,31,78,.18)}
+#avis i{flex:none;width:30px;height:30px;border-radius:50%;border:3px solid var(--prune);background:var(--pb)}
+#avis.noir i{background:var(--pn)}
+#avis.alerte{background:var(--corail);color:#fff}
+#avis.bravo{background:var(--sarc);color:#fff}
+#avis.bravo i,#avis.alerte i{border-color:#fff}
+#plat{position:absolute;left:50%;top:calc(50% + 32px);transform:translate(-50%,-50%);width:min(calc(100% - 24px),calc(100vh - 190px));aspect-ratio:1;background:var(--cadre);border-radius:16px}
+#grille{position:absolute;inset:4.2%;display:grid;grid-template:repeat(8,minmax(0,1fr))/repeat(8,minmax(0,1fr))}
+#grille button{position:relative;min-height:0;padding:0;border:0;border-radius:0;display:block}
+#grille .cl{background:var(--claire)}#grille .fo{background:var(--foncee)}
+#grille svg.pi{position:absolute;inset:3%;width:94%;height:94%}
+#grille .dernier::before,#grille .choisi::before,#grille .danger::before,#grille .echec::before{content:"";position:absolute;inset:0;background:rgba(255,201,60,.55)}
+#grille .choisi::before{background:#ffb000}
+#grille .danger::before{background:none;box-shadow:inset 0 0 0 5px #ff8a00}
+#grille .echec::before{background:var(--corail)}
+#grille .but::after{content:"";position:absolute;inset:34%;border-radius:50%;background:var(--prune);box-shadow:0 0 0 3px #fff}
+#grille .prise::after{content:"";position:absolute;inset:4%;border-radius:50%;border:6px solid var(--corail);box-shadow:0 0 0 2px #fff,inset 0 0 0 2px #fff}
+#fleche{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.co{position:absolute;font:600 clamp(12px,2vmin,20px)/1 Fredoka,Nunito,sans-serif;color:var(--lettres);transform:translate(-50%,-50%)}
+#fete{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+</style>
+<main>
+  <section id="scene" aria-label="Échiquier">
+    <canvas id="c" aria-label="Échiquier en 3D. La vue 2D se joue aussi au clavier."></canvas>
+    <div id="plat" hidden><div id="grille"></div><svg id="fleche" viewBox="0 0 100 100" aria-hidden="true"></svg></div>
+    <div id="avis" role="status"><i></i><span id="avisT">Aux blancs de jouer</span></div>
+    <canvas id="fete"></canvas>
+  </section>
+<style>
+#cote{background:#fff;display:flex;flex-direction:column;min-height:0}
+.def{flex:1;overflow-y:auto;padding:20px 22px;display:grid;gap:16px;align-content:start}
+.bas{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 22px 18px;border-top:2px solid var(--ligne)}
+#cote h2{font-size:32px}
+#cote h3{font-size:19px;margin-bottom:8px}
+#cote p{margin:0}
+.rang{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.rang button{padding:6px 2px}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gros{font-size:21px;line-height:1.45}
+.mission{background:var(--soleil);border-radius:16px;padding:16px 18px;font-size:21px;line-height:1.4;font-weight:700}
+.dit{border-radius:16px;padding:14px 18px;font-weight:700;background:#e3f3f1;color:#0f4b49}
+.dit.non{background:#ffe6e0;color:#8f2110}
+.prises{display:grid;gap:8px}
+.prises div{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 10px;border-radius:12px;background:#f4eef7}
+.prises b{margin-left:auto;font:600 20px/1 Fredoka,sans-serif;white-space:nowrap}
+.prises span{display:flex;flex-wrap:wrap}
+.prises svg{width:24px;height:30px;margin-right:-5px}
+#coups{display:grid;grid-template-columns:2.4em 1fr 1fr;gap:2px 8px;font-weight:700;max-height:170px;overflow-y:auto;margin:0}
+#coups span:nth-child(3n+1){color:#7d6190}
+.liste{display:grid;gap:6px}
+.liste button{display:flex;align-items:center;gap:12px;text-align:left}
+.liste button svg{width:34px;height:42px;flex:none}
+.liste button em{margin-left:auto;font-style:normal;color:var(--sarc);white-space:nowrap;font-weight:800}
+.liste button[aria-pressed=true] svg{background:#fff;border-radius:8px}
+.liste button[aria-pressed=true] em{color:var(--soleil)}
+.num{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.num button{padding:0}
+.num .fait{background:#cfe9e6;border-color:var(--sarc)}
+.num [aria-pressed=true]{background:var(--prune)}
+.choix{display:flex;align-items:center;gap:12px;font-weight:700;min-height:44px;cursor:pointer}
+.choix input{width:28px;height:28px;accent-color:var(--sarc);flex:none}
+body.grand main{grid-template-columns:minmax(0,1fr)}
+body.grand #cote{display:none}
+.voile{position:fixed;inset:0;z-index:5;background:rgba(61,31,78,.72);display:grid;place-items:center;padding:16px;overflow:auto}
+.boite{background:#fff;border-radius:22px;padding:26px;width:min(720px,100%);display:grid;gap:14px}
+.boite h2{font-size:32px}.boite p,.boite ul{margin:0}.boite ul{padding-left:1.2em;display:grid;gap:6px}
+#promoC{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#promoC button{display:grid;justify-items:center;gap:6px;padding:12px 4px}
+#promoC svg{width:70px;height:86px}
+#palC{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+#palC button{display:grid;gap:8px;padding:10px;justify-items:stretch}
+.ap{display:grid;grid-template-columns:1fr 1fr;padding:8px;border-radius:8px;border:7px solid}
+.ap span{height:52px;display:grid;place-items:center}.ap svg{width:36px;height:46px}
+#palP{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 16px}
+#palP label{display:flex;align-items:center;gap:12px;font-weight:700;min-height:54px;cursor:pointer}
+#palP input{width:54px;height:44px;padding:2px;border:2px solid var(--ligne);border-radius:10px;background:#fff;cursor:pointer;flex:none}
+@media (max-width:1100px){main{grid-template-columns:minmax(0,1fr) 340px}.outils{margin-left:0}#plat{width:min(calc(100% - 24px),calc(100vh - 214px))}}
+@media (max-width:820px){
+  body{overflow:auto;display:block}main{display:block}
+  #scene{height:calc(min(100vw - 16px,66vh - 74px) + 76px)}#plat{top:calc(50% + 30px);width:min(100vw - 16px,66vh - 74px)}
+  #avis{font-size:18px;top:8px}.def{overflow:visible}
+  header{padding:10px 12px}h1{font-size:26px}header button{padding:6px 11px;font-size:16px;min-height:48px}
+  .outils button{padding:6px 7px;font-size:15px}#promoC button{padding:6px 2px;font-size:14px}
+  #bPlein#bPlein#bPlein{white-space:normal}#bPlein#bPlein#bPlein::before{display:none}
+}
+@media (max-height:500px) and (min-width:821px){
+  h1{display:none}header{padding:8px 10px 4px;flex-wrap:nowrap;gap:8px}header button{min-height:44px;padding:4px 8px;font-size:15px}
+  #plat{width:calc(100vh - 130px)}#avis{top:4px;font-size:18px;padding:4px 14px 4px 8px}#avis i{width:22px;height:22px}
+  #bPlein#bPlein#bPlein::before{display:none}
+}
+</style>
+  <aside id="cote" aria-label="Commandes">
+    <div class="def" id="pan"></div>
+    <div class="bas" id="bas"></div>
+  </aside>
+</main>
+<div class="voile" id="promo" hidden role="dialog" aria-modal="true" aria-labelledby="pT"><div class="boite"><h2 id="pT">En quelle pièce transformer ton pion?</h2><div id="promoC"></div></div></div>
+<div class="voile" id="pal" hidden role="dialog" aria-modal="true" aria-labelledby="cT"><div class="boite">
+  <h2 id="cT">Choisis tes couleurs</h2>
+  <div id="palC"></div>
+  <h3>Sur mesure</h3>
+  <div id="palP"></div>
+  <p class="dit non" id="palA" role="status" hidden></p>
+  <button type="button" class="fort" id="bPalF">Fermer</button>
+</div></div>
+<div class="voile" id="aide" hidden role="dialog" aria-modal="true" aria-labelledby="aT"><div class="boite">
+  <h2 id="aT">Comment ça marche</h2>
+  <ul>
+    <li>Touche une pièce, puis la case où tu veux l’amener. Les points montrent les coups permis.</li>
+    <li>Glisse sur l’échiquier pour le tourner. Au tableau interactif, la vue 2D est la plus lisible du fond de la classe.</li>
+    <li>Les coups sont notés à la française : R roi, D dame, T tour, F fou, C cavalier. Le pion n’a pas de lettre.</li>
+  </ul>
+  <h3>Pour l’enseignante ou l’enseignant</h3>
+  <ul>
+    <li><b>En grand groupe :</b> deux équipes, une main levée par coup, et on justifie son choix avant de jouer.</li>
+    <li><b>Maths, 5e année (Ontario, 2020), attente E1 :</b> décrire et représenter la forme, la position et le déplacement en se servant de propriétés géométriques et de relations spatiales pour s’orienter dans le monde qui l’entoure.</li>
+    <li><b>Contenu E1.4 :</b> « Les cases » prépare à lire des coordonnées et à décrire des déplacements à l’aide de translations (en 4e année, c’est le contenu E1.2). Aux échecs, la lettre et le chiffre nomment une case; dans le plan cartésien, les coordonnées nomment un point. La différence vaut une discussion.</li>
+    <li><b>Persévérance et pensée critique :</b> les défis appuient l’attente A1, aux contenus A1.3 (motivation positive et persévérance) et A1.6 (pensée critique et créative).</li>
+  </ul>
+  <p style="font-size:15px">Inspiré de l’idée d’« Opening Atlas », d’Andre Spencer. Moteur, pièces et contenu refaits pour la classe.</p>
+  <button type="button" class="fort" id="bFermer">Fermer</button>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ============ 1. MOTEUR : règles du jeu ============ */
+/* Pièces : 1 pion, 2 cavalier, 3 fou, 4 tour, 5 dame, 6 roi; +8 pour les noirs. Cases 0x88 : 0 = a8, 119 = h1. */
+var LET = " PNBRQK", LETFR = ["", "", "C", "F", "T", "D", "R"], VAL = [0, 1, 3, 3, 5, 9, 0];
+var PAS = { 2: [-33, -31, -18, -14, 14, 18, 31, 33], 3: [-17, -15, 15, 17], 4: [-16, -1, 1, 16], 5: [-17, -16, -15, -1, 1, 15, 16, 17], 6: [-17, -16, -15, -1, 1, 15, 16, 17] };
+var DEPART = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -";
+function nomCase(i) { return "abcdefgh".charAt(i & 7) + (8 - (i >> 4)); }
+function numCase(s) { return (8 - Number(s.charAt(1))) * 16 + "abcdefgh".indexOf(s.charAt(0)); }
+
+function Position(fen) {
+  this.b = []; this.roi = [-1, -1]; this.tr = 0; this.dr = 0; this.ep = -1; this.demi = 0; this.pile = []; this.cles = [];
+  for (var i = 0; i < 128; i++) this.b.push(0);
+  var t = (fen || DEPART).split(" "), rangs = t[0].split("/");
+  for (var r = 0; r < 8; r++) {
+    var c = 0;
+    for (var k = 0; k < rangs[r].length; k++) {
+      var ch = rangs[r].charAt(k), n = Number(ch);
+      if (n) { c += n; continue; }
+      var p = LET.indexOf(ch.toUpperCase()), noir = ch !== ch.toUpperCase();
+      this.b[r * 16 + c] = p + (noir ? 8 : 0);
+      if (p === 6) this.roi[noir ? 1 : 0] = r * 16 + c;
+      c++;
+    }
+  }
+  this.tr = t[1] === "b" ? 1 : 0;
+  var d = t[2] || "-";
+  this.dr = (d.indexOf("K") >= 0 ? 1 : 0) | (d.indexOf("Q") >= 0 ? 2 : 0) | (d.indexOf("k") >= 0 ? 4 : 0) | (d.indexOf("q") >= 0 ? 8 : 0);
+  if (t[3] && t[3] !== "-") this.ep = numCase(t[3]);
+  this.cles.push(this.cle());
+}
+Position.prototype.cle = function () { return this.b.join() + "/" + this.tr + "/" + this.dr + "/" + this.ep; };
+Position.prototype.attaquee = function (s, par) {
+  var b = this.b, dec = par * 8, i, j, t, p;
+  var av = par === 0 ? 16 : -16;
+  t = s + av - 1; if (!(t & 136) && b[t] === 1 + dec) return true;
+  t = s + av + 1; if (!(t & 136) && b[t] === 1 + dec) return true;
+  for (i = 0; i < 8; i++) {
+    t = s + PAS[2][i]; if (!(t & 136) && b[t] === 2 + dec) return true;
+    t = s + PAS[6][i]; if (!(t & 136) && b[t] === 6 + dec) return true;
+  }
+  for (j = 3; j <= 4; j++) for (i = 0; i < 4; i++) {
+    t = s + PAS[j][i];
+    while (!(t & 136)) { p = b[t]; if (p) { if (p === j + dec || p === 5 + dec) return true; break; } t += PAS[j][i]; }
+  }
+  return false;
+};
+Position.prototype.echec = function (c) { if (c === undefined) c = this.tr; return this.roi[c] >= 0 && this.attaquee(this.roi[c], 1 - c); };
+Position.prototype.bruts = function (prises) {
+  var L = [], b = this.b, us = this.tr, dec = us * 8, s, p, t, i, k;
+  function aj(f, a, c, fl) {
+    var ty = b[f] & 7, r = a >> 4;
+    if (ty === 1 && (r === 0 || r === 7)) { L.push({ f: f, t: a, p: b[f], c: c, pr: 5, fl: fl }); if (!prises) for (var q = 4; q > 1; q--) L.push({ f: f, t: a, p: b[f], c: c, pr: q, fl: fl }); }
+    else L.push({ f: f, t: a, p: b[f], c: c, pr: 0, fl: fl });
+  }
+  for (s = 0; s < 120; s++) {
+    if (s & 136) { s += 7; continue; }
+    p = b[s]; if (!p || (p >> 3) !== us) continue;
+    var ty = p & 7;
+    if (ty === 1) {
+      var av = us ? 16 : -16;
+      t = s + av;
+      if (!(t & 136) && !b[t]) {
+        if (!prises || (t >> 4) === 0 || (t >> 4) === 7) aj(s, t, 0, 0);
+        if (!prises && (s >> 4) === (us ? 1 : 6) && !b[t + av]) aj(s, t + av, 0, 1);
+      }
+      for (i = -1; i < 2; i += 2) {
+        t = s + av + i; if (t & 136) continue;
+        if (b[t] && (b[t] >> 3) !== us) aj(s, t, b[t], 0);
+        else if (t === this.ep && !b[t] && b[s + i] === 1 + (us ? 0 : 8)) aj(s, t, b[s + i], 2);
+      }
+    } else {
+      var pas = PAS[ty], long = ty > 2 && ty < 6;
+      for (k = 0; k < pas.length; k++) {
+        t = s + pas[k];
+        while (!(t & 136)) {
+          if (b[t]) { if ((b[t] >> 3) !== us) aj(s, t, b[t], 0); break; }
+          if (!prises) aj(s, t, 0, 0);
+          if (!long) break;
+          t += pas[k];
+        }
+      }
+      if (ty === 6 && !prises) {
+        var o = us ? 4 : 116, dK = us ? 4 : 1, dQ = us ? 8 : 2;
+        if (s === o && (this.dr & (dK | dQ)) && !this.attaquee(o, 1 - us)) {
+          if ((this.dr & dK) && !b[o + 1] && !b[o + 2] && !this.attaquee(o + 1, 1 - us)) aj(s, o + 2, 0, 3);
+          if ((this.dr & dQ) && !b[o - 1] && !b[o - 2] && !b[o - 3] && !this.attaquee(o - 1, 1 - us)) aj(s, o - 2, 0, 4);
+        }
+      }
+    }
+  }
+  return L;
+};
+Position.prototype.faire = function (m) {
+  var b = this.b, us = this.tr;
+  this.pile.push([m, this.dr, this.ep, this.demi]);
+  b[m.f] = 0; b[m.t] = m.pr ? m.pr + us * 8 : m.p;
+  if (m.fl === 2) b[m.t + (us ? -16 : 16)] = 0;
+  if (m.fl === 3) { b[m.t - 1] = b[m.t + 1]; b[m.t + 1] = 0; }
+  if (m.fl === 4) { b[m.t + 1] = b[m.t - 2]; b[m.t - 2] = 0; }
+  if ((m.p & 7) === 6) { this.roi[us] = m.t; this.dr &= us ? 3 : 12; }
+  if (m.f === 119 || m.t === 119) this.dr &= ~1;
+  if (m.f === 112 || m.t === 112) this.dr &= ~2;
+  if (m.f === 7 || m.t === 7) this.dr &= ~4;
+  if (m.f === 0 || m.t === 0) this.dr &= ~8;
+  this.ep = m.fl === 1 ? (m.f + m.t) / 2 : -1;
+  this.demi = (m.c || (m.p & 7) === 1) ? 0 : this.demi + 1;
+  this.tr = 1 - us;
+};
+Position.prototype.defaire = function () {
+  var e = this.pile.pop(), m = e[0], b = this.b, us = 1 - this.tr;
+  this.tr = us; this.dr = e[1]; this.ep = e[2]; this.demi = e[3];
+  b[m.f] = m.p; b[m.t] = m.fl === 2 ? 0 : m.c;
+  if (m.fl === 2) b[m.t + (us ? -16 : 16)] = m.c;
+  if (m.fl === 3) { b[m.t + 1] = b[m.t - 1]; b[m.t - 1] = 0; }
+  if (m.fl === 4) { b[m.t - 2] = b[m.t + 1]; b[m.t + 1] = 0; }
+  if ((m.p & 7) === 6) this.roi[us] = m.f;
+  return m;
+};
+Position.prototype.coups = function () {
+  var L = this.bruts(), us = this.tr, R = [];
+  for (var i = 0; i < L.length; i++) { this.faire(L[i]); if (!this.echec(us)) R.push(L[i]); this.defaire(); }
+  return R;
+};
+/* Joue pour de vrai (avec mémoire des positions, pour la nulle par répétition) */
+Position.prototype.jouer = function (m) { this.faire(m); this.cles.push(this.cle()); };
+Position.prototype.reculer = function () { this.cles.pop(); return this.defaire(); };
+Position.prototype.trouver = function (de, a, pr) {
+  var L = this.coups(), f = numCase(de), t = numCase(a);
+  for (var i = 0; i < L.length; i++) if (L[i].f === f && L[i].t === t && (!L[i].pr || L[i].pr === (pr || 5))) return L[i];
+  return null;
+};
+Position.prototype.fin = function () {
+  if (!this.coups().length) return this.echec() ? "mat" : "pat";
+  var n = 0, i, leger = 0, lourd = 0;
+  for (i = 0; i < 120; i++) { if (i & 136) { i += 7; continue; } var p = this.b[i] & 7; if (p === 2 || p === 3) leger++; else if (p && p !== 6) lourd++; }
+  if (!lourd && leger < 2) return "materiel";
+  if (this.demi >= 100) return "cinquante";
+  var c = this.cles[this.cles.length - 1];
+  for (i = 0; i < this.cles.length; i++) if (this.cles[i] === c) n++;
+  return n >= 3 ? "repetition" : "";
+};
+/* Notation française : R D T F C, x pour une prise, + échec, # mat */
+Position.prototype.noter = function (m) {
+  var s, ty = m.p & 7;
+  if (m.fl === 3) s = "O-O"; else if (m.fl === 4) s = "O-O-O";
+  else if (ty === 1) s = (m.c ? nomCase(m.f).charAt(0) + "x" : "") + nomCase(m.t) + (m.pr ? "=" + LETFR[m.pr] : "");
+  else {
+    var L = this.coups(), autre = false, col = false, rang = false;
+    for (var i = 0; i < L.length; i++) if (L[i].p === m.p && L[i].t === m.t && L[i].f !== m.f) { autre = true; if ((L[i].f & 7) === (m.f & 7)) col = true; if ((L[i].f >> 4) === (m.f >> 4)) rang = true; }
+    var n = nomCase(m.f), d = !autre ? "" : (!col ? n.charAt(0) : (!rang ? n.charAt(1) : n));
+    s = LETFR[ty] + d + (m.c ? "x" : "") + nomCase(m.t);
+  }
+  this.faire(m);
+  if (this.echec()) s += this.coups().length ? "+" : "#";
+  this.defaire();
+  return s;
+};
+
+/* ---------- L'ordinateur ---------- */
+var CENT = [0, 100, 320, 330, 500, 900, 0];
+function evaluer(P) {
+  var s, p, ty, c, tot = 0, b = P.b, mat = 0;
+  for (s = 0; s < 120; s++) { if (s & 136) { s += 7; continue; } if (b[s]) mat += CENT[b[s] & 7]; }
+  for (s = 0; s < 120; s++) {
+    if (s & 136) { s += 7; continue; }
+    p = b[s]; if (!p) continue;
+    ty = p & 7; c = p >> 3;
+    var col = s & 7, r = c ? (s >> 4) : 7 - (s >> 4), ctr = 3.5 - Math.max(Math.abs(col - 3.5), Math.abs(r - 3.5)), v = CENT[ty];
+    if (ty === 1 && r < 4 && (col < 2 || col > 5)) v -= r * 7; /* on évite d'avancer trop tôt les pions des côtés */
+    if (ty === 1) v += r * r * 1.5 + (col > 1 && col < 6 ? r * 5 : 0) + (r === 1 && (col === 3 || col === 4) ? -12 : 0);
+    else if (ty === 2) v += ctr * 14 - 25;
+    else if (ty === 3) v += ctr * 8 - (r === 0 ? 12 : 0);
+    else if (ty === 4) v += r === 6 ? 20 : (col === 3 || col === 4 ? 6 : 0);
+    else if (ty === 5) v += ctr * 3;
+    else v += mat > 2600 ? (r === 0 ? 0 : -30 * r) + (col === 6 || col === 2 || col === 1 ? 32 : 0) : ctr * 14;
+    tot += c ? -v : v;
+  }
+  return P.tr ? -tot : tot;
+}
+var chrono = 0, noeuds = 0;
+function trier(L) { L.sort(function (x, y) { return note(y) - note(x); }); return L; }
+function note(m) { return (m.c ? 10 * CENT[m.c & 7] - CENT[m.p & 7] + 1000 : 0) + (m.pr ? CENT[m.pr] * 5 : 0); }
+function calme(P, a, b) {
+  var e = evaluer(P); if (e >= b) return b; if (e > a) a = e;
+  var L = trier(P.bruts(true)), us = P.tr;
+  for (var i = 0; i < L.length; i++) {
+    P.faire(L[i]); if (P.echec(us)) { P.defaire(); continue; }
+    var v = -calme(P, -b, -a); P.defaire();
+    if (v >= b) return b; if (v > a) a = v;
+  }
+  return a;
+}
+function chercher(P, prof, a, b, ply) {
+  if ((++noeuds & 255) === 0 && Date.now() > chrono) throw "temps";
+  if (prof <= 0) return calme(P, a, b);
+  if (P.demi >= 100) return 0;
+  var L = trier(P.bruts()), us = P.tr, n = 0;
+  for (var i = 0; i < L.length; i++) {
+    P.faire(L[i]); if (P.echec(us)) { P.defaire(); continue; }
+    n++; var v;
+    try { v = -chercher(P, prof - 1, -b, -a, ply + 1); } finally { P.defaire(); }
+    if (v >= b) return b; if (v > a) a = v;
+  }
+  if (!n) return P.echec(us) ? -30000 + ply : 0;
+  return a;
+}
+/* niveau : 1 débutant, 2 habile, 3 rusé, 4 indice (sans hasard) */
+function penser(P, niveau) {
+  var L = P.coups(), i, d, best = null; if (!L.length) return null;
+  for (i = L.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = L[i]; L[i] = L[j]; L[j] = x; }
+  if (niveau === 1 && Math.random() < 0.35) return L[0];
+  chrono = Date.now() + (niveau > 2 ? 1500 : 900); noeuds = 0;
+  var max = niveau === 1 ? 1 : (niveau === 2 ? 2 : 5), flou = niveau === 1 ? 110 : (niveau === 2 ? 30 : (niveau === 3 ? 6 : 1));
+  for (i = 0; i < L.length; i++) L[i].flou = Math.floor(Math.random() * flou); /* entier : sinon l'arrondi fausse la comparaison */
+  trier(L); best = L[0];
+  try {
+    for (d = 1; d <= max; d++) {
+      var a = -1e6, bd = null;
+      for (i = 0; i < L.length; i++) {
+        P.faire(L[i]); var v;
+        try { v = -chercher(P, d - 1, -1e6, -(a - L[i].flou), 1); if (P.cles.indexOf(P.cle()) >= 0) v -= 40; } finally { P.defaire(); }
+        v = Math.round(v + L[i].flou);
+        if (v > a) { a = v; bd = L[i]; }
+      }
+      best = bd; L.splice(L.indexOf(bd), 1); L.unshift(bd);
+      if (a > 29000) break;
+    }
+  } catch (e) { if (e !== "temps") throw e; }
+  return best;
+}
+/* Le camp au trait peut-il forcer le mat en n coups? */
+function matForce(P, n) {
+  var L = P.coups();
+  for (var i = 0; i < L.length; i++) { P.faire(L[i]); var ok = tientMat(P, n); P.defaire(); if (ok) return L[i]; }
+  return null;
+}
+function tientMat(P, n) {
+  var R = P.coups(); if (!R.length) return P.echec();
+  if (n <= 1) return false;
+  for (var i = 0; i < R.length; i++) { P.faire(R[i]); var ok = matForce(P, n - 1); P.defaire(); if (!ok) return false; }
+  return true;
+}
+
+</script>
+<script>
+/* ============ 2. CONTENU : leçons, défis, ouvertures ============ */
+/* Exercices d'étoiles : p = position (lettres majuscules = blancs), h = case de la pièce, e = étoiles à ramasser */
+var LECONS = [
+  { id: "tour", nom: "La tour", ty: 4, regle: "La tour avance en ligne droite : vers l’avant, l’arrière, la gauche ou la droite. Elle va aussi loin qu’elle veut, mais elle ne saute jamais par-dessus une pièce.", valeur: 5,
+    ex: [ { p: "8/8/8/8/8/8/8/R7", h: "a1", e: ["a6", "f6"] }, { p: "8/8/2P5/8/8/8/2P5/2R5", h: "c1", e: ["g1", "g7", "b7"] }, { p: "8/3P4/8/1P6/8/5P2/3R4/8", h: "d2", e: ["d6", "h6", "h3", "a2"] } ] },
+  { id: "fou", nom: "Le fou", ty: 3, regle: "Le fou se déplace en diagonale, aussi loin qu’il veut. Regarde bien la couleur de sa case : il y restera toute la partie!", valeur: 3,
+    ex: [ { p: "8/8/8/8/8/8/8/2B5", h: "c1", e: ["f4", "h6"] }, { p: "8/8/8/8/3P4/8/8/B7", h: "a1", e: ["c3", "e1", "h4"] }, { p: "8/8/2P5/8/8/5P2/8/3B4", h: "d1", e: ["b3", "g8", "h5"] } ] },
+  { id: "dame", nom: "La dame", ty: 5, regle: "La dame combine la tour et le fou : lignes droites et diagonales, aussi loin qu’elle veut. C’est la pièce la plus puissante. Protège-la bien!", valeur: 9,
+    ex: [ { p: "8/8/8/8/8/8/8/3Q4", h: "d1", e: ["d5", "g8"] }, { p: "8/8/8/3P4/8/8/8/3Q4", h: "d1", e: ["h5", "e8", "b5"] }, { p: "8/8/3P4/8/3Q4/8/3P4/8", h: "d4", e: ["a7", "g7", "h1", "a1"] } ] },
+  { id: "roi", nom: "Le roi", ty: 6, regle: "Le roi avance d’une seule case à la fois, dans toutes les directions. C’est la pièce la plus importante : s’il est pris au piège, la partie est finie.", valeur: 0,
+    ex: [ { p: "8/8/8/8/8/8/8/4K3", h: "e1", e: ["e2", "f3"] }, { p: "8/8/8/8/8/3PP3/4K3/8", h: "e2", e: ["f4", "e5"] }, { p: "8/8/8/2PP4/3K4/8/8/8", h: "d4", e: ["e5", "d6", "c7"] } ] },
+  { id: "cavalier", nom: "Le cavalier", ty: 2, regle: "Le cavalier bouge en « L » : deux cases tout droit, puis une case de côté. C’est la seule pièce qui peut sauter par-dessus les autres.", valeur: 3,
+    ex: [ { p: "8/8/8/8/8/8/8/1N6", h: "b1", e: ["c3", "e4"] }, { p: "8/8/8/8/8/5PPP/5PPP/6NP", h: "g1", e: ["e2", "f4", "g6"] }, { p: "8/8/8/8/3N4/8/8/8", h: "d4", e: ["e6", "g5", "d5"] } ] },
+  { id: "pion", nom: "Le pion", ty: 1, regle: "Le pion avance d’une case tout droit, ou de deux cases à son premier coup. Il capture en diagonale, une case vers l’avant. Il ne recule jamais!", valeur: 1,
+    ex: [ { p: "8/8/8/8/8/8/4P3/8", h: "e2", e: ["e4", "e5"] }, { p: "8/8/8/8/8/5p2/6P1/8", h: "g2", e: ["f5"], but: "Capture le pion noir en diagonale, puis va chercher l’étoile." }, { p: "8/8/2p5/3p4/8/8/4P3/8", h: "e2", e: ["c8"], but: "Capture les deux pions noirs, puis rends-toi au bout de l’échiquier." } ] }
+];
+/* Règles spéciales : une position et une mission. ok = coups acceptés (départ-arrivée) ou "mat" */
+var REGLES = [
+  { id: "echec", nom: "L’échec", regle: "Quand le roi est attaqué, on dit « échec ». Il faut réagir tout de suite, de l’une des trois façons : déplacer le roi, bloquer l’attaque ou capturer la pièce qui attaque.",
+    ex: [ { fen: "4k3/8/8/8/4r3/8/8/4K2B w - -", ok: ["h1e4"], but: "Ton roi est en échec. Capture la tour noire." }, { fen: "4k3/8/8/8/4r3/8/3B4/4K3 w - -", ok: ["d2e3"], but: "Encore un échec! Cette fois, bloque l’attaque avec ton fou." }, { fen: "4k3/8/8/8/1b6/8/4PP2/3QKR2 w - -", ok: ["d1d2"], but: "Le fou noir attaque ton roi. Protège-le avec ta dame." } ] },
+  { id: "mat", nom: "Échec et mat", regle: "Si le roi est en échec et qu’il n’a aucune façon de s’en sortir, c’est « échec et mat ». La partie est gagnée!",
+    ex: [ { fen: "6k1/5ppp/8/8/8/8/8/R5K1 w - -", ok: "mat", but: "Le roi noir est coincé derrière ses pions. Termine la partie avec ta tour." }, { fen: "7k/R7/8/8/8/8/8/1R4K1 w - -", ok: "mat", but: "Une tour garde déjà la 7e rangée. Que peut faire l’autre?" }, { fen: "7k/8/5K2/8/8/8/8/6Q1 w - -", ok: "mat", but: "Ton roi aide ta dame. Trouve le mat." } ] },
+  { id: "roque", nom: "Le roque", regle: "Le roque met ton roi à l’abri et sort ta tour, en un seul coup. Le roi glisse de deux cases vers une tour, et la tour passe de l’autre côté. Il faut que ni l’un ni l’autre n’ait bougé, que le chemin soit libre et que le roi ne soit pas en échec, ni avant, ni pendant, ni après.",
+    ex: [ { fen: "4k3/8/8/8/8/8/5PPP/4K2R w K -", ok: ["e1g1"], but: "Fais le petit roque : déplace ton roi de deux cases vers la droite." }, { fen: "4k3/8/8/8/8/8/PPP5/R3K3 w Q -", ok: ["e1c1"], but: "Fais le grand roque : déplace ton roi de deux cases vers la gauche." }, { fen: "4kr2/8/8/8/8/8/PPP3PP/R3K2R w KQ -", ok: ["e1c1"], but: "La tour noire surveille une des cases de passage. De quel côté peux-tu roquer?" } ] },
+  { id: "promotion", nom: "La promotion", regle: "Un pion qui atteint la dernière rangée se transforme en dame, en tour, en fou ou en cavalier. On choisit presque toujours la dame.",
+    ex: [ { fen: "8/4P3/8/8/k7/8/8/4K3 w - -", ok: ["e7e8q"], but: "Avance ton pion et transforme-le en dame." }, { fen: "3r4/4P3/8/8/k7/8/8/4K3 w - -", ok: ["e7d8q", "e7d8r"], but: "Transforme ton pion en capturant la tour." }, { fen: "8/3k1P2/6q1/8/8/8/8/K7 w - -", ok: ["f7f8n"], but: "Surprise! Choisis la pièce qui fait échec au roi et qui attaque deux pièces." } ] },
+  { id: "passant", nom: "La prise en passant", regle: "Si un pion adverse avance de deux cases et se retrouve juste à côté du tien, tu peux le capturer comme s’il n’avait avancé que d’une case. Il faut le faire tout de suite, au coup suivant.",
+    ex: [ { fen: "4k3/8/8/3pP3/8/8/8/4K3 w - d6", ok: ["e5d6"], but: "Le pion noir vient d’avancer de deux cases. Capture-le en passant." }, { fen: "4k3/8/8/4Pp2/8/8/8/4K3 w - f6", ok: ["e5f6"], but: "Même idée, de l’autre côté." } ] }
+];
+/* Défis : m1 = mat en 1, m2 = mat en 2, f = trouver le coup précis */
+var DEFIS = [
+  { t: "m1", fen: "6k1/5ppp/8/8/8/8/5PPP/3QR1K1 w - -", i: "Les pions noirs empêchent leur propre roi de fuir." },
+  { t: "m1", fen: "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq -", i: "Quelle case, à côté du roi noir, est visée par deux de tes pièces?" },
+  { t: "m1", fen: "k7/8/K7/8/8/8/8/7R w - -", i: "Ton roi garde déjà plusieurs cases." },
+  { t: "m1", fen: "6rk/6pp/8/6N1/8/8/8/6K1 w - -", i: "Le roi noir est entouré de ses propres pièces. Qui peut sauter?" },
+  { t: "m1", fen: "7k/5Q2/8/6N1/8/8/8/6K1 w - -", i: "Place ta dame là où ton cavalier la protège." },
+  { t: "m1", fen: "5rk1/5p1p/8/8/8/3Q4/1B3PPP/6K1 w - -", i: "Ton fou vise la grande diagonale." },
+  { t: "m1", fen: "2kr4/3p4/2p5/8/5B2/8/4B3/K7 w - -", i: "Tes deux fous peuvent croiser leurs diagonales." },
+  { t: "m1", fen: "3k4/3P4/3K4/8/8/8/8/7R w - -", i: "Attaque sur la dernière rangée." },
+  { t: "m1", fen: "6k1/4Pppp/8/8/8/8/5PPP/6K1 w - -", i: "Un petit pion peut devenir très grand." },
+  { t: "m1", fen: "6k1/5ppp/8/8/8/8/q4PPP/3R2K1 w - -", i: "Ne regarde pas trop la dame noire : le roi est plus important." },
+  { t: "f", fen: "r3k3/8/8/3N4/8/8/8/4K3 w - -", ok: ["d5c7"], but: "Trouve la fourchette : attaque le roi et la tour en même temps.", i: "Le cavalier peut attaquer deux pièces d’un seul saut." },
+  { t: "f", fen: "8/5k2/8/1q6/8/2N5/8/6K1 w - -", ok: ["c3b5"], but: "Une pièce noire n’est pas protégée. Laquelle capturer?", i: "Regarde où ton cavalier peut sauter." },
+  { t: "f", fen: "4k3/8/8/4q3/8/8/5K2/R7 w - -", ok: ["a1e1"], but: "Trouve le clouage : attaque la dame noire de façon qu’elle ne puisse pas fuir.", i: "Le roi noir est juste derrière sa dame, sur la même colonne." },
+  { t: "f", fen: "q3k3/8/8/8/8/8/8/4K2R w - -", ok: ["h1h8"], but: "Trouve l’enfilade : attaque le roi pour gagner la dame derrière lui.", i: "Le roi devra bouger, et la dame sera sur la même rangée." },
+  { t: "m2", fen: "7k/8/8/8/8/8/R7/1R4K1 w - -", i: "Avec deux tours, on ferme une rangée à la fois." },
+  { t: "m2", fen: "r5k1/5ppp/8/8/8/8/4RPPP/4R1K1 w - -", i: "Si la tour noire capture, ta deuxième tour prend la relève." },
+  { t: "m2", fen: "7k/8/5K2/8/8/8/8/R7 w - -", i: "Rapproche d’abord ton roi. Ta tour finira le travail." },
+  { t: "m2", fen: "r6k/6pp/7N/8/2Q5/8/8/6K1 w - -", i: "Et si tu sacrifiais ta plus forte pièce?" }
+];
+/* Ouvertures : coups départ-arrivée avec explication */
+var OUVERTURES = [
+  { nom: "Partie italienne", mot: "Idéale pour commencer : on sort vite ses pièces et on vise la case f7.", c: [["e2e4", "Le pion occupe le centre et ouvre le chemin au fou et à la dame."], ["e7e5", "Les noirs prennent aussi leur part du centre."], ["g1f3", "Le cavalier sort et attaque le pion e5."], ["b8c6", "L’autre cavalier défend le pion."], ["f1c4", "Le fou vise f7, la case la plus fragile près du roi noir."], ["f8c5", "Les noirs répondent de la même façon."]] },
+  { nom: "Partie espagnole", mot: "Une des ouvertures les plus anciennes, étudiée depuis le 16e siècle.", c: [["e2e4", "On occupe le centre."], ["e7e5", "Les noirs font de même."], ["g1f3", "Le cavalier attaque e5."], ["b8c6", "Le cavalier noir défend."], ["f1b5", "Le fou met de la pression sur le défenseur du pion e5."]] },
+  { nom: "Défense sicilienne", mot: "Les noirs refusent la symétrie et cherchent une partie mouvementée.", c: [["e2e4", "Les blancs occupent le centre."], ["c7c5", "Les noirs surveillent d4 par le côté."], ["g1f3", "Le cavalier se prépare à soutenir d4."], ["d7d6", "Les noirs contrôlent e5."], ["d2d4", "Les blancs ouvrent le centre."], ["c5d4", "Échange de pions."], ["f3d4", "Le cavalier arrive au centre."]] },
+  { nom: "Défense française", mot: "Une défense solide : les noirs construisent un mur de pions.", c: [["e2e4", "Les blancs occupent le centre."], ["e7e6", "Un petit pas pour préparer le suivant."], ["d2d4", "Deux pions blancs au centre."], ["d7d5", "Les noirs contestent tout de suite le centre."]] },
+  { nom: "Défense Caro-Kann", mot: "Une autre défense solide, qui laisse sortir le fou c8 plus facilement.", c: [["e2e4", "Les blancs occupent le centre."], ["c7c6", "Les noirs préparent d5."], ["d2d4", "Deux pions blancs au centre."], ["d7d5", "Le centre est contesté, et le pion est bien soutenu."]] },
+  { nom: "Gambit dame", mot: "Les blancs offrent un pion pour mieux contrôler le centre.", c: [["d2d4", "Cette fois, on commence avec le pion de la dame."], ["d7d5", "Les noirs bloquent le centre."], ["c2c4", "Les blancs offrent ce pion : c’est ce qu’on appelle un gambit."], ["e7e6", "Les noirs refusent le cadeau et consolident."]] },
+  { nom: "Système de Londres", mot: "Un plan simple, presque toujours le même.", c: [["d2d4", "Le pion de la dame avance."], ["d7d5", "Les noirs répondent au centre."], ["g1f3", "Le cavalier sort."], ["g8f6", "Le cavalier noir sort aussi."], ["c1f4", "Le fou sort avant de fermer la porte avec le pion e3."]] },
+  { nom: "Le coup du berger", mot: "Un piège célèbre : le mat en 4 coups. Apprends-le surtout pour savoir l’éviter!", c: [["e2e4", "Les blancs ouvrent la voie."], ["e7e5", "Rien d’inquiétant."], ["f1c4", "Le fou regarde f7."], ["b8c6", "Les noirs sortent un cavalier."], ["d1h5", "La dame regarde f7, elle aussi. Attention!"], ["g8f6", "Erreur! Les noirs attaquent la dame, mais oublient f7. Il fallait jouer g6 ou De7."], ["h5f7", "Échec et mat! La dame est protégée par le fou."]] }
+];
+
+</script>
+<script>
+/* ============ 3. APPLICATION ============ */
+(function () {
+var $ = function (i) { return document.getElementById(i); };
+var CALME = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
+var NOMS = ["", "le pion", "le cavalier", "le fou", "la tour", "la dame", "le roi"];
+function maj(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+/* ---------- Mémoire de l'appareil ---------- */
+var memo = { fait: {}, coups: [], adv: "deux", niv: 1, moi: 0, aides: true, danger: false, son: false, vue: "3d", coul: null };
+try { var lu = JSON.parse(localStorage.getItem("echec-et-malin") || "{}"); for (var cm in lu) if (cm in memo) memo[cm] = lu[cm]; } catch (e) {}
+function garder() { try { localStorage.setItem("echec-et-malin", JSON.stringify(memo)); } catch (e) {} }
+
+/* ---------- Couleurs : fond, cadre, case claire, case foncée, pièces blanches, pièces noires ---------- */
+var CNOMS = ["Fond", "Cadre", "Cases claires", "Cases foncées", "Pièces blanches", "Pièces noires"], CVARS = ["--fond", "--cadre", "--claire", "--foncee", "--pb", "--pn"];
+var PALETTES = [
+  ["Soleil", "#ffc93c", "#d93a22", "#f7dfae", "#24807d", "#fffaf0", "#3d1f4e"],
+  ["Bois", "#e9d3ae", "#5b3420", "#efcf9b", "#a9693c", "#fff6e3", "#2c1a12"],
+  ["Océan", "#8fd3ee", "#0f4c75", "#e3f4fb", "#3d8fbd", "#ffffff", "#0b2540"],
+  ["Forêt", "#cfe3a8", "#2f5130", "#f1efcf", "#6c9a50", "#fffdf2", "#1d2f1e"],
+  ["Bonbon", "#ffc2dc", "#a82468", "#ffeaf3", "#d974a5", "#ffffff", "#47133a"],
+  ["Hiver", "#dbe6f2", "#a3182b", "#ffffff", "#8da9c4", "#fffdf7", "#1b2a41"],
+  ["Contraste élevé", "#ffffff", "#000000", "#f2b632", "#2b62b8", "#ffffff", "#000000"]
+];
+var CO = Array.isArray(memo.coul) && memo.coul.length === 6 && memo.coul.every(function (h) { return /^#[0-9a-f]{6}$/i.test(h); }) ? memo.coul : PALETTES[0].slice(1);
+function lum(h) { return [0.2126, 0.7152, 0.0722].reduce(function (t, k, i) { var v = parseInt(h.substr(1 + 2 * i, 2), 16) / 255; return t + k * (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); }, 0); }
+function ecart(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+function lettres() { return lum(CO[1]) > 0.3 ? "#2a1636" : "#ffffff"; }
+function peindre() {
+  CVARS.forEach(function (v, i) { document.documentElement.style.setProperty(v, CO[i]); });
+  document.documentElement.style.setProperty("--lettres", lettres());
+  if (g3) g3.peindre();
+}
+function couleurs(c) { CO = c; memo.coul = c; garder(); peindre(); dessiner(); panneau(); montrerPal(); }
+function montrerPal() {
+  $("palC").innerHTML = PALETTES.map(function (p, i) { return "<button type='button' data-i='" + i + "' " + pr(p.slice(1).join() === CO.join()) + "><span class='ap' style='background:" + p[1] + ";border-color:" + p[2] + "'><span style='background:" + p[3] + "'>" + dessin(14, p[5], p[6]) + "</span><span style='background:" + p[4] + "'>" + dessin(6, p[5], p[6]) + "</span></span>" + p[0] + "</button>"; }).join("");
+  if (!$("palP").children.length) $("palP").innerHTML = CNOMS.map(function (n, i) { return "<label><input type='color' id='cou" + i + "' data-i='" + i + "'>" + n + "</label>"; }).join("");
+  CNOMS.forEach(function (_, i) { $("cou" + i).value = CO[i]; });
+  var a = lum(CO[4]) <= lum(CO[5]) ? "Les pièces blanches devraient rester plus pâles que les noires, sinon les consignes seront mélangeantes." : (ecart(CO[4], CO[5]) < 3 ? "Les deux camps se ressemblent beaucoup. Choisis des couleurs plus différentes." : (ecart(CO[2], CO[3]) < 1.4 ? "Les cases claires et foncées se ressemblent beaucoup." : ""));
+  $("palA").textContent = a; $("palA").hidden = !a;
+}
+
+/* ---------- Sons ---------- */
+var ac = null;
+function bip(f, d, t, type) {
+  if (!memo.son) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    var o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime + (t || 0);
+    o.type = type || "triangle"; o.frequency.value = f; g.gain.setValueAtTime(0.18, n); g.gain.exponentialRampToValueAtTime(0.001, n + d);
+    o.connect(g); g.connect(ac.destination); o.start(n); o.stop(n + d);
+  } catch (e) {}
+}
+function sonBravo() { bip(523, 0.2, 0); bip(659, 0.2, 0.12); bip(784, 0.35, 0.24); }
+
+/* ---------- Forme des pièces : les mêmes profils servent en 3D et en 2D ---------- */
+var PIED = [[0, 0], [0.36, 0], [0.38, 0.06], [0.33, 0.12], [0.3, 0.17]];
+var PROFIL = {
+  1: PIED.concat([[0.17, 0.24], [0.12, 0.44], [0.2, 0.48], [0.2, 0.52], [0.11, 0.55], [0.18, 0.64], [0.19, 0.73], [0.14, 0.83], [0, 0.88]]),
+  4: PIED.concat([[0.23, 0.26], [0.2, 0.66], [0.29, 0.74], [0.29, 0.98], [0.19, 0.98], [0.19, 0.9], [0, 0.9]]),
+  3: PIED.concat([[0.17, 0.26], [0.11, 0.62], [0.22, 0.66], [0.22, 0.71], [0.12, 0.74], [0.2, 0.88], [0.18, 1.0], [0.07, 1.14], [0.07, 1.2], [0, 1.23]]),
+  5: PIED.concat([[0.19, 0.26], [0.12, 0.76], [0.24, 0.81], [0.24, 0.86], [0.14, 0.9], [0.19, 1.08], [0.3, 1.24], [0.2, 1.2], [0.1, 1.27], [0, 1.27]]),
+  6: PIED.concat([[0.2, 0.26], [0.14, 0.8], [0.26, 0.86], [0.26, 0.91], [0.15, 0.95], [0.2, 1.12], [0.27, 1.24], [0.16, 1.31], [0, 1.33]]),
+  2: PIED.concat([[0.28, 0.26], [0, 0.26]])
+};
+/* Tête du cavalier : M point, L ligne, Q courbe */
+var TETE = [["M", -0.25, 0.24], ["Q", -0.34, 0.66, -0.12, 0.92], ["L", -0.1, 1.1], ["L", 0.03, 0.97], ["Q", 0.17, 0.9, 0.24, 0.77], ["L", 0.37, 0.62], ["Q", 0.39, 0.49, 0.27, 0.49], ["Q", 0.17, 0.57, 0.05, 0.55], ["Q", 0.2, 0.42, 0.25, 0.24], ["L", -0.25, 0.24]];
+function dessin(p, pb, pn) {
+  if (typeof pb !== "string") { pb = CO[4]; pn = CO[5]; }
+  var ty = p & 7, noir = p > 7, a = noir ? pn : pb, b = noir ? pb : pn, P = PROFIL[ty], i, d = "", h = 1.5;
+  function pt(x, y) { return (x * 100).toFixed(1) + " " + ((h - y) * 100).toFixed(1); }
+  for (i = 1; i < P.length; i++) d += (d ? "L" : "M") + pt(P[i][0], P[i][1]);
+  for (i = P.length - 1; i > 0; i--) d += "L" + pt(-P[i][0], P[i][1]);
+  var g = "<path d='" + d + "Z'/>";
+  if (ty === 2) { d = ""; TETE.forEach(function (t) { d += t[0] + pt(t[1], t[2]) + (t[0] === "Q" ? " " + pt(t[3], t[4]) : ""); }); g += "<path d='" + d + "Z'/><circle cx='7' cy='" + (h - 0.8) * 100 + "' r='4' fill='" + b + "' stroke='none'/>"; }
+  if (ty === 6) g += "<path d='M-4 18V8H-12V0H-4V-9H4V0H12V8H4V18Z'/>";
+  if (ty === 5) g += "<circle cx='0' cy='15' r='8'/><circle cx='-29' cy='24' r='6'/><circle cx='29' cy='24' r='6'/>";
+  if (ty === 4) g += "<path d='M-10 52V62M10 52V62' fill='none'/>";
+  if (ty === 3) g += "<path d='M2 62L10 48' fill='none' stroke='" + b + "'/>";
+  return "<svg class='pi' viewBox='-62 -14 124 170' aria-hidden='true'><g transform='scale(" + (ty === 1 ? "1.4 1.25) translate(0 -31" : "1.38 1") + ")' fill='" + a + "' stroke='" + b + "' stroke-width='5' stroke-linejoin='round' paint-order='stroke'>" + g + "</g></svg>";
+}
+function points(n) { var L = []; for (var i = 0; i < 10; i++) { var r = i % 2 ? n * 0.46 : n, a = Math.PI * i / 5 + Math.PI / 2; L.push([Math.cos(a) * r, Math.sin(a) * r]); } return L; }
+var ETOILE = "<svg class='pi' viewBox='-60 -60 120 120' aria-hidden='true'><path d='M" + points(44).map(function (p) { return p[0].toFixed(1) + " " + (-p[1]).toFixed(1); }).join("L") + "Z' fill='#ffc93c' stroke='#d93a22' stroke-width='7' stroke-linejoin='round'/></svg>";
+
+/* ---------- État ---------- */
+var P = new Position(), E = { mode: "jouer", choisi: -1, occupe: false, dernier: null, arc: null, etoiles: [], tourne: false, jeton: 0, indice: 0, msg: "", non: false };
+var J = P;               /* partie du mode Jouer, gardée quand on change d'onglet */
+var U = { sorte: "cases", li: 0, ex: 0, n: 0, max: 0, but: -1, h: -1 }, D = { i: 0, fini: false }, O = { i: 0, n: 0 };
+
+/* ---------- 3D ---------- */
+var T = window.THREE, g3 = null;
+function creer3D() {
+  if (!T) return null;
+  var R;
+  try { R = new T.WebGLRenderer({ canvas: $("c"), antialias: true }); } catch (e) { return null; }
+  var o = { R: R, S: new T.Scene(), cam: new T.PerspectiveCamera(30, 1, 0.1, 100), pieces: {}, anims: [], etoiles: {}, az: 0, azB: 0, pol: 0.62, ray: 20, sale: true };
+  function col(h) { return new T.Color(h).convertSRGBToLinear(); }
+  R.outputEncoding = T.sRGBEncoding; R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+  o.S.background = new T.Color(CO[0]);
+  o.S.add(new T.HemisphereLight(0xffffff, 0xd9b27a, 0.5));
+  var l = new T.DirectionalLight(0xffffff, 0.56); l.position.set(-5, 12, 6); l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.bias = -0.0006; l.shadow.radius = 3;
+  var sc = l.shadow.camera; sc.left = sc.bottom = -8; sc.right = sc.top = 8; sc.far = 30; o.S.add(l);
+  var l2 = new T.DirectionalLight(0xffffff, 0.1); l2.position.set(7, 5, -4); o.S.add(l2);
+  var sol = new T.Mesh(new T.PlaneGeometry(80, 80), new T.ShadowMaterial({ opacity: 0.2 })); sol.rotation.x = -Math.PI / 2; sol.position.y = -0.5; sol.receiveShadow = true; o.S.add(sol);
+  /* cadre et coordonnées */
+  var k = document.createElement("canvas"); k.width = k.height = 1024; var x = k.getContext("2d"), tex = new T.CanvasTexture(k); tex.encoding = T.sRGBEncoding; tex.anisotropy = 8;
+  function cadre() {
+    x.fillStyle = CO[1]; x.fillRect(0, 0, 1024, 1024); x.fillStyle = lettres(); x.font = "600 44px Fredoka, Nunito, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+    var u = 1024 / 9.2;
+    for (var i = 0; i < 8; i++) {
+      var p = (i + 1.1) * u;
+      [[p, 1024 - 0.3 * u, 0, "abcdefgh".charAt(i)], [p, 0.3 * u, Math.PI, "abcdefgh".charAt(i)], [0.3 * u, p, 0, 8 - i], [1024 - 0.3 * u, p, Math.PI, 8 - i]].forEach(function (q) { x.save(); x.translate(q[0], q[1]); x.rotate(q[2]); x.fillText(q[3], 0, 2); x.restore(); });
+    }
+    tex.needsUpdate = true; o.sale = true;
+  }
+  cadre(); if (document.fonts && document.fonts.load) document.fonts.load("600 44px Fredoka").then(cadre, function () {});
+  var uni = new T.MeshStandardMaterial({ color: col("#b52c17"), roughness: 0.7 }), haut = new T.MeshStandardMaterial({ map: tex, roughness: 0.7 });
+  var f = new T.Mesh(new T.BoxGeometry(9.2, 0.45, 9.2), [uni, uni, haut, uni, uni, uni]); f.position.y = -0.265; f.receiveShadow = f.castShadow = true; o.S.add(f);
+  /* cases */
+  var gc = new T.BoxGeometry(1, 0.08, 1), mc = [col(CO[2]), col(CO[3])]; o.cases = [];
+  for (var s = 0; s < 120; s++) {
+    if (s & 136) { s += 7; continue; }
+    var m = new T.Mesh(gc, new T.MeshStandardMaterial({ roughness: 0.65 })); m.userData.s = s; m.userData.base = mc[((s & 7) + (s >> 4)) % 2]; m.position.copy(lieu(s, -0.04)); m.receiveShadow = true; o.S.add(m); o.cases[s] = m;
+  }
+  function lieu(s, y) { return new T.Vector3((s & 7) - 3.5, y || 0, (s >> 4) - 3.5); }
+  o.lieu = lieu; o.col = col;
+  o.peindre = function () {
+    o.S.background.set(CO[0]); uni.color.copy(col(CO[1])).multiplyScalar(0.7); mc[0].copy(col(CO[2])); mc[1].copy(col(CO[3]));
+    M[0].color.copy(col(CO[4])); M[1].color.copy(col(CO[5])).lerp(col("#ffffff"), 0.03); cadre();
+  };
+  /* pièces */
+  var M = [new T.MeshStandardMaterial({ color: col("#fff6e2"), roughness: 0.38 }), new T.MeshStandardMaterial({ color: col("#4d2863"), roughness: 0.32 })], G = {};
+  for (var ty = 1; ty < 7; ty++) G[ty] = new T.LatheGeometry(PROFIL[ty].map(function (q) { return new T.Vector2(q[0], q[1]); }), 36);
+  var sh = new T.Shape(); TETE.forEach(function (t) { if (t[0] === "M") sh.moveTo(t[1], t[2]); else if (t[0] === "L") sh.lineTo(t[1], t[2]); else sh.quadraticCurveTo(t[1], t[2], t[3], t[4]); });
+  var gt = new T.ExtrudeGeometry(sh, { depth: 0.16, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.035, bevelSegments: 3, curveSegments: 8 }); gt.translate(0, 0, -0.08);
+  var boule = new T.SphereGeometry(1, 18, 12), cube = new T.BoxGeometry(1, 1, 1);
+  o.piece = function (p) {
+    var g = new T.Group(), ty = p & 7, mat = M[p >> 3];
+    function aj(geo, x, y, z, a, b, c) { var q = new T.Mesh(geo, mat); q.position.set(x, y, z); q.scale.set(a, b, c); q.castShadow = q.receiveShadow = true; g.add(q); return q; }
+    aj(G[ty], 0, 0, 0, 1, 1, 1);
+    if (ty === 2) { aj(gt, 0, 0, 0, 1, 1, 1); g.rotation.y = 0.25; }
+    if (ty === 6) { aj(cube, 0, 1.44, 0, 0.08, 0.26, 0.08); aj(cube, 0, 1.47, 0, 0.24, 0.08, 0.08); }
+    if (ty === 5) { aj(boule, 0, 1.33, 0, 0.09, 0.09, 0.09); for (var i = 0; i < 8; i++) aj(boule, Math.cos(i * Math.PI / 4) * 0.28, 1.26, Math.sin(i * Math.PI / 4) * 0.28, 0.055, 0.055, 0.055); }
+    if (ty === 4) for (i = 0; i < 6; i++) { var c = aj(cube, Math.cos(i * Math.PI / 3) * 0.24, 1.02, Math.sin(i * Math.PI / 3) * 0.24, 0.1, 0.12, 0.13); c.rotation.y = -i * Math.PI / 3; }
+    g.userData.p = p; return g;
+  };
+  var se = new T.Shape(); points(0.34).forEach(function (q, i) { if (i) se.lineTo(q[0], q[1]); else se.moveTo(q[0], q[1]); });
+  var ge = new T.ExtrudeGeometry(se, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2 }), me = new T.MeshStandardMaterial({ color: col("#ffbe1a"), roughness: 0.35, emissive: col("#7a4a00"), emissiveIntensity: 0.5 });
+  o.etoile = function () { var m = new T.Mesh(ge, me); m.rotation.x = -0.55; m.castShadow = true; return m; };
+  o.marques = new T.Group(); o.S.add(o.marques);
+  o.matBut = new T.MeshBasicMaterial({ color: col("#3d1f4e") }); o.matBord = new T.MeshBasicMaterial({ color: 0xffffff }); o.matPrise = new T.MeshBasicMaterial({ color: col("#d93a22") }); o.matDanger = new T.MeshBasicMaterial({ color: col("#ff8a00") });
+  o.disque = new T.CircleGeometry(0.17, 28); o.disqueB = new T.CircleGeometry(0.21, 28); o.anneau = new T.RingGeometry(0.4, 0.48, 40); o.matArc = new T.MeshBasicMaterial({ color: col("#d93a22"), transparent: true, opacity: 0.92, depthTest: false });
+  return o;
+}
+function cadrer() {
+  if (!g3) return;
+  var W = $("scene").clientWidth, H = $("scene").clientHeight; if (!W || !H) return;
+  g3.R.setSize(W, H, false); g3.cam.aspect = W / H;
+  var pts = [], a, b; for (a = -1; a < 2; a += 2) for (b = -1; b < 2; b += 2) { pts.push(new T.Vector3(a * 4.6, -0.45, b * 4.6)); pts.push(new T.Vector3(a * 3.7, 1.3, b * 3.7)); }
+  g3.haut = 1 - 2 * ($("avis").offsetHeight + 30) / H;
+  for (g3.ray = 10; g3.ray < 60; g3.ray += 0.4) {
+    g3.dec = 0; placer(0); var ok = true, bas = 9, top = -9;
+    for (a = 0; a < pts.length; a++) { var v = pts[a].clone().project(g3.cam); if (Math.abs(v.x) > 0.96) ok = false; bas = Math.min(bas, v.y); top = Math.max(top, v.y); }
+    if (top - bas > g3.haut + 0.95) ok = false;
+    if (ok) { g3.dec = (g3.haut - 0.95 - top - bas) / 2; break; }
+  }
+  g3.sale = true;
+}
+function placer(az) {
+  var c = g3.cam, p = g3.pol, y = -0.2; c.position.set(Math.sin(az) * Math.sin(p) * g3.ray, Math.cos(p) * g3.ray, Math.cos(az) * Math.sin(p) * g3.ray); c.lookAt(0, y, 0);
+  c.clearViewOffset(); var W = $("scene").clientWidth, H = $("scene").clientHeight; c.setViewOffset(W, H, 0, (g3.dec || 0) * H / 2, W, H); c.updateMatrixWorld();
+}
+function boucle(t) {
+  requestAnimationFrame(boucle);
+  if (!g3 || memo.vue !== "3d") return;
+  var d = g3.azB - g3.az;
+  if (Math.abs(d) > 0.001) { g3.az += CALME ? d : d * 0.14; g3.sale = true; }
+  for (var i = g3.anims.length - 1; i >= 0; i--) {
+    var a = g3.anims[i], k = Math.min(1, (t - a.t0) / a.dur), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(2 - 2 * k, 2) / 2; if (k < 0) k = e = 0;
+    a.o.position.lerpVectors(a.de, a.a, e); a.o.position.y += Math.sin(Math.PI * e) * a.saut; g3.sale = true;
+    if (k >= 1) g3.anims.splice(i, 1);
+  }
+  if (!g3.sale) return; g3.sale = false; placer(g3.az); g3.R.render(g3.S, g3.cam);
+}
+
+/* ---------- Affichage du plateau ---------- */
+function marques() {
+  var m = {}, s; function aj(s, c) { m[s] = (m[s] || "") + " " + c; }
+  if (E.dernier) { aj(E.dernier.f, "dernier"); aj(E.dernier.t, "dernier"); }
+  if (P.roi[P.tr] >= 0 && P.echec()) aj(P.roi[P.tr], "echec");
+  if (memo.danger && E.mode === "jouer") for (s = 0; s < 120; s++) { if (s & 136) { s += 7; continue; } var p = P.b[s]; if (p && (p >> 3) === P.tr && (p & 7) !== 6 && P.attaquee(s, 1 - P.tr) && !P.attaquee(s, P.tr)) aj(s, "danger"); }
+  if (E.choisi >= 0) { aj(E.choisi, "choisi"); if (memo.aides || E.mode !== "jouer") permis().forEach(function (c) { if (c.f === E.choisi) aj(c.t, c.c ? "prise" : "but"); }); }
+  if (E.marque >= 0) aj(E.marque, "choisi");
+  return m;
+}
+function dessiner(anim) {
+  var m = marques(), s, p, q;
+  if (memo.vue === "2d") {
+    var h = "";
+    for (var i = 0; i < 64; i++) {
+      var n = E.tourne ? 63 - i : i; s = (n >> 3) * 16 + (n & 7); p = P.b[s]; var et = E.etoiles.indexOf(s) >= 0;
+      h += "<button type='button' data-s='" + s + "' class='" + (((s & 7) + (s >> 4)) % 2 ? "fo" : "cl") + (m[s] || "") + "' aria-label='" + nomCase(s) + (p ? ", " + NOMS[p & 7] + (p > 7 ? " noir" : " blanc") + (NOMS[p & 7].indexOf("la ") ? "" : p > 7 ? "e" : "he") : "") + (et ? ", étoile" : "") + ((m[s] || "").match(/but|prise/) ? ", coup permis" : "") + "'>" + (p ? dessin(p) : "") + (et ? ETOILE : "") + "</button>";
+    }
+    var foc = document.activeElement && document.activeElement.getAttribute("data-s"), G = $("grille"); G.innerHTML = h;
+    if (foc) { var fb = G.querySelector("[data-s='" + foc + "']"); if (fb) fb.focus({ preventScroll: true }); }
+    if (anim && !CALME) { var el = G.querySelector("[data-s='" + anim.t + "'] .pi"); if (el && el.animate) { var sg = E.tourne ? -1 : 1; el.parentNode.style.zIndex = 2; el.animate([{ transform: "translate(" + sg * ((anim.f & 7) - (anim.t & 7)) * 106 + "%," + sg * ((anim.f >> 4) - (anim.t >> 4)) * 106 + "%)" }, { transform: "none" }], { duration: 330, easing: "ease-in-out" }); } }
+    var a = "";
+    if (E.arc) { var xy = function (s) { var c = s & 7, r = s >> 4; if (E.tourne) { c = 7 - c; r = 7 - r; } return [4.2 + (c + 0.5) * 11.45, 4.2 + (r + 0.5) * 11.45]; }, A = xy(E.arc[0]), B = xy(E.arc[1]), L = Math.hypot(B[0] - A[0], B[1] - A[1]), ux = (B[0] - A[0]) / L, uy = (B[1] - A[1]) / L, C = [B[0] - ux * 5, B[1] - uy * 5];
+      a = "<path d='M" + A.join(" ") + "L" + C.join(" ") + "' stroke='#d93a22' stroke-width='2.2' stroke-linecap='round'/><path d='M" + B.join(" ") + "L" + (C[0] - uy * 3) + " " + (C[1] + ux * 3) + "L" + (C[0] + uy * 3) + " " + (C[1] - ux * 3) + "Z' fill='#d93a22'/>"; }
+    $("fleche").innerHTML = a; return;
+  }
+  if (!g3) return;
+  var o = g3; o.anims.forEach(function (a) { a.o.position.copy(a.a); }); o.anims = [];
+  function glisser(f, t, saut) { var g = o.pieces[f]; if (!g) return; delete o.pieces[f]; if (o.pieces[t]) o.S.remove(o.pieces[t]); o.pieces[t] = g; o.anims.push({ o: g, de: o.lieu(f), a: o.lieu(t), t0: performance.now(), dur: CALME ? 1 : 420, saut: saut }); }
+  if (anim) { glisser(anim.f, anim.t, (anim.p & 7) === 2 ? 1 : 0.4); if (anim.fl === 3) glisser(anim.t + 1, anim.t - 1, 1.3); if (anim.fl === 4) glisser(anim.t - 2, anim.t + 1, 1.3); }
+  for (s = 0; s < 120; s++) {
+    if (s & 136) { s += 7; continue; }
+    p = P.b[s]; q = o.pieces[s];
+    if (q && q.userData.p !== p) { o.S.remove(q); delete o.pieces[s]; q = null; }
+    if (p && !q) { q = o.piece(p); q.position.copy(o.lieu(s)); o.S.add(q); o.pieces[s] = q; }
+    var c = m[s] || "", mc = o.cases[s].material.color.copy(o.cases[s].userData.base);
+    if (c.indexOf("dernier") >= 0) mc.lerp(o.col("#ffc93c"), 0.6); if (c.indexOf("choisi") >= 0) mc.copy(o.col("#ff9d00")); if (c.indexOf("echec") >= 0) mc.copy(o.col("#e8301a"));
+    var et2 = E.etoiles.indexOf(s) >= 0;
+    if (et2 && !o.etoiles[s]) { var z = o.etoile(); z.position.copy(o.lieu(s, 0.42)); o.S.add(z); o.etoiles[s] = z; }
+    if (!et2 && o.etoiles[s]) { o.S.remove(o.etoiles[s]); delete o.etoiles[s]; }
+  }
+  while (o.marques.children.length) { var old = o.marques.children[0]; o.marques.remove(old); if (old.userData.jeter) old.geometry.dispose(); }
+  function plat(geo, mat, s, y) { var e = new T.Mesh(geo, mat); e.rotation.x = -Math.PI / 2; e.position.copy(o.lieu(s, y)); o.marques.add(e); }
+  for (s in m) { if (m[s].indexOf("but") >= 0) { plat(o.disqueB, o.matBord, +s, 0.012); plat(o.disque, o.matBut, +s, 0.018); } if (m[s].indexOf("prise") >= 0) plat(o.anneau, o.matPrise, +s, 0.014); if (m[s].indexOf("danger") >= 0) plat(o.anneau, o.matDanger, +s, 0.014); }
+  if (E.arc) {
+    var de = o.lieu(E.arc[0], 0.5), a2 = o.lieu(E.arc[1], 0.3), mi = de.clone().lerp(a2, 0.5); mi.y = 0.9 + de.distanceTo(a2) * 0.32;
+    var cb = new T.QuadraticBezierCurve3(de, mi, a2), tu = new T.Mesh(new T.TubeGeometry(cb, 40, 0.07, 10, false), o.matArc), co = new T.Mesh(new T.ConeGeometry(0.2, 0.42, 20), o.matArc);
+    co.position.copy(a2); co.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), cb.getTangent(1).normalize());
+    [tu, co].forEach(function (e) { e.renderOrder = 5; e.userData.jeter = true; o.marques.add(e); });
+  }
+  o.sale = true;
+}
+function vue() {
+  if (!g3) memo.vue = "2d";
+  $("plat").hidden = memo.vue !== "2d"; $("c").style.visibility = memo.vue === "2d" ? "hidden" : ""; $("bVue").textContent = memo.vue === "2d" ? "Vue 3D" : "Vue 2D"; $("bVue").hidden = !g3;
+  Array.prototype.slice.call(document.querySelectorAll(".co")).forEach(function (e) { e.remove(); });
+  for (var i = 0; i < 8; i++) { var n = E.tourne ? 7 - i : i, p = 4.2 + (i + 0.5) * 11.45; [["abcdefgh".charAt(n), p, 97.9], [8 - n, 2.1, p]].forEach(function (q) { var e = document.createElement("span"); e.className = "co"; e.textContent = q[0]; e.style.left = q[1] + "%"; e.style.top = q[2] + "%"; $("plat").appendChild(e); }); }
+  if (g3) { g3.sale = true; cadrer(); }
+  dessiner();
+}
+
+/* ---------- Coups ---------- */
+function permis() {
+  if (E.mode === "apprendre" && U.sorte === "etoiles") return P.bruts().filter(function (m) { return m.f === U.h && (!m.pr || m.pr === 5) && m.fl !== 3 && m.fl !== 4; });
+  if (E.mode === "apprendre" && U.sorte === "cases") return [];
+  if (E.mode === "ouvertures" || ((E.mode === "defis") && D.fini) || (E.mode === "apprendre" && U.fini)) return [];
+  if (E.mode === "jouer" && (J.fin() || auxOrdi())) return [];
+  return P.coups();
+}
+function auxOrdi() { return memo.adv === "ordi" && J.tr !== memo.moi; }
+function toucher(s) {
+  if (E.occupe) return;
+  if (E.mode === "apprendre" && U.sorte === "cases") { repondreCase(s); return; }
+  var L = permis(), C = L.filter(function (m) { return m.f === E.choisi && m.t === s; });
+  if (C.length > 1) { demander(C); return; }
+  if (C.length) { E.choisi = -1; agir(C[0]); return; }
+  if (E.mode === "apprendre" && U.sorte === "etoiles") { E.choisi = U.h; dessiner(); return; }
+  E.choisi = E.choisi !== s && L.some(function (m) { return m.f === s; }) ? s : -1;
+  if (E.choisi >= 0) bip(330, 0.07);
+  else if (P.b[s] && (P.b[s] >> 3) === P.tr && L.length && !L.some(function (m) { return m.f === s; })) { dire(E.mode === "jouer" && P.echec() ? "Ton roi est en échec : cette pièce ne peut pas l’aider." : "Cette pièce ne peut pas bouger maintenant.", true); return; }
+  dessiner();
+}
+function demander(C) {
+  $("promo").hidden = false; $("promoC").innerHTML = C.map(function (m, i) { return "<button type='button' data-i='" + i + "'>" + dessin(m.pr + (m.p > 7 ? 8 : 0)) + maj(NOMS[m.pr].split(" ")[1]) + "</button>"; }).join("");
+  $("promoC").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; $("promo").hidden = true; E.choisi = -1; agir(C[+b.getAttribute("data-i")]); };
+  $("promoC").querySelector("button").focus();
+}
+function mettre(m) { P.jouer(m); E.dernier = m; E.arc = null; E.indice = 0; E.choisi = -1; bip(m.c ? 160 : 240, 0.12, CALME ? 0 : 0.3, "square"); dessiner(m); }
+function plus(ms, f) { var j = E.jeton; E.occupe = true; setTimeout(function () { if (j !== E.jeton) return; E.occupe = false; f(); }, ms); }
+function agir(m) {
+  E.msg = "";
+  if (E.mode === "jouer") { mettre(m); noterPartie(); suite(); return; }
+  if (E.mode === "defis") { agirDefi(m); return; }
+  if (U.sorte === "etoiles") {
+    P.faire(m); P.tr = 0; P.ep = -1; E.dernier = null; E.choisi = m.t; U.h = m.t; U.n++; E.etoiles = E.etoiles.filter(function (s) { return s !== m.t; });
+    bip(m.c ? 160 : 240, 0.12); dessiner(m);
+    if (!E.etoiles.length && !resteNoirs()) finLecon(U.n <= U.max ? "Bravo! Tu as trouvé le chemin le plus court : " + U.n + " coups." : "Réussi en " + U.n + " coups! C’est possible en " + U.max + ". Tu veux essayer?");
+    else { if (!permis().length) { E.non = true; E.msg = "Ce pion ne peut plus avancer. Recommence et cherche un autre chemin."; } panneau(); }
+    return;
+  }
+  var x = REGLES[U.li].ex[U.ex], u = nomCase(m.f) + nomCase(m.t), un = u + (m.pr ? " cftdr".charAt(m.pr - 1) : "");
+  var uE = u + (m.pr ? " nbrq".charAt(m.pr - 1) : "");
+  mettre(m);
+  var bon = x.ok === "mat" ? P.fin() === "mat" : x.ok.indexOf(uE) >= 0;
+  if (bon) finLecon("Exactement!"); else rater("Ce coup est permis, mais ce n’est pas la mission. Essaie encore.");
+}
+function rater(t) { dire(t, true); plus(1100, function () { P.reculer(); E.dernier = null; panneau(); dessiner(); }); }
+function dire(t, non) { E.msg = t; E.non = !!non; panneau(); dessiner(); }
+
+/* ---------- Mode Jouer ---------- */
+function noterPartie() { memo.coups = J.pile.map(function (e) { return [e[0].f, e[0].t, e[0].pr]; }); garder(); }
+function suite() {
+  panneau(); var f = J.fin();
+  if (f) { if (f === "mat") feter(); return; }
+  if (auxOrdi()) plus(CALME ? 200 : 650, function () { var m = penser(J, memo.niv); if (m) { mettre(m); noterPartie(); suite(); } });
+}
+function nouvelle() { E.jeton++; E.occupe = false; J = P = new Position(); E.dernier = E.arc = null; E.choisi = -1; E.msg = ""; E.indice = 0; memo.coups = []; garder(); camper(); dessiner(); suite(); }
+function camper() { var t = E.mode === "jouer" && memo.adv === "ordi" && memo.moi === 1; if (t !== E.tourne) tourner(); }
+function tourner() { E.tourne = !E.tourne; if (g3) g3.azB = E.tourne ? Math.PI : 0; vue(); }
+function relire() {
+  J = new Position();
+  memo.coups.every(function (c) { var m = J.trouver(nomCase(c[0]), nomCase(c[1]), c[2]); if (m) J.jouer(m); return !!m; });
+}
+function annuler() {
+  if (!J.pile.length) return; E.jeton++; E.occupe = false; J.reculer();
+  if (memo.adv === "ordi") while (J.pile.length && J.tr !== memo.moi) J.reculer();
+  E.dernier = J.pile.length ? J.pile[J.pile.length - 1][0] : null; E.arc = null; E.choisi = -1; E.msg = ""; E.indice = 0; noterPartie(); dessiner(); suite();
+}
+function indiceJouer() {
+  if (E.occupe || J.fin()) return;
+  if (!E.indice) { E.coupIdee = penser(J, 4); E.indice = 1; E.choisi = E.coupIdee.f; dire("Regarde " + NOMS[E.coupIdee.p & 7] + " en " + nomCase(E.coupIdee.f) + ". Quel bon coup vois-tu?"); }
+  else { E.indice = 0; E.choisi = -1; E.arc = [E.coupIdee.f, E.coupIdee.t]; dire("Voici une bonne idée. Pourquoi ce coup est-il intéressant?"); }
+}
+
+/* ---------- Mode Apprendre ---------- */
+function resteNoirs() { for (var s = 0; s < 120; s++) if (!(s & 136) && P.b[s] > 8) return true; return false; }
+function plusCourt() { /* chemin le plus court pour ramasser toutes les étoiles */
+  var file = [[P.b.slice(), U.h, E.etoiles.slice(), 0]], vu = {}, X = new Position("8/8/8/8/8/8/8/8 w - -");
+  while (file.length) {
+    var c = file.shift(); X.b = c[0]; X.tr = 0; X.ep = -1; X.pile = [];
+    if (!c[2].length && !c[0].some(function (p) { return p > 8; })) return c[3];
+    X.bruts().forEach(function (m) { if (m.f !== c[1] || (m.pr && m.pr !== 5)) return; X.tr = 0; X.faire(m); var b = X.b.slice(), e = c[2].filter(function (s) { return s !== m.t; }), k = b.join("") + e; X.defaire(); if (!vu[k]) { vu[k] = 1; file.push([b, m.t, e, c[3] + 1]); } });
+  }
+  return 0;
+}
+function lecon() {
+  E.jeton++; E.occupe = false; E.choisi = -1; E.dernier = E.arc = null; E.msg = ""; E.etoiles = []; E.marque = -1; U.fini = false; U.n = 0;
+  if (U.sorte === "cases") { P = new Position("8/8/8/8/8/8/8/8 w - -"); U.score = 0; U.tour = 0; poserCase(); }
+  else if (U.sorte === "etoiles") { var x = LECONS[U.li].ex[U.ex]; P = new Position(x.p + " w - -"); U.h = numCase(x.h); E.choisi = U.h; E.etoiles = x.e.map(numCase); U.max = plusCourt(); }
+  else P = new Position(REGLES[U.li].ex[U.ex].fen);
+  if (E.tourne) tourner(); dessiner(); panneau();
+}
+function poserCase() {
+  var h = function () { return Math.floor(Math.random() * 8); }, a = U.but; do { U.but = h() * 16 + h(); } while (U.but === a);
+  E.marque = -1;
+  if (U.tour < 3) U.q = "Touche la case <b>" + nomCase(U.but) + "</b>.";
+  else {
+    var d; do { d = h() * 16 + h(); } while (d === U.but || (d & 7) === (U.but & 7) || (d >> 4) === (U.but >> 4)); E.marque = d;
+    var x = (U.but & 7) - (d & 7), y = (d >> 4) - (U.but >> 4); function c(n) { return Math.abs(n) + (Math.abs(n) > 1 ? " cases" : " case"); }
+    U.q = "Pars de la case orange, <b>" + nomCase(d) + "</b>. Déplace-toi de " + c(x) + " vers " + (x > 0 ? "la droite" : "la gauche") + " et de " + c(y) + " vers le " + (y > 0 ? "haut" : "bas") + ". Où arrives-tu?";
+  }
+}
+function repondreCase(s) {
+  if (U.fini) return;
+  if (s === U.but) { bip(659, 0.15); U.tour++; E.marque = -1; if (U.tour >= 8) { finLecon("Huit cases trouvées! Tu lis l’échiquier comme une vraie carte."); return; } var n = nomCase(s); poserCase(); dire("Oui, c’est " + n + "!"); }
+  else dire("Tu as touché " + nomCase(s) + ". La lettre donne la colonne, le chiffre donne la rangée.", true);
+}
+function cle() { return U.sorte + U.li + "-" + U.ex; }
+function finLecon(t) { memo.fait[cle()] = 1; garder(); U.fini = true; E.non = false; E.msg = t; sonBravo(); feter(); panneau(); dessiner(); }
+function suivante() {
+  var L = U.sorte === "etoiles" ? LECONS : REGLES;
+  if (U.sorte === "cases") { U.sorte = "etoiles"; U.li = U.ex = 0; }
+  else if (++U.ex > L[U.li].ex.length - 1) { U.ex = 0; if (++U.li > L.length - 1) { U.li = 0; if (U.sorte === "etoiles") U.sorte = "regles"; else { aller("defis"); return; } } }
+  lecon();
+}
+
+/* ---------- Mode Défis ---------- */
+function defi(i) { E.jeton++; E.occupe = false; D.i = i; D.fini = false; D.reste = DEFIS[i].t === "m2" ? 2 : 1; E.choisi = -1; E.dernier = E.arc = null; E.msg = ""; P = new Position(DEFIS[i].fen); if (E.tourne) tourner(); dessiner(); panneau(); }
+function agirDefi(m) {
+  var x = DEFIS[D.i], u = nomCase(m.f) + nomCase(m.t); mettre(m);
+  if (x.t === "f" ? x.ok.indexOf(u) >= 0 : tientMat(P, D.reste)) {
+    if (x.t === "f" || P.fin() === "mat") { D.fini = true; memo.fait["d" + D.i] = 1; garder(); E.non = false; E.msg = x.t === "f" ? "Bien vu! Explique pourquoi ce coup est si fort." : "Échec et mat! Comment savais-tu que le roi ne pouvait pas s’échapper?"; sonBravo(); feter(); panneau(); }
+    else { D.reste--; dire("Bon début! Les noirs répondent…"); plus(900, function () { var R = P.coups(), r = R[Math.floor(Math.random() * R.length)]; mettre(r); dire("À toi : termine en un coup."); }); }
+    return;
+  }
+  var n = P.coups().length, ec = P.echec();
+  rater(x.t === "f" ? "Ce n’est pas le coup le plus fort. Regarde encore." : (D.reste === 2 ? "Les noirs peuvent encore s’en sortir après ce coup. Essaie encore." : (ec ? "C’est échec, mais pas mat : les noirs ont encore " + (n > 1 ? n + " réponses possibles." : "une réponse possible.") : "Le roi noir n’est pas en échec. Essaie encore.")));
+}
+function indiceDefi() {
+  var x = DEFIS[D.i]; if (E.occupe || D.fini) return;
+  if (!E.indice) { E.indice = 1; dire(x.i); return; }
+  var m = x.t === "f" ? P.trouver(x.ok[0].slice(0, 2), x.ok[0].slice(2, 4)) : matForce(P, D.reste); E.arc = [m.f, m.t]; dire("Voici le coup. Pourquoi fonctionne-t-il?");
+}
+
+/* ---------- Mode Ouvertures ---------- */
+function ouverture(i, n) {
+  E.jeton++; E.occupe = false; var avant = O.i === i && n === O.n + 1; O.i = i; O.n = n; var c = OUVERTURES[i].c, m = null;
+  P = new Position(); for (var k = 0; k < n; k++) { m = P.trouver(c[k][0].slice(0, 2), c[k][0].slice(2, 4)); if (k < n - 1 || !avant) P.jouer(m); }
+  E.choisi = -1; E.msg = ""; E.arc = null;
+  if (avant) mettre(m); else { E.dernier = m; dessiner(); }
+  if (n < c.length) { E.arc = [numCase(c[n][0].slice(0, 2)), numCase(c[n][0].slice(2, 4))]; if (avant && !CALME) plus(450, function () { dessiner(); }); else dessiner(); }
+  if (E.tourne) tourner(); panneau();
+}
+
+/* ---------- Panneau ---------- */
+function bt(a, t, c, x) { return "<button type='button' data-a='" + a + "' class='" + (c || "") + "' " + (x || "") + ">" + t + "</button>"; }
+function pr(v) { return "aria-pressed='" + !!v + "'"; }
+function msg() { return E.msg ? "<p class='dit" + (E.non ? " non" : "") + "' role='status'>" + E.msg + "</p>" : ""; }
+function avis(t, c) { $("avisT").textContent = t; $("avis").className = c || ""; }
+function panneau() {
+  var h = "", b = "", i, x;
+  Array.prototype.forEach.call($("nav").children, function (e) { e.setAttribute("aria-pressed", e.getAttribute("data-mode") === E.mode); });
+  if (E.mode === "jouer") {
+    var f = J.fin(), q = J.tr ? "noirs" : "blancs", g = J.tr ? "blancs" : "noirs";
+    var fins = { mat: "Échec et mat! Les " + g + " gagnent", pat: "Pat : partie nulle", materiel: "Partie nulle : pas assez de pièces", cinquante: "Partie nulle : règle des 50 coups", repetition: "Partie nulle : même position 3 fois" };
+    avis(f ? fins[f] : (J.echec() ? "Échec au roi! Aux " + q : (auxOrdi() ? "L’ordinateur réfléchit" : "Aux " + q + " de jouer")), (f ? "bravo" : (J.echec() ? "alerte" : "")) + ((f === "mat" ? !J.tr : J.tr) ? " noir" : ""));
+    h += "<div><h3>Contre qui joues-tu?</h3><div class='rang'>" + bt("adv:deux", "Deux équipes", "", pr(memo.adv === "deux")) + bt("adv:ordi", "L’ordinateur", "", pr(memo.adv === "ordi")) + "</div></div>";
+    if (memo.adv === "ordi") h += "<div class='rang'>" + ["Débutant", "Habile", "Rusé"].map(function (n, i) { return bt("niv:" + (i + 1), n, "", pr(memo.niv === i + 1)); }).join("") + "</div><div class='rang'>" + bt("moi:0", "J’ai les blancs", "", pr(!memo.moi)) + bt("moi:1", "J’ai les noirs", "", pr(memo.moi)) + "</div>";
+    h += msg();
+    if (f === "pat") h += "<p class='dit'>Pat : le joueur n’a aucun coup permis, mais son roi n’est pas en échec. Personne ne gagne.</p>";
+    var pris = [[], []], pts = [0, 0]; J.pile.forEach(function (e) { var m = e[0]; if (m.c) { pris[m.p >> 3].push(m.c); pts[m.p >> 3] += VAL[m.c & 7]; } });
+    h += "<div class='prises'><h3 style='margin:0'>Pièces capturées</h3>" + [0, 1].map(function (c) { return "<div>" + (c ? "Noirs" : "Blancs") + "<span>" + pris[c].sort(function (a, b) { return VAL[b & 7] - VAL[a & 7]; }).map(function (c) { return dessin(c); }).join("") + "</span><b>" + pts[c] + (pts[c] > 1 ? " points" : " point") + "</b></div>"; }).join("") + "</div>";
+    h += "<div><label class='choix'><input type='checkbox' id='kA'" + (memo.aides ? " checked" : "") + ">Montrer les coups permis</label><label class='choix'><input type='checkbox' id='kD'" + (memo.danger ? " checked" : "") + ">Entourer mes pièces en danger</label></div>";
+    if (J.pile.length) { var N = notation(); h += "<div><h3>Coups joués</h3><div id='coups'>"; for (i = 0; i < N.length; i += 2) h += "<span>" + (i / 2 + 1) + ".</span><span>" + N[i] + "</span><span>" + (N[i + 1] || "") + "</span>"; h += "</div></div>"; }
+    b = bt("annuler", "Annuler", "", J.pile.length ? "" : "disabled") + bt("indice", E.indice ? "Montrer le coup" : "Indice", "", f ? "disabled" : "") + bt("tourner", "Tourner") + bt("nouvelle", "Nouvelle partie", f ? "fort" : "");
+  }
+  if (E.mode === "apprendre") {
+    var titre, regle, but, ex;
+    if (U.sorte === "cases") { titre = "Les cases"; regle = "Chaque case a un nom : une lettre pour la colonne, puis un chiffre pour la rangée."; but = U.q; avis(U.fini ? "Bravo!" : "Case " + (U.tour + 1) + " sur 8", U.fini ? "bravo" : ""); }
+    else if (U.sorte === "etoiles") { x = LECONS[U.li]; titre = x.nom; regle = x.regle + (x.valeur ? " Elle vaut " + x.valeur + (x.valeur > 1 ? " points." : " point.") : ""); if (x.id === "fou" || x.id === "cavalier" || x.id === "pion") regle = regle.replace("Elle vaut", "Il vaut"); but = x.ex[U.ex].but || "Ramasse toutes les étoiles avec " + NOMS[x.ty] + "."; but += " C’est possible en " + U.max + " coups."; avis(U.fini ? "Bravo!" : U.n + (U.n > 1 ? " coups joués" : " coup joué"), U.fini ? "bravo" : ""); }
+    else { x = REGLES[U.li]; titre = x.nom; regle = x.regle; but = x.ex[U.ex].but; avis(U.fini ? "Bravo!" : "Aux blancs de jouer", U.fini ? "bravo" : ""); }
+    h += "<h2>" + titre + "</h2><p class='gros'>" + regle + "</p><p class='mission'>" + but + "</p>" + msg();
+    if (U.sorte !== "cases") h += "<div class='rang'>" + x.ex.map(function (_, i) { return bt("ex:" + i, "Exercice " + (i + 1), "", pr(U.ex === i)); }).join("") + "</div>";
+    var et = function (s, l, n) { var k = 0; for (var i = 0; i < n; i++) if (memo.fait[s + l + "-" + i]) k++; return "<em>" + (k === n ? "Réussi" : k + " sur " + n) + "</em>"; };
+    h += "<h3 style='margin:6px 0 -8px'>Toutes les leçons</h3><div class='liste'>" + bt("le:cases:0", "Les cases" + (memo.fait["cases0-0"] ? "<em>Réussi</em>" : ""), "", pr(U.sorte === "cases")) + LECONS.map(function (l, i) { return bt("le:etoiles:" + i, dessin(l.ty + 8) + l.nom + et("etoiles", i, 3), "", pr(U.sorte === "etoiles" && U.li === i)); }).join("") + REGLES.map(function (l, i) { return bt("le:regles:" + i, l.nom + et("regles", i, l.ex.length), "", pr(U.sorte === "regles" && U.li === i)); }).join("") + "</div>";
+    b = bt("refaire", "Recommencer") + bt("suivante", "Suivant", U.fini ? "fort" : "");
+  }
+  if (E.mode === "defis") {
+    x = DEFIS[D.i]; avis(D.fini ? "Bravo!" : (P.tr ? "Les noirs répondent" : "Aux blancs de jouer"), D.fini ? "bravo" : (P.tr ? "noir" : ""));
+    var nf = DEFIS.filter(function (_, i) { return memo.fait["d" + i]; }).length;
+    h += "<h2>Défi " + (D.i + 1) + "</h2><p class='mission'>" + (x.t === "f" ? x.but : "Fais échec et mat en " + (x.t === "m2" ? "deux coups." : "un coup.")) + "</p>" + msg();
+    h += "<div><h3>" + nf + " défi" + (nf > 1 ? "s réussis" : " réussi") + " sur " + DEFIS.length + "</h3><div class='num'>" + DEFIS.map(function (_, i) { return bt("defi:" + i, i + 1, memo.fait["d" + i] ? "fait" : "", pr(i === D.i) + " aria-label='Défi " + (i + 1) + (memo.fait["d" + i] ? ", réussi" : "") + "'"); }).join("") + "</div></div>";
+    b = bt("defi:" + D.i, "Recommencer") + bt("indiceD", E.indice ? "Montrer le coup" : "Indice", "", D.fini ? "disabled" : "") + bt("defi:" + (D.i + DEFIS.length - 1) % DEFIS.length, "Précédent") + bt("defi:" + (D.i + 1) % DEFIS.length, "Suivant", D.fini ? "fort" : "");
+  }
+  if (E.mode === "ouvertures") {
+    x = OUVERTURES[O.i]; var fin = O.n >= x.c.length; avis(x.nom + " : " + O.n + " sur " + x.c.length, P.tr ? "noir" : "");
+    h += "<h2>" + x.nom + "</h2><p class='gros'>" + x.mot + "</p><p class='mission'>" + (O.n ? coupDit(x.c[O.n - 1][0]) + x.c[O.n - 1][1] : "La flèche montre le prochain coup. Touche Suivant pour le jouer.") + "</p>";
+    if (fin && !P.fin()) h += bt("continuer", "Continuer la partie d’ici", "fort");
+    h += "<div class='liste'>" + OUVERTURES.map(function (o, i) { return bt("ouv:" + i, o.nom, "", pr(i === O.i)); }).join("") + "</div>";
+    b = bt("ouvP", "Précédent", "", O.n ? "" : "disabled") + bt("ouvS", "Suivant", "fort", fin ? "disabled" : "");
+  }
+  var fo = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute("data-a");
+  $("pan").innerHTML = h; $("bas").innerHTML = b; var co = $("coups"); if (co) co.scrollTop = 1e5;
+  if (fo) { var e = document.querySelector("[data-a='" + fo + "']"); if (e) e.focus({ preventScroll: true }); }
+}
+function coupDit(u) { var p = P.pile.length ? P.pile[P.pile.length - 1][0] : null; return p ? "<span style='display:block;font:600 24px Fredoka,sans-serif'>" + maj(NOMS[p.p & 7]) + " en " + nomCase(p.t) + "</span>" : ""; }
+function notation() { var X = new Position(), N = []; J.pile.forEach(function (e) { var m = X.trouver(nomCase(e[0].f), nomCase(e[0].t), e[0].pr); N.push(X.noter(m)); X.faire(m); }); return N; }
+
+/* ---------- Commandes ---------- */
+function aller(m) {
+  E.jeton++; E.occupe = false; E.mode = m; E.choisi = -1; E.dernier = E.arc = null; E.etoiles = []; E.marque = -1; E.msg = ""; E.indice = 0; $("pan").scrollTop = 0;
+  if (m === "jouer") { P = J; E.dernier = J.pile.length ? J.pile[J.pile.length - 1][0] : null; camper(); dessiner(); suite(); }
+  if (m === "apprendre") lecon(); if (m === "defis") defi(D.i); if (m === "ouvertures") ouverture(O.i, 0);
+}
+$("nav").onclick = function (e) { var b = e.target.closest("button"); if (b) aller(b.getAttribute("data-mode")); };
+$("cote").addEventListener("click", function (e) {
+  var b = e.target.closest("button"); if (!b || b.disabled) return; var a = b.getAttribute("data-a").split(":"), k = a[0], v = a[1];
+  if (k === "adv") { memo.adv = v; garder(); E.jeton++; E.occupe = false; E.msg = ""; camper(); dessiner(); suite(); }
+  if (k === "niv") { memo.niv = +v; garder(); panneau(); }
+  if (k === "moi") { memo.moi = +v; garder(); E.jeton++; E.occupe = false; E.choisi = -1; camper(); dessiner(); suite(); }
+  if (k === "annuler") annuler(); if (k === "indice") indiceJouer(); if (k === "tourner") tourner(); if (k === "nouvelle") nouvelle();
+  if (k === "le") { U.sorte = v; U.li = +a[2]; U.ex = 0; $("pan").scrollTop = 0; lecon(); } if (k === "ex") { U.ex = +v; lecon(); } if (k === "refaire") lecon(); if (k === "suivante") { $("pan").scrollTop = 0; suivante(); }
+  if (k === "defi") { E.indice = 0; defi(+v); } if (k === "indiceD") indiceDefi();
+  if (k === "ouv") { $("pan").scrollTop = 0; ouverture(+v, 0); } if (k === "ouvS") ouverture(O.i, O.n + 1); if (k === "ouvP") ouverture(O.i, O.n - 1);
+  if (k === "continuer") { J = P; noterPartie(); aller("jouer"); }
+});
+$("cote").addEventListener("change", function (e) { if (e.target.id === "kA") memo.aides = e.target.checked; if (e.target.id === "kD") memo.danger = e.target.checked; garder(); dessiner(); });
+$("grille").onclick = function (e) { var b = e.target.closest("button"); if (b) toucher(+b.getAttribute("data-s")); };
+$("grille").onkeydown = function (e) { var d = { ArrowUp: -8, ArrowDown: 8, ArrowLeft: -1, ArrowRight: 1 }[e.key], L = $("grille").children, i = Array.prototype.indexOf.call(L, document.activeElement); if (d && L[i + d]) { e.preventDefault(); L[i + d].focus(); } };
+$("bVue").onclick = function () { memo.vue = memo.vue === "2d" ? "3d" : "2d"; garder(); vue(); };
+$("bSon").onclick = function () { memo.son = !memo.son; garder(); $("bSon").setAttribute("aria-pressed", memo.son); $("bSon").textContent = memo.son ? "Son activé" : "Son"; bip(523, 0.15); };
+$("bCoul").onclick = function () { montrerPal(); $("pal").hidden = false; $("palC").querySelector("button").focus(); };
+$("bPalF").onclick = function () { $("pal").hidden = true; $("bCoul").focus(); };
+$("palC").onclick = function (e) { var b = e.target.closest("button"), i; if (!b) return; i = b.getAttribute("data-i"); couleurs(PALETTES[+i].slice(1)); $("palC").querySelector("[data-i='" + i + "']").focus(); };
+$("palP").addEventListener("input", function (e) { var c = CO.slice(); c[+e.target.getAttribute("data-i")] = e.target.value; couleurs(c); });
+$("bAide").onclick = function () { $("aide").hidden = false; $("bFermer").focus(); };
+$("bFermer").onclick = function () { $("aide").hidden = true; $("bAide").focus(); };
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") { $("aide").hidden = true; $("pal").hidden = true; $("promo").hidden = true; } });
+function grand(v) { document.body.classList.toggle("grand", v); $("bPlein").textContent = v || document.fullscreenElement ? "Quitter" : "Plein écran"; }
+$("bPlein").onclick = function () {
+  if (document.fullscreenElement) { document.exitFullscreen(); return; }
+  if (document.body.classList.contains("grand")) { grand(false); return; }
+  var r = document.documentElement, f = r.requestFullscreen || r.webkitRequestFullscreen;
+  if (!f) { grand(true); return; }
+  try { var p = f.call(r); if (p && p["catch"]) p["catch"](function () { grand(true); }); } catch (e) { grand(true); }
+};
+document.addEventListener("fullscreenchange", function () { grand(false); });
+
+/* toucher et tourner en 3D */
+var doigt = null, cv = $("c");
+cv.addEventListener("pointerdown", function (e) { if (!g3) return; doigt = { x: e.clientX, y: e.clientY, az: g3.azB, pol: g3.pol, bouge: false }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
+cv.addEventListener("pointermove", function (e) { if (!doigt) return; var dx = e.clientX - doigt.x, dy = e.clientY - doigt.y; if (Math.hypot(dx, dy) > 14) doigt.bouge = true; if (doigt.bouge) { g3.azB = g3.az = doigt.az - dx * 0.006; g3.pol = Math.max(0.05, Math.min(1.1, doigt.pol - dy * 0.004)); g3.sale = true; } });
+cv.addEventListener("pointercancel", function () { doigt = null; });
+cv.addEventListener("pointerup", function (e) { if (!doigt) return; var b = doigt.bouge; doigt = null; if (!b) viser(e); });
+function viser(e) {
+  var r = cv.getBoundingClientRect(), ra = new T.Raycaster(), L = [], s; ra.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), g3.cam);
+  g3.cases.forEach(function (c) { L.push(c); }); for (s in g3.pieces) g3.pieces[s].children.forEach(function (m) { m.userData.s = +s; L.push(m); }); for (s in g3.etoiles) { g3.etoiles[s].userData.s = +s; L.push(g3.etoiles[s]); }
+  var H = ra.intersectObjects(L); if (!H.length) { E.choisi = U.sorte === "etoiles" && E.mode === "apprendre" ? U.h : -1; dessiner(); return; }
+  s = H[0].object.userData.s;
+  /* une grande pièce peut cacher la case visée : si la case derrière est un coup permis, on la choisit */
+  var but = permis().filter(function (m) { return m.f === E.choisi; }).map(function (m) { return m.t; });
+  if (but.length && but.indexOf(s) < 0) for (var i = 1; i < H.length; i++) if (g3.cases.indexOf(H[i].object) >= 0) { if (but.indexOf(H[i].object.userData.s) >= 0) s = H[i].object.userData.s; break; }
+  toucher(s);
+}
+
+/* ---------- Confettis ---------- */
+function feter() {
+  if (CALME) return; if (E.mode === "jouer") sonBravo();
+  var c = $("fete"), x = c.getContext("2d"), W = c.width = c.clientWidth, H = c.height = c.clientHeight, L = [], t0 = performance.now(), i;
+  for (i = 0; i < 110; i++) L.push({ x: Math.random() * W, y: -Math.random() * H * 0.6, v: 3 + Math.random() * 4, d: Math.random() * 2 - 1, r: Math.random() * 6, c: ["#d93a22", "#24807d", "#3d1f4e", "#ffffff"][i % 4] });
+  (function pas(t) { x.clearRect(0, 0, W, H); if (t - t0 > 2600) return; L.forEach(function (p) { p.y += p.v; p.x += p.d; p.r += 0.12; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-7, -4, 14, 8); x.restore(); }); requestAnimationFrame(pas); })(t0);
+}
+
+/* ---------- Départ ---------- */
+E.marque = -1;
+if (memo.son) { $("bSon").setAttribute("aria-pressed", true); $("bSon").textContent = "Son activé"; }
+relire(); P = J; g3 = creer3D(); peindre();
+if (g3 && window.ResizeObserver) new ResizeObserver(cadrer).observe($("scene"));
+vue(); aller("jouer"); cadrer(); requestAnimationFrame(boucle);
+window.__em = { E: E, U: U, D: D, toucher: toucher, pos: function () { return P; }, g3: function () { return g3; } };
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<title>Pourquoi un bateau en acier flotte-t-il?</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="description" content="Leçon interactive de sciences pour le tableau interactif, dans un port de nuit en papier découpé et à la gouache. Les élèves éclairent des indices avec un phare, votent pour leur prédiction, puis transforment 780 g d'acier de boule en coque pour le faire flotter et chargent un cargo jusqu'à sa limite. Flottabilité, eau repoussée, propriétés de la matière.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;1,9..144,600&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--papier:#f6ebd2;--encre:#2c2a3a;--brique:#c4452f;--mer:#1d5a5c;--or:#f2c14e;--ph:max(33vh,250px)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#10252f;color:var(--encre);font:600 clamp(17px,1.05vw + 8px,27px)/1.4 Nunito,"Trebuchet MS",sans-serif}
+#c{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+#c:focus-visible{outline:3px dashed var(--or);outline-offset:-6px}
+button{font:800 1em/1.15 Nunito,"Trebuchet MS",sans-serif;min-height:56px;padding:10px 24px;border:0;border-radius:9px 13px 8px 14px;background:var(--brique);color:#fff8e6;cursor:pointer;box-shadow:0 4px 0 #7c2529;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #7c2529}
+button:focus-visible,input:focus-visible{outline:3px solid #2c2a3a;outline-offset:3px}
+button.pale{background:#e6d3a6;color:var(--encre);box-shadow:0 4px 0 #b89b63}
+button:disabled{opacity:.4;cursor:default}
+#haut{position:fixed;right:14px;top:12px;display:flex;gap:10px;font-size:clamp(15px,1.1vw,19px)}
+#panneau{position:fixed;left:0;right:0;bottom:0;height:var(--ph);background:var(--papier);padding:34px max(24px,4vw) 18px;overflow:auto;display:flex;align-items:center}
+.etape{width:100%;max-width:1560px;margin:auto;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px 4vw;align-items:center}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:700;margin:0;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(30px,3.7vw,68px)}
+h2{font-size:clamp(23px,2.1vw,40px)}
+p{margin:.35em 0 0;max-width:60ch}
+.act{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.votes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.votes button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--mer);box-shadow:0 4px 0 #0f3436}
+.votes b{background:var(--or);color:var(--encre);border-radius:50%;min-width:1.8em;height:1.8em;display:grid;place-items:center;flex:none}
+.formes{display:flex;justify-content:space-between;font-size:.82em}
+input[type=range]{width:100%;height:54px;margin:0;-webkit-appearance:none;appearance:none;background:none;cursor:grab}
+input[type=range]::-webkit-slider-runnable-track{height:16px;border-radius:5px 8px 6px 9px;background:#ddc99a}
+input[type=range]::-moz-range-track{height:16px;border-radius:6px;background:#ddc99a}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;margin-top:-15px;border-radius:50%;background:var(--brique);border:5px solid #fff8e6;box-shadow:0 3px 0 #7c2529}
+input[type=range]::-moz-range-thumb{width:38px;height:38px;border-radius:50%;background:var(--brique);border:5px solid #fff8e6}
+.barre{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;font-size:.84em;line-height:1.25;margin-top:6px}
+.barre i{grid-column:1/-1;height:16px;border-radius:3px 6px 4px 5px;background:#ddc99a;overflow:hidden}
+.barre i u{display:block;height:100%;width:0;background:#6b7887;transition:width .15s}
+.barre.eau i u{background:#2a8f8b}
+.pas button.pale{font-size:1.5em;width:62px;padding:0}
+.pas output{font:700 2.3em/1 Fraunces,Georgia,serif;min-width:1.3em;text-align:center}
+#bilan{font-size:.9em;margin-top:.5em}
+.crayon{background:#fffaf0;border-left:0;padding:10px 20px;transform:rotate(-.5deg);box-shadow:0 3px 0 #d9c594}
+.crayon p{margin:.2em 0 0}
+@media(max-width:900px){:root{--ph:max(43vh,330px)}.etape{grid-template-columns:minmax(0,1fr)}#panneau{padding:28px 20px 16px;align-items:flex-start}}
+@media(max-width:480px){html,body{font-size:16px}.votes{gap:8px}.votes button{padding:8px 12px}}
+#dProf{border:0;border-radius:12px 16px 11px 18px;background:var(--papier);color:var(--encre);width:min(820px,calc(100% - 24px));max-height:88vh;overflow:auto;padding:26px clamp(18px,3vw,36px)}
+#dProf::backdrop{background:rgba(8,22,30,.7)}
+#dProf p{max-width:none;margin:.7em 0 0}
+#dProf button{margin-top:1.1em}
+@media(max-width:480px){#haut{gap:7px;right:10px}#haut button{padding:8px 13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<link rel="stylesheet" href="../commun/declic.css?v=2">
+</head>
+<body>
+<canvas id="c" tabindex="0" role="application" aria-label="Un port la nuit, vu en coupe. Glisse le doigt ou utilise les flèches pour diriger la lumière du phare."></canvas>
+<div id="haut">
+  <button type="button" class="pale" id="retour" hidden>Retour</button>
+  <button type="button" class="pale" id="prof">Enseignant</button>
+  <button type="button" class="pale" id="plein">Plein écran</button>
+</div>
+<main id="panneau" aria-live="polite">
+  <section class="etape">
+    <div><h1>Pourquoi un bateau en acier flotte-t-il?</h1></div>
+    <div><p>Un boulon en acier coule tout de suite. Un cargo en acier, lui, traverse l'océan. Ce soir, on mène l'enquête au port.</p>
+    <p class="act"><button type="button" data-va="1">Commencer l'enquête</button></p></div>
+  </section>
+  <section class="etape" hidden>
+    <div id="cherche"><h2>Trouve les trois indices.</h2><p>Glisse ton doigt pour diriger la lumière du phare. Regarde sur l'eau et au fond de l'eau.</p></div>
+    <div id="trouve" hidden><h2>Quelque chose cloche.</h2><p>Le petit boulon coule. L'énorme cargo flotte. Pourtant, ils sont faits du même acier. Ce n'est donc pas seulement une question de masse.</p></div>
+    <div class="act"><strong id="compte">Indices : 0 sur 3</strong><button type="button" data-va="2" id="suite1" disabled>Faire une prédiction</button></div>
+  </section>
+  <section class="etape" hidden>
+    <div><h2>Que va-t-il arriver?</h2><p>La boule et la coque sont faites avec exactement la même quantité d'acier : 780 g chacune. On les dépose dans l'eau. Touche une réponse pour ajouter un vote.</p></div>
+    <div><div class="votes" id="votes">
+      <button type="button"><span>Les deux coulent</span><b>0</b></button>
+      <button type="button"><span>Les deux flottent</span><b>0</b></button>
+      <button type="button"><span>Seule la coque flotte</span><b>0</b></button>
+      <button type="button"><span>Seule la boule flotte</span><b>0</b></button>
+    </div><p class="act"><button type="button" data-va="3">On vérifie!</button><button type="button" class="pale" id="efface">Effacer les votes</button></p></div>
+  </section>
+  <section class="etape" hidden>
+    <div id="attente"><h2>Observe bien.</h2><p>On lâche les deux morceaux d'acier en même temps.</p></div>
+    <div id="constat" hidden><h2>La boule coule. La coque flotte.</h2><p>Même acier, même masse. Alors, qu'est-ce qui est différent? Parlez-en deux par deux avant de continuer.</p></div>
+    <div class="act"><button type="button" data-va="4" id="suite3" disabled>Façonner l'acier</button><button type="button" class="pale" id="relance">Recommencer l'essai</button></div>
+  </section>
+  <section class="etape" hidden>
+    <div><h2 id="titreF">Fais flotter les 780 g d'acier.</h2><p id="texteF">Glisse le curseur pour changer la forme, puis mets l'acier à l'eau. Quel est le plus petit changement qui suffit?</p>
+      <p class="act"><button type="button" id="eau">Mettre à l'eau</button><button type="button" data-va="5" id="suite4" hidden>Ce qu'on a découvert</button></p></div>
+    <div><input type="range" id="forme" min="0" max="100" value="0" aria-label="Forme de l'acier">
+      <div class="formes" aria-hidden="true"><span>Boule</span><span>Plaque</span><span>Coque</span></div>
+      <div id="barres" hidden>
+        <div class="barre"><span>Masse de l'acier</span><strong>780 g</strong><i><u style="width:56%"></u></i></div>
+        <div class="barre eau"><span>Eau que la forme peut repousser</span><strong id="vEau">100 g</strong><i><u id="bEau"></u></i></div>
+      </div></div>
+  </section>
+  <section class="etape" hidden>
+    <div><h2>La coque prend beaucoup de place, parce qu'elle entoure de l'air.</h2><p>L'acier n'a pas changé. Mais une coque repousse beaucoup plus d'eau qu'une boule. Quand l'eau repoussée a la même masse que le bateau, l'eau le porte : il flotte.</p></div>
+    <div><p>Un cargo, c'est une coque géante remplie d'air. Mais que se passe-t-il quand on ajoute de la marchandise?</p>
+      <p class="act"><button type="button" data-va="6">Charger le cargo</button></p></div>
+  </section>
+  <section class="etape" hidden>
+    <div><h2 id="titreC"></h2><p id="texteC"></p>
+      <p class="act"><button type="button" id="ajoute">Ajouter un bloc</button><button type="button" class="pale" id="vide">Vider le cargo</button><button type="button" data-va="7" id="suite6" hidden>À ton crayon</button></p></div>
+    <div id="predit"><p><strong>Combien de blocs peut-il porter sans couler?</strong></p>
+      <div class="act pas"><button type="button" class="pale" id="moins" aria-label="Un bloc de moins">−</button><output id="pred">4</output><button type="button" class="pale" id="plus" aria-label="Un bloc de plus">+</button><button type="button" id="debute">On charge!</button></div></div>
+    <div id="charge" hidden>
+      <div class="barre"><span>Masse du cargo chargé</span><strong id="vM"></strong><i><u id="bM"></u></i></div>
+      <div class="barre eau"><span>Eau que la coque peut repousser, au maximum</span><strong>21 000 t</strong><i><u style="width:87.5%"></u></i></div>
+      <p id="bilan"></p></div>
+  </section>
+  <section class="etape" hidden>
+    <div class="crayon"><h2>À ton crayon</h2><p>Explique à un élève de 4e année pourquoi le cargo flotte et pourquoi le boulon coule. Utilise les mots <strong>acier</strong>, <strong>air</strong>, <strong>place</strong> et <strong>eau repoussée</strong>.</p></div>
+    <div><h2>Pour aller plus loin</h2><p>Pourquoi un cargo trop chargé finit-il par couler, même si sa coque n'a pas changé?</p>
+      <p class="act"><button type="button" class="pale" data-va="0">Recommencer la leçon</button></p></div>
+  </section>
+</main>
+<dialog id="dProf" aria-labelledby="profT">
+  <h2 id="profT" tabindex="-1" autofocus style="outline:0">Pour l'enseignant</h2>
+  <p>Sciences et technologie, 5e année (Ontario, 2022). Domaine C, Les propriétés et les changements de la matière.</p>
+  <p><strong>Attente C2.</strong> Démontrer sa compréhension des propriétés de la matière, des changements d'état ainsi que des changements physiques et chimiques.</p>
+  <p><strong>Contenu C2.1.</strong> Décrire la matière comme tout ce qui a une masse et qui occupe un volume. Ici, la boule et la coque ont la même masse, mais elles n'occupent pas la même place dans l'eau.</p>
+  <p><strong>Contenu C2.4.</strong> Décrire des changements physiques, dont les changements de forme, qui n'entraînent pas la formation d'une autre substance. Ici, l'acier change de forme et reste de l'acier.</p>
+  <p><strong>Contenus A1.2 et A1.5.</strong> Prédire, tester, puis expliquer avec les mots justes.</p>
+  <p>La flottabilité n'est pas nommée en 5e année. Elle est au programme de 2e année, au contenu C2.6 : classifier des objets et des matériaux solides selon leur flottabilité.</p>
+  <button type="button" id="profX">Revenir à la leçon</button>
+</dialog>
+<script>
+(function(){
+"use strict";
+var TAU=Math.PI*2, PI=Math.PI;
+function $(i){return document.getElementById(i)}
+function clamp(v,a,b){return v<a?a:v>b?b:v}
+function lerp(a,b,t){return a+(b-a)*t}
+function ease(t){return t*t*(3-2*t)}
+function hasard(s){return function(){s=(s*16807+11)%2147483647;return s/2147483647}}
+var cv=$("c"), X=cv.getContext("2d");
+var calme=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches, MO=calme?.15:1;
+
+/* ---------- couleurs : un seul dessin, peint pour la nuit, la lampe ou le matin ---------- */
+var MODE="lamp", memo={}, NUIT=[[9,22,33],[23,47,59],[43,75,85],[70,106,110],[110,143,138]];
+function deNuit(h){
+  if(memo[h])return memo[h];
+  var n=parseInt(h.slice(1),16),r=n>>16,v=n>>8&255,b=n&255,f=(.3*r+.59*v+.11*b)/255*4,i=Math.min(3,Math.floor(f)),t=f-i,o=[r,v,b],s=[];
+  for(var k=0;k<3;k++)s.push(Math.round(lerp(NUIT[i][k],NUIT[i+1][k],t)*.9+o[k]*.1));
+  return memo[h]="rgb("+s.join(",")+")";
+}
+function K(jour,nuit,matin){return MODE==="nuit"?(nuit||deNuit(jour)):(MODE==="matin"&&matin?matin:jour)}
+
+/* ---------- papier découpé et gouache ---------- */
+function trace(g,p){g.beginPath();g.moveTo(p[0][0],p[0][1]);for(var i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);g.closePath()}
+function plein(g,c){g.fillStyle=c;g.fill()}
+function trait(g,p,c,w){g.beginPath();g.moveTo(p[0][0],p[0][1]);for(var i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);bord(g,c,w)}
+function bord(g,c,w){g.strokeStyle=c;g.lineWidth=w;g.lineCap="round";g.lineJoin="round";g.stroke()}
+function rond(g,x,y,a,b,c,r){g.beginPath();g.ellipse(x,y,a,b,r||0,0,TAU);g.fillStyle=c;g.fill()}
+function arc(g,x0,y0,cx,cy,x1,y1,c,w){g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo(cx,cy,x1,y1);bord(g,c,w)}
+function dechire(p,j,R,pas){
+  var o=[];
+  for(var i=0;i<p.length;i++){
+    var a=p[i],b=p[(i+1)%p.length],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/pas));
+    for(var k=0;k<n;k++)o.push([lerp(a[0],b[0],k/n)+(k?(R()-.5)*j*2:0),lerp(a[1],b[1],k/n)+(k?(R()-.5)*j*2:0)]);
+  }
+  return o;
+}
+function pinceau(g,R,x,y,w,h,c,n,l,ang,ep){
+  var a0=g.globalAlpha;g.strokeStyle=c;g.lineCap="round";
+  for(var i=0;i<n;i++){
+    var px=x+R()*w,py=y+R()*h,ll=l*(.4+R()),a=ang+(R()-.5)*.24;
+    g.globalAlpha=a0*(.12+R()*.3);g.lineWidth=ep*(.5+R()*1.2);
+    g.beginPath();g.moveTo(px,py);g.lineTo(px+Math.cos(a)*ll,py+Math.sin(a)*ll);g.stroke();
+  }
+  g.globalAlpha=a0;
+}
+function boite(p){var a=1e9,b=1e9,c=-1e9,d=-1e9;p.forEach(function(q){a=Math.min(a,q[0]);b=Math.min(b,q[1]);c=Math.max(c,q[0]);d=Math.max(d,q[1])});return[a,b,c-a,d-b]}
+function morceau(g,R,p,c,clair,sombre,l,ang,dens,encre){
+  var b=boite(p),n=Math.min(1300,b[2]*b[3]/(dens||60));
+  trace(g,p);plein(g,c);g.save();g.clip();
+  pinceau(g,R,b[0],b[1],b[2],b[3],clair,n,l||9,ang||0,1.3);
+  pinceau(g,R,b[0],b[1],b[2],b[3],sombre,n*.7,l||9,ang||0,1.3);
+  g.restore();
+  if(encre){trace(g,p);bord(g,encre,1.4)}
+}
+function toile(w,h){var c=document.createElement("canvas");c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c}
+
+/* ---------- mise en page ---------- */
+var W,H,S,DPR,VW,VH,WL,FOND,LX,LY,PX,ko,fonds={},images={},grain=null,tampon=null;
+function dispose(){
+  W=innerWidth;H=innerHeight;
+  var hp=$("panneau").offsetHeight,sh=Math.max(160,H-hp+16);
+  S=Math.min(sh/600,W/640);VW=W/S;VH=sh/S;
+  DPR=Math.min(2,window.devicePixelRatio||1,Math.sqrt(3.6e6/(W*sh)));
+  cv.style.height=sh+"px";cv.width=Math.round(W*DPR);cv.height=Math.round(sh*DPR);
+  WL=VH*.47;FOND=VH-66;LX=Math.max(92,VW*.11);LY=WL-196;PX=VW-Math.max(78,VW*.08);
+  ko=clamp(VW/1150,.72,1.15);
+  images={};fonds={};tampon=null;
+  ["nuit","lamp"].forEach(peindreFond);
+  if(aube>0)peindreFond("matin");
+  grain=toile(cv.width,cv.height);
+  var p=toile(170,170),g=p.getContext("2d"),R=hasard(5),i;
+  for(i=0;i<2400;i++){g.fillStyle=R()<.5?"rgba(255,246,220,"+(.03+R()*.08)+")":"rgba(0,12,20,"+(.04+R()*.1)+")";g.fillRect(R()*170,R()*170,.5+R()*1.4,.5+R()*1.2)}
+  var x=grain.getContext("2d");x.fillStyle=x.createPattern(p,"repeat");x.fillRect(0,0,grain.width,grain.height);
+  decoupePanneau();
+}
+function decoupePanneau(){
+  var R=hasard(9),s=["0 100%","0 12px"];
+  for(var x=2;x<100;x+=1.6+R()*1.6)s.push(x.toFixed(1)+"% "+(3+R()*13).toFixed(0)+"px");
+  s.push("100% 8px","100% 100%");$("panneau").style.clipPath="polygon("+s.join(",")+")";
+}
+function peindreFond(m){
+  MODE=m;var c=toile(cv.width,cv.height),g=c.getContext("2d");
+  g.setTransform(S*DPR,0,0,S*DPR,0,0);
+  ciel(g);mer(g);fondMarin(g);quai(g);promontoire(g);
+  fonds[m]=c;MODE="lamp";
+}
+function ciel(g){
+  var R=hasard(12),i;
+  g.fillStyle=K("#efd391","#0f212e","#f7c6a8");g.fillRect(0,0,VW,WL+8);
+  [[.3,"#ecc77c","#122835","#f9d3a6"],[.58,"#e8b96e","#17303c","#fbe1ad"],[.8,"#e2ab62","#1c3843","#fdebc0"]].forEach(function(b){
+    var y=WL*b[0];morceau(g,R,dechire([[-10,y+6],[VW*.3,y-8],[VW*.7,y+7],[VW+10,y-6],[VW+10,WL+10],[-10,WL+10]],2,R,18),K(b[1],b[2],b[3]),K("#fff1bd","#1f3e4b","#fff3d4"),K("#d9b06a","#0b1a25","#e9b08e"),30,0,150);
+  });
+  if(MODE!=="matin")for(i=0;i<VW/22;i++){
+    var x=R()*VW,y=8+R()*WL*.5,s=1.2+R()*2.2;
+    trace(g,[[x,y-s*1.6],[x+s*.4,y-s*.4],[x+s*1.4,y],[x+s*.4,y+s*.4],[x,y+s*1.6],[x-s*.4,y+s*.4],[x-s*1.4,y],[x-s*.4,y-s*.4]]);plein(g,K("#fff7d6","#a8c2b8"));
+  }
+  if(MODE==="matin"){
+    var sx=VW*.45,sy=WL;
+    for(i=0;i<11;i++){var a=PI+PI*(i+.5)/11,r=106+(i%2)*22;trace(g,[[sx+Math.cos(a-.05)*74,sy+Math.sin(a-.05)*74],[sx+Math.cos(a)*r,sy+Math.sin(a)*r],[sx+Math.cos(a+.05)*74,sy+Math.sin(a+.05)*74]]);plein(g,"#f7a35c")}
+    var d=[];for(i=0;i<=24;i++)d.push([sx+Math.cos(PI+PI*i/24)*62,sy+Math.sin(PI+PI*i/24)*62]);
+    morceau(g,R,d,"#f59a4e","#ffd27a","#e56f45",11,0,28);
+  }else{
+    var mx=VW*.6,my=WL*.2;g.beginPath();g.arc(mx,my,21,PI*.35,PI*1.65);g.quadraticCurveTo(mx-4,my,mx+21*Math.cos(PI*.35),my+21*Math.sin(PI*.35));plein(g,K("#fffbe0","#eee8c6"));
+  }
+  [[.3,.3,1.1],[.5,.55,.8],[.78,.38,1.2]].forEach(function(n){
+    var x=VW*n[0],y=WL*n[1],s=n[2],p=[],k;
+    for(k=0;k<=30;k++){var u=k/30;p.push([x+(u-.5)*110*s,y-Math.sin(u*PI)*(12+9*Math.abs(Math.sin(u*PI*3)))*s])}
+    morceau(g,R,p,K("#f8e9bd","#1e3d4a","#fdecd0"),K("#fffbe2","#2b4e60"),K("#ddc083","#122a38","#f0bca8"),13,0,45);
+  });
+  /* rive lointaine et son village */
+  morceau(g,R,dechire([[VW*.5,WL+6],[VW*.58,WL-16],[VW*.68,WL-22],[VW*.8,WL-46],[VW*.9,WL-40],[VW+10,WL-58],[VW+10,WL+6]],1.5,R,9),K("#8ba56d","#1b353e","#93b19a"),K("#c3d08e","#2a4b50","#c4d7ae"),K("#5f7d5c","#0a1a22","#6e9384"),10,-.2,50);
+  var murs=["#e6998b","#efe0bd","#8cc0d2","#e0aa44","#d97a5a"],toits=["#a94436","#496677","#7a485e"];
+  for(i=0;i<8;i++){
+    var hx=VW*(.6+i*.045),hy=WL-8-Math.max(0,i-1)*3.6+R()*4,w=15+R()*5,h=15+R()*7;
+    morceau(g,R,[[hx,hy],[hx,hy-h],[hx+w,hy-h],[hx+w,hy]],K(murs[i%5]),K("#fff5d8","#5d8084"),K("#8a5c55","#1b323c"),6,1.5,24);
+    trace(g,[[hx-3,hy-h],[hx+w/2,hy-h-11],[hx+w+3,hy-h]]);plein(g,K(toits[i%3]));
+    g.fillStyle=K("#49626e",i%3?"#ffd76e":"#0d222c");g.fillRect(hx+w/2-2.5,hy-h+4,5,6);
+  }
+}
+function mer(g){
+  var R=hasard(31),i,x;
+  var jour=["#3b9a80","#328d78","#2a7f70","#237067","#1d625e","#185553"],nuit=["#14343f","#122f3b","#102a36","#0e2531","#0c212c","#0a1d27"],matin=["#8ed0b8","#7dc4b0","#6bb6a8","#5aa79f","#4b9895","#3f8a8a"],pal=MODE==="nuit"?nuit:MODE==="matin"?matin:jour;
+  for(i=0;i<6;i++){
+    var y=WL+(VH-WL)*i/6,p=[];
+    for(x=-20;x<=VW+40;x+=36)p.push([x,i?y+Math.sin(x*.017+i*2)*9+(R()-.5)*5:WL]);
+    p.push([VW+40,VH+10],[-20,VH+10]);trace(g,p);plein(g,pal[i]);
+  }
+  pinceau(g,R,-20,WL+6,VW,VH-WL,K("#8fd0b2","#244a56","#d8f0d8"),Math.min(700,VW*.6),34,0,1.7);
+  pinceau(g,R,-20,WL+6,VW,VH-WL,K("#124c48","#061a24","#3f8a8a"),Math.min(600,VW*.5),38,0,1.9);
+}
+function fondMarin(g){
+  var R=hasard(44),p=[],x,i;
+  for(x=-20;x<=VW+40;x+=60)p.push([x,FOND+10+Math.sin(x*.012)*6]);
+  p.push([VW+40,VH+20],[-20,VH+20]);
+  morceau(g,R,dechire(p,2,R,12),K("#d9b878","#263f49","#e8cf9c"),K("#f5e0a8","#41606a"),K("#a27f4d","#132833"),10,0,35);
+  for(i=0;i<VW/46;i++){
+    x=R()*VW;var y=FOND+20+R()*28;
+    if(i%3){rond(g,x,y,5+R()*8,3+R()*4,K(i%2?"#8d8f98":"#b9a58c"));}
+    else for(var k=0;k<4;k++){var h=26+R()*36;arc(g,x+k*6,y,x+k*6-9+R()*18,y-h*.6,x+k*6+R()*12-6,y-h,K(k%2?"#4f8a4c":"#7faa52"),4)}
+  }
+}
+function roche(g,R,p){
+  var q=dechire(p,2.4,R,11),b=boite(q);
+  morceau(g,R,q,K("#6c7482","#324c58"),K("#bfc0b4","#54737c"),K("#363d52","#1b303c"),12,-.7,38);
+  g.save();trace(g,q);g.clip();
+  for(var i=0;i<b[2]*b[3]/1500;i++){
+    var x=b[0]+R()*b[2],y=b[1]+20+R()*b[3],s=9+R()*16;
+    trace(g,[[x,y],[x+s,y-s*.5],[x+s*1.5,y+s*.4],[x+s*.4,y+s*.7]]);plein(g,R()<.5?K("#858b92","#405c68"):K("#535b6c","#253c48"));
+  }
+  g.restore();trace(g,q);bord(g,K("#343a4c","#0a1821"),1.6);
+}
+function promontoire(g){
+  var R=hasard(23),y=WL-42;
+  roche(g,R,[[-30,VH+20],[-30,y+4],[LX-60,y],[LX+62,y],[LX+104,y+20],[LX+118,WL+16],[LX+96,WL+70],[LX+112,FOND-30],[LX+140,VH+20]]);
+  morceau(g,R,dechire([[-30,y+20],[-30,y-6],[LX-40,y-9],[LX+66,y-6],[LX+106,y+14],[LX+110,y+30],[LX+70,y+17],[LX+30,y+26],[LX-20,y+15],[LX-60,y+25]],2,R,7),K("#759446","#2e5046","#93b358"),K("#bccd66","#47705a"),K("#456b31","#1c3834"),6,-1.35,14);
+  /* le phare */
+  var haut=130,encre=K("#4a3340","#0a141c"),fer=K("#34525b","#1f3a44"),i;
+  function lar(f){return lerp(36,23,f)}
+  for(i=0;i<5;i++){
+    var a=i/5,b=(i+1)/5,rouge=i%2===1;
+    morceau(g,R,[[LX-lar(a),y-haut*a],[LX,y-haut*a+5],[LX+lar(a),y-haut*a],[LX+lar(b),y-haut*b],[LX,y-haut*b+5],[LX-lar(b),y-haut*b]],rouge?K("#d5503a","#96414a"):K("#f6ebd2","#b4af98"),rouge?K("#f59a68","#b45c5c"):K("#fffdf0","#d0cbb0"),rouge?K("#8f2c2f","#68303c"):K("#cfb58f","#87897f"),14,PI/2,26);
+  }
+  trace(g,[[LX-36,y],[LX-23,y-haut],[LX-9,y-haut],[LX-13,y]]);plein(g,"rgba(38,22,66,.2)");
+  trace(g,[[LX-36,y],[LX,y+5],[LX+36,y],[LX+23,y-haut],[LX-23,y-haut]]);bord(g,encre,1.6);
+  g.beginPath();g.moveTo(LX-9,y+3);g.lineTo(LX-9,y-19);g.arc(LX,y-19,9,PI,0);g.lineTo(LX+9,y+3);g.closePath();plein(g,K("#3f7d74","#2b5658"));bord(g,encre,1.4);
+  rond(g,LX+5,y-8,1.7,1.7,K("#f0c552"));
+  g.beginPath();g.arc(LX,y-78,7,0,TAU);plein(g,K("#365a68","#10252f"));bord(g,K("#e8dcc0","#8c9a8e"),3);
+  trace(g,[[LX-31,y-haut-6],[LX+31,y-haut-6],[LX+24,y-haut+5],[LX-24,y-haut+5]]);plein(g,K("#d9ccae","#7d8c84"));bord(g,encre,1.3);
+  g.fillStyle=fer;g.fillRect(LX-19,y-haut-40,38,34);
+  g.beginPath();g.moveTo(LX-25,y-haut-38);g.quadraticCurveTo(LX-20,y-haut-62,LX,y-haut-65);g.quadraticCurveTo(LX+20,y-haut-62,LX+25,y-haut-38);g.closePath();plein(g,K("#c4452f","#8a3a42"));bord(g,encre,1.5);
+  arc(g,LX+6,y-haut-59,LX+15,y-haut-55,LX+18,y-haut-44,K("#ffb38a","#c08884"),2.4);
+  trait(g,[[LX,y-haut-65],[LX,y-haut-76]],K("#c79a3e"),2.2);rond(g,LX,y-haut-77,3,3,K("#efb93c"));
+}
+var lampeY=function(){return WL-42-130-23};
+function quai(g){
+  var R=hasard(71),y=WL-34,i,bois=K("#8a5f3d","#33474b");
+  for(i=0;i<3;i++){var x=PX+12+i*38;morceau(g,R,[[x-7,y],[x+7,y],[x+6,FOND+22],[x-6,FOND+22]],bois,K("#c89663","#54706f"),K("#4f3422","#16272f"),12,1.5,22,K("#3a2820","#0a1821"))}
+  morceau(g,R,dechire([[PX-10,y-6],[VW+20,y-8],[VW+20,y+12],[PX-8,y+13]],1,R,14),K("#b98a55","#4d6668"),K("#ecc58c","#7c9893"),K("#6d4a2c","#22383f"),16,0,18,K("#3a2820","#0a1821"));
+  /* la grue */
+  var gx=PX+30,by=76,jaune=K("#e2a62c","#8a7a48"),enc=K("#553b2d","#0a1821");
+  trait(g,[[gx-13,y-6],[gx-8,by]],enc,7);trait(g,[[gx+13,y-6],[gx+8,by]],enc,7);
+  trait(g,[[gx-13,y-6],[gx-8,by]],jaune,4);trait(g,[[gx+13,y-6],[gx+8,by]],jaune,4);
+  for(i=0;i<6;i++){var a=lerp(y-10,by+6,i/6),b=lerp(y-10,by+6,(i+1)/6);trait(g,[[gx+(i%2?12:-12)*.85,a],[gx+(i%2?-12:12)*.85,b]],jaune,2.4)}
+  var g0=VW*.36;
+  morceau(g,R,[[g0,by-5],[VW+10,by-8],[VW+10,by+8],[g0,by+4]],jaune,K("#ffdf85","#b5a56a"),K("#a06a1c","#4f5648"),14,0,20,enc);
+  trait(g,[[gx,by-24],[g0+40,by-5]],enc,2);trait(g,[[gx,by-24],[gx,by]],enc,5);
+  morceau(g,R,[[gx-22,by+8],[gx+20,by+8],[gx+20,by+44],[gx-22,by+44]],K("#c4452f"),K("#f59a68","#aa5656"),K("#7c2529","#4a2834"),9,1.5,20,enc);
+  g.fillStyle=K("#bfe0dc","#ffd76e");g.fillRect(gx-16,by+15,20,17);
+}
+
+/* ---------- images des personnages et des objets ---------- */
+function image(nom,m,w,h,ox,oy,dessin){
+  var cle=nom+m,c=images[cle];if(c)return c;
+  var k=S*DPR*1.2;c=toile(w*k,h*k);var g=c.getContext("2d");g.setTransform(k,0,0,k,ox*k,oy*k);
+  MODE=m==="matin"?"lamp":m;dessin(g);MODE="lamp";c.d=[ox,oy,w,h];return images[cle]=c;
+}
+function pose(g,c,x,y,s,r){var d=c.d;g.save();g.translate(x,y);g.rotate(r||0);g.scale(s,s);g.drawImage(c,-d[0],-d[1],d[2],d[3]);g.restore()}
+function cargo(g){
+  var R=hasard(101),encre=K("#2c2433","#07131b"),i,j;
+  morceau(g,R,[[-128,-38],[-126,-112],[-78,-112],[-76,-38]],K("#f6ebd2","#8fa09a"),K("#fffdf0","#b0bdb2"),K("#cfb58f","#50686a"),11,1.5,26,encre);
+  morceau(g,R,[[-134,-108],[-132,-122],[-70,-122],[-70,-108]],K("#d9523b"),K("#f59a68","#aa5656"),K("#8f2c2f","#4a2834"),9,0,20,encre);
+  for(i=0;i<3;i++)for(j=0;j<2;j++){g.fillStyle=K("#4a7f96",i===1?"#ffd76e":"#17323e");g.fillRect(-119+i*14,-98+j*24,8,10)}
+  morceau(g,R,[[-118,-122],[-116,-146],[-96,-146],[-94,-122]],K("#2e4a6b"),K("#7f9fc0","#5a7c8c"),K("#182a44","#0d1c28"),8,1.5,16,encre);
+  g.fillStyle=K("#f0c552");g.fillRect(-116.5,-139,21,6);
+  var coque=[[-152,-48],[-148,-38],[118,-38],[134,-56],[166,-60],[146,10],[128,44],[-132,44],[-146,12]];
+  g.save();trace(g,coque);g.clip();
+  morceau(g,R,[[-160,-70],[170,-70],[170,8],[-160,8]],K("#2e4a6b","#29495a"),K("#7f9fc0","#5a8090"),K("#182a44","#14303d"),16,0,40);
+  morceau(g,R,[[-160,6],[170,6],[170,50],[-160,50]],K("#c4452f","#7a3d46"),K("#f08a5e","#a0595c"),K("#7c2529","#4a2834"),16,0,30);
+  trait(g,[[-160,5],[170,5]],K("#f6ebd2"),4);
+  g.restore();trace(g,coque);bord(g,encre,2);
+  arc(g,128,-26,134,-14,124,-10,K("#f6ebd2"),3);rond(g,128,-28,2.5,2.5,K("#f6ebd2"));
+  for(i=0;i<7;i++)rond(g,-110+i*30,-22,3.6,3.6,K("#f0c552"));
+}
+/* un bloc = 1 500 tonnes de conteneurs; origine au centre du dessous */
+var COUL=["#d9523b","#e2a62c","#3f7fa3","#6c9a58","#e98c9b","#f3e6c6"];
+function bloc(n){return function(g){
+  var R=hasard(200+n),encre=K("#2c2433","#07131b"),j,k;
+  for(j=0;j<2;j++){
+    var y=-j*17;morceau(g,R,[[-17.5,y],[-17.5,y-16.5],[17.5,y-16.5],[17.5,y]],K(COUL[(n+j*2+(n>4?1:0))%6]),K("#fff4d0","#87a6a6"),K("#5a2a40","#1a303a"),8,1.5,22,encre);
+    for(k=1;k<5;k++)trait(g,[[-17.5+k*7,y-3],[-17.5+k*7,y-14]],"rgba(40,20,40,.22)",1.2);
+  }
+}}
+function place(n){return[-44.5+[2,1,3,0,4,2,1,3,0,4][n]*37,-38-(n>4?34:0)]}
+function dessineCargo(g,m,nb,d,rot){
+  pose(g,image("cargo",m,340,220,160,160,cargo),VW*.655,WL-(44-d)*ko,ko,rot);
+  g.save();g.translate(VW*.655,WL-(44-d)*ko);g.rotate(rot);g.scale(ko,ko);
+  for(var i=0;i<nb;i++){var q=place(i);pose(g,image("bloc"+i,m,44,42,22,38,bloc(i)),q[0],q[1],1)}
+  g.restore();
+}
+function tronc(g){
+  var R=hasard(55),e=K("#3a2820","#0a1821");
+  morceau(g,R,dechire([[-56,-15],[48,-17],[52,14],[-54,15]],1.4,R,8),K("#9a6a3f","#46585a"),K("#d6a46a","#6f8685"),K("#5a3a22","#1d3036"),22,0,14,e);
+  rond(g,50,-1.5,9,15.5,K("#e6c690","#7f958f"));g.beginPath();g.ellipse(50,-1.5,9,15.5,0,0,TAU);bord(g,e,1.4);
+  g.beginPath();g.ellipse(50,-1.5,5,9,0,0,TAU);bord(g,K("#a9743f"),1.3);
+  trait(g,[[-20,-15],[-27,-31]],e,8);trait(g,[[-20,-15],[-27,-31]],K("#9a6a3f","#46585a"),5);
+  rond(g,-31,-34,9,4.6,K("#6f9a45","#345a4a"),-.5);
+}
+function boulon(g){
+  var R=hasard(66),e=K("#2c333f","#07131b");
+  morceau(g,R,[[-6,-8],[34,-8],[34,8],[-6,8]],K("#8f9ba8","#4f6a76"),K("#dfe6ea","#8aa5a8"),K("#4b5666","#253c48"),7,1.4,10,e);
+  for(var i=0;i<7;i++)trait(g,[[6+i*4.4,-8],[3+i*4.4,8]],e,1.2);
+  morceau(g,R,[[-24,-10],[-16,-18],[-6,-18],[-4,0],[-6,18],[-16,18],[-24,10]],K("#a7b2bc","#5d7883"),K("#eef3f4","#9ab3b4"),K("#56616f","#2b434f"),7,1.2,10,e);
+}
+function orignal(g){
+  var R=hasard(88),e=K("#3a2820","#0a1821"),brun=K("#8a5a3a","#4a5553"),pale=K("#c9a27a","#728480"),bois=K("#ecd7a4","#97a694"),s;
+  for(s=-1;s<2;s+=2){trait(g,[[s*7,-14],[s*7,0]],e,8);trait(g,[[s*7,-14],[s*7,-1]],brun,5.5);trait(g,[[s*7-2,0],[s*7+4,0]],e,4)}
+  for(s=-1;s<2;s+=2){
+    trace(g,[[s*6,-66],[s*16,-72],[s*18,-84],[s*23,-75],[s*28,-86],[s*31,-74],[s*38,-80],[s*35,-66],[s*24,-61],[s*8,-61]]);plein(g,bois);bord(g,e,1.4);
+    rond(g,s*15,-57,7,3.6,brun,s*.3);
+  }
+  morceau(g,R,dechire([[-15,-10],[-17,-28],[-10,-42],[10,-42],[17,-28],[15,-10]],.6,R,8),K("#2e6a72","#234a55"),K("#7fc0bd","#4b7a80"),K("#17434a","#122c36"),7,1.4,12,e);
+  g.beginPath();g.ellipse(0,-55,11,12,0,0,TAU);plein(g,brun);bord(g,e,1.4);
+  g.beginPath();g.ellipse(2,-45,11.5,8.5,0,0,TAU);plein(g,pale);bord(g,e,1.4);
+  rond(g,-3,-47,1.7,2.2,e);rond(g,7,-47,1.7,2.2,e);arc(g,-2,-41,3,-38.5,8,-41.5,e,1.3);
+  rond(g,-4,-57,2,2.4,e);rond(g,5,-57,2,2.4,e);rond(g,-3.4,-58,.7,.7,"#fff8e6");rond(g,5.6,-58,.7,.7,"#fff8e6");
+  trait(g,[[-11,-35],[11,-35]],K("#d9523b"),6.5);trait(g,[[-8,-34],[-13,-20]],K("#d9523b"),5.5);
+  trait(g,[[14,-30],[25,-22]],e,7);trait(g,[[14,-30],[25,-22]],K("#2e6a72","#234a55"),4.6);
+  trait(g,[[25,-22],[25,-17]],e,1.6);g.fillStyle=K("#ffe08a","#ffd76e");g.fillRect(20.5,-17,9,11);g.strokeStyle=e;g.lineWidth=1.6;g.strokeRect(20.5,-17,9,11);
+}
+
+/* ---------- l'acier : 780 g, soit 100 cm3; l'aire dessinée reste toujours la même ---------- */
+var AIRE=2640, PROF=9; /* 10 unités = 1 cm; profondeur 9 cm */
+function forme(s){
+  var L=330*ease(clamp(s/.45,0,1)),th=clamp((s-.45)/.55,0,1)*1.25,b=Math.min(L,190),w=(L-b)/2;
+  var T=(-L+Math.sqrt(L*L+PI*AIRE))/(PI/2),h=w*Math.sin(th),dx=w*Math.cos(th);
+  function sous(d){return h>.5?(b*d+d*d*dx/h)/100*PROF+100*d/h:0}
+  var vol=h>.5?sous(h):100;if(vol<100)vol=100;
+  var f={b:b,h:h,dx:dx,T:T,vol:vol,flotte:vol>780,tirant:0};
+  if(f.flotte){var lo=0,hi=h;for(var i=0;i<24;i++){var m=(lo+hi)/2;if(sous(m)<780)lo=m;else hi=m}f.tirant=lo+T/2}
+  return f;
+}
+function dessineAcier(g,o){
+  var f=o.f,u=-f.T/2,p=[[-f.b/2-f.dx,u-f.h],[-f.b/2,u],[f.b/2,u],[f.b/2+f.dx,u-f.h]],R=hasard(17);
+  g.save();g.translate(o.x,o.y);g.rotate(o.r||0);g.scale(ko,ko);
+  if(f.h>3&&o.etat!=="coule"&&o.etat!=="fond"){trace(g,p);plein(g,K("#fbf0cf","#55757c","#fdf3dc"))}
+  if(f.b<1){p=[[-.1,u],[.1,u]]}
+  trait(g,p,K("#2c333f","#07131b"),f.T+3);trait(g,p,K("#8794a2","#4d6975"),f.T);
+  g.save();g.beginPath();
+  if(f.T>16){g.rect(-f.b/2-f.dx-f.T/2,-f.T,f.b+2*f.dx+f.T,f.T);g.clip();
+    g.beginPath();g.moveTo(-f.b/2-f.dx,u);g.lineTo(f.b/2+f.dx+.1,u);g.lineCap="round";
+    pinceau(g,R,-f.b/2-f.dx-f.T*.25,-f.T*.8,f.b+2*f.dx+f.T*.3,f.T*.5,K("#e8eef0","#8aa5a8"),46,9,-.5,1.5)}
+  g.restore();
+  var q=p.map(function(a){return[a[0],a[1]-f.T*.24]});trait(g,q,K("#cdd6dc","#7f9ba0"),Math.max(1.6,f.T*.12));
+  if(f.h>30&&o.etat==="flotte"&&aube>.5){g.fillStyle="#2c2a3a";g.font="600 20px Fraunces,Georgia,serif";g.fontStyle="italic";g.textAlign="center";g.textBaseline="middle";g.fillText("air",0,u-f.h*.5)}
+  g.restore();
+}
+function nouvel(x,s){return{x:x,y:accroche(),f:forme(s),etat:"pend",v:0,r:0,ne:0}}
+function accroche(){return WL-46}
+function lache(o){if(o.etat==="pend"){o.etat="tombe";o.v=0}}
+function bouge(o,dt){
+  if(o.etat==="pend"){o.y+=(accroche()-o.y)*Math.min(1,dt*6);return}
+  if(o.etat==="tombe"){
+    o.v+=620*dt;o.y+=o.v*dt;
+    if(o.y>=WL+4){eclabousse(o.x,o.f);o.etat=o.f.flotte?"flotte":"coule";o.v*=.35}
+  }else if(o.etat==="flotte"){
+    var but=WL+o.f.tirant*ko+Math.sin(temps*1.8)*2*MO;
+    o.v+=((but-o.y)*46-o.v*5)*dt;o.y+=o.v*dt;o.r=Math.sin(temps*1.3)*.018*MO;
+  }else if(o.etat==="coule"){
+    o.v+=(105-o.v)*Math.min(1,dt*2.4);o.y+=o.v*dt;o.r=Math.sin(o.y*.04)*(o.f.b>1?.13:0)*MO;
+    if(Math.random()<dt*16)bulles.push({x:o.x+(Math.random()-.5)*60*ko,y:o.y-o.f.T,r:2+Math.random()*4,n:temps});
+    if(o.y>=FOND+18){o.y=FOND+18;o.etat="fond";o.r=0}
+  }
+}
+function eclabousse(x,f){
+  var w=(f.b/2+f.dx+f.T/2)*ko;
+  for(var i=0;i<16;i++)gouttes.push({x:x+(i/15*2-1)*w,y:WL,vx:(i/15*2-1)*90+(Math.random()-.5)*50,vy:-120-Math.random()*150,r:2+Math.random()*3.4});
+}
+
+/* ---------- état de la leçon ---------- */
+var etape=0,temps=0,aube=0,leve=false,objets=[],bulles=[],gouttes=[],trouves={},eclaire={},votes=[0,0,0,0];
+var fais=.6,vise=.6,mainT=-9,ouv=.15,tient=false,touches={};
+function indices(){
+  return[{id:"cargo",x:VW*.655,y:WL-20,r:70*ko,l:["Cargo en acier","15 500 tonnes : il flotte"],tx:VW*.62,ty:WL-196*ko},
+    {id:"tronc",x:VW*.655-245*ko,y:WL+2,r:30*ko,l:["Tronc en bois","300 kg : il flotte"],tx:VW*.655-250*ko,ty:WL+52},
+    {id:"boulon",x:VW*.56,y:FOND+8,r:26*ko,l:["Boulon en acier","50 g : il coule"],tx:VW*.56+10,ty:FOND-46}];
+}
+function vaA(n){
+  etape=n;objets=[];bulles=[];
+  var s=document.querySelectorAll(".etape");for(var i=0;i<s.length;i++)s[i].hidden=i!==n;
+  $("retour").hidden=n===0;$("prof").hidden=n>0&&n<7;$("panneau").scrollTop=0;mainT=-9;
+  if(n<5){leve=false;aube=0}else{if(!fonds.matin)peindreFond("matin");leve=true}
+  if(n===6)prepare(true);
+  if(n===0){votes=[0,0,0,0];ecrisVotes();trouves={};eclaire={}}
+  if(n===1)majIndices();
+  if(n===2||n===3)objets=[nouvel(VW*.42,0),nouvel(VW*.68,1)];
+  if(n===3)essai();
+  if(n===4){$("forme").value=0;objets=[nouvel(VW*.56,0)];$("barres").hidden=true;$("suite4").hidden=true;$("eau").hidden=false;$("eau").textContent="Mettre à l'eau";texteForme("debut");majForme()}
+}
+/* ---------- le cargo : 8 000 t vide, 1 500 t par bloc, 21 000 t d'eau repoussée au maximum ---------- */
+var MAXI=21000,nav={n:0,d:31,v:0,r:0,vol:-1,coule:false,fini:false},pred=4;
+function masse(n){return 8000+n*1500}
+function tirantDe(n){return masse(n)/MAXI*82}
+function nombre(v){return Math.floor(v/1000)+" "+("00"+v%1000).slice(-3)}
+function prepare(debut){
+  nav={n:0,d:tirantDe(0),v:0,r:0,vol:-1,coule:false,fini:false};bulles=[];
+  if(debut){pred=4;$("pred").textContent=pred}
+  $("predit").hidden=!debut;$("charge").hidden=debut;$("ajoute").hidden=debut;$("vide").hidden=debut;$("suite6").hidden=true;
+  majCargo(debut);
+}
+function dis(t,x){$("titreC").textContent=t;$("texteC").textContent=x}
+function majCargo(debut){
+  var n=nav.n,m=masse(n);
+  $("vM").textContent=nombre(m)+" t";$("bM").style.width=m/240+"%";$("bM").style.background=m>MAXI?"#c4452f":"";
+  $("bilan").textContent="Blocs chargés : "+n+". Notre prédiction : "+pred+".";
+  $("ajoute").disabled=false;$("ajoute").hidden=debut||nav.coule;
+  if(debut)dis("Charge le cargo.","Vide, il a une masse de 8 000 tonnes. Chaque bloc de conteneurs ajoute 1 500 tonnes. La coque peut repousser au plus 21 000 tonnes d'eau.");
+  else if(nav.coule){dis("Trop chargé!","L'eau passe par-dessus bord et prend la place de l'air.")}
+  else if(n===0)dis("Un bloc à la fois.","Surveille la coque et le niveau de l'eau pendant le chargement.");
+  else if(n<6)dis("Le cargo s'enfonce.","Plus il est lourd, plus il doit repousser d'eau pour flotter.");
+  else if(n<8)dis("L'eau monte vers le pont.","Compare les deux barres. Combien de tonnes reste-t-il avant la limite?");
+  else dis("L'eau est presque au bord!","Le cargo flotte encore. Peut-il porter un autre bloc? Votez à main levée.");
+}
+function bougeCargo(dt){
+  if(nav.vol>=0){nav.vol+=dt/(calme?.5:1.5);if(nav.vol>=1){nav.vol=-1;nav.n++;nav.v+=26*MO;nav.coule=masse(nav.n)>MAXI;majCargo(false)}}
+  if(!nav.coule){nav.v+=((tirantDe(nav.n)-nav.d)*22-nav.v*5)*dt;nav.d+=nav.v*dt;return}
+  var bas=(FOND+16-WL)/ko;
+  nav.v+=((nav.d<84?14:62)-nav.v)*Math.min(1,dt*1.6);nav.d=Math.min(bas,nav.d+nav.v*dt);
+  var u=clamp((nav.d-84)/(bas-84),0,1);nav.r=Math.sin(u*PI)*-.16*MO;
+  if(nav.d<bas){if(Math.random()<dt*34)bulles.push({x:VW*.655+(Math.random()-.5)*270*ko,y:Math.max(WL+10,WL-(44-nav.d)*ko-30*ko),r:2+Math.random()*6,n:temps})}
+  else if(!nav.fini){
+    nav.fini=true;$("suite6").hidden=false;
+    dis("Trop chargé : il coule.","21 500 tonnes, c'est plus que les 21 000 tonnes d'eau que la coque peut repousser. Sur les vrais cargos, des marques peintes sur la coque montrent où arrêter, bien avant la limite.");
+    $("bilan").textContent="Maximum : 8 blocs. Notre prédiction : "+pred+(pred===8?". Bravo, c'est exact!":".");
+  }
+}
+function essai(){
+  objets=[nouvel(VW*.42,0),nouvel(VW*.68,1)];bulles=[];
+  $("attente").hidden=false;$("constat").hidden=true;$("suite3").disabled=true;
+  objets.forEach(function(o){o.ne=temps+1.2});
+}
+function majIndices(){
+  var n=Object.keys(trouves).length;$("compte").textContent="Indices : "+n+" sur 3";
+  $("suite1").disabled=n<3;$("cherche").hidden=n>=3;$("trouve").hidden=n<3;
+}
+function ecrisVotes(){var b=$("votes").querySelectorAll("b");for(var i=0;i<4;i++)b[i].textContent=votes[i]}
+function majForme(){
+  var f=forme($("forme").value/100),v=Math.round(f.vol/10)*10;
+  $("vEau").textContent=(v>=1000?Math.floor(v/1000)+" "+("00"+v%1000).slice(-3):v)+" g";
+  $("bEau").style.width=v/14+"%";
+  if(objets[0]&&etape===4)objets[0].f=f;
+}
+function texteForme(q){
+  var t={debut:["Fais flotter les 780 g d'acier.","Glisse le curseur pour changer la forme, puis mets l'acier à l'eau. Quel est le plus petit changement qui suffit?"],
+    boule:["Il coule.","Compare les deux barres : cette forme repousse trop peu d'eau. Change la forme et réessaie."],
+    plaque:["Même aplati, il coule.","La plaque est mince et large, mais elle ne retient pas d'air. Que pourrais-tu faire avec les bords?"],
+    presque:["Presque!","Les bords retiennent un peu d'air, mais pas encore assez. L'eau passe par-dessus."],
+    oui:["Il flotte!","Tu n'as pas enlevé un seul gramme d'acier. Compare les deux barres : qu'est-ce qui a changé?"]}[q];
+  $("titreF").textContent=t[0];$("texteF").textContent=t[1];
+}
+
+/* ---------- commandes ---------- */
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-va]"):null;if(b&&!b.disabled)vaA(+b.getAttribute("data-va"));
+});
+$("retour").onclick=function(){vaA(Math.max(0,etape-1))};
+$("relance").onclick=essai;
+$("moins").onclick=function(){pred=Math.max(0,pred-1);$("pred").textContent=pred};
+$("plus").onclick=function(){pred=Math.min(15,pred+1);$("pred").textContent=pred};
+$("debute").onclick=function(){prepare(false)};
+$("vide").onclick=function(){prepare(false)};
+$("ajoute").onclick=function(){if(nav.vol<0&&!nav.coule){nav.vol=0;$("ajoute").disabled=true}};
+$("efface").onclick=function(){votes=[0,0,0,0];ecrisVotes()};
+[].forEach.call($("votes").children,function(b,i){b.onclick=function(){votes[i]++;ecrisVotes()}});
+function reprend(){
+  var o=objets[0];if(!o||o.etat==="pend")return;
+  o.etat="pend";o.v=0;o.r=0;$("eau").textContent="Mettre à l'eau";
+}
+$("forme").oninput=function(){reprend();majForme()};
+$("eau").onclick=function(){
+  var o=objets[0];if(!o)return;
+  if(o.etat==="pend"){o.y=accroche();lache(o);$("eau").textContent="Sortir de l'eau"}else reprend();
+};
+$("prof").onclick=function(){$("dProf").showModal()};
+$("profX").onclick=function(){$("dProf").close()};
+/* Safari sur iPhone ne met pas une page en plein écran : pas de bouton qui ne ferait rien */
+if(!document.documentElement.requestFullscreen&&!document.documentElement.webkitRequestFullscreen)$("plein").hidden=true;
+$("plein").onclick=function(){
+  var d=document,el=d.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}
+  function non(){$("plein").textContent="Appuie sur F11";setTimeout(libelle,3500)}
+  if(!f){non();return}
+  try{var p=f.call(el);if(p&&p.catch)p.catch(non)}catch(_){non()}
+};
+function libelle(){$("plein").textContent=document.fullscreenElement||document.webkitFullscreenElement?"Quitter":"Plein écran"}
+document.addEventListener("fullscreenchange",libelle);document.addEventListener("webkitfullscreenchange",libelle);
+function pointe(e){vise=clamp(Math.atan2(e.clientY/S-lampeY(),e.clientX/S-LX),-.35,1.35);mainT=temps}
+cv.addEventListener("pointerdown",function(e){tient=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}pointe(e);cv.style.cursor="grabbing"});
+cv.addEventListener("pointermove",function(e){if(tient)pointe(e)});
+function lacheMain(){tient=false;cv.style.cursor="grab"}
+cv.addEventListener("pointerup",lacheMain);cv.addEventListener("pointercancel",lacheMain);
+cv.addEventListener("keydown",function(e){if(e.key.indexOf("Arrow")===0){e.preventDefault();touches[e.key]=true}});
+addEventListener("keyup",function(e){delete touches[e.key]});
+addEventListener("blur",function(){touches={}});
+
+/* ---------- à chaque image ---------- */
+function dansLumiere(x,y,r){
+  var dx=x-LX,dy=y-lampeY(),c=Math.cos(fais),s=Math.sin(fais),l=dx*c+dy*s;
+  return l>0&&Math.abs(dy*c-dx*s)<12+l*ouv+r*.3;
+}
+function avance(dt){
+  temps+=dt;
+  var k=(touches.ArrowDown||touches.ArrowRight?1:0)-(touches.ArrowUp||touches.ArrowLeft?1:0);
+  if(k){vise=clamp(vise+k*dt*.9,-.35,1.35);mainT=temps}
+  var but=.15;
+  if(etape===0||(etape===1&&mainT<0))vise=.5+Math.sin(temps*.45)*.38*MO;
+  if(etape>=2){
+    but=etape===4?.24:.34;
+    if(temps-mainT>3&&objets.length){var x=0,y=0;objets.forEach(function(o){x+=o.x/objets.length;y+=(o.y-30)/objets.length});vise=Math.atan2(y-lampeY(),x-LX)}
+  }
+  ouv+=(but-ouv)*Math.min(1,dt*3);fais+=(vise-fais)*Math.min(1,dt*(tient?14:4));
+  if(etape===1&&mainT>=0)indices().forEach(function(i){
+    if(dansLumiere(i.x,i.y,i.r))eclaire[i.id]=(eclaire[i.id]||0)+dt;
+    if(!trouves[i.id]&&eclaire[i.id]>.35){trouves[i.id]=temps;majIndices()}
+  });
+  if(etape===6)bougeCargo(dt);
+  objets.forEach(function(o){
+    var avant=o.etat;if(etape===3&&o.etat==="pend"&&temps>o.ne)lache(o);
+    bouge(o,dt);
+    if(etape===4&&avant!==o.etat){
+      if(o.etat==="flotte")o.fini=temps+1.1;
+      if(o.etat==="fond"){$("barres").hidden=false;texteForme(o.f.h>4?"presque":o.f.b>120?"plaque":"boule")}
+    }
+    if(etape===4&&o.etat==="flotte"&&o.fini&&temps>o.fini){
+      o.fini=0;$("barres").hidden=false;$("suite4").hidden=false;texteForme("oui");
+      if(!leve){if(!fonds.matin)peindreFond("matin");leve=true}
+    }
+  });
+  if(etape===3&&$("constat").hidden&&objets[0].etat==="fond"&&objets[1].etat==="flotte"){$("attente").hidden=true;$("constat").hidden=false;$("suite3").disabled=false}
+  if(leve&&aube<1)aube=Math.min(1,aube+dt/(calme?.4:3.2));
+  bulles=bulles.filter(function(b){b.y-=(38+b.r*7)*dt;return b.y>WL+6});
+  gouttes=gouttes.filter(function(q){q.vy+=520*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;return q.y<WL+4});
+}
+function vague(x){return WL+Math.sin(x*.021+temps*1.1)*2.6*MO+Math.sin(x*.047-temps*.8)*1.4*MO}
+function monde(g,m){
+  g.drawImage(fonds[m],0,0,VW,VH);MODE=m;
+  /* poissons */
+  for(var i=0;i<4;i++){
+    var sens=i%2?-1:1,L=VW-LX-240,x=LX+150+((temps*(9+i*3)*MO*sens+i*L*.31)%L+L)%L,y=lerp(WL+75,FOND-30,(i*.37+.12)%1)+Math.sin(temps+i)*5*MO,c=K(["#f2b33c","#ee8591","#f6ead0","#e4694a"][i]);
+    g.save();g.translate(x,y);g.scale(sens*.9,.9);rond(g,0,0,13,7,c);trace(g,[[-10,0],[-21,-8],[-18,0],[-21,8]]);plein(g,c);rond(g,7,-1.5,1.6,1.6,K("#2c2a3a"));arc(g,1,-5,-2,0,1,5,K("#2c2a3a"),1);g.restore();
+  }
+  pose(g,image("orignal",m,92,104,46,96,orignal),LX+64,WL-46,.92,Math.sin(temps*1.2)*.02*MO);
+  if(etape<2||etape===5||etape===7){
+    var b=Math.sin(temps*1.1)*2.4*MO;
+    pose(g,image("tronc",m,140,70,70,42,tronc),VW*.655-245*ko,WL+3-b,ko*.95,Math.sin(temps*.9)*.05*MO);
+    pose(g,image("boulon",m,76,50,32,25,boulon),VW*.56,FOND+10,ko*1.25,.35);
+    dessineCargo(g,m,5,tirantDe(5)+b,Math.sin(temps*.7)*.012*MO);
+  }
+  if(etape===6){
+    var bb=nav.coule?0:Math.sin(temps*1.1)*2*MO*(nav.n>7?.5:1);
+    dessineCargo(g,m,nav.n,nav.d+bb,nav.r+(nav.coule?0:Math.sin(temps*.7)*.01*MO));
+    if(nav.vol>=0){
+      var q=place(nav.n),bx=VW*.655+q[0]*ko,fin=WL-(44-nav.d)*ko+q[1]*ko,yb=lerp(118+34*ko,fin,ease(nav.vol)),ht=yb-34*ko;
+      trait(g,[[bx,80],[bx,ht-14]],K("#4a3340","#0a141c"),2);trait(g,[[bx-16*ko,ht],[bx,ht-14],[bx+16*ko,ht]],K("#4a3340","#0a141c"),1.8);rond(g,bx,ht-14,4,4,K("#e2a62c"));
+      pose(g,image("bloc"+nav.n,m,44,42,22,38,bloc(nav.n)),bx,yb,ko);
+    }
+  }
+  /* cordes de la grue */
+  objets.forEach(function(o){
+    if(o.etat!=="pend"){trait(g,[[o.x,80],[o.x,104]],K("#4a3340","#0a141c"),2);return}
+    var top=o.y-(o.f.h+o.f.T)*ko,ly=Math.max(98,top-30),lx=(o.f.b/2+o.f.dx)*ko;
+    trait(g,[[o.x,80],[o.x,ly]],K("#4a3340","#0a141c"),2);
+    trait(g,[[o.x-lx,top+4],[o.x,ly],[o.x+lx,top+4]],K("#4a3340","#0a141c"),1.8);rond(g,o.x,ly,4,4,K("#e2a62c"));
+  });
+  objets.forEach(function(o){if(o.etat!=="flotte")dessineAcier(g,o)});
+  bulles.forEach(function(q){g.beginPath();g.arc(q.x,q.y,q.r,0,TAU);bord(g,K("#e8f6ea","#7fa6aa"),1.6)});
+  /* l'eau passe devant ce qui est plongé */
+  g.beginPath();g.moveTo(0,VH);for(var x2=0;x2<=VW+16;x2+=16)g.lineTo(x2,vague(x2));g.lineTo(VW+16,VH);g.closePath();
+  g.globalAlpha=.3;plein(g,K("#2f9488","#10303c","#7cc8b8"));g.globalAlpha=1;
+  g.beginPath();for(x2=0;x2<=VW+16;x2+=16)g.lineTo(x2,vague(x2));bord(g,K("#e2f1d2","#4d7a84","#fbfdf0"),3.4);
+  g.beginPath();for(x2=0;x2<=VW;x2+=92){g.moveTo(x2+20,vague(x2+20)+13);g.quadraticCurveTo(x2+38,vague(x2)+17,x2+58,vague(x2+58)+12)}bord(g,K("#9fd2b4","#2f5864","#e6f6e4"),2);
+  objets.forEach(function(o){if(o.etat==="flotte")dessineAcier(g,o)});
+  gouttes.forEach(function(q){rond(g,q.x,q.y,q.r,q.r*1.2,K("#e8f6ea","#7fa6aa"))});
+  MODE="lamp";
+}
+function faisceau(g){
+  var c=Math.cos(fais),s=Math.sin(fais),ly=lampeY(),far=Math.hypot(VW,VH)*1.1,d,l;
+  function pt(d,k){l=9+d*ouv+Math.sin(d/47+k*2)*1.6;return[LX+c*d-s*l*k,ly+s*d+c*l*k]}
+  var p=[];for(d=0;d<far;d+=14)p.push(pt(d,-1));for(d=far;d>=0;d-=14)p.push(pt(d,1));
+  g.moveTo(p[0][0],p[0][1]);for(var i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);g.closePath();
+}
+function halo(g){g.moveTo(LX+48,lampeY());g.arc(LX,lampeY(),48,0,TAU)}
+function etiquette(g,i,age){
+  var t=Math.max(17,15/S),a=calme?1:clamp(age*4,0,1);
+  g.font="800 "+t+"px Nunito,sans-serif";var w=g.measureText(i.l[0]).width;g.font="600 "+t+"px Nunito,sans-serif";w=Math.max(w,g.measureText(i.l[1]).width)+t*1.4;
+  var h=t*3,x=clamp(i.tx,w/2+8,VW-w/2-8),y=Math.max(h/2+8,i.ty);
+  g.save();g.translate(x,y);g.rotate(-.02);g.scale(a,a);
+  trace(g,dechire([[-w/2+3,-h/2+5],[w/2+3,-h/2+5],[w/2+3,h/2+5],[-w/2+3,h/2+5]],1,hasard(7),12));plein(g,"rgba(8,20,30,.5)");
+  trace(g,dechire([[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]],1,hasard(7),12));plein(g,"#f6ebd2");
+  g.fillStyle="#2c2a3a";g.textAlign="center";g.textBaseline="middle";g.font="800 "+t+"px Nunito,sans-serif";g.fillText(i.l[0],0,-t*.62);g.font="600 "+t+"px Nunito,sans-serif";g.fillText(i.l[1],0,t*.68);g.restore();
+}
+function dessine(){
+  var g=X,k=S*DPR;g.setTransform(k,0,0,k,0,0);
+  if(aube<1){
+    monde(g,"nuit");
+    g.save();g.beginPath();faisceau(g);halo(g);g.clip();monde(g,"lamp");g.fillStyle="rgba(255,212,96,.1)";g.fillRect(0,0,VW,VH);g.restore();
+    g.save();g.beginPath();g.rect(0,0,VW,VH);g.arc(LX,lampeY(),48,0,TAU,true);g.clip();g.beginPath();faisceau(g);bord(g,"rgba(250,226,140,.75)",2.6);g.restore();
+    /* la lampe */
+    var ly=lampeY();g.fillStyle="#ffdc74";g.fillRect(LX-16,ly-15,32,30);rond(g,LX+Math.cos(fais)*5,ly,8,11,"#fff8d4");
+    [-16,-5,6,16].forEach(function(x){trait(g,[[LX+x,ly-15],[LX+x,ly+15]],"#2f4a52",1.8)});
+  }
+  if(aube>0){
+    var sx=VW*.45,r=ease(aube)*Math.hypot(VW,VH);
+    g.save();if(aube<1){g.beginPath();g.arc(sx,WL,r,0,TAU);g.clip()}
+    monde(g,"matin");g.restore();
+    if(aube<1){g.beginPath();g.arc(sx,WL,r,0,TAU);bord(g,"rgba(255,236,186,.85)",5)}
+  }
+  g.setTransform(1,0,0,1,0,0);g.drawImage(grain,0,0);g.setTransform(k,0,0,k,0,0);
+  if(etape===1||etape===5||etape===7)indices().forEach(function(i){if(etape>4?i.id!=="tronc":trouves[i.id])etiquette(g,i,etape>4?1:temps-trouves[i.id])});
+}
+var avant=0,change=false,minuterie=0;
+function image1(t){
+  requestAnimationFrame(image1);
+  if(change){change=false;var o=objets.map(function(q){return q.x/VW});dispose();objets.forEach(function(q,i){q.x=o[i]*VW;if(q.etat==="fond")q.y=FOND+18;else if(q.etat==="flotte")q.y=WL+q.f.tirant*ko})}
+  var dt=Math.min(.05,(t-avant)/1000||0);avant=t;avance(dt/2);avance(dt/2);dessine();
+}
+addEventListener("resize",function(){clearTimeout(minuterie);minuterie=setTimeout(function(){change=true},120)});
+dispose();vaA(0);requestAnimationFrame(image1);
+})();
+</script>
+</body>
+</html>
