@@ -324,8 +324,8 @@ button{cursor:pointer}
              sans concept, l'outil garde sa propre fiche
    but     : dans un groupe, quelques mots qui le distinguent des autres (sinon, « texte » est affiché)
    version : seulement pour un même outil offert à plusieurs niveaux : le même nom dans chacun les réunit sur une ligne
-   voyage  : seulement pour les voyages du professeur Ouïdire : une phrase courte. L'outil entre alors dans sa
-             section, en haut de la page ; déposer aussi l'image apercus/voyage-ID.webp (960 x 540)
+   voyage  : seulement pour les voyages du professeur Ouïdire : une phrase courte. L'outil quitte alors la liste de sa
+             matière et entre dans sa section, en haut de la page ; déposer aussi l'image apercus/voyage-ID.webp (960 x 540)
    jeu     : seulement pour les jeux de classe, à projeter et à jouer en équipes : le nombre d'équipes, comme "2 à 4 équipes".
              L'outil entre alors dans la section « Jeux de classe », sous les voyages ; il lui faut un aperçu filmé (liste FILMS)
    bureau  : seulement pour les outils de l'enseignant (gérer la classe, préparer, planifier, évaluer) : le texte de sa fiche. L'outil quitte
@@ -449,7 +449,7 @@ var OUTILS = [
   {id:"valcommun", nom:"Val-Commun", texte:"Une ville d'automne en 3D à explorer à pied ou en voiture. Dans chacun des 27 lieux, on devine quel gouvernement s'en occupe, puis on relève trois grands défis où ils doivent agir ensemble.", matiere:"sociales", sujet:"Citoyenneté", annees:[5], moments:["presenter","exercer"], mots:"paliers de gouvernement municipal provincial fédéral autochtone services responsabilités partagées ville quartier mairie carnet visite en classe", url:"val-commun/"},
   {id:"papier", nom:"Quartier de papier", texte:"On bâtit une ville en papier, pièce par pièce, puis on s'y promène. Des défis de plan, de repérage et de structures, et quatre saisons.", matiere:"sociales", sujet:"Géographie", annees:[1,2,3,4,5,6], moments:["presenter","exercer"], mots:"communauté quartier ville village construire plan carte légende coordonnées services maisons structures 3D défi saison", url:"quartier-de-papier/"},
   {id:"ville", nom:"La ville sur le réseau", texte:"Trier les sources d'énergie, alimenter une ville, puis la comparer à l'Ontario.", matiere:"sciences", sujet:"Énergie", concept:"energie", but:"Alimenter toute une ville", annees:[5,6], moments:["presenter","exercer"], mots:"renouvelable électricité éolienne solaire", url:"ville/"},
-  {id:"questionner", nom:"L'art de questionner", texte:"Un élève vient de répondre : que lui dis-tu? Douze scènes pour s'exercer, des phrases prêtes pour la classe et une fiche à préparer.", matiere:"maths", sujet:"Pour l'enseignant", annees:[1,2,3,4,5,6], moments:["preparer"], mots:"formation questionnement discussion question ouverte relance erreur silence temps d'attente rétroaction mathématiques discours débuts de phrase", url:"questionner/"},
+  {id:"questionner", bureau:"Un élève vient de répondre : que lui dis-tu? Douze scènes, de la 1re à la 6e année, pour t'exercer à relancer une discussion de mathématiques sans donner la réponse. Tu y trouves aussi des phrases prêtes pour la classe et une fiche pour préparer tes questions avant la leçon.", tache:"planifier", ouvrir:"Ouvrir l'outil", nom:"L'art de questionner", texte:"Un élève vient de répondre : que lui dis-tu? Douze scènes pour s'exercer, des phrases prêtes pour la classe et une fiche à préparer.", matiere:"maths", sujet:"Pour l'enseignant", annees:[1,2,3,4,5,6], moments:["preparer"], mots:"formation questionnement discussion question ouverte relance erreur silence temps d'attente rétroaction mathématiques discours débuts de phrase", url:"questionner/"},
   /* En attente d'une adresse : ils apparaîtront dès que « url » sera rempli. */
   {id:"criteres", nom:"Critères en clair", texte:"De l'intention d'apprentissage à des critères de réussite clairs, avec une banque d'exemples.", matiere:"toutes", sujet:"Enseignement explicite", annees:[1,2,3,4,5,6], moments:["preparer"], mots:"maternelle jardin attentes", url:""},
   {id:"petitetabli", nom:"Le Petit Établi", texte:"Les manipulatifs de maths des plus jeunes, dès la maternelle. Copeau le castor propose des missions.", matiere:"maths", sujet:"Manipulatifs", annees:[1,2,3], moments:["presenter","exercer"], mots:"jardin prématernelle PMJE jetons amis cadre à dix cubes emboîtables blocs base dix fractions formes trier solides mosaïque géoplan droite numérique grille de cent argent monnaie hasard roulette balance horloge capacité mesure", url:"petit-etabli/"},
@@ -731,7 +731,7 @@ function afficher(){
   Object.keys(MATIERES).forEach(function(k){if(ordre.indexOf(k) < 0 && k !== "toutes"){ordre.push(k);}}); ordre.push("toutes");
   var groupes = [], seuls = [];
   ordre.forEach(function(k){
-    var l = liste.filter(function(o){return o.matiere === k && !o.bureau && !o.jeu;});
+    var l = liste.filter(function(o){return o.matiere === k && !o.bureau && !o.jeu && !o.voyage;});
     if(l.length === 1 && k !== "toutes"){seuls.push(l[0]);}
     else if(l.length){groupes.push([k === "toutes" ? "Pour toute la classe" : MATIERES[k], l]);}
   });
@@ -783,7 +783,7 @@ $("annee").addEventListener("change",changer);
   var l = visibles.filter(function(o){return o.bureau;}); if(!l.length){return;}
   var TACHES = [["gerer","Gérer la classe"],["planifier","Préparer et planifier"],["evaluer","Évaluer"]];
   function dossier(o){
-    return "<article class='dossier'><img src='apercus/bureau-" + o.id + ".webp' alt='' width='1300' height='683' loading='lazy'><div><h4>" + o.nom + "</h4><p>" + o.bureau + "</p><p class='infos'>Toutes les matières, " + (o.niveaux || annees(o.annees)) + "</p>"
+    return "<article class='dossier'><img src='apercus/bureau-" + o.id + ".webp' alt='' width='1300' height='683' loading='lazy'><div><h4>" + o.nom + "</h4><p>" + o.bureau + "</p><p class='infos'>" + (o.matiere === "toutes" ? "Toutes les matières" : MATIERES[o.matiere]) + ", " + (o.niveaux || annees(o.annees)) + "</p>"
       + "<a class='ouvrir' target='_blank' rel='noopener' href='" + o.url + "'>" + (o.ouvrir || "Ouvrir l'outil") + "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M5 12h14M13 6l6 6-6 6'/></svg></a></div></article>";
   }
   /* Une tâche sans outil reste cachée : elle apparaîtra d'elle-même avec son premier outil. */
