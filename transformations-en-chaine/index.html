@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les transformations en chaîne</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="description" content="Leçon interactive de sciences de 5e année : on construit une chaîne d'énergie, on lance 1 000 grains et on les voit se transformer sans jamais se perdre.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f5f3fa,#141120);
+  --card:light-dark(#ffffff,#1f1a2e);
+  --ink:light-dark(#1d1838,#f1eefa);
+  --ink2:light-dark(#575273,#b9b3d1);
+  --line:light-dark(#e2ddef,#352f4d);
+  --soft:light-dark(#eeebf6,#29233d);
+  --nuit:#231b45;
+  --go:#e2502a; --ok:light-dark(#1b7a47,#52d48e); --warn:light-dark(#985700,#ffb347); --bad:light-dark(#b3261e,#ff7b72);
+  --mark:#ffd23f;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{font-size:clamp(15px,.55vw + 9px,21px)}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:Nunito,sans-serif;font-weight:700;line-height:1.5;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3,h4,.fd{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:4px solid var(--mark);outline-offset:3px}
+::selection{background:var(--mark);color:#1d1838}
+
+#top{flex:none;display:flex;align-items:center;gap:1rem;padding:.55rem 1.2rem;background:var(--nuit);color:#fff}
+#top h1{margin:0;font-size:1.9rem;font-weight:700;white-space:nowrap}
+#top p{margin:0;flex:1;font-size:.82rem;color:#cfc8ee;line-height:1.35}
+#top p b{color:#fff}
+nav{flex:none;display:flex;gap:.4rem;padding:.55rem 1.2rem 0;border-bottom:2px solid var(--line);overflow-x:auto;white-space:nowrap}
+.tab{min-height:54px;padding:0 1.15rem;border:2px solid transparent;border-bottom:0;border-radius:14px 14px 0 0;background:none;font-weight:900;font-size:1rem;cursor:pointer;color:var(--ink2);display:inline-flex;align-items:center;gap:.5rem}
+.tab[aria-selected=true]{background:var(--bg);border-color:var(--line);color:var(--ink);position:relative;top:2px}
+.tab .n{background:var(--go);color:#fff;border-radius:99px;padding:0 .55rem;font-size:.8rem;font-variant-numeric:tabular-nums}
+main{flex:1;overflow:auto}
+.panel{display:none;max-width:1800px;margin:0 auto;padding:1rem 1.2rem 1.4rem}
+.panel.on{display:block}
+.foot{flex:none;text-align:center;font-size:.78rem;color:var(--ink2);padding:.3rem}
+
+.b{min-height:54px;padding:0 1.1rem;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:900;font-size:1rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.5rem}
+.b svg{width:1.3rem;height:1.3rem;flex:none}
+.b:active{transform:translateY(2px)}
+.b[disabled]{opacity:.4;cursor:default}
+.b.go{background:var(--go);border-color:var(--go);color:#fff;font-size:1.15rem;min-height:60px}
+.b.main{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#top .b{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
+
+/* atelier */
+.lab{display:grid;grid-template-columns:minmax(270px,.72fr) minmax(0,2.3fr) minmax(270px,.78fr);grid-template-areas:"pal mid side";gap:1.1rem;align-items:start}
+.pal{grid-area:pal}.mid{grid-area:mid}.side{grid-area:side}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:.8rem}
+.pal h4{margin:.8rem 0 .1rem;font-size:1.2rem}
+.pal h4:first-child{margin-top:0}
+.pal .sous{margin:0 0 .4rem;font-size:.8rem;color:var(--ink2);line-height:1.3}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,12.5rem),1fr));gap:.35rem}
+.pc{min-height:56px;border:2px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;display:grid;grid-template-columns:2.3rem minmax(0,1fr);gap:0 .5rem;align-items:center;padding:.3rem .5rem;text-align:left;transition:opacity .2s,border-color .2s,box-shadow .2s}
+.pc svg{width:2.3rem;height:2.3rem;grid-row:1/3;background:#fff;border-radius:9px}
+.pc b{font-weight:900;font-size:.88rem;line-height:1.1}
+.pc span{font-size:.72rem;font-weight:800;color:var(--ink2);line-height:1.2}
+.pc i{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;margin-right:.15rem}
+.pc:active{transform:translateY(2px)}
+.pc.fit{border-color:var(--go);box-shadow:0 0 0 3px color-mix(in srgb,var(--go) 22%,transparent)}
+.pc.dim{opacity:.42}
+.pc.used{background:var(--soft)}
+.scene{padding:0;overflow-x:auto;overflow-y:hidden;background:var(--nuit);border-color:var(--nuit)}
+#cv{display:block;width:100%;min-width:640px;cursor:pointer;touch-action:manipulation}
+.ctrls{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.65rem}
+.ctrls .go{flex:1.5;min-width:14rem}
+.ctrls .b:not(.go){flex:1;min-width:8.5rem}
+.opts{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem;align-items:center}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.seg button{min-height:48px;padding:0 .9rem;border:0;background:var(--card);font-weight:900;cursor:pointer;color:var(--ink2)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.opts .lbl{font-size:.85rem;color:var(--ink2);font-weight:900}
+#pred{margin-top:.65rem;display:none;border:2px dashed var(--go);border-radius:16px;padding:.7rem .9rem;background:color-mix(in srgb,var(--go) 7%,var(--card))}
+#pred.on{display:block}
+#pred p{margin:0 0 .35rem;font-weight:900}
+#pred .rg{display:flex;gap:1rem;align-items:center}
+#pred input{flex:1;accent-color:var(--go);height:44px}
+#pred output{font:700 2rem/1 Fredoka,sans-serif;font-variant-numeric:tabular-nums;min-width:4.5ch;text-align:right}
+.msg{margin-top:.65rem;border-radius:16px;padding:.7rem 1rem;background:var(--card);border:2px solid var(--line);font-weight:800;line-height:1.45;min-height:3.2rem;text-wrap:pretty}
+.msg.warn{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--card))}
+.msg.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--card))}
+.recit{margin-top:.5rem}
+.recit p{margin:0;padding:.5rem 0;border-top:2px solid var(--line);line-height:1.5;text-wrap:pretty;animation:ap .5s both}
+.recit p.fin{font-weight:900;border-top:3px solid var(--ink)}
+.recit .n{font-variant-numeric:tabular-nums;font-weight:900}
+@keyframes ap{from{opacity:0;transform:translateY(6px)}}
+#suivi{margin-top:.7rem}
+#suivi .card{border-color:var(--mark);background:color-mix(in srgb,var(--mark) 12%,var(--card))}
+#suivi h4{margin:0 0 .5rem;font-size:1.2rem}
+#suivi .q{margin:0 0 .6rem;font-weight:900;font-size:1.05rem}
+.choix{display:grid;gap:.45rem}
+.choix button{min-height:54px;text-align:left;padding:.5rem .9rem;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800;cursor:pointer;line-height:1.3}
+.choix button.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card))}
+.choix button.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.choix button[disabled]{cursor:default}
+.fb{margin-top:.5rem;line-height:1.45}
+
+#cpt h3{margin:0;font-size:1.25rem}
+.big{display:flex;align-items:baseline;gap:.5rem;margin:.3rem 0 .5rem}
+.big b{font:700 3.2rem/1 Fredoka,sans-serif;font-variant-numeric:tabular-nums}
+.big span{font-weight:900;color:var(--ink2);line-height:1.2;font-size:.9rem}
+.bar{display:flex;height:2.1rem;border-radius:10px;overflow:hidden;background:var(--soft)}
+.bar i{display:block;height:100%;width:0;transition:width .15s linear}
+.rw{display:grid;grid-template-columns:1rem minmax(0,1fr) auto;gap:.55rem;align-items:center;padding:.35rem 0;border-top:2px solid var(--line);font-weight:800}
+.rw:first-of-type{margin-top:.5rem}
+.rw .sw{width:1rem;height:1rem;border-radius:50%}
+.rw b{font:600 1.45rem/1 Fredoka,sans-serif;font-variant-numeric:tabular-nums}
+.rw small{display:block;font-size:.76rem;color:var(--ink2)}
+.loi{margin:.55rem 0 0;font-size:.84rem;color:var(--ink2);line-height:1.4}
+.defis{margin-top:1rem}
+.defis h4{margin:0 0 .35rem;font-size:1.25rem}
+.df{display:flex;gap:.6rem;align-items:flex-start;padding:.42rem 0;border-top:2px solid var(--line);line-height:1.35;font-size:.92rem}
+.df .ck{width:1.55rem;height:1.55rem;border-radius:50%;border:2px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center}
+.df .ck svg{width:.95rem;height:.95rem;opacity:0}
+.df.ok{color:var(--ok)}
+.df.ok .ck{background:var(--ok);border-color:var(--ok)}
+.df.ok .ck svg{opacity:1}
+
+/* musée */
+.muse h2,.tri h2,.quiz h2{margin:.2rem 0 .3rem;font-size:2rem}
+.intro{margin:0 0 1rem;max-width:62rem;font-size:1.08rem;line-height:1.55;text-wrap:pretty}
+.mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:1rem}
+.fm{border-radius:20px;border:3px solid var(--c);background:var(--card);padding:1rem;display:grid;grid-template-columns:5rem minmax(0,1fr);gap:.4rem 1rem;align-content:start;cursor:pointer}
+.fm .ic{width:5rem;height:5rem;border-radius:16px;background:#fff;border:3px solid var(--c);padding:.3rem;grid-row:1/3}
+.fm h3{margin:0;font-size:1.3rem;color:var(--cd)}
+.tag{display:inline-block;font-size:.75rem;font-weight:900;padding:.1rem .6rem;border-radius:99px;background:var(--soft);margin-top:.25rem}
+.tag.st{background:var(--mark);color:#1d1838}
+.fm p{margin:0;grid-column:1/-1;line-height:1.5;text-wrap:pretty}
+.fm ul{margin:.1rem 0 0;padding-left:1.2rem;grid-column:1/-1;line-height:1.45}
+.fm .mais{grid-column:1/-1;font-size:.8rem;color:var(--ink2);font-weight:900;margin-top:.3rem}
+.note{max-width:62rem;margin-top:1.2rem;border-radius:16px;padding:.8rem 1.1rem;background:var(--soft);line-height:1.55;text-wrap:pretty}
+.note.loi2{background:color-mix(in srgb,var(--mark) 22%,var(--card))}
+@keyframes tourne{to{transform:rotate(360deg)}}
+@keyframes clign{50%{opacity:.35}}
+@keyframes saute{50%{transform:translateY(-6px)}}
+@keyframes pulse{50%{transform:scale(1.1)}}
+@keyframes ecrase{50%{transform:scaleY(.8)}}
+@keyframes vibre{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+.fm.on .ic g{transform-origin:30px 30px;animation:var(--a) 1s ease-in-out infinite}
+.fm.on .ic g.tourne{animation-duration:6s;animation-timing-function:linear}
+
+/* tri */
+.tri{max-width:60rem;margin:0 auto}
+.trip{display:flex;gap:.3rem;flex-wrap:wrap;margin-bottom:.8rem}
+.trip i{width:1.1rem;height:1.1rem;border-radius:50%;background:var(--soft);border:2px solid var(--line)}
+.trip i.ok{background:var(--ok);border-color:var(--ok)}
+.trip i.no{background:var(--bad);border-color:var(--bad)}
+.trip i.now{border-color:var(--ink)}
+.tcard{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:1.2rem;align-items:center;padding:1.2rem}
+.tcard svg{width:7.5rem;height:7.5rem;background:#fff;border-radius:20px;border:3px solid var(--line);padding:.4rem}
+.tcard .t{font:600 1.7rem/1.25 Fredoka,sans-serif;text-wrap:balance}
+.tbtns{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:.9rem}
+.tbtns .b{min-height:72px;font-size:1.15rem}
+.tbtns .b.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card))}
+.tbtns .b.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+#tfb{margin-top:.8rem;min-height:3rem;line-height:1.55;font-size:1.05rem}
+
+/* quiz */
+.quiz{max-width:56rem;margin:0 auto}
+.qhead{display:flex;justify-content:space-between;color:var(--ink2);font-weight:900;font-variant-numeric:tabular-nums}
+#qq{font:600 1.55rem/1.3 Fredoka,sans-serif;margin:.6rem 0 1rem;text-wrap:balance}
+#qnext{margin-top:.8rem}
+
+#toast{position:fixed;left:50%;top:1rem;transform:translateX(-50%);background:var(--ok);color:#fff;font-weight:900;padding:.6rem 1.2rem;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:20}
+#toast.on{opacity:1}
+#conf{position:fixed;inset:0;pointer-events:none;z-index:19;width:100%;height:100%}
+body.grand #top p,body.grand nav,body.grand .foot{display:none}
+
+@media (max-width:1150px){
+  .lab{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"mid mid" "pal side"}
+}
+@media (max-width:720px){
+  .lab{grid-template-columns:minmax(0,1fr);grid-template-areas:"mid" "pal" "side"}
+  #top p{display:none}
+  #top h1{font-size:1.4rem;white-space:normal}
+  .tcard{grid-template-columns:minmax(0,1fr)}
+  .tcard svg{width:5.5rem;height:5.5rem}
+  .tcard .t{font-size:1.3rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .fm.on .ic g{animation:none}
+  .recit p{animation:none}
+}
+</style>
+<link rel="stylesheet" href="../commun/declic.css?v=2">
+<style>/* Ajustements Déclic en classe */
+@media(max-width:720px){#bFull:not(#dc){font-size:0!important;gap:0!important;width:48px;min-width:48px;padding:0!important;flex:none}#bFull *{font-size:0}}
+nav .tab{flex:none}
+</style>
+</head>
+<body>
+<header id="top">
+  <h1>Les transformations en chaîne</h1>
+  <p><b>Sciences 5e · E2.1 à E2.4</b> · Les formes d’énergie, l’énergie emmagasinée, la conservation de l’énergie et la dissipation en chaleur, en lumière ou en son.</p>
+  <button class="b" id="bFull"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="fullLbl">Plein écran</span></button>
+</header>
+<nav role="tablist">
+  <button class="tab" role="tab" data-p="pAt" aria-selected="true">L’atelier <span class="n" id="nDef">0/8</span></button>
+  <button class="tab" role="tab" data-p="pMu" aria-selected="false">Le musée des 8 formes</button>
+  <button class="tab" role="tab" data-p="pTri" aria-selected="false">Emmagasinée ou en action?</button>
+  <button class="tab" role="tab" data-p="pQz" aria-selected="false">Je vérifie</button>
+</nav>
+<main>
+<section class="panel on" id="pAt">
+  <div class="lab">
+    <div class="pal card" id="pal"></div>
+    <div class="mid">
+      <div class="card scene"><canvas id="cv" aria-label="La machine : les grains d’énergie voyagent d’un appareil à l’autre"></canvas></div>
+      <div class="ctrls">
+        <button class="b go" id="bGo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg><span id="goLbl">Lancer les 1 000 grains</span></button>
+        <button class="b" id="bUndo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2"/></svg>Retirer la dernière</button>
+        <button class="b" id="bVide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>Vider</button>
+        <button class="b" id="bEx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span id="exLbl">Une machine toute prête</span></button>
+      </div>
+      <div class="opts">
+        <span class="lbl">Déroulement</span>
+        <span class="seg"><button id="mAuto" aria-pressed="true">D’un trait</button><button id="mPas" aria-pressed="false">Station par station</button></span>
+        <span class="lbl">Vitesse</span>
+        <span class="seg"><button id="vLent" aria-pressed="false">Lente</button><button id="vNorm" aria-pressed="true">Normale</button></span>
+      </div>
+      <div id="pred">
+        <p id="predQ">Avant de lancer&nbsp;: combien de grains arriveront au bout, prêts à servir?</p>
+        <div class="rg"><input type="range" id="predR" min="0" max="1000" step="10" value="500" aria-label="Ma prédiction"><output id="predV">500</output></div>
+      </div>
+      <div class="msg" id="msg"></div>
+      <div class="recit" id="recit"></div>
+      <div id="suivi"></div>
+    </div>
+    <div class="side">
+      <div class="card" id="cpt">
+        <h3>Le compteur de grains</h3>
+        <div class="big"><b id="vT">1 000</b><span>grains d’énergie<br>au total</span></div>
+        <div class="bar"><i id="sU"></i><i id="sH" style="background:#ff7a2f"></i><i id="sS" style="background:#9aa6c4"></i><i id="sL" style="background:#ffd23f"></i></div>
+        <div class="rw"><span class="sw" id="cU"></span><span id="lU">Encore utilisable<small id="fU">aucune source</small></span><b id="vU">0</b></div>
+        <div class="rw"><span class="sw" style="background:#ff7a2f"></span><span>Échappé en chaleur</span><b id="vH">0</b></div>
+        <div class="rw"><span class="sw" style="background:#9aa6c4"></span><span>Échappé en son</span><b id="vS">0</b></div>
+        <div class="rw"><span class="sw" style="background:#ffd23f"></span><span>Échappé en lumière</span><b id="vL">0</b></div>
+        <p class="loi">Aucun grain n’est créé, aucun n’est détruit. Ils changent seulement de forme&nbsp;: le total reste toujours à 1&nbsp;000.</p>
+      </div>
+      <div class="card defis" id="defis"></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="pMu">
+  <div class="muse">
+    <h2>Le musée des 8 formes d’énergie</h2>
+    <p class="intro">L’énergie, c’est ce qui permet de faire bouger, chauffer, éclairer ou faire du bruit. Certaines formes sont de l’énergie <b>en action</b>. D’autres sont de l’énergie <b>emmagasinée</b> (on dit aussi <b>potentielle</b>)&nbsp;: elle attend, prête à être transformée. Touche une vitrine pour la voir s’animer.</p>
+    <div class="mg" id="mg"></div>
+    <p class="note loi2"><b>La loi de la conservation de l’énergie.</b> L’énergie ne peut être ni créée ni détruite. Elle peut seulement être transformée d’une forme à une autre. À chaque transformation, une partie se dissipe dans l’environnement, le plus souvent en chaleur, parfois en lumière ou en son. Cette énergie n’est pas détruite&nbsp;: elle devient seulement très difficile à récupérer.</p>
+    <p class="note">Dans l’atelier, les rendements sont arrondis pour la classe, mais ils donnent le bon ordre de grandeur&nbsp;: un panneau solaire change environ le cinquième de la lumière reçue en électricité, une centrale hydroélectrique en récupère environ 90&nbsp;%, et une ampoule à incandescence change à peine 5&nbsp;% de l’électricité en lumière.</p>
+  </div>
+</section>
+
+<section class="panel" id="pTri">
+  <div class="tri">
+    <h2>Emmagasinée ou en action?</h2>
+    <p class="intro">Regarde la situation. L’énergie attend-elle, prête à servir (emmagasinée), ou est-elle en train d’agir (en action)? Votez en classe, puis touchez votre réponse.</p>
+    <div class="trip" id="trip"></div>
+    <div class="card"><div class="tcard"><span id="tic"></span><div class="t" id="tt"></div></div></div>
+    <div class="tbtns"><button class="b" id="tE">Emmagasinée</button><button class="b" id="tA">En action</button></div>
+    <div id="tfb"></div>
+    <button class="b main" id="tNext" style="display:none">Situation suivante</button>
+  </div>
+</section>
+
+<section class="panel" id="pQz">
+  <div class="quiz">
+    <h2>Je vérifie</h2>
+    <div class="qhead"><span id="qn"></span><span id="qs"></span></div>
+    <div id="qq"></div>
+    <div class="choix" id="qopts"></div>
+    <div class="fb" id="qfb"></div>
+    <button class="b main" id="qnext" style="display:none">Question suivante</button>
+  </div>
+</section>
+</main>
+<div class="foot">Outil conçu par M. Rodrigue Oligny, EAO · Déclic en classe</div>
+<div id="toast"></div>
+<canvas id="conf"></canvas>
+
+<script>
+var SOURCE = "<!DOCTYPE html>" + document.documentElement.outerHTML;
+(function(){
+function $(id){ return document.getElementById(id); }
+function qa(s){ return document.querySelectorAll(s); }
+var NB = String.fromCharCode(160), INK = "#1d1838";
+function fmt(n){ var e = String(Math.round(n)), o = ""; while (e.length > 3){ o = NB + e.slice(-3) + o; e = e.slice(0, -3); } return e + o; }
+function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+function melanger(a){ var i, j, t; for (i = a.length - 1; i > 0; i--){ j = Math.floor(Math.random() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+var calme = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- les formes d’énergie ---------- */
+var F = {
+  lum:{ n:"lumineuse", c:"#e0a614", d:"#7a5600", g:"#ffd23f" },
+  elec:{ n:"électrique", c:"#2563c4", d:"#1a4790", g:"#5aa9ff" },
+  chim:{ n:"chimique", c:"#2f8a4a", d:"#1f5f33", g:"#48d27a" },
+  grav:{ n:"gravitationnelle", c:"#0d8790", d:"#0a5f66", g:"#36d6dc" },
+  elas:{ n:"élastique", c:"#8a52b8", d:"#5f3585", g:"#c690ff" },
+  meca:{ n:"mécanique", c:"#c2386a", d:"#82243f", g:"#ff6aa0" },
+  ther:{ n:"thermique", c:"#d45a10", d:"#9a3b06", g:"#ff7a2f" },
+  son:{ n:"sonore", c:"#5d6b80", d:"#3d4859", g:"#9aa6c4" }
+};
+var STOCK = { chim:true, grav:true, elas:true };
+var DIS = { ther:"#ff7a2f", son:"#9aa6c4", lum:"#ffd23f" };
+
+/* ---------- les cartes ---------- */
+var C = [
+  { k:"soleil", r:"s", nom:"le Soleil", l:["Le Soleil"], o:"lum", p:"Le Soleil envoie", x:"Le Soleil rayonne de l’énergie lumineuse vers la Terre." },
+  { k:"vent", r:"s", nom:"le vent", l:["Le vent"], o:"meca", p:"Le vent apporte", x:"L’air en mouvement transporte de l’énergie mécanique." },
+  { k:"barrage", r:"s", nom:"l’eau du barrage", l:["L’eau", "du barrage"], o:"grav", p:"L’eau retenue en haut du barrage contient", x:"L’eau retenue en hauteur emmagasine de l’énergie potentielle gravitationnelle. Elle la libère en tombant." },
+  { k:"dejeuner", r:"s", nom:"le déjeuner", l:["Le déjeuner"], o:"chim", p:"Le déjeuner contient", x:"Les aliments emmagasinent de l’énergie chimique que le corps peut utiliser." },
+  { k:"essence", r:"s", nom:"l’essence", l:["L’essence"], o:"chim", p:"L’essence contient", x:"L’essence est un combustible fossile qui emmagasine de l’énergie chimique." },
+  { k:"ressort", r:"s", nom:"le ressort remonté", l:["Le ressort", "remonté"], o:"elas", p:"Le ressort remonté contient", x:"Quand on remonte un ressort, il emmagasine de l’énergie potentielle élastique." },
+  { k:"panneau", r:"t", nom:"le panneau solaire", l:["Le panneau", "solaire"], dans:"dans le panneau solaire", i:"lum", o:"elec", e:20, dp:{ ther:1 }, x:"Il transforme la lumière du Soleil en électricité. Il chauffe au soleil." },
+  { k:"eolienne", r:"t", nom:"l’éolienne", l:["L’éolienne"], dans:"dans l’éolienne", i:"meca", o:"elec", e:40, dp:{ ther:.8, son:.2 }, x:"Le vent fait tourner ses pales, et une génératrice produit de l’électricité. Elle chauffe un peu et fait du bruit." },
+  { k:"centrale", r:"t", nom:"la centrale hydroélectrique", l:["La centrale", "hydroélectrique"], dans:"dans la centrale hydroélectrique", i:"grav", o:"elec", e:90, dp:{ ther:.8, son:.2 }, x:"L’eau qui tombe fait tourner une turbine reliée à une génératrice. Il y en a plusieurs en Ontario, notamment aux chutes Niagara." },
+  { k:"batterie", r:"t", nom:"la batterie", l:["La batterie"], dans:"dans la batterie", i:"elec", o:"elec", e:90, dp:{ ther:1 }, ph:"Dans la batterie, l’énergie électrique est emmagasinée sous forme chimique, puis redonnée en énergie électrique", x:"Elle emmagasine l’énergie sous forme chimique pour la redonner plus tard, la nuit par exemple. Elle tiédit en se chargeant." },
+  { k:"muscles", r:"t", nom:"les muscles", l:["Les muscles"], dans:"dans les muscles", i:"chim", o:"meca", e:25, dp:{ ther:1 }, x:"Les muscles utilisent l’énergie chimique des aliments pour bouger. C’est pour ça qu’on a chaud quand on fait du sport." },
+  { k:"dynamo", r:"t", nom:"la dynamo", l:["La dynamo"], dans:"dans la dynamo", i:"meca", o:"elec", e:70, dp:{ ther:.85, son:.15 }, x:"Une petite génératrice qui tourne contre la roue d’un vélo et produit de l’électricité." },
+  { k:"moteur", r:"t", nom:"le moteur électrique", l:["Le moteur", "électrique"], dans:"dans le moteur électrique", i:"elec", o:"meca", e:80, dp:{ ther:.85, son:.15 }, x:"Il transforme l’électricité en mouvement. Il chauffe et ronronne en tournant." },
+  { k:"del", r:"u", nom:"la lampe DEL", l:["La lampe DEL"], dans:"dans la lampe DEL", i:"elec", o:"lum", e:40, dp:{ ther:1 }, x:"Une lampe à diode. Elle donne beaucoup de lumière et chauffe peu." },
+  { k:"ampoule", r:"u", nom:"l’ampoule à incandescence", l:["L’ampoule à", "incandescence"], dans:"dans l’ampoule à incandescence", i:"elec", o:"lum", e:5, dp:{ ther:1 }, x:"Un fil très chaud qui brille. Presque toute l’énergie devient de la chaleur." },
+  { k:"hp", r:"u", nom:"le haut-parleur", l:["Le haut-parleur"], dans:"dans le haut-parleur", i:"elec", o:"son", e:1, dp:{ ther:1 }, x:"Il fait vibrer l’air pour produire du son. Une toute petite partie de l’énergie devient du son." },
+  { k:"grillepain", r:"u", nom:"le grille-pain", l:["Le grille-pain"], dans:"dans le grille-pain", i:"elec", o:"ther", e:90, dp:{ lum:1 }, x:"Ici, la chaleur est justement ce qu’on veut. Ses fils rougissent&nbsp;: un peu d’énergie part en lumière." },
+  { k:"ventilo", r:"u", nom:"le ventilateur", l:["Le ventilateur"], dans:"dans le ventilateur", i:"elec", o:"meca", e:80, dp:{ ther:.85, son:.15 }, x:"Son moteur fait tourner les pales qui poussent l’air." },
+  { k:"velo", r:"u", nom:"le vélo", l:["Le vélo"], dans:"dans le vélo", i:"meca", o:"meca", e:90, dp:{ ther:.6, son:.4 }, ph:"Dans le vélo, l’énergie mécanique fait tourner la chaîne et les roues", x:"La chaîne et les roues transmettent le mouvement. Le frottement chauffe un peu et fait du bruit." },
+  { k:"auto", r:"u", nom:"la voiture à essence", l:["La voiture", "à essence"], dans:"dans la voiture à essence", i:"chim", o:"meca", e:25, dp:{ ther:.95, son:.05 }, x:"Son moteur brûle l’essence. Les trois quarts de l’énergie s’en vont en chaleur par le moteur et le tuyau d’échappement." },
+  { k:"jouet", r:"u", nom:"la voiture jouet", l:["La voiture", "jouet"], dans:"dans la voiture jouet", i:"elas", o:"meca", e:60, dp:{ ther:.7, son:.3 }, x:"Le ressort se détend et fait tourner les roues." }
+];
+function carte(k){ for (var i = 0; i < C.length; i++) if (C[i].k === k) return C[i]; return null; }
+
+/* ---------- les dessins ---------- */
+function ico(k){
+  var h = "", i, a;
+  if (k === "soleil"){ for (i = 0; i < 8; i++){ a = i * Math.PI / 4; h += "<path d='M" + (30 + Math.cos(a) * 18).toFixed(1) + " " + (30 + Math.sin(a) * 18).toFixed(1) + "L" + (30 + Math.cos(a) * 26).toFixed(1) + " " + (30 + Math.sin(a) * 26).toFixed(1) + "'/>"; } h += "<circle cx='30' cy='30' r='12' fill='#f3c33c'/>"; }
+  else if (k === "vent") h = "<path d='M6 20h30a7 7 0 1 0-7-7M6 32h40a7 7 0 1 1-7 7M6 44h22'/>";
+  else if (k === "barrage") h = "<path d='M3 22h16v28H3z' fill='#7cc3e8' stroke='none'/><path d='M16 52l5-38h12l6 38z' fill='#c9ccd2'/><path d='M39 46h18v6H39z' fill='#7cc3e8' stroke='none'/><path d='M3 52h54'/>";
+  else if (k === "dejeuner") h = "<path d='M30 20c-6-4-18-3-18 12 0 11 8 20 13 20 3 0 3-2 5-2s2 2 5 2c5 0 13-9 13-20 0-15-12-16-18-12z' fill='#e2574c'/><path d='M30 20c0-5 2-9 5-11'/><path d='M33 13c5-4 10-2 11 1-5 3-9 2-11-1z' fill='#3d9a52'/>";
+  else if (k === "essence") h = "<rect x='13' y='18' width='34' height='36' rx='4' fill='#d9473b'/><path d='M19 18v-7h14l6 7'/><path d='M21 28l18 16M39 28L21 44'/>";
+  else if (k === "ressort") h = "<path d='M30 4v6l13 4-26 6 26 6-26 6 26 6-26 6 13 4v8'/>";
+  else if (k === "panneau") h = "<path d='M7 42l10-28h36l-10 28z' fill='#2b4f86'/><path d='M12 28h36M25 14l-7 28M37 14l-7 28' stroke='#9ec3f0' stroke-width='2'/><path d='M30 42v12M22 54h16'/>";
+  else if (k === "eolienne") h = "<path d='M30 26l-3 28h6z' fill='#c9ccd2'/><g stroke-width='5'><path d='M30 26V5'/><path d='M30 26V5' transform='rotate(120 30 26)'/><path d='M30 26V5' transform='rotate(240 30 26)'/></g><circle cx='30' cy='26' r='4' fill='#fff'/><path d='M20 54h20'/>";
+  else if (k === "centrale") h = "<rect x='6' y='22' width='28' height='30' fill='#c9ccd2'/><path d='M34 42c6-4 10 4 16 0s8 3 8 3v7H34z' fill='#7cc3e8'/><circle cx='20' cy='37' r='8' fill='#fff'/><path d='M20 29v16M12 37h16' stroke-width='2'/><path d='M46 6l-7 11h7l-7 11' stroke='#2563c4'/>";
+  else if (k === "batterie") h = "<rect x='8' y='17' width='40' height='28' rx='4' fill='#fff'/><rect x='48' y='25' width='5' height='12' rx='1' fill='" + INK + "'/><rect x='12' y='21' width='20' height='20' rx='2' fill='#3d9a52' stroke='none'/><path d='M37 31h7M40.5 27.5v7'/>";
+  else if (k === "muscles") h = "<circle cx='35' cy='9' r='5' fill='" + INK + "'/><path d='M32 17l-6 17 10 6-4 13M26 34l-13 2M30 21l10 9 9-4M30 21l-11 2-4-6' stroke-width='4'/>";
+  else if (k === "dynamo") h = "<circle cx='24' cy='36' r='18'/><path d='M24 18v36M6 36h36M11 23l26 26M37 23L11 49' stroke-width='1.6'/><rect x='38' y='6' width='11' height='19' rx='3' fill='#2563c4' transform='rotate(35 43 15)'/>";
+  else if (k === "moteur") h = "<rect x='7' y='17' width='32' height='26' rx='5' fill='#c9ccd2'/><path d='M39 30h15' stroke-width='5'/><path d='M14 17v26M21 17v26M28 17v26' stroke-width='1.6'/><path d='M13 43v7h22v-7'/>";
+  else if (k === "del" || k === "ampoule"){ h = "<path d='M30 5a16 16 0 0 0-9 29c2 2 3 4 3 8h12c0-4 1-6 3-8A16 16 0 0 0 30 5z' fill='" + (k === "del" ? "#fff1b8" : "#ffd98a") + "'/><path d='M24 46h12M25 51h10M27 56h6'/>"; h += k === "del" ? "<rect x='25' y='18' width='10' height='9' rx='1.5' fill='#e0a614' stroke='none'/><path d='M27 27v8M33 27v8' stroke-width='1.6'/>" : "<path d='M24 34l3-10 3 7 3-7 3 10' stroke-width='2'/>"; }
+  else if (k === "hp") h = "<path d='M7 24h10l14-12v36L17 36H7z' fill='#c9ccd2'/><path d='M39 22c4 4 4 12 0 16M46 15c8 8 8 22 0 30'/>";
+  else if (k === "grillepain") h = "<path d='M17 12h9v14h-9zM32 10h9v16h-9z' fill='#e9b96e'/><rect x='7' y='24' width='46' height='26' rx='8' fill='#c9ccd2'/><path d='M15 33h30' stroke='#d45a10'/><path d='M53 35h4'/>";
+  else if (k === "ventilo") h = "<circle cx='30' cy='25' r='20' fill='#fff'/><g fill='#9ec3f0'><ellipse cx='30' cy='15' rx='5' ry='9'/><ellipse cx='30' cy='15' rx='5' ry='9' transform='rotate(120 30 25)'/><ellipse cx='30' cy='15' rx='5' ry='9' transform='rotate(240 30 25)'/></g><circle cx='30' cy='25' r='3' fill='" + INK + "'/><path d='M30 45v9M20 55h20'/>";
+  else if (k === "velo") h = "<circle cx='15' cy='40' r='11'/><circle cx='45' cy='40' r='11'/><path d='M15 40l10-16h14l6 16M25 24l8 16H15M37 17h7M31 17l2 7'/>";
+  else if (k === "auto") h = "<path d='M5 42v-9l8-2 8-11h19l10 11 6 2v9z' fill='#d9473b'/><path d='M24 22v9M22 31h26'/><circle cx='17' cy='43' r='6' fill='#fff'/><circle cx='43' cy='43' r='6' fill='#fff'/>";
+  else if (k === "jouet") h = "<path d='M9 46v-7l7-2 7-9h14l8 9 5 2v7z' fill='#8a52b8'/><circle cx='19' cy='47' r='5' fill='#fff'/><circle cx='41' cy='47' r='5' fill='#fff'/><path d='M30 28V18'/><path d='M30 18c-8-1-10-8-5-10s5 6 5 10c0-4 0-12 5-10s3 9-5 10z' fill='#fff'/>";
+  else if (k === "eclair") h = "<path d='M34 4L14 34h14l-4 22 22-32H32z' fill='#2563c4'/>";
+  else if (k === "flamme") h = "<path d='M30 6c3 10 16 16 16 30a16 16 0 0 1-32 0c0-8 5-12 8-16 1 6 4 8 6 8-2-8 0-16 2-22z' fill='#f08a3c'/><path d='M30 34c3 4 6 6 6 11a6 6 0 0 1-12 0c0-4 3-6 6-11z' fill='#ffd36b'/>";
+  else if (k === "arc") h = "<path d='M20 5c20 10 20 40 0 50'/><path d='M20 5L20 55' stroke-width='1.6'/><path d='M8 30h42M44 25l6 5-6 5' stroke='#c2386a'/>";
+  else if (k === "pile") h = "<rect x='20' y='12' width='20' height='42' rx='4' fill='#fff'/><rect x='26' y='6' width='8' height='6' rx='1' fill='" + INK + "'/><rect x='20' y='12' width='20' height='16' rx='4' fill='#3d9a52'/><path d='M27 40h6M30 37v6'/>";
+  else if (k === "traineau") h = "<path d='M2 54c18 0 20-34 34-34h22v34z' fill='#e8eef7'/><path d='M30 18h18M30 12l2 6M46 12l-2 6M28 18c0 0 1-6 4-6h12' stroke='#c2386a'/>";
+  else if (k === "bois") h = "<circle cx='18' cy='44' r='10' fill='#c8925a'/><circle cx='42' cy='44' r='10' fill='#c8925a'/><circle cx='30' cy='24' r='10' fill='#c8925a'/><circle cx='18' cy='44' r='4'/><circle cx='42' cy='44' r='4'/><circle cx='30' cy='24' r='4'/>";
+  return "<g fill='none' stroke='" + INK + "' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'>" + h + "</g>";
+}
+function icoSvg(k, cl){ return "<svg viewBox='0 0 60 60' aria-hidden='true'" + (cl ? " class='" + cl + "'" : "") + ">" + ico(k) + "</svg>"; }
+var IMG = {};
+function img(k){
+  if (!IMG[k]){ var im = new Image(); im.onload = function(){ besoin = true; }; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'>" + ico(k) + "</svg>"); IMG[k] = im; }
+  return IMG[k];
+}
+
+/* ---------- le modèle ---------- */
+var DEPART = 1000;
+var S = { ch:[], run:false, fini:false, mode:"auto", vit:1, b:99, faits:[false, false, false, false, false, false, false, false], nRun:0, predTouche:false, ex:0 };
+function etapes(){
+  var st = [], i, c, inp, ut, d, h, s, l, H = 0, So = 0, L = 0;
+  for (i = 0; i < S.ch.length; i++){
+    c = carte(S.ch[i]);
+    if (i === 0){ st.push({ c:c, inp:0, out:DEPART, f:c.o, d:0, h:0, s:0, l:0, H:0, So:0, L:0 }); continue; }
+    inp = st[i - 1].out; ut = Math.round(inp * c.e / 100); d = inp - ut;
+    h = Math.round(d * (c.dp.ther || 0)); s = Math.round(d * (c.dp.son || 0)); if (h + s > d) s = d - h; l = d - h - s;
+    H += h; So += s; L += l;
+    st.push({ c:c, inp:inp, out:ut, f:c.o, d:d, h:h, s:s, l:l, H:H, So:So, L:L });
+  }
+  return st;
+}
+function attendu(){
+  if (!S.ch.length) return "source";
+  var last = carte(S.ch[S.ch.length - 1]);
+  if (last.r === "u") return "fin";
+  if (S.ch.length >= 5) return "plein";
+  return last.o;
+}
+function complete(){ return S.ch.length >= 2 && carte(S.ch[S.ch.length - 1]).r === "u"; }
+
+/* ---------- la scène ---------- */
+var W = 1200, H = 600, TY = 300, TH = 150, TW = 160, RY = 375;
+var cv = $("cv"), cx2 = cv.getContext("2d"), dpr = 1, besoin = true;
+function nbCases(){ var n = S.ch.length; if (complete() || n >= 5) return Math.max(n, 1); return n + 1; }
+function cxi(i){ var m = nbCases(); return (5 - m) * 120 + 120 + i * 240; }
+function taille(){
+  var w = cv.clientWidth || 800;
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.style.height = Math.round(w * H / W) + "px";
+  cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+  besoin = true;
+}
+var GR = [], ST = [], PILE = [], ARR = 0, VU = [], CNT = { u:0, h:0, s:0, l:0 };
+function preparer(){
+  ST = etapes(); GR = []; PILE = []; ARR = 0; VU = [];
+  var n = ST.length, fates = [], i, k, e;
+  for (i = 0; i < n; i++){ PILE.push(0); VU.push(false); }
+  for (i = 1; i < n; i++){ e = ST[i];
+    for (k = 0; k < e.h; k++) fates.push([i, "ther"]);
+    for (k = 0; k < e.s; k++) fates.push([i, "son"]);
+    for (k = 0; k < e.l; k++) fates.push([i, "lum"]);
+  }
+  while (fates.length < DEPART) fates.push([n - 1, ""]);
+  melanger(fates);
+  for (k = 0; k < DEPART; k++){
+    GR.push({ x:cxi(0) + 70, oy:(Math.random() - .5) * 36, d:k / DEPART * 1.5 + Math.random() * .05, ph:0, nx:1, fin:fates[k][0], typ:fates[k][1], sp:.85 + Math.random() * .3, jit:Math.random() * 54, t:0, sx:0, sy:0, kx:0, slot:-1, w:Math.random() * 6.28 });
+  }
+}
+function pileXY(i, slot){ var col = slot % 42, row = Math.floor(slot / 42); return [cxi(i) - 100 + col * 4.8 + 2.4, 176 - row * 4.8 - 2.4]; }
+function bez(a, b, c, t){ var u = 1 - t; return u * u * a + 2 * u * t * b + t * t * c; }
+
+function avancer(dt){
+  var n = ST.length, i, g, v = 300 * S.vit, nx, capX, tous = true, p;
+  for (i = 0; i < GR.length; i++){
+    g = GR[i];
+    if (g.ph === 0){ g.d -= dt * S.vit; if (g.d <= 0) g.ph = 1; tous = false; continue; }
+    if (g.ph === 1){
+      tous = false;
+      nx = g.x + v * g.sp * dt;
+      if (S.b <= g.nx && S.b < n){ capX = cxi(S.b) - 92 - g.jit; if (nx > capX) nx = Math.max(g.x, capX); }
+      g.x = nx;
+      while (g.ph === 1 && g.x >= cxi(g.nx)){
+        if (!VU[g.nx]){ VU[g.nx] = true; ajouterRecit(g.nx); }
+        if (g.nx === g.fin){
+          if (g.typ){ g.ph = 2; g.t = 0; g.slot = PILE[g.fin]++; g.sx = cxi(g.fin) + (Math.random() - .5) * 70; g.sy = TY + 20; g.kx = g.sx + (Math.random() - .5) * 90; }
+          else { g.ph = 4; ARR++; }
+        } else g.nx++;
+      }
+      continue;
+    }
+    if (g.ph === 2){ tous = false; g.t += dt * S.vit / 1.2; if (g.t >= 1){ g.t = 1; g.ph = 3; } }
+  }
+  if (tous) terminer();
+}
+function compter(){
+  var i, g, c = { u:0, h:0, s:0, l:0 };
+  for (i = 0; i < GR.length; i++){ g = GR[i];
+    if (g.ph >= 2 && g.ph <= 3){ if (g.typ === "ther") c.h++; else if (g.typ === "son") c.s++; else c.l++; }
+    else c.u++;
+  }
+  CNT = c;
+}
+
+function rr(x, y, w, h, r){ var c = cx2; c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function texte(s, x, y, o){ var c = cx2; o = o || {}; c.font = (o.w || 800) + " " + (o.s || 17) + "px " + (o.f || "Nunito, sans-serif"); c.fillStyle = o.c || "#fff"; c.textAlign = o.a || "center"; c.textBaseline = "alphabetic"; c.fillText(s, x, y); }
+function effet(f, x, y, k, t){
+  var c = cx2, i, a, gr;
+  if (k <= .01) return;
+  c.save();
+  if (f === "lum"){ gr = c.createRadialGradient(x, y, 10, x, y, 140); gr.addColorStop(0, "rgba(255,226,90," + (.75 * k) + ")"); gr.addColorStop(1, "rgba(255,226,90,0)"); c.fillStyle = gr; c.fillRect(x - 150, y - 150, 300, 300); }
+  else if (f === "ther"){ c.strokeStyle = "rgba(255,122,47," + k + ")"; c.lineWidth = 4; c.lineCap = "round"; for (i = -1; i <= 1; i++){ c.beginPath(); for (a = 0; a <= 40; a += 2){ c.lineTo(x + i * 34 + Math.sin(a / 6 + t * 6 + i) * 6, TY - 6 - a); } c.stroke(); } gr = c.createRadialGradient(x, y, 10, x, y, 130); gr.addColorStop(0, "rgba(255,110,40," + (.45 * k) + ")"); gr.addColorStop(1, "rgba(255,110,40,0)"); c.fillStyle = gr; c.fillRect(x - 140, y - 140, 280, 280); }
+  else if (f === "son"){ c.strokeStyle = "rgba(190,200,230," + k + ")"; c.lineWidth = 4; c.lineCap = "round"; for (i = 0; i < 3; i++){ a = (t * 1.2 + i / 3) % 1; c.globalAlpha = 1 - a; c.beginPath(); c.arc(x + 70, y, 14 + a * 50, -.7, .7); c.stroke(); } }
+  else if (f === "meca"){ c.strokeStyle = "rgba(255,106,160," + k + ")"; c.lineWidth = 5; c.setLineDash([14, 12]); c.lineDashOffset = -t * 80; c.beginPath(); c.arc(x, y, 98, 0, 6.29); c.stroke(); }
+  else if (f === "elec"){ c.strokeStyle = "rgba(110,180,255," + k + ")"; c.lineWidth = 3; c.lineJoin = "round"; for (i = 0; i < 4; i++){ a = i * 1.57 + Math.floor(t * 8) * .7; var r1 = 86, r2 = 104; c.beginPath(); c.moveTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); c.lineTo(x + Math.cos(a + .08) * (r1 + 10), y + Math.sin(a + .08) * (r1 + 10)); c.lineTo(x + Math.cos(a - .05) * (r1 + 12), y + Math.sin(a - .05) * (r1 + 12)); c.lineTo(x + Math.cos(a + .04) * r2, y + Math.sin(a + .04) * r2); c.stroke(); } }
+  else { gr = c.createRadialGradient(x, y, 10, x, y, 120); gr.addColorStop(0, F[f].g); gr.addColorStop(1, "rgba(0,0,0,0)"); c.globalAlpha = .45 * k; c.fillStyle = gr; c.fillRect(x - 130, y - 130, 260, 260); }
+  c.restore();
+}
+function dessiner(t){
+  var c = cx2, n = S.ch.length, m = nbCases(), i, j, g, x, y, cc, at, ok = complete(), act, f, p, e, col;
+  c.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  var bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#1d1640"); bg.addColorStop(1, "#33266a"); c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  c.fillStyle = "rgba(255,255,255,.05)"; for (x = 20; x < W; x += 40) for (y = 210; y < H; y += 40) c.fillRect(x, y, 2, 2);
+  /* le tube de l’environnement */
+  rr(24, 18, W - 48, 172, 26); c.fillStyle = "rgba(255,255,255,.06)"; c.fill(); c.lineWidth = 3; c.strokeStyle = "rgba(255,255,255,.32)"; c.stroke();
+  c.fillStyle = "rgba(255,255,255,.18)"; rr(40, 28, 10, 150, 5); c.fill();
+  texte("L’ENVIRONNEMENT · l’air et la pièce autour des appareils", W / 2, 46, { s:16, w:800, c:"rgba(255,255,255,.7)" });
+  /* les rails */
+  for (i = 0; i < m - 1; i++){
+    x = cxi(i) + TW / 2; p = cxi(i + 1) - TW / 2;
+    if (i + 1 < n){ col = F[ST.length === n && ST[i] ? ST[i].f : carte(S.ch[i]).o].g; rr(x - 4, RY - 17, p - x + 8, 34, 12); c.fillStyle = "rgba(255,255,255,.07)"; c.fill(); c.strokeStyle = col; c.globalAlpha = .5; c.lineWidth = 2; c.stroke(); c.globalAlpha = 1; }
+    else { c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 5; c.setLineDash([3, 11]); c.lineCap = "round"; c.beginPath(); c.moveTo(x + 6, RY); c.lineTo(p - 6, RY); c.stroke(); c.setLineDash([]); }
+  }
+  /* activité des stations */
+  var A = []; for (j = 0; j < n; j++) A.push(0);
+  if (S.run) for (i = 0; i < GR.length; i++){ g = GR[i]; if (g.ph === 1){ j = g.nx - 1; if (g.x - cxi(j) < 130 && j >= 0) A[j]++; if (cxi(g.nx) - g.x < 60 && g.nx < n) A[g.nx]++; } }
+  for (j = 0; j < n; j++){
+    cc = carte(S.ch[j]);
+    if (S.run) act = Math.min(1, A[j] / 70);
+    else act = 0;
+    if (j === n - 1 && ok && (S.fini || (S.run && ARR > 0))) act = Math.max(act, .25 + .75 * Math.sqrt(ARR / DEPART));
+    if (!S.run && !S.fini && j === 0) act = .35;
+    effet(cc.o, cxi(j), RY, act, t);
+  }
+  /* les grains en route et qui s’échappent */
+  for (i = 0; i < GR.length; i++){
+    g = GR[i];
+    if (g.ph === 1){
+      x = g.x; j = g.nx - 1;
+      if (Math.abs(x - cxi(j)) < TW / 2 + 2 || Math.abs(x - cxi(g.nx)) < TW / 2 + 2) continue;
+      c.fillStyle = F[ST[j].f].g; c.beginPath(); c.arc(x, RY + g.oy * .38, 3.6, 0, 6.29); c.fill();
+    } else if (g.ph === 2){
+      p = pileXY(g.fin, g.slot);
+      x = bez(g.sx, g.kx, p[0], g.t) + Math.sin(g.w + g.t * 9) * 4 * (1 - g.t); y = bez(g.sy, 215, p[1], g.t);
+      c.fillStyle = DIS[g.typ]; c.globalAlpha = .55 + .45 * g.t; c.beginPath(); c.arc(x, y, 3.2, 0, 6.29); c.fill(); c.globalAlpha = 1;
+    } else if (g.ph === 3){
+      p = pileXY(g.fin, g.slot); c.fillStyle = DIS[g.typ]; c.fillRect(p[0] - 1.9, p[1] - 1.9, 3.8, 3.8);
+    }
+  }
+  /* les stations */
+  if (!n){
+    texte("Choisis une source d’énergie dans la palette", W / 2, 260, { s:26, w:900, c:"rgba(255,255,255,.85)" });
+    texte("Le Soleil, le vent, l’eau d’un barrage, un déjeuner…", W / 2, 292, { s:18, w:700, c:"rgba(255,255,255,.55)" });
+  }
+  for (j = 0; j < m; j++){
+    x = cxi(j);
+    if (j >= n){
+      at = attendu();
+      rr(x - TW / 2, TY, TW, TH, 18); c.setLineDash([9, 8]); c.lineWidth = 3; c.strokeStyle = "rgba(255,255,255,.5)"; c.stroke(); c.setLineDash([]);
+      c.strokeStyle = "rgba(255,255,255,.6)"; c.lineWidth = 5; c.lineCap = "round"; c.beginPath(); c.moveTo(x, TY + 38); c.lineTo(x, TY + 74); c.moveTo(x - 18, TY + 56); c.lineTo(x + 18, TY + 56); c.stroke();
+      if (at === "source") texte("une source", x, TY + 112, { s:17, c:"rgba(255,255,255,.75)" });
+      else if (F[at]){ texte("reçoit l’énergie", x, TY + 104, { s:16, c:"rgba(255,255,255,.75)" }); texte(F[at].n, x, TY + 128, { s:18, w:900, c:F[at].g }); }
+      continue;
+    }
+    cc = carte(S.ch[j]);
+    rr(x - TW / 2, TY, TW, TH, 18); c.fillStyle = cc.r === "s" ? "#fff2d4" : cc.r === "u" ? "#dfeafc" : "#ffffff"; c.fill(); c.lineWidth = 4; c.strokeStyle = F[cc.o].g; c.stroke();
+    if (img(cc.k).complete) c.drawImage(img(cc.k), x - 46, TY + 14, 92, 92);
+    texte(cc.r === "s" ? "SOURCE" : cc.r === "u" ? "UTILISATION" : "TRANSFORMATEUR", x, TY + 134, { s:12, w:900, c:"#5a5478" });
+    for (i = 0; i < cc.l.length; i++) texte(cc.l[i], x, TY + TH + 28 + i * 21, { s:18, w:900 });
+    y = TY + TH + 28 + cc.l.length * 21 + 6;
+    c.fillStyle = F[cc.o].g; c.beginPath(); c.arc(x - 62, y - 6, 6, 0, 6.29); c.fill();
+    texte("donne : " + F[cc.o].n, x - 52, y, { s:15, w:800, c:F[cc.o].g, a:"start" });
+    if (S.fini && j >= 1 && ST[j]){
+      e = ST[j];
+      if (e.d) texte("− " + fmt(e.d), x, 238, { s:24, w:900, c:"#ffb07a", f:"Fredoka, sans-serif" });
+      texte(cc.e + " % utile", x, 268, { s:16, w:800, c:"rgba(255,255,255,.8)" });
+    }
+    if (j === n - 1 && ok && (S.run || S.fini) && ARR > 0){
+      rr(x - 80, 548, 160, 36, 18); c.fillStyle = F[cc.o].g; c.fill();
+      texte(fmt(ARR) + " utiles", x, 573, { s:20, w:900, c:"#1d1838" });
+    }
+  }
+}
+var tPrec = 0, horloge = 0;
+function boucle(ts){
+  var dt = tPrec ? Math.min(.05, (ts - tPrec) / 1000) : 0; tPrec = ts; horloge += dt;
+  if (S.run){ avancer(dt); compter(); afficherCpt(); besoin = true; }
+  if ($("pAt").classList.contains("on") && (besoin || S.run || S.fini || !calme)){ dessiner(horloge); besoin = false; }
+  requestAnimationFrame(boucle);
+}
+
+/* ---------- le compteur ---------- */
+function afficherCpt(){
+  var c = CNT, st = ST.length ? ST : etapes(), fo;
+  $("vU").textContent = fmt(c.u); $("vH").textContent = fmt(c.h); $("vS").textContent = fmt(c.s); $("vL").textContent = fmt(c.l);
+  $("vT").textContent = fmt(c.u + c.h + c.s + c.l);
+  fo = !st.length ? null : (S.fini ? st[st.length - 1].f : (S.run ? null : st[0].f));
+  $("fU").textContent = !st.length ? "aucune source" : S.fini ? "au bout : énergie " + F[fo].n : S.run ? "en route dans la machine" : "dans la source : énergie " + F[fo].n;
+  var col = fo ? F[fo].g : "#b9b3d1";
+  $("cU").style.background = col; $("sU").style.background = col;
+  var T = Math.max(1, c.u + c.h + c.s + c.l);
+  $("sU").style.width = (100 * c.u / T) + "%"; $("sH").style.width = (100 * c.h / T) + "%"; $("sS").style.width = (100 * c.s / T) + "%"; $("sL").style.width = (100 * c.l / T) + "%";
+}
+function cptRepos(){ CNT = { u:S.ch.length ? DEPART : 0, h:0, s:0, l:0 }; afficherCpt(); }
+
+/* ---------- les phrases ---------- */
+function msg(h, cl){ var m = $("msg"); m.innerHTML = h; m.className = "msg" + (cl ? " " + cl : ""); }
+function enE(f){ return "d’énergie " + F[f].n; }
+function phraseDiss(e){
+  var p = [];
+  if (e.h) p.push(fmt(e.h) + " en chaleur"); if (e.s) p.push(fmt(e.s) + " en son"); if (e.l) p.push(fmt(e.l) + " en lumière");
+  if (p.length === 1) return " s’échappent" + p[0].slice(fmt(e.d).length);
+  return " s’échappent (" + p.join(", ") + ")";
+}
+function phrase(j){
+  var e = ST[j], c = e.c, s;
+  if (j === 0) return c.p + " <span class='n'>" + fmt(DEPART) + "</span> grains " + enE(c.o) + (STOCK[c.o] ? " emmagasinée" : "") + ".";
+  s = c.ph ? c.ph : cap(c.dans) + ", l’énergie " + F[c.i].n + " devient de l’énergie " + F[c.o].n;
+  return s + "&nbsp;: <span class='n'>" + fmt(e.out) + "</span> grains " + (c.r === "u" ? "servent vraiment" : "continuent") + " et <span class='n'>" + fmt(e.d) + "</span>" + phraseDiss(e) + " dans l’environnement.";
+}
+function phraseFin(){
+  var e = ST[ST.length - 1], d = DEPART - e.out, sur;
+  sur = e.H >= e.So && e.H >= e.L ? "surtout en chaleur" : e.L >= e.So ? "surtout en lumière" : "surtout en son";
+  return "Au bout de la machine, <span class='n'>" + fmt(e.out) + "</span> grains " + enE(e.f) + " servent vraiment. Les <span class='n'>" + fmt(d) + "</span> autres ne sont pas perdus&nbsp;: ils sont dans l’environnement, " + sur + ". <span class='n'>" + fmt(e.out) + " + " + fmt(d) + " = " + fmt(DEPART) + "</span>. Rien n’a disparu&nbsp;: l’énergie a changé de forme.";
+}
+function ajouterRecit(j){
+  var p = document.createElement("p"); p.innerHTML = phrase(j); $("recit").appendChild(p);
+  if (S.mode === "pas" && S.run && j < ST.length - 1) msg("Les grains attendent avant " + ST[j + 1].c.nom + ". Que va-t-il se passer là-dedans? Discutez, puis touchez «&nbsp;Station suivante&nbsp;».");
+}
+
+/* ---------- construire ---------- */
+function reset(){ S.run = false; S.fini = false; GR = []; ST = etapes(); ARR = 0; $("recit").innerHTML = ""; $("suivi").innerHTML = ""; cptRepos(); marquerPalette(); predAff(); besoin = true; garder(); }
+function ajouter(k, btn){
+  if (S.run) return;
+  var c = carte(k), a = attendu(), err = "";
+  if (a === "plein") err = "La machine a déjà 5 stations. Retire la dernière pour la changer.";
+  else if (a === "fin") err = "La machine se termine déjà par une utilisation. Retire la dernière carte pour la changer, ou lance les grains.";
+  else if (a === "source"){ if (c.r !== "s") err = "Une machine commence toujours par une <b>source d’énergie</b>&nbsp;: le Soleil, le vent, l’eau du barrage, un aliment…"; }
+  else if (c.r === "s") err = "Une source ne reçoit pas d’énergie&nbsp;: elle commence la machine. Ici, il faut une carte qui reçoit de l’énergie " + F[a].n + ".";
+  else if (c.i !== a) err = "<b>" + cap(c.nom) + " ne peut pas suivre.</b> Cette carte a besoin " + enE(c.i) + ", mais la station précédente donne de l’énergie " + F[a].n + ".";
+  if (err){ msg(err, "warn"); if (btn && btn.animate && !calme) btn.animate([{ transform:"translateX(-8px)" }, { transform:"translateX(6px)" }, { transform:"translateX(0)" }], { duration:350 }); return; }
+  S.ch.push(k); reset();
+  if (c.r === "u") msg("La machine est complète. Fais ta prédiction, puis lance les 1&nbsp;000 grains.", "ok");
+  else if (S.ch.length >= 5) msg("La machine a 5 stations, mais elle ne se termine pas par une utilisation. Retire la dernière carte.", "warn");
+  else msg(cap(c.nom) + " donne de l’énergie <b style='color:" + F[c.o].c + "'>" + F[c.o].n + "</b>. Les cartes qui peuvent suivre sont encadrées dans la palette.");
+}
+function retirer(){ if (S.run || !S.ch.length) return; S.ch.pop(); reset(); msg(S.ch.length ? "Carte retirée. Il faut une carte qui reçoit de l’énergie " + F[carte(S.ch[S.ch.length - 1]).o].n + "." : "Choisis une source d’énergie pour commencer."); }
+function vider(){ if (S.run) return; S.ch = []; reset(); msg("Choisis une source d’énergie pour commencer."); }
+var EX = [
+  [["soleil", "panneau", "batterie", "del"], "La lampe de jardin solaire&nbsp;: le jour, le panneau charge la batterie; la nuit, la batterie allume la lampe."],
+  [["dejeuner", "muscles", "dynamo", "del"], "Le phare du vélo&nbsp;: ton déjeuner fait travailler tes muscles, et la dynamo allume le phare."],
+  [["barrage", "centrale", "grillepain"], "Des rôties grâce à l’eau d’un barrage de l’Ontario."],
+  [["vent", "eolienne", "batterie", "moteur", "velo"], "Un vélo électrique dont la batterie est rechargée par le vent."],
+  [["essence", "auto"], "Une voiture à essence. Où vont les trois quarts des grains?"]
+];
+function exemple(){ if (S.run) return; var e = EX[S.ex % EX.length]; S.ex++; S.ch = e[0].slice(); reset(); msg(e[1] + " Fais ta prédiction, puis lance les grains.", "ok"); $("exLbl").textContent = "Une autre machine"; }
+function marquerPalette(){
+  var bs = qa(".pc"), i, k, c, a = attendu(), ok;
+  for (i = 0; i < bs.length; i++){
+    k = bs[i].getAttribute("data-k"); c = carte(k);
+    ok = a === "source" ? c.r === "s" : (F[a] ? c.r !== "s" && c.i === a : false);
+    bs[i].classList.toggle("fit", ok); bs[i].classList.toggle("dim", !ok); bs[i].classList.toggle("used", S.ch.indexOf(k) !== -1);
+  }
+}
+function boutons(on){ var ids = ["bUndo", "bVide", "bEx"], i; for (i = 0; i < ids.length; i++) $(ids[i]).disabled = !on; }
+function predAff(){ var ok = complete() && !S.run && !S.fini; $("pred").classList.toggle("on", ok); if (ok){ var f = carte(S.ch[S.ch.length - 1]).o; $("predQ").innerHTML = "Avant de lancer&nbsp;: combien des 1&nbsp;000 grains arriveront au bout en énergie <b style='color:" + F[f].c + "'>" + F[f].n + "</b> qui sert vraiment?"; } }
+function lancer(){
+  if (S.run && S.mode === "pas"){ suivante(); return; }
+  if (S.run) return;
+  if (!complete()){ msg(S.ch.length ? "Termine la machine par une <b>utilisation</b> (une lampe, un vélo, un grille-pain…) avant de lancer les grains." : "Construis d’abord une machine&nbsp;: une source, des transformateurs, puis une utilisation.", "warn"); return; }
+  if (S.fini){ var keep = S.ch.slice(); S.ch = keep; }
+  $("recit").innerHTML = ""; $("suivi").innerHTML = "";
+  S.fini = false; preparer(); S.run = true; S.b = S.mode === "pas" ? 1 : 99; S.pred = parseInt($("predR").value, 10);
+  VU[0] = true; ajouterRecit(0);
+  predAff(); boutons(false);
+  $("goLbl").textContent = S.mode === "pas" ? "Station suivante" : "Les grains voyagent…";
+  $("bGo").disabled = S.mode !== "pas";
+  if (S.mode !== "pas") msg("Suis les grains des yeux. Regarde de quelle station ils s’échappent le plus.");
+  else msg("Les grains sortent de la source et attendent avant " + ST[1].c.nom + ". Que va-t-il se passer là-dedans? Discutez, puis touchez «&nbsp;Station suivante&nbsp;».");
+  if (window.innerWidth < 1150 && cv.scrollIntoView) cv.scrollIntoView({ behavior:calme ? "auto" : "smooth", block:"start" });
+}
+function suivante(){
+  var n = ST.length;
+  S.b++;
+  if (S.b >= n){ S.b = 99; $("goLbl").textContent = "Les grains voyagent…"; $("bGo").disabled = true; msg("Dernière station&nbsp;: regarde combien de grains arrivent au bout."); }
+}
+function terminer(){
+  if (!S.run) return;
+  S.run = false; S.fini = true; S.nRun++; compter(); afficherCpt(); boutons(true);
+  $("bGo").disabled = false; $("goLbl").textContent = "Relancer les 1 000 grains";
+  var e = ST[ST.length - 1], p = document.createElement("p"); p.className = "fin"; p.innerHTML = phraseFin(); $("recit").appendChild(p);
+  var m = "Le compteur est resté à 1&nbsp;000 du début à la fin.";
+  if (S.predTouche){ var ec = Math.abs(S.pred - e.out); m = "Tu avais prédit <b>" + fmt(S.pred) + "</b>, et <b>" + fmt(e.out) + "</b> grains sont arrivés au bout. " + (ec <= 50 ? "Superbe prédiction!" : ec <= 150 ? "Pas loin!" : "Surprenant, non?") + " " + m; }
+  msg(m + " Touche une station pour relire ce qui s’y passe.", "ok");
+  suivi(); verifierDefis(e);
+  besoin = true; garder();
+}
+
+/* ---------- la question de lecture ---------- */
+function suivi(){
+  var n = ST.length, type = S.nRun % 3, q, o = [], r, i, mx = 1, e = ST[n - 1], h;
+  if (type === 0 && n < 3) type = 1;
+  if (type === 0){
+    for (i = 2; i < n; i++) if (ST[i].d > ST[mx].d) mx = i;
+    q = "Quelle station a laissé échapper le plus de grains?";
+    for (i = 1; i < n; i++) o.push([cap(ST[i].c.nom), i === mx]);
+    o = melanger(o).slice(0, 3); r = false; for (i = 0; i < o.length; i++) if (o[i][1]) r = true;
+    if (!r){ o[2] = [cap(ST[mx].c.nom), true]; melanger(o); }
+    h = "Regarde le tube de l’environnement&nbsp;: la plus grosse pile est au-dessus " + (ST[mx].c.nom.indexOf("le ") === 0 ? "du " + ST[mx].c.nom.slice(3) : ST[mx].c.nom.indexOf("les ") === 0 ? "des " + ST[mx].c.nom.slice(4) : "de " + ST[mx].c.nom) + ", avec " + fmt(ST[mx].d) + " grains.";
+  } else if (type === 1){
+    q = "Combien de grains d’énergie y a-t-il en tout, maintenant que la machine a fini?";
+    o = melanger([[fmt(DEPART), true], [fmt(e.out), false], [fmt(DEPART - e.out), false]]);
+    if (e.out === DEPART - e.out) o = melanger([[fmt(DEPART), true], [fmt(e.out), false], ["0", false]]);
+    h = "Toujours 1&nbsp;000&nbsp;: " + fmt(e.out) + " utiles + " + fmt(DEPART - e.out) + " dans l’environnement. C’est la loi de la conservation de l’énergie.";
+  } else {
+    q = "Les " + fmt(DEPART - e.out) + " grains qui ne sont pas arrivés au bout ont-ils disparu?";
+    o = melanger([["Non. Ils sont dans l’environnement, surtout sous forme de chaleur.", true], ["Oui. Les appareils les ont détruits.", false], ["Non. Ils sont restés coincés dans les fils.", false]]);
+    h = "Ils se sont dissipés dans l’air et la pièce autour des appareils. On ne peut presque plus s’en servir, mais ils existent encore.";
+  }
+  var html = "<div class='card'><h4>As-tu bien observé?</h4><p class='q'>" + q + "</p><div class='choix'>";
+  for (i = 0; i < o.length; i++) html += "<button data-ok='" + (o[i][1] ? 1 : 0) + "'>" + o[i][0] + "</button>";
+  html += "</div><div class='fb' id='sfb'></div></div>";
+  $("suivi").innerHTML = html;
+  var bs = $("suivi").querySelectorAll("button");
+  for (i = 0; i < bs.length; i++) bs[i].onclick = function(){
+    var k, bon = this.getAttribute("data-ok") === "1";
+    for (k = 0; k < bs.length; k++){ bs[k].disabled = true; if (bs[k].getAttribute("data-ok") === "1") bs[k].classList.add("good"); }
+    if (!bon) this.classList.add("bad");
+    $("sfb").innerHTML = "<b style='color:var(" + (bon ? "--ok" : "--warn") + ")'>" + (bon ? "Bien vu. " : "Regarde encore. ") + "</b>" + h;
+  };
+}
+
+/* ---------- toucher une station ---------- */
+cv.addEventListener("click", function(ev){
+  if (S.run) return;
+  var r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) * W / r.width, y = (ev.clientY - r.top) * H / r.height, j, c;
+  for (j = 0; j < S.ch.length; j++){
+    if (Math.abs(x - cxi(j)) < TW / 2 + 10 && y > TY - 10 && y < H){
+      c = carte(S.ch[j]);
+      if (S.fini && ST[j]) msg("<b>" + cap(c.nom) + ".</b> " + phrase(j));
+      else msg("<b>" + cap(c.nom) + ".</b> " + c.x);
+      return;
+    }
+  }
+});
+
+/* ---------- défis ---------- */
+function aC(k){ return S.ch.indexOf(k) !== -1; }
+function der(){ return S.ch[S.ch.length - 1]; }
+var DEFIS = [
+  { t:"Allume une lampe avec l’énergie du Soleil.", ok:function(e){ return S.ch[0] === "soleil" && (der() === "del" || der() === "ampoule"); } },
+  { t:"Garde l’énergie du vent pour allumer une lampe la nuit.", ok:function(e){ return S.ch[0] === "vent" && aC("batterie") && (der() === "del" || der() === "ampoule"); } },
+  { t:"Fais briller une lampe avec au moins 300 grains de lumière utile.", ok:function(e){ return e.f === "lum" && e.out >= 300; } },
+  { t:"Trouve une utilisation où la chaleur est justement l’énergie utile.", ok:function(e){ return der() === "grillepain"; } },
+  { t:"Construis une machine de 5 stations.", ok:function(e){ return S.ch.length === 5; } },
+  { t:"Fais une machine où au moins 700 grains servent au bout.", ok:function(e){ return e.out >= 700; } },
+  { t:"Fais une machine où moins de 10 grains servent au bout.", ok:function(e){ return e.out < 10; } },
+  { t:"Prédis le résultat à 50 grains près.", ok:function(e){ return S.predTouche && Math.abs(S.pred - e.out) <= 50; } }
+];
+var CK = "<svg viewBox='0 0 24 24' fill='none' stroke='#fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12l5 5 9-10'/></svg>";
+function rendreDefis(){
+  var h = "<h4>Missions</h4>", i, n = 0;
+  for (i = 0; i < DEFIS.length; i++){ if (S.faits[i]) n++; h += "<div class='df" + (S.faits[i] ? " ok" : "") + "'><span class='ck'>" + CK + "</span><span>" + DEFIS[i].t + "</span></div>"; }
+  $("defis").innerHTML = h; $("nDef").textContent = n + "/" + DEFIS.length;
+}
+function verifierDefis(e){
+  var i, nv = 0;
+  for (i = 0; i < DEFIS.length; i++) if (!S.faits[i] && DEFIS[i].ok(e)){ S.faits[i] = true; nv++; }
+  if (nv){ rendreDefis(); toast(nv > 1 ? nv + " missions réussies!" : "Mission réussie!"); confettis(); }
+}
+var toastT = null;
+function toast(t){ var el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(function(){ el.classList.remove("on"); }, 2600); }
+var cf = $("conf"), cg = cf.getContext("2d"), parts = [], cfOn = false;
+function confettis(){
+  if (calme) return;
+  cf.width = window.innerWidth; cf.height = window.innerHeight;
+  var cols = ["#5aa9ff", "#ffd23f", "#ff7a2f", "#48d27a", "#ff6aa0", "#c690ff"], i;
+  for (i = 0; i < 150; i++) parts.push({ x:cf.width / 2 + (Math.random() - .5) * 240, y:cf.height * .35, vx:(Math.random() - .5) * 16, vy:-Math.random() * 15 - 4, r:Math.random() * 6, c:cols[i % 6], s:6 + Math.random() * 6, life:0 });
+  if (!cfOn){ cfOn = true; requestAnimationFrame(cfLoop); }
+}
+function cfLoop(){
+  cg.clearRect(0, 0, cf.width, cf.height);
+  for (var i = parts.length - 1; i >= 0; i--){ var p = parts[i]; p.vy += .45; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += .15; p.life++;
+    cg.save(); cg.translate(p.x, p.y); cg.rotate(p.r); cg.fillStyle = p.c; cg.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cg.restore();
+    if (p.y > cf.height + 20 || p.life > 240) parts.splice(i, 1); }
+  if (parts.length) requestAnimationFrame(cfLoop); else { cfOn = false; cg.clearRect(0, 0, cf.width, cf.height); }
+}
+
+/* ---------- la palette ---------- */
+function rendrePalette(){
+  var G = [["s", "Les sources", "Là où l’énergie commence."], ["t", "Les transformateurs", "Ils changent l’énergie d’une forme à une autre."], ["u", "Les utilisations", "Elles terminent la machine."]], h = "", gi, i, c, fm;
+  for (gi = 0; gi < 3; gi++){
+    h += "<h4>" + G[gi][1] + "</h4><p class='sous'>" + G[gi][2] + "</p><div class='pg'>";
+    for (i = 0; i < C.length; i++){ c = C[i]; if (c.r !== G[gi][0]) continue;
+      fm = c.r === "s" ? "donne <i style='background:" + F[c.o].c + "'></i>" + F[c.o].n : "<i style='background:" + F[c.i].c + "'></i>" + F[c.i].n + " → <i style='background:" + F[c.o].c + "'></i>" + F[c.o].n;
+      h += "<button class='pc' data-k='" + c.k + "'>" + icoSvg(c.k) + "<b>" + c.l.join(" ") + "</b><span>" + fm + "</span></button>"; }
+    h += "</div>";
+  }
+  $("pal").innerHTML = h;
+  var bs = qa(".pc"); for (i = 0; i < bs.length; i++) bs[i].onclick = function(){ ajouter(this.getAttribute("data-k"), this); };
+}
+
+/* ---------- le musée ---------- */
+var FORMES = [
+  ["lum", "soleil", "L’énergie lumineuse", false, "tourne", "Aussi appelée énergie rayonnante. C’est la lumière du Soleil, d’une lampe ou d’un écran. Elle voyage même dans le vide de l’espace.", ["l’écran de la tablette", "la lampe de poche", "le soleil qui entre par la fenêtre"]],
+  ["elec", "eclair", "L’énergie électrique", false, "clign", "Elle circule dans les fils et fait fonctionner la plupart des appareils de la maison.", ["le chargeur du téléphone", "le réfrigérateur", "le fil de la lampe"]],
+  ["meca", "velo", "L’énergie mécanique", false, "vibre", "L’énergie du mouvement&nbsp;: tout ce qui bouge en a.", ["un ballon lancé", "les roues de l’autobus", "le vent qui fait bouger les arbres"]],
+  ["ther", "flamme", "L’énergie thermique", false, "pulse", "La chaleur. Le four et le grille-pain la produisent exprès. Presque tous les appareils en produisent aussi sans le vouloir.", ["le four", "le radiateur", "un chocolat chaud"]],
+  ["son", "hp", "L’énergie sonore", false, "pulse", "Le son est une vibration de l’air. La musique, la voix et le bruit d’un moteur transportent un peu d’énergie.", ["la cloche de l’école", "ta voix", "la tondeuse du voisin"]],
+  ["chim", "dejeuner", "L’énergie chimique", true, "saute", "Une énergie emmagasinée dans les aliments, l’essence, le bois et les piles. Elle attend d’être libérée.", ["ta collation", "le bois du poêle", "une pile neuve"]],
+  ["grav", "barrage", "L’énergie potentielle gravitationnelle", true, "saute", "Une énergie emmagasinée par un objet placé en hauteur. Elle se libère quand l’objet descend.", ["l’eau d’un barrage", "une pomme dans l’arbre", "toi, en haut de la glissoire"]],
+  ["elas", "ressort", "L’énergie potentielle élastique", true, "ecrase", "Une énergie emmagasinée dans un objet étiré ou comprimé. Elle se libère quand l’objet reprend sa forme.", ["un élastique étiré", "un trampoline enfoncé", "un arc bandé"]]
+];
+function rendreMusee(){
+  var h = "", i, f;
+  for (i = 0; i < FORMES.length; i++){ f = FORMES[i];
+    h += "<div class='fm' tabindex='0' style='--c:" + F[f[0]].c + ";--cd:" + F[f[0]].d + ";--a:" + f[4] + "'><span class='ic'>" + icoSvg(f[1]) + "</span><div><h3>" + f[2] + "</h3><span class='tag" + (f[3] ? " st" : "") + "'>" + (f[3] ? "emmagasinée (potentielle)" : "en action") + "</span></div><p>" + f[5] + "</p><div class='mais'>Où la trouves-tu?</div><ul><li>" + f[6].join("</li><li>") + "</li></ul></div>";
+  }
+  $("mg").innerHTML = h;
+  var fs = qa(".fm"), k;
+  for (i = 0; i < fs.length; i++){
+    (function(el, an){ var g = el.querySelector(".ic g"); if (an === "tourne") g.classList.add("tourne"); })(fs[i], FORMES[i][4]);
+    fs[i].onclick = function(){ this.classList.toggle("on"); };
+    fs[i].onmouseenter = function(){ this.classList.add("on"); };
+    fs[i].onkeydown = function(ev){ if (ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); this.classList.toggle("on"); } };
+  }
+}
+
+/* ---------- le tri ---------- */
+var TRI = [
+  ["pile", "Une pile neuve rangée dans le tiroir", true, "chim", "Elle garde de l’énergie chimique. Elle la libérera en énergie électrique quand on mettra la pile dans un appareil."],
+  ["arc", "Un arc bandé, la flèche prête à partir", true, "elas", "La corde tendue emmagasine de l’énergie potentielle élastique. En se détendant, elle la transforme en énergie mécanique&nbsp;: la flèche file."],
+  ["barrage", "L’eau retenue tout en haut d’un barrage", true, "grav", "L’eau en hauteur emmagasine de l’énergie potentielle gravitationnelle. En tombant, elle fera tourner une turbine."],
+  ["dejeuner", "Une pomme dans ta boîte à lunch", true, "chim", "La pomme emmagasine de l’énergie chimique. Ton corps la transformera en mouvement et en chaleur."],
+  ["traineau", "Un traîneau immobile en haut de la côte", true, "grav", "En hauteur, le traîneau emmagasine de l’énergie potentielle gravitationnelle. En descendant, elle devient de l’énergie mécanique."],
+  ["bois", "Le bois cordé à côté du poêle", true, "chim", "Le bois emmagasine de l’énergie chimique. En brûlant, il la libère en chaleur et en lumière."],
+  ["ressort", "Le ressort d’un jouet qu’on vient de remonter", true, "elas", "Le ressort comprimé emmagasine de l’énergie potentielle élastique. En se détendant, il fera rouler le jouet."],
+  ["del", "Une lampe DEL allumée", false, "lum", "La lampe est en train de transformer de l’énergie électrique en énergie lumineuse."],
+  ["ventilo", "Les pales d’un ventilateur qui tournent", false, "meca", "Les pales bougent&nbsp;: c’est de l’énergie mécanique en action."],
+  ["hp", "La musique qui sort d’un haut-parleur", false, "son", "Le haut-parleur fait vibrer l’air&nbsp;: c’est de l’énergie sonore en action."],
+  ["grillepain", "Les fils rouges d’un grille-pain qui chauffe", false, "ther", "Les fils dégagent de la chaleur&nbsp;: c’est de l’énergie thermique en action, et un peu de lumière."],
+  ["eclair", "Le courant qui circule dans le fil d’une lampe", false, "elec", "Le courant circule en ce moment&nbsp;: c’est de l’énergie électrique en action."]
+];
+var tOrd = [], tI = 0, tRes = [];
+function triDebut(){ var i; tOrd = []; for (i = 0; i < TRI.length; i++) tOrd.push(i); melanger(tOrd); tI = 0; tRes = []; triMontrer(); }
+function triPoints(){ var h = "", i; for (i = 0; i < TRI.length; i++) h += "<i class='" + (tRes[i] === true ? "ok" : tRes[i] === false ? "no" : i === tI ? "now" : "") + "'></i>"; $("trip").innerHTML = h; }
+function triMontrer(){
+  var it = TRI[tOrd[tI]];
+  $("tic").innerHTML = icoSvg(it[0]); $("tt").textContent = it[1]; $("tfb").innerHTML = ""; $("tNext").style.display = "none";
+  $("tE").disabled = false; $("tA").disabled = false; $("tE").className = "b"; $("tA").className = "b";
+  triPoints();
+}
+function triRep(emm){
+  var it = TRI[tOrd[tI]], bon = emm === it[2];
+  tRes[tI] = bon; $("tE").disabled = true; $("tA").disabled = true;
+  (it[2] ? $("tE") : $("tA")).className = "b good"; if (!bon) (emm ? $("tE") : $("tA")).className = "b bad";
+  $("tfb").innerHTML = "<b style='color:var(" + (bon ? "--ok" : "--warn") + ")'>" + (bon ? "Oui! " : "Pas tout à fait. ") + "</b>" + (it[2] ? "C’est de l’énergie emmagasinée&nbsp;: " : "C’est de l’énergie en action&nbsp;: ") + "<b style='color:" + F[it[3]].c + "'>énergie " + (it[3] === "grav" || it[3] === "elas" ? "potentielle " : "") + F[it[3]].n + "</b>. " + it[4];
+  triPoints();
+  var n = 0, i; for (i = 0; i < tRes.length; i++) if (tRes[i]) n++;
+  $("tNext").textContent = tI < TRI.length - 1 ? "Situation suivante" : "Résultat : " + n + " sur " + TRI.length + " · Recommencer";
+  $("tNext").style.display = "";
+  if (tI === TRI.length - 1 && n >= 10) confettis();
+}
+$("tE").onclick = function(){ triRep(true); };
+$("tA").onclick = function(){ triRep(false); };
+$("tNext").onclick = function(){ if (tI < TRI.length - 1){ tI++; triMontrer(); } else triDebut(); };
+
+/* ---------- le quiz ---------- */
+var QUIZ = [
+  { q:"Que dit la loi de la conservation de l’énergie?", o:["L’énergie ne peut être ni créée ni détruite, seulement transformée", "Une bonne machine peut créer de l’énergie", "L’énergie disparaît quand on éteint une lampe"], e:"Dans l’atelier, peu importe la machine, le compteur reste toujours à 1&nbsp;000 grains." },
+  { q:"Dans un panneau solaire, l’énergie lumineuse devient de l’énergie…", o:["électrique", "chimique", "sonore"], e:"Le panneau solaire transforme la lumière en électricité. Le reste de l’énergie reçue le réchauffe." },
+  { q:"À la fin d’une chaîne, où est passée l’énergie qui n’est pas utile?", o:["Dans l’environnement, surtout sous forme de chaleur", "Elle a été détruite", "Elle est restée coincée dans les fils"], e:"Elle s’est dissipée à chaque station, surtout en chaleur, parfois en son ou en lumière. Elle existe encore, mais on ne peut presque plus s’en servir." },
+  { q:"Quelle énergie est emmagasinée dans l’eau retenue en haut d’un barrage?", o:["L’énergie potentielle gravitationnelle", "L’énergie sonore", "L’énergie lumineuse"], e:"L’eau placée en hauteur emmagasine de l’énergie. En tombant, elle fait tourner la turbine de la centrale." },
+  { q:"Sous quelle forme une batterie garde-t-elle l’énergie?", o:["Chimique", "Sonore", "Thermique"], e:"La batterie emmagasine l’énergie sous forme chimique, puis la redonne en énergie électrique quand on en a besoin." },
+  { q:"Pourquoi la lampe DEL est-elle un meilleur choix que l’ampoule à incandescence?", o:["Une plus grande part de l’électricité devient de la lumière, et moins se dissipe en chaleur", "Elle crée de l’énergie", "Elle n’a pas besoin d’énergie"], e:"Avec la même électricité, la lampe DEL donne environ huit fois plus de lumière. L’ampoule à incandescence sert surtout… de petit chauffage." },
+  { q:"Un téléphone qui se charge devient tiède. Pourquoi?", o:["Une partie de l’énergie électrique se dissipe en chaleur", "Le téléphone fabrique de l’énergie", "L’énergie est détruite dans le chargeur"], e:"Aucune transformation n’est parfaite&nbsp;: une partie de l’énergie se dissipe toujours, ici sous forme de chaleur." },
+  { q:"Quand tu pédales, quelle transformation se produit dans tes muscles?", o:["L’énergie chimique des aliments devient de l’énergie mécanique", "L’énergie électrique devient de l’énergie sonore", "L’énergie lumineuse devient de l’énergie chimique"], e:"Tes muscles utilisent l’énergie chimique de ton déjeuner pour bouger. Ils dissipent aussi beaucoup de chaleur&nbsp;: c’est pour ça qu’on a chaud en faisant du sport." },
+  { q:"Une éolienne fait du bruit en tournant. Ce bruit, c’est…", o:["de l’énergie sonore dissipée", "de l’énergie nouvelle créée par le vent", "de l’énergie potentielle élastique"], e:"Une petite partie de l’énergie du vent se dissipe en son. Elle n’est pas créée&nbsp;: elle vient de l’énergie mécanique du vent." },
+  { q:"Quelle carte peut suivre une éolienne dans une chaîne?", o:["Une lampe DEL", "Le déjeuner", "Un vélo"], e:"L’éolienne donne de l’énergie électrique. La lampe DEL reçoit de l’énergie électrique. Le vélo a besoin d’énergie mécanique, et le déjeuner est une source." },
+  { q:"Une balle lâchée rebondit de moins en moins haut. Où va son énergie?", o:["Elle se dissipe en chaleur et en son à chaque rebond", "Elle est détruite au contact du sol", "Elle retourne dans la main de la personne qui l’a lâchée"], e:"À chaque rebond, une partie de l’énergie se dissipe&nbsp;: on entend le «&nbsp;bong&nbsp;», et la balle et le sol se réchauffent un tout petit peu." },
+  { q:"Un arc bandé, la flèche prête à partir, emmagasine de l’énergie…", o:["potentielle élastique", "lumineuse", "sonore"], e:"La corde tendue emmagasine de l’énergie potentielle élastique. Quand on la lâche, elle devient de l’énergie mécanique." }
+];
+var qi = 0, qsc = 0;
+function poserQ(){
+  var Q = QUIZ[qi], ord = melanger([0, 1, 2]), h = "", k;
+  $("qn").textContent = "Question " + (qi + 1) + " sur " + QUIZ.length; $("qs").textContent = "Bonnes réponses : " + qsc;
+  $("qq").innerHTML = Q.q; $("qfb").innerHTML = ""; $("qnext").style.display = "none";
+  for (k = 0; k < 3; k++) h += "<button data-i='" + ord[k] + "'>" + Q.o[ord[k]] + "</button>";
+  $("qopts").innerHTML = h;
+  var bs = $("qopts").querySelectorAll("button"); for (k = 0; k < bs.length; k++) bs[k].onclick = repondre;
+}
+function repondre(){
+  var Q = QUIZ[qi], i = parseInt(this.getAttribute("data-i"), 10), bs = $("qopts").querySelectorAll("button"), k, bon = i === 0;
+  for (k = 0; k < bs.length; k++){ bs[k].disabled = true; if (bs[k].getAttribute("data-i") === "0") bs[k].classList.add("good"); }
+  if (!bon) this.classList.add("bad"); else qsc++;
+  $("qs").textContent = "Bonnes réponses : " + qsc;
+  $("qfb").innerHTML = "<b style='color:var(" + (bon ? "--ok" : "--warn") + ")'>" + (bon ? "Exactement. " : "Pas tout à fait. ") + "</b>" + Q.e;
+  $("qnext").textContent = qi < QUIZ.length - 1 ? "Question suivante" : "Voir mon résultat"; $("qnext").style.display = "";
+}
+$("qnext").onclick = function(){
+  if (this.getAttribute("data-fin")){ this.removeAttribute("data-fin"); qi = 0; qsc = 0; poserQ(); return; }
+  if (qi < QUIZ.length - 1){ qi++; poserQ(); return; }
+  $("qq").innerHTML = "Résultat&nbsp;: " + qsc + " sur " + QUIZ.length; $("qopts").innerHTML = "";
+  $("qfb").innerHTML = qsc >= 9 ? "Tu sais suivre l’énergie d’une forme à l’autre sans perdre un seul grain." : "Retourne à l’atelier, regarde de quelle station les grains s’échappent, puis réessaie.";
+  if (qsc >= 9) confettis();
+  this.textContent = "Recommencer"; this.setAttribute("data-fin", "1");
+};
+
+/* ---------- onglets et réglages ---------- */
+(function(){ var ts = qa(".tab"), i; for (i = 0; i < ts.length; i++) ts[i].onclick = function(){ var k, p = this.getAttribute("data-p"), ps = qa(".panel"); for (k = 0; k < ts.length; k++) ts[k].setAttribute("aria-selected", ts[k] === this ? "true" : "false"); for (k = 0; k < ps.length; k++) ps[k].classList.toggle("on", ps[k].id === p); if (p === "pAt"){ taille(); } }; })();
+function choixMode(m){ if (S.run) return; S.mode = m; $("mAuto").setAttribute("aria-pressed", m === "auto" ? "true" : "false"); $("mPas").setAttribute("aria-pressed", m === "pas" ? "true" : "false"); garder(); }
+function choixVit(v){ S.vit = v; $("vLent").setAttribute("aria-pressed", v < 1 ? "true" : "false"); $("vNorm").setAttribute("aria-pressed", v < 1 ? "false" : "true"); garder(); }
+$("mAuto").onclick = function(){ choixMode("auto"); };
+$("mPas").onclick = function(){ choixMode("pas"); };
+$("vLent").onclick = function(){ choixVit(.5); };
+$("vNorm").onclick = function(){ choixVit(1); };
+$("predR").oninput = function(){ $("predV").textContent = fmt(this.value); S.predTouche = true; };
+$("bGo").onclick = lancer; $("bUndo").onclick = retirer; $("bVide").onclick = vider; $("bEx").onclick = exemple;
+if (window.ResizeObserver){ var obs = new ResizeObserver(function(){ taille(); }); obs.observe(cv); } else window.addEventListener("resize", taille);
+
+/* ---------- plein écran compatible avec un cadre ---------- */
+function enPE(){ return document.fullscreenElement || document.webkitFullscreenElement; }
+function majFull(){ $("fullLbl").textContent = (enPE() || document.body.classList.contains("grand")) ? "Quitter" : "Plein écran"; setTimeout(taille, 150); }
+function modeGrand(){ document.body.classList.toggle("grand"); majFull(); }
+function ouvrirOnglet(){
+  if (window.self === window.top){ modeGrand(); return; }
+  var balise = "scr" + "ipt";
+  var inj = "<" + balise + ">window.__ETAT__=" + JSON.stringify({ ch:S.ch, faits:S.faits }) + ";<" + "/" + balise + ">";
+  var url = URL.createObjectURL(new Blob([SOURCE.replace("<head>", "<head>" + inj)], { type:"text/html;charset=utf-8" }));
+  var w = null; try { w = window.open(url, "_blank"); } catch (e) { w = null; }
+  if (!w) modeGrand();
+}
+$("bFull").onclick = function(){
+  if (document.body.classList.contains("grand")){ modeGrand(); return; }
+  if (enPE()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  var d = document.documentElement, req = d.requestFullscreen || d.webkitRequestFullscreen, p = null;
+  if (!req){ ouvrirOnglet(); return; }
+  try { p = req.call(d); } catch (e) { ouvrirOnglet(); return; }
+  if (p && p.then) p.then(majFull, function(){ ouvrirOnglet(); });
+};
+document.addEventListener("fullscreenchange", majFull);
+document.addEventListener("webkitfullscreenchange", majFull);
+
+/* ---------- garder l’état ---------- */
+var HOT = window.claude && window.claude.hot ? window.claude.hot : null;
+function garder(){ if (HOT && HOT.snapshot) try { HOT.snapshot(function(){ return { ch:S.ch, faits:S.faits, mode:S.mode, vit:S.vit }; }); } catch (e) {} }
+function demarrer(d){
+  d = d || {};
+  if (window.__ETAT__) d = window.__ETAT__;
+  if (d.ch && d.ch.length){ var ok = true, i; for (i = 0; i < d.ch.length; i++) if (!carte(d.ch[i])) ok = false; if (ok) S.ch = d.ch.slice(); }
+  else { S.ch = EX[0][0].slice(); S.ex = 1; }
+  if (d.faits && d.faits.length === S.faits.length) S.faits = d.faits.slice();
+  rendrePalette(); rendreMusee(); rendreDefis(); triDebut(); poserQ();
+  if (d.mode === "pas") choixMode("pas");
+  if (d.vit && d.vit < 1) choixVit(.5);
+  taille(); reset();
+  msg(complete() ? "Voici une lampe de jardin solaire. Prédis combien de grains arriveront à la lampe, puis lance-les. Tu peux aussi bâtir ta propre machine avec la palette." : "Ajoute des cartes qui reçoivent la forme d’énergie donnée par la station précédente.");
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ besoin = true; });
+  requestAnimationFrame(boucle);
+}
+if (HOT && HOT.ready) HOT.ready(demarrer); else demarrer(HOT && HOT.data ? HOT.data : {});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le grand test de citoyenneté</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="description" content="Jeu-questionnaire inspiré de l'examen de citoyenneté canadienne, pour le primaire : gouvernement, histoire, droits, symboles et géographie, avec une explication après chaque réponse.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --encre:#13203f;
+  --encre2:#1e3260;
+  --rouge:#d52b1e;
+  --rouge2:#a51f15;
+  --papier:#fbf7ee;
+  --papier2:#f3ecdc;
+  --or:#c9a227;
+  --or2:#e8c95a;
+  --vert:#23855a;
+  --vert-pale:#dff3e8;
+  --rouge-pale:#fbe4e1;
+  --texte:#1d2333;
+  --doux:#5b6378;
+  --rayon:22px;
+  --ombre:0 18px 50px rgba(5,10,30,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"Lexend",system-ui,sans-serif;
+  color:var(--texte);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(255,120,100,.28), transparent 60%),
+    radial-gradient(900px 600px at 110% 110%, rgba(201,162,39,.22), transparent 60%),
+    linear-gradient(160deg,#3d0a07 0%,#7a1710 50%,#350805 100%);
+  min-height:100vh;
+  overflow-x:hidden;
+  line-height:1.55;
+  letter-spacing:.01em;
+}
+.feuilles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.feuilles svg{position:absolute;opacity:.07;fill:#fff;animation:flotte 22s ease-in-out infinite}
+.feuilles svg:nth-child(1){width:260px;left:-60px;top:8%;animation-delay:0s}
+.feuilles svg:nth-child(2){width:160px;right:6%;top:4%;animation-delay:-6s;fill:var(--rouge);opacity:.16}
+.feuilles svg:nth-child(3){width:340px;right:-90px;bottom:-60px;animation-delay:-11s}
+.feuilles svg:nth-child(4){width:120px;left:12%;bottom:6%;animation-delay:-3s;fill:var(--or);opacity:.12}
+@keyframes flotte{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-24px) rotate(8deg)}}
+
+.app{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:28px 22px 60px}
+.ecran{display:none}
+.ecran.actif{display:block;animation:entre .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes entre{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+.btn-pe{
+  position:fixed;top:14px;right:14px;z-index:50;
+  min-height:54px;padding:0 20px;border-radius:999px;border:2px solid rgba(255,255,255,.35);
+  background:rgba(19,32,63,.75);color:#fff;font:600 1rem "Lexend",sans-serif;cursor:pointer;
+  backdrop-filter:blur(6px);display:flex;align-items:center;gap:8px
+}
+.btn-pe:hover{background:rgba(213,43,30,.9);border-color:transparent}
+
+/* ---------- ACCUEIL ---------- */
+.accueil{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:38px;align-items:center;margin-top:30px}
+.carnet{
+  position:relative;aspect-ratio:3/4.2;border-radius:16px 26px 26px 16px;
+  background:
+    repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 9px),
+    linear-gradient(150deg,#0f1a35,#1e3260 45%,#0f1a35);
+  box-shadow:var(--ombre), inset 10px 0 0 rgba(0,0,0,.18), inset 14px 0 0 rgba(255,255,255,.06);
+  color:var(--or2);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:34px;transform:rotate(-4deg);transition:transform .5s;
+}
+.carnet:hover{transform:rotate(0) scale(1.02)}
+.carnet::after{content:"";position:absolute;inset:14px;border:2px solid rgba(232,201,90,.45);border-radius:10px 18px 18px 10px;pointer-events:none}
+.carnet .petit{font-size:.85rem;letter-spacing:.35em;text-transform:uppercase;font-weight:600}
+.carnet svg{width:46%;margin:22px 0;fill:var(--or2);filter:drop-shadow(0 2px 0 rgba(0,0,0,.25));animation:respire 4s ease-in-out infinite}
+@keyframes respire{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.carnet .gros{font-family:"Fraunces",serif;font-size:1.9rem;line-height:1.1;color:#f6e4a6}
+.carnet .ligne{width:60%;height:2px;background:rgba(232,201,90,.5);margin:18px auto}
+
+.intro h1{
+  font-family:"Fraunces",serif;font-weight:900;color:#fff;
+  font-size:clamp(2.3rem,5vw,3.8rem);line-height:1.02;letter-spacing:-.01em
+}
+.intro h1 em{font-style:normal;color:var(--or2)}
+.intro .chapeau{color:#d7deef;font-size:1.25rem;margin:16px 0 24px;max-width:560px}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:26px}
+.chiffre{
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:18px;
+  padding:16px 12px;text-align:center;color:#fff;opacity:0;transform:translateY(12px);
+  animation:monte .6s forwards
+}
+.chiffre:nth-child(2){animation-delay:.12s}.chiffre:nth-child(3){animation-delay:.24s}.chiffre:nth-child(4){animation-delay:.36s}
+@keyframes monte{to{opacity:1;transform:none}}
+.chiffre b{display:block;font-family:"Fraunces",serif;font-size:2.2rem;line-height:1;color:var(--or2)}
+.chiffre span{font-size:.92rem;color:#cdd5ea}
+
+.choix-titre{color:#fff;font-weight:600;font-size:1.1rem;margin-bottom:10px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.mode{
+  min-height:96px;border-radius:18px;border:3px solid transparent;background:var(--papier);
+  padding:16px 18px;text-align:left;cursor:pointer;font-family:inherit;color:var(--texte);
+  transition:transform .2s, border-color .2s, box-shadow .2s
+}
+.mode:hover{transform:translateY(-3px)}
+.mode.choisi{border-color:var(--or);box-shadow:0 0 0 5px rgba(201,162,39,.3)}
+.mode b{display:block;font-size:1.2rem}
+.mode span{color:var(--doux);font-size:.98rem}
+.options-ligne{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:22px}
+.interrupteur{display:flex;align-items:center;gap:12px;color:#e6ebf7;cursor:pointer;min-height:54px;user-select:none}
+.interrupteur input{display:none}
+.piste{width:58px;height:32px;border-radius:99px;background:rgba(255,255,255,.25);position:relative;transition:background .2s;flex-shrink:0}
+.piste::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.interrupteur input:checked + .piste{background:var(--vert)}
+.interrupteur input:checked + .piste::after{transform:translateX(26px)}
+
+.btn{
+  font-family:"Lexend",sans-serif;font-weight:700;font-size:1.2rem;
+  min-height:60px;padding:0 34px;border-radius:999px;border:none;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  transition:transform .15s, box-shadow .15s, filter .15s
+}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.btn:active{transform:translateY(1px)}
+.btn-rouge{background:#fff;color:var(--rouge2);box-shadow:0 10px 26px rgba(0,0,0,.3)}
+.btn-bleu{background:var(--encre2);color:#fff;box-shadow:0 8px 22px rgba(19,32,63,.35)}
+.btn-clair{background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.3)}
+.btn-papier{background:var(--papier2);color:var(--encre);border:2px solid #e2d6b9}
+.lien-ens{background:none;border:none;color:#aeb9d6;font:500 1rem "Lexend",sans-serif;text-decoration:underline;cursor:pointer;min-height:54px;padding:0 6px}
+
+/* ---------- PAPIER ---------- */
+.papier{
+  background:
+    radial-gradient(circle at 100% 0, rgba(201,162,39,.12), transparent 40%),
+    var(--papier);
+  border-radius:var(--rayon);box-shadow:var(--ombre);position:relative;overflow:hidden
+}
+.papier::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23c9a227' stroke-opacity='.14'%3E%3Ccircle cx='60' cy='60' r='58'/%3E%3Ccircle cx='60' cy='60' r='44'/%3E%3Ccircle cx='60' cy='60' r='30'/%3E%3C/g%3E%3C/svg%3E");
+}
+.papier > *{position:relative}
+
+/* ---------- QUIZ ---------- */
+.barre-haut{display:flex;align-items:center;justify-content:space-between;gap:14px;color:#fff;margin:8px 70px 14px 0;flex-wrap:wrap}
+.compteur{font-weight:600;font-size:1.1rem}
+.compteur b{font-family:"Fraunces",serif;font-size:1.6rem;color:var(--or2)}
+.chrono{display:none;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:99px;padding:8px 16px;font-weight:600;font-variant-numeric:tabular-nums}
+.chrono.visible{display:flex}
+.chrono.presse{background:var(--or2);color:var(--encre);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.timbres{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;position:relative;padding-bottom:22px}
+.timbre{
+  width:34px;height:34px;border-radius:50%;border:2px dashed rgba(255,255,255,.35);
+  display:flex;align-items:center;justify-content:center;font-size:.85rem;color:rgba(255,255,255,.5);font-weight:600;flex-shrink:0
+}
+.timbre.courant{border:2px solid var(--or2);color:#fff;box-shadow:0 0 0 4px rgba(232,201,90,.25)}
+.timbre.bon{background:var(--vert);border:2px solid #7fe0ad;color:#fff;animation:tampon .45s}
+.timbre.mauvais{background:#2a0604;border:2px solid #ff9a90;color:#fff;animation:tampon .45s}
+.timbre svg{width:18px;fill:#fff}
+@keyframes tampon{0%{transform:scale(2.2);opacity:0}70%{transform:scale(.9);opacity:1}100%{transform:scale(1)}}
+.ligne-reussite{position:absolute;bottom:0;font-size:.8rem;color:var(--or2);font-weight:600;white-space:nowrap;transform:translateX(-50%)}
+.ligne-reussite::before{content:"";position:absolute;left:50%;bottom:100%;width:2px;height:8px;background:var(--or2);opacity:.8}
+
+.carte-q{padding:40px 44px 34px}
+.puce{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:99px;font-weight:600;font-size:.95rem;color:#fff;margin-bottom:16px}
+.type-vf{display:inline-block;margin-left:8px;font-size:.85rem;font-weight:600;color:var(--doux);background:var(--papier2);padding:6px 12px;border-radius:99px;vertical-align:middle}
+.question{font-family:"Fraunces",serif;font-weight:700;font-size:clamp(1.6rem,3vw,2.25rem);line-height:1.22;color:var(--encre);margin-bottom:28px}
+.reponses{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.reponses.vf{grid-template-columns:1fr 1fr;max-width:640px}
+.rep{
+  position:relative;min-height:80px;border-radius:18px;border:3px solid #e6dcc4;background:#fff;
+  padding:14px 18px;display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;
+  font:500 1.15rem "Lexend",sans-serif;color:var(--texte);
+  transition:transform .15s, border-color .15s, box-shadow .15s, background .2s
+}
+.rep:hover:not(:disabled){transform:translateY(-3px);border-color:var(--encre2);box-shadow:0 10px 22px rgba(19,32,63,.12)}
+.rep:disabled{cursor:default}
+.lettre{
+  width:44px;height:44px;flex-shrink:0;border-radius:12px;background:var(--papier2);
+  display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--encre);transition:all .2s
+}
+.rep.bonne{border-color:var(--vert);background:var(--vert-pale)}
+.rep.bonne .lettre{background:var(--vert);color:#fff}
+.rep.fausse{border-color:var(--rouge);background:var(--rouge-pale);animation:secoue .4s}
+.rep.fausse .lettre{background:var(--rouge);color:#fff}
+.rep.terne{opacity:.45}
+@keyframes secoue{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.sceau{
+  position:absolute;right:-10px;top:-16px;width:86px;height:86px;border-radius:50%;
+  border:4px double var(--vert);color:var(--vert);background:rgba(255,255,255,.9);
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  font:700 .72rem/1.1 "Lexend",sans-serif;letter-spacing:.06em;text-transform:uppercase;
+  transform:rotate(-14deg);animation:frappe .5s cubic-bezier(.3,1.6,.5,1);pointer-events:none
+}
+@keyframes frappe{from{transform:rotate(-14deg) scale(2.4);opacity:0}to{transform:rotate(-14deg) scale(1);opacity:1}}
+
+.explication{
+  display:none;margin-top:24px;border-radius:18px;padding:20px 22px;font-size:1.12rem;
+  border-left:8px solid var(--vert);background:var(--vert-pale);animation:entre .4s
+}
+.explication.visible{display:block}
+.explication.non{border-left-color:var(--rouge);background:var(--rouge-pale)}
+.explication .verdict{font-weight:700;font-size:1.25rem;margin-bottom:6px;display:block}
+.savais{margin-top:12px;padding-top:12px;border-top:2px dashed rgba(0,0,0,.12);color:#3d4458}
+.savais b{color:var(--encre)}
+.bas-q{display:flex;justify-content:space-between;align-items:center;margin-top:24px;gap:12px;flex-wrap:wrap}
+.astuce{color:var(--doux);font-size:.95rem}
+#btnSuivant{visibility:hidden}
+#btnSuivant.visible{visibility:visible;animation:entre .3s}
+
+/* ---------- RÉSULTATS ---------- */
+.res-haut{display:grid;grid-template-columns:260px 1fr;gap:34px;align-items:center;padding:40px 44px}
+.cadran{position:relative;width:240px;height:240px;margin:0 auto}
+.cadran svg{width:100%;height:100%;transform:rotate(-90deg)}
+.cadran .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cadran .val b{font-family:"Fraunces",serif;font-size:3.4rem;line-height:1;color:var(--encre)}
+.cadran .val span{color:var(--doux);font-weight:600}
+.res-titre{font-family:"Fraunces",serif;font-size:clamp(1.9rem,3.6vw,2.8rem);line-height:1.1;color:var(--encre);margin-bottom:12px}
+.verdict-badge{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border-radius:99px;font-weight:700;font-size:1.1rem;margin-bottom:14px}
+.verdict-badge.ok{background:var(--vert-pale);color:#165e3e}
+.verdict-badge.pasok{background:#fff3d6;color:#7a5a06}
+.res-texte{font-size:1.15rem;color:#3d4458}
+
+.certificat{
+  margin:26px auto 0;max-width:880px;padding:44px 50px;text-align:center;
+  background:
+    radial-gradient(circle at 50% 0,rgba(201,162,39,.16),transparent 55%),
+    #fffdf6;
+  border-radius:12px;position:relative;box-shadow:var(--ombre);
+  outline:3px solid var(--or);outline-offset:-16px
+}
+.certificat::after{content:"";position:absolute;inset:24px;border:1px solid rgba(201,162,39,.6);pointer-events:none}
+.certificat .sur{letter-spacing:.3em;text-transform:uppercase;font-size:.85rem;font-weight:600;color:var(--rouge)}
+.certificat h2{font-family:"Fraunces",serif;font-size:clamp(2rem,4vw,3rem);color:var(--encre);margin:6px 0 10px}
+.certificat .nom{
+  font-family:"Caveat",cursive;font-size:3rem;color:var(--encre2);border:none;border-bottom:2px solid var(--or);
+  background:transparent;text-align:center;width:min(520px,90%);padding:2px 8px;outline:none
+}
+.certificat .nom::placeholder{color:#c9bfa6}
+.certificat p{font-size:1.1rem;color:#3d4458;max-width:620px;margin:14px auto 0}
+.certificat .pied{display:flex;justify-content:space-between;align-items:flex-end;margin-top:26px;gap:20px}
+.certificat .signe{flex:1;border-top:2px solid #cbbd95;padding-top:6px;font-size:.95rem;color:var(--doux)}
+.certificat .medaille{width:110px;height:110px;flex-shrink:0}
+.certificat .note{font-size:.85rem;color:#8a8370;margin-top:18px}
+
+.panneau{margin-top:24px;padding:30px 36px}
+.panneau h3{font-family:"Fraunces",serif;font-size:1.6rem;color:var(--encre);margin-bottom:14px}
+.vraie-vie{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.vv{background:#fff;border:2px solid #ece2c9;border-radius:16px;padding:16px 18px;font-size:1.02rem}
+.vv b{display:block;color:var(--encre);margin-bottom:4px}
+.revue{display:flex;flex-direction:column;gap:10px}
+.item{border-radius:14px;background:#fff;border:2px solid #ece2c9;overflow:hidden}
+.item summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;gap:12px;align-items:flex-start;font-weight:600;min-height:54px}
+.item summary::-webkit-details-marker{display:none}
+.item .ic{flex-shrink:0;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.9rem}
+.item.ok .ic{background:var(--vert)}
+.item.non .ic{background:var(--rouge)}
+.item .corps{padding:0 18px 16px 60px;color:#3d4458}
+.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:26px}
+
+/* ---------- ENSEIGNANT ---------- */
+.voile{position:fixed;inset:0;background:rgba(8,14,30,.7);z-index:60;display:none;align-items:center;justify-content:center;padding:20px}
+.voile.ouvert{display:flex;animation:entre .3s}
+.boite{max-width:720px;width:100%;max-height:88vh;overflow:auto;padding:34px 38px}
+.boite h3{font-family:"Fraunces",serif;font-size:1.7rem;color:var(--encre);margin-bottom:10px}
+.boite h4{margin:18px 0 6px;color:var(--rouge2)}
+.boite ul{padding-left:22px}
+.boite li{margin:4px 0}
+.boite a{color:var(--encre2)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}.chiffre{opacity:1;transform:none}}
+canvas#confettis{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
+
+@media (max-width:860px){
+  .accueil{grid-template-columns:1fr}
+  .carnet{max-width:300px;margin:0 auto}
+  .chiffres{grid-template-columns:repeat(2,1fr)}
+  .reponses{grid-template-columns:1fr}
+  .res-haut{grid-template-columns:1fr;text-align:center}
+  .carte-q{padding:30px 22px}
+}
+@media (max-width:520px){.modes{grid-template-columns:1fr}}
+
+@media print{
+  body{background:#fff}
+  .feuilles,.btn-pe,.ecran:not(#ecranResultats),.res-haut,.panneau,.actions,canvas{display:none !important}
+  #ecranResultats{display:block !important}
+  .certificat{box-shadow:none;margin:0 auto}
+}
+</style>
+<link rel="stylesheet" href="../commun/declic.css?v=2">
+</head>
+<body>
+
+<div class="feuilles" aria-hidden="true">
+  <svg viewBox="0 0 100 100"><use href="#erable"/></svg>
+  <svg viewBox="0 0 100 100"><use href="#erable"/></svg>
+  <svg viewBox="0 0 100 100"><use href="#erable"/></svg>
+  <svg viewBox="0 0 100 100"><use href="#erable"/></svg>
+</div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <path id="erable" d="M50 3 L57 17 L65 13 L62 34 L76 21 L80 30 L93 27 L87 44 L97 50 L72 66 L76 75 L54 71 L54 97 L46 97 L46 71 L24 75 L28 66 L3 50 L13 44 L7 27 L20 30 L24 21 L38 34 L35 13 L43 17 Z"/>
+  </defs>
+</svg>
+
+<button class="btn-pe" id="btnPleinEcran" type="button"><span id="txtPleinEcran">Plein écran</span></button>
+
+<div class="app">
+
+  <!-- ========== ACCUEIL ========== -->
+  <section class="ecran actif" id="ecranAccueil">
+    <div class="accueil">
+      <div class="carnet" aria-hidden="true">
+        <div class="petit">Carnet de</div>
+        <div class="petit">citoyen·ne</div>
+        <svg viewBox="0 0 100 100"><use href="#erable"/></svg>
+        <div class="gros">Le grand test</div>
+        <div class="ligne"></div>
+        <div class="petit">Classe de citoyenneté</div>
+      </div>
+
+      <div class="intro">
+        <h1>Serais-tu capable de devenir <em>citoyen·ne</em> canadien·ne?</h1>
+        <p class="chapeau">Chaque année, des milliers de personnes venues de partout dans le monde passent un vrai test pour devenir Canadiens. Aujourd’hui, c’est ton tour!</p>
+
+        <div class="chiffres">
+          <div class="chiffre"><b>20</b><span>questions</span></div>
+          <div class="chiffre"><b>45</b><span>minutes</span></div>
+          <div class="chiffre"><b>15</b><span>bonnes réponses pour réussir</span></div>
+          <div class="chiffre"><b>3</b><span>essais au maximum</span></div>
+        </div>
+
+        <div class="choix-titre">Choisis ta version :</div>
+        <div class="modes">
+          <button class="mode choisi" type="button" data-n="12">
+            <b>🎒 Version classe</b>
+            <span>12 questions · 9 bonnes pour réussir</span>
+          </button>
+          <button class="mode" type="button" data-n="20">
+            <b>🍁 Vrai format</b>
+            <span>20 questions · 15 bonnes pour réussir</span>
+          </button>
+        </div>
+
+        <div class="options-ligne">
+          <label class="interrupteur">
+            <input type="checkbox" id="optChrono">
+            <span class="piste"></span>
+            <span>Chronomètre comme au vrai test</span>
+          </label>
+        </div>
+
+        <div class="options-ligne">
+          <button class="btn btn-rouge" id="btnCommencer" type="button">🍁 Commencer le test</button>
+          <button class="lien-ens" id="btnEns" type="button">Pour l’enseignant·e</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== QUIZ ========== -->
+  <section class="ecran" id="ecranQuiz">
+    <div class="barre-haut">
+      <div class="compteur">Question <b id="numQ">1</b> sur <span id="totQ">12</span></div>
+      <div class="chrono" id="chrono">⏱️ <span id="txtChrono">27:00</span></div>
+    </div>
+    <div class="timbres" id="timbres"></div>
+
+    <div class="papier carte-q">
+      <div>
+        <span class="puce" id="puce">🏛️ Gouvernement</span><span class="type-vf" id="typeVF">Vrai ou faux</span>
+      </div>
+      <h2 class="question" id="question">…</h2>
+      <div class="reponses" id="reponses"></div>
+      <div class="explication" id="explication"></div>
+      <div class="bas-q">
+        <span class="astuce" id="astuce">Astuce : tu peux aussi répondre avec les touches A, B, C, D.</span>
+        <button class="btn btn-bleu" id="btnSuivant" type="button">Question suivante ➜</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== RÉSULTATS ========== -->
+  <section class="ecran" id="ecranResultats">
+    <div class="papier res-haut">
+      <div class="cadran">
+        <svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="#ece2c9" stroke-width="12"/>
+          <circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#23855a" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)"/>
+          <line id="repere" x1="60" y1="2" x2="60" y2="20" stroke="#c9a227" stroke-width="3"/>
+        </svg>
+        <div class="val"><b id="scoreTxt">0/12</b><span id="pctTxt">0 %</span></div>
+      </div>
+      <div>
+        <h2 class="res-titre" id="resTitre">Bravo!</h2>
+        <div class="verdict-badge" id="verdict">✅ Test réussi</div>
+        <p class="res-texte" id="resTexte"></p>
+      </div>
+    </div>
+
+    <div class="certificat" id="certificat">
+      <div class="sur">Certificat d’honneur de la classe</div>
+      <h2>Citoyen·ne du savoir</h2>
+      <input class="nom" id="nomEleve" type="text" maxlength="40" placeholder="Écris ton nom ici" aria-label="Ton nom">
+      <p id="certTexte">a réussi le grand test de citoyenneté de la classe en répondant correctement à au moins 75 % des questions sur l’histoire, les droits, les symboles et le gouvernement du Canada.</p>
+      <div class="pied">
+        <div class="signe" id="certDate">Date</div>
+        <svg class="medaille" viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="56" fill="#d52b1e"/>
+          <circle cx="60" cy="60" r="48" fill="none" stroke="#e8c95a" stroke-width="2" stroke-dasharray="4 4"/>
+          <g transform="translate(28 26) scale(.64)"><use href="#erable" fill="#fbf7ee"/></g>
+        </svg>
+        <div class="signe">Signature de l’enseignant·e</div>
+      </div>
+      <div class="note">Certificat de jeu, pour la classe seulement. La vraie citoyenneté s’obtient auprès du gouvernement du Canada.</div>
+    </div>
+
+    <div class="papier panneau">
+      <h3>🌍 Et dans la vraie vie?</h3>
+      <div class="vraie-vie" id="vraieVie"></div>
+    </div>
+
+    <div class="papier panneau">
+      <h3>📋 Revois tes réponses</h3>
+      <div class="revue" id="revue"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-papier" id="btnImprimer" type="button">🖨️ Imprimer le certificat</button>
+      <button class="btn btn-rouge" id="btnRejouer" type="button">🔄 Refaire le test</button>
+      <button class="btn btn-clair" id="btnAccueil" type="button">🏠 Changer de version</button>
+    </div>
+  </section>
+</div>
+
+<!-- ========== ENSEIGNANT ========== -->
+<div class="voile" id="voileEns">
+  <div class="papier boite" role="dialog" aria-modal="true" aria-labelledby="titreEns">
+    <h3 id="titreEns">Pour l’enseignant·e</h3>
+    <p>Un test inspiré du vrai examen de citoyenneté canadienne. Les questions sont tirées au hasard d’une banque de 33 questions, avec une explication après chaque réponse. Le seuil de réussite est de 75 %, comme au vrai test (9 sur 12 ou 15 sur 20).</p>
+    <h4>Liens avec le curriculum de l’Ontario (Études sociales, 5e année, 2018)</h4>
+    <ul>
+      <li><b>B3.1</b> décrire des droits et des responsabilités liés à la citoyenneté canadienne</li>
+      <li><b>B3.2</b> décrire des responsabilités de différents paliers de gouvernement au Canada</li>
+      <li><b>A2.2 et A3.2</b> Samuel de Champlain et la Nouvelle-France</li>
+      <li><b>A2.7</b> la naissance du peuple métis</li>
+    </ul>
+    <h4>Sources vérifiées (décembre 2026)</h4>
+    <ul>
+      <li>IRCC, « Étudier pour l’examen » : 20 questions, 45 minutes, 15 bonnes réponses</li>
+      <li>IRCC, « Fonctionnement de l’examen » : 18 à 54 ans, en ligne, trois essais au maximum</li>
+      <li>IRCC, « Résultat de l’examen et prochaines étapes »</li>
+      <li>Guide officiel « Découvrir le Canada » : gouvernement, élections, symboles, droits et responsabilités</li>
+    </ul>
+    <h4>Pistes de discussion</h4>
+    <ul>
+      <li>Pourquoi le Canada demande-t-il aux nouveaux arrivants de connaître son histoire et ses lois?</li>
+      <li>Quelles questions seraient les plus difficiles pour quelqu’un qui arrive d’un autre pays?</li>
+      <li>Quelle responsabilité de citoyen·ne pourrais-tu déjà pratiquer à l’école?</li>
+    </ul>
+    <div class="actions"><button class="btn btn-bleu" id="btnFermerEns" type="button">Fermer</button></div>
+  </div>
+</div>
+
+<canvas id="confettis"></canvas>
+
+<script>
+var HTML_ORIGINAL = document.documentElement.outerHTML;
+
+var CATS = {
+  gouv:  { nom: "Gouvernement", ic: "🏛️", coul: "#1e3260" },
+  vote:  { nom: "Démocratie", ic: "🗳️", coul: "#6b3fa0" },
+  hist:  { nom: "Histoire", ic: "📜", coul: "#8a5a12" },
+  auto:  { nom: "Premiers peuples", ic: "🪶", coul: "#1d7a6e" },
+  droit: { nom: "Droits et responsabilités", ic: "⚖️", coul: "#a51f15" },
+  sym:   { nom: "Symboles", ic: "🍁", coul: "#d52b1e" },
+  geo:   { nom: "Géographie", ic: "🗺️", coul: "#23855a" },
+  lang:  { nom: "Langues et diversité", ic: "💬", coul: "#b4621a" }
+};
+
+/* Pour les choix multiples, la bonne réponse est toujours la première (les choix sont mélangés à l’affichage).
+   Pour les vrai ou faux, « a » donne l’index de la bonne réponse (0 = Vrai, 1 = Faux). */
+var BANQUE = [
+  { c: "gouv", q: "Qui est le chef de l’État du Canada?",
+    o: ["Le roi ou la reine du Canada", "Le premier ministre", "Le maire d’Ottawa", "Le président du Canada"],
+    e: "Le Canada est une monarchie constitutionnelle : son chef de l’État est un roi ou une reine, qui règne selon la Constitution. Aujourd’hui, c’est le roi Charles III.",
+    s: "Au Canada, le roi est représenté par le gouverneur général." },
+  { c: "gouv", q: "Qui dirige vraiment le gouvernement du Canada au quotidien?",
+    o: ["Le premier ministre", "Le roi", "Le gouverneur général", "Le juge en chef"],
+    e: "Le premier ministre est le chef du gouvernement. C’est lui ou elle qui choisit les ministres et dirige le pays au quotidien.",
+    s: "Chaque province a aussi son premier ministre, et chaque territoire aussi." },
+  { c: "gouv", q: "Quelles sont les trois parties du Parlement du Canada?",
+    o: ["Le souverain, le Sénat et la Chambre des communes", "Le premier ministre, la police et les juges", "Les provinces, les territoires et les villes", "Le président, le Congrès et le Sénat"],
+    e: "Le Parlement comprend le souverain (représenté par le gouverneur général), le Sénat et la Chambre des communes. Ensemble, ils adoptent les lois du pays.",
+    s: "Les députés de la Chambre des communes sont élus. Les sénateurs, eux, sont nommés." },
+  { c: "gouv", q: "Quels sont les trois paliers (niveaux) de gouvernement au Canada?",
+    o: ["Fédéral, provincial ou territorial, et municipal", "National, international et mondial", "Ottawa, Toronto et Montréal", "Le roi, le Sénat et les villes"],
+    e: "Le gouvernement fédéral s’occupe du pays entier, les provinces et territoires s’occupent par exemple des écoles et de la santé, et les municipalités s’occupent de ta ville.",
+    s: "Le ramassage des ordures et les parcs, c’est souvent ta municipalité qui s’en charge!" },
+  { c: "gouv", q: "Quelle est la capitale du Canada?",
+    o: ["Ottawa", "Toronto", "Montréal", "Québec"],
+    e: "Ottawa, en Ontario, est la capitale du Canada. C’est là que siège le Parlement.",
+    s: "Toronto est la capitale de l’Ontario, et Québec est la capitale du Québec." },
+  { c: "vote", q: "Lors d’une élection fédérale, pour qui vote-t-on?",
+    o: ["Pour un député qui représentera notre circonscription", "Directement pour le premier ministre", "Pour le roi", "Pour les juges"],
+    e: "On vote pour un député dans sa circonscription. Ensuite, le gouverneur général invite habituellement le chef du parti qui a le plus de députés élus à former le gouvernement et à devenir premier ministre.",
+    s: "Une circonscription, c’est une zone du pays qui élit un député." },
+  { c: "vote", q: "À quel âge peut-on voter aux élections fédérales?",
+    o: ["18 ans", "16 ans", "21 ans", "12 ans"],
+    e: "Pour voter, il faut être citoyen canadien et avoir au moins 18 ans le jour du vote.",
+    s: "Voter est un droit, mais aussi une responsabilité des citoyens." },
+  { c: "vote", vf: true, a: 1, q: "Vrai ou faux? Au Canada, on doit dire à tout le monde pour qui on a voté.",
+    o: ["Vrai", "Faux"],
+    e: "Faux! La loi canadienne protège le vote secret. Personne n’a le droit de t’obliger à dire pour qui tu as voté.",
+    s: "On vote seul, derrière un isoloir, pour que personne ne voie son bulletin." },
+  { c: "vote", q: "Combien de députés siègent à la Chambre des communes depuis l’élection de 2025?",
+    o: ["343", "105", "50", "1 000"],
+    e: "Depuis l’élection fédérale de 2025, il y a 343 circonscriptions, donc 343 députés.",
+    s: "Le guide Découvrir le Canada parle encore de 308 : ce nombre augmente avec la population, il est donc dépassé." },
+  { c: "hist", q: "En quelle année la Confédération canadienne a-t-elle eu lieu?",
+    o: ["1867", "1608", "1982", "1776"],
+    e: "Le 1er juillet 1867, l’Ontario, le Québec, la Nouvelle-Écosse et le Nouveau-Brunswick se sont unis pour former le Canada.",
+    s: "C’est pour ça qu’on fête la fête du Canada le 1er juillet!" },
+  { c: "hist", q: "Selon le guide d’étude officiel, quels sont les trois peuples fondateurs du Canada?",
+    o: ["Les Autochtones, les Français et les Britanniques", "Les Français, les Américains et les Britanniques", "Les Autochtones, les Espagnols et les Français", "Les Vikings, les Français et les Italiens"],
+    e: "Le guide Découvrir le Canada nomme trois peuples fondateurs : les Autochtones, les Français et les Britanniques.",
+    s: "Les peuples autochtones vivaient ici des milliers d’années avant l’arrivée des Européens." },
+  { c: "hist", q: "Qui a fondé la ville de Québec en 1608?",
+    o: ["Samuel de Champlain", "Jacques Cartier", "John A. Macdonald", "Christophe Colomb"],
+    e: "En 1608, Samuel de Champlain a bâti une habitation fortifiée à l’endroit qui est aujourd’hui la ville de Québec. C’est le début de la Nouvelle-France.",
+    s: "Champlain a aussi exploré une partie de l’Ontario d’aujourd’hui, avec l’aide de guides autochtones." },
+  { c: "hist", q: "Qui a été le premier premier ministre du Canada?",
+    o: ["Sir John A. Macdonald", "Sir Wilfrid Laurier", "Louis Riel", "Samuel de Champlain"],
+    e: "Sir John A. Macdonald est devenu le premier premier ministre du Canada en 1867.",
+    s: "Sir George-Étienne Cartier, un francophone, a aussi joué un grand rôle dans la Confédération." },
+  { c: "hist", q: "Qu’est-ce que le Canada reconnaît aujourd’hui au sujet des pensionnats autochtones?",
+    o: ["Ils ont séparé des enfants autochtones de leur famille et leur ont causé beaucoup de tort", "C’étaient des écoles que les familles choisissaient librement", "Ils protégeaient les langues autochtones", "Ils n’ont jamais existé au Canada"],
+    e: "Le gouvernement a placé de nombreux enfants autochtones dans des pensionnats, loin de leur famille, de leur langue et de leur culture. En 2008, le gouvernement du Canada a présenté des excuses officielles aux anciens élèves.",
+    s: "Le 30 septembre est la Journée nationale de la vérité et de la réconciliation." },
+  { c: "auto", q: "Quels sont les trois groupes de peuples autochtones au Canada?",
+    o: ["Les Premières Nations, les Inuit et les Métis", "Les Hurons, les Français et les Anglais", "Les Inuit, les Vikings et les Acadiens", "Les Premières Nations, les Québécois et les Ontariens"],
+    e: "Au Canada, on parle de trois groupes de peuples autochtones : les Premières Nations, les Inuit et les Métis. Chacun a sa propre histoire, sa langue et sa culture.",
+    s: "Les droits des peuples autochtones sont protégés dans la Constitution." },
+  { c: "auto", q: "Où vivent surtout les Inuit?",
+    o: ["Dans l’Arctique, au nord du Canada", "Dans les Prairies", "Sur l’île de Vancouver", "Au centre-ville de Toronto"],
+    e: "Les Inuit vivent surtout dans de petites communautés réparties dans l’Arctique. Leur langue principale s’appelle l’inuktitut.",
+    s: "Le mot « Inuit » veut dire « le peuple » en inuktitut." },
+  { c: "auto", q: "Qui sont les Métis?",
+    o: ["Un peuple distinct, né des unions entre des Autochtones et des Européens", "Des marins venus d’Espagne", "Des soldats britanniques", "Des agriculteurs venus des États-Unis"],
+    e: "Les Métis sont un peuple distinct, avec sa propre culture, né des unions entre des Autochtones et des Européens, notamment à l’époque de la traite des fourrures.",
+    s: "Il y a des communautés métisses historiques en Ontario, par exemple dans la région des Grands Lacs et de Mattawa." },
+  { c: "lang", q: "Quelles sont les deux langues officielles du Canada?",
+    o: ["Le français et l’anglais", "L’anglais et l’espagnol", "Le français et l’inuktitut", "L’anglais seulement"],
+    e: "Le français et l’anglais sont les deux langues officielles du Canada.",
+    s: "Il y a des francophones partout au pays, et pas seulement au Québec : en Ontario, en Acadie, dans l’Ouest…" },
+  { c: "lang", vf: true, a: 0, q: "Vrai ou faux? Le gouvernement fédéral doit offrir ses services en français et en anglais partout au Canada.",
+    o: ["Vrai", "Faux"],
+    e: "Vrai! La loi oblige le gouvernement fédéral à offrir ses services dans les deux langues officielles.",
+    s: "La Loi sur les langues officielles a été adoptée en 1969." },
+  { c: "lang", q: "Que veut dire le multiculturalisme au Canada?",
+    o: ["Respecter les cultures et les origines de tout le monde", "Obliger tout le monde à parler trois langues", "Séparer les gens selon leur pays d’origine", "Manger seulement de la nourriture d’ailleurs"],
+    e: "Au Canada, les gens de différentes origines peuvent garder leur culture tout en partageant des valeurs communes, comme le respect et l’égalité.",
+    s: "Le multiculturalisme est même mentionné dans la Charte canadienne des droits et libertés." },
+  { c: "lang", q: "Dans quelle province la majorité des gens parlent-ils surtout le français?",
+    o: ["Au Québec", "En Alberta", "En Colombie-Britannique", "Au Manitoba"],
+    e: "La majorité des Québécois parlent le français. Le Nouveau-Brunswick, lui, est la seule province officiellement bilingue.",
+    s: "L’Ontario compte la plus grande communauté francophone hors du Québec." },
+  { c: "droit", q: "En quelle année la Charte canadienne des droits et libertés a-t-elle été ajoutée à la Constitution?",
+    o: ["1982", "1867", "1965", "2008"],
+    e: "La Charte canadienne des droits et libertés a été ajoutée à la Constitution en 1982. Elle protège nos libertés et nos droits.",
+    s: "Elle protège, par exemple, la liberté d’expression et la liberté de religion." },
+  { c: "droit", q: "Qui la Charte canadienne des droits et libertés protège-t-elle?",
+    o: ["Toutes les personnes au Canada, mais certains droits, comme le vote, sont réservés aux citoyens", "Seulement les adultes", "Seulement les personnes nées au Canada", "Seulement les députés"],
+    e: "La plupart des droits de la Charte protègent toute personne au Canada. Quelques droits, comme celui de voter, sont réservés aux citoyens canadiens.",
+    s: "C’est une des raisons pour lesquelles beaucoup de gens veulent devenir citoyens!" },
+  { c: "droit", q: "Laquelle de ces libertés est protégée au Canada?",
+    o: ["La liberté d’expression", "La liberté de ne jamais aller à l’école", "La liberté de ne pas respecter les lois", "La liberté de prendre les choses des autres"],
+    e: "La liberté d’expression est une liberté fondamentale : on peut dire ce qu’on pense, en respectant les lois et les autres.",
+    s: "Les autres libertés fondamentales : conscience et religion, réunion pacifique et association." },
+  { c: "droit", q: "Que veut dire la présomption d’innocence?",
+    o: ["Une personne accusée est considérée innocente tant qu’on n’a pas prouvé qu’elle est coupable", "Une personne accusée est coupable automatiquement", "La police décide qui est coupable", "Les juges décident sans preuve"],
+    e: "Au Canada, une personne accusée est innocente jusqu’à ce que sa culpabilité soit prouvée devant un tribunal.",
+    s: "C’est un principe très important pour que la justice soit juste pour tout le monde." },
+  { c: "droit", q: "Laquelle de ces responsabilités est celle d’un citoyen canadien?",
+    o: ["Faire partie d’un jury si on est appelé", "Parler trois langues", "Habiter à Ottawa", "Avoir un animal de compagnie"],
+    e: "Le guide nomme six responsabilités : respecter les lois, répondre à ses besoins et à ceux de sa famille, faire partie d’un jury, voter, aider sa communauté et protéger notre patrimoine et notre environnement.",
+    s: "Un jury, c’est un groupe de citoyens qui aide à décider si une personne est coupable." },
+  { c: "droit", vf: true, a: 1, q: "Vrai ou faux? Les citoyens canadiens ont des droits, mais aucune responsabilité.",
+    o: ["Vrai", "Faux"],
+    e: "Faux! Les droits viennent avec des responsabilités, comme respecter les lois, voter et protéger l’environnement.",
+    s: "Aider les autres et faire du bénévolat, c’est aussi être un bon citoyen." },
+  { c: "sym", q: "En quelle année le drapeau à la feuille d’érable a-t-il été hissé pour la première fois?",
+    o: ["1965", "1867", "1608", "2000"],
+    e: "Le drapeau rouge et blanc à la feuille d’érable a été hissé pour la première fois en 1965.",
+    s: "La feuille d’érable est le symbole le plus connu du Canada." },
+  { c: "sym", q: "Quel est l’hymne national du Canada?",
+    o: ["Ô Canada", "La Marseillaise", "Mon pays", "Le Chant de l’érable"],
+    e: "« Ô Canada » a été chanté pour la première fois à Québec en 1880, en français. Il est devenu officiellement l’hymne national en 1980.",
+    s: "La musique est de Calixa Lavallée et les paroles françaises, d’Adolphe-Basile Routhier." },
+  { c: "sym", q: "Que veut dire la devise du Canada, « A mari usque ad mare »?",
+    o: ["D’un océan à l’autre", "Vive le Canada", "Toujours plus haut", "Libres et forts"],
+    e: "Cette devise en latin veut dire « d’un océan à l’autre ». Elle rappelle que le Canada s’étend de l’Atlantique au Pacifique.",
+    s: "Le Canada est en fait bordé par trois océans!" },
+  { c: "sym", q: "Quel animal est un symbole du Canada, lié à la traite des fourrures?",
+    o: ["Le castor", "Le lion", "L’aigle royal", "Le kangourou"],
+    e: "Le castor a été choisi il y a plusieurs siècles comme symbole de la Compagnie de la Baie d’Hudson, à l’époque de la traite des fourrures.",
+    s: "On le voit aujourd’hui sur la pièce de cinq cents." },
+  { c: "geo", q: "Combien le Canada compte-t-il de provinces et de territoires?",
+    o: ["10 provinces et 3 territoires", "10 provinces et 2 territoires", "12 provinces et 1 territoire", "9 provinces et 4 territoires"],
+    e: "Le Canada a 10 provinces et 3 territoires : le Yukon, les Territoires du Nord-Ouest et le Nunavut.",
+    s: "Le Nunavut, créé en 1999, est le plus récent territoire." },
+  { c: "geo", q: "Quels océans bordent le Canada?",
+    o: ["L’Atlantique, le Pacifique et l’Arctique", "L’Atlantique et l’Indien", "Le Pacifique seulement", "L’Indien, l’Arctique et l’Antarctique"],
+    e: "Le Canada est bordé par trois océans : l’Atlantique à l’est, le Pacifique à l’ouest et l’Arctique au nord.",
+    s: "C’est le pays qui a le plus long littoral au monde." }
+];
+
+/* ---------- état ---------- */
+var nbQuestions = 12;
+var serie = [];
+var indexQ = 0;
+var score = 0;
+var reponduQ = false;
+var historique = [];
+var chronoActif = false;
+var tempsReste = 0;
+var minuterie = null;
+var ordreCourant = [];
+
+function $(id){ return document.getElementById(id); }
+
+function melanger(t){
+  var a = t.slice();
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var x = a[i]; a[i] = a[j]; a[j] = x;
+  }
+  return a;
+}
+
+function montrerEcran(id){
+  var ec = document.querySelectorAll(".ecran");
+  for (var i = 0; i < ec.length; i++){ ec[i].classList.remove("actif"); }
+  $(id).classList.add("actif");
+  window.scrollTo(0, 0);
+}
+
+function seuil(){ return Math.ceil(nbQuestions * 0.75); }
+
+function formatTemps(s){
+  var m = Math.floor(s / 60);
+  var r = s % 60;
+  return m + ":" + (r < 10 ? "0" : "") + r;
+}
+
+/* ---------- accueil ---------- */
+var modes = document.querySelectorAll(".mode");
+for (var m = 0; m < modes.length; m++){
+  modes[m].addEventListener("click", function(){
+    for (var k = 0; k < modes.length; k++){ modes[k].classList.remove("choisi"); }
+    this.classList.add("choisi");
+    nbQuestions = parseInt(this.getAttribute("data-n"), 10);
+  });
+}
+
+$("btnCommencer").addEventListener("click", commencer);
+$("btnRejouer").addEventListener("click", commencer);
+$("btnAccueil").addEventListener("click", function(){ arreterConfettis(); montrerEcran("ecranAccueil"); });
+$("btnSuivant").addEventListener("click", suivante);
+$("btnImprimer").addEventListener("click", function(){ window.print(); });
+$("btnEns").addEventListener("click", function(){ $("voileEns").classList.add("ouvert"); });
+$("btnFermerEns").addEventListener("click", function(){ $("voileEns").classList.remove("ouvert"); });
+$("voileEns").addEventListener("click", function(ev){ if (ev.target === this){ this.classList.remove("ouvert"); } });
+
+function commencer(){
+  arreterConfettis();
+  serie = melanger(BANQUE).slice(0, nbQuestions);
+  indexQ = 0; score = 0; historique = [];
+  $("totQ").textContent = nbQuestions;
+  construireTimbres();
+  chronoActif = $("optChrono").checked;
+  clearInterval(minuterie);
+  if (chronoActif){
+    tempsReste = Math.round(nbQuestions * 45 * 60 / 20);
+    $("chrono").classList.add("visible");
+    $("chrono").classList.remove("presse");
+    $("txtChrono").textContent = formatTemps(tempsReste);
+    minuterie = setInterval(tic, 1000);
+  } else {
+    $("chrono").classList.remove("visible");
+  }
+  montrerEcran("ecranQuiz");
+  afficherQuestion();
+}
+
+function tic(){
+  tempsReste--;
+  $("txtChrono").textContent = formatTemps(Math.max(tempsReste, 0));
+  if (tempsReste <= 60){ $("chrono").classList.add("presse"); }
+  if (tempsReste <= 0){
+    clearInterval(minuterie);
+    terminer(true);
+  }
+}
+
+function construireTimbres(){
+  var zone = $("timbres");
+  zone.innerHTML = "";
+  for (var i = 0; i < nbQuestions; i++){
+    var t = document.createElement("div");
+    t.className = "timbre";
+    t.textContent = i + 1;
+    zone.appendChild(t);
+  }
+  var lig = document.createElement("div");
+  lig.className = "ligne-reussite";
+  lig.textContent = "Réussite : " + seuil() + " bonnes réponses";
+  zone.appendChild(lig);
+  setTimeout(placerLigne, 30);
+}
+
+function placerLigne(){
+  var t = document.querySelectorAll(".timbre");
+  var lig = document.querySelector(".ligne-reussite");
+  if (!t.length || !lig){ return; }
+  var c = t[seuil() - 1];
+  lig.style.left = Math.max(lig.offsetWidth / 2, c.offsetLeft + c.offsetWidth / 2) + "px";
+  lig.style.top = (c.offsetTop + c.offsetHeight + 4) + "px";
+  lig.style.bottom = "auto";
+}
+window.addEventListener("resize", placerLigne);
+
+/* ---------- questions ---------- */
+function afficherQuestion(){
+  reponduQ = false;
+  var q = serie[indexQ];
+  var cat = CATS[q.c];
+  $("numQ").textContent = indexQ + 1;
+  var puce = $("puce");
+  puce.textContent = cat.ic + " " + cat.nom;
+  puce.style.background = cat.coul;
+  $("typeVF").style.display = q.vf ? "inline-block" : "none";
+  $("question").textContent = q.q;
+
+  var timbres = document.querySelectorAll(".timbre");
+  for (var i = 0; i < timbres.length; i++){ timbres[i].classList.remove("courant"); }
+  timbres[indexQ].classList.add("courant");
+
+  var zone = $("reponses");
+  zone.innerHTML = "";
+  zone.className = "reponses" + (q.vf ? " vf" : "");
+
+  if (q.vf){
+    ordreCourant = [0, 1];
+  } else {
+    ordreCourant = melanger([0, 1, 2, 3]);
+  }
+  var lettres = q.vf ? ["V", "F"] : ["A", "B", "C", "D"];
+  for (var k = 0; k < ordreCourant.length; k++){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "rep";
+    b.setAttribute("data-orig", ordreCourant[k]);
+    b.innerHTML = "<span class='lettre'>" + lettres[k] + "</span><span class='txt'></span>";
+    b.querySelector(".txt").textContent = q.o[ordreCourant[k]];
+    b.addEventListener("click", function(){ repondre(parseInt(this.getAttribute("data-orig"), 10), this); });
+    zone.appendChild(b);
+  }
+
+  $("astuce").textContent = q.vf ? "Astuce : touche V pour vrai, F pour faux." : "Astuce : tu peux aussi répondre avec les touches A, B, C, D.";
+  var ex = $("explication");
+  ex.className = "explication";
+  ex.innerHTML = "";
+  $("btnSuivant").classList.remove("visible");
+  $("btnSuivant").textContent = (indexQ === serie.length - 1) ? "Voir mon résultat 🏁" : "Question suivante ➜";
+}
+
+function bonneIndex(q){ return q.vf ? q.a : 0; }
+
+function repondre(orig, bouton){
+  if (reponduQ){ return; }
+  reponduQ = true;
+  var q = serie[indexQ];
+  var bonne = bonneIndex(q);
+  var juste = (orig === bonne);
+  var boutons = document.querySelectorAll(".rep");
+  for (var i = 0; i < boutons.length; i++){
+    var o = parseInt(boutons[i].getAttribute("data-orig"), 10);
+    boutons[i].disabled = true;
+    if (o === bonne){ boutons[i].classList.add("bonne"); }
+    else if (boutons[i] !== bouton){ boutons[i].classList.add("terne"); }
+  }
+  var timbre = document.querySelectorAll(".timbre")[indexQ];
+  timbre.classList.remove("courant");
+  if (juste){
+    score++;
+    var s = document.createElement("div");
+    s.className = "sceau";
+    s.textContent = "Bonne réponse";
+    bouton.appendChild(s);
+    timbre.classList.add("bon");
+    timbre.innerHTML = "<svg viewBox='0 0 100 100'><use href='#erable'/></svg>";
+  } else {
+    bouton.classList.add("fausse");
+    timbre.classList.add("mauvais");
+    timbre.textContent = "✕";
+  }
+  var ex = $("explication");
+  ex.className = "explication visible" + (juste ? "" : " non");
+  ex.innerHTML = "<span class='verdict'></span><span class='corps'></span><div class='savais'><b>💡 Le savais-tu? </b><span class='sav'></span></div>";
+  ex.querySelector(".verdict").textContent = juste ? "🎉 Bonne réponse!" : "😅 Pas tout à fait… La bonne réponse : " + q.o[bonne];
+  ex.querySelector(".corps").textContent = q.e;
+  ex.querySelector(".sav").textContent = q.s;
+  historique.push({ q: q, juste: juste, choix: q.o[orig] });
+  $("btnSuivant").classList.add("visible");
+  $("btnSuivant").focus({ preventScroll: true });
+}
+
+function suivante(){
+  if (!reponduQ){ return; }
+  indexQ++;
+  if (indexQ >= serie.length){ terminer(false); }
+  else { afficherQuestion(); }
+}
+
+/* ---------- résultats ---------- */
+function terminer(tempsEcoule){
+  clearInterval(minuterie);
+  var total = serie.length;
+  var reussi = score >= seuil();
+  var pct = Math.round(score / total * 100);
+  montrerEcran("ecranResultats");
+
+  $("scoreTxt").textContent = score + "/" + total;
+  $("pctTxt").textContent = pct + " %";
+  var arc = $("arc");
+  arc.setAttribute("stroke", reussi ? "#23855a" : "#d52b1e");
+  arc.style.strokeDashoffset = 326.7;
+  setTimeout(function(){ arc.style.strokeDashoffset = 326.7 * (1 - score / total); }, 80);
+  /* repère à 75 % */
+  var ang = 0.75 * 2 * Math.PI;
+  var cx = 60 + 52 * Math.cos(ang), cy = 60 + 52 * Math.sin(ang);
+  var rep = $("repere");
+  rep.setAttribute("x1", 60 + 44 * Math.cos(ang)); rep.setAttribute("y1", 60 + 44 * Math.sin(ang));
+  rep.setAttribute("x2", 60 + 60 * Math.cos(ang)); rep.setAttribute("y2", 60 + 60 * Math.sin(ang));
+
+  var titre, texte;
+  if (score === total){ titre = "Parfait! Tu es un as du Canada!"; }
+  else if (reussi && pct >= 90){ titre = "Excellent! Tu connais très bien le Canada!"; }
+  else if (reussi){ titre = "Bravo! Tu as réussi le test!"; }
+  else if (pct >= 50){ titre = "Presque! Continue d’apprendre!"; }
+  else { titre = "Bon effort! Le Canada a encore des secrets pour toi!"; }
+  $("resTitre").textContent = titre;
+
+  var v = $("verdict");
+  if (reussi){
+    v.className = "verdict-badge ok";
+    v.textContent = "✅ Test réussi : tu as au moins " + seuil() + " bonnes réponses";
+    texte = "Tu as obtenu " + score + " bonnes réponses sur " + total + ". Au vrai test, la prochaine étape serait la cérémonie de citoyenneté!";
+  } else {
+    v.className = "verdict-badge pasok";
+    v.textContent = "📖 Il fallait " + seuil() + " bonnes réponses sur " + total;
+    texte = "Tu as obtenu " + score + " bonnes réponses sur " + total + ". Dans la vraie vie, tu aurais encore d’autres essais : révise les explications ci-dessous et réessaie!";
+  }
+  if (tempsEcoule){ texte = "⏰ Le temps est écoulé! " + texte; }
+  $("resTexte").textContent = texte;
+
+  $("certificat").style.display = reussi ? "block" : "none";
+  $("btnImprimer").style.display = reussi ? "inline-flex" : "none";
+  var d = new Date();
+  var mois = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+  $("certDate").textContent = "Le " + d.getDate() + " " + mois[d.getMonth()] + " " + d.getFullYear();
+  $("certTexte").textContent = "a réussi le grand test de citoyenneté de la classe avec " + score + " bonnes réponses sur " + total + ", en montrant ses connaissances sur l’histoire, les droits, les symboles et le gouvernement du Canada.";
+
+  remplirVraieVie(reussi);
+  remplirRevue(tempsEcoule);
+  if (reussi){ setTimeout(lancerConfettis, 500); }
+}
+
+function remplirVraieVie(reussi){
+  var cartes = [
+    ["👥 Qui passe le test?", "La plupart des personnes de 18 à 54 ans qui demandent la citoyenneté canadienne."],
+    ["📘 Comment se préparer?", "En étudiant le guide officiel gratuit « Découvrir le Canada »."],
+    ["💻 Comment ça se passe?", "Le plus souvent en ligne, surveillé par caméra, en français ou en anglais : 20 questions en 45 minutes."]
+  ];
+  if (reussi){
+    cartes.push(["🎉 Après la réussite", "La personne est invitée à une cérémonie de citoyenneté, où elle prête le serment de citoyenneté. C’est souvent un moment très émouvant!"]);
+  } else {
+    cartes.push(["🔁 Après un échec", "On a droit à trois essais au maximum. Après trois échecs, on rencontre un agent de citoyenneté qui pose les questions à l’oral."]);
+  }
+  var zone = $("vraieVie");
+  zone.innerHTML = "";
+  for (var i = 0; i < cartes.length; i++){
+    var c = document.createElement("div");
+    c.className = "vv";
+    c.innerHTML = "<b></b><span></span>";
+    c.querySelector("b").textContent = cartes[i][0];
+    c.querySelector("span").textContent = cartes[i][1];
+    zone.appendChild(c);
+  }
+}
+
+function remplirRevue(tempsEcoule){
+  var zone = $("revue");
+  zone.innerHTML = "";
+  for (var i = 0; i < serie.length; i++){
+    var h = historique[i];
+    var q = serie[i];
+    var d = document.createElement("details");
+    var ok = h && h.juste;
+    d.className = "item " + (ok ? "ok" : "non");
+    d.innerHTML = "<summary><span class='ic'></span><span class='qq'></span></summary><div class='corps'><p class='rr'></p><p class='ee'></p></div>";
+    d.querySelector(".ic").textContent = ok ? "✓" : "✕";
+    d.querySelector(".qq").textContent = (i + 1) + ". " + q.q;
+    var rr = "Bonne réponse : " + q.o[bonneIndex(q)];
+    if (!h){ rr = rr + " (pas répondu à temps)"; }
+    else if (!h.juste){ rr = rr + " · Ta réponse : " + h.choix; }
+    d.querySelector(".rr").textContent = rr;
+    d.querySelector(".ee").textContent = q.e;
+    zone.appendChild(d);
+  }
+}
+
+/* ---------- clavier ---------- */
+document.addEventListener("keydown", function(ev){
+  if (!$("ecranQuiz").classList.contains("actif")){ return; }
+  var t = ev.key ? ev.key.toUpperCase() : "";
+  var boutons = document.querySelectorAll(".rep");
+  if (!reponduQ){
+    var lettres = serie[indexQ].vf ? ["V", "F"] : ["A", "B", "C", "D"];
+    var pos = lettres.indexOf(t);
+    if (pos < 0 && t >= "1" && t <= "4"){ pos = parseInt(t, 10) - 1; }
+    if (pos >= 0 && pos < boutons.length){ boutons[pos].click(); ev.preventDefault(); }
+  } else if (t === "ENTER" || t === " "){
+    suivante(); ev.preventDefault();
+  }
+});
+
+/* ---------- confettis de feuilles d’érable ---------- */
+var confettisEnCours = false;
+var idAnim = null;
+function lancerConfettis(){
+  var cv = $("confettis");
+  var ctx = cv.getContext("2d");
+  cv.width = window.innerWidth; cv.height = window.innerHeight;
+  var forme = new Path2D(document.getElementById("erable").getAttribute("d"));
+  var couleurs = ["#d52b1e", "#ffffff", "#e8c95a", "#a51f15", "#f4a39b"];
+  var morceaux = [];
+  for (var i = 0; i < 90; i++){
+    morceaux.push({
+      x: Math.random() * cv.width, y: -Math.random() * cv.height,
+      t: 0.12 + Math.random() * 0.22, r: Math.random() * 6.28,
+      vr: (Math.random() - 0.5) * 0.08, vy: 1.5 + Math.random() * 2.5,
+      ph: Math.random() * 6.28, c: couleurs[Math.floor(Math.random() * couleurs.length)]
+    });
+  }
+  confettisEnCours = true;
+  var debut = Date.now();
+  function dessiner(){
+    if (!confettisEnCours){ return; }
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    var fini = Date.now() - debut > 5500;
+    for (var k = 0; k < morceaux.length; k++){
+      var p = morceaux[k];
+      p.y += p.vy; p.ph += 0.03; p.x += Math.sin(p.ph) * 1.2; p.r += p.vr;
+      if (p.y > cv.height + 40 && !fini){ p.y = -40; p.x = Math.random() * cv.width; }
+      ctx.save();
+      ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.scale(p.t, p.t * Math.abs(Math.cos(p.ph)) + 0.05);
+      ctx.translate(-50, -50);
+      ctx.fillStyle = p.c; ctx.fill(forme);
+      ctx.restore();
+    }
+    idAnim = requestAnimationFrame(dessiner);
+    if (fini && Date.now() - debut > 9000){ arreterConfettis(); }
+  }
+  dessiner();
+}
+function arreterConfettis(){
+  confettisEnCours = false;
+  if (idAnim){ cancelAnimationFrame(idAnim); }
+  var cv = $("confettis");
+  cv.getContext("2d").clearRect(0, 0, cv.width, cv.height);
+}
+
+/* ---------- plein écran ---------- */
+var modeGrand = false;
+function dansCadre(){ try { return window.self !== window.top; } catch (e) { return true; } }
+function estPleinEcran(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function majLibelle(){ $("txtPleinEcran").textContent = (estPleinEcran() || modeGrand) ? "Quitter" : "Plein écran"; }
+$("btnPleinEcran").addEventListener("click", function(){
+  if (estPleinEcran()){
+    if (document.exitFullscreen){ document.exitFullscreen(); } else if (document.webkitExitFullscreen){ document.webkitExitFullscreen(); }
+    return;
+  }
+  if (modeGrand){ modeGrand = false; document.body.style.zoom = ""; majLibelle(); return; }
+  var el = document.documentElement;
+  var demande = el.requestFullscreen ? el.requestFullscreen() : (el.webkitRequestFullscreen ? el.webkitRequestFullscreen() : null);
+  if (demande && demande.catch){
+    demande.catch(function(){ repli(); });
+  } else if (!el.requestFullscreen && !el.webkitRequestFullscreen){
+    repli();
+  }
+});
+function repli(){
+  if (dansCadre()){
+    try {
+      var blob = new Blob(["<!DOCTYPE html>" + HTML_ORIGINAL], { type: "text/html;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var w = window.open(url, "_blank");
+      if (w){ return; }
+    } catch (e) {}
+  }
+  modeGrand = true;
+  majLibelle();
+}
+document.addEventListener("fullscreenchange", majLibelle);
+document.addEventListener("webkitfullscreenchange", majLibelle);
+</script>
+</body>
+</html>

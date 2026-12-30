@@ -94,6 +94,8 @@ var C = {
   mEtats:["S",UM + ", matière","Distinguer l'état solide, l'état liquide et l'état gazeux","12"],
   mEau:["S",UM + ", matière","Décrire comment transformer l'eau d'un état à un autre : chauffer ou refroidir","12"],
   mPhys:["S",UM + ", matière","Démontrer qu'un changement physique, comme un changement d'état, ne modifie pas les propriétés de la matière","34"],
+  mChim:["S",UM + ", matière","Démontrer que des changements chimiques, comme la cuisson, la combustion ou l'oxydation, modifient les propriétés de la matière",""],
+  mCons:["S",UM + ", matière","Reconnaître que la quantité de matière est conservée lors d'une transformation",""],
   eSrc:["S",UM + ", énergie","Identifier des sources d'énergie dans son environnement","3456"],
   eCond:["S",UM + ", énergie","Distinguer les conducteurs électriques des isolants électriques","56"],
   eCirc:["S",UM + ", énergie","Identifier les composantes d'un circuit électrique simple et décrire leur fonction","56"],
@@ -113,9 +115,15 @@ var C = {
   tNon:["S",UT + ", énergie","Expliquer ce qu'est une énergie non renouvelable, dont les combustibles fossiles","56"],
   tPhen:["S",UT + ", matière","Décrire l'impact de phénomènes naturels sur l'environnement ou le bien-être des individus","56"],
   tClim:["S",UT + ", systèmes et interaction","Associer la température et les précipitations moyennes au climat d'une région","56"],
+  tSol:["S",UT + ", systèmes et interaction","Reconnaître les principaux constituants du système solaire : Soleil, planètes, satellites naturels",""],
+  tAstre:["S",UT + ", systèmes et interaction","Décrire des caractéristiques des corps du système solaire : composition, taille, orbite, température",""],
   vBes:["S",UV + ", matière","Expliquer les besoins essentiels au métabolisme des êtres vivants, comme se nourrir et respirer","34"],
   vSyst:["S",UV + ", matière","Associer des parties et des systèmes de l'anatomie des animaux à leur fonction principale","34"],
   vAlim:["S",UV + ", énergie","Expliquer les besoins alimentaires communs à tous les animaux : eau, glucides, lipides, protéines, vitamines, minéraux","34"],
+  vChaine:["S",UV + ", énergie","Illustrer une chaîne alimentaire simple","34"],
+  vPyr:["S",UV + ", énergie","Décrire une pyramide alimentaire","56"],
+  vHab:["S",UV + ", systèmes et interaction","Identifier des habitats et les populations qui y sont associées","34"],
+  vRel:["S",UV + ", systèmes et interaction","Décrire des relations entre les vivants, comme la prédation","34"],
   vLoc:["S",UV + ", forces et mouvements","Décrire des modes de locomotion chez les animaux, dont le vol","34"],
   vAdapt:["S",UV + ", systèmes et interaction","Expliquer des adaptations d'animaux et de végétaux qui augmentent leurs chances de survie","34"],
   vImp:["S",UV + ", systèmes et interaction","Décrire des impacts des activités humaines sur l'environnement","3456"],
@@ -237,7 +245,9 @@ var LIENS = {
   collation:"uBes uTran uClim tClim vImp qConso", ecoute:"uInst qPdv qDemo qChoix vImp",
   circuit:"jEtir jMusc jCard jRelax", tourbillon:"bCoul bMotif bEsp bOutil", tintamarre:"iDur iHaut iPort iTempo iRyt",
   lucioles:"eCond eCirc", tailles:"vLoc vAdapt", reseau:"eSrc tRen tMoyens tNon", visites:"qDemo", maville:"xForce xStruct mPer qDemo",
-  combat:"oFaitsAdd oFaitsMul oMentAdd oMentMul", gonfle:"oEcrAdd oFaitsMul mPer aVerbe kTemps lHomo", calme:"jRelax"
+  combat:"oFaitsAdd oFaitsMul oMentAdd oMentMul", gonfle:"oEcrAdd oFaitsMul mPer aVerbe kTemps lHomo", calme:"jRelax",
+  atomes:"mChim mCons mPhys", systeme:"tSol tAstre xGrav", chaine:"eSrc tMoyens tRen", etangvivant:"vChaine vPyr vHab vRel vImp",
+  atelierpapier:"gDev bEsp", pionniers:"uPop uFour uRole", peuples:"uIroq uPop", citoyen:"qDemo"
 };
 /* Rend les contenus d'un ou de plusieurs outils, regroupés par programme, sans doublon. */
 function pour(ids){
