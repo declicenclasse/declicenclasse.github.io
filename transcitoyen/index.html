@@ -460,12 +460,27 @@ var SCENES = [
       for (i = 0; i < 5; i++) { p.poly([[880 + i * 34, 606], [896 + i * 34, 566], [914 + i * 34, 606]], "#fff1dc"); p.poly([[896 + i * 34, 566], [914 + i * 34, 606], [900 + i * 34, 606]], "#d99a90"); }
     } },
     { f: 0.1, d: function (p) {
-      // le pont suspendu
-      var c = p.c, x, y; c.strokeStyle = "#7a2f3c"; c.lineWidth = 9; c.beginPath(); c.moveTo(1130, 560); c.lineTo(NW + p.m, 540); c.stroke();
-      p.rect(1238, 390, 11, 270, "#7a2f3c"); p.rect(1272, 390, 11, 270, "#571f33"); p.rect(1236, 396, 48, 9, "#7a2f3c"); p.rect(1236, 456, 48, 9, "#7a2f3c"); c.lineWidth = 4; c.beginPath(); c.moveTo(1130, 556); c.quadraticCurveTo(1200, 500, 1260, 392); c.quadraticCurveTo(1420, 610, NW + p.m, 430); c.stroke(); c.lineWidth = 1.500; for (x = 1290; x < 1600; x += 17) { y = 392 + 134 * Math.sin((x - 1260) / 360 * 2.1); c.beginPath(); c.moveTo(x, Math.min(y, 552)); c.lineTo(x, 554); c.stroke(); }
+      var c = p.c;
       var h = p.poly([[-p.m, 900], [-p.m, 640], [120, 650], [300, 690], [420, 740], [470, 900]], "#2c3a5c"); p.shade(h, "#141d3a", 0, 860, 0, 650, 1); p.forest(706, 30, 2, 0.1, 400, "#1c2a4a", "#111a34"); var i; for (i = 0; i < 13; i++) { p.spruce(-p.m + i * 40, 690 + i * 5, rr(110, 190), "#24345a", "#141d3a"); }
-      // épaulard
-      c.save(); c.translate(395, -76); c.fillStyle = "#141d3a"; c.beginPath(); c.moveTo(690, 716); c.quadraticCurveTo(740, 660, 812, 690); c.quadraticCurveTo(850, 700, 868, 716); c.closePath(); c.fill(); c.beginPath(); c.moveTo(752, 684); c.quadraticCurveTo(770, 636, 792, 616); c.quadraticCurveTo(784, 660, 800, 690); c.closePath(); c.fill(); c.fillStyle = "#fff1dc"; c.beginPath(); c.ellipse(716, 700, 13, 5, -0.4, 0, 7); c.fill(); c.fillStyle = "rgba(255,240,215,.75)"; c.beginPath(); c.ellipse(780, 718, 116, 5, 0, 0, 7); c.fill(); c.restore();
+      // le pont suspendu : il relie la pointe boisée (à gauche) à la rive nord (à droite)
+      var R = "#7a2f3c", RD = "#571f33", T1 = 1256, T2 = 1436, HT = 426, TA = 566, A1 = 1142, A2 = 1550, x, y, t, k;
+      var pr = p.poly([[1474, 652], [1500, 624], [1532, 592], [1580, 570], [1640, 560], [NW + p.m, 552], [NW + p.m, 660], [1490, 660]], "#3d3560"); p.shade(pr, "#1c2146", 0, 664, 0, 570, 1);
+      var pg = p.poly([[1036, 650], [1058, 630], [1082, 602], [1110, 582], [1150, 574], [1172, 590], [1190, 620], [1210, 642], [1222, 650]], "#3d3560"); p.shade(pg, "#1c2146", 0, 656, 0, 574, 1);
+      [T1, T2].forEach(function (q) { p.poly([[q - 30, 652], [q - 24, 634], [q + 24, 634], [q + 30, 652]], "#4a3a5c"); p.rect(q + 6, 634, 18, 18, "#34294f"); });
+      p.rect(A1 - 14, TA - 4, NW + p.m - A1 + 14, 9, R); p.rect(A1 - 14, TA + 5, NW + p.m - A1 + 14, 4, RD);
+      c.lineCap = "round"; c.strokeStyle = R; c.lineWidth = 1.500;
+      function cable(x) { if (x < T1) { t = (x - A1) / (T1 - A1); return TA - (TA - HT) * (0.35 * t + 0.65 * t * t); } if (x > T2) { t = (A2 - x) / (A2 - T2); return TA - (TA - HT) * (0.35 * t + 0.65 * t * t); } t = 2 * (x - T1) / (T2 - T1) - 1; return 546 - (546 - HT) * t * t; }
+      for (x = A1 + 12; x < A2 - 8; x += 13) { y = cable(x); c.beginPath(); c.moveTo(x, y); c.lineTo(x, TA - 3); c.stroke(); }
+      c.lineWidth = 4; c.beginPath(); c.moveTo(A1, TA); for (x = A1 + 2; x <= A2; x += 2) { c.lineTo(x, cable(x)); } c.stroke();
+      [T1, T2].forEach(function (q) { p.poly([[q - 19, 636], [q - 15, HT - 6], [q - 6, HT - 6], [q - 9, 636]], R); p.poly([[q + 9, 636], [q + 6, HT - 6], [q + 15, HT - 6], [q + 19, 636]], RD); p.rect(q - 17, HT - 2, 34, 8, R); p.rect(q - 17, 462, 34, 7, R); p.rect(q - 18, 516, 36, 7, R); p.rect(q - 19, TA - 4, 38, 9, R); p.rect(q - 19, 602, 38, 6, R); });
+      // les arbres cachent les deux bouts du tablier
+      for (k = 0; k < 15; k++) { x = 1056 + k * 10; p.spruce(x, k < 8 ? 640 - k * 5 : 606 + (k - 8) * 5, rr(46, 74) * (k < 3 || k > 12 ? 0.7 : 1), k % 2 ? "#2b2f58" : "#343763", "#1a1f42"); }
+      for (k = 0; k < 22; k++) { x = 1504 + k * 10; p.spruce(x, 652 - Math.min(k, 12) * 3.500, rr(44, 76) * (k < 2 ? 0.7 : 1), k % 2 ? "#2b2f58" : "#343763", "#1a1f42"); }
+      // la ligne d'eau et les reflets
+      p.oval(1129, 652, 110, 4, "rgba(255,210,170,.5)"); p.oval(1590, 657, 126, 4, "rgba(255,210,170,.5)");
+      [T1, T2].forEach(function (q) { p.oval(q, 653, 42, 3.500, "rgba(255,230,195,.75)"); for (k = 0; k < 6; k++) { p.oval(q + (k % 2 ? 6 : -5), 664 + k * 11, 24 - k * 2.500, 2.500, "rgba(90,31,51," + (0.5 - k * 0.07) + ")"); } });
+      // épaulard, au premier plan entre les deux tours
+      c.save(); c.translate(566, -10); c.fillStyle = "#141d3a"; c.beginPath(); c.moveTo(690, 716); c.quadraticCurveTo(740, 660, 812, 690); c.quadraticCurveTo(850, 700, 868, 716); c.closePath(); c.fill(); c.beginPath(); c.moveTo(752, 684); c.quadraticCurveTo(770, 636, 792, 616); c.quadraticCurveTo(784, 660, 800, 690); c.closePath(); c.fill(); c.fillStyle = "#fff1dc"; c.beginPath(); c.ellipse(716, 700, 13, 5, -0.4, 0, 7); c.fill(); c.fillStyle = "rgba(255,240,215,.75)"; c.beginPath(); c.ellipse(780, 718, 116, 5, 0, 0, 7); c.fill(); c.restore();
     } },
     { f: 0.2, tr: 1, d: function (p) { var h = p.hill(758, 10, 3, "#6a4a5c"); p.shade(h, "#1d1c38", 0, 860, 0, 745, 1); p.track("#8a6a70", "#2a1f38"); } },
     { f: 0.5, d: function (p) { var i, x, j; p.hill(866, 14, 5, "#141530"); for (i = 0; i < 20; i++) { x = -p.m + i * p.w / 20 + rr(-20, 20); for (j = 0; j < 9; j++) { p.c.strokeStyle = j % 2 ? "#1c2145" : "#2a2c55"; p.c.lineWidth = 4; p.c.beginPath(); p.c.moveTo(x, 900); p.c.quadraticCurveTo(x + (j - 4) * 9, 820, x + (j - 4) * 19, 848 + Math.abs(j - 4) * 7); p.c.stroke(); } } } }
