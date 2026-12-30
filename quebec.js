@@ -235,7 +235,9 @@ var LIENS = {
   electricite:"xStat eCond eCirc tMoyens tNon", assiette:"vAlim", maison:"eConso eLim eIsol tNon", ville:"eSrc tRen tMoyens tNon",
   dilemmes:"qPdv qIncl qInfl qVal qLigne", rives:"uIroq uPop uFour uRole",
   collation:"uBes uTran uClim tClim vImp qConso", ecoute:"uInst qPdv qDemo qChoix vImp",
-  circuit:"jEtir jMusc jCard jRelax", tourbillon:"bCoul bMotif bEsp bOutil", tintamarre:"iDur iHaut iPort iTempo iRyt"
+  circuit:"jEtir jMusc jCard jRelax", tourbillon:"bCoul bMotif bEsp bOutil", tintamarre:"iDur iHaut iPort iTempo iRyt",
+  lucioles:"eCond eCirc", tailles:"vLoc vAdapt", reseau:"eSrc tRen tMoyens tNon", visites:"qDemo", maville:"xForce xStruct mPer qDemo",
+  combat:"oFaitsAdd oFaitsMul oMentAdd oMentMul", gonfle:"oEcrAdd oFaitsMul mPer aVerbe kTemps lHomo", calme:"jRelax"
 };
 /* Rend les contenus d'un ou de plusieurs outils, regroupés par programme, sans doublon. */
 function pour(ids){
