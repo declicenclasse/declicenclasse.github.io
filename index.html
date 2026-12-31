@@ -1003,43 +1003,106 @@ if(window.gsap && !calme){
 }
 
 /* ---------- La mini-ampoule ----------
-   Quand on s'arrête de défiler, elle sort parfois de derrière un bord : elle cherche, s'allume, fait un clin d'œil et une pirouette,
-   puis se recache. Jamais deux fois au même endroit, jamais par-dessus un texte ou un bouton, et jamais si les animations sont arrêtées.
-   Planche apercus/declic-mini.webp : 84 images de 160 x 190, 12 par rangée, 20 par seconde. */
+   Quand on s'arrête de défiler, Déclic sort parfois de derrière un bord, fait un geste, puis se recache. Le geste change chaque fois. Jamais deux fois de suite au même endroit, jamais par-dessus un texte ou un bouton, et jamais si les animations sont arrêtées.
+   Films apercus/mini-*.mp4 (couleurs en haut, transparence en bas ; le bas de l'image est le bord). Un seul se charge, au moment de sortir.
+   Planche apercus/declic-mini.webp (la pirouette, et la recherche sans résultat) : 84 images de 160 x 190, 12 par rangée, 20 par seconde. */
 (function(){
   if(!window.gsap){return;}
   var mini = null, demande = false, lutin = null, vus = [], prochaine = 0, attente = 0, G = window.gsap;
+  /* largeur, hauteur, centre de Déclic dans l'image */
+  var FILMS_M = {salue:[260,272,129], guette:[250,294,122], dodo:[336,336,123], coucou:[346,302,146], balade:[806,332,428], touche:[250,350,136]}, sac = [], premier = true, sansFilm = false;
   function charger(suite){
     if(mini){suite(); return;}
     if(demande){return;}
     demande = true; planche("apercus/declic-mini.webp",160,190,12,function(p){mini = p; suite();});
   }
-  function partir(){if(lutin){G.killTweensOf(lutin.o); if(lutin.t){lutin.t.kill();} lutin.b.remove(); lutin = null;}}
+  function partir(){if(lutin){G.killTweensOf(lutin.o); if(lutin.t){lutin.t.kill();} if(lutin.arret){lutin.arret();} lutin.b.remove(); lutin = null;}}
   /* Un bord convient si la place au-dessus est libre et si un vrai panneau commence dessous. */
   function libre(x,y,l,h){
-    for(var a = 0; a <= 4; a++){for(var b = 0; b <= 3; b++){
-      var e = document.elementFromPoint(x + l * a / 4,y - 3 - (h - 6) * b / 3);
-      if(!e || e.closest("a,button,p,li,span,img,.film,.scene,.barre,#barre,.enseigne")){return false;}
-      if(e.matches("h2,h3")){var r = document.createRange(); r.selectNodeContents(e); if(r.getBoundingClientRect().right > x - 12){return false;}}
+    var n = Math.max(4,Math.ceil(l / 30));
+    for(var a = 0; a <= n; a++){for(var b = 0; b <= 3; b++){
+      var e = document.elementFromPoint(x + l * a / n,y - 3 - (h - 6) * b / 3);
+      if(!e || e.closest("a,button,p:not(.chapeau),li,span,img,.film,.scene,.barre,#barre,.enseigne")){return false;}
+      if(e.matches("h2,h3,.chapeau")){var r = document.createRange(); r.selectNodeContents(e); if(r.getBoundingClientRect().right > x - 12){return false;}}
     }}
     var s = document.elementFromPoint(x + l / 2,y + 16);
     return !!(s && s.closest(".groupe,.outil,.bureau,.voyages,.jeux"));
   }
   function chercher(){
     if(!bouge || lutin || document.hidden || document.querySelector(".rien") || Date.now() < prochaine){return;}
-    var bords = Array.prototype.map.call(document.querySelectorAll(".matiere-t"),function(h){return h.nextElementSibling;}).concat(Array.prototype.slice.call(document.querySelectorAll(".voyages,.jeux,#bureau")));
-    var l = Math.round(Math.max(72,Math.min(118,innerWidth * .075))), h = Math.round(l * 190 / 160), haut = $("barre").getBoundingClientRect().bottom, trouve = null;
+    var bords = Array.prototype.map.call(document.querySelectorAll(".matiere-t"),function(h){return h.nextElementSibling;}).concat(Array.prototype.slice.call(document.querySelectorAll(".voyages,.jeux,.jeux li:nth-child(-n+2) .case-jeu,#bureau,#bureau .tache")));
+    var haut = $("barre").getBoundingClientRect().bottom, trouve = null;
     if(getComputedStyle($("barre")).position !== "sticky"){haut = 0;}
-    bords.some(function(b){
-      if(!b || vus.indexOf(b) > -1){return false;}
-      var r = b.getBoundingClientRect(); if(r.top - h < haut + 8 || r.top > innerHeight - 70){return false;}
-      var g = Math.max(r.left,(innerWidth - 1360) / 2), d = Math.min(r.right,(innerWidth + 1360) / 2);
-      return [d - l - 34, d - l - (d - g) * .22, g + (d - g) * .56].some(function(x){if(x > g && libre(x,r.top,l,h)){trouve = {b:b, x:x, y:r.top}; return true;} return false;});
+    if(!sac.length){sac = Object.keys(FILMS_M).filter(function(n){return n !== "touche";}).concat("pirouette").sort(function(){return Math.random() - .5;});
+      if(premier){premier = false; sac.splice(sac.indexOf("salue"),1); sac.unshift("salue");}}      /* la première fois, il dit bonjour */
+    /* Le premier geste du sac qui a la place de se faire ; les autres restent pour plus tard. */
+    (sansFilm ? ["pirouette"] : sac).some(function(nom){
+      var t = taille(nom), l = t[0], h = t[1];
+      return bords.some(function(b){
+        if(!b || vus.indexOf(b) > -1){return false;}
+        var r = b.getBoundingClientRect(); if(r.top - h < haut + 8 || r.top > innerHeight - 70){return false;}
+        var g = Math.max(r.left,(innerWidth - 1360) / 2), d = Math.min(r.right,(innerWidth + 1360) / 2);
+        return [d - l - 34, d - l - (d - g) * .22, g + (d - g) * .56].some(function(x){if(x > g && x + l < d && libre(x,r.top,l,h)){trouve = {b:b, x:x, y:r.top, nom:nom, l:l, h:h}; return true;} return false;});
+      });
     });
     if(!trouve){return;}
-    vus.push(trouve.b);
+    vus.push(trouve.b); setTimeout(function(){vus.shift();},150000);      /* la même cachette peut resservir après deux minutes et demie */
     if(prochaine && Math.random() > .65){prochaine = Date.now() + 6000; return;}      /* parfois seulement */
-    charger(function(){sortir(trouve,l,h);});
+    if(sac.indexOf(trouve.nom) > -1){sac.splice(sac.indexOf(trouve.nom),1);}
+    if(trouve.nom === "pirouette"){charger(function(){sortir(trouve,trouve.l,trouve.h);});}else{sortirFilm(trouve);}
+  }
+  function echelle(){return Math.max(.36,Math.min(.5,innerWidth * .00034));}
+  function taille(nom){
+    if(nom === "pirouette"){var l = Math.round(Math.max(72,Math.min(118,innerWidth * .075))); return [l,Math.round(l * 190 / 160)];}
+    var f = FILMS_M[nom], k = echelle(); return [Math.round(f[0] * k),Math.round(f[1] * k)];
+  }
+  function video(nom){var v = document.createElement("video"); v.muted = true; v.playsInline = true; v.setAttribute("playsinline",""); v.preload = "auto"; v.src = "apercus/mini-" + nom + ".mp4"; v.load(); return v;}
+  /* Dessine le film sur la toile, transparence comprise. Rend de quoi l'arrêter. */
+  function projeter(v,f,c,debut,fin){
+    var l = f[0], h = f[1], x, brut = document.createElement("canvas"), y = brut.getContext("2d",{willReadFrequently:true}), parti = false, fini = false, garde;
+    brut.width = l; brut.height = 2 * h;
+    function clore(rate){if(fini){return;} fini = true; clearTimeout(garde); v.pause(); if(fin){fin(rate);}}
+    function image(){
+      if(fini){return;}
+      try{if(v.readyState > 1){
+        y.drawImage(v,0,0,l,2 * h); var a = y.getImageData(0,0,l,h), b = y.getImageData(0,h,l,h).data, d = a.data, n;
+        for(n = 0; n < b.length; n += 4){d[n + 3] = b[n] < 10 ? 0 : b[n];}
+        if(!parti){parti = true; c.width = l; c.height = h; x = c.getContext("2d",{willReadFrequently:true}); if(debut){debut();}}
+        x.putImageData(a,0,0);
+      }}catch(e){clore(true); return;}
+      if(v.ended){clore(false);}else{suite();}
+    }
+    function suite(){if(v.requestVideoFrameCallback && !v.paused){v.requestVideoFrameCallback(image);}else{requestAnimationFrame(image);}}
+    v.addEventListener("ended",function(){clore(false);}); v.addEventListener("error",function(){clore(true);});
+    garde = setTimeout(function(){if(!parti){clore(true);}},6000);
+    v.play().then(suite,function(){clore(true);});
+    return function(){fini = true; clearTimeout(garde); v.pause();};
+  }
+  function boite(gauche,bord,l,h){
+    var b = document.createElement("div"), c = document.createElement("canvas"); b.className = "lutin"; b.setAttribute("aria-hidden","true"); b.appendChild(c);
+    b.style.cssText = "left:" + gauche + "px;top:" + (bord - h) + "px;width:" + l + "px;height:" + h + "px"; document.body.appendChild(b); return {b:b, c:c};
+  }
+  function sortirFilm(p){
+    var r = p.b.getBoundingClientRect(), f = FILMS_M[p.nom], k = p.l / f[0], gauche = p.x + scrollX, bord = r.top + scrollY, o = boite(gauche,bord,p.l,p.h), v = video(p.nom), surprise = null;
+    prochaine = Date.now() + 16000; o.b.style.cursor = "default";
+    var moi = lutin = {b:o.b, o:{}, arret:projeter(v,f,o.c,function(){surprise = video("touche"); prochaine = Date.now() + 16000;},function(rate){
+      if(rate){sansFilm = true;} if(lutin === moi){partir();}
+    })};
+    /* Seul le personnage se touche, pas le vide autour. */
+    function dessus(e){
+      if(!surprise){return false;} var q = o.b.getBoundingClientRect(), x = Math.round((e.clientX - q.left) / k), y = Math.round((e.clientY - q.top) / k), m = 14;
+      var d = o.c.getContext("2d").getImageData(Math.max(0,x - m),Math.max(0,y - m),2 * m,2 * m).data; for(var i = 3; i < d.length; i += 16){if(d[i] > 60){return true;}} return false;
+    }
+    o.b.addEventListener("pointermove",function(e){o.b.style.cursor = dessus(e) ? "pointer" : "default";});
+    /* On le touche : il sursaute, rit, puis se recache. */
+    o.b.addEventListener("click",function(e){
+      if(lutin !== moi || !dessus(e)){return;}
+      var t = v.currentTime, centre = f[2], g = FILMS_M.touche;
+      if(p.nom === "balade"){centre += 1.386 * 200 * (Math.max(0,Math.min(1,(t - .35) / 2.95)) + Math.max(0,Math.min(1,(t - 5) / 2.7)) - 1);}
+      var n = boite(gauche + (centre - g[2]) * k,bord,Math.round(g[0] * k),Math.round(g[1] * k)), avant = moi.arret, suivant; n.b.style.cursor = "default";
+      lutin = suivant = {b:n.b, o:{}, arret:null};
+      suivant.arret = (function(){var a = projeter(surprise,g,n.c,function(){avant(); o.b.remove();},function(){avant(); o.b.remove(); if(lutin === suivant){partir();}}); return function(){a(); avant(); o.b.remove();};})();
+    });
   }
   function sortir(p,l,h){
     var r = p.b.getBoundingClientRect(); if(lutin || !p.b.isConnected || r.top < h || r.top > innerHeight){return;}
