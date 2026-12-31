@@ -1,1022 +1,131 @@
 <!DOCTYPE html>
-<html lang="fr-CA">
+<html lang="fr-CA" data-cadre="declic">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le labo des atomes</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<meta name="description" content="Laboratoire de chimie interactif : six expériences connues, du bicarbonate au clou qui rouille, et une loupe pour voir les atomes se lâcher la main et changer de partenaires.">
+<meta name="description" content="Laboratoire de chimie en 3D : six expériences connues, et des molécules que l'élève défait puis rebâtit atome par atome.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;
- --felt:light-dark(#2f78b7,#173b5e);--felt2:light-dark(#255f92,#0f2a45);
- --card:light-dark(#ffffff,#152a3e);--card2:light-dark(#eef5fb,#1d3650);
- --ink:light-dark(#1d2b3a,#eef4fa);--soft:light-dark(#4b5d70,#b8c8d8);
- --sun:#ffc83a;--sunD:#d99a12;--coral:#ff6b5e;--coralD:#c8443a;--mint:#7fd6a8;--line:light-dark(#d6e3ef,#2f4c69)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--felt);color:var(--ink);font:17px/1.6 Lexend,system-ui,sans-serif;overflow-x:clip}
-button{font:inherit;color:inherit}
-h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;line-height:1.08;margin:0}
-header{padding:22px 20px 8px;max-width:1300px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 22px}
-header h1{font-size:clamp(34px,5vw,54px);color:var(--sun);font-weight:700;text-shadow:0 3px 0 var(--sunD),0 7px 0 rgba(0,0,0,.22);letter-spacing:.5px}
-header p{margin:0 0 8px;color:#eaf4fc;font-size:18px}
-nav{max-width:1300px;margin:0 auto;padding:10px 16px 14px;display:flex;flex-wrap:wrap;gap:10px}
-.tab{border:0;cursor:pointer;min-height:46px;padding:8px 16px 10px;border-radius:999px;background:#f4fbf9;color:#17302e;font-family:Fredoka;font-weight:600;font-size:17px;box-shadow:0 4px 0 rgba(0,0,0,.28);display:flex;align-items:center;gap:8px;transition:transform .15s}
-.tab:nth-child(odd){transform:rotate(-1.2deg)}.tab:nth-child(even){transform:rotate(1deg)}
-.tab:hover{transform:translateY(-2px)}
-.tab[aria-selected=true]{background:var(--sun);box-shadow:0 4px 0 var(--sunD)}
-.tab .pt{width:18px;height:18px;border-radius:50%;box-shadow:inset -3px -3px 0 rgba(0,0,0,.2),inset 2px 2px 0 rgba(255,255,255,.5)}
-.tab.special{background:var(--coral);color:#fff;box-shadow:0 4px 0 var(--coralD)}
-.tab.special[aria-selected=true]{background:#fff;color:var(--coralD);box-shadow:0 4px 0 var(--coralD)}
-main{max-width:1300px;margin:0 auto;padding:0 16px 40px}
-.labo{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start}
-@media(max-width:960px){.labo{grid-template-columns:minmax(0,1fr)}}
-.stagewrap{position:relative;border-radius:26px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.25);background:#cfeaf8;touch-action:none;border:3px solid #2b3a4a}
-@media(min-width:961px){.stagewrap{position:sticky;top:12px}}
-#stage{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
-.cap{position:absolute;left:50%;top:12px;transform:translateX(-50%);margin:0;max-width:min(92%,640px);background:#fff;color:#17302e;border-radius:16px;padding:7px 16px 8px;font-size:16px;line-height:1.35;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.2);pointer-events:none}
-.cap:empty{display:none}
-.cap b{color:var(--coralD)}
-.bulle{position:absolute;background:var(--sun);color:#3a2a00;font-family:Fredoka;font-weight:600;font-size:17px;padding:8px 14px;border-radius:16px;box-shadow:0 4px 0 var(--sunD);pointer-events:none;animation:hop 1.1s steps(4) infinite}
-@keyframes hop{50%{transform:translateY(-5px) rotate(-2deg)}}
-.dive{position:absolute;left:14px;bottom:14px}
-#divebar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:rgba(255,255,255,.94);color:#17302e;border-radius:18px;padding:8px 10px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
-#divebar input{flex:1 1 140px;accent-color:var(--coral);height:30px}
-#divebar .lbl{font-size:14px;color:#4a5f5c;min-width:70px}
-#compte{position:absolute;right:12px;top:62px;width:min(320px,70%);background:#fff;color:#17302e;border-radius:18px;padding:12px 14px;box-shadow:0 4px 0 rgba(0,0,0,.2);font-size:15px;line-height:1.4}
-#compte h4{margin:0 0 6px;font-family:Fredoka;font-size:17px}
-#compte .cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#compte .cols div{background:#f1f7f6;border-radius:12px;padding:6px 8px}
-#compte .ch{display:inline-flex;align-items:center;gap:4px;margin:2px 6px 2px 0;font-weight:600}
-#compte .ch i{width:14px;height:14px;border-radius:50%;display:inline-block;box-shadow:inset -2px -2px 0 rgba(0,0,0,.25)}
-#compte p{margin:8px 0 0}
-.clay{border:0;cursor:pointer;min-height:46px;padding:8px 16px 10px;border-radius:16px;background:var(--mint);color:#0f2e22;font-weight:600;box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .1s}
-.clay:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
-.clay.sun{background:var(--sun);color:#3a2a00}
-.clay.coral{background:var(--coral);color:#fff}
-.clay.ghost{background:var(--card2);color:var(--ink)}
-.clay[aria-pressed=true]{background:var(--coral);color:#fff}
-.clay:disabled{opacity:.45;cursor:default}
-button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
-aside{background:var(--card);border-radius:26px;padding:22px 22px 24px;box-shadow:0 10px 0 rgba(0,0,0,.22)}
-aside h2{font-size:32px;color:var(--ink)}
-.sous{margin:4px 0 0;color:var(--soft);font-weight:500}
-.hook{font-family:Fredoka;font-size:21px;font-weight:600;margin:14px 0 6px;color:var(--coralD)}
-:root[data-theme=dark] .hook{color:#ff9d93}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hook{color:#ff9d93}}
-.etapes{list-style:none;margin:0;padding:0}
-.etapes>li{border-top:2px dashed var(--line);padding:14px 0 12px}
-.etapes h3{font-size:21px;display:flex;align-items:center;gap:10px;margin-bottom:8px}
-.num{width:34px;height:34px;flex:none;border-radius:50%;background:var(--sun);color:#3a2a00;display:grid;place-items:center;font-size:18px;box-shadow:inset -3px -3px 0 rgba(0,0,0,.18),0 3px 0 rgba(0,0,0,.2)}
-.etapes p{margin:0 0 8px}
-.actions,.choix,.indices{display:flex;flex-wrap:wrap;gap:8px}
-.info{font-weight:600;color:var(--soft);margin-top:8px!important;min-height:1.6em}
-.chip{border:2px solid var(--line);background:var(--card);cursor:pointer;border-radius:14px;padding:8px 12px;min-height:44px;text-align:left;line-height:1.35;font-size:16px}
-.chip[aria-pressed=true]{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 14%,var(--card))}
-.chip.rep{border-color:#2f9e63;background:color-mix(in srgb,#2f9e63 18%,var(--card))}
-.chip.rep::after{content:"  ✓ ce que montre le modèle";font-weight:600;color:#2f9e63}
-.chip.bon{border-color:#2f9e63;background:color-mix(in srgb,#2f9e63 18%,var(--card))}
-.chip.manque{border-color:#2f9e63;border-style:dashed}
-.chip.manque::after{content:" (aussi présent)";color:#2f9e63;font-weight:600}
-.chip.faux{opacity:.5;text-decoration:line-through}
-.expl{margin:10px 0 0;padding:0;list-style:none}
-.expl li{position:relative;padding:8px 10px 8px 40px;margin-bottom:8px;background:var(--card2);border-radius:14px;animation:pop .45s steps(5) both}
-.expl li::before{content:"";position:absolute;left:12px;top:13px;width:16px;height:16px;border-radius:50%;background:var(--coral);box-shadow:inset -3px -3px 0 rgba(0,0,0,.2)}
-@keyframes pop{from{opacity:0;transform:scale(.8) rotate(-2deg)}}
-.eq{margin-top:10px;padding:10px 12px;border-radius:14px;border:2px solid var(--line)}
-.eq .mots{font-weight:600}
-.eq code{display:block;font-family:Lexend;font-size:16px;margin-top:6px;color:var(--coralD)}
-.note{font-size:14px;color:var(--soft);margin-top:6px!important}
-.crayon{margin-top:14px;background:var(--sun);color:#3a2a00;border-radius:18px;padding:12px 16px;box-shadow:0 4px 0 var(--sunD)}
-.crayon b{font-family:Fredoka;font-size:19px;display:block}
-details.secu{margin-top:14px;border-radius:16px;background:var(--card2);padding:4px 14px}
-details.secu summary{cursor:pointer;font-family:Fredoka;font-weight:600;font-size:18px;padding:10px 0;min-height:44px}
-details.secu ul{margin:0 0 12px;padding-left:20px}
-details.secu li{margin-bottom:6px}
-.vue[hidden]{display:none}
-.panneau{background:var(--card);border-radius:26px;padding:24px;box-shadow:0 10px 0 rgba(0,0,0,.22)}
-.panneau h2{font-size:34px}
-.panneau>p{max-width:72ch}
-.score{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:14px 0 18px}
-.score b{font-family:Fredoka;font-size:28px;color:var(--coralD)}
-.cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
-.carte{background:var(--card2);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 5px 0 rgba(0,0,0,.14)}
-.carte:nth-child(3n+1){transform:rotate(-.6deg)}.carte:nth-child(3n+2){transform:rotate(.5deg)}
-.carte svg.ic{width:100%;height:110px;background:#cfeaf8;border-radius:16px;border:2px solid #2b3a4a}
-.carte h3{font-size:19px}
-.carte .v{display:flex;flex-wrap:wrap;gap:6px}
-.carte .v .chip{flex:1 1 auto;text-align:center;padding:6px 8px}
-.carte .res{border-radius:14px;padding:10px 12px;background:var(--card);font-size:15.5px;line-height:1.45}
-.carte .res .verdict{font-family:Fredoka;font-weight:600;font-size:18px;display:block;margin-bottom:4px}
-.carte .res.ok .verdict{color:#2f9e63}.carte .res.non .verdict{color:var(--coralD)}
-.carte svg.mini{width:100%;height:auto;border-radius:12px;margin-top:8px;display:block}
-.prog{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:16px}
-.prog section{background:var(--card2);border-radius:20px;padding:16px 18px}
-.prog h3{font-size:24px;margin-bottom:10px}
-.prog dl{margin:0}
-.prog dt{font-weight:600;margin-top:12px}
-.prog dt span{display:inline-block;background:var(--sun);color:#3a2a00;border-radius:10px;padding:1px 9px;margin-right:6px;font-family:Fredoka}
-.prog dd{margin:4px 0 0;color:var(--soft)}
-.prog dd em{color:var(--ink);font-style:normal}
-footer{max-width:1300px;margin:0 auto;padding:0 20px 30px;color:#dcebf8;font-size:14px}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Outfit:wght@600;700&display=swap">
 <link rel="stylesheet" href="../commun/declic.css?v=2">
-<script src="../commun/declic.js" data-place="body > header" defer></script>
-<style>/* Ajustements Déclic en classe */
-#divebar[hidden],#btnDive[hidden],#bulle[hidden],#compte[hidden]{display:none!important}
-@media(max-width:700px){.cap{left:8px;right:8px;transform:none;max-width:none}}
-/* La barre de la loupe passe sous la scène, pour ne plus cacher les atomes. */
-#divebar:not([hidden]){position:static;border-radius:0;box-shadow:none;border-top:3px solid #2b3a4a;background:#fff}
-#compte{max-height:min(380px,calc(100% - 150px));overflow:auto}
-@media(max-width:700px){.cap{font-size:14px;padding:4px 10px 5px;top:6px}#compte:not([hidden]){position:static;width:auto;max-height:none;box-shadow:none;border-radius:0;border-top:2px dashed #c9d6e2}}
-header>.dc-ajoute{margin-left:auto}
+<script src="../commun/declic.js" data-place="#outils" defer></script>
+<script type="importmap">
+{ "imports": { "three": "../commun/three-0.160.0/three.module.min.js" } }
+</script>
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;overflow:hidden;background:#fff;color:var(--dc-encre);font:500 18px/1.45 Nunito,"Trebuchet MS",sans-serif}
+h1,h2,h3{font-family:Outfit,Nunito,sans-serif;line-height:1.12;margin:0;letter-spacing:-.01em}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid var(--dc-jaune);outline-offset:2px;box-shadow:0 0 0 2px var(--dc-encre)}
+[hidden]{display:none!important}
+
+header{position:relative;display:flex;align-items:center;gap:10px 18px;padding:14px 18px 10px}
+h1{font-size:25px;white-space:nowrap}
+#onglets{display:flex;gap:2px;flex:1;justify-content:safe center;overflow:hidden;padding:4px}
+#onglets button{flex:none;border:0;background:none;border-radius:12px;min-height:48px;padding:4px 10px;font-weight:700;font-size:17px;white-space:nowrap;display:flex;align-items:center;gap:8px}
+#onglets button:hover{background:var(--dc-doux)}
+#onglets button[aria-pressed=true]{background:var(--dc-encre);color:#fff}
+#onglets i{width:13px;height:13px;border-radius:50%;flex:none}
+#outils{display:flex;gap:8px}
+#choix{display:none;font:700 17px Nunito;color:inherit;border:2px solid var(--dc-encre);border-radius:12px;min-height:48px;padding:0 10px;background:#fff;flex:1}
+.b{border:2px solid var(--dc-encre);background:#fff;border-radius:14px;min-height:54px;padding:6px 20px;font-weight:800;font-size:18px;white-space:nowrap}
+.b:hover{background:var(--dc-doux)}
+.b.p{background:var(--dc-jaune);border-color:var(--dc-jaune)}
+.b.p:hover{background:#ffd252}
+.b:active{transform:translateY(2px)}
+.b:disabled{opacity:.4;cursor:default}
+
+#scene{position:relative;overflow:hidden;background:#12303f;touch-action:none;user-select:none;-webkit-user-select:none}
+#scene canvas{display:block;width:100%;height:100%}
+#lien{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#etiq{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#etiq span{position:absolute;left:0;top:0;white-space:nowrap;font-weight:800;font-size:17px;color:#fff;background:rgba(10,24,38,.62);padding:3px 12px;border-radius:10px;opacity:0;transition:opacity .4s}
+#etiq span.ok{background:#fff;color:var(--dc-encre)}
+#etiq span.table{background:rgba(255,255,255,.94);color:var(--dc-encre)}
+#mesure{position:absolute;left:16px;top:16px;background:rgba(255,255,255,.95);border-radius:14px;padding:6px 16px;font:700 26px/1.2 Outfit;font-variant-numeric:tabular-nums}
+#legende{position:absolute;right:14px;top:14px;display:flex;gap:6px 14px;flex-wrap:wrap;justify-content:flex-end;background:rgba(10,24,38,.55);color:#fff;border-radius:14px;padding:7px 14px;font-weight:700;font-size:16px}
+#legende b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font:700 13px Outfit;margin-right:6px}
+#avis{position:absolute;bottom:18px;transform:translate(-50%,8px);background:#fff;border-radius:14px;padding:8px 18px;font-weight:800;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap}
+#avis.on{opacity:1;transform:translate(-50%,0)}
+#charge{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:700 24px Outfit;text-align:center;padding:20px}
+.vol{position:absolute;left:0;top:0;width:22px;height:22px;margin:-11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffffff55 60%,#fff);pointer-events:none}
+
+#carte{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px 26px;padding:10px 18px 12px;min-height:156px}
+#pas{display:flex;gap:2px}
+#pas button{border:0;background:none;width:76px;padding:4px 0;font-size:14.5px;font-weight:700;color:var(--dc-gris);display:grid;justify-items:center;gap:4px;border-radius:10px}
+#pas button::before{content:attr(data-n);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--dc-doux);font:700 17px Outfit}
+#pas button.fait::before{background:#cfd6f2}
+#pas button[aria-current=step]{color:var(--dc-encre)}
+#pas button[aria-current=step]::before{background:var(--dc-encre);color:#fff}
+#dit{font:600 25px/1.25 Outfit;letter-spacing:-.01em;text-wrap:balance}
+#dit small{display:block;font:500 18px/1.4 Nunito;color:var(--dc-gris);letter-spacing:0;margin-top:4px}
+#faire{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;align-items:center}
+#carte.defi{grid-template-columns:minmax(0,1fr) auto}#carte.defi #faire{flex-wrap:nowrap}
+#carte.large{grid-template-columns:auto minmax(0,1fr)}
+#carte.large #faire{grid-column:2;justify-content:flex-start}
+#carte.large #dit{font-size:23px}
+.c{border:2px solid var(--dc-trait);background:#fff;border-radius:14px;min-height:52px;padding:6px 18px;font-weight:700;text-align:left}
+.c:hover{border-color:var(--dc-encre)}
+.c[aria-pressed=true]{border-color:var(--dc-encre);background:var(--dc-doux);box-shadow:inset 0 0 0 1px var(--dc-encre)}
+.c.bon{border-color:#1b8a56;background:#e3f5ea}
+.c.manque{border:2px dashed #1b8a56}
+.c.faux{border-color:var(--dc-trait);color:#7a81a3;text-decoration:line-through}
+#chaud{display:flex;align-items:center;gap:12px;font-weight:700}
+#chaud input{width:min(300px,34vw);height:44px;accent-color:#e4572e}
+
+dialog{border:0;border-radius:22px;padding:0;width:min(980px,94vw);max-height:90dvh;color:inherit;background:#fff}
+dialog::backdrop{background:rgba(12,20,60,.6)}
+.tete{position:sticky;top:0;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 26px 12px}
+.corps{padding:0 26px 28px;display:grid;gap:24px}
+.corps h2{font-size:28px}.corps h3{font-size:21px;margin-bottom:8px}
+.corps p{margin:0 0 8px;max-width:72ch}.corps ul,.corps ol{margin:0;padding-left:22px}.corps li{margin-bottom:5px}
+.corps .deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:26px}
+.corps dt{font-weight:700;margin-top:12px}.corps dt b{font-family:Outfit;margin-right:6px}.corps dd{margin:2px 0 0;color:var(--dc-gris)}
+.formule{font:600 21px Outfit}
+
+@media(max-width:1330px){h1{font-size:21px}#onglets button{padding:4px 9px;font-size:16px}#onglets i{display:none}}
+header.serre #onglets{visibility:hidden;height:0;padding:0}header.serre #choix{display:block;flex:none;width:min(400px,29vw);position:absolute;left:50%;transform:translateX(-50%)}
+@media(max-width:1200px){#carte:not(.defi){grid-template-columns:auto minmax(0,1fr)}#carte:not(.defi) #faire{grid-column:2;justify-content:flex-start}}
+@media(max-width:900px){
+ h1{display:none}header{padding:12px 10px 8px;gap:8px}#onglets{display:none}header #choix,header.serre #choix{display:block;position:static;transform:none;width:auto;flex:1}#outils .b,.dc-plein.dc-ajoute{min-height:48px;padding:0 12px;font-size:16px}.dc-ajoute span{display:none}
+ #carte,#carte.large,#carte.defi{grid-template-columns:minmax(0,1fr);gap:8px;padding:10px 12px 12px;min-height:0}
+ #carte:not(.defi){grid-template-columns:minmax(0,1fr)}#carte:not(.defi) #faire{grid-column:1}#carte.defi #faire{flex-wrap:wrap}
+ #pas{justify-content:space-between}#pas button{width:auto;font-size:13px}#pas button::before{width:28px;height:28px;font-size:14px}
+ #dit,#carte.large #dit{font-size:19px}#dit small{font-size:16px}#faire{justify-content:flex-start;gap:8px}
+ .b,.c{font-size:16px;min-height:46px;padding:4px 14px;white-space:normal}
+ #etiq span{font-size:13px;padding:1px 7px}#mesure{font-size:19px;left:8px;top:8px;padding:4px 11px}
+ #legende{font-size:13px;padding:4px 8px;gap:3px 8px;right:8px;top:8px}#legende b{width:20px;height:20px;font-size:11px;margin-right:3px}
+ #avis{font-size:15px;white-space:normal;width:86%;text-align:center}
+}
+@media(max-height:760px) and (min-width:901px){#carte{min-height:140px;padding:6px 18px 8px}header{padding:10px 18px 6px}#dit{font-size:22px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
  <h1>Le labo des atomes</h1>
- <p>Fais l’expérience, puis glisse la loupe dedans : les atomes se lâchent la main et changent de partenaires.</p>
+ <nav id="onglets" aria-label="Expériences"></nav>
+ <select id="choix" aria-label="Choisir une expérience"></select>
+ <div id="outils"><button class="b" id="bProf">Enseignant</button></div>
 </header>
-<nav id="tabs" role="tablist" aria-label="Expériences"></nav>
-<main>
- <section id="vue-labo" class="vue labo">
-  <div class="stagewrap" id="wrap">
-   <svg id="stage" viewBox="0 0 800 520" aria-label="Table de laboratoire illustrée avec une loupe à déplacer">
-    <defs id="defs">
-     <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>
-     <linearGradient id="mur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dff1fb"/><stop offset="1" stop-color="#b9def3"/></linearGradient>
-     <radialGradient id="glow"><stop offset="0" stop-color="#ffd76a" stop-opacity=".8"/><stop offset="1" stop-color="#ffb13b" stop-opacity="0"/></radialGradient>
-     <radialGradient id="flamme" cx="50%" cy="75%" r="70%"><stop offset="0" stop-color="#fff6b0"/><stop offset=".45" stop-color="#ffcf3f"/><stop offset="1" stop-color="#ff7b1f"/></radialGradient>
-     <radialGradient id="vign" cx="50%" cy="50%" r="50%"><stop offset=".75" stop-color="#2b3a4a" stop-opacity="0"/><stop offset="1" stop-color="#2b3a4a" stop-opacity=".12"/></radialGradient>
-     <clipPath id="lensClip"><circle id="lensC" cx="0" cy="0" r="92"/></clipPath>
-    </defs>
-    <rect width="800" height="520" fill="url(#mur)"/>
-    <g id="back"></g>
-    <g id="dyn"></g>
-    <g id="front"></g>
-    <g id="micro" clip-path="url(#lensClip)"></g>
-    <g id="lensG"></g>
-   </svg>
-   <p class="cap" id="cap" aria-live="polite"></p>
-   <div class="bulle" id="bulle" hidden>Glisse la loupe sur l’expérience!</div>
-   <button class="clay sun dive" id="btnDive" hidden>Plonger dans la réaction</button>
-   <div id="divebar" hidden>
-    <button class="clay" id="dPlay">▶ Jouer</button>
-    <input type="range" id="dSlide" min="0" max="1000" value="0" aria-label="Avancer la réaction pas à pas">
-    <span class="lbl" id="dLbl"></span>
-    <button class="clay ghost" id="dNoms" aria-pressed="false">Noms</button>
-    <button class="clay ghost" id="dCompte" aria-pressed="false">Compter les atomes</button>
-    <button class="clay coral" id="dUp">Remonter</button>
-   </div>
-   <div id="compte" hidden></div>
-  </div>
-  <aside id="panel" aria-live="polite"></aside>
- </section>
- <section id="vue-defi" class="vue" hidden>
-  <div class="panneau">
-   <h2>Défi : physique ou chimique?</h2>
-   <p>Certaines expériences sont spectaculaires… sans fabriquer de nouvelle substance. Pour chaque carte, choisis ta réponse, puis vérifie. Demande-toi : est-ce qu’une <b>nouvelle substance</b> apparaît?</p>
-   <div class="score"><span>Bien classées :</span><b id="score">0 sur 12</b><button class="clay ghost" id="defiReset">Tout recommencer</button></div>
-   <div class="cartes" id="cartes"></div>
-  </div>
- </section>
- <section id="vue-prog" class="vue" hidden>
-  <div class="panneau">
-   <h2>Liens aux programmes</h2>
-   <p>Ce labo appuie l’étude des changements de la matière. Les élèves observent d’abord à l’œil nu, puis à l’échelle des molécules. Les modèles sont simplifiés : les vraies molécules de cire, de pigment ou d’enzyme contiennent beaucoup plus d’atomes.</p>
-   <div class="prog" id="prog"></div>
-  </div>
- </section>
+<main id="scene" aria-label="Laboratoire en 3D">
+ <div id="charge">Le labo s’installe…</div>
+ <svg id="lien" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="2" stroke-opacity=".75"/><circle fill="none" stroke="#fff" stroke-width="3"/></svg>
+ <div id="etiq"></div>
+ <div id="mesure" hidden></div>
+ <div id="legende" hidden></div>
+ <div id="avis" role="status"></div>
 </main>
-<footer>Déclic en classe · Modèles moléculaires simplifiés pour le primaire. Les expériences réelles se font avec un adulte, en suivant les consignes de sécurité de l’école.</footer>
-<script>
-{
-// ===== Données : atomes, molécules, réactions =====
-const EL={
- H:{r:.66,c:'#ffffff'}, C:{r:1,c:'#565d6b'}, O:{r:.95,c:'#e2483d'}, N:{r:.95,c:'#4b7fd1'},
- Na:{r:1.25,c:'#9a6bd8'}, Fe:{r:1.25,c:'#8e9aa8'},
- Pp:{r:1.9,c:'#7a3fa8',k:'P'}, Pr:{r:1.9,c:'#e3457c',k:'P'}, Pb:{r:1.9,c:'#2ea58f',k:'P'},
- E:{r:2.2,c:'#78c04e',k:'E'}
-};
-const NOM_EL={H:'hydrogène',C:'carbone',O:'oxygène',N:'azote',Na:'sodium',Fe:'fer',P:'molécule de couleur',E:'enzyme'};
-const kl=e=>EL[e].k||e;
-
-const ring=[];for(let i=0;i<6;i++){const a=Math.PI/3*i;ring.push(['C',1.45*Math.cos(a),1.45*Math.sin(a)])}
-const oa=[-Math.PI/3,-2*Math.PI/3];
-const PHE=[...ring,...oa.map(a=>['O',2.75*Math.cos(a),2.75*Math.sin(a)]),...oa.map(a=>['H',3.6*Math.cos(a),3.6*Math.sin(a)])];
-const SUC=[...ring.slice(0,5),['O',ring[5][1],ring[5][2]],['O',2.7,0],['O',-1.35,2.4],['O',-1.35,-2.4]];
-const HAC=[['C',-.8,0],['C',.7,0],['O',1.35,-1.15],['O',1.5,1],['H',-1.55,-.8],['H',-1.7,.6],['H',-.75,1.15]];
-
-const SH={
- H2O:{n:'eau',a:[['O',0,0],['H',-.85,.7],['H',.85,.7]]},
- CO2:{n:'gaz carbonique',a:[['O',-1.55,0],['C',0,0],['O',1.55,0]]},
- O2:{n:'oxygène',a:[['O',-.75,0],['O',.75,0]]},
- N2:{n:'azote',a:[['N',-.72,0],['N',.72,0]]},
- H2O2:{n:'peroxyde d’hydrogène',a:[['H',-1.6,.75],['O',-.7,0],['O',.7,0],['H',1.6,-.75]]},
- NaHCO3:{n:'bicarbonate de soude',a:[['C',0,0],['O',-1.35,.55],['O',1.35,.55],['O',0,-1.45],['H',.9,-2.1],['Na',-2.85,1.1]]},
- HAc:{n:'acide acétique (vinaigre)',a:[...HAC,['H',2.4,1.35]]},
- Ac:{n:'reste de l’acide',a:HAC},
- NaAc:{n:'acétate de sodium',a:[...HAC,['Na',2.95,1.5]]},
- Fe:{n:'fer',a:[['Fe',0,0]]},
- Fe2O3:{n:'rouille (oxyde de fer)',a:[['Fe',-1.1,0],['Fe',1.1,0],['O',0,-1.1],['O',-2.05,.85],['O',2.05,.85]]},
- C3H8:{n:'cire (bout de molécule)',a:[['C',-1.45,0],['C',0,.35],['C',1.45,0],['H',-2.3,-.55],['H',-2.15,.95],['H',-1.35,-1.15],['H',-.15,1.5],['H',.25,-.75],['H',2.3,-.55],['H',2.15,.95],['H',1.35,-1.15]]},
- PgH:{n:'molécule de couleur',a:[['Pp',0,0],['H',1.75,-.85]]},
- PgH2:{n:'molécule de couleur rose',a:[['Pr',0,0],['H',1.75,-.85],['H',-1.75,-.85]]},
- Pg:{n:'molécule de couleur bleu-vert',a:[['Pb',0,0]]},
- OH:{n:'partie basique',a:[['O',0,0],['H',.85,.6]]},
- Enz:{n:'enzyme (aide)',a:[['E',0,0]]},
- Phe:{n:'molécule de la pomme',a:PHE},
- Qui:{n:'molécule brunie',a:PHE.slice(0,8),glow:'#9a6233'},
- Suc:{n:'sucre',a:SUC}
-};
-
-// r : réactifs [forme, x, y, aide?] ; p : produits ; up : gaz qui monte ; fx : effet d'énergie
-const RX={
- bica:{re:[['NaHCO3',-2.7,.2],['HAc',2.9,-.2]],pr:[['NaAc',2.5,1.5],['H2O',-1.9,2.3],['CO2',-1.2,-2.6]],up:['CO2'],fx:'froid',
-  mots:'bicarbonate de soude + acide acétique → acétate de sodium + eau + gaz carbonique'},
- acide:{re:[['PgH',-2,0],['HAc',2.8,.3]],pr:[['PgH2',-1.8,0],['Ac',3.2,.5]],
-  mots:'molécule de couleur + acide → molécule de couleur rose (un hydrogène de plus) + reste de l’acide'},
- base:{re:[['PgH',-1.8,0],['OH',2.6,-.6]],pr:[['Pg',-2,0],['H2O',2.8,-.6]],
-  mots:'molécule de couleur + base → molécule de couleur bleu-vert (un hydrogène de moins) + eau'},
- neutre:{re:[['PgH',0,0]],pr:[['PgH',0,0]]},
- dent:{re:[['H2O2',-2.2,-1.7],['H2O2',-2.2,1.7],['Enz',2.2,0,1]],pr:[['H2O',-3,-2.1],['H2O',-3,2.1],['O2',-.5,0],['Enz',2.2,0,1]],up:['O2'],fx:'chaud',
-  mots:'peroxyde d’hydrogène → eau + oxygène (l’enzyme aide, sans être utilisée)'},
- clou:{re:[['Fe',-1.3,-1.1],['Fe',1.3,-1.1],['Fe',-1.3,1.3],['Fe',1.3,1.3],['O2',-3.9,0],['O2',3.9,0],['O2',0,-3.7]],pr:[['Fe2O3',0,-1.5],['Fe2O3',0,1.7]],
-  mots:'fer + oxygène → oxyde de fer (la rouille)'},
- pomme:{re:[['Phe',-3.5,.5],['Phe',3.5,.5],['O2',0,-2.7],['Enz',0,3.9,1]],pr:[['Qui',-3.7,.5],['Qui',3.7,.5],['H2O',-1.2,-3.1],['H2O',1.2,-3.1],['Enz',0,3.9,1]],
-  mots:'molécules de la pomme + oxygène → molécules brunies + eau (l’enzyme aide)'},
- feu:{re:[['C3H8',0,0],['O2',-3.7,-1.9],['O2',3.7,-1.9],['O2',-3.7,1.9],['O2',3.7,1.9],['O2',0,-3.2]],
-  pr:[['CO2',-2.7,-1.3],['CO2',2.7,-1.3],['CO2',0,1.7],['H2O',-2.9,1.9],['H2O',2.9,1.9],['H2O',-1,-3.1],['H2O',1.1,-3.1]],up:['CO2','H2O'],fx:'feu',
-  mots:'cire + oxygène → gaz carbonique + eau, avec de la chaleur et de la lumière'}
-};
-
-function bondsOf(shape){const sh=SH[shape];if(sh.b)return sh.b;const b=[];sh.a.forEach((p,i)=>sh.a.forEach((q,j)=>{if(j<=i)return;if(Math.hypot(p[1]-q[1],p[2]-q[2])<(EL[p[0]].r+EL[q[0]].r)*.82)b.push([i,j])}));return sh.b=b}
-function prep(rx){
- const ra=[],pa=[];
- rx.re.forEach(([s,x,y],mi)=>SH[s].a.forEach(([e,ox,oy],ai)=>ra.push({e,mi,ai,ox,oy,x:x+ox,y:y+oy})));
- rx.pr.forEach(([s,x,y],mi)=>SH[s].a.forEach(([e,ox,oy],ai)=>pa.push({e,mi,ai,ox,oy,x:x+ox,y:y+oy})));
- const pairs=[];
- ra.forEach((a,i)=>pa.forEach((b,j)=>{if(kl(a.e)===kl(b.e))pairs.push([Math.hypot(a.x-b.x,a.y-b.y),i,j])}));
- pairs.sort((a,b)=>a[0]-b[0]);
- const ur=new Set,up=new Set,map=[];
- for(const [,i,j] of pairs){if(ur.has(i)||up.has(j))continue;ur.add(i);up.add(j);map.push({r:ra[i],p:pa[j]})}
- rx.ok=map.length===ra.length&&ra.length===pa.length;
- rx.atoms=map;
- const iR={},iP={};map.forEach((m,i)=>{iR[m.r.mi+':'+m.r.ai]=i;iP[m.p.mi+':'+m.p.ai]=i});
- rx.rb=[];rx.re.forEach(([sh],mi)=>bondsOf(sh).forEach(([a,b])=>rx.rb.push([iR[mi+':'+a],iR[mi+':'+b]])));
- rx.pb=[];rx.pr.forEach(([sh],mi)=>bondsOf(sh).forEach(([a,b])=>rx.pb.push([iP[mi+':'+a],iP[mi+':'+b]])));
-}
-for(const k in RX)prep(RX[k]);
-
-function compte(list){const c={};list.forEach(([s,,,aide])=>{if(aide)return;SH[s].a.forEach(([e])=>{const q=kl(e);c[q]=(c[q]||0)+1})});return c}
-// ===== Outils =====
-const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const $=s=>document.querySelector(s);
-const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
-const lerp=(a,b,t)=>a+(b-a)*t;
-const ease=t=>t*t*(3-2*t);
-const sm=(v,a,b)=>ease(clamp((v-a)/(b-a)));
-const fx1=n=>Math.round(n*10)/10;
-function h2r(h){h=h.replace('#','');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16))}
-function r2h(a){return '#'+a.map(v=>clamp(Math.round(v),0,255).toString(16).padStart(2,'0')).join('')}
-function shade(h,k){return r2h(h2r(h).map(v=>k>0?v+(255-v)*k:v*(1+k)))}
-function mix(a,b,t){const A=h2r(a),B=h2r(b);return r2h(A.map((v,i)=>v+(B[i]-v)*t))}
-function hash(n){const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)}
-function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-
-// dégradés des atomes créés à la demande
-const GRADS=new Set;
-function gid(col){
- const id='g'+col.slice(1);
- if(!GRADS.has(id)){
-  GRADS.add(id);
-  const g=document.createElementNS('http://www.w3.org/2000/svg','radialGradient');
-  g.id=id;g.setAttribute('cx','36%');g.setAttribute('cy','30%');g.setAttribute('r','78%');
-  g.innerHTML=`<stop offset="0" stop-color="${shade(col,.45)}"/><stop offset=".55" stop-color="${col}"/><stop offset="1" stop-color="${shade(col,-.14)}"/>`;
-  document.getElementById('defs').appendChild(g);
- }
- return id;
-}
-
-// ===== Formes dessinées (contour d'encre) =====
-const INK='#2b3a4a';
-const claySh=(d,col,sw=3)=>`<path d="${d}" fill="${col}" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/><path d="${d}" fill="url(#sheen)"/>`;
-const clayR=(x,y,w,h,r,col,sw=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${col}" stroke="${INK}" stroke-width="${sw}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="url(#sheen)"/>`;
-const clayE=(cx,cy,rx,ry,col,sw=3)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${col}" stroke="${INK}" stroke-width="${sw}"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#sheen)"/>`;
-const txt=(x,y,s,sz=12,col='#3a2a1a',w=600)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="${w}" font-size="${sz}" fill="${col}">${s}</text>`;
-function tag(x,y,s,sz=15,bg='#fffdf6'){const w=s.length*sz*.52+24;return `<g transform="rotate(-2 ${x} ${y})">${clayR(x-w/2,y-sz-4,w,sz+14,9,bg,2.5)}${txt(x,y+2,s,sz,'#2b2b2b')}</g>`}
-
-function decor(){
- let s='';
- for(let x=0;x<=800;x+=64)s+=`<path d="M${x} 0 V364" stroke="#ffffff" stroke-width="2" opacity=".55"/>`;
- for(let y=0;y<=364;y+=64)s+=`<path d="M0 ${y} H800" stroke="#ffffff" stroke-width="2" opacity=".55"/>`;
- s+=`<path d="M60 118 L300 112 M500 112 L740 118" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>`;
- s+=clayR(70,70,34,44,10,'#f7a8c6')+clayR(80,58,14,16,4,'#f7a8c6')+clayE(140,96,22,20,'#ffd35b')+clayR(132,66,16,16,4,'#ffd35b');
- s+=clayR(600,76,26,38,8,'#9fd4f5')+clayE(660,94,26,22,'#c6a3ef')+clayR(652,62,16,18,4,'#c6a3ef')+clayR(700,82,30,32,8,'#ffb27a');
- s+=`<path d="M-10 368 H810 V530 H-10Z" fill="#f7f3ea" stroke="${INK}" stroke-width="3"/><path d="M-10 384 H810" stroke="#e3d9c6" stroke-width="10"/>`;
- return s;
-}
-// bécher (cx, bas, largeur, hauteur) : verre + chemin intérieur pour le liquide
-function becherPath(cx,yb,w,h,inset=0){
- const l=cx-w/2+inset,r=cx+w/2-inset,t=yb-h+inset;
- return `M${l} ${t} L${l+4} ${yb-16-inset} Q${l+6} ${yb-inset} ${l+22} ${yb-inset} L${r-22} ${yb-inset} Q${r-6} ${yb-inset} ${r-4} ${yb-16-inset} L${r} ${t}`;
-}
-function verre(cx,yb,w,h,grad=true){
- const d=becherPath(cx,yb,w,h),l=cx-w/2,t=yb-h;
- let s=`<path d="${d}" fill="rgba(225,246,252,.22)" stroke="#f4fcff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>`;
- s+=`<path d="${d}" fill="none" stroke="#8fc3cc" stroke-width="2.2" opacity=".75"/>`;
- s+=`<path d="M${l-8} ${t} Q${cx} ${t-10} ${cx+w/2+8} ${t}" fill="none" stroke="#f4fcff" stroke-width="7" stroke-linecap="round"/>`;
- s+=`<path d="M${l+16} ${t+24} L${l+19} ${yb-34}" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".65"/>`;
- if(grad)for(let i=1;i<5;i++){const y=yb-h*i/5.2;s+=`<path d="M${cx+w/2-26} ${y} h16" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>`}
- return s;
-}
-function clipDef(id,cx,yb,w,h){return `<clipPath id="${id}"><path d="${becherPath(cx,yb,w,h,6)}Z"/></clipPath>`}
-
-function bouteille(x,yb,col,l1,l2,cap='#e8473c'){
- return clayR(x-26,yb-118,52,118,18,col)+clayR(x-11,yb-150,22,38,7,col)+clayR(x-14,yb-166,28,18,6,cap)+clayR(x-22,yb-94,44,42,7,'#fffaf0',2)+txt(x,yb-76,l1,9.5)+(l2?txt(x,yb-63,l2,9.5):'');
-}
-function boite(x,yb,col,l1,l2){return clayR(x-44,yb-98,88,98,9,col)+clayR(x-35,yb-82,70,42,7,'#fffaf0',2)+txt(x,yb-64,l1,10)+txt(x,yb-51,l2,10)}
-function gobelet(x,yb,col,liq){
- const d=`M${x-30} ${yb-62} L${x-22} ${yb} L${x+22} ${yb} L${x+30} ${yb-62}Z`;
- return claySh(d,col)+clayE(x,yb-60,28,7,liq,2);
-}
-function pipette(x,y,col){return clayR(x-6,y,12,70,5,'rgba(230,248,252,.9)',2)+`<rect x="${x-3}" y="${y+40}" width="6" height="28" rx="3" fill="${col}"/>`+clayE(x,y-6,15,20,'#e8473c')}
-function flux(x,y1,y2,col,f){
- let d=`M${x-4} ${y1}`;for(let y=y1;y<=y2;y+=12)d+=` L${x-4+Math.sin(y*.2+f)*1.5} ${y}`;
- d+=` L${x+4} ${y2}`;for(let y=y2;y>=y1;y-=12)d+=` L${x+4+Math.sin(y*.2+f)*1.5} ${y}`;
- return `<path d="${d}Z" fill="${col}" stroke="${shade(col,-.25)}" stroke-width="1.5"/>`;
-}
-function thermo(x,yt,yb,T){
- const k=clamp((T-0)/40),yc=yb-10-(yb-yt-18)*k;
- return clayR(x-8,yt,16,yb-yt,8,'#ffffff',2)+`<rect x="${x-3.5}" y="${yc}" width="7" height="${yb-yc}" rx="3.5" fill="#e8473c"/>`+clayE(x,yb+4,12,12,'#e8473c',2)+tag(x+4,yt-12,`${Math.round(T)} °C`,15);
-}
-function bulles(n,x0,x1,yt,yb,f,int,seed,col='#ffffff'){
- let s='';const m=Math.round(n*int);
- for(let i=0;i<m;i++){
-  const sp=8+hash(i+seed)*14,x=x0+hash(i+seed*3)*(x1-x0)+Math.sin(f*.8+i)*3;
-  const y=yb-((f*sp+hash(i+seed*7)*600)%(yb-yt)),r=2.5+hash(i+seed*11)*5;
-  s+=`<circle cx="${fx1(x)}" cy="${fx1(y)}" r="${fx1(r)}" fill="${col}" fill-opacity=".65" stroke="#2b3a4a" stroke-width="1.3"/>`;
- }
- return s;
-}
-function jit(f,i,a=1){return RM?0:Math.sin(f*.33+i*1.71)*.5*a}
-
-// ===== Moteur moléculaire =====
-const U=16;
-const lum=c=>{const [r,g,b]=h2r(c);return (r*.3+g*.59+b*.11)/255};
-function visage(x,y,R,mood,col){
- const ec=lum(col)<.4?'#ffffff':INK,ew=Math.max(1.1,R*.13),ex=R*.33,ey=y-R*.12;
- let s=`<circle cx="${fx1(x-ex)}" cy="${fx1(ey)}" r="${fx1(ew)}" fill="${ec}"/><circle cx="${fx1(x+ex)}" cy="${fx1(ey)}" r="${fx1(ew)}" fill="${ec}"/>`;
- if(R<7)return s;
- if(ec===INK)s+=`<circle cx="${fx1(x-ex+ew*.35)}" cy="${fx1(ey-ew*.35)}" r="${fx1(ew*.4)}" fill="#fff"/><circle cx="${fx1(x+ex+ew*.35)}" cy="${fx1(ey-ew*.35)}" r="${fx1(ew*.4)}" fill="#fff"/>`;
- if(mood===1)s+=`<ellipse cx="${fx1(x)}" cy="${fx1(y+R*.32)}" rx="${fx1(R*.12)}" ry="${fx1(R*.16)}" fill="${ec}"/>`;
- else s+=`<path d="M${fx1(x-R*.26)} ${fx1(y+R*.2)} Q${fx1(x)} ${fx1(y+R*(mood===2?.6:.45))} ${fx1(x+R*.26)} ${fx1(y+R*.2)}${mood===2?'Z" fill="'+ec+'"':'" fill="none"'} stroke="${ec}" stroke-width="${fx1(Math.max(1.2,R*.09))}" stroke-linecap="round"/>`;
- if(R>10)s+=`<ellipse cx="${fx1(x-R*.56)}" cy="${fx1(y+R*.2)}" rx="${fx1(R*.15)}" ry="${fx1(R*.09)}" fill="#ff7f9f" opacity=".45"/><ellipse cx="${fx1(x+R*.56)}" cy="${fx1(y+R*.2)}" rx="${fx1(R*.15)}" ry="${fx1(R*.09)}" fill="#ff7f9f" opacity=".45"/>`;
- return s;
-}
-function atome(x,y,e,col,sq=1,op=1,mood=0,u=U){
- const R=EL[e].r*u*.74*sq;
- return `<circle cx="${fx1(x)}" cy="${fx1(y)}" r="${fx1(R)}" fill="url(#${gid(col)})" stroke="${INK}" stroke-width="${u>9?2.2:1.5}"/>`+visage(x,y,R,mood,col);
-}
-// deux bras qui se tiennent la main
-function lien(a,b,u=U){
- const w=Math.max(2,u*.24),hr=Math.max(2.4,u*.27),mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=(b.x-a.x),dy=(b.y-a.y);
- return `<line x1="${fx1(a.x)}" y1="${fx1(a.y)}" x2="${fx1(b.x)}" y2="${fx1(b.y)}" stroke="${INK}" stroke-width="${w}" stroke-linecap="round"/>`
-  +`<circle cx="${fx1(mx-dx*.07)}" cy="${fx1(my-dy*.07)}" r="${hr}" fill="${a.col}" stroke="${INK}" stroke-width="1.4"/><circle cx="${fx1(mx+dx*.07)}" cy="${fx1(my+dy*.07)}" r="${hr}" fill="${b.col}" stroke="${INK}" stroke-width="1.4"/>`;
-}
-// bras levé qui cherche un partenaire
-function bras(a,b,side,u=U){
- const R=EL[a.e].r*u*.74,d=Math.hypot(b.x-a.x,b.y-a.y)||1,ang=Math.atan2(b.y-a.y,b.x-a.x)+side*.9,L=R+u*.75;
- const x2=a.x+Math.cos(ang)*L,y2=a.y+Math.sin(ang)*L;
- return `<line x1="${fx1(a.x)}" y1="${fx1(a.y)}" x2="${fx1(x2)}" y2="${fx1(y2)}" stroke="${INK}" stroke-width="${fx1(Math.max(2,u*.22))}" stroke-linecap="round"/><circle cx="${fx1(x2)}" cy="${fx1(y2)}" r="${fx1(Math.max(2.4,u*.27))}" fill="${a.col}" stroke="${INK}" stroke-width="1.4"/>`;
-}
-function dessineAtomes(pts,bonds,op,u=U,stubs=null){
- let s=op<1?`<g opacity="${fx1(op)}">`:'';
- bonds.forEach(([i,j])=>{if(pts[i]&&pts[j])s+=lien(pts[i],pts[j],u)});
- if(stubs)stubs.forEach(([i,j],k)=>{if(pts[i]&&pts[j]){s+=bras(pts[i],pts[j],1,u)+bras(pts[j],pts[i],1,u)}});
- pts.forEach(a=>{s+=atome(a.x,a.y,a.e,a.col,a.sq||1,1,a.mood||0,u)});
- return s+(op<1?'</g>':'');
-}
-function molSVG(shape,x,y,rot=0,sq=1,op=1,f=0,i=0,u=U,mood=0){
- const c=Math.cos(rot),sn=Math.sin(rot);
- const pts=SH[shape].a.map(([e,ox,oy],k)=>({x:x+(ox*c-oy*sn)*u+jit(f,i*20+k,.6),y:y+(ox*sn+oy*c)*u+jit(f+3,i*20+k,.6),e,col:EL[e].c,mood}));
- return dessineAtomes(pts,bondsOf(shape),op,u);
-}
-
-// une scène = ce que montre la loupe dans une zone
-const SCENES={};
-function scene(key,z){
- if(SCENES[key])return SCENES[key];
- const R=rng(key.length*97+key.charCodeAt(0)*13),sc={sets:[],solv:[],mols:[]};
- if(z.kind==='phys'){
-  const cols=z.cols||5,rows=z.rows||4,sx=z.sx||110,sy=z.sy||80;sc.hero={x:z.cx,y:z.cy};
-  const x0=z.cx-(cols-1)*sx/2,y0=z.cy-(rows-1)*sy/2;
-  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
-   const lx=x0+c*sx+(r%2)*sx/2,ly=y0+r*sy;
-   const far=z.b==='gaz'||z.b==='dissous';
-   sc.mols.push({lx,ly,tx:far?R()*(z.w||800):lx+(R()-.5)*sx*1.3,ty:far?(z.b==='gaz'?R()*(z.h||520)*.75:R()*(z.h||520)):ly+(R()-.3)*sy*1.4,ph:R()*6.3,w:(R()-.5)*1.6,ox:(R()-.5)});
-  }
- } else {
-  for(let r=0;r<2;r++)for(let c=0;c<3;c++)
-   sc.sets.push({cx:150+c*250+(R()-.5)*40+(r?40:-20),cy:135+r*250+(R()-.5)*30,d:R()*.66,ph:R()*6.3,far:1.55+R()*.35,on:true});
-  if(z.frac!=null){sc.sets.forEach((s,i)=>s.on=i%3===1)}
-  const cand=sc.sets.filter(s=>s.on);let hb=cand[0];cand.forEach(s=>{if(Math.hypot(s.cx-400,s.cy-260)<Math.hypot(hb.cx-400,hb.cy-260))hb=s});
-  hb.d=Math.min(hb.d,.2);sc.hero={x:hb.cx,y:hb.cy};
- }
- (z.solv||[]).length&&Array.from({length:z.ns||16},(_,i)=>sc.solv.push({s:z.solv[i%z.solv.length],x:R()*800,y:R()*520,vx:(R()-.5)*16,vy:(R()-.5)*16,ph:R()*6.3,rot:R()*6.3}));
- return SCENES[key]=sc;
-}
-
-// positions des atomes d'un groupe qui réagit, au progrès local lt
-function groupe(rx,set,lt,time,f,gi){
- const A=.35,B=.7,out=[];let flash=0;
- const jg=(i,a)=>RM?[0,0]:[Math.sin(time*2.3+set.ph+i*1.7)*a,Math.cos(time*1.9+set.ph+i*2.3)*a];
- rx.atoms.forEach((m,i)=>{
-  const r=m.r,p=m.p,rm=rx.re[r.mi],pm=rx.pr[p.mi];
-  let x,y,e=r.e,col=EL[r.e].c,sq=1,ph;
-  if(lt<A){const k=ease(lt/A),fa=lerp(set.far,1,k);const [jx,jy]=jg(r.mi,(1-k)*.55+.12);x=rm[1]*fa+r.ox+jx;y=rm[2]*fa+r.oy+jy;ph=0;var mood=0}
-  else if(lt<B){const k=ease((lt-A)/(B-A)),b=Math.sin(k*Math.PI);
-   x=lerp(r.x,p.x,k)+b*.9*Math.sin(i*2.1);y=lerp(r.y,p.y,k)+b*.9*Math.cos(i*1.3);
-   col=mix(EL[r.e].c,EL[p.e].c,Math.round(k*6)/6);sq=1+b*.1;e=k<.5?r.e:p.e;flash=Math.max(flash,b);ph=1;mood=1}
-  else{const k=ease((lt-B)/(1-B)),up=rx.up&&rx.up.includes(pm[0]),fa=lerp(1,1.28,k);const [jx,jy]=jg(p.mi+9,.12+k*.5);
-   x=pm[1]*fa+p.ox+jx;y=pm[2]*fa+p.oy+jy-(up?k*3:0);e=p.e;col=EL[p.e].c;ph=2;mood=2}
-  out.push({x:set.cx+x*U+jit(f,gi*40+i,.6),y:set.cy+y*U+jit(f+5,gi*40+i,.6),e,col,sq,rm:r.mi,pm:p.mi,ph,mood});
- });
- return {out,flash};
-}
-function etoile(x,y,r,col,n=8){let d='';for(let i=0;i<n*2;i++){const a=Math.PI*i/n,rr=i%2?r*.42:r;d+=(i?'L':'M')+fx1(x+Math.cos(a)*rr)+' '+fx1(y+Math.sin(a)*rr)}return d+'Z'}
-function effet(fx,x,y,b){
- if(b<.05||!fx)return '';
- if(fx==='feu')return `<path d="${etoile(x,y,40*b+8,0)}" fill="#ffd34d" stroke="${INK}" stroke-width="2.5" opacity="${fx1(.9*b)}"/>`;
- if(fx==='chaud')return `<path d="M${x-22} ${y-30} q8 -10 0 -20 M${x} ${y-34} q8 -10 0 -20 M${x+22} ${y-30} q8 -10 0 -20" fill="none" stroke="#ff7a3c" stroke-width="5" stroke-linecap="round" opacity="${fx1(b)}"/>`;
- if(fx==='froid')return [[-26,-24],[24,-28],[0,30]].map(([dx,dy])=>`<path d="${etoile(x+dx,y+dy,10*b+3,0,6)}" fill="#bfe8ff" stroke="#4aa3d8" stroke-width="2" opacity="${fx1(b)}"/>`).join('');
- return '';
-}
-function etiquette(x,y,s){const w=s.length*7.2+18;return `<g>${clayR(fx1(x-w/2),fx1(y-13),w,22,8,'#fffdf4',2)}${txt(fx1(x),fx1(y+3),s,12.5,'#2b2b2b',600)}</g>`}
-
-// dessine une scène ; renvoie {svg, info}
-function dessineScene(key,z,q,time,f,view){
- const sc=scene(key,z);let s=`<rect width="800" height="520" fill="${z.bg||'#e8f3f3'}"/>`;
- for(let i=0;i<9;i++)s+=`<circle cx="${hash(i+key.length)*800}" cy="${hash(i*3+1)*520}" r="${40+hash(i+4)*70}" fill="#fff" opacity=".18"/>`;
- const kk=view.k||0,dx=(view.x-sc.hero.x)*(1-kk),dy=(view.y-sc.hero.y)*(1-kk);
- view={...view,x:view.x-dx,y:view.y-dy};
- s+=`<g transform="translate(${fx1(dx)} ${fx1(dy)})">`;
- const vis=(x,y,m=50)=>Math.hypot(x-view.x,y-view.y)<view.r+m;
- // molécules spectatrices (eau, air)
- sc.solv.forEach((m,i)=>{
-  const t=RM?0:time;let x=((m.x+m.vx*t-view.x+400)%800+800)%800+view.x-400,y=((m.y+m.vy*t-view.y+260)%520+520)%520+view.y-260;
-  if(vis(x,y))s+=molSVG(m.s,x,y,m.rot+(RM?0:t*.4),1,.5,f,i+200);
- });
- let central=null,best=1e9,info={kind:z.kind};
- if(z.kind==='phys'){
-  const k=ease(clamp(q));
-  sc.mols.forEach((m,i)=>{
-   const wob=RM?0:k*(z.b==='gaz'?14:7);
-   const x=lerp(m.lx,m.tx,k)+Math.sin(time*1.6+m.ph)*wob+Math.sin(time*7+m.ph)*(RM?0:1.2);
-   const y=lerp(m.ly,m.ty,k)+Math.cos(time*1.3+m.ph)*wob;
-   if(vis(x,y,60))s+=molSVG(z.shape,x,y,k*(m.ox*3+(RM?0:time*m.w)),1,1,f,i);
-  });
-  info.q=k;
- } else {
-  const rx=RX[z.rx];
-  sc.sets.forEach((set,gi)=>{
-   let lt=0,op=1;
-   if(z.kind==='react'&&set.on){
-    if(z.loop){lt=(q+set.d*1.5)%1;op=lt>.9?(1-lt)*10:lt<.06?lt/.06:1}
-    else lt=clamp((q-set.d)*3);
-   }
-   const dd=Math.hypot(set.cx-view.x,set.cy-view.y);
-   if(dd<best){best=dd;central={set,lt,gi}}
-   if(!vis(set.cx,set.cy,130))return;
-   const g=groupe(rx,set,lt,time,f,gi);
-   // halo brun pour les molécules brunies
-   rx.pr.forEach(([sh],mi)=>{if(SH[sh].glow&&lt>.5){const pts=g.out.filter(a=>a.pm===mi&&a.ph===2);if(pts.length){const cx=pts.reduce((a,b)=>a+b.x,0)/pts.length,cy=pts.reduce((a,b)=>a+b.y,0)/pts.length;s+=`<circle cx="${fx1(cx)}" cy="${fx1(cy)}" r="${4.2*U}" fill="${SH[sh].glow}" opacity="${fx1(.55*sm(lt,.6,1)*op)}"/>`}}});
-   let bonds=rx.rb,stubs=null;
-   if(lt>=.35&&lt<.7){const k=(lt-.35)/.35;if(k>.62)bonds=rx.pb;else if(k>.36){bonds=[];stubs=k<.5?rx.rb:rx.pb}}
-   else if(lt>=.7)bonds=rx.pb;
-   s+=dessineAtomes(g.out,bonds,op,U,stubs);
-   s+=effet(rx.fx,set.cx,set.cy,g.flash*op);
-  });
-  info.central=central;
-  if(central&&view.noms){
-   const {set,lt,gi}=central,g=groupe(rx,set,lt,time,f,gi);
-   if(lt<.35||lt>=.7){
-    const list=lt<.35?rx.re:rx.pr,key2=lt<.35?'rm':'pm';
-    const placed=[];
-    list.forEach(([sh],mi)=>{const pts=g.out.filter(a=>a[key2]===mi);if(!pts.length)return;
-     const cx=pts.reduce((a,b)=>a+b.x,0)/pts.length,w=SH[sh].n.length*7.2+18;let y=Math.min(...pts.map(a=>a.y-EL[a.e].r*U))-14;
-     for(let n=0;n<8&&placed.some(o=>Math.abs(o.x-cx)<(o.w+w)/2+4&&Math.abs(o.y-y)<25);n++)y-=25;
-     placed.push({x:cx,y,w});s+=etiquette(cx,y,SH[sh].n)});
-   } else s+=etiquette(set.cx,set.cy-80,'Les atomes se lâchent la main et changent de partenaires!');
-  }
- }
- s+=`</g><rect width="800" height="520" fill="url(#vign)"/>`;
- return {svg:s,info};
-}
-// ===== Les six expériences =====
-const AIR=['N2','N2','N2','O2'],EAU=['H2O'];
-const IND={gaz:'Des bulles ou un gaz',couleur:'Un changement de couleur',chaleur:'De la chaleur',froid:'Du froid',lumiere:'De la lumière',odeur:'Une odeur nouvelle',nouv:'Une nouvelle substance'};
-
-const EX=[
-{id:'bica',titre:'Le volcan qui pétille',sous:'Bicarbonate de soude + vinaigre',pt:'#ffc83a',rate:1/10,
- hook:'Pourquoi ça mousse autant, d’un coup?',
- actions:[{id:'go',t:'Verser le vinaigre'}],
- pred:{q:'D’où viennent les bulles, selon toi?',o:['De l’air caché dans la poudre','Les particules se défont et fabriquent un nouveau gaz','Le vinaigre se met à bouillir'],r:1},
- loupe:'Glisse la loupe dans le bécher. Les atomes de chaque molécule ont leur couleur : le noir pour le carbone, le rouge pour l’oxygène, le blanc pour l’hydrogène, le violet pour le sodium.',
- expl:['Les molécules du vinaigre (l’acide acétique) frappent celles du bicarbonate.','Leurs atomes se détachent et se recollent autrement : il se forme de l’eau, de l’acétate de sodium et du gaz carbonique.','Le gaz carbonique n’était pas là avant. C’est lui qui fait les bulles.','Le mélange refroidit un peu : cette réaction absorbe de la chaleur.'],
- formule:'NaHCO₃ + CH₃COOH → CH₃COONa + H₂O + CO₂',
- ind:['gaz','froid','nouv'],
- crayon:'Explique pourquoi les bulles de gaz carbonique sont une preuve d’un changement chimique.',
- secu:['Porte des lunettes de sécurité.','Ne bouche jamais le contenant : le gaz doit pouvoir sortir.','Fais l’expérience dans un plateau et essuie tout de suite ce qui déborde.','On ne goûte jamais une expérience, même avec des produits de cuisine.'],
- zones:S=>[{id:'b',x:400,y:300,rad:100,z:{kind:'react',rx:'bica',solv:EAU,bg:'#e4f2ea'},q:clamp((S.p-.08)/.6)}],
- info:S=>`Température du mélange : ${Math.round(21-4*sm(S.p,.1,.55))} °C`},
-
-{id:'chou',titre:'Le jus de chou caméléon',sous:'Un indicateur fait avec du chou rouge',pt:'#a268d6',rate:1/7,
- hook:'Comment un liquide peut-il deviner si une chose est acide?',
- actions:[{id:'acide',t:'Ajouter du vinaigre (acide)'},{id:'eau',t:'Ajouter de l’eau'},{id:'base',t:'Ajouter de l’eau et du bicarbonate (base)'}],
- pred:{q:'Que va-t-il arriver aux molécules de couleur dans le vinaigre?',o:['Elles disparaissent','Elles changent un peu de forme','Elles deviennent du vinaigre'],r:1},
- loupe:'La grosse boule mauve représente une molécule de couleur du chou. Regarde si elle gagne ou perd un petit hydrogène blanc.',
- expl:['Le chou rouge contient des molécules de couleur (des anthocyanes).','Dans un acide, chacune attrape un hydrogène : sa forme change et elle paraît rose-rouge.','Dans une base, elle perd un hydrogène : elle devient bleue ou verte.','La couleur change parce que la molécule elle-même a changé.'],
- note:'Modèle simplifié : la molécule de couleur est dessinée comme une seule boule. En vrai, elle contient des dizaines d’atomes.',
- ind:['couleur','nouv'],
- crayon:'Le jus de chou devient rose dans le jus de citron. Que peux-tu conclure sur le jus de citron? Pourquoi?',
- secu:['Un adulte coupe le chou et verse l’eau chaude.','Porte des lunettes de sécurité.','Utilise seulement des produits de cuisine : vinaigre, jus de citron, bicarbonate. Jamais d’eau de Javel ni de nettoyant ménager.','On ne goûte pas les mélanges.'],
- zones:S=>[{id:'c'+(S.liq||'n'),x:400,y:305,rad:100,z:S.liq==='acide'?{kind:'react',rx:'acide',solv:EAU,bg:'#f3e6f1'}:S.liq==='base'?{kind:'react',rx:'base',solv:EAU,bg:'#e4f1ee'}:{kind:'none',rx:'neutre',solv:EAU,bg:'#ece4f5',cap:S.liq==='eau'?'Dans l’eau, la molécule de couleur garde sa forme : rien ne change.':'Choisis un liquide à ajouter au jus de chou.'},q:clamp((S.p-.06)/.5),mots:S.liq==='acide'?RX.acide.mots:S.liq==='base'?RX.base.mots:''}],
- info:S=>S.liq?({acide:'Liquide ajouté : vinaigre (acide)',eau:'Liquide ajouté : eau (neutre)',base:'Liquide ajouté : eau et bicarbonate (base)'})[S.liq]:'Choisis un liquide.'},
-
-{id:'dent',titre:'Le dentifrice d’éléphant',sous:'Peroxyde d’hydrogène + levure',pt:'#ff8fb1',rate:1/9,
- hook:'Comment une cuillère de levure fait-elle sortir autant de mousse?',
- actions:[{id:'go',t:'Verser la levure'}],
- pred:{q:'À quoi sert la levure, d’après toi?',o:['Elle se transforme en mousse','Elle aide les molécules à se défaire plus vite, sans être utilisée','Elle ajoute du savon'],r:1},
- loupe:'La grosse boule verte est l’enzyme de la levure. Suis-la : est-elle encore là après la réaction?',
- expl:['Le peroxyde d’hydrogène se défait tout seul, mais très lentement.','La levure contient une enzyme, la catalase, qui l’aide à se défaire des milliers de fois plus vite.','Il se forme de l’eau et du gaz oxygène. Le savon emprisonne l’oxygène : c’est la mousse!','L’enzyme ressort intacte et recommence. On l’appelle un catalyseur.','La mousse devient tiède : cette réaction dégage de la chaleur.'],
- formule:'2 H₂O₂ → 2 H₂O + O₂',
- ind:['gaz','chaleur','nouv'],
- crayon:'L’enzyme est-elle un réactif ou une aide? Explique avec ce que tu as vu dans la loupe.',
- secu:['Utilise seulement du peroxyde à 3 % (pharmacie). Jamais une concentration plus forte en classe.','Un adulte verse le peroxyde. Lunettes et gants pour tout le monde.','Place l’éprouvette dans un grand plateau.','Ne touche pas la mousse et ne la goûte pas. Jette-la à l’évier avec beaucoup d’eau.'],
- zones:S=>[{id:'d',x:400,y:290,rad:90,z:{kind:'react',rx:'dent',solv:EAU,bg:'#eaf0fb'},q:clamp((S.p-.06)/.55)}],
- info:S=>`Température de la mousse : ${Math.round(21+7*sm(S.p,.15,.7))} °C`},
-
-{id:'clou',titre:'Le clou qui rouille',sous:'Fer + oxygène, avec de l’eau',pt:'#e07a32',rate:1/12,
- hook:'Pourquoi un clou oublié dehors devient-il orange?',
- actions:[{id:'go',t:'Faire passer les jours'}],
- pred:{q:'Selon toi, d’où vient la rouille?',o:['C’est une saleté qui colle au clou','Le fer se combine à l’oxygène et forme une nouvelle substance','Le fer fond lentement'],r:1},
- loupe:'Compare les deux pots : glisse la loupe sur le clou dans l’eau, puis sur le clou à l’air sec.',
- expl:['Les atomes de fer du clou rencontrent l’oxygène de l’air et de l’eau.','Ils se combinent : il se forme de l’oxyde de fer, la rouille.','La rouille est une nouvelle substance : orange et friable, elle ne ressemble plus au fer.','Sans eau, ça va très lentement. L’eau salée, elle, accélère la rouille.'],
- formule:'4 Fe + 3 O₂ → 2 Fe₂O₃',
- note:'Modèle simplifié : la vraie rouille contient aussi de l’eau.',
- ind:['couleur','nouv'],
- crayon:'Propose un moyen de protéger une bicyclette de la rouille. Explique ton idée avec les mots fer, oxygène et eau.',
- secu:['Choisis des clous ordinaires en acier : les clous galvanisés (gris mat) rouillent très peu.','Attention aux pointes.','Lave-toi les mains après avoir touché la rouille.','Ferme les pots et identifie-les pour l’observation des jours suivants.'],
- zones:S=>[{id:'cw',x:300,y:290,rad:90,z:{kind:'react',rx:'clou',solv:EAU,bg:'#e1eef1'},q:S.p},
-          {id:'cd',x:535,y:290,rad:90,z:{kind:'none',rx:'clou',solv:AIR,bg:'#eef2f6',cap:'Air sec : le fer et l’oxygène se croisent, mais sans eau la rouille avance très, très lentement.'},q:0}],
- info:S=>`Jour ${Math.round(S.p*14)}`},
-
-{id:'pomme',titre:'La pomme qui brunit',sous:'Une oxydation dans la cuisine',pt:'#e8473c',rate:1/12,
- hook:'Pourquoi une pomme coupée change-t-elle de couleur?',
- actions:[{id:'go',t:'Laisser passer le temps'}],
- pred:{q:'Pourquoi la moitié avec du jus de citron brunit-elle moins?',o:['Le citron cache la couleur','Le citron ralentit la réaction','Le citron nourrit la pomme'],r:1},
- loupe:'Compare la moitié à l’air et la moitié avec du jus de citron. On n’a pas dessiné les hydrogènes attachés à l’anneau de carbone.',
- expl:['Quand on coupe la pomme, l’oxygène de l’air touche l’intérieur des cellules.','Une enzyme de la pomme aide l’oxygène à arracher des hydrogènes à certaines molécules (des polyphénols).','Ces molécules changent et s’assemblent en pigments bruns. Il se forme aussi de l’eau.','Le jus de citron est acide et contient de la vitamine C : l’enzyme travaille beaucoup moins bien.'],
- formule:'2 C₆H₄(OH)₂ + O₂ → 2 C₆H₄O₂ + 2 H₂O',
- ind:['couleur','nouv'],
- crayon:'Tu prépares une salade de fruits pour demain. Que peux-tu faire pour que les pommes restent belles? Explique pourquoi.',
- secu:['Un adulte coupe la pomme.','Vérifie les allergies de la classe.','Ne mange pas les morceaux restés longtemps à l’air pendant l’expérience.'],
- zones:S=>[{id:'pa',x:290,y:305,rad:85,z:{kind:'react',rx:'pomme',solv:AIR,bg:'#f6efd6'},q:clamp(S.p/.85)},
-          {id:'pc',x:520,y:305,rad:85,z:{kind:'react',rx:'pomme',solv:AIR,bg:'#f6f4cf',frac:.25},q:clamp(S.p/.85),cap:'Avec le citron, l’enzyme travaille au ralenti : peu de molécules réagissent.'}],
- info:S=>`Après ${Math.round(S.p*60)} minutes`},
-
-{id:'bougie',titre:'La bougie : les deux à la fois',sous:'Fondre et brûler',pt:'#ff9a2e',rate:1/45,
- hook:'Quand une bougie brûle, où va la cire?',
- actions:[{id:'allume',t:'Allumer la bougie'},{id:'eteint',t:'Éteindre'}],
- pred:{q:'Quand la cire fond, qu’arrive-t-il à ses molécules?',o:['Elles deviennent d’autres substances','Elles restent les mêmes, mais bougent plus et s’éloignent','Elles disparaissent'],r:1},
- loupe:'Essaie la loupe dans la flamme, puis sur la cire fondue. Une réaction est chimique, l’autre est physique.',
- expl:['Près de la mèche, la cire fond : c’est un changement physique. Ses molécules restent les mêmes et redeviennent solides en refroidissant.','Dans la flamme, la vapeur de cire se combine à l’oxygène : c’est une combustion, un changement chimique.','Il se forme du gaz carbonique et de la vapeur d’eau, invisibles. La cire brûlée ne reviendra jamais.','La réaction dégage de la lumière et de la chaleur.'],
- formule:'C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O',
- note:'Modèle simplifié : les vraies molécules de cire sont beaucoup plus longues (plus de 20 atomes de carbone).',
- ind:['chaleur','lumiere','gaz','nouv'],
- crayon:'Nomme un changement physique et un changement chimique dans une bougie qui brûle. Comment les reconnais-tu?',
- secu:['Seul un adulte allume la bougie. Vérifie les règles de l’école sur les flammes nues.','Cheveux attachés, manches serrées, papiers loin de la flamme.','La bougie est posée sur une assiette qui ne brûle pas, avec de l’eau tout près.','Éteins avec un couvercle ou un éteignoir et laisse refroidir la cire.'],
- zones:S=>{const ty=200+S.p*50;return[
-  {id:'bf'+(S.lit?1:0),x:400,y:ty-48,rad:52,z:S.lit?{kind:'react',rx:'feu',solv:AIR,bg:'#fff0cf',loop:1}:{kind:'none',rx:'feu',solv:AIR,bg:'#f3efe4',cap:'Sans flamme, la cire et l’oxygène se côtoient sans réagir.'},q:S.loopQ,ctrl:'loop'},
-  {id:'bp',x:400,y:ty+14,rad:42,z:{kind:'phys',shape:'C3H8',a:'solide',b:'liquide',cx:400,cy:260,bg:'#fbf0d6',cols:5,rows:4,sx:112,sy:84},q:S.melt,ctrl:'melt',cap:S.melt>.2?'Cire fondue : les mêmes molécules, qui bougent plus et s’éloignent. C’est physique.':'Cire solide : les molécules sont serrées et vibrent sur place.'}]},
- info:S=>S.lit?'La bougie brûle.':S.p>0?'La bougie est éteinte : la cire fondue redevient solide.':'La bougie est éteinte.'}
-];
-
-// ===== Dessins de la table (back = fond fixe, dyn = chaque image, front = verre) =====
-const MACRO={
- bica:{
-  back:()=>decor()+boite(612,372,'#f7c83c','BICARBONATE','DE SOUDE'),
-  front:()=>verre(400,372,176,190),
-  defs:()=>clipDef('cl1',400,372,176,190),
-  dyn(S,f){
-   const p=S.p,yb=372,t=182;let s='';
-   const pour=p>.01&&p<.15;
-   if(!pour)s+=bouteille(205,372,'#d4eee6','VINAIGRE','');
-   else s+=`<g transform="translate(296,72) rotate(118) scale(.8)">${bouteille(0,0,'#d4eee6','VINAIGRE','')}</g>`+flux(404,150,yb-20,'#e4f3dc',f);
-   const lv=lerp(yb-6,yb-86,sm(p,.02,.14));
-   if(p<.06)s+=claySh(`M340 ${yb-6} Q400 ${yb-48} 460 ${yb-6}Z`,'#fbfbf7',2);
-   s+=`<g clip-path="url(#cl1)"><rect x="300" y="${fx1(lv)}" width="200" height="${fx1(yb-lv+6)}" fill="#e6f2dc"/><path d="M300 ${fx1(lv)} h200" stroke="#fff" stroke-width="4" opacity=".7"/>`;
-   const I=p<.08?0:p<.3?sm(p,.08,.3):lerp(1,.3,sm(p,.3,1));
-   s+=bulles(40,322,478,lv,yb-6,f,I,3)+'</g>';
-   const F=p<.1?0:p<.42?sm(p,.1,.42):lerp(1,.6,sm(p,.42,1));
-   if(F>0){
-    const top=lv-F*(lv-130);
-    for(let k=0;k<70;k++){const u=hash(k)*2-1,h=hash(k+300);const y=lerp(lv+6,top+u*u*34,h);const wide=y<t?82+F*14:80;
-     s+=`<circle cx="${fx1(400+u*wide+jit(f,k,2))}" cy="${fx1(y+jit(f+1,k,2))}" r="${fx1(9+hash(k+50)*9)}" fill="#fbf5e6" stroke="#2b3a4a" stroke-width="2"/>`}
-    if(F>.7)[312,488].forEach((x,j)=>{const L=(F-.7)/.3*120;for(let y=t;y<t+L;y+=14)s+=`<circle cx="${fx1(x+(j?6:-6)+jit(f,y,2))}" cy="${y}" r="${fx1(10-(y-t)/L*3)}" fill="#fbf5e6" stroke="#2b3a4a" stroke-width="2"/>`});
-   }
-   s+=thermo(460,120,yb-30,21-4*sm(p,.1,.55));
-   return s;
-  }},
- chou:{
-  back:()=>decor()+gobelet(130,372,'#ffe08a','#f4f1da')+tag(130,402,'Vinaigre',14)+gobelet(220,372,'#9fd4f5','#d9eef7')+tag(220,402,'Eau',14)+gobelet(640,372,'#ffb27a','#eef3f3')+tag(640,402,'Eau + bicarbonate',14),
-  front:()=>verre(400,372,176,180),
-  defs:()=>clipDef('cl2',400,372,176,180),
-  dyn(S,f){
-   const p=S.p,yb=372,lv=yb-92;let s='';
-   const tgt={acide:'#e3457c',base:'#2ea58f',eau:'#8a55b8'}[S.liq]||'#6f3aa0';
-   const src={acide:'#f4f1da',base:'#eef3f3',eau:'#d9eef7'}[S.liq];
-   s+=pipette(404,58,src||'#d9eef7');
-   if(S.liq&&p>.01&&p<.12)for(let i=0;i<4;i++){const y=150+((f*22+i*40)%(lv-150));s+=`<ellipse cx="404" cy="${y}" rx="5" ry="7" fill="${src}" stroke="#9ab" stroke-width="1"/>`}
-   const k=sm(p,.06,.6);
-   s+=`<g clip-path="url(#cl2)"><rect x="300" y="${lv}" width="200" height="${yb-lv+6}" fill="#6f3aa0"/>`;
-   if(S.liq&&k>0){let d='';for(let i=0;i<=24;i++){const a=i/24*Math.PI*2,r=(20+k*230)*(1+.12*Math.sin(a*5+f*.6+jit(f,i,.4)));d+=(i?'L':'M')+fx1(400+Math.cos(a)*r)+' '+fx1(lv+8+Math.sin(a)*r*.8)}s+=`<path d="${d}Z" fill="${tgt}"/>`}
-   s+=`<path d="M300 ${lv} h200" stroke="#fff" stroke-width="4" opacity=".55"/></g>`;
-   return s;
-  }},
- dent:{
-  back:()=>decor()+clayR(240,360,320,22,10,'#5fb7e8')+bouteille(205,362,'#7a4a2a','PEROXYDE','3 %','#f2f2f2')+gobelet(598,362,'#f1d9a6','#e8c98d')+tag(598,392,'Levure',14),
-  front:()=>verre(400,362,76,232,false),
-  defs:()=>clipDef('cl3',400,362,76,232),
-  dyn(S,f){
-   const p=S.p,yb=362,t=130,lv=yb-70;let s='';
-   if(p>.01&&p<.1){s+=pipette(404,40,'#e8c98d');for(let i=0;i<3;i++){const y=120+((f*22+i*40)%(lv-120));s+=`<ellipse cx="404" cy="${y}" rx="5" ry="7" fill="#e8c98d"/>`}}
-   const F=sm(p,.08,.62);
-   const inside=lerp(lv,t,clamp(F/.25));
-   s+=`<g clip-path="url(#cl3)"><rect x="350" y="${lv}" width="100" height="${yb-lv+6}" fill="#f6cfe0"/>`;
-   if(F>0)for(let y=inside;y<lv+4;y+=12)for(let x=372;x<=428;x+=14)s+=`<circle cx="${fx1(x+jit(f,x+y,3))}" cy="${fx1(y)}" r="9" fill="${Math.floor((y-inside)/24)%2?'#ffc2d4':'#fff6ea'}"/>`;
-   s+='</g>';
-   if(F>.25){
-    const L=(F-.25)/.75,pts=[];
-    for(let u=0;u<=L;u+=.02){let x,y;
-     if(u<.3){x=400;y=t-u/.3*62}
-     else if(u<.6){const a=Math.PI*(1-(u-.3)/.3);x=446+Math.cos(a)*46;y=t-62-Math.sin(a)*46}
-     else{const v=(u-.6)/.4;x=492+v*10;y=t-62+v*(yb-t+44)}
-     pts.push([x,y])}
-    pts.forEach(([x,y],i)=>{s+=`<circle cx="${fx1(x+jit(f,i,3))}" cy="${fx1(y+jit(f+2,i,3))}" r="${fx1(23+hash(i)*5)}" fill="${Math.floor(i/3)%2?'#ffb8cd':'#fff6ea'}" stroke="#2b3a4a" stroke-width="2"/>`});
-    if(L>.95)s+=clayE(522,350,46,12,'#fff6ea',2);
-    if(!RM)for(let i=0;i<3;i++)s+=`<path d="M${420+i*24} ${t-120-((f*3+i*9)%30)} q10 -12 0 -24 q-10 -12 0 -24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/>`;
-   }
-   s+=thermo(300,180,330,21+7*sm(p,.15,.7));
-   return s;
-  }},
- clou:{
-  back:()=>decor()+clayR(470,338,130,10,4,'#f4f4ef',2),
-  front:()=>verre(300,372,150,170,false)+verre(535,372,150,170,false)+tag(300,404,'Dans l’eau',15)+tag(535,404,'À l’air sec',15),
-  defs:()=>clipDef('cl4',300,372,150,170),
-  dyn(S,f){
-   const p=S.p;let s='';
-   s+=`<g clip-path="url(#cl4)"><rect x="220" y="262" width="160" height="120" fill="${mix('#d6ecf3','#e6c79a',p*.55)}"/><path d="M220 262 h160" stroke="#fff" stroke-width="4" opacity=".6"/></g>`;
-   const clouSVG=(x,y,ang,ru,seed)=>{let g=`<g transform="translate(${x},${y}) rotate(${ang})">`+clayR(-60,-5,112,10,4,'#8e9aa8',2)+claySh('M52 -5 L72 0 L52 5Z','#8e9aa8',2)+clayE(-62,0,6,16,'#8e9aa8',2);
-    for(let i=0;i<22;i++){const th=hash(i+seed);if(ru>th){const sz=3+(ru-th)*9*hash(i+seed+5);g+=`<ellipse cx="${fx1(-58+hash(i+seed*2)*120)}" cy="${fx1((hash(i+seed*3)-.5)*9)}" rx="${fx1(sz)}" ry="${fx1(sz*.7)}" fill="${hash(i)>.5?'#c8641f':'#a24814'}"/>`}}
-    return g+'</g>'};
-   s+=clouSVG(300,320,-28,sm(p,0,1)*1.05,10);
-   s+=clouSVG(535,328,-4,p*.08,40);
-   s+=tag(400,40,`Jour ${Math.round(p*14)}`,20);
-   return s;
-  }},
- pomme:{
-  back:()=>decor()+clayE(405,356,280,30,'#f6f6f1')+clayE(655,318,26,26,'#ffe34d')+`<path d="M655 296 v44 M633 318 h44 M640 302 l30 32 M670 302 l-30 32" stroke="#fff6b0" stroke-width="3"/>`,
-  front:()=>tag(290,410,'À l’air',15)+tag(520,410,'Avec du jus de citron',15),
-  defs:()=>'',
-  dyn(S,f){
-   const p=S.p;let s='';
-   const demi=(x,b,seed)=>{let g=claySh(`M${x} ${270} C${x-40} ${236} ${x-96} ${262} ${x-92} ${312} C${x-88} ${360} ${x-30} ${372} ${x} ${360} C${x+30} ${372} ${x+88} ${360} ${x+92} ${312} C${x+96} ${262} ${x+40} ${236} ${x} ${270}Z`,'#d8343a',3);
-    const fl=`M${x} ${282} C${x-36} ${252} ${x-82} ${272} ${x-80} ${312} C${x-77} ${350} ${x-28} ${360} ${x} ${348} C${x+28} ${360} ${x+77} ${350} ${x+80} ${312} C${x+82} ${272} ${x+36} ${252} ${x} ${282}Z`;
-    g+=`<path d="${fl}" fill="#f6ecc4"/><path d="${fl}" fill="#9a6233" opacity="${fx1(b*.78)}"/>`;
-    for(let i=0;i<14;i++){const th=hash(i+seed);if(b>th*.9)g+=`<ellipse cx="${fx1(x+(hash(i+seed*2)-.5)*130)}" cy="${fx1(312+(hash(i+seed*3)-.5)*70)}" rx="${fx1(6+hash(i)*10)}" ry="${fx1(4+hash(i+1)*7)}" fill="#7d4a22" opacity="${fx1((b-th*.9)*.9)}"/>`}
-    for(let i=0;i<5;i++){const a=i/5*Math.PI*2-Math.PI/2;g+=`<ellipse cx="${fx1(x+Math.cos(a)*16)}" cy="${fx1(314+Math.sin(a)*14)}" rx="4" ry="7" transform="rotate(${fx1(a*57.3+90)} ${fx1(x+Math.cos(a)*16)} ${fx1(314+Math.sin(a)*14)})" fill="#5a3418"/>`}
-    return g+claySh(`M${x-3} 272 q2 -18 10 -26`,'#6b4a2a',4)};
-   s+=demi(290,sm(p,0,.9),3)+demi(520,sm(p,0,.9)*.28,8);
-   s+=tag(400,40,`Après ${Math.round(p*60)} minutes`,20);
-   return s;
-  }},
- bougie:{
-  back:()=>decor()+boite(612,372,'#e8473c','ALLUMETTES','')+`<g transform="translate(560,372) rotate(-12)">${clayR(0,-6,70,6,3,'#f2d29a',2)}${clayE(72,-3,6,6,'#c8341f',2)}</g>`,
-  front:()=>'',
-  defs:()=>'',
-  dyn(S,f){
-   const p=S.p,ty=200+p*50;let s='';
-   if(S.lit)s+=`<circle cx="400" cy="${ty-40}" r="${fx1(130+jit(f,1,14))}" fill="url(#glow)" opacity=".7"/>`;
-   s+=clayE(400,366,96,16,'#c9d6df');
-   s+=clayR(368,ty,64,364-ty,10,'#fbe3a0');
-   const dr=clamp(p*1.8+S.melt*.15);
-   [[372,.9],[428,.6],[392,.35]].forEach(([x,k],i)=>{if(dr>.05){const L=dr*k*70;s+=claySh(`M${x-5} ${ty+2} L${x-5} ${ty+L} Q${x} ${ty+L+9} ${x+5} ${ty+L} L${x+5} ${ty+2}Z`,'#fdeab4',2)}});
-   s+=clayE(400,ty+1,32,8,mix('#f3d488','#fff6d2',S.melt),2);
-   if(S.melt>.05)s+=`<ellipse cx="392" cy="${ty-1}" rx="12" ry="2.5" fill="#fff" opacity="${fx1(.8*S.melt)}"/>`;
-   s+=`<path d="M400 ${ty} q-2 -9 1 -18" stroke="#3a2a1a" stroke-width="4" stroke-linecap="round" fill="none"/>`;
-   if(S.lit){const h=64*(1+jit(f,2,.16)),w=21*(1+jit(f,3,.12)),b=ty-10;
-    s+=`<path d="M400 ${b} C${400-w} ${b-14} ${400-w*.6} ${b-h*.55} ${400+jit(f,4,6)} ${b-h} C${400+w*.6} ${b-h*.55} ${400+w} ${b-14} 400 ${b}Z" fill="url(#flamme)" stroke="#2b3a4a" stroke-width="2.5"/><ellipse cx="400" cy="${b-6}" rx="6" ry="9" fill="#5b8cff" opacity=".75"/>`;
-    if(!RM)for(let i=0;i<3;i++)s+=`<path d="M${382+i*18} ${b-h-14-((f*4+i*10)%26)} q8 -10 0 -20 q-8 -10 0 -20" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35"/>`}
-   else if(S.smoke>0){for(let i=0;i<3;i++)s+=`<path d="M${400+i*4} ${ty-20-i*26-((f*3)%20)} q12 -12 0 -24 q-12 -12 0 -24" fill="none" stroke="#e8eef0" stroke-width="5" stroke-linecap="round" opacity="${fx1(S.smoke*.6)}"/>`}
-   return s;
-  }}
-};
-// ===== État et interface =====
-const S={ex:0,p:0,play:false,liq:null,lit:false,melt:0,loopQ:0,freeze:false,smoke:0,dive:false,lensR:110,lx:205,ly:200,drag:false,noms:false,compte:false,bougé:false,vue:'labo'};
-const svg=$('#stage');
-const L={back:$('#back'),dyn:$('#dyn'),front:$('#front'),micro:$('#micro'),lens:$('#lensG'),lc:$('#lensC')};
-let frame=0,last=0,diveAnim=null;const FPS=24;
-const ex=()=>EX[S.ex];
-
-// --- onglets ---
-function tabs(){
- $('#tabs').innerHTML=EX.map((e,i)=>`<button class="tab" role="tab" data-i="${i}" aria-selected="${S.vue==='labo'&&S.ex===i}"><span class="pt" style="background:${e.pt}"></span>${e.titre.replace('La bougie : les deux à la fois','La bougie')}</button>`).join('')
-  +`<button class="tab special" role="tab" data-v="defi" aria-selected="${S.vue==='defi'}">Défi : physique ou chimique?</button><button class="tab special" role="tab" data-v="prog" aria-selected="${S.vue==='prog'}">Liens aux programmes</button>`;
-}
-$('#tabs').addEventListener('click',e=>{
- const b=e.target.closest('.tab');if(!b)return;
- if(b.dataset.v){S.vue=b.dataset.v}else{S.vue='labo';choisir(+b.dataset.i)}
- ['labo','defi','prog'].forEach(v=>$('#vue-'+v).hidden=S.vue!==v);
- tabs();snap();
-});
-
-function choisir(i){
- S.ex=i;S.p=0;S.play=false;S.liq=null;S.lit=false;S.melt=0;S.loopQ=0;S.freeze=false;S.smoke=0;
- if(S.dive)remonter(true);
- const m=MACRO[ex().id];
- L.back.innerHTML=`<defs>${m.defs()}</defs>`+m.back();L.front.innerHTML=m.front();
- S.lx=ex().id==='clou'?160:ex().id==='pomme'?160:205;S.ly=ex().id==='bougie'?150:200;
- if(ex().id==='bica'){S.lx=640;S.ly=200}
- panneau();
-}
-
-// --- panneau de droite ---
-function panneau(){
- const e=ex();
- $('#panel').innerHTML=`<h2>${e.titre}</h2><p class="sous">${e.sous}</p><p class="hook">${e.hook}</p>
- <ol class="etapes">
-  <li><h3><span class="num">1</span>Observe</h3><div class="actions">${e.actions.map(a=>`<button class="clay" data-act="${a.id}">${a.t}</button>`).join('')}<button class="clay ghost" data-act="reset">Recommencer</button></div><p class="info" id="info"></p></li>
-  <li><h3><span class="num">2</span>Prédis</h3><p>${e.pred.q}</p><div class="choix">${e.pred.o.map((o,i)=>`<button class="chip" data-pred="${i}" aria-pressed="false">${o}</button>`).join('')}</div></li>
-  <li><h3><span class="num">3</span>Plonge dans la réaction</h3><p>${e.loupe}</p><button class="clay sun" data-act="dive">Plonger avec la loupe</button></li>
-  <li><h3><span class="num">4</span>Ce qui se passe vraiment</h3><button class="clay ghost" data-act="expl">Montrer l’explication</button>
-   <div id="explBox" hidden><ul class="expl">${e.expl.map((t,i)=>`<li style="animation-delay:${i*.35}s">${t}</li>`).join('')}</ul>
-   <div class="eq"><div class="mots">${e.id==='chou'?RX.acide.mots+'<br>'+RX.base.mots:RX[{bica:'bica',dent:'dent',clou:'clou',pomme:'pomme',bougie:'feu'}[e.id]].mots}</div>
-   ${e.formule?`<button class="clay ghost" data-act="formule" style="margin-top:8px">Voir la formule</button><code id="formule" hidden>${e.formule}</code>`:''}
-   ${e.note?`<p class="note">${e.note}</p>`:''}</div>
-   <button class="clay" data-act="comparer" style="margin-top:10px">Comparer avec ma prédiction</button></div></li>
-  <li><h3><span class="num">5</span>Les indices d’un changement chimique</h3><p>Lesquels as-tu observés?</p><div class="indices">${Object.entries(IND).map(([k,t])=>`<button class="chip" data-ind="${k}" aria-pressed="false">${t}</button>`).join('')}</div><button class="clay ghost" data-act="verif" style="margin-top:10px">Vérifier les indices</button></li>
- </ol>
- <div class="crayon"><b>À ton crayon</b>${e.crayon}</div>
- <details class="secu"><summary>Sécurité : pour faire l’expérience en classe</summary><ul>${e.secu.map(t=>`<li>${t}</li>`).join('')}</ul></details>`;
- majInfo();
-}
-$('#panel').addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;
- if(b.dataset.pred!=null){b.parentNode.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));return}
- if(b.dataset.ind){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');return}
- action(b.dataset.act);
-});
-function action(a){
- const e=ex();
- if(a==='reset'){choisir(S.ex);return}
- if(a==='go'){if(S.p>=1)S.p=0;S.play=true}
- if(['acide','eau','base'].includes(a)){S.liq=a;S.p=0;S.play=true}
- if(a==='allume'){allumer()}
- if(a==='eteint'){S.lit=false;S.play=false;S.smoke=1}
- if(a==='dive'){plonger();$('#wrap').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'})}
- if(a==='expl'){$('#explBox').hidden=false}
- if(a==='formule'){$('#formule').hidden=false}
- if(a==='comparer'){$('#panel').querySelector(`[data-pred="${e.pred.r}"]`).classList.add('rep')}
- if(a==='verif'){$('#panel').querySelectorAll('[data-ind]').forEach(c=>{const ok=e.ind.includes(c.dataset.ind),ch=c.getAttribute('aria-pressed')==='true';c.classList.remove('bon','manque','faux');c.classList.add(ok?(ch?'bon':'manque'):(ch?'faux':'x'))})}
- majInfo();
-}
-function allumer(){S.lit=true;S.play=true;S.freeze=false;S.smoke=0;if(S.p>=1)S.p=0}
-function majInfo(){const i=$('#info');if(i)i.textContent=ex().info(S)}
-
-// --- loupe ---
-function pt(ev){const r=svg.getBoundingClientRect();return {x:(ev.clientX-r.left)/r.width*800,y:(ev.clientY-r.top)/r.height*520}}
-svg.addEventListener('pointerdown',ev=>{if(S.dive)return;const q=pt(ev);S.drag=true;S.lx=q.x;S.ly=q.y;S.bougé=true;svg.setPointerCapture(ev.pointerId)});
-svg.addEventListener('pointermove',ev=>{if(!S.drag)return;const q=pt(ev);S.lx=clamp(q.x,40,760);S.ly=clamp(q.y,40,480)});
-svg.addEventListener('pointerup',()=>{S.drag=false});
-svg.tabIndex=0;
-svg.addEventListener('keydown',ev=>{const d={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[ev.key];if(d&&!S.dive){S.lx=clamp(S.lx+d[0],40,760);S.ly=clamp(S.ly+d[1],40,480);S.bougé=true;ev.preventDefault()}if(ev.key==='Enter'&&!S.dive)plonger()});
-
-function zoneSous(){
- const zs=ex().zones(S);let best=null,bd=1e9;
- zs.forEach(z=>{const d=Math.hypot(z.x-S.lx,z.y-S.ly)-z.rad;if(d<bd){bd=d;best=z}});
- return {z:best,on:bd<40,all:zs};
-}
-function lensSVG(x,y,r){return `<g transform="translate(${fx1(x)},${fx1(y)})"><line x1="${r*.72}" y1="${r*.72}" x2="${r*1.5}" y2="${r*1.5}" stroke="#2b3a4a" stroke-width="26" stroke-linecap="round"/><line x1="${r*.74}" y1="${r*.74}" x2="${r*1.47}" y2="${r*1.47}" stroke="#ff6b5e" stroke-width="19" stroke-linecap="round"/><circle r="${r+8}" fill="none" stroke="#2b3a4a" stroke-width="22"/><circle r="${r+8}" fill="none" stroke="#ffd04f" stroke-width="15"/><path d="M${-r*.62} ${-r*.42} A${r*.76} ${r*.76} 0 0 1 ${-r*.12} ${-r*.76}" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none" opacity=".7"/></g>`}
-
-// --- plongée ---
-let diveZone=null;
-function plonger(){
- const zs=zoneSous();let z=zs.on?zs.z:zs.all[0];
- if(!zs.on){S.lx=z.x;S.ly=z.y}
- diveZone=z.id;S.dive=true;S.bougé=true;
- animR(Math.max(S.lensR,110),1000);
- $('#divebar').hidden=false;$('#btnDive').hidden=true;$('#bulle').hidden=true;
- $('#dCompte').setAttribute('aria-pressed',S.compte);$('#dNoms').setAttribute('aria-pressed',S.noms);
-}
-function remonter(now){
- S.dive=false;$('#divebar').hidden=true;$('#compte').hidden=true;
- if(now){S.lensR=110}else animR(S.lensR,110);
-}
-function animR(a,b){const t0=performance.now();diveAnim={a,b,t0}}
-$('#btnDive').onclick=plonger;
-$('#dUp').onclick=()=>remonter(false);
-$('#dNoms').onclick=()=>{S.noms=!S.noms;$('#dNoms').setAttribute('aria-pressed',S.noms)};
-$('#dCompte').onclick=()=>{S.compte=!S.compte;$('#dCompte').setAttribute('aria-pressed',S.compte)};
-$('#dPlay').onclick=()=>{
- if(ex().id==='bougie'){if(!S.lit)allumer();else S.freeze=!S.freeze}
- else if(ex().id==='chou'&&!S.liq){return}
- else{if(S.p>=1)S.p=0;S.play=!S.play}
-};
-$('#dSlide').addEventListener('input',ev=>{
- const v=ev.target.value/1000,z=zoneCourante();
- if(z&&z.ctrl==='loop'){S.loopQ=v;S.freeze=true}
- else if(z&&z.ctrl==='melt'){S.melt=v;S.freeze=true}
- else{S.p=v;S.play=false}
-});
-function zoneCourante(){const zs=ex().zones(S);return zs.find(z=>z.id===diveZone)||zs.find(z=>z.id.slice(0,2)===String(diveZone).slice(0,2))||zs[0]}
-
-function compteHTML(z){
- if(z.z.kind==='phys')return `<h4>Avant et après</h4><p>Ce sont les mêmes molécules de cire, avant et après. Elles bougent plus et s’éloignent : aucune nouvelle substance. C’est un <b>changement physique</b>.</p>`;
- if(z.z.kind==='none'){const rx=RX[z.z.rx];return `<h4>Rien ne réagit ici</h4><p>${z.cap||z.z.cap||''}</p>`}
- const rx=RX[z.z.rx],a=compte(rx.re),b=compte(rx.pr);
- const chips=c=>Object.keys(a).map(k=>[k,c[k]]).map(([k,n])=>`<span class="ch"><i style="background:${EL[k]?EL[k].c:k==='P'?'#7a3fa8':'#78c04e'}"></i>${NOM_EL[k]} × ${n}</span>`).join(' ');
- return `<h4>Compte les atomes</h4><div class="cols"><div><b>Avant</b><br>${chips(a)}</div><div><b>Après</b><br>${chips(b)}</div></div><p>Les mêmes atomes, assemblés autrement : de nouvelles substances, mais rien ne se perd et rien ne se crée.</p>${rx.mots?`<p><b>${rx.mots}</b></p>`:''}`;
-}
-
-// --- boucle principale (24 images par seconde) ---
-function legende(z,info){
- if(!z)return '';
- const c=z.cap||z.z.cap;
- if(z.z.kind==='none')return c||'';
- if(z.z.kind==='phys')return c||'Les molécules restent les mêmes.';
- const ce=info.central;if(!ce)return '';
- const lt=ce.lt;let s;
- if(z.z.loop)s=lt<.35?'La vapeur de cire et l’oxygène se rapprochent dans la chaleur de la flamme.':lt<.7?'<b>Choc!</b> Les atomes se lâchent la main et changent de partenaires.':'Il se forme du gaz carbonique et de l’eau, avec de la chaleur et de la lumière.';
- else if(lt<=0)s=S.p>0?'Les particules bougent sans arrêt et se rapprochent.':'Les particules bougent sans arrêt. Lance l’expérience pour voir la réaction.';
- else if(lt<.35)s='Les particules se rapprochent et se cognent.';
- else if(lt<.7)s='<b>Choc!</b> Les atomes se lâchent la main et changent de partenaires.';
- else{const rx=RX[z.z.rx],n=[...new Set(rx.pr.filter(m=>!m[3]).map(m=>SH[m[0]].n))];s='De nouvelles substances : '+n.join(', ')+'.'}
- return c&&z.z.kind==='react'&&z.z.frac!=null?c+' '+s:s;
-}
-function boucle(ts){
- requestAnimationFrame(boucle);
- if(diveAnim){const k=clamp((ts-diveAnim.t0)/650);S.lensR=lerp(diveAnim.a,diveAnim.b,ease(k));if(k>=1)diveAnim=null}
- if(ts-last<1000/FPS-2)return;
- const dt=last?Math.min(.2,(ts-last)/1000):1/FPS;last=ts;frame++;
- if(S.vue!=='labo'){defiTick(frame/FPS);return}
- const e=ex(),time=frame/FPS,fm=frame*12/FPS;
- if(e.id==='bougie'){
-  if(S.lit){if(!S.freeze){S.loopQ=(S.loopQ+dt*.16)%1;S.melt=Math.min(1,S.melt+dt*.22);S.p=Math.min(1,S.p+e.rate*dt)}if(S.p>=1){S.lit=false;S.smoke=1}}
-  else{if(!S.freeze)S.melt=Math.max(0,S.melt-dt*.08);S.smoke=Math.max(0,S.smoke-dt*.3)}
- } else if(S.play){S.p=Math.min(1,S.p+e.rate*dt);if(S.p>=1)S.play=false}
- if(frame%6===0)majInfo();
- L.dyn.innerHTML=MACRO[e.id].dyn(S,fm);
- // loupe
- const zs=zoneSous();let z=S.dive?zoneCourante():(zs.on?zs.z:null);
- const r=S.lensR;L.lc.setAttribute('cx',fx1(S.lx));L.lc.setAttribute('cy',fx1(S.ly));L.lc.setAttribute('r',fx1(r));
- let cap='';
- if(z){
-  const res=dessineScene(e.id+z.id,z.z,z.q,time,fm,{x:S.lx,y:S.ly,r:S.dive?1200:r,noms:S.noms&&S.dive,k:clamp((r-110)/800)});
-  L.micro.innerHTML=res.svg;cap=legende(z,res.info);
-  if(S.dive&&S.compte){$('#compte').hidden=false;const h=compteHTML(z);if($('#compte').dataset.h!==h){$('#compte').innerHTML=h;$('#compte').dataset.h=h}}else $('#compte').hidden=true;
- } else L.micro.innerHTML=`<circle cx="${S.lx}" cy="${S.ly}" r="${r}" fill="#fff" opacity=".16"/>`;
- L.lens.innerHTML=S.dive&&r>200?'':lensSVG(S.lx,S.ly,r)+(z||S.dive?'':`<text x="${fx1(S.lx)}" y="${fx1(S.ly+5)}" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="16" fill="#2b3a4a">Approche-moi!</text>`);
- const capEl=$('#cap');if(capEl.innerHTML!==cap)capEl.innerHTML=cap;
- $('#btnDive').hidden=S.dive||!z;
- $('#bulle').hidden=S.bougé||S.dive;
- if(!S.bougé){const b=$('#bulle'),rr=svg.getBoundingClientRect(),k=rr.width/800;b.style.left=Math.max(8,(S.lx-90)*k)+'px';b.style.top=Math.max(8,(S.ly+r+40)*k)+'px'}
- if(S.dive){
-  const zc=zoneCourante(),v=zc.ctrl==='loop'?S.loopQ:zc.ctrl==='melt'?S.melt:S.p;
-  if(document.activeElement!==$('#dSlide'))$('#dSlide').value=Math.round(v*1000);
-  const playing=e.id==='bougie'?S.lit&&!S.freeze:S.play;
-  $('#dPlay').textContent=playing?'❚❚ Pause':'▶ Jouer';
-  $('#dLbl').textContent=e.id==='bougie'?(zc.ctrl==='melt'?'Fonte de la cire':'Dans la flamme'):e.info(S).split(' : ').pop();
- }
-}
-
-// --- mémoire de l'onglet lors d'une mise à jour de la page ---
-function snap(){window.claude?.hot?.snapshot?.(()=>({ex:S.ex,vue:S.vue}))}
-function demarrer(d){
- d=d||{};tabs();choisir(d.ex|0);if(d.vue&&d.vue!=='labo'){S.vue=d.vue;['labo','defi','prog'].forEach(v=>$('#vue-'+v).hidden=S.vue!==v);tabs()}
- defiInit();progInit();snap();requestAnimationFrame(boucle);
-}
-// ===== Défi : physique ou chimique? =====
-const DEFI=[
- {t:'La glace sèche qui « fume »',i:'glace',v:'p',ex:'La glace sèche est du gaz carbonique gelé à −78,5 °C. Elle passe directement de solide à gaz : c’est la sublimation. La « fumée » blanche est faite de fines gouttelettes d’eau de l’air, refroidi d’un coup. Aucune nouvelle substance.',mini:{s:'CO2',a:'solide',b:'gaz'},secu:'Glace sèche : jamais à mains nues (gants isolants ou pinces), jamais dans un contenant fermé, toujours dans une pièce aérée.'},
- {t:'Des bonbons à la menthe dans le cola',i:'cola',v:'p',ex:'Le gaz carbonique était déjà dissous dans le cola. La surface rugueuse des bonbons l’aide à former des bulles toutes en même temps. Le gaz s’échappe, mais rien de nouveau n’est fabriqué.',mini:{s:'CO2',a:'dissous',b:'gaz',eau:1},secu:'À faire dehors, en reculant tout de suite, avec des lunettes.'},
- {t:'Le lait magique (lait, colorant, savon)',i:'lait',v:'p',ex:'Le savon diminue la tension à la surface du lait et s’accroche aux gouttelettes de gras : les colorants sont poussés et tourbillonnent. Les couleurs se mélangent, mais aucune nouvelle substance n’apparaît.'},
- {t:'Un glaçon qui fond',i:'glacon',v:'p',ex:'L’eau solide devient de l’eau liquide en absorbant de l’énergie thermique. Ce sont les mêmes molécules d’eau, et on peut la regeler.',mini:{s:'H2O',a:'solide',b:'liquide'}},
- {t:'Du sucre qui se dissout dans l’eau',i:'sucre',v:'p',ex:'Les molécules de sucre se dispersent entre les molécules d’eau. Le sucre est toujours là : si l’eau s’évapore, on le retrouve.',mini:{s:'Suc',a:'solide',b:'dissous',eau:1}},
- {t:'Une craie écrasée',i:'craie',v:'p',ex:'On change la forme et la taille des morceaux, pas la substance. La poudre est toujours de la craie.'},
- {t:'Du pain qui grille',i:'pain',v:'c',ex:'La chaleur fait réagir les sucres et les protéines du pain : il se forme de nouvelles substances brunes, au goût et à l’odeur de grillé. Impossible de « dégriller » le pain!'},
- {t:'Un œuf qui cuit',i:'oeuf',v:'c',ex:'La chaleur change pour de bon la forme des protéines du blanc : il devient blanc et ferme. On ne peut pas revenir à l’œuf cru.'},
- {t:'Du papier qui brûle',i:'papier',v:'c',ex:'Le papier se combine à l’oxygène : c’est une combustion. Lumière, chaleur, fumée et cendres : les cendres et les gaz sont de nouvelles substances.'},
- {t:'Des feux d’artifice',i:'feux',v:'c',ex:'Les poudres réagissent très vite : lumière colorée, chaleur, bruit et fumée. De nouvelles substances se forment en une fraction de seconde.'},
- {t:'Du lait qui surit',i:'suri',v:'c',ex:'Des bactéries transforment le sucre du lait en acide : odeur aigre et grumeaux. Ce sont de nouvelles substances.'},
- {t:'Une bougie allumée',i:'bougie',v:'d',ex:'Les deux! La cire fond près de la mèche (changement physique), puis la vapeur de cire brûle dans la flamme (changement chimique). Tu peux le voir dans l’expérience de la bougie.'}
-];
-const VERD={p:'Changement physique',c:'Changement chimique',d:'Les deux'};
-const DS=DEFI.map(()=>({c:null,ok:null,t0:0}));
-
-function icone(i){
- const tbl=`<path d="M-2 74 H122 V92 H-2Z" fill="#f7f3ea" stroke="#2b3a4a" stroke-width="2.5"/>`;
- const verreI=(liq,extra='')=>claySh('M38 22 L44 72 L76 72 L82 22','rgba(230,248,252,.4)',3)+`<path d="M41 40 L45 70 L75 70 L79 40Z" fill="${liq}"/>`+extra;
- const fl=(x,y,s=1)=>`<path d="M${x} ${y} c${-10*s} ${-8*s} ${-8*s} ${-20*s} 0 ${-30*s} c${8*s} ${10*s} ${10*s} ${22*s} 0 ${30*s}Z" fill="url(#flamme)" stroke="#ff8a1f" stroke-width="2"/>`;
- const d={
-  glace:clayR(36,40,40,32,6,'#e3f3fb')+clayR(62,46,34,26,6,'#d4ecf7')+`<path d="M40 36 q8 -12 0 -22 M60 34 q10 -12 0 -24 M82 40 q8 -10 0 -20" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>`,
-  cola:clayR(50,20,22,54,9,'#5a2a16')+clayR(54,10,14,14,4,'#5a2a16')+clayR(50,40,22,14,3,'#e8473c',2)+clayE(88,66,9,4,'#fff')+clayE(96,60,9,4,'#fff')+`<circle cx="61" cy="6" r="6" fill="#fff" opacity=".8"/><circle cx="70" cy="2" r="4" fill="#fff" opacity=".8"/>`,
-  lait:clayE(60,62,44,12,'#fbfbf6')+`<path d="M40 60 q10 -8 20 0 t20 0" stroke="#e8473c" stroke-width="5" fill="none"/><path d="M48 66 q8 -6 16 0" stroke="#2e8bd8" stroke-width="5" fill="none"/><path d="M64 56 q8 -6 14 2" stroke="#ffc83a" stroke-width="5" fill="none"/>`,
-  glacon:clayR(42,40,36,32,7,'#cfeefc')+clayE(60,72,30,5,'#a9dcf2',2),
-  sucre:verreI('#d9eef7',clayR(84,58,14,14,3,'#ffffff',2)+clayR(96,60,12,12,3,'#ffffff',2)),
-  craie:clayR(24,56,52,12,5,'#f4f4ee')+clayE(90,70,20,5,'#f4f4ee',2)+clayE(98,66,8,4,'#f4f4ee',2),
-  pain:claySh('M34 72 L34 34 Q34 18 50 18 L70 18 Q86 18 86 34 L86 72Z','#b97a3a')+`<path d="M42 66 L42 36 Q42 26 52 26 L68 26 Q78 26 78 36 L78 66Z" fill="#e7b86d"/><path d="M48 40 l20 18 M66 36 l-14 22" stroke="#8a5424" stroke-width="3" opacity=".6"/>`,
-  oeuf:clayE(60,64,42,10,'#555c66')+claySh('M38 62 Q36 46 52 46 Q60 38 72 46 Q86 48 82 62Z','#ffffff',2)+clayE(60,56,9,8,'#ffc83a',2),
-  papier:claySh('M40 72 L44 26 L80 30 L76 72Z','#fffdf4',2)+fl(58,40,1.1)+fl(70,46,.8),
-  feux:[[40,30,'#ff6fb0'],[80,28,'#ffc83a'],[60,46,'#7fd6a8']].map(([x,y,c])=>`<path d="${etoile(x,y,16,0,8)}" fill="${c}" stroke="#fff" stroke-width="2"/>`).join(''),
-  suri:verreI('#f2eeda',`<circle cx="56" cy="58" r="4" fill="#e8e2c4"/><circle cx="66" cy="64" r="5" fill="#e8e2c4"/><path d="M90 30 q6 -8 0 -14 M98 34 q6 -8 0 -14" stroke="#b8d46a" stroke-width="4" fill="none" stroke-linecap="round"/>`),
-  bougie:clayR(50,36,20,38,5,'#fbe3a0')+fl(60,32,.9)
- }[i];
- return `<svg class="ic" viewBox="0 0 120 90" aria-hidden="true">${tbl}${d}</svg>`;
-}
-
-function defiInit(){
- $('#cartes').innerHTML=DEFI.map((c,i)=>`<article class="carte" data-i="${i}">${icone(c.i)}<h3>${c.t}</h3>
-  <div class="v">${['p','c','d'].map(v=>`<button class="chip" data-v="${v}" aria-pressed="false">${{p:'Physique',c:'Chimique',d:'Les deux'}[v]}</button>`).join('')}</div>
-  <button class="clay ghost" data-act="verif" disabled>Vérifier</button><div class="res" hidden></div></article>`).join('');
-}
-$('#cartes').addEventListener('click',e=>{
- const b=e.target.closest('button'),card=e.target.closest('.carte');if(!b||!card)return;
- const i=+card.dataset.i,c=DEFI[i],st=DS[i];
- if(b.dataset.v){st.c=b.dataset.v;card.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));card.querySelector('[data-act]').disabled=false;return}
- if(b.dataset.act==='verif'&&st.c){
-  st.ok=st.c===c.v;st.t0=frame/FPS;
-  const r=card.querySelector('.res');r.hidden=false;r.className='res '+(st.ok?'ok':'non');
-  r.innerHTML=`<span class="verdict">${st.ok?'Bravo! ':'Pas tout à fait. '}${VERD[c.v]}</span>${c.ex}${c.secu?`<br><b>Sécurité :</b> ${c.secu}`:''}${c.mini?`<svg class="mini" viewBox="0 0 300 170" data-mini="${i}" aria-label="Modèle des molécules : ${c.mini.a} puis ${c.mini.b}"></svg>`:''}`;
-  score();
- }
-});
-$('#defiReset').onclick=()=>{DS.forEach(s=>{s.c=null;s.ok=null});defiInit();score()};
-function score(){$('#score').textContent=`${DS.filter(s=>s.ok).length} sur ${DEFI.length}`}
-
-// petites scènes animées : mêmes molécules, seulement plus espacées
-const MINI={};
-function miniScene(i,m){
- if(MINI[i])return MINI[i];
- const R=rng(i*31+5),mols=[],n=m.s==='H2O'?16:m.s==='Suc'?9:14,cols=m.s==='Suc'?3:4,sx=m.s==='Suc'?46:32,sy=m.s==='Suc'?40:28;
- for(let k=0;k<n;k++){const c=k%cols,r=Math.floor(k/cols);
-  const solide={x:150-(cols-1)*sx/2+c*sx+(r%2)*sx/3,y:m.a==='dissous'?0:110-r*sy};
-  const pos=s=>s==='gaz'?{x:20+R()*260,y:12+R()*80}:s==='liquide'?{x:70+R()*160,y:85+R()*70}:s==='dissous'?{x:20+R()*260,y:60+R()*100}:solide;
-  const a=m.a==='solide'?solide:pos(m.a),b=pos(m.b);
-  mols.push({a,b,ph:R()*6.3,w:(R()-.5)*2})}
- const eau=m.eau?Array.from({length:12},()=>({x:R()*300,y:50+R()*115,ph:R()*6.3})):[];
- return MINI[i]={mols,eau};
-}
-function defiTick(t){
- document.querySelectorAll('svg.mini').forEach(el=>{
-  const i=+el.dataset.mini,c=DEFI[i],m=c.mini,sc=miniScene(i,m),st=DS[i];
-  const cyc=(t-st.t0)%7,k=RM?1:ease(clamp((cyc-1.2)/3));
-  let s=`<rect width="300" height="170" fill="#e8f3f3"/>`;
-  if(m.eau)s+=`<rect y="${m.b==='gaz'?60:40}" width="300" height="130" fill="#d4ecf6"/>`;
-  sc.eau.forEach((w,j)=>{s+=molMini('H2O',w.x+Math.sin(t+w.ph)*4,w.y+Math.cos(t+w.ph)*3,t*.5+w.ph,.45)});
-  sc.mols.forEach((o,j)=>{const wob=RM?0:k*6,x=lerp(o.a.x,o.b.x,k)+Math.sin(t*1.7+o.ph)*wob,y=lerp(o.a.y,o.b.y,k)+Math.cos(t*1.4+o.ph)*wob;s+=molMini(m.s,x,y,k*(o.ph+(RM?0:t*o.w)),1)});
-  const lab=k<.5?({solide:'Solide',dissous:'Dissous dans l’eau'}[m.a]):({gaz:'Gaz',liquide:'Liquide',dissous:'Dissous dans l’eau'}[m.b]);
-  s+=etiquette(150,18,`${lab} : mêmes molécules de ${SH[m.s].n}`);
-  el.innerHTML=s;
- });
-}
-function molMini(shape,x,y,rot,op){return molSVG(shape,x,y,rot,1,op,0,0,5.6,0)}
-
-// ===== Liens aux programmes =====
-function progInit(){
- const on=[
-  ['C2.5','décrire des changements chimiques de la matière comme étant des changements entraînant la formation d’autres substances, et déterminer des indicateurs d’un changement chimique.','Les six expériences, la loupe et l’étape « indices ».'],
-  ['C2.4','décrire des changements physiques de la matière comme étant des changements d’état, de volume ou de forme n’entraînant pas la formation d’une autre substance.','La cire qui fond, le défi « physique ou chimique? ».'],
-  ['C2.3','décrire des changements d’état de la matière observés à la maison, dans la communauté ou dans la nature.','Glace sèche, glaçon, cire fondue.'],
-  ['C2.6','expliquer des changements d’état qui peuvent se produire lorsque la matière absorbe ou libère de l’énergie thermique.','La cire fond près de la flamme et redevient solide en refroidissant.'],
-  ['A1.2','utiliser une démarche expérimentale et les habiletés connexes pour effectuer des expériences.','Observer, prédire, vérifier avec le modèle.'],
-  ['A1.4','respecter les consignes de santé et de sécurité à suivre durant les expériences scientifiques et technologiques […].','La section sécurité de chaque expérience.'],
-  ['A1.5','communiquer les résultats de ses recherches et de ses expériences en utilisant la terminologie propre aux sciences et à la technologie […].','« À ton crayon ».']];
- const qc=[
-  ['A.5.b','Démontrer que des changements chimiques (ex. : cuisson, combustion, oxydation, réaction acide-base) modifient les propriétés de la matière.','Bougie (combustion), clou et pomme (oxydation), chou rouge et volcan (acide-base), pain grillé et œuf (cuisson).'],
-  ['A.5.a','Démontrer que des changements physiques (ex. : déformation, cassure, broyage, changement d’état) ne modifient pas les propriétés de la matière.','Cire qui fond, glaçon, glace sèche, craie écrasée.'],
-  ['A.4.a','Reconnaître qu’il y a conservation de la quantité de matière lors d’une transformation.','Le bouton « Compter les atomes » dans la loupe.'],
-  ['A.2.c','Distinguer une substance soluble dans l’eau d’une substance non soluble dans l’eau.','Le sucre qui se dissout (défi).']];
- const dl=l=>`<dl>${l.map(([c,t,o])=>`<dt><span>${c}</span>${t}</dt><dd>Dans le labo : <em>${o}</em></dd>`).join('')}</dl>`;
- $('#prog').innerHTML=`<section><h3>Ontario · Sciences et technologie, 5e année (2022)</h3><p>Domaine C, Matière et énergie : les propriétés et les changements de la matière. Domaine A : habiletés liées aux STIM.</p>${dl(on)}</section>
- <section><h3>Québec · Science et technologie, primaire</h3><p>Progression des apprentissages, univers matériel (A. Matière). Le cycle visé par chaque énoncé est indiqué dans la Progression des apprentissages.</p>${dl(qc)}</section>`;
-}
-window.claude?.hot?.ready?window.claude.hot.ready(demarrer):demarrer(window.claude?.hot?.data??{});
-}
-</script>
-</body></html>
+<section id="carte" aria-label="Étapes">
+ <div id="pas"></div>
+ <div id="dit" aria-live="polite"></div>
+ <div id="faire"></div>
+</section>
+<dialog id="prof" aria-labelledby="profT"></dialog>
+<script type="module" src="labo.js?v=3"></script>
+</body>
+</html>
