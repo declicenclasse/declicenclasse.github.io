@@ -1,1156 +1,1001 @@
 <!DOCTYPE html>
-<html data-cadre="declic" lang="fr">
+<html lang="fr" data-cadre="declic">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>La machine à fonctions</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="description" content="Machine à fonctions en 3D pour l'algèbre, de la 1re à la 7e année. On fait entrer des boules numérotées dans une machine, puis le tableau de valeurs se transforme en tours de cubes, en bandes, en flèches, en points ou en courbe. On construit une règle, on enquête sur une règle cachée, on travaille à rebours ou on modélise une situation.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root {
-  --papier: #F4F6FD;
-  --grille: #E9EDFA;
-  --carte: #FFFFFF;
-  --encre: #1C2A4A;
-  --encre-doux: #4A5670;
-  --trait: #CBD0E6;
-  --accent: #D9480F;
-  --accent-texte: #9A3412;
-  --accent-pale: #FDEEE3;
-  --tuteur: #0B7285;
-  --tuteur-pale: #E6F4F6;
-  --or: #8A6207;
-  --or-pale: #FFF6DC;
-  --reussite: #1F6B30;
-  --erreur: #B3261E;
-  color-scheme: light;
+:root{--cobalt:#2443B0;--nuit:#14235F;--rose:#F6B9AC;--jaune:#FFC51F;--rouge:#D8321A;--craie:#FFFFFF;--doux:#E8ECFA;--gris:#48527F;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--rose);color:var(--nuit);font:500 17px/1.4 Lexend,"Trebuchet MS",sans-serif;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;height:100dvh;padding-top:6px;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid var(--jaune);outline-offset:1px;box-shadow:0 0 0 2px var(--nuit)}
+.tete{background:var(--cobalt);color:#fff;display:flex;align-items:center;gap:6px 7px;padding:6px 12px;flex-wrap:wrap}
+.tete h1{font-size:19px;font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.1}
+.onglets{display:flex;gap:2px}
+.onglets button{background:none;border:0;color:#fff;font-weight:600;padding:0 9px;min-height:46px;border-radius:10px;font-size:15.5px}
+.onglets button[aria-pressed=true]{background:#fff;color:var(--nuit)}
+.annees{display:flex;align-items:center;gap:3px;margin-left:auto}
+.annees span{margin-right:3px;font-size:14px}
+.annees button{width:34px;height:44px;border:0;border-radius:50%;background:none;color:#fff;font-weight:700;font-size:19px}
+.annees button[aria-pressed=true]{background:var(--jaune);color:var(--nuit)}
+.outil{min-height:46px;font-size:15px;display:flex;align-items:center;border-radius:12px;border:2px solid #9DAEE8;background:none;color:#fff;font-weight:600;padding:0 10px}
+.outil svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#son[aria-pressed=false] .on,#son[aria-pressed=true] .off{display:none}
+.tete .dc-plein.dc-ajoute{min-height:46px;font-size:15px;padding:0 10px}
+.mission{background:var(--jaune);padding:6px 14px;display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;min-height:58px}
+.mission p{margin:0;flex:1 1 380px;font-size:18px;font-weight:600;line-height:1.3;max-width:80ch}
+.mission button{min-height:46px;border:0;border-radius:12px;padding:0 15px;font-weight:600;background:#fff}
+.mission button.fort{background:var(--nuit);color:#fff}
+.formes{display:flex;gap:6px;flex-wrap:wrap}
+.mission .x,.mission .y{box-shadow:0 0 0 2px var(--nuit)}
+.formes button{display:flex;align-items:center;gap:8px;padding:0 13px 0 8px}
+.formes svg{width:38px;height:30px;fill:none;stroke:var(--rouge);stroke-width:3.5;stroke-linecap:round}
+.formes path.a{stroke:var(--nuit);stroke-width:2}
+#scene{position:relative;overflow:hidden;touch-action:none}
+#scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#agrandir{position:absolute;right:12px;bottom:10px;width:48px;height:48px;border-radius:50%;border:0;background:var(--nuit);color:#fff;padding:0}
+#agrandir svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;vertical-align:middle}
+#agrandir[aria-pressed=true]{background:var(--jaune);color:var(--nuit)}
+.bas{background:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 22px;padding:7px 14px 9px}
+.rang{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:54px}
+.rang>b{font-weight:700}
+.etape{display:flex;align-items:center;background:var(--doux);border-radius:14px;padding:4px;gap:3px}
+.etape select{height:46px;border:0;border-radius:10px;background:var(--cobalt);color:#fff;font-weight:700;font-size:20px;padding:0 2px 0 8px;width:70px}
+.etape select.large{width:92px}
+.etape option{background:#fff;color:var(--nuit)}
+.etape input{width:58px;height:46px;border:0;border-radius:10px;text-align:center;font-weight:700;font-size:22px;background:#fff}
+.etape button,.carre{width:38px;height:46px;border:0;border-radius:10px;background:none;font-size:25px;font-weight:600;line-height:1}
+.etape button:active,.carre:active{background:var(--jaune)}
+.lien{min-height:46px;border:2px solid var(--cobalt);border-radius:12px;background:#fff;font-weight:600;padding:0 13px}
+.lien[aria-pressed=true]{background:var(--cobalt);color:#fff}
+.fort2{min-height:50px;border:0;border-radius:12px;background:var(--rouge);color:#fff;font-weight:700;padding:0 17px}
+.boules{display:flex;gap:4px;flex-wrap:wrap}
+.boules button{width:41px;height:41px;border-radius:50%;border:0;background:radial-gradient(circle at 34% 26%,#FFE694 0 14%,var(--jaune) 46%,#E9A300 100%);font-weight:700;font-size:20px;padding:0}
+.boules button:active{transform:translateY(3px)}
+.boules button.vu{opacity:.45}
+.vues{display:flex;gap:4px;flex-wrap:wrap}
+.vues button{min-height:50px;border:0;border-radius:12px;background:var(--doux);font-weight:600;padding:0 9px 0 6px;font-size:15px;display:flex;align-items:center;gap:5px}
+.vues button[aria-pressed=true]{background:var(--nuit);color:#fff}
+.vues svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.dit{display:flex;gap:10px;align-items:center;min-height:54px}
+.dit p{margin:0;font-size:18px;line-height:1.27;flex:1}
+.dit strong{font-weight:700}
+.dit button{flex:none}
+.dit svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.x,.y{display:inline-block;border-radius:6px;padding:0 7px;font-weight:700;line-height:1.35}
+.x{background:var(--jaune);color:var(--nuit)}.y{background:var(--rouge);color:#fff}
+dialog{border:0;border-radius:20px;padding:0;color:var(--nuit);max-width:min(720px,94vw);max-height:90dvh;background:#fff}
+dialog::backdrop{background:rgba(20,35,95,.55)}
+.dedans{padding:22px 26px 26px}
+.dedans h2{margin:0 0 10px;font-size:26px;line-height:1.15;font-weight:800}
+.dedans h3{margin:18px 0 4px;font-size:19px}
+.dedans p,.dedans li{max-width:68ch}.dedans p{margin:6px 0}
+.dedans ul{margin:6px 0;padding-left:22px}
+.pave{display:grid;grid-template-columns:repeat(3,72px);gap:8px;justify-content:center}
+.pave button{height:58px;border:0;border-radius:14px;background:var(--doux);font-size:24px;font-weight:700}
+.pave .va{grid-column:1/-1;background:var(--rouge);color:#fff;font-size:20px}
+#saisie{display:block;width:232px;margin:8px auto 12px;height:62px;text-align:center;font-size:34px;font-weight:700;border:3px solid var(--nuit);border-radius:14px;background:#fff}
+.ferme{float:right;margin-left:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.panne{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;font-weight:600}
+#dlgImp{width:min(1080px,96vw);max-width:none;height:min(860px,92dvh)}
+#dlgImp:not([open]){display:none}
+.imp{display:grid;grid-template-columns:330px minmax(0,1fr);height:100%}
+.impG{padding:18px 20px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.impG>label{display:flex;align-items:center;gap:10px}
+.impG h2{margin:0;font-size:25px;font-weight:800;line-height:1.15}
+.impG select{height:48px;border:2px solid var(--cobalt);border-radius:12px;background:#fff;font-weight:600;padding:0 10px;width:100%}
+#impDocs{display:grid;gap:7px}
+#impDocs button{text-align:left;border:0;border-radius:12px;background:var(--doux);padding:8px 12px;line-height:1.25}
+#impDocs span{display:block;font-size:14px;margin-top:2px}
+#impDocs button[aria-pressed=true]{background:var(--nuit);color:#fff}
+.impG label.co{display:flex;gap:10px;align-items:center;min-height:44px}.impG input[type=checkbox]{width:24px;height:24px;accent-color:var(--cobalt)}
+.impG .deux{display:flex;gap:8px;flex-wrap:wrap}.impG .deux>button{flex:none}
+.impG .agir .deux>button{padding:0 11px}
+.impG .agir{position:sticky;bottom:-20px;background:#fff;padding:8px 0 14px;margin-bottom:-20px}
+#impNb{margin:0;font-size:14px}
+#impApercu{background:var(--rose);overflow:auto;padding:18px;height:100%}
+#impApercu .feuille{zoom:.78;margin:0 auto 22px;width:816px;height:1056px;padding:48px}
+#papier{display:none}
+@media(max-width:820px){.imp{grid-template-columns:1fr;grid-template-rows:auto auto;height:auto}#dlgImp{height:92dvh;overflow:auto}#impApercu{height:auto}#impApercu .feuille{zoom:.42}}
+@media print{html,body{height:auto!important;overflow:visible!important;display:block!important;background:#fff!important;padding:0!important}body>*:not(#papier){display:none!important}#papier{display:block}}
+@media(max-width:1180px){.bas{gap:0 18px}.vues button{padding:0 9px}.vues svg{display:none}}
+@media(max-width:820px){
+ body{height:auto;min-height:100dvh;overflow:auto;grid-template-rows:auto auto 50vw auto;font-size:16px}
+ #scene{touch-action:pan-y}
+ .bas{grid-template-columns:minmax(0,1fr);gap:8px}.annees{margin-left:0}.onglets{flex-wrap:wrap}.onglets button{padding:0 9px;min-height:44px}
+ .annees button{width:36px}.droite{order:-1}.mission p{flex-basis:100%}
 }
-* { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; }
-body {
-  background-color: var(--papier);
-  background-image: linear-gradient(var(--grille) 1px, transparent 1px),
-                    linear-gradient(90deg, var(--grille) 1px, transparent 1px);
-  background-size: 32px 32px;
-  color: var(--encre);
-  font-family: "Nunito", sans-serif;
-  font-size: 16px;
-  overflow-x: hidden;
-}
-[hidden] { display: none !important; }
-button { -webkit-tap-highlight-color: transparent; }
-button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
-  outline: 3px solid var(--accent); outline-offset: 2px;
-}
-.app {
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: 16px 16px 8px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-/* ---------- Barre du haut ---------- */
-.barre {
-  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-  background: var(--carte); border: 2px solid var(--trait);
-  border-radius: 18px; padding: 12px 16px;
-}
-.logo { width: 44px; height: 44px; flex: none; }
-.titre h1 {
-  font-family: "Fredoka", sans-serif; font-weight: 700;
-  font-size: 1.65rem; margin: 0; line-height: 1.1;
-}
-.titre p { margin: 3px 0 0; color: var(--encre-doux); font-weight: 700; font-size: 0.95rem; }
-.actions { margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; }
-/* ---------- Boutons ---------- */
-.btn {
-  min-height: 54px; border-radius: 14px; border: none; cursor: pointer;
-  font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 1.05rem;
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  padding: 8px 16px;
-}
-.btn svg { width: 22px; height: 22px; flex: none; }
-.btn-plein { background: var(--encre); color: #FFFFFF; box-shadow: 0 3px 0 #0F1A33; }
-.btn-plein:active { transform: translateY(3px); box-shadow: none; }
-.btn-ghost { background: var(--carte); border: 2px solid var(--trait); color: var(--encre); box-shadow: 0 3px 0 var(--trait); }
-.btn-ghost:active { transform: translateY(3px); box-shadow: none; }
-.btn:disabled { opacity: 0.45; cursor: default; }
-.btn:disabled:active { transform: none; }
-/* ---------- Niveaux et jetons ---------- */
-.barre-niveaux { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.diff-btn {
-  min-height: 54px; border-radius: 14px; cursor: pointer;
-  font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 1rem;
-  background: var(--carte); border: 2px solid var(--encre); color: var(--encre);
-  box-shadow: 0 3px 0 var(--trait); padding: 8px 18px;
-}
-.diff-btn[aria-pressed="true"] { background: var(--encre); color: #FFFFFF; box-shadow: 0 3px 0 #0F1A33; }
-.diff-btn:active { transform: translateY(3px); box-shadow: none; }
-.rangs { margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; }
-.chip {
-  display: inline-flex; align-items: center; gap: 8px;
-  background: var(--carte); border: 2px solid var(--trait);
-  border-radius: 999px; padding: 6px 14px;
-  font-weight: 800; font-variant-numeric: tabular-nums; min-height: 42px;
-}
-.chip svg { width: 18px; height: 18px; }
-/* ---------- Grille principale ---------- */
-.grille { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; align-items: start; }
-.carte {
-  background: var(--carte); border: 2px solid var(--trait);
-  border-radius: 18px; padding: 18px 20px;
-}
-.carte h2 {
-  font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 1.25rem;
-  margin: 0 0 10px; display: flex; align-items: center; gap: 10px;
-}
-.carte h2 svg { width: 24px; height: 24px; }
-/* ---------- Machine ---------- */
-.machine-svg { width: 100%; height: auto; display: block; }
-.engrenage { transform-box: fill-box; transform-origin: center; }
-.machine-svg.tourne .engrenage { animation: rotation 0.9s linear infinite; }
-.machine-svg.tourne .sens-inverse { animation-direction: reverse; }
-@keyframes rotation { to { transform: rotate(360deg); } }
-.ligne-entree {
-  display: flex; align-items: center; justify-content: center;
-  gap: 12px; flex-wrap: wrap; margin: 12px 0 10px;
-}
-.etiquette { font-weight: 900; font-size: 1.05rem; }
-input.grand {
-  width: 140px; text-align: center;
-  font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 1.7rem;
-  padding: 8px 6px; border: 3px solid var(--encre); border-radius: 14px;
-  background: #FFFFFF; color: var(--encre);
-  font-variant-numeric: tabular-nums;
-}
-input.grand::-webkit-outer-spin-button,
-input.grand::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
-.pave { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 14px; }
-.touche {
-  min-height: 54px; font-family: "Fredoka", sans-serif; font-weight: 600;
-  font-size: 1.3rem; background: #FFFFFF; border: 2px solid var(--trait);
-  border-radius: 14px; box-shadow: 0 3px 0 var(--trait);
-  cursor: pointer; color: var(--encre);
-}
-.touche:active { transform: translateY(3px); box-shadow: none; }
-.btn-action {
-  width: 100%; min-height: 58px;
-  background: var(--encre); color: #FFFFFF;
-  font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 1.2rem;
-  border: none; border-radius: 14px; box-shadow: 0 4px 0 #0F1A33;
-  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
-}
-.btn-action:active { transform: translateY(4px); box-shadow: none; }
-.btn-action svg { width: 24px; height: 24px; }
-.note {
-  min-height: 26px; text-align: center; font-weight: 800;
-  color: var(--encre-doux); margin: 10px 0 0; font-variant-numeric: tabular-nums;
-}
-/* ---------- Tableau ---------- */
-.defile { max-height: 340px; overflow: auto; border: 2px solid var(--trait); border-radius: 12px; }
-table { width: 100%; border-collapse: collapse; text-align: center; }
-th {
-  font-family: "Fredoka", sans-serif; font-weight: 600;
-  background: #E9EDFA; padding: 10px 8px;
-  border-bottom: 2px solid var(--trait);
-  position: sticky; top: 0;
-}
-td {
-  padding: 10px 8px; border-bottom: 1px solid #CBD0E6;
-  font-weight: 800; font-variant-numeric: tabular-nums; font-size: 1.15rem;
-}
-td:last-child { color: var(--accent-texte); }
-.nouvelle-ligne td { animation: surligne 1.4s ease-out; }
-@keyframes surligne { 0% { background: var(--or-pale); } 100% { background: transparent; } }
-#msgTableauVide { text-align: center; color: #8A8474; font-weight: 700; margin: 16px 0; }
-/* ---------- Zone de devinette ---------- */
-.devinette { background: var(--or-pale); border-color: #E4C465; }
-.consigne { margin: 4px 0 6px; font-weight: 800; color: var(--encre-doux); }
-.expert {
-  margin: 0 0 6px; font-weight: 800; color: var(--or);
-  background: #FFFFFF; border: 2px dashed #E4C465;
-  border-radius: 10px; padding: 8px 12px;
-}
-.rangee-regles {
-  display: flex; align-items: center; justify-content: center;
-  gap: 14px; flex-wrap: wrap; margin: 10px 0 4px;
-}
-.bloc-regle {
-  display: flex; align-items: center; gap: 10px;
-  background: #FFFFFF; border: 2px solid #E4C465;
-  border-radius: 14px; padding: 10px 12px;
-}
-select, input.petit {
-  padding: 10px 6px; border: 2px solid var(--encre); border-radius: 10px;
-  font-family: "Nunito", sans-serif; font-weight: 800; font-size: 1.05rem;
-  background: #FFFFFF; text-align: center;
-}
-input.petit {
-  width: 86px; font-family: "Fredoka", sans-serif; font-size: 1.2rem;
-  font-variant-numeric: tabular-nums;
-}
-.connecteur { font-family: "Fredoka", sans-serif; font-weight: 700; color: var(--or); font-size: 1.15rem; }
-.btn-verif { background: var(--reussite); color: #FFFFFF; box-shadow: 0 4px 0 #14501F; }
-.btn-verif:active { transform: translateY(4px); box-shadow: none; }
-.btn-astuce { background: #FFFFFF; border: 2px solid var(--tuteur); color: var(--tuteur); box-shadow: 0 3px 0 #085A69; }
-.btn-astuce:active { transform: translateY(3px); box-shadow: none; }
-.btn-langue { background: #FFFFFF; border: 2px solid var(--encre); color: var(--encre); box-shadow: 0 3px 0 var(--trait); }
-.btn-langue:active { transform: translateY(3px); box-shadow: none; }
-#messageRegle {
-  text-align: center; font-weight: 900; font-size: 1.15rem;
-  min-height: 56px; margin: 12px 0 4px;
-  display: flex; align-items: center; justify-content: center;
-}
-#messageRegle.neutre { color: var(--encre-doux); }
-#messageRegle.reussite { color: var(--reussite); }
-#messageRegle.erreur { color: var(--erreur); }
-.secousse { animation: secoue 0.4s; }
-@keyframes secoue {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-6px); }
-  40% { transform: translateX(6px); }
-  60% { transform: translateX(-4px); }
-  80% { transform: translateX(4px); }
-}
-.actions-deux { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
-.zone-astuce {
-  margin: 12px 0 0; padding: 14px 16px;
-  background: var(--tuteur-pale); border-left: 6px solid var(--tuteur);
-  border-radius: 10px; color: #085A69; font-weight: 700;
-  text-align: left; font-size: 1.02rem;
-}
-/* ---------- Graphique ---------- */
-.graph-cadre { background: #FFFFFF; border: 2px solid var(--trait); border-radius: 14px; padding: 10px; }
-#graphique { width: 100%; height: auto; display: block; }
-.legende {
-  text-align: center; font-weight: 800; color: var(--encre-doux);
-  margin: 10px 0 0; font-variant-numeric: tabular-nums; min-height: 24px;
-}
-/* ---------- Divers ---------- */
-.btn-nouvelle {
-  align-self: center; min-height: 58px;
-  background: var(--tuteur); color: #FFFFFF;
-  box-shadow: 0 4px 0 #085A69; padding: 8px 28px;
-  font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 1.15rem;
-  border: none; border-radius: 14px; cursor: pointer;
-  display: flex; gap: 10px; align-items: center;
-}
-.btn-nouvelle:active { transform: translateY(4px); box-shadow: none; }
-.btn-nouvelle svg { width: 22px; height: 22px; }
-details.enseignant {
-  background: #EDF1F8; border: 2px solid var(--trait);
-  border-left: 6px solid var(--encre);
-  border-radius: 14px; padding: 14px 18px; color: var(--encre);
-}
-details.enseignant summary {
-  font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 1.1rem; cursor: pointer;
-}
-details.enseignant p { line-height: 1.55; font-weight: 600; margin: 10px 0 0; }
-footer {
-  text-align: center; color: #8A8474; font-weight: 700;
-  font-size: 0.92rem; padding-bottom: 8px;
-}
-#confettis { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 30; }
-/* ---------- Plein écran (repli CSS) ---------- */
-body.grand .titre p, body.grand footer, body.grand details { display: none; }
-body.grand .app { max-width: none; }
-/* ---------- Médias ---------- */
-@media (min-width: 961px) {
-  body { overflow: hidden; }
-  .app { height: 100vh; overflow-y: auto; }
-}
-@media (max-width: 1100px) {
-  .grille { grid-template-columns: 1fr; }
-}
-@media (max-width: 620px) {
-  .titre h1 { font-size: 1.35rem; }
-  .actions { margin-left: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; }
-}
+@media(max-width:560px){body{grid-template-rows:auto auto 122vw auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<link rel="stylesheet" href="../commun/declic.css?v=2">
+<style id="cssFiches">
+.feuille{box-sizing:border-box;width:720px;height:960px;background:#fff;color:#14235F;font:500 18px/1.5 Lexend,"Trebuchet MS",sans-serif;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.feuille *{box-sizing:border-box}
+.feuille .haut{display:flex;align-items:flex-end;gap:18px;border-bottom:3px solid #14235F;padding-bottom:9px;margin-bottom:20px}
+.feuille .haut h1{font-size:25px;line-height:1.15;margin:0;font-weight:800;flex:1;letter-spacing:-.01em}
+.feuille .haut small{display:block;font-size:15px;font-weight:500;letter-spacing:0;margin-top:3px}
+.feuille .nom{font-size:15px;white-space:nowrap}
+.feuille .nom u{display:inline-block;width:170px;border-bottom:1.5px solid #14235F;text-decoration:none}
+.feuille h2{font-size:20px;line-height:1.3;margin:0 0 8px;font-weight:700}
+.feuille p{margin:0 0 10px;max-width:none}
+.feuille>*{flex-shrink:0}
+.feuille section{margin-bottom:24px}
+.feuille .pied{margin-top:auto;font-size:11.5px;color:#48527F;display:flex;justify-content:space-between;gap:12px;border-top:1px solid #9AA5CF;padding-top:6px}
+.feuille table{border-collapse:collapse;margin:8px 0;font-size:21px;font-weight:600}
+.feuille td,.feuille th{border:2px solid #14235F;height:52px;width:74px;text-align:center;padding:2px 6px}
+.feuille th{width:112px;text-align:left;font-size:17px;padding-left:12px}
+.feuille tr.e th,.feuille tr.e td{background:#FFF0BF}.feuille tr.s th,.feuille tr.s td{background:#fff}
+.feuille .r{color:#C4280F;font-weight:700}
+.feuille .l{display:block;border-bottom:1.5px solid #6673A8;height:36px;margin-top:4px;line-height:34px;overflow:hidden;white-space:nowrap}
+.feuille .dessin{display:block;height:auto}
+.feuille .cote{display:flex;gap:24px;align-items:flex-start}
+.feuille .lx{display:inline-block;background:#FFD45C;border-radius:4px;padding:0 6px;font-weight:700;line-height:1.3}
+.feuille .ly{display:inline-block;background:#fff;border:1.5px solid #14235F;border-radius:4px;padding:0 6px;font-weight:700;line-height:1.3}
+.feuille sup{line-height:0}
+.feuille .cartes{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;flex:1 1 0;border:1.5px dashed #6673A8}
+.feuille .carte{border:1.5px dashed #6673A8;margin:-.75px;padding:14px 18px;display:flex;flex-direction:column;gap:6px}
+.feuille .carte b{font-size:23px;line-height:1.25}.feuille .carte span{font-size:14px}
+.feuille .carte table{margin:auto 0 0;font-size:16px}.feuille .carte td{width:42px;height:32px;border-width:1.5px;padding:0}.feuille .carte th{height:32px;width:54px;font-size:12.5px;border-width:1.5px;padding:0 5px}
+.feuille .demi{height:47%;display:flex;flex-direction:column}.feuille .demi+.demi{border-top:2px dashed #6673A8;padding-top:18px}
+.feuille .demi .haut{margin-bottom:8px;padding-bottom:6px}.feuille .demi section{margin-bottom:8px}.feuille .demi table{margin:4px 0}.feuille .demi td,.feuille .demi th{height:42px}
+.feuille ol,.feuille ul{margin:0;padding-left:26px}.feuille li{margin-bottom:7px}
+.feuille .corr{position:absolute;right:0;top:-2px;font-size:14px;font-weight:700;color:#C4280F}
+@page{size:letter;margin:.5in}
+@media print{.feuille{break-after:page;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}.feuille:last-child{break-after:auto}}
+</style>
+<style>/* Déclic en classe : le cadre commun des activités.
+   Une seule feuille, chargée par chaque outil après ses propres styles.
+   1. les couleurs de la page d'accueil   2. la bande jaune du haut   3. le bouton Plein écran
+   Pour changer le bouton ou la bande partout, on modifie ce fichier et rien d'autre. */
+:root{
+  --dc-encre:#1D2B7D;   /* texte et contours de l'accueil */
+  --dc-jaune:#FFC51F;   /* bandeau de l'accueil */
+  --dc-fond:#F4F6FD;    /* fond de page des activités : blanc teinté d'encre */
+  --dc-doux:#E9EDFA;    /* zones en creux */
+  --dc-trait:#CBD0E6;   /* lignes et bordures */
+  --dc-gris:#454F7C;    /* texte secondaire */
+}
+
+/* La bande jaune : seulement où la page porte <html data-cadre="declic"> */
+html[data-cadre="declic"]::before{content:"";position:fixed;inset:0 0 auto 0;height:6px;background:var(--dc-jaune);z-index:2147483000;pointer-events:none}
+
+/* Le bouton Plein écran. Les identifiants sont ceux des outils qui en avaient déjà un;
+   .dc-plein est celui que commun/declic.js ajoute aux autres. */
+:is(#plein,#btnPleinEcran,#navPlein,#bFull,#fsBtn,#b-full,#btnPE,#b-plein,#pleinecran,#btn-pe,#bPlein,#btn-plein,#btn-plein-ecran,#btnFs,#btnPlein,#plein-ecran,.btn-ecran,.plein-ecran,.dc-plein,[data-a="plein"]):not(#dc){
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  background:#fff!important;color:var(--dc-encre)!important;
+  border:2px solid var(--dc-encre)!important;border-radius:14px!important;
+  box-shadow:none!important;opacity:1!important;letter-spacing:0;text-transform:none;white-space:nowrap;
+  font-family:Nunito,"Trebuchet MS",sans-serif!important;font-weight:800!important;cursor:pointer}
+:is(#plein,#btnPleinEcran,#navPlein,#bFull,#fsBtn,#b-full,#btnPE,#b-plein,#pleinecran,#btn-pe,#bPlein,#btn-plein,#btn-plein-ecran,#btnFs,#btnPlein,#plein-ecran,.btn-ecran,.plein-ecran,.dc-plein,[data-a="plein"]):not(#dc)[hidden]{display:none!important}
+:is(#plein,#btnPleinEcran,#navPlein,#bFull,#fsBtn,#b-full,#btnPE,#b-plein,#pleinecran,#btn-pe,#bPlein,#btn-plein,#btn-plein-ecran,#btnFs,#btnPlein,#plein-ecran,.btn-ecran,.plein-ecran,.dc-plein,[data-a="plein"]):not(#dc) :is(svg,#pe-ico){display:none!important}
+:is(#plein,#btnPleinEcran,#navPlein,#bFull,#fsBtn,#b-full,#btnPE,#b-plein,#pleinecran,#btn-pe,#bPlein,#btn-plein,#btn-plein-ecran,#btnFs,#btnPlein,#plein-ecran,.btn-ecran,.plein-ecran,.dc-plein,[data-a="plein"]):not(#dc)::before{
+  content:"";flex:none;width:22px;height:22px;background:currentColor;
+  -webkit-mask:var(--dc-ico) center/contain no-repeat;mask:var(--dc-ico) center/contain no-repeat}
+:is(#plein,#btnPleinEcran,#navPlein,#bFull,#fsBtn,#b-full,#btnPE,#b-plein,#pleinecran,#btn-pe,#bPlein,#btn-plein,#btn-plein-ecran,#btnFs,#btnPlein,#plein-ecran,.btn-ecran,.plein-ecran,.dc-plein,[data-a="plein"]):not(#dc):active{background:var(--dc-jaune)!important;transform:translateY(2px)}
+:is(#plein,#btnPleinEcran,#navPlein,#bFull,#fsBtn,#b-full,#btnPE,#b-plein,#pleinecran,#btn-pe,#bPlein,#btn-plein,#btn-plein-ecran,#btnFs,#btnPlein,#plein-ecran,.btn-ecran,.plein-ecran,.dc-plein,[data-a="plein"]):not(#dc):focus-visible{outline:4px solid var(--dc-jaune)!important;outline-offset:2px;box-shadow:0 0 0 2px var(--dc-encre)!important}
+:root{--dc-ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/%3E%3C/svg%3E")}
+:root:fullscreen{--dc-ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5'/%3E%3C/svg%3E")}
+
+/* Le bouton ajouté : même gabarit partout */
+.dc-plein.dc-ajoute{min-height:54px;padding:0 18px;margin:0;font-size:17px;line-height:1.2;flex:none;width:auto}
+.dc-plein.dc-coin{position:fixed;top:16px;right:16px;z-index:900}
+@media(max-width:560px){.dc-plein.dc-ajoute{min-height:48px;padding:0 13px}.dc-plein.dc-coin span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+
+@media print{html[data-cadre="declic"]::before,.dc-plein{display:none!important}}
+</style>
 </head>
 <body>
-<canvas id="confettis" hidden></canvas>
-
-<div class="app">
-
-  <header class="barre">
-    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
-      <g transform="translate(24,24)">
-        <circle r="16" fill="#E6F4F6" stroke="#0B7285" stroke-width="3"/>
-        <circle r="5" fill="#D9480F"/>
-        <g stroke="#0B7285" stroke-width="4" stroke-linecap="round">
-          <line x1="0" y1="-20" x2="0" y2="-27"/>
-          <line x1="0" y1="20" x2="0" y2="27"/>
-          <line x1="-20" y1="0" x2="-27" y2="0"/>
-          <line x1="20" y1="0" x2="27" y2="0"/>
-          <line x1="-14" y1="-14" x2="-19" y2="-19"/>
-          <line x1="14" y1="14" x2="19" y2="19"/>
-          <line x1="-14" y1="14" x2="-19" y2="19"/>
-          <line x1="14" y1="-14" x2="19" y2="-19"/>
-        </g>
-      </g>
-    </svg>
-    <div class="titre">
-      <h1>La machine à fonctions</h1>
-      <p>Tape un nombre, observe la sortie, devine la règle secrète !</p>
-    </div>
-    <div class="actions">
-      <button id="btnSon" class="btn btn-ghost" aria-pressed="true" aria-label="Activer ou couper le son">
-        <svg id="iconeSonOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></svg>
-        <svg id="iconeSonOff" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 9l6 6"/><path d="M22 9l-6 6"/></svg>
-      </button>
-      <button id="plein" class="btn btn-plein">Plein écran</button>
-    </div>
-  </header>
-
-  <div class="barre-niveaux">
-    <button class="diff-btn" id="btnNiveau1" aria-pressed="true">1 règle</button>
-    <button class="diff-btn" id="btnNiveau2" aria-pressed="false">2 règles (expert)</button>
-    <div class="rangs">
-      <div class="chip" title="Rang du détective">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
-        <span id="texteRang">Apprenti</span>
-      </div>
-      <div class="chip" title="Nombre d'essais sur cette machine">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h13l-3 4 3 4H5"/></svg>
-        Essais : <span id="texteEssais">0</span>
-      </div>
-      <div class="chip" title="Machines résolues">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/></svg>
-        Résolues : <span id="texteScore">0</span>
-      </div>
-    </div>
+<header class="tete">
+  <h1>La machine à fonctions</h1>
+  <nav class="onglets" id="modes" aria-label="Activité"></nav>
+  <div class="annees" id="annees" role="group" aria-label="Année scolaire"><span class="sr">Année</span></div>
+  <button class="outil" id="son" aria-pressed="true" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg></button>
+  <button class="outil" id="imprimer" aria-label="Activités à imprimer" title="Activités à imprimer"><svg viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg></button>
+  <button class="outil" id="prof">Enseignant</button>
+</header>
+<section class="mission" id="mission" aria-live="polite"></section>
+<main id="scene" aria-label="Machine et diagramme en 3D">
+  <button id="agrandir" aria-pressed="false" aria-label="Agrandir le diagramme" title="Agrandir le diagramme"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 8v5M8 10.5h5"/></svg></button>
+</main>
+<section class="bas">
+  <div>
+    <div class="rang" id="regle"></div>
+    <div class="rang"><div class="boules" id="boules" role="group" aria-label="Nombre à faire entrer"></div></div>
   </div>
-
-  <main class="grille">
-
-    <section class="carte">
-      <h2>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/><path d="M4.9 4.9l2.1 2.1"/><path d="M17 17l2.1 2.1"/><path d="M19.1 4.9 17 7"/><path d="M7 17l-2.1 2.1"/></svg>
-        La machine
-      </h2>
-      <svg id="machineSvg" class="machine-svg" viewBox="0 0 420 250" role="img" aria-label="Machine à fonctions">
-        <defs>
-          <g id="roue">
-            <circle r="16" fill="#E6F4F6" stroke="#0B7285" stroke-width="3"/>
-            <circle r="5" fill="#0B7285"/>
-            <g stroke="#0B7285" stroke-width="5" stroke-linecap="round">
-              <line x1="0" y1="-20" x2="0" y2="-27"/>
-              <line x1="0" y1="20" x2="0" y2="27"/>
-              <line x1="-20" y1="0" x2="-27" y2="0"/>
-              <line x1="20" y1="0" x2="27" y2="0"/>
-              <line x1="-14" y1="-14" x2="-19" y2="-19"/>
-              <line x1="14" y1="14" x2="19" y2="19"/>
-              <line x1="-14" y1="14" x2="-19" y2="19"/>
-              <line x1="14" y1="-14" x2="19" y2="-19"/>
-            </g>
-          </g>
-        </defs>
-        <text x="66" y="86" text-anchor="middle" font-size="13" font-weight="800" fill="#7A7466" font-family="Nunito, sans-serif">entrée (x)</text>
-        <rect x="16" y="94" width="100" height="54" rx="12" fill="#FFFFFF" stroke="#1C2A4A" stroke-width="3"/>
-        <text id="ticketEntree" x="66" y="130" text-anchor="middle" font-size="28" font-weight="600" fill="#1C2A4A" font-family="Fredoka, sans-serif">?</text>
-        <line x1="124" y1="121" x2="150" y2="121" stroke="#1C2A4A" stroke-width="3"/>
-        <path d="M150 114 L164 121 L150 128 Z" fill="#1C2A4A"/>
-        <rect x="170" y="56" width="240" height="150" rx="22" fill="#FFFFFF" stroke="#1C2A4A" stroke-width="3"/>
-        <line x1="390" y1="56" x2="390" y2="36" stroke="#1C2A4A" stroke-width="3"/>
-        <circle cx="390" cy="30" r="6" fill="#D9480F"/>
-        <text x="352" y="86" text-anchor="middle" font-size="13" font-weight="800" fill="#7A7466" font-family="Nunito, sans-serif">sortie (y)</text>
-        <rect x="308" y="94" width="88" height="58" rx="12" fill="#FDEEE3" stroke="#D9480F" stroke-width="3"/>
-        <text id="fenetreSortie" x="352" y="132" text-anchor="middle" font-size="27" font-weight="600" fill="#9A3412" font-family="Fredoka, sans-serif">?</text>
-        <g transform="translate(240,160)"><g class="engrenage"><use href="#roue"/></g></g>
-        <g transform="translate(288,132) scale(0.72)"><g class="engrenage sens-inverse"><use href="#roue"/></g></g>
-        <rect x="196" y="204" width="30" height="13" rx="6" fill="#C9C2B2"/>
-        <rect x="286" y="204" width="30" height="13" rx="6" fill="#C9C2B2"/>
-      </svg>
-
-      <div class="ligne-entree">
-        <label class="etiquette" for="entree">Entrée (x)</label>
-        <input type="number" id="entree" class="grand" inputmode="numeric" placeholder="?" autocomplete="off">
-      </div>
-
-      <div class="pave" id="pave">
-        <button type="button" class="touche" data-t="7">7</button>
-        <button type="button" class="touche" data-t="8">8</button>
-        <button type="button" class="touche" data-t="9">9</button>
-        <button type="button" class="touche" data-t="4">4</button>
-        <button type="button" class="touche" data-t="5">5</button>
-        <button type="button" class="touche" data-t="6">6</button>
-        <button type="button" class="touche" data-t="1">1</button>
-        <button type="button" class="touche" data-t="2">2</button>
-        <button type="button" class="touche" data-t="3">3</button>
-        <button type="button" class="touche" data-t="effacer">C</button>
-        <button type="button" class="touche" data-t="0">0</button>
-        <button type="button" class="touche" data-t="retour">&#9003;</button>
-      </div>
-
-      <button id="btnTransformer" class="btn-action">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v14"/><path d="M6 11l6 6 6-6"/><path d="M5 21h14"/></svg>
-        Transformer
-      </button>
-      <p id="noteEntree" class="note" aria-live="polite"></p>
-    </section>
-
-    <section class="carte">
-      <h2>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M9 10v10"/></svg>
-        Tableau de valeurs
-      </h2>
-      <div class="defile">
-        <table>
-          <thead>
-            <tr>
-              <th style="width:50%">Entrée (x)</th>
-              <th style="width:50%">Sortie (y)</th>
-            </tr>
-          </thead>
-          <tbody id="corpsTableau"></tbody>
-        </table>
-      </div>
-      <p id="msgTableauVide">Le tableau est vide. Teste un nombre !</p>
-    </section>
-
-  </main>
-
-  <section class="carte devinette">
-    <h2>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
-      Devine la règle secrète
-    </h2>
-    <p class="consigne">Je pense que la machine fait…</p>
-    <p id="noteExpert" class="expert" hidden>Niveau expert : la machine multiplie d'abord, puis elle additionne ou soustrait.</p>
-
-    <div class="rangee-regles">
-      <div class="bloc-regle">
-        <select id="op1" aria-label="Opération de la règle 1">
-          <option value="+">Additionner (+)</option>
-          <option value="-">Soustraire (−)</option>
-          <option value="*">Multiplier (×)</option>
-        </select>
-        <input type="number" inputmode="numeric" class="petit" id="num1" placeholder="?" aria-label="Nombre de la règle 1" autocomplete="off">
-      </div>
-
-      <span id="connecteurRegle" class="connecteur" hidden>puis</span>
-
-      <div class="bloc-regle" id="blocRegle2" hidden>
-        <select id="op2" aria-label="Opération de la règle 2">
-          <option value="+">Additionner (+)</option>
-          <option value="-">Soustraire (−)</option>
-        </select>
-        <input type="number" inputmode="numeric" class="petit" id="num2" placeholder="?" aria-label="Nombre de la règle 2" autocomplete="off">
-      </div>
-
-      <button id="btnVerifier" class="btn btn-verif">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-        Vérifier
-      </button>
-    </div>
-
-    <div id="messageRegle" class="neutre" aria-live="polite"></div>
-
-    <div class="actions-deux">
-      <button id="btnAstuce" class="btn btn-astuce">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 1 3.7 10.7c-.6.5-.7 1-.7 1.3H9c0-.3-.1-.8-.7-1.3A6 6 0 0 1 12 3z"/></svg>
-        Astuce
-      </button>
-      <button id="btnLangue" class="btn btn-langue" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg>
-        Donner ma langue au chat
-      </button>
-    </div>
-
-    <div id="zoneAstuce" class="zone-astuce" hidden aria-live="polite"></div>
-  </section>
-
-  <section class="carte" id="zoneGraphique" hidden>
-    <h2>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-7"/></svg>
-      Représentation graphique
-    </h2>
-    <p class="consigne" style="text-align:center; font-size:0.92rem;">Chaque paire (entrée, sortie) devient un point (x, y).</p>
-    <div class="graph-cadre">
-      <svg id="graphique" viewBox="0 0 760 430" role="img" aria-label="Graphique des points entrée et sortie"></svg>
-    </div>
-    <p id="legendePoint" class="legende" aria-live="polite"></p>
-  </section>
-
-  <button id="btnNouvelle" class="btn-nouvelle">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
-    Nouvelle machine
-  </button>
-
-  <details class="enseignant">
-    <summary>Pour l'enseignant</summary>
-    <p><strong>Curriculum de l'Ontario, Mathématiques (2020), Domaine C : Algèbre.</strong> <strong>4e, 5e et 6e année, C1.2</strong> : représenter des suites à l'aide de tables de valeurs et de représentations graphiques. <strong>C1.3</strong> : déterminer des règles et les utiliser pour prolonger des suites, faire des prédictions et trouver des termes manquants. <strong>5e et 6e année, C2.2</strong> : évaluer des expressions algébriques. En 6e année, on écrit aussi la règle avec des symboles et on s'en sert pour trouver des valeurs inconnues (C1.3).</p>
-    <p><strong>Animation suggérée :</strong> demander d'abord aux élèves de prédire la sortie avant d'appuyer sur « Transformer », puis de tester 0, 1 et 2 pour découvrir la règle. Le nombre 0 révèle la règle d'addition ou de soustraction ; l'écart entre deux sorties consécutives révèle le multiplicateur. Après chaque réussite, la machine affiche la règle en notation mathématique (y = a × x + b).</p>
-    <p><strong>Vocabulaire à installer :</strong> entrée, sortie, règle, table de valeurs, prédiction, expression algébrique, variable.</p>
-  </details>
-
-  <footer>Outil conçu par M. Rodrigue Oligny, EAO</footer>
-</div>
-
+  <div class="droite">
+    <div class="rang"><div class="vues" id="vues" role="group" aria-label="Façon de représenter"></div></div>
+    <div class="dit"><button class="carre" id="lire" aria-label="Écouter la phrase"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button><p id="dit" aria-live="polite"></p>
+      <button class="lien" id="bonds" aria-pressed="false">Bonds</button><button class="lien" id="garder">Garder la trace</button><button class="lien" id="vider">Vider</button></div>
+  </div>
+</section>
+<div class="sr"><table id="tabacc"><caption>Tableau de valeurs</caption><tbody></tbody></table></div>
+<dialog id="dlgPave" aria-labelledby="titrePave"><div class="dedans"><button class="lien ferme" data-ferme>Fermer</button><h2 id="titrePave"></h2><input id="saisie" inputmode="decimal" autocomplete="off" aria-label="Nombre"><div class="pave" id="pave"></div></div></dialog>
+<dialog id="dlgImp" aria-labelledby="titreImp"><div class="imp"><div class="impG"><div class="deux" style="justify-content:space-between;flex-wrap:nowrap"><h2 id="titreImp">Imprimer</h2><button class="lien" data-ferme>Fermer</button></div>
+<label>Année <select id="impAn"></select></label><div id="impDocs"></div><div class="agir"><label class="co"><input type="checkbox" id="impCorr" checked> Ajouter le corrigé</label>
+<div class="deux"><button class="lien" id="impNouv">Autres nombres</button><button class="fort2" id="impGo">Imprimer</button></div><p id="impNb" aria-live="polite" style="margin-top:8px"></p></div></div><div id="impApercu" tabindex="0" aria-label="Aperçu des pages"></div></div></dialog>
+<section id="papier" aria-hidden="true"></section>
+<dialog id="dlgProf"><div class="dedans" id="contenuProf"></div></dialog>
+<script src="../commun/three-0.128.0.min.js"></script>
 <script>
-var SOURCE = "";
-try { SOURCE = "<!doctype html>\n" + document.documentElement.outerHTML; } catch (e) { SOURCE = ""; }
+{
+/* ===== 1. Les règles : calcul, écriture, vérification ===== */
+const arr=n=>Math.round(n*1e6)/1e6;
+const fmt=n=>(Math.round(n*100)/100).toLocaleString('fr-CA',{maximumFractionDigits:2}).replace('-','−');
+/* + ajouter, - enlever, * multiplier, / diviser, r- « v − entrée », r/ « v ÷ entrée », sq entrée × entrée, exp v exposant entrée */
+function appliquer(o,x){
+  const v=o.v;
+  switch(o.t){case'+':return x+v;case'-':return x-v;case'*':return x*v;case'/':return v===0?null:x/v;
+    case'r-':return v-x;case'r/':return x===0?null:v/x;case'sq':return x*x;case'exp':return Math.pow(v,x)}
+}
+function brut(ops,x){for(const o of ops){x=appliquer(o,x);if(x===null||!isFinite(x))return null}return arr(x)}
+/* Passage dans la machine avec les limites de l'année : renvoie les étapes ou l'endroit du blocage */
+function passer(ops,x,niv){
+  const pas=[x];
+  for(let i=0;i<ops.length;i++){
+    let y=appliquer(ops[i],x);
+    if(y===null||!isFinite(y))return{pas,bloque:i,raison:'On ne peut pas diviser par 0. La machine recrache la boule.'};
+    y=arr(y);
+    if(y<0&&niv<6)return{pas,bloque:i,raison:`Impossible d'enlever plus que ce qu'on a. La machine recrache le ${fmt(pas[0])}.`};
+    if(niv<5&&!Number.isInteger(y))return{pas,bloque:i,raison:`${fmt(x)} ne se partage pas en ${fmt(ops[i].v)} parts égales sans reste. La machine recrache la boule.`};
+    if(Math.abs(y)>1e6)return{pas,bloque:i,raison:'Ce nombre est trop grand pour la machine!'};
+    pas.push(y);x=y;
+  }
+  return{pas,y:x};
+}
+/* Règle linéaire? renvoie {m,b} ou null */
+function lineaire(ops){
+  const f=x=>brut(ops,x),a=f(1),c=f(2);if(a===null||c===null)return null;
+  const m=arr(c-a),b=arr(a-m);
+  for(const x of[-3,-1.5,.5,3,4,7,10]){const y=f(x);if(y===null||Math.abs(y-(m*x+b))>1e-4)return null}
+  return{m,b};
+}
+const TESTS=[1,2,3,4,5,6,7,9,10,.5,2.5];
+function equivalentes(a,b){return TESTS.every(x=>{const p=brut(a,x),q=brut(b,x);return p===q||(p!==null&&q!==null&&Math.abs(p-q)<1e-4)})}
+/* Écriture : liste de jetons {t:'x'|'y'|'s'|'sup',v} */
+function ecrire(ops,niv){
+  const S=v=>({t:'s',v}),X={t:'x'},par=(e,p,min)=>p<min?[S('('),...e,S(')')]:e;
+  let e=[X],p=3;
+  for(const o of ops){const v=fmt(o.v??0);
+    if(o.t==='+'){e=o.v<0?[...e,S(` − ${fmt(-o.v)}`)]:[...e,S(` + ${v}`)];p=1}
+    else if(o.t==='-'){e=[...e,S(` − ${o.v<0?'('+v+')':v}`)];p=1}
+    else if(o.t==='*'){e=par(e,p,2);if(niv<4)e=[...e,S(` × ${v}`)];else if(niv>=6&&(e.length===1||e[0].v==='('))e=[S(v),...e];else e=[S(`${v} × `),...e];p=o.v<0?1:2}
+    else if(o.t==='/'){e=[...par(e,p,2),S(` ÷ ${v}`)];p=2}
+    else if(o.t==='r-'){e=[S(`${v} − `),...par(e,p,2)];p=1}
+    else if(o.t==='r/'){e=[S(`${v} ÷ `),...par(e,p,3)];p=2}
+    else if(o.t==='sq'){e=[...par(e,p,3),{t:'sup',v:'2'}];p=3}
+    else if(o.t==='exp'){e=[S(v),...e.map(j=>j.t==='x'?{t:'xsup'}:{t:'sup',v:j.v})];p=3}
+  }
+  return e;
+}
+function face(o){const v=fmt(o.v??0),c='▢';
+  return{'+':`+ ${v}`,'-':`− ${v}`,'*':`× ${v}`,'/':`÷ ${v}`,'r-':`${v} − ${c}`,'r/':`${v} ÷ ${c}`,sq:`${c} × ${c}`,exp:`${v}^${c}`}[o.t]}
+function direOp(o){const v=fmt(o.v??0);
+  return{'+':`ajouter ${v}`,'-':`enlever ${v}`,'*':`multiplier par ${v}`,'/':`diviser par ${v}`,'r-':`enlever ce nombre de ${v}`,'r/':`diviser ${v} par ce nombre`,sq:'multiplier le nombre par lui-même',exp:`multiplier des ${v} entre eux`}[o.t]}
+const phrase=ops=>ops.map(direOp).join(', puis ');
+/* Marche arrière, pour les règles qui se défont */
+const INV={'+':(v,y)=>[y-v,`${fmt(y)} − ${fmt(v)}`],'-':(v,y)=>[y+v,`${fmt(y)} + ${fmt(v)}`],'*':(v,y)=>[y/v,`${fmt(y)} ÷ ${fmt(v)}`],'/':(v,y)=>[y*v,`${fmt(y)} × ${fmt(v)}`],'r-':(v,y)=>[v-y,`${fmt(v)} − ${fmt(y)}`]};
+const h=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),un=a=>a[h(0,a.length-1)];
+function regleSecrete(niv,simple){
+  const O=(t,v)=>({t,v});
+  if(niv===1)return[Math.random()<.65?O('+',h(1,6)):O('-',h(1,4))];
+  if(niv===2)return[un([()=>O('+',h(3,12)),()=>O('-',h(1,5)),()=>O('*',2)])()];
+  if(niv===3)return[un([()=>O('*',un([2,3,4,5,10])),()=>O('*',un([2,5,10])),()=>O('+',h(8,30)),()=>O('/',2)])()];
+  if(niv===4){const m=h(2,5);return Math.random()<.25?[O('*',h(3,9))]:Math.random()<.7?[O('*',m),O('+',h(1,9))]:[O('*',m),O('-',h(1,m))]}
+  if(niv===5)return un([()=>[O('*',h(2,9)),O('+',h(1,12))],()=>[O('*',h(2,4)),O('r-',h(8,12)*5)],()=>[O('+',h(1,5)),O('*',h(2,5))],()=>[O('*',.5),O('+',h(1,6))]])();
+  const l=[()=>[O('*',h(2,9)),O('-',h(1,12))],()=>[O('+',h(1,6)),O('*',h(2,6))],()=>[O('*',h(2,5)),O('r-',h(10,40))],()=>[O('*',un([.5,1.5,2.5])),O('+',h(1,9))]];
+  if(!simple)l.push(()=>[O('sq'),O('+',h(0,6))]);
+  if(niv===7){l.push(()=>[O('*',-h(2,5)),O('+',h(1,15))]);if(!simple)l.push(()=>[O('exp',2),O('+',h(0,5))])}
+  return un(l)();
+}
+/* Situations : ops = une machine possible; continu = a-t-on le droit de relier les points? */
+const SITU=[
+ {n:1,d:'Alex a toujours 3 billes de plus que toi.',x:'tes billes',y:'ses billes',ops:[{t:'+',v:3}],q:'Si tu as 7 billes, combien en a Alex?',r:'10 billes, car 7 + 3 = 10.'},
+ {n:1,d:'Quelqu’un a croqué 2 pommes dans chaque panier.',x:'pommes avant',y:'pommes après',ops:[{t:'-',v:2}],q:'S’il reste 6 pommes, combien y en avait-il avant?',r:'8 pommes, car 8 − 2 = 6.'},
+ {n:2,d:'Dans la remise, il y a des vélos. Chaque vélo a 2 roues.',x:'vélos',y:'roues',ops:[{t:'*',v:2}],q:'On compte 16 roues. Combien y a-t-il de vélos?',r:'8 vélos, car 8 groupes de 2 font 16.'},
+ {n:2,d:'Mia avait déjà 10 $. Elle ajoute les dollars qu’elle reçoit.',x:'dollars reçus',y:'dollars en tout',ops:[{t:'+',v:10}],q:'Que se passe-t-il si elle reçoit 0 $?',r:'Elle a encore 10 $ : c’est ce qui ne change pas.'},
+ {n:3,d:'Une étoile de mer a 5 bras.',x:'étoiles de mer',y:'bras',ops:[{t:'*',v:5}],q:'Peut-on compter 32 bras?',r:'Non. Avec des étoiles entières, on compte par 5 : 30, puis 35.'},
+ {n:3,d:'Deux amis se partagent également un sac de noix.',x:'noix',y:'noix par ami',ops:[{t:'/',v:2}],q:'Quels nombres la machine refuse-t-elle?',r:'Les nombres impairs : il reste toujours 1 noix.'},
+ {n:4,d:'On colle des tables carrées en une longue rangée. Une chaise par côté libre.',x:'tables',y:'chaises',ops:[{t:'*',v:2},{t:'+',v:2}],q:'Combien de tables faut-il pour 22 chaises?',r:'10 tables : 2 × 10 + 2 = 22.'},
+ {n:4,d:'À l’arcade, on paie 5 $ pour entrer, puis 3 $ par partie.',x:'parties',y:'dollars',ops:[{t:'*',v:3},{t:'+',v:5}],q:'Avec 26 $, combien de parties peut-on jouer?',r:'7 parties : 26 − 5 = 21, puis 21 ÷ 3 = 7.'},
+ {n:5,d:'Une bougie mesure 20 cm. Elle raccourcit de 2 cm par heure.',x:'heures',y:'cm',ops:[{t:'*',v:2},{t:'r-',v:20}],continu:1,q:'Quand la bougie sera-t-elle finie? Où le voit-on sur le diagramme?',r:'Après 10 heures : c’est là que la droite touche l’axe du bas.'},
+ {n:5,d:'Une piscine contient déjà 6 cm d’eau. L’eau monte de 4 cm par heure.',x:'heures',y:'cm d’eau',ops:[{t:'*',v:4},{t:'+',v:6}],continu:1,q:'Quelle est la hauteur après 2 heures et demie?',r:'16 cm. On a le droit de lire entre les points : l’eau monte sans arrêt.'},
+ {n:6,d:'On recouvre une cour carrée avec des dalles. L’entrée est le nombre de dalles sur un côté.',x:'dalles par côté',y:'dalles en tout',ops:[{t:'sq'}],q:'Cette suite est-elle linéaire? Comment le sais-tu?',r:'Non. Les bonds grandissent (+1, +3, +5, +7…) et les points ne sont pas alignés.'},
+ {n:6,d:'Il y a 12 cm de neige au sol. Il en fond 1,5 cm par jour.',x:'jours',y:'cm de neige',ops:[{t:'*',v:1.5},{t:'r-',v:12}],continu:1,q:'Quand la neige aura-t-elle disparu? Que veut dire une sortie négative ici?',r:'Après 8 jours. Une sortie négative n’a pas de sens : la neige ne peut pas mesurer moins que 0 cm.'},
+ {n:7,d:'Le gym A coûte 15 $ d’inscription, puis 5 $ par visite. Le gym B, déjà tracé, coûte 10 $ par visite.',x:'visites',y:'dollars',ops:[{t:'*',v:5},{t:'+',v:15}],trace:[{t:'*',v:10}],q:'Quel gym choisir? Est-ce que ça dépend?',r:'Les deux coûtent 30 $ à 3 visites. Avant, B coûte moins cher; après, c’est A.'},
+ {n:7,d:'Au départ, une personne connaît une nouvelle. À chaque heure, le nombre de personnes double.',x:'heures',y:'personnes',ops:[{t:'exp',v:2}],q:'Après combien d’heures toute une école de 500 élèves est-elle au courant?',r:'Après 9 heures : 512 personnes. À 8 heures, il n’y en avait que 256.'},
+ {n:7,d:'On partage également 24 muffins entre des amis.',x:'amis',y:'muffins chacun',ops:[{t:'r/',v:24}],q:'La courbe touchera-t-elle un jour l’axe du bas?',r:'Non. Même avec 1 000 amis, chacun reçoit une petite miette, jamais 0.'}
+];
+/* ===== 2. Le décor 3D : outils ===== */
+const C={cobalt:'#2443B0',nuit:'#14235F',rose:'#F6B9AC',jaune:'#FFC51F',rouge:'#D8321A',craie:'#FFF9F0',doux:'#DDE4FA',orange:'#F58A3C',vert:'#157A6E',violet:'#7A2FA0'};
+const lin=c=>new THREE.Color(c).convertSRGBToLinear();
+const hote=document.getElementById('scene'),calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let rendu=null;
+try{rendu=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){}
+if(!rendu){hote.insertAdjacentHTML('beforeend','<p class="panne">La 3D ne démarre pas sur cet appareil. Essaie avec un autre navigateur ou active l’accélération matérielle.</p>')}
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(26,2,1,120);
+scene.background=new THREE.Color(C.rose);
+if(rendu){rendu.setPixelRatio(Math.min(devicePixelRatio||1,1.75));rendu.outputEncoding=THREE.sRGBEncoding;rendu.shadowMap.enabled=true;rendu.shadowMap.type=THREE.PCFSoftShadowMap;
+  hote.prepend(rendu.domElement);rendu.domElement.setAttribute('aria-hidden','true');
+  /* un petit studio d'éclairage pour les reflets de l'émail et du verre */
+  const s=new THREE.Scene();s.background=lin('#e9c3ba');
+  const boite=(x,y,z,w,hh,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,hh),new THREE.MeshBasicMaterial({color:new THREE.Color(i,i,i),side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};
+  boite(0,8,3,9,4,5);boite(-8,3,5,3,7,3.4);boite(8,2,4,2,6,2);
+  const p=new THREE.PMREMGenerator(rendu);scene.environment=p.fromScene(s,.03).texture;p.dispose()}
+scene.add(new THREE.HemisphereLight(0xffffff,lin('#e59a8a'),.42));
+const soleil=new THREE.DirectionalLight(0xffffff,.95);soleil.position.set(-9,17,15);soleil.castShadow=true;soleil.shadow.mapSize.set(2048,2048);
+Object.assign(soleil.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:1,far:60});soleil.shadow.bias=-.0006;soleil.shadow.normalBias=.03;soleil.shadow.radius=5;scene.add(soleil);
 
-function $(id) { return document.getElementById(id); }
+const mats={};
+const mat=(c,o={})=>{const k=c+JSON.stringify(o);return mats[k]||(mats[k]=new THREE.MeshStandardMaterial({color:lin(c),roughness:.34,metalness:0,envMapIntensity:.62,...o}))};
+function objet(g,m,x=0,y=0,z=0,ombre=true){const o=new THREE.Mesh(g,typeof m==='string'?mat(m):m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=ombre;return o}
+function rond(w,hh,d,r=.14,b=.06){const s=new THREE.Shape(),x=-w/2+b,y=-hh/2+b,W=w-2*b,H=hh-2*b;r=Math.min(r,W/2,H/2);
+  s.moveTo(x+r,y);s.lineTo(x+W-r,y);s.quadraticCurveTo(x+W,y,x+W,y+r);s.lineTo(x+W,y+H-r);s.quadraticCurveTo(x+W,y+H,x+W-r,y+H);s.lineTo(x+r,y+H);s.quadraticCurveTo(x,y+H,x,y+H-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);
+  const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(.01,d-2*b),bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:3,curveSegments:6});g.translate(0,0,-d/2+b);return g}
+/* Textes : une texture par texte et par couleur, gardée en réserve */
+let textes=new Map();
+function jetonsTexture(jetons,coul,taille=96){
+  const cle=JSON.stringify([jetons,coul]);if(textes.has(cle))return textes.get(cle);
+  const cv=document.createElement('canvas'),c=cv.getContext('2d'),police=t=>`700 ${t}px Lexend,"Trebuchet MS",sans-serif`;
+  const mes=jetons.map(j=>{const petit=j.t==='sup'||j.t==='xsup',t=petit?taille*.6:taille;c.font=police(t);
+    const lettre=j.t==='x'||j.t==='xsup'?S.lettres?'x':' ':j.t==='y'?S.lettres?'y':' ':j.v;const chip=j.t==='x'||j.t==='y'||j.t==='xsup';
+    return{l:lettre,t,chip,petit,c:j.t==='y'?C.rouge:C.jaune,w:chip?t*1.02:c.measureText(lettre).width}});
+  const W=Math.ceil(mes.reduce((a,m)=>a+m.w+(m.chip?t0(m):0),0))+24,H=Math.ceil(taille*1.4);function t0(m){return m.t*.12}
+  cv.width=W;cv.height=H;c.textBaseline='middle';let x=12;
+  for(const m of mes){const y=H/2-(m.petit?taille*.34:0);c.font=police(m.t);
+    if(m.chip){c.fillStyle=m.c;const r=m.t*.2,w=m.w,hh=m.t*1.08,X=x+m.t*.06,Y=y-hh/2;c.beginPath();c.moveTo(X+r,Y);c.arcTo(X+w,Y,X+w,Y+hh,r);c.arcTo(X+w,Y+hh,X,Y+hh,r);c.arcTo(X,Y+hh,X,Y,r);c.arcTo(X,Y,X+w,Y,r);c.fill();
+      c.fillStyle=m.c===C.jaune?C.nuit:'#fff';c.textAlign='center';c.fillText(m.l,X+w/2,y+(m.l==='y'?-m.t*.06:0));x+=m.w+t0(m)}
+    else{c.textAlign='left';c.fillStyle=coul;c.fillText(m.l,x,y+m.t*.04);x+=m.w}}
+  const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;t.r=W/H;
+  if(textes.size>700){textes.forEach(v=>v.dispose());textes.clear()}
+  textes.set(cle,t);return t}
+const planU=new THREE.PlaneGeometry(1,1);
+/* Étiquette plate : haut = hauteur, max = largeur à ne pas dépasser */
+function etiq(t,coul,haut,max=99){const tx=jetonsTexture(typeof t==='string'?[{t:'s',v:t}]:t,coul);
+  const m=new THREE.Mesh(planU,new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));const w=Math.min(max,haut*tx.r);m.scale.set(w,w/tx.r,1);m.renderOrder=3;return m}
+function reecrire(m,t,coul,haut,max=99){const tx=jetonsTexture(typeof t==='string'?[{t:'s',v:t}]:t,coul);m.material.map=tx;m.material.needsUpdate=true;const w=Math.min(max,haut*tx.r);m.scale.set(w,w/tx.r,1)}
+function vide(g){while(g.children.length){const o=g.children.pop();o.parent=null;o.traverse(q=>{if(q.isMesh&&q.geometry!==planU&&q.geometry!==tige0&&!q.geometry.garde)q.geometry.dispose();if(q.material&&q.material.map)q.material.dispose()})}}
+const tige0=new THREE.CylinderGeometry(1,1,1,12);tige0.garde=1;
+function tige(a,b,r,c){const o=new THREE.Mesh(tige0,typeof c==='string'?mat(c):c);poserTige(o,a,b,r);o.castShadow=true;return o}
+function poserTige(o,a,b,r){const d=new THREE.Vector3().subVectors(b,a),l=d.length()||1e-4;o.position.copy(a).addScaledVector(d,.5);o.scale.set(r,l,r);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())}
+const V=(x,y,z=0)=>new THREE.Vector3(x,y,z);
 
-var etat = {
-  niveau: 1,
-  score: 0,
-  essais: 0,
-  resolu: false,
-  astuces: 0,
-  son: true,
-  historique: [],
-  donnees: [],
-  regle1: { op: "+", val: 0 },
-  regle2: { op: "+", val: 0 }
-};
-var enCours = false;
-var jeton = 0;
-var dernierPoint = null;
-var ciblePave = "entree";
-var ctxAudio = null;
-var particules = [];
-var confettisFin = 0;
-var confettisRaf = null;
+/* Animations : une seule par objet et par propriété */
+const E={out:t=>1-Math.pow(1-t,3),io:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,back:t=>1+2.2*Math.pow(t-1,3)+1.2*Math.pow(t-1,2),l:t=>t,in:t=>t*t};
+const anims=new Map();let sale=true,vit=1;
+function anime(o,p,vers,duree=.6,delai=0,ease='out'){if(calme)duree=Math.min(duree,.01),delai=0;
+  return new Promise(ok=>{const cle=o.uuid+p,av=anims.get(cle);if(av)av.ok();anims.set(cle,{o,p,vers,d:duree/vit*1000,t0:performance.now()+delai/vit*1000,ease:E[ease],ok,de:null});sale=true;reveil()})}
+const pause=s=>new Promise(r=>setTimeout(r,(calme?s*.5:s)*1000/vit));
+function pas(t){anims.forEach((a,cle)=>{if(t<a.t0)return;const cible=a.o[a.p];if(!a.de)a.de=typeof cible==='number'?cible:cible.clone();
+    const k=a.d<=0?1:Math.min(1,(t-a.t0)/a.d),e=a.ease(k);
+    if(typeof cible==='number')a.o[a.p]=a.de+(a.vers-a.de)*e;else if(cible.isEuler)cible.set(a.de.x+(a.vers.x-a.de.x)*e,a.de.y+(a.vers.y-a.de.y)*e,a.de.z+(a.vers.z-a.de.z)*e);else cible.copy(a.de).lerp(a.vers,e);
+    if(k>=1){anims.delete(cle);a.ok()}});}
+let boucle=0,moteur=0;
+function reveil(){if(!boucle)boucle=requestAnimationFrame(tour)}
+let tPrec=0;
+function tour(t){boucle=0;const dt=Math.min(.05,(t-tPrec)/1000);tPrec=t;pas(performance.now());
+  if(moteur>0){sale=true;engr.forEach(g=>g.rotation.z+=dt*3.4*g.sens*vit);ampoules.forEach((a,i)=>a.material=((Math.floor(t/140)+i)%3)?mat(C.jaune):mat('#fff7d0',{emissive:lin('#ffd84a'),emissiveIntensity:1}))}
+  if(sale){sale=false;viser();if(rendu)rendu.render(scene,cam)}
+  if(anims.size||moteur>0)sale=true;
+  if(sale)reveil()}
+const peindre=()=>{sale=true;reveil()};
 
-/* ---------- Plein écran (3 étapes : API, nouvel onglet, grand écran) ---------- */
-function estPlein() {
-  return !!(document.fullscreenElement || document.webkitFullscreenElement) || document.body.classList.contains("grand");
-}
-function majPlein() {
-  $("plein").textContent = estPlein() ? "Quitter" : "Plein écran";
-}
-function etatExport() {
-  return {
-    niveau: etat.niveau,
-    score: etat.score,
-    essais: etat.essais,
-    resolu: etat.resolu,
-    son: etat.son,
-    regle1: { op: etat.regle1.op, val: etat.regle1.val },
-    regle2: { op: etat.regle2.op, val: etat.regle2.val },
-    historique: etat.historique.slice(0),
-    donnees: etat.donnees.slice(0)
-  };
-}
-function secours() {
-  var dansCadre = false, html = "", url = "", w = null;
-  try { dansCadre = window.self !== window.top; } catch (e) { dansCadre = true; }
-  if (dansCadre && SOURCE && window.Blob && window.URL) {
-    html = SOURCE.replace(/<script>window\.ETAT_INITIAL =[\s\S]*?<\/script>/, "");
-    html = html.replace("<head>", "<head><script>window.ETAT_INITIAL = " + JSON.stringify(etatExport()) + ";<\/script>");
-    try {
-      url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
-      w = window.open(url, "_blank");
-    } catch (e) { w = null; }
-    if (w) { return; }
-  }
-  document.body.classList.add("grand");
-  majPlein();
-}
-function demanderPleinEcran() {
-  var de = document.documentElement, req = de.requestFullscreen || de.webkitRequestFullscreen, sortie, res;
-  if (document.fullscreenElement || document.webkitFullscreenElement) {
-    sortie = document.exitFullscreen || document.webkitExitFullscreen;
-    if (sortie) { sortie.call(document); }
-    return;
-  }
-  if (document.body.classList.contains("grand")) {
-    document.body.classList.remove("grand");
-    majPlein();
-    return;
-  }
-  if (!req) { secours(); return; }
-  try {
-    res = req.call(de);
-    if (res && res.then) { res.then(null, secours); }
-  } catch (e) { secours(); }
-}
+/* ===== 3. La machine ===== */
+const M=new THREE.Group(),T=new THREE.Group(),decor=new THREE.Group();scene.add(decor,M,T);
+const engr=[],ampoules=[],verre=new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.2,roughness:.04,envMapIntensity:1.7,depthWrite:false,side:2});
+const YT=-.25;let modules=[],enseigne,haltes=[],bouleSortie=null;
+(function(){
+  const sol=objet(new THREE.PlaneGeometry(120,60),new THREE.ShadowMaterial({opacity:.16}),0,-4.3,0,false);sol.rotation.x=-Math.PI/2;sol.receiveShadow=true;decor.add(sol);
+  const mur=objet(new THREE.PlaneGeometry(120,60),new THREE.ShadowMaterial({opacity:.08}),0,6,-5,false);mur.receiveShadow=true;decor.add(mur);
+  M.add(objet(rond(9,1.5,3,.3,.1),C.cobalt,-.1,-2.95));
+  M.add(objet(rond(9.4,.24,3.3,.12,.05),C.craie,-.1,-2.1));
+  for(const x of[-3.9,3.7])M.add(objet(new THREE.CylinderGeometry(.22,.3,.75,20),C.nuit,x,-3.98,.7),objet(new THREE.CylinderGeometry(.22,.3,.75,20),C.nuit,x,-3.98,-.7));
+  /* engrenages sur la façade */
+  const roue=(r,n,c)=>{const s=new THREE.Shape();for(let i=0;i<n*4;i++){const a=i/(n*4)*Math.PI*2,q=(i%4<2)?r:r*.8;s[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}
+    const t=new THREE.Path();t.absarc(0,0,r*.26,0,7);s.holes.push(t);for(let i=0;i<5;i++){const a=i/5*Math.PI*2,p=new THREE.Path();p.absarc(Math.cos(a)*r*.53,Math.sin(a)*r*.53,r*.14,0,7);s.holes.push(p)}
+    return objet(new THREE.ExtrudeGeometry(s,{depth:.16,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,bevelSegments:1,curveSegments:8}),mat(c,{roughness:.3}))};
+  [[-3.55,.66,12,1,C.jaune],[-2.36,.52,10,-1,C.rouge],[2.35,.5,10,1,C.rouge],[3.45,.6,12,-1,C.jaune]].forEach(([x,r,n,s,c])=>{const g=roue(r,n,c);g.position.set(x,-2.95,1.5);g.sens=s*12/n;engr.push(g);M.add(g,objet(new THREE.CylinderGeometry(r*.24,r*.24,.3,20).rotateX(Math.PI/2),C.nuit,x,-2.95,1.6))});
+  for(let i=0;i<6;i++)M.add(objet(rond(2.6,.07,.05,.03,.01),C.nuit,0,-2.58-i*.15,1.5,false));
+  /* entonnoir jaune, tube de verre, pavillon rouge */
+  const prof=pts=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),40);
+  const ent=objet(prof([[.62,0],[.66,.25],[1.02,1.05],[1.42,1.35],[1.5,1.32],[1.48,1.22],[1.1,.95],[.58,.2],[.58,0]]),mat(C.jaune,{side:2}),-3.95,1.15);M.add(ent);
+  M.add(objet(new THREE.CylinderGeometry(.62,.62,1.05,32,1,true),verre,-3.95,.62,0,false));
+  M.add(objet(new THREE.TorusGeometry(.64,.08,12,36).rotateX(Math.PI/2),C.nuit,-3.95,1.16),objet(new THREE.SphereGeometry(.66,32,20),verre,-3.95,YT,0,false));
+  M.add(objet(new THREE.CylinderGeometry(.6,.6,7.3,32,1,true).rotateZ(Math.PI/2),verre,-.2,YT,0,false));
+  M.add(objet(new THREE.CylinderGeometry(.3,.46,1.05,24),C.nuit,-3.95,-1.45));
+  const pav=objet(prof([[.62,0],[.66,.35],[.9,.85],[1.4,1.25],[1.48,1.24],[1.46,1.14],[.94,.7],[.58,.3],[.58,0]]),mat(C.rouge,{side:2}),3.42,YT);pav.rotation.z=-Math.PI/2;M.add(pav);
+  M.add(objet(new THREE.TorusGeometry(.64,.08,12,36).rotateY(Math.PI/2),C.nuit,3.42,YT));
+  /* enseigne */
+  for(const x of[-1.5,2.7])M.add(objet(new THREE.CylinderGeometry(.09,.09,2.4,14),C.nuit,x,2.1,-.75));
+  M.add(objet(rond(6.9,1.45,.4,.3,.1),C.nuit,.75,3.3,-.6));
+  M.add(objet(rond(6.35,1.0,.1,.2,.03),C.craie,.75,3.3,-.38));
+  for(let i=0;i<14;i++){const a=objet(new THREE.SphereGeometry(.085,14,10),C.jaune,.75-3.05+i*6.1/13,3.3+(i%2?.6:.6),-.36);ampoules.push(a);M.add(a);const b=a.clone();b.position.y=2.7;ampoules.push(b);M.add(b)}
+  enseigne=etiq(' ',C.nuit,.86);enseigne.position.set(.75,3.29,-.31);M.add(enseigne);
+})();
+const COUL={'+':C.vert,'-':C.violet,'*':C.cobalt,'/':C.cobalt,'r-':C.violet,'r/':C.cobalt,sq:C.rouge,exp:C.rouge};
+function batirMachine(ops,cache,saut){
+  modules.forEach(m=>{vide(m.g);M.remove(m.g)});modules=[];
+  const n=ops.length,ecart=1.35,larg=n===1?3.3:n===2?1.98:1.3,tot=n*larg+(n-1)*ecart;let x=.22-tot/2;haltes=[-2.75];
+  ops.forEach((o,i)=>{const g=new THREE.Group(),cx=x+larg/2;g.position.set(cx,YT,0);
+    g.add(objet(rond(larg,2.75,2.3,.28,.09),C.craie,0,-.2));
+    g.add(objet(rond(larg*.86,.5,1.7,.14,.05),COUL[o.t],0,1.35));
+    const pis=new THREE.Group();pis.add(objet(new THREE.CylinderGeometry(.13,.13,.7,18),mat('#c9cfdf',{metalness:.7,roughness:.25}),0,1.75),objet(new THREE.CylinderGeometry(.36,.4,.24,28),COUL[o.t],0,2.12));g.add(pis);
+    const r=Math.min(larg*.43,1.02);
+    g.add(objet(new THREE.TorusGeometry(r,.09,14,52),C.nuit,0,-.1,1.16),objet(new THREE.CylinderGeometry(r,r,.08,48).rotateX(Math.PI/2),cache?C.nuit:COUL[o.t],0,-.1,1.14));
+    const t=etiq(cache?'?':o.t==='exp'?[{t:'s',v:fmt(o.v)},{t:'xsup'}]:face(o),'#ffffff',cache?1.15:.82,r*1.62);t.position.set(0,-.1,1.2);g.add(t);
+    for(const s of[-1,1])g.add(objet(new THREE.TorusGeometry(.64,.09,12,32).rotateY(Math.PI/2),C.nuit,s*larg/2,0));
+    M.add(g);modules.push({g,pis,cx});if(saut){g.scale.set(1,.7,1);anime(g,'scale',V(1,1,1),.55,i*.08,'back')}
+    x+=larg;haltes.push(i<n-1?x+ecart/2:3.0);x+=ecart});
+  /* la dernière halte est juste avant le pavillon */
+  peindre()}
+function boule(coul){const g=new THREE.Group(),b=objet(new THREE.SphereGeometry(.5,32,24),new THREE.MeshStandardMaterial({color:lin(coul),roughness:.25,envMapIntensity:.7}));g.add(b);g.b=b;
+  g.e=etiq(' ',C.nuit,.6);g.e.position.z=.53;g.add(g.e);return g}
+function marquer(g,t,coul){const clair=coul===C.rouge;reecrire(g.e,t,clair?'#ffffff':C.nuit,.66,.84);const c=lin(coul);g.b.material.color.copy(c);peindre()}
 
-/* ---------- Sons (Web Audio, aucun fichier externe) ---------- */
-function bip(freq, duree, delai, type) {
-  if (!etat.son) { return; }
-  try {
-    if (!ctxAudio) {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) { return; }
-      ctxAudio = new AC();
-    }
-    var t = ctxAudio.currentTime + (delai || 0);
-    var osc = ctxAudio.createOscillator();
-    var gain = ctxAudio.createGain();
-    osc.type = type || "triangle";
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(0.22, t + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + duree);
-    osc.connect(gain);
-    gain.connect(ctxAudio.destination);
-    osc.start(t);
-    osc.stop(t + duree + 0.05);
-  } catch (e) {}
-}
-function sonTic() { bip(520, 0.08); bip(700, 0.08, 0.09); }
-function sonResultat() { bip(880, 0.12); }
-function sonRate() { bip(190, 0.2, 0, "sawtooth"); }
-function sonVictoire() { bip(523, 0.14); bip(659, 0.14, 0.13); bip(784, 0.14, 0.26); bip(1047, 0.3, 0.39); }
-function basculerSon() {
-  etat.son = !etat.son;
-  majSon();
-  if (etat.son) { sonTic(); }
-}
-function majSon() {
-  $("btnSon").setAttribute("aria-pressed", etat.son ? "true" : "false");
-  $("iconeSonOn").style.display = etat.son ? "inline" : "none";
-  $("iconeSonOff").style.display = etat.son ? "none" : "inline";
-}
+/* ===== 4. Le tableau et les diagrammes ===== */
+const BW=12.2,BH=8.3,X0=-4.55,X1=5.35,Y0=-2.75,Y1=3.35;
+const axes=new THREE.Group(),extra=new THREE.Group(),courbes=new THREE.Group(),paires=new THREE.Group();
+T.add(objet(rond(BW,BH,.45,.4,.12),C.nuit,0,0,-.42),objet(rond(BW-.42,BH-.42,.12,.3,.04),'#ffffff',0,0,-.14));
+for(const x of[-4.4,4.4])T.add(objet(new THREE.CylinderGeometry(.14,.2,1,16),C.nuit,x,-4.3,-.42));
+T.add(axes,courbes,extra,paires);
+const gTuile=rond(1.24,.96,.3,.2,.06),gPoint=new THREE.SphereGeometry(.21,28,20),gBande=new THREE.BoxGeometry(1,1,1),gCube=rond(.94,.94,.94,.1,.06);[gTuile,gPoint,gBande,gCube].forEach(g=>g.garde=1);gBande.translate(0,.5,0);
+function tuile(t,fond,encre){const g=new THREE.Group();g.add(objet(gTuile,fond));const e=etiq(t,encre,.74,1.06);e.position.z=.17;g.add(e);g.e=e;g.encre=encre;return g}
+let P=[]; // {x,y,tx,ty,dot,bar}
+function nouvellePaire(x,y,depart){
+  const p={x,y,tx:tuile(fmt(x),C.jaune,C.nuit),ty:tuile(fmt(y),C.rouge,'#ffffff'),dot:objet(gPoint,C.rouge),bar:objet(gBande,C.rouge)};
+  for(const o of[p.tx,p.ty,p.dot,p.bar]){o.scale.setScalar(.001);o.position.copy(depart);o.paire=p;o.traverse(q=>q.paire=p);paires.add(o)}
+  P.push(p);P.sort((a,b)=>a.x-b.x);return p}
+function oterPaire(p){for(const o of[p.tx,p.ty,p.dot,p.bar]){vide({children:o.children.slice()});paires.remove(o)}P=P.filter(q=>q!==p)}
+const joli=v=>{for(const b of[.1,.2,.5,1,2,5,10,20,25,50,100,200,250,500,1000,2000,5000,1e4,2e4,5e4,1e5,2e5,5e5])if(v/b<=10.0001)return b;return 1e6};
+let ech=null;
+function echelle(){
+  const xs=P.map(p=>p.x),ys=P.map(p=>p.y);S.traces.forEach(o=>P.forEach(p=>{const y=brut(o,p.x);if(y!==null)ys.push(y)}));
+  let xM=Math.max(S.niv<3?8:10,...xs),xm=Math.min(0,...xs),yM=Math.max(5,...ys),ym=Math.min(0,...ys);
+  if(S.niv>=7&&xm<0)xm=Math.min(xm,-5);
+  if(S.mode==='rebours'&&S.cible){yM=Math.max(yM,S.cible.y);xM=Math.max(xM,S.niv<4?10:12)}
+  const px=joli(xM-xm),py=joli(yM-ym);xM=Math.ceil(xM/px-1e-9)*px;xm=Math.floor(xm/px+1e-9)*px;yM=Math.ceil(yM/py-1e-9)*py;ym=Math.floor(ym/py+1e-9)*py;
+  return{xM,xm,yM,ym,px,py,X:x=>X0+(x-xm)/(xM-xm)*(X1-X0),Y:y=>Y0+(y-ym)/(yM-ym)*(Y1-Y0)}}
+const bloc=(w,hh,c,x,y,z=-.06)=>{const m=new THREE.Mesh(planU,mats['p'+c]||(mats['p'+c]=new THREE.MeshBasicMaterial({color:lin(c)})));m.scale.set(w,hh,1);m.position.set(x,y,z);return m};
+const mettre=(g,o,x,y,z=0)=>{o.position.set(x,y,z);g.add(o);return o};
+function titresAxes(yb,xg){
+  const u=S.situ&&S.mode==='situ'?S.situ:null,L=S.lettres;
+  const tx=[...(L?[{t:'x'}]:[{t:'x'}]),{t:'s',v:' '+(u?u.x:'entrée')}],ty=[{t:'y'},{t:'s',v:' '+(u?u.y:'sortie')}];
+  mettre(axes,etiq(tx,C.nuit,.46),0,yb).position.x=X1-axes.children[axes.children.length-1].scale.x/2;
+  const e=mettre(axes,etiq(ty,C.nuit,.46),0,3.76);e.position.x=xg+e.scale.x/2}
+function quadrillage(e,vert){
+  const{X,Y}=e;
+  if(vert)for(let x=e.xm;x<=e.xM+1e-6;x+=e.px)axes.add(bloc(.025,Y1-Y0,'#C3CDF0',X(x),(Y0+Y1)/2));
+  for(let y=e.ym;y<=e.yM+1e-6;y+=e.py){axes.add(bloc(X1-X0,.025,'#C3CDF0',(X0+X1)/2,Y(y)));if(Math.abs(y)>1e-6||e.xm>=0)mettre(axes,etiq(fmt(arr(y)),C.nuit,.42,.95),X(0)-.18,Y(y)).position.x-=axes.children[axes.children.length-1].scale.x/2}
+  axes.add(bloc(X1-X0+.1,.075,C.nuit,(X0+X1)/2,Y(0),-.05),bloc(.075,Y1-Y0+.1,C.nuit,X(0),(Y0+Y1)/2,-.05))}
+function graduerX(e,sauf){for(let x=e.xm;x<=e.xM+1e-6;x+=e.px){if(Math.abs(x)<1e-6&&(e.xm<0||e.ym<0))continue;if(sauf&&sauf.some(s=>Math.abs(s-x)<e.px*.7))continue;mettre(axes,etiq(fmt(arr(x)),C.nuit,.42,.9),e.X(x),e.Y(0)-.33)}}
+const bouge=(o,x,y,z,s,i,d=.7)=>{const del=Math.min(i*.045,.5);anime(o,'position',V(x,y,z),d,del,'io');const sc=typeof s==='number'?V(s||.001,s||.001,s||.001):s;anime(o,'scale',sc,d,del,s===0?'in':'out')};
+const cache=(o,i)=>{const s=V(.001,.001,.001);anime(o,'scale',s,.3,Math.min(i*.02,.2),'in')};
+/* La règle est-elle connue de l'élève? */
+const connue=()=>S.mode!=='enquete'||S.trouve;
+function placer(){
+  vide(axes);vide(extra);vide(courbes);
+  const v=S.vue,e=ech=echelle(),n=P.length,{X,Y}=e;
+  if(v==='table'){
+    const vis=P.slice(-11),k=vis.length,prem=-2.95,larg=(X1+.3-prem),cw=Math.min(1.85,larg/Math.max(k,5)),s=Math.min(1.36,cw/1.36);
+    const u=S.mode==='situ'&&S.situ;
+    axes.add(objet(rond(11,1.95,.14,.25,.05),mat('#FFE9A8'),0,1.32,-.08),objet(rond(11,1.95,.14,.25,.05),mat('#F9CFC6'),0,-.78,-.08));
+    const h1=etiq([{t:'x'},{t:'s',v:' '+(u?u.x:'entrée')}],C.nuit,.6,2.2),h2=etiq([{t:'y'},{t:'s',v:' '+(u?u.y:'sortie')}],C.nuit,.6,2.2);
+    mettre(axes,h1,-5.3+h1.scale.x/2,1.32,.04);mettre(axes,h2,-5.3+h2.scale.x/2,-.78,.04);
+    for(let i=k;i<Math.floor(larg/cw+.01)&&i<11;i++)for(const y of[1.32,-.78])axes.add(objet(rond(1.12*s,.86*s,.04,.18,.01),mat(y>0?'#F5D67A':'#EFB0A3'),prem+cw*(i+.5),y,.0,false));
+    P.forEach((p,i)=>{const j=vis.indexOf(p);if(j<0){[p.tx,p.ty].forEach(o=>cache(o,i))}else{const x=p.cx=prem+cw*(j+.5);bouge(p.tx,x,1.32,.2,s,j);bouge(p.ty,x,-.78,.2,s,j)}cache(p.dot,i);cache(p.bar,i)});
+    const ecr=S.niv<4?'Même colonne : ce qui entre et ce qui sort':'Chaque colonne est une paire (x, y)';mettre(axes,etiq(ecr,C.nuit,.46),0,3.3);
+    if(S.bonds)sauts(vis,(a,b,t)=>{const x=(a.cx+b.cx)/2,m=arc(a.cx,b.cx,-1.5,-.5);extra.add(m);mettre(extra,etiq(t,C.cobalt,.56,cw*.98),x,-2.95,.1)});
+    if(S.bonds&&k>1)vis.slice(1).forEach((b,i)=>{const a=vis[i];if(Math.abs(b.x-a.x-1)>1e-6)return;extra.add(arc(a.cx,b.cx,2.06,.22));mettre(extra,etiq('+ 1',C.cobalt,.4,cw*.9),(a.cx+b.cx)/2,2.72,.1)})
+  }
+  else if(v==='cubes'){
+    axes.add(objet(rond(11.2,.2,1.5,.08,.04),C.cobalt,0,-2.62,.55,false));
+    const vis=P.slice(-11),k=vis.length,cw=Math.min(1.8,10.6/Math.max(k,4)),dep=-cw*k/2,yM=Math.max(1,...vis.map(p=>p.y));let col=1,c=0;
+    for(let q=1;q<=10;q++){const t=Math.min(.66,cw*.84/q,5.1/Math.ceil(yM/q));if(t>c+.004){c=t;col=q}}
+    const total=vis.reduce((a,p)=>a+Math.max(0,Math.ceil(p.y)),0),trop=total>2600,L=connue()?lineaire(S.ops):null,deux=L&&L.m>0&&L.b>=0&&Number.isInteger(L.m)&&Number.isInteger(L.b);
+    /* règle connue : une rangée = un groupe de m cubes, posée sur la partie qui ne change pas */
+    let range=0;if(deux&&L.m<=12){const rb=Math.ceil(L.b/L.m),rM=rb+Math.max(1,...vis.map(p=>p.x)),t=Math.min(.66,cw*.86/L.m,5.1/rM);if(t>.13&&vis.every(p=>Number.isInteger(p.x)&&p.x>=0)){range=rb;c=t;col=L.m}else if(!L.b)range=0}
+    const place=q=>deux&&col===L.m&&q>=L.b?[(q-L.b)%col,range+Math.floor((q-L.b)/col)]:[q%col,Math.floor(q/col)];
+    S.alerte=trop?'Il faudrait trop de cubes. Essaie les bandes.':vis.some(p=>p.y<0)?'Les cubes ne montrent pas les nombres négatifs. Essaie les points.':'';
+    P.forEach((p,i)=>{const j=vis.indexOf(p);cache(p.dot,i);cache(p.bar,i);if(j<0){cache(p.tx,i);cache(p.ty,i);return}
+      const x=p.cx=dep+cw*(j+.5),s=Math.min(.95,cw/1.4),rg=p.y>0?place(Math.ceil(p.y-1e-6)-1)[1]+1:0,ht=trop?0:rg*c;p.haut=-2.5+ht;
+      bouge(p.tx,x,-3.28,.9,s*.95,j);bouge(p.ty,x,-2.5+ht+.5*s+.1,.45,s*.9,j);
+      if(trop||p.y<=0)return;const nb=Math.ceil(p.y-1e-6),im=new THREE.InstancedMesh(gCube,new THREE.MeshStandardMaterial({roughness:.4,envMapIntensity:.6}),nb),mx=new THREE.Matrix4();
+      for(let q=0;q<nb;q++){const part=Math.min(1,p.y-q),[qc,qr]=place(q),lx=(qc-(col-1)/2)*c;mx.makeScale(c*.98,c*.98*part,c*.98);mx.setPosition(lx,(qr+part/2)*c,0);im.setMatrixAt(q,mx);
+        im.setColorAt(q,lin(deux?(q<L.b?C.cobalt:Math.floor((q-L.b)/L.m)%2?'#F9A03F':C.rouge):C.rouge))}
+      im.castShadow=im.receiveShadow=true;im.position.set(x,-2.5,.45);im.paire=p;im.scale.set(1,.001,1);extra.add(im);anime(im,'scale',V(1,1,1),.65,.15+j*.05,'out')});
+    if(S.bonds)sauts(vis,(a,b,t)=>mettre(extra,etiq(t,C.cobalt,.5,cw),(a.cx+b.cx)/2,Math.min(3.7,Math.max(a.haut,b.haut)+1.35),.9));
+  }
+  else if(v==='fleches'){
+    const lo=Math.min(0,...P.flatMap(p=>[p.x,p.y])),hi=Math.max(10,...P.flatMap(p=>[p.x,p.y])),pa=joli(hi-lo),a=Math.floor(lo/pa)*pa,b=Math.ceil(hi/pa-1e-9)*pa,F=x=>-5.1+(x-a)/(b-a)*10.2,yb=-1.75,yh=1.75;
+    axes.add(objet(rond(10.8,.12,.12,.05,.02),C.nuit,0,yb),objet(rond(10.8,.12,.12,.05,.02),C.nuit,0,yh));
+    for(let x=a;x<=b+1e-6;x+=pa){for(const y of[yb,yh])axes.add(bloc(.05,.3,C.nuit,F(x),y,.02));mettre(axes,etiq(fmt(arr(x)),'#6673A8',.36,.9),F(x),yb+.36);mettre(axes,etiq(fmt(arr(x)),'#6673A8',.36,.9),F(x),yh-.36)}
+    const s1=etiq([{t:'y'},{t:'s',v:' sortie'}],C.nuit,.46),s2=etiq([{t:'x'},{t:'s',v:' entrée'}],C.nuit,.46);mettre(axes,s1,-5.5+s1.scale.x/2,3.72);mettre(axes,s2,-5.5+s2.scale.x/2,-3.76);
+    const serre=(cle)=>{const t=P.map(p=>F(p[cle])).sort((q,r)=>q-r);let m=9;for(let i=1;i<t.length;i++)if(t[i]-t[i-1]>1e-6)m=Math.min(m,t[i]-t[i-1]);return Math.max(.42,Math.min(.8,m/1.3))},sx=serre('x'),sy=serre('y');
+    P.forEach((p,i)=>{cache(p.dot,i);cache(p.bar,i);bouge(p.tx,F(p.x),yb-.62-(sx<.5&&i%2?.52:0),.2,sx,i);bouge(p.ty,F(p.y),yh+.62+(sy<.5&&i%2?.52:0),.2,sy,i);
+      const A=V(F(p.x),yb,.18),B=V(F(p.y),yh-.1,.18),t=tige(A,B,.05,C.cobalt),c=new THREE.Mesh(new THREE.ConeGeometry(.17,.38,18),mat(C.cobalt));c.quaternion.copy(t.quaternion);c.position.copy(B);t.paire=c.paire=p;
+      const g=new THREE.Group();g.add(t);extra.add(g);const f=t.scale.y,mid=t.position.clone();t.scale.y=.001;t.position.copy(A);anime(t,'scale',V(.05,f,.05),.5,.35+i*.05,'io');anime(t,'position',mid,.5,.35+i*.05,'io');c.scale.setScalar(.001);anime(c,'scale',V(1,1,1),.25,.8+i*.05,'back');g.add(c)})
+  }
+  else{ /* bandes, points, courbe : sur les axes */
+    const bandes=v==='bandes',sel=S.sel&&P.includes(S.sel)?S.sel:null,larg=(X1-X0)/((e.xM-e.xm)/Math.min(1,e.px));
+    quadrillage(e,!bandes);titresAxes(-3.76,X(0)+.1);
+    const tuX=bandes&&larg>.62?P.map(p=>p.x):sel?[sel.x]:[];graduerX(e,tuX);
+    const lb=Math.min(1.05,larg*.7),sx=Math.min(.7,larg/1.36);
+    P.forEach((p,i)=>{const x=X(p.x),y=Y(p.y),y0=Y(0);p.cx=x;
+      if(bandes){cache(p.dot,i);const ht=Math.max(.02,Math.abs(y-y0));bouge(p.bar,x,y0,.3,V(lb,p.y<0?-ht:ht,.55),i,.8);
+        if(larg>.62)bouge(p.tx,x,y0-(p.y<0?-.45:.46),.25,sx,i);else cache(p.tx,i);
+        bouge(p.ty,x,y+(p.y<0?-.36:.36),.35,Math.min(.62,larg/1.3),i,.8)}
+      else{cache(p.bar,i);bouge(p.dot,x,y,.12,p===sel?1.35:1,i);
+        if(p===sel){bouge(p.tx,x,y0-(p.y<0?-.48:.5),.3,.72,0);bouge(p.ty,X(0)-.72,y,.3,.72,0)}else{cache(p.tx,i);cache(p.ty,i)}}});
+    if(S.mode==='rebours'&&S.cible){const y=Y(S.cible.y);for(let x=X(0);x<X1;x+=.42)extra.add(tige(V(x,y,.07),V(Math.min(X1,x+.24),y,.07),.04,C.cobalt));const l=etiq(`On cherche ${fmt(S.cible.y)}`,C.cobalt,.44);mettre(extra,l,X1-l.scale.x/2,y-.32,.2)}
+    if(!bandes&&sel){const a=V(X(sel.x),Y(sel.y),.06);const pointille=(q,r)=>{const d=q.distanceTo(r),k=Math.max(2,Math.round(d/.2));for(let i=0;i<k;i+=2)extra.add(tige(q.clone().lerp(r,i/k),q.clone().lerp(r,Math.min(1,(i+1)/k)),.032,C.cobalt))};
+      pointille(V(X(sel.x),Y(0),.06),a);pointille(V(X(0),Y(sel.y),.06),a);
+      const c=etiq(`(${fmt(sel.x)} ; ${fmt(sel.y)})`,C.nuit,.52);const droite=a.x+.4+c.scale.x<X1+.4;mettre(extra,c,a.x+(droite?.34+c.scale.x/2:-.34-c.scale.x/2),Math.max(Y0+.3,Math.min(3.5,a.y+(P.some(p=>p!==sel&&(p.y-sel.y)*(p.x-sel.x)>0)?-.42:.42))),.4)}
+    if(!bandes){
+      const TR=[C.vert,C.violet,'#A8650C'];
+      S.traces.forEach((o,i)=>tracer(o,e,TR[i%3],.045,true));
+      if(v==='courbe'){if(connue())tracer(S.ops,e,C.rouge,.075,false);else for(let i=1;i<n;i++)courbes.add(tige(V(X(P[i-1].x),Y(P[i-1].y),.05),V(X(P[i].x),Y(P[i].y),.05),.06,C.rouge))}
+      else S.traces.length&&0;
+      if(S.traces.length&&connue())rencontre(e)}
+    if(S.bonds&&n>1){let der=-9;sauts(P,(a,b,t)=>{const xa=X(a.x),xb=X(b.x),ya=Y(a.y),yb=Y(b.y),z=bandes?.75:.08;
+      extra.add(tige(V(xa,ya,z),V(xb,ya,z),.035,C.cobalt),tige(V(xb,ya,z),V(xb,yb,z),.055,C.cobalt));
+      if(xb-xa>.55){const l=etiq(t,bandes?'#ffffff':C.cobalt,.44,1.2);mettre(extra,l,xb+.1+l.scale.x/2,(ya+yb)/2-(bandes?0:.05),z+.2)}})}
+  }
+  tableauAccessible();peindre()}
+function arc(xa,xb,y,creux){const pts=[];for(let i=0;i<=14;i++){const t=i/14;pts.push(V(xa+.12+(xb-xa-.24)*t,y+4*creux*t*(1-t),.15))}return objet(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),16,.04,8),C.cobalt)}
+function sauts(l,f){for(let i=1;i<l.length;i++){const a=l[i-1],b=l[i];if(Math.abs(b.x-a.x-1)>1e-6)continue;const d=arr(b.y-a.y);f(a,b,(d<0?'− ':'+ ')+fmt(Math.abs(d)))}}
+function tracer(ops,e,coul,r,nom){
+  const{X,Y}=e,pts=[],N=lineaire(ops)?60:240;let seg=[];const segs=[];
+  for(let i=0;i<=N;i++){const x=e.xm+(e.xM-e.xm)*i/N,y=brut(ops,x);if(y===null||y>e.yM+1e-6||y<e.ym-1e-6){if(seg.length>1)segs.push(seg);seg=[]}else seg.push(V(X(x),Y(y),nom?.02:.05))}
+  if(seg.length>1)segs.push(seg);
+  const discret=S.mode==='situ'&&S.situ&&!S.situ.continu;
+  segs.forEach(s=>{
+    if(discret&&!nom){let acc=0;for(let i=1;i<s.length;i++){acc+=s[i].distanceTo(s[i-1]);if(acc>.24){acc=0;courbes.add(objet(new THREE.SphereGeometry(.055,10,8),coul,s[i].x,s[i].y,s[i].z))}}return}
+    const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(s),Math.max(40,s.length),r,10);const m=objet(g,coul);m.castShadow=!nom;courbes.add(m);
+    if(!nom&&S.dessiner&&!calme){const t=g.index.count,o={uuid:'trait'+Math.random(),k:0};g.setDrawRange(0,0);let v0=performance.now();const av=()=>{const k=Math.min(1,(performance.now()-v0)/1100*vit);g.setDrawRange(0,Math.floor(t*E.io(k)/60)*60);peindre();if(k<1)requestAnimationFrame(av);else g.setDrawRange(0,Infinity)};requestAnimationFrame(av)}});
+  if(segs.length){const s=segs[segs.length-1],f=s[s.length-1],l=etiq(nom?ecrire(ops,S.niv):[{t:'y'},{t:'s',v:' = '},...ecrire(ops,S.niv)],coul,.44,4);
+    const fond=bloc(l.scale.x+.12,.46,'#ffffff',0,0,.0),g=new THREE.Group();g.add(fond,l);l.position.z=.02;
+    g.position.set(Math.max(X(0)+2.1+l.scale.x/2,Math.min(X1+.3-l.scale.x/2,f.x-l.scale.x/2-.35)),Math.max(Y0+.5,Math.min(3.45,f.y+(nom?-.42:.36))),.32);courbes.add(g)}}
+function rencontre(e){for(const o of S.traces){let av=null;const N=400;for(let i=0;i<=N;i++){const x=e.xm+(e.xM-e.xm)*i/N,a=brut(S.ops,x),b=brut(o,x);if(a===null||b===null){av=null;continue}const d=a-b;
+    if(av!==null&&(Math.abs(d)<1e-6?Math.abs(av)>1e-6:av*d<0)){const xr=Math.abs(d)<1e-6?x:x-(e.xM-e.xm)/N*Math.abs(d)/(Math.abs(d)+Math.abs(av)),y=brut(S.ops,xr);if(y===null||y>e.yM||y<e.ym){av=d;continue}
+      const t=objet(new THREE.TorusGeometry(.36,.06,12,40),C.nuit,e.X(xr),e.Y(y),.2);extra.add(t);const l=etiq(`(${fmt(xr)} ; ${fmt(y)})`,C.nuit,.46);mettre(extra,l,e.X(xr)+.5+l.scale.x/2,e.Y(y)-.42,.35);S.croise=[xr,y]}
+    av=d}}}
 
-/* ---------- Confettis (seul grand moment d'animation, à la réussite) ---------- */
-function lancerConfettis() {
-  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { return; }
-  var cv = $("confettis"), i, couleurs = ["#D9480F", "#0B7285", "#1C2A4A", "#E4A11B", "#2B8A3E"];
-  cv.removeAttribute("hidden");
-  cv.width = window.innerWidth;
-  cv.height = window.innerHeight;
-  particules = [];
-  for (i = 0; i < 130; i++) {
-    particules.push({
-      x: Math.random() * cv.width,
-      y: -20 - Math.random() * cv.height * 0.5,
-      w: 6 + Math.random() * 6,
-      h: 8 + Math.random() * 8,
-      vx: -1.5 + Math.random() * 3,
-      vy: 2 + Math.random() * 3.5,
-      r: Math.random() * Math.PI,
-      vr: -0.12 + Math.random() * 0.24,
-      c: couleurs[i % couleurs.length]
-    });
-  }
-  confettisFin = Date.now() + 2600;
-  if (!confettisRaf) { confettisRaf = requestAnimationFrame(animerConfettis); }
-}
-function animerConfettis() {
-  var cv = $("confettis"), ctx = cv.getContext("2d"), i, p;
-  ctx.clearRect(0, 0, cv.width, cv.height);
-  for (i = 0; i < particules.length; i++) {
-    p = particules[i];
-    p.x += p.vx;
-    p.y += p.vy;
-    p.r += p.vr;
-    ctx.save();
-    ctx.translate(p.x, p.y);
-    ctx.rotate(p.r);
-    ctx.fillStyle = p.c;
-    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-    ctx.restore();
-  }
-  if (Date.now() < confettisFin) {
-    confettisRaf = requestAnimationFrame(animerConfettis);
-  } else {
-    particules = [];
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    cv.setAttribute("hidden", "");
-    confettisRaf = null;
-  }
-}
+/* ===== 5. La caméra ===== */
+let gros=false,ox=0,oy=0;const oeil={uuid:'oeil',c:V(0,0,0),b:V(24.4,9.3,0),d:V(0,0,0)};
+function cadrer(tout){if(!rendu)return;const r=hote.getBoundingClientRect();if(!r.width||!r.height)return;rendu.setSize(r.width,r.height,false);const a=cam.aspect=r.width/r.height;cam.updateProjectionMatrix();
+  const portrait=a<1.35;
+  if(portrait){M.position.set(.2,5.6,0);T.position.set(0,-4.7,0);M.rotation.y=T.rotation.y=0;decor.position.y=-4.6}
+  else{M.position.set(-6.65,0,0);T.position.set(5.05,.25,0);M.rotation.y=.13;T.rotation.y=-.1;decor.position.y=0}
+  const c=gros?V(T.position.x,T.position.y-.05,0):portrait?V(0,.4,0):V(.2,0,0),b=gros?V(12.6,8.75,0):portrait?V(12.7,19.2,0):V(24.8,9.1,0);
+  if(tout){oeil.c.copy(c);oeil.b.copy(b)}else{anime(oeil,'c',c,.8,0,'io');anime(oeil,'b',b,.8,0,'io')}peindre()}
+function viser(){const t=Math.tan(cam.fov*Math.PI/360),d=Math.max(oeil.b.y/2/t,oeil.b.x/2/t/cam.aspect)+1.2,th=oeil.d.x+(gros?0:0),ph=.07+oeil.d.y;
+  cam.position.set(oeil.c.x+Math.sin(th)*Math.cos(ph)*d,oeil.c.y+Math.sin(ph)*d,oeil.c.z+Math.cos(th)*Math.cos(ph)*d);cam.lookAt(oeil.c)}
+const rayon=new THREE.Raycaster();let prise=null;
+hote.addEventListener('pointerdown',ev=>{if(ev.target.closest('button'))return;prise={x:ev.clientX,y:ev.clientY,b:0,d:oeil.d.clone()};try{hote.setPointerCapture(ev.pointerId)}catch(e){}});
+hote.addEventListener('pointermove',ev=>{if(!prise)return;const dx=ev.clientX-prise.x,dy=ev.clientY-prise.y;if(Math.hypot(dx,dy)>7)prise.b=1;if(!prise.b)return;anims.delete('oeild');oeil.d.set(Math.max(-.6,Math.min(.6,prise.d.x-dx*.003)),Math.max(-.12,Math.min(.6,prise.d.y+dy*.003)),0);peindre()});
+const lache=ev=>{if(!prise)return;const p=prise;prise=null;if(p.b){anime(oeil,'d',V(0,0,0),1.1,1.4,'io');return}
+  if(ev.type!=='pointerup')return;const r=hote.getBoundingClientRect();rayon.setFromCamera(new THREE.Vector2((ev.clientX-r.left)/r.width*2-1,1-(ev.clientY-r.top)/r.height*2),cam);
+  const t=rayon.intersectObjects([paires,extra],true).find(q=>q.object.paire);if(t)choisir(t.object.paire)};
+hote.addEventListener('pointerup',lache);hote.addEventListener('pointercancel',lache);
+/* ===== 6. L'activité ===== */
+const $=id=>document.getElementById(id);
+const S={niv:5,mode:'libre',ops:[],essai:[],traces:[],vue:'table',bonds:false,sel:null,trouve:false,situ:null,iSitu:{},cible:null,lettres:true,son:true,predire:false,indice:0,alerte:'',dessiner:false,croise:null};
+const mem={lire(k){try{return localStorage.getItem('mfonc.'+k)}catch(e){return null}},ecrire(k,v){try{localStorage.setItem('mfonc.'+k,v)}catch(e){}}};
+let jeton=0,file=[],occupe=false;
+const MODES=[['libre','Construire'],['enquete','Enquêter'],['rebours','À rebours'],['situ','Situations']];
+const VUES={table:['Tableau','M3 5h18v14H3zM3 12h18M9 5v14M15 5v14'],cubes:['Cubes','M4 21v-6h6v6zM14 21v-6h6v6zM14 15V9h6v6zM14 9V3h6v6z'],bandes:['Bandes','M3 21h18M5 21v-6h4v6M10 21V10h4v11M15 21V4h4v17'],fleches:['Flèches','M3 20h18M3 4h18M7 20 5 5M12 20l3-15M16 20l5-15'],points:['Points','M4 3v17h17M8 16h.01M12 12h.01M16 8h.01M20 4h.01'],courbe:['Courbe','M4 3v17h17M5 18c8-1 11-6 14-14']};
+const vuesDe=n=>n<4?['table','cubes','bandes','fleches']:n<5?['table','cubes','bandes','fleches','points']:['table','cubes','bandes','fleches','points','courbe'];
+const OPS=n=>n===1?['+','-']:n===2?['+','-','*']:n<5?['+','-','*','/']:n===5?['+','-','*','/','r-']:['+','-','*','/','r-','r/','sq','exp'];
+const NOMOP={'+':'+','-':'−','*':'×','/':'÷','r-':'… − ▢','r/':'… ÷ ▢',sq:'▢ × ▢',exp:'…ˣ'};
+const DEPART={1:[['+',3]],2:[['*',2]],3:[['*',5]],4:[['*',3],['+',2]],5:[['*',3],['+',1]],6:[['*',2],['+',5]],7:[['*',2],['+',3]]};
+const copie=o=>o.map(q=>({...q}));
+const FORMES=[
+ {n:4,nom:'Monte',d:'M8 24 34 6',o:[['*',2],['+',1]],xs:[0,1,2,3,4,5]},
+ {n:4,nom:'Plate',d:'M8 13H34',o:[['*',0],['+',6]],xs:[0,1,2,3,4,5]},
+ {n:5,nom:'Descend',d:'M8 6 34 22',o:[['*',2],['r-',20]],xs:[0,2,4,6,8,10]},
+ {n:6,nom:'Carrés',d:'M8 25C20 25 28 18 34 5',o:[['sq',0]],xs:[0,1,2,3,4,5,6]},
+ {n:6,nom:'Double',d:'M8 24C24 23 31 18 34 4',o:[['exp',2]],xs:[0,1,2,3,4,5,6]},
+ {n:6,nom:'S’aplatit',d:'M9 4C11 19 20 23 35 24',o:[['r/',24]],xs:[1,2,3,4,6,8,10]}];
+const versOps=l=>l.map(([t,v])=>({t,v}));
+const chip=t=>`<span class="${t}">${S.lettres?t:'&nbsp;&nbsp;'}</span>`;
+const exprHtml=(o,n=S.niv)=>ecrire(o,n).map(j=>j.t==='x'?chip('x'):j.t==='xsup'?`<sup>${chip('x')}</sup>`:j.t==='sup'?`<sup>${j.v}</sup>`:j.v).join('');
 
-/* ---------- Règles de la machine ---------- */
-function genererRegle() {
-  var operateurs = ["+", "-", "*"];
-  var op = operateurs[Math.floor(Math.random() * operateurs.length)];
-  if (op === "*") {
-    etat.regle1 = { op: "*", val: Math.floor(Math.random() * 8) + 2 };
-  } else if (op === "+") {
-    etat.regle1 = { op: "+", val: Math.floor(Math.random() * 15) + 1 };
-  } else {
-    etat.regle1 = { op: "-", val: Math.floor(Math.random() * 15) + 1 };
-  }
-  if (etat.niveau === 2) {
-    etat.regle1 = { op: "*", val: Math.floor(Math.random() * 4) + 2 };
-    etat.regle2 = { op: Math.random() < 0.5 ? "+" : "-", val: Math.floor(Math.random() * 10) + 1 };
-  }
-}
-function appliquerOperation(valeur, op, num) {
-  if (op === "+") { return valeur + num; }
-  if (op === "-") { return valeur - num; }
-  if (op === "*") { return valeur * num; }
-  return valeur;
-}
-function calculerSortie(x) {
-  var y = appliquerOperation(x, etat.regle1.op, etat.regle1.val);
-  if (etat.niveau === 2) { y = appliquerOperation(y, etat.regle2.op, etat.regle2.val); }
-  return y;
-}
-function testerEquivalence(uOp1, uNum1, uOp2, uNum2) {
-  var essaisX = [-3, -1, 0, 1, 2, 3, 5, 7, 10, 12], i, x, rm, rj;
-  for (i = 0; i < essaisX.length; i++) {
-    x = essaisX[i];
-    rm = appliquerOperation(x, etat.regle1.op, etat.regle1.val);
-    rj = appliquerOperation(x, uOp1, uNum1);
-    if (etat.niveau === 2) {
-      rm = appliquerOperation(rm, etat.regle2.op, etat.regle2.val);
-      rj = appliquerOperation(rj, uOp2, uNum2);
-    }
-    if (rm !== rj) { return false; }
-  }
-  return true;
-}
-function motOp(op) {
-  if (op === "+") { return "additionner "; }
-  if (op === "-") { return "soustraire "; }
-  return "multiplier par ";
-}
-function phraseMachine() {
-  if (etat.niveau === 1) {
-    return motOp(etat.regle1.op) + etat.regle1.val;
-  }
-  return "multiplier par " + etat.regle1.val + ", puis " + motOp(etat.regle2.op) + etat.regle2.val;
-}
-function expressionAlgebrique() {
-  var txt = "";
-  if (etat.niveau === 1) {
-    if (etat.regle1.op === "*") { txt = "y = " + etat.regle1.val + " × x"; }
-    else if (etat.regle1.op === "+") { txt = "y = x + " + etat.regle1.val; }
-    else { txt = "y = x − " + etat.regle1.val; }
-  } else {
-    txt = "y = " + etat.regle1.val + " × x";
-    if (etat.regle2.op === "+") { txt = txt + " + " + etat.regle2.val; }
-    else { txt = txt + " − " + etat.regle2.val; }
-  }
-  return txt;
-}
+/* --- sons --- */
+let audio=null;
+function note(f,d=.1,q=0,type='sine',g=.12){if(!S.son)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const t=audio.currentTime+q,o=audio.createOscillator(),v=audio.createGain();o.type=type;o.frequency.setValueAtTime(f,t);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+.012);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(audio.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+const SON={goutte(){note(620,.1);note(930,.09,.05)},piston(){note(105,.2,0,'triangle',.3);note(300,.05,.02,'square',.03)},sort(){note(523,.12);note(784,.18,.09)},non(){note(210,.18,0,'triangle',.2);note(150,.26,.14,'triangle',.2)},oui(){[523,659,784,1047].forEach((f,i)=>note(f,.3,i*.11))}};
 
-/* ---------- Score et rangs ---------- */
-function rang(s) {
-  if (s >= 10) { return "Maître de la machine"; }
-  if (s >= 6) { return "As du raisonnement"; }
-  if (s >= 3) { return "Détective confirmé"; }
-  if (s >= 1) { return "Détective en herbe"; }
-  return "Apprenti";
+/* --- phrases --- */
+function dire(html){$('dit').innerHTML=html}
+const NB=n=>fmt(n);
+function constat(){ /* ce que la représentation fait voir */
+  if(S.alerte&&S.vue==='cubes')return S.alerte;
+  if(P.length<2)return P.length?'Fais entrer un autre nombre pour comparer.':'Choisis une boule jaune : elle entre dans la machine.';
+  const su=S.sel?`${NB(S.sel.x)} entre, ${NB(S.sel.y)} sort. `:'';
+  if(!connue())return su+{table:'Compare les sorties. Que se passe-t-il d’une colonne à l’autre?',cubes:'Qu’est-ce qui grandit? Qu’est-ce qui ne change pas?',bandes:'Les marches de l’escalier sont-elles toutes pareilles?',fleches:'Les flèches sont-elles parallèles, ou s’écartent-elles?',points:'Les points sont-ils alignés?',courbe:'Où la ligne toucherait-elle l’axe de gauche?'}[S.vue];
+  const L=lineaire(S.ops);if(!L){const o=S.ops[S.ops.length-1].t,seul=S.ops.length===1;
+    if(S.vue==='courbe'||S.vue==='points'){
+      if(S.croise&&S.traces.length)return croisement();
+      if(seul&&o==='exp'&&S.ops[0].v===2)return'À chaque pas, la sortie double. La courbe part doucement, puis s’envole.';
+      if(seul&&o==='sq')return'Ce n’est pas une droite : les bonds grandissent toujours (+1, +3, +5…).';
+      if(seul&&o==='r/')return'La courbe tombe vite, puis s’aplatit. Elle s’approche de 0 sans y toucher.';
+      return'Les points ne sont pas alignés : les bonds changent à chaque pas.'}
+    return'Attention : les bonds ne sont pas égaux. Cette suite n’est pas linéaire.'}
+  const{m,b}=L,bouge=m>0?`monte de ${NB(m)}`:m<0?`descend de ${NB(-m)}`:'ne bouge pas';
+  switch(S.vue){
+    case'table':return S.niv<3?`${su}La machine fait toujours la même chose : ${phrase(S.ops)}.`:`Quand l’entrée avance de 1, la sortie ${bouge}. C’est toujours pareil.`;
+    case'cubes':return m>0&&b>0&&Number.isInteger(m)&&Number.isInteger(b)?(m===1?`En bleu, ${NB(b)} ${b>1?'cubes ajoutés':'cube ajouté'} : ça ne change pas. Le reste, c’est le nombre entré.`:`En bleu, ${NB(b)} : ça ne change jamais. Chaque rangée au-dessus vaut ${NB(m)}.`):m>0&&b===0&&m!==1?`Chaque rangée vaut ${NB(m)}. Il y a autant de rangées que le nombre entré.`:`D’une tour à la suivante, la sortie ${bouge}.`;
+    case'bandes':return m?`Un escalier régulier : à chaque pas, la bande ${bouge}.`:'Les bandes sont toutes égales : la sortie ne dépend pas de l’entrée.';
+    case'fleches':return m===1?(b?`Les flèches sont parallèles : l’écart est toujours de ${NB(Math.abs(b))}.`:'Les flèches vont tout droit : la sortie est égale à l’entrée.'):m>1?'Les flèches s’écartent : plus le nombre est grand, plus il grandit.':m<0?'Les flèches se croisent : quand l’entrée monte, la sortie descend.':m===0?'Toutes les flèches arrivent au même endroit.':'Les flèches se rapprochent : la machine rétrécit les écarts.';
+    case'points':if(S.croise&&S.traces.length)return croisement();return S.sel?`Le point (${NB(S.sel.x)} ; ${NB(S.sel.y)}) : on avance à ${NB(S.sel.x)}, puis on va à ${NB(S.sel.y)}. Les points sont alignés.`:'Les points sont alignés : les bonds sont toujours égaux.';
+    case'courbe':if(S.croise&&S.traces.length)return croisement();if(S.mode==='situ'&&S.situ&&!S.situ.continu)return`On ne relie pas les points : on ne peut pas avoir 2,5 ${S.situ.x}.`;
+      return S.niv===7?`Taux constant : ${NB(m)}. Valeur initiale : ${NB(b)}.`:m?`La droite part de ${NB(b)}, puis ${bouge} à chaque pas.`:`La droite reste plate à ${NB(b)}.`}
 }
-function majScore() {
-  $("texteScore").textContent = String(etat.score);
-  $("texteRang").textContent = rang(etat.score);
-}
-function majEssais() {
-  $("texteEssais").textContent = String(etat.essais);
-}
+const croisement=()=>`Les deux règles donnent la même sortie au point (${NB(S.croise[0])} ; ${NB(S.croise[1])}).`;
+function redire(){dire(constat())}
+function redessiner(){S.croise=null;S.alerte='';placer();boutons()}
 
-/* ---------- Niveaux ---------- */
-function appliquerNiveau(n) {
-  $("btnNiveau1").setAttribute("aria-pressed", n === 1 ? "true" : "false");
-  $("btnNiveau2").setAttribute("aria-pressed", n === 2 ? "true" : "false");
-  if (n === 2) {
-    $("blocRegle2").removeAttribute("hidden");
-    $("connecteurRegle").removeAttribute("hidden");
-    $("noteExpert").removeAttribute("hidden");
-  } else {
-    $("blocRegle2").setAttribute("hidden", "");
-    $("connecteurRegle").setAttribute("hidden", "");
-    $("noteExpert").setAttribute("hidden", "");
-  }
-}
-function changerNiveau(n) {
-  etat.niveau = n;
-  appliquerNiveau(n);
-  nouvellePartie();
-}
+/* --- enseigne --- */
+function enseigner(){const X=[{t:'x'}],Y={t:'y'};let t;
+  if(!connue())t=S.lettres?[Y,{t:'s',v:' = ?'}]:[...X,{t:'s',v:'  ?  '},Y];
+  else if(S.mode==='rebours'&&S.cible)t=[...ecrire(S.ops,S.niv),{t:'s',v:` = ${fmt(S.cible.y)}`}];
+  else t=S.lettres?[Y,{t:'s',v:' = '},...ecrire(S.ops,S.niv)]:[...ecrire(S.ops,S.niv),{t:'s',v:' = '},Y];
+  reecrire(enseigne,t,C.nuit,.98,6.1)}
 
-/* ---------- Partie ---------- */
-function nouvellePartie() {
-  jeton++;
-  genererRegle();
-  etat.historique = [];
-  etat.donnees = [];
-  etat.essais = 0;
-  etat.resolu = false;
-  etat.astuces = 0;
-  dernierPoint = null;
-  enCours = false;
-  $("corpsTableau").innerHTML = "";
-  $("msgTableauVide").removeAttribute("hidden");
-  $("zoneGraphique").setAttribute("hidden", "");
-  $("ticketEntree").textContent = "?";
-  $("fenetreSortie").textContent = "?";
-  $("machineSvg").classList.remove("tourne");
-  $("entree").value = "";
-  $("num1").value = "";
-  $("num2").value = "";
-  $("noteEntree").textContent = "";
-  $("zoneAstuce").setAttribute("hidden", "");
-  $("zoneAstuce").textContent = "";
-  $("legendePoint").textContent = "";
-  $("btnLangue").setAttribute("hidden", "");
-  $("btnVerifier").disabled = false;
-  var msg = $("messageRegle");
-  msg.textContent = "La machine est prête. À toi de jouer !";
-  msg.className = "neutre";
-  majEssais();
-  try { $("entree").focus(); } catch (e) {}
-}
-function noteMachine(t) {
-  $("noteEntree").textContent = t;
-}
+/* --- changer la machine : les nombres déjà passés suivent la nouvelle règle --- */
+function machineChange(saut=true){
+  jeton++;file=[];occupe=false;moteur=0;menage();
+  batirMachine(S.ops,!connue(),saut);enseigner();
+  if(connue()&&P.length){for(const p of P.slice()){const r=passer(S.ops,p.x,S.niv);if(!('y'in r))oterPaire(p);else if(r.y!==p.y){p.y=r.y;reecrire(p.ty.e,fmt(p.y),'#ffffff',.74,1.06)}}if(S.sel&&!P.includes(S.sel))S.sel=null}
+  redessiner();redire()}
+function menage(){if(bouleSortie){vide(bouleSortie);M.remove(bouleSortie);bouleSortie=null}M.children.filter(o=>o.passagere).forEach(o=>{vide(o);M.remove(o)})}
+function viderTout(){P.slice().forEach(oterPaire);S.sel=null;S.traces=[]}
 
-/* ---------- Transformer ---------- */
-function nombreDepuis(t) {
-  if (t === null || t === undefined) { return NaN; }
-  return parseFloat(String(t).replace(",", ".").trim());
-}
-function majTicket() {
-  var v = $("entree").value;
-  $("ticketEntree").textContent = v === "" ? "?" : v;
-}
-function transformer() {
-  if (enCours) { return; }
-  var brut = $("entree").value;
-  if (String(brut).trim() === "") {
-    noteMachine("Écris d'abord un nombre dans l'entrée.");
-    return;
-  }
-  var x = nombreDepuis(brut);
-  if (isNaN(x)) {
-    noteMachine("Je n'ai pas reconnu ce nombre. Essaie encore.");
-    return;
-  }
-  if (x !== Math.round(x)) {
-    noteMachine("Choisis un nombre entier (sans virgule).");
-    return;
-  }
-  if (x < -30 || x > 30) {
-    noteMachine("Choisis un nombre entre −30 et 30.");
-    return;
-  }
-  var y = calculerSortie(x);
-  enCours = true;
-  var monJeton = jeton;
-  $("machineSvg").classList.add("tourne");
-  $("fenetreSortie").textContent = "···";
-  sonTic();
-  setTimeout(function () {
-    if (monJeton !== jeton) { return; }
-    $("machineSvg").classList.remove("tourne");
-    $("fenetreSortie").textContent = String(y);
-    sonResultat();
-    if (etat.historique.indexOf(x) === -1) {
-      etat.historique.push(x);
-      etat.donnees.push({ x: x, y: y });
-      dernierPoint = { x: x, y: y };
-      ajouterPoint();
-      noteMachine(x + " devient " + y + " !");
-    } else {
-      noteMachine(x + " donne encore " + y + ". Ce nombre est déjà dans le tableau.");
-    }
-    $("entree").value = "";
-    $("ticketEntree").textContent = "?";
-    try { $("entree").focus(); } catch (e) {}
-    enCours = false;
-  }, 700);
-}
-function ajouterPoint() {
-  etat.donnees.sort(function (a, b) { return a.x - b.x; });
-  rafraichirTableau();
-  $("zoneGraphique").removeAttribute("hidden");
-  dessinerGraphique();
-}
-function rafraichirTableau() {
-  var html = "", i, p;
-  for (i = 0; i < etat.donnees.length; i++) {
-    p = etat.donnees[i];
-    html = html + "<tr";
-    if (dernierPoint && p.x === dernierPoint.x && p.y === dernierPoint.y) {
-      html = html + " class=\"nouvelle-ligne\"";
-    }
-    html = html + "><td>" + p.x + "</td><td>" + p.y + "</td></tr>";
-  }
-  $("corpsTableau").innerHTML = html;
-  if (etat.donnees.length > 0) {
-    $("msgTableauVide").setAttribute("hidden", "");
-  } else {
-    $("msgTableauVide").removeAttribute("hidden");
-  }
-}
+/* --- lancer un nombre --- */
+function demander(x){
+  if(S.predire&&connue()===false||S.predire&&S.mode==='libre'){ouvrirPave(`Si ${fmt(x)} entre, qu’est-ce qui va sortir?`,p=>ajouter(x,p));return}
+  ajouter(x)}
+function ajouter(x,pred){file.push([x,pred]);if(!occupe)avancer()}
+async function avancer(){
+  if(!file.length){occupe=false;moteur=0;vit=1;peindre();return}
+  occupe=true;const j=jeton,[x,pred]=file.shift();vit=file.length>2?3.4:file.length?2.2:1;await traverser(x,pred,j);if(j===jeton)avancer()}
+async function traverser(x,pred,j){
+  const r=passer(S.ops,x,S.niv),b=boule(C.jaune);b.passagere=true;M.add(b);marquer(b,fmt(x),C.jaune);const fini=()=>j!==jeton;
+  b.position.set(-3.95,4.4,0);SON.goutte();moteur=1;reveil();
+  await anime(b,'position',V(-3.95,YT,0),.6,0,'in');if(fini())return;
+  await anime(b,'position',V(haltes[0],YT,0),.4,0,'out');if(fini())return;
+  for(let i=0;i<S.ops.length;i++){const m=modules[i];
+    await anime(b,'position',V(m.cx,YT,0),.34,i?.42:.12,'io');if(fini())return;
+    SON.piston();anime(m.pis,'position',V(0,-.42,0),.12,0,'in').then(()=>anime(m.pis,'position',V(0,0,0),.35,.05,'back'));
+    await anime(m.g,'scale',V(1.06,.92,1.04),.13);if(fini())return;anime(m.g,'scale',V(1,1,1),.4,0,'back');
+    if(r.bloque===i){SON.non();await pause(.2);if(fini())return;
+      await anime(b,'position',V(haltes[0],YT,0),.4,0,'out');await anime(b,'position',V(-3.95,YT,0),.25,0,'l');await anime(b,'position',V(-3.95,5.4,0),.5,0,'out');if(fini())return;
+      vide(b);M.remove(b);dire(r.raison);return}
+    const fin=i===S.ops.length-1;marquer(b,connue()||fin?fmt(r.pas[i+1]):'?',fin?C.rouge:C.orange);
+    await anime(b,'position',V(haltes[i+1],YT,0),.4,.05,'out');if(fini())return}
+  SON.sort();
+  const g=b.getWorldPosition(new THREE.Vector3()),cible=T.worldToLocal(g.clone());
+  vide(b);M.remove(b);
+  let p=P.find(q=>Math.abs(q.x-x)<1e-9);const deja=!!p;
+  if(!p)p=nouvellePaire(x,r.y,cible.clone().setZ(1.6));
+  if(!deja){p.ty.scale.setScalar(.7);if(P.length>14)oterPaire(P.find(q=>q!==p))}
+  S.sel=p;S.dessiner=false;redessiner();
+  if(S.mode==='rebours')return verdictRebours(x,r.y);
+  if(pred!==undefined){const ok=Math.abs(pred-r.y)<.005;ok?SON.oui():SON.non();dire(ok?`Ta prédiction était juste : ${fmt(x)} donne ${fmt(r.y)}.`:`Tu avais prédit ${fmt(pred)}, mais ${fmt(r.y)} est sorti. Qu’est-ce que ça change à ton idée?`);return}
+  dire(P.length>1&&!file.length?(S.vue==='table'||!connue()?constat():`${fmt(x)} entre, ${fmt(r.y)} sort. `+(S.vue==='points'?'':constat())):`${fmt(x)} entre, ${fmt(r.y)} sort.`)}
+function choisir(p){S.sel=p;SON.goutte();redessiner();dire(`${fmt(p.x)} entre, ${fmt(p.y)} sort.`+(S.vue==='points'||S.vue==='courbe'?` C’est le point (${fmt(p.x)} ; ${fmt(p.y)}).`:connue()&&S.ops.length>1?` ${passer(S.ops,p.x,S.niv).pas.map(fmt).join(' → ')}`:''))}
 
-/* ---------- Graphique SVG (aucune dépendance externe) ---------- */
-function arrondi(n) { return Math.round(n * 10) / 10; }
-function choisirPas(etendue) {
-  var candidats = [1, 2, 5, 10, 20, 25, 50, 100, 200], i;
-  for (i = 0; i < candidats.length; i++) {
-    if (etendue / candidats[i] <= 12) { return candidats[i]; }
-  }
-  return 500;
-}
-function dessinerGraphique() {
-  var L = 760, H = 430, M = 48, i, p;
-  var xs = [0], ys = [0];
-  for (i = 0; i < etat.donnees.length; i++) {
-    xs.push(etat.donnees[i].x);
-    ys.push(etat.donnees[i].y);
-  }
-  var xmin = Math.min.apply(null, xs), xmax = Math.max.apply(null, xs);
-  var ymin = Math.min.apply(null, ys), ymax = Math.max.apply(null, ys);
-  var pasX = choisirPas(xmax - xmin), pasY = choisirPas(ymax - ymin);
-  xmin = Math.floor(xmin / pasX) * pasX - pasX;
-  xmax = Math.ceil(xmax / pasX) * pasX + pasX;
-  ymin = Math.floor(ymin / pasY) * pasY - pasY;
-  ymax = Math.ceil(ymax / pasY) * pasY + pasY;
-  function X(x) { return M + (x - xmin) * (L - 2 * M) / (xmax - xmin); }
-  function Y(y) { return H - M - (y - ymin) * (H - 2 * M) / (ymax - ymin); }
-  var s = "<defs><clipPath id=\"clipZone\"><rect x=\"" + M + "\" y=\"" + M + "\" width=\"" + (L - 2 * M) + "\" height=\"" + (H - 2 * M) + "\"/></clipPath></defs>";
-  s = s + "<rect x=\"" + M + "\" y=\"" + M + "\" width=\"" + (L - 2 * M) + "\" height=\"" + (H - 2 * M) + "\" fill=\"#FFFFFF\"/>";
-  var gx, gy;
-  for (gx = xmin + pasX; gx < xmax; gx += pasX) {
-    s = s + "<line x1=\"" + arrondi(X(gx)) + "\" y1=\"" + M + "\" x2=\"" + arrondi(X(gx)) + "\" y2=\"" + (H - M) + "\" stroke=\"#DDE2F2\" stroke-width=\"1\"/>";
-  }
-  for (gy = ymin + pasY; gy < ymax; gy += pasY) {
-    s = s + "<line x1=\"" + M + "\" y1=\"" + arrondi(Y(gy)) + "\" x2=\"" + (L - M) + "\" y2=\"" + arrondi(Y(gy)) + "\" stroke=\"#DDE2F2\" stroke-width=\"1\"/>";
-  }
-  s = s + "<line x1=\"" + M + "\" y1=\"" + arrondi(Y(0)) + "\" x2=\"" + (L - M) + "\" y2=\"" + arrondi(Y(0)) + "\" stroke=\"#1C2A4A\" stroke-width=\"2\"/>";
-  s = s + "<line x1=\"" + arrondi(X(0)) + "\" y1=\"" + M + "\" x2=\"" + arrondi(X(0)) + "\" y2=\"" + (H - M) + "\" stroke=\"#1C2A4A\" stroke-width=\"2\"/>";
-  var ly = Math.min(Math.max(arrondi(Y(0)) + 17, M + 13), H - 6);
-  for (gx = xmin; gx <= xmax; gx += pasX) {
-    s = s + "<text x=\"" + arrondi(X(gx)) + "\" y=\"" + ly + "\" text-anchor=\"middle\" font-size=\"13\" fill=\"#7A7466\" font-family=\"Nunito, sans-serif\">" + gx + "</text>";
-  }
-  var ancreY = X(0) > M + 42;
-  for (gy = ymin; gy <= ymax; gy += pasY) {
-    if (gy !== 0) {
-      if (ancreY) {
-        s = s + "<text x=\"" + arrondi(X(0) - 7) + "\" y=\"" + (arrondi(Y(gy)) + 4) + "\" text-anchor=\"end\" font-size=\"13\" fill=\"#7A7466\" font-family=\"Nunito, sans-serif\">" + gy + "</text>";
-      } else {
-        s = s + "<text x=\"" + arrondi(X(0) + 7) + "\" y=\"" + (arrondi(Y(gy)) + 4) + "\" text-anchor=\"start\" font-size=\"13\" fill=\"#7A7466\" font-family=\"Nunito, sans-serif\">" + gy + "</text>";
-      }
-    }
-  }
-  var p1 = null, p2 = null;
-  for (i = 0; i < etat.donnees.length; i++) {
-    p = etat.donnees[i];
-    if (!p1) { p1 = p; }
-    else if (p.x !== p1.x) { p2 = p; break; }
-  }
-  if (p1 && p2) {
-    var m = (p2.y - p1.y) / (p2.x - p1.x);
-    var k = p1.y - m * p1.x;
-    s = s + "<line x1=\"" + arrondi(X(xmin)) + "\" y1=\"" + arrondi(Y(m * xmin + k)) + "\" x2=\"" + arrondi(X(xmax)) + "\" y2=\"" + arrondi(Y(m * xmax + k)) + "\" stroke=\"#D9480F\" stroke-width=\"2.5\" stroke-dasharray=\"7 6\" opacity=\"0.8\" clip-path=\"url(#clipZone)\"/>";
-  }
-  for (i = 0; i < etat.donnees.length; i++) {
-    p = etat.donnees[i];
-    var estDernier = !!dernierPoint && p.x === dernierPoint.x && p.y === dernierPoint.y;
-    s = s + "<circle cx=\"" + arrondi(X(p.x)) + "\" cy=\"" + arrondi(Y(p.y)) + "\" r=\"" + (estDernier ? 8 : 6.5) + "\" fill=\"#D9480F\" stroke=\"#FFFFFF\" stroke-width=\"2\"/>";
-  }
-  if (dernierPoint) {
-    var etx = arrondi(X(dernierPoint.x));
-    var ety = arrondi(Y(dernierPoint.y)) - 14;
-    if (ety < M + 12) { ety = arrondi(Y(dernierPoint.y)) + 24; }
-    etx = Math.max(M + 34, Math.min(L - M - 34, etx));
-    s = s + "<text x=\"" + etx + "\" y=\"" + ety + "\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"800\" fill=\"#9A3412\" font-family=\"Nunito, sans-serif\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"4\">(" + dernierPoint.x + " ; " + dernierPoint.y + ")</text>";
-  }
-  s = s + "<text x=\"" + (L - M) + "\" y=\"" + Math.max(ly - 17, M + 12) + "\" text-anchor=\"end\" font-size=\"15\" font-weight=\"800\" fill=\"#1C2A4A\" font-family=\"Fredoka, sans-serif\">x</text>";
-  s = s + "<text x=\"" + Math.min(arrondi(X(0)) + 5, M + 10) + "\" y=\"" + (M - 12) + "\" font-size=\"15\" font-weight=\"800\" fill=\"#1C2A4A\" font-family=\"Fredoka, sans-serif\">y</text>";
-  $("graphique").innerHTML = s;
-  var leg = "";
-  if (dernierPoint) {
-    leg = "Dernier point : (" + dernierPoint.x + " ; " + dernierPoint.y + ")";
-    if (etat.donnees.length >= 2) { leg = leg + " — tous les points sont alignés !"; }
-  }
-  $("legendePoint").textContent = leg;
-}
+/* --- pavé de nombres --- */
+let quandPave=null;
+function ouvrirPave(titre,f){$('titrePave').textContent=titre;$('saisie').value='';quandPave=f;
+  const t=['7','8','9','4','5','6','1','2','3'];t.push(S.niv>=6?'±':'C','0',S.niv>=5?',':'←');
+  $('pave').innerHTML=t.map(k=>`<button data-k="${k}">${k}</button>`).join('')+'<button class="va" data-k="ok">Lancer</button>';$('dlgPave').showModal();$('saisie').focus()}
+function touche(k){const s=$('saisie');if(k==='ok'){const n=parseFloat(s.value.replace(',','.').replace('−','-').replace(/\s/g,''));
+    const mauvais=isNaN(n)||(S.niv<5&&!Number.isInteger(n))||(S.niv<6&&n<0)||Math.abs(n)>(S.niv<3?100:10000);if(mauvais){s.value='';s.placeholder=S.niv<5?'nombre entier':'nombre';SON.non();return}
+    $('dlgPave').close();quandPave(arr(Math.round(n*1000)/1000));return}
+  if(k==='C')s.value='';else if(k==='←')s.value=s.value.slice(0,-1);else if(k==='±')s.value=s.value.startsWith('−')?s.value.slice(1):'−'+s.value;else if(s.value.length<7)s.value+=k}
+$('pave').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)touche(b.dataset.k)});
+$('saisie').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();touche('ok')}});
 
-/* ---------- Astuces progressives ---------- */
-function afficherAstuce(prof) {
-  var t = "";
-  if (prof <= 1) {
-    t = "Teste des nombres qui se suivent : 0, puis 1, puis 2. Compare les sorties dans le tableau !";
-  } else if (prof === 2) {
-    if (etat.niveau === 1) {
-      if (etat.regle1.op === "*") {
-        t = "Regarde le graphique : la ligne monte-t-elle très vite ? Pense à la multiplication. Et que donne la machine quand tu entres 1 ?";
-      } else {
-        t = "Compare l'entrée et la sortie : la différence entre les deux reste-t-elle toujours la même ? Pense addition ou soustraction.";
-      }
-    } else {
-      t = "Entre 0 dans la machine : la sortie obtenue est l'indice de la règle 2 ! Puis entre 1 et regarde l'écart avec 0 : c'est le multiplicateur.";
-    }
-  } else {
-    if (etat.niveau === 1) {
-      if (etat.regle1.op === "*") {
-        t = "Cette machine multiplie ! La sortie quand tu entres 1 est exactement le multiplicateur.";
-      } else {
-        t = "Cette machine additionne ou soustrait toujours le même nombre. La sortie quand tu entres 0 révèle ce nombre !";
-      }
-    } else {
-      t = "La machine multiplie d'abord, puis additionne ou soustrait. Sortie pour 0 = règle 2. Sortie pour 1 moins sortie pour 0 = multiplicateur.";
-    }
-  }
-  $("zoneAstuce").textContent = t;
-  $("zoneAstuce").removeAttribute("hidden");
-}
-function afficherAstuceBouton() {
-  etat.astuces = Math.min(etat.astuces + 1, 3);
-  afficherAstuce(etat.astuces);
-}
+/* --- modes --- */
+function changerMode(m){S.mode=m;demarrer()}
+function demarrer(){
+  jeton++;file=[];occupe=false;moteur=0;vit=1;menage();viderTout();S.lettres=S.niv>=4;S.cible=null;S.situ=null;S.trouve=false;S.indice=0;S.predire=false;S.croise=null;
+  textes.forEach(t=>t.dispose());textes.clear();
+  if(!vuesDe(S.niv).includes(S.vue))S.vue='table';
+  if(S.mode==='libre')S.ops=versOps(DEPART[S.niv]);
+  if(S.mode==='enquete'){S.ops=regleSecrete(S.niv);S.essai=S.ops.map((o,i)=>({t:i?'+':OPS(S.niv).includes('*')?'*':'+',v:1}))}
+  if(S.mode==='rebours')nouveauRebours(true);
+  if(S.mode==='situ')prendreSitu();
+  batirMachine(S.ops,!connue(),true);enseigner();redessiner();mission();regle();boules();
+  if(S.mode==='rebours'){montrerCible();dire('La sortie est connue. Quel nombre jaune faut-il faire entrer?')}
+  else if(S.mode==='enquete')dire('La règle est cachée. Fais entrer des nombres et observe.');
+  else if(S.mode==='situ')dire('Construis la machine qui va avec la situation, puis fais entrer des nombres.');
+  else redire()}
+function nouveauRebours(){let o,x,y,n=0;do{o=regleSecrete(S.niv,true);x=h(S.niv<4?2:3,S.niv<4?9:12);y=brut(o,x)}while((!('y'in passer(o,x,S.niv))||o.some(q=>q.v===0))&&n++<80);S.ops=o;S.cible={x,y}}
+function montrerCible(){const b=boule(C.rouge);marquer(b,fmt(S.cible.y),C.rouge);b.position.set(5.35,YT,1);b.scale.setScalar(.01);M.add(b);bouleSortie=b;anime(b,'scale',V(1.5,1.5,1.5),.6,.3,'back')}
+function verdictRebours(x,y){const c=S.cible;if(Math.abs(y-c.y)<1e-6){S.reussi=true;SON.oui();fete();dire(`Oui! ${fmt(x)} entre et ${fmt(y)} sort. Tu as trouvé le nombre de départ.`)}
+  else{dire(`${fmt(x)} donne ${fmt(y)}. On cherche ${fmt(c.y)} : c’est ${y<c.y?'trop petit':'trop grand'}.`)}}
+async function reculer(){if(occupe||!S.cible)return;occupe=true;const j=jeton,c=S.cible,l=[];if(bouleSortie){vide(bouleSortie);M.remove(bouleSortie);bouleSortie=null}
+  const b=boule(C.rouge);b.passagere=true;M.add(b);marquer(b,fmt(c.y),C.rouge);b.position.set(5.35,YT,.6);let v=c.y;moteur=1;reveil();
+  await anime(b,'position',V(3,YT,0),.6,.3,'io');
+  for(let i=S.ops.length-1;i>=0;i--){if(j!==jeton)return;const o=S.ops[i],m=modules[i],[n,t]=INV[o.t](o.v,v);await anime(b,'position',V(m.cx,YT,0),.6,.5,'io');if(j!==jeton)return;SON.piston();anime(m.g,'scale',V(1.06,.92,1.04),.13).then(()=>anime(m.g,'scale',V(1,1,1),.4,0,'back'));v=arr(n);l.push(`${t} = ${fmt(v)}`);dire(`On défait la dernière étape d’abord. <strong>${l.join(', puis ')}</strong>`);marquer(b,fmt(v),i?C.orange:C.jaune);await anime(b,'position',V(haltes[i],YT,0),.7,.2,'out')}
+  if(j!==jeton)return;moteur=0;occupe=false;SON.sort();peindre()}
+function prendreSitu(){const l=SITU.filter(s=>s.n===S.niv),i=(S.iSitu[S.niv]||0)%l.length;S.situ=l[i];S.ops=[{t:'+',v:0}];S.traces=S.situ.trace?[copie(S.situ.trace)]:[]}
+function fete(){if(calme)return;const g=new THREE.Group();g.passagere=true;M.add(g);const cs=[C.jaune,C.rouge,C.cobalt,C.vert];for(let i=0;i<34;i++){const o=objet(gPoint,cs[i%4],3.6,YT,.4);o.scale.setScalar(.8);g.add(o);const a=Math.random()*2.4-.5,d=3+Math.random()*5;anime(o,'position',V(3.6+Math.cos(a)*d*.8,YT+Math.sin(a)*d,1+Math.random()*3),1.1,0,'out');anime(o,'scale',V(.001,.001,.001),.5,.8,'in')}setTimeout(()=>{M.remove(g);peindre()},1700)}
 
-/* ---------- Vérification ---------- */
-function secouer(el) {
-  el.classList.remove("secousse");
-  void el.offsetWidth;
-  el.classList.add("secousse");
-  setTimeout(function () { el.classList.remove("secousse"); }, 450);
+/* --- vérifier la règle proposée : on la confronte aux essais, sans vendre la réponse --- */
+function verifier(){
+  if(!P.length){dire('Fais d’abord entrer quelques nombres. Il faut des preuves!');return}
+  const e=S.essai,faux=P.find(p=>{const y=brut(e,p.x);return y===null||Math.abs(y-p.y)>1e-4});
+  if(faux){SON.non();const y=brut(e,faux.x);S.sel=faux;redessiner();dire(`Avec ta règle, ${fmt(faux.x)} donnerait <strong>${y===null?'rien':fmt(y)}</strong>. La machine a sorti <strong>${fmt(faux.y)}</strong>. Cherche encore.`);return}
+  if(P.length<2||!equivalentes(e,S.ops)){SON.non();dire(P.length<2?'Ta règle marche pour ton seul essai. Est-ce assez pour être sûr? Teste un autre nombre.':'Ta règle marche pour tous tes essais, mais elle va échouer ailleurs. Teste un nombre plus grand.');return}
+  SON.oui();const autre=!e.every((o,i)=>o.t===S.ops[i].t&&o.v===S.ops[i].v);S.trouve=true;batirMachine(S.ops,false,true);enseigner();fete();S.dessiner=true;redessiner();mission();regle();
+  dire(autre?`Trouvé! Ta règle ${exprHtml(e)} et celle de la machine, ${exprHtml(S.ops)}, donnent toujours la même sortie.`:`Trouvé! La règle : ${phrase(S.ops)}.`)}
+function indice(){S.indice++;const o=S.ops,m2=o.length>1,l=[ 'Essaie des nombres qui se suivent, comme 1, 2, 3, puis appuie sur « Bonds ».',
+   S.niv<4?'Compare ce qui entre et ce qui sort. Est-ce plus grand ou plus petit? De combien?':'Fais entrer 0, puis 1. De combien la sortie change-t-elle?',
+   lineaire(o)?(m2?'Si les bonds sont égaux, leur taille te dit par combien la machine multiplie.':'Regarde les flèches : parallèles, la machine ajoute ou enlève; en éventail, elle multiplie.'):'Les bonds ne sont pas égaux. Un nombre pourrait être multiplié par lui-même, ou doubler à chaque pas.'];
+  dire(l[(S.indice-1)%3])}
+function verifierSitu(){const ok=equivalentes(S.ops,S.situ.ops);ok?SON.oui():SON.non();if(ok){S.trouve=true;fete();dire(`Oui, ta machine décrit bien la situation : ${phrase(S.ops)}.`);mission()}
+  else{const x=S.niv<3?4:3,y=brut(S.ops,x);dire(`Pas encore. Avec ta machine, ${fmt(x)} ${S.situ.x} donnerait ${y===null?'rien':fmt(y)} ${S.situ.y}. Est-ce logique?`)}}
+
+/* --- panneaux --- */
+function mission(){const m=$('mission'),b=(id,t,f='')=>`<button data-m="${id}" class="${f}">${t}</button>`;let t='';m.hidden=false;
+  if(S.mode==='libre'){const f=FORMES.filter(q=>q.n<=S.niv);
+    t=S.niv<4?`<p>Change la règle. Regarde ce qui se passe avec les nombres déjà sortis.</p>${b('six','Faire entrer 1 à 6')}${b('predire',S.predire?'Prédire : oui':'Prédire : non')}`
+      :`<div class="formes">${f.map((q,i)=>`<button data-f="${i}"><svg viewBox="0 0 38 30" aria-hidden="true"><path class="a" d="M5 3v24h31"/><path d="${q.d}"/></svg>${q.nom}</button>`).join('')}</div>${b('six','Faire entrer 1 à 6')}${b('predire',S.predire?'Prédire : oui':'Prédire : non')}`}
+  if(S.mode==='enquete')t=S.trouve?`<p>La machine est ouverte. ${S.lettres?`${chip('y')} = `:''}${exprHtml(S.ops)}${S.lettres?'':` = ${chip('y')}`}</p>${b('nouv','Nouvelle machine','fort')}`:`<p>Que fait cette machine en secret?</p>${b('predire',S.predire?'Prédire : oui':'Prédire : non')}${b('indice','Indice')}${b('ouvrir','Ouvrir la machine')}${b('nouv','Nouvelle machine','fort')}`;
+  if(S.mode==='rebours')t=`<p>${fmt(S.cible.y)} vient de sortir. Quel nombre est entré?</p>${b('reculer','Faire reculer la machine')}${b('nouv','Autre défi','fort')}`;
+  if(S.mode==='situ')t=`<p>${S.situ.d}</p>${b('verif','Vérifier ma machine','fort')}${b('montrer','Montrer une machine')}${b('question','Question')}${b('suiv','Autre situation')}`;
+  m.innerHTML=t}
+$('mission').addEventListener('click',e=>{const f=e.target.closest('[data-f]'),q=e.target.closest('[data-m]');
+  if(f){const o=FORMES.filter(q=>q.n<=S.niv)[+f.dataset.f];viderTout();S.ops=versOps(o.o);if(S.niv>=5)S.vue='courbe';else S.vue='points';S.dessiner=true;machineChange();regle();
+    o.xs.forEach(x=>{const r=passer(S.ops,x,S.niv);if('y'in r)nouvellePaire(x,r.y,V(-7,0,1))});S.dessiner=true;redessiner();S.dessiner=false;SON.sort();redire();return}
+  if(!q)return;const k=q.dataset.m;
+  if(k==='six')[1,2,3,4,5,6].forEach(x=>ajouter(x));
+  if(k==='predire'){S.predire=!S.predire;mission();dire(S.predire?'Choisis une boule. Tu diras ta prédiction avant qu’elle passe.':constat())}
+  if(k==='nouv'){S.reussi=false;demarrer()}
+  if(k==='indice')indice();
+  if(k==='ouvrir'){S.trouve=true;batirMachine(S.ops,false,true);enseigner();S.dessiner=true;redessiner();S.dessiner=false;mission();regle();dire(`La règle : ${phrase(S.ops)}.`)}
+  if(k==='reculer')reculer();
+  if(k==='verif')verifierSitu();
+  if(k==='montrer'){S.ops=copie(S.situ.ops);machineChange();regle();dire(`Une machine possible : ${phrase(S.ops)}.`)}
+  if(k==='question')dire(`${S.situ.q} <button class="lien" id="rep">Voir une réponse</button>`);
+  if(k==='suiv'){S.iSitu[S.niv]=(S.iSitu[S.niv]||0)+1;demarrer()}});
+$('dit').addEventListener('click',e=>{if(e.target.id==='rep')dire(S.situ.r)});
+
+function regle(){const l=$('regle'),ed=S.mode==='enquete'&&!S.trouve?S.essai:S.ops,fixe=S.mode==='rebours'||(S.mode==='enquete'&&S.trouve);
+  if(fixe){l.innerHTML=`<b>Règle</b><span style="font-size:23px;font-weight:700">${exprHtml(S.ops)}</span><span>${phrase(S.ops)}</span>`;return}
+  const pasV=S.niv>=5?.5:1;
+  l.innerHTML=`<b>${S.mode==='enquete'?'Ma règle':'Règle'}</b>`+ed.map((o,i)=>`${i?'<span>puis</span>':''}<span class="etape" data-i="${i}"><select class="${o.t.length>1?'large':''}" id="op${i}" aria-label="Opération ${i+1}">${OPS(S.niv).map(t=>`<option value="${t}"${t===o.t?' selected':''}>${NOMOP[t]}</option>`).join('')}</select>${o.t==='sq'?'':`<button data-d="-1" aria-label="Moins">−</button><input id="val${i}" inputmode="decimal" autocomplete="off" value="${fmt(o.v)}" aria-label="Nombre de l’opération ${i+1}"><button data-d="1" aria-label="Plus">+</button>`}${i&&S.mode!=='enquete'?'<button id="moinsOp" aria-label="Enlever cette étape" title="Enlever cette étape">×</button>':''}</span>`).join('')
+   +(S.mode==='enquete'?'<button class="fort2" id="verifier">Vérifier</button>':S.niv>=4?(ed.length<2?'<button class="lien" id="plusOp">+ étape</button>':''):'')}
+function borne(o,v){v=Math.round(v*100)/100;const max=S.niv===1?20:S.niv===2?50:o.t==='exp'?5:500;if(o.t==='exp')v=Math.max(1,v);if(o.t==='/')v=Math.max(S.niv<7?1:-max,v);if(S.niv<7)v=Math.max(0,v);return Math.min(max,Math.max(-max,v))}
+function apresRegle(){S.trouve=S.mode==='situ'?false:S.trouve;if(S.mode!=='enquete'){S.dessiner=false;machineChange(false)}}
+$('regle').addEventListener('click',e=>{const d=e.target.closest('[data-d]');const ed=S.mode==='enquete'?S.essai:S.ops;
+  if(d){const i=+d.closest('.etape').dataset.i,o=ed[i];o.v=borne(o,o.v+ +d.dataset.d);$('val'+i).value=fmt(o.v);note(300+Math.min(40,Math.abs(o.v))*16,.07);apresRegle()}
+  if(e.target.id==='verifier')verifier();
+  if(e.target.id==='plusOp'){S.ops.push({t:'+',v:1});machineChange();regle()}
+  if(e.target.id==='moinsOp'){S.ops.pop();machineChange();regle()}});
+$('regle').addEventListener('change',e=>{const c=e.target.closest('.etape');if(!c)return;const o=(S.mode==='enquete'?S.essai:S.ops)[+c.dataset.i];
+  if(e.target.tagName==='SELECT'){o.t=e.target.value;if(o.t==='exp'&&!(o.v>=2&&o.v<=5))o.v=2;if(o.t==='/'&&!o.v)o.v=2;if(o.t[0]==='r'&&o.v<5)o.v=20;regle()}
+  else{const v=parseFloat(e.target.value.replace(',','.').replace('−','-').replace(/\s/g,''));if(!isNaN(v))o.v=borne(o,S.niv<5?Math.round(v):v);e.target.value=fmt(o.v)}
+  apresRegle()});
+function boules(){const l=S.niv===7?[-3,-2,-1,0,1,2,3,4,5,6]:S.niv===6?[-1,0,1,2,3,4,5,6,8,10]:[0,1,2,3,4,5,6,7,8,9,10];$('boules').innerHTML=l.map(n=>`<button data-n="${n}" aria-label="Faire entrer ${fmt(n)}">${fmt(n)}</button>`).join('')+'<button class="lien" style="background:#fff;border:2px solid var(--cobalt);border-radius:12px;width:auto;padding:0 12px;font-size:17px;font-weight:600" data-n="autre">Autre</button>'}
+$('boules').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;if(b.dataset.n==='autre')ouvrirPave('Quel nombre fais-tu entrer?',n=>S.predire?setTimeout(()=>demander(n),60):ajouter(n));else demander(+b.dataset.n)});
+function boutons(){
+  $('vues').innerHTML=vuesDe(S.niv).map(v=>`<button data-v="${v}" aria-pressed="${v===S.vue}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${VUES[v][1]}"/></svg>${VUES[v][0]}</button>`).join('');
+  $('bonds').setAttribute('aria-pressed',S.bonds);$('bonds').hidden=S.vue==='fleches';
+  $('garder').hidden=!(S.niv>=4&&connue()&&(S.vue==='points'||S.vue==='courbe')&&S.mode==='libre');$('garder').textContent=S.traces.length>=3?'Effacer':'Garder'}
+$('vues').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;S.vue=b.dataset.v;S.dessiner=S.vue==='courbe';note(440,.06);redessiner();S.dessiner=false;redire();const n=$('vues').querySelector(`[data-v=${S.vue}]`);n&&n.focus({preventScroll:true})});
+$('bonds').onclick=()=>{S.bonds=!S.bonds;redessiner();if(S.bonds&&!P.some((p,i)=>i&&Math.abs(p.x-P[i-1].x-1)<1e-6))dire('Pour voir les bonds, fais entrer des nombres qui se suivent, comme 2 puis 3.');else redire()};
+$('garder').onclick=()=>{if(S.traces.length>=3)S.traces=[];else S.traces.push(copie(S.ops));redessiner();dire(S.traces.length?'La trace reste au tableau. Change la règle et compare les deux.':'Les traces sont effacées.')};
+$('vider').onclick=()=>{jeton++;file=[];occupe=false;moteur=0;vit=1;M.children.filter(o=>o.passagere).forEach(o=>{vide(o);M.remove(o)});const t=S.mode==='situ'?S.traces:[];viderTout();S.traces=t;redessiner();redire()};
+$('agrandir').onclick=()=>{gros=!gros;$('agrandir').setAttribute('aria-pressed',gros);cadrer()};
+$('modes').innerHTML=MODES.map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('');
+$('annees').insertAdjacentHTML('beforeend',[1,2,3,4,5,6,7].map(n=>`<button data-a="${n}" aria-label="${n===1?'1re':n+'e'} année">${n}</button>`).join(''));
+function entete(){document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.mode));document.querySelectorAll('#annees button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.a===S.niv))}
+$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){changerMode(b.dataset.k);entete()}});
+$('annees').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){S.niv=+b.dataset.a;mem.ecrire('niv',S.niv);demarrer();entete()}});
+$('son').onclick=()=>{S.son=!S.son;$('son').setAttribute('aria-pressed',S.son);SON.goutte()};
+$('lire').onclick=()=>{if(!window.speechSynthesis)return;speechSynthesis.cancel();const d=$('dit').cloneNode(true);d.querySelectorAll('button').forEach(b=>b.remove());const u=new SpeechSynthesisUtterance(d.textContent.replace(/−/g,' moins ').replace(/▢/g,' '));u.lang='fr-CA';u.rate=.92;const v=speechSynthesis.getVoices().find(q=>q.lang==='fr-CA')||speechSynthesis.getVoices().find(q=>q.lang.startsWith('fr'));if(v)u.voice=v;speechSynthesis.speak(u)};
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-ferme]'))d.close()}));
+function tableauAccessible(){$('tabacc').tBodies[0].innerHTML=[['Entrée','x'],['Sortie','y']].map(([n,k])=>`<tr><th>${n}</th>${P.map(p=>`<td>${fmt(p[k])}</td>`).join('')}</tr>`).join('')}
+
+/* --- enseignant --- */
+const PROF={
+ 1:['C1.3 (déterminer et utiliser les règles), C1.4 (relations entre des nombres jusqu’à 50), C2.1 (ce qui change et ce qui reste pareil).','Une seule opération : + ou −. Pas de lettres : une case jaune pour l’entrée, une case rouge pour la sortie. Commencer avec les cubes, puis le tableau.','Qu’est-ce qui change? Qu’est-ce qui reste toujours pareil?'],
+ 2:['C1.2 et C1.3 (représenter des suites et trouver la règle), C1.4 (nombres jusqu’à 100), C2.1 (des symboles comme variables), B2.5 (groupes égaux).','On ajoute la multiplication, vue comme des groupes égaux. Dans les flèches, + donne des lignes parallèles et × donne un éventail.','Comment sais-tu que la machine ajoute, plutôt que de multiplier?'],
+ 3:['C1.2 (tables de valeurs), C1.3 (termes manquants), C2.1 (variables), B2.2 (faits de 2, 5 et 10).','La table de valeurs est nommée au programme dès la 3e année. On ajoute la division : la machine refuse les partages avec un reste.','Quels nombres cette machine ne peut-elle jamais sortir?'],
+ 4:['C1.2 (tables de valeurs et représentations graphiques, et les liens entre elles), C1.3 (règles et prédictions), C2.1 (symboles comme variables), E1.2 (premier quadrant du plan).','Deux opérations et les lettres x et y. Les points apparaissent sur le plan. Dans les cubes, le bleu montre la partie qui ne change jamais.','Où voit-on le « + 2 » dans les cubes? et dans les points?'],
+ 5:['C1.1 et C1.2 (suites croissantes et décroissantes, tables et graphiques), C1.4 (nombres décimaux), C2.2 (évaluer des expressions), C2.3 (équations, avec « À rebours »), E1.4 (plan et échelles).','On trace la courbe et on ajoute les suites décroissantes et les décimaux. Dans les situations, on se demande si on a le droit de relier les points.','Que vaut la sortie quand x = 0? Où le vois-tu?'],
+ 6:['C1.1 (déterminer quelles suites croissantes sont linéaires), C1.2 (expressions, équations et graphiques de suites linéaires), C1.3 (valeurs inconnues), C2.2 et C2.3, C2.1 et D1.1 pour prolonger.','Écriture algébrique abrégée (2x), entrées négatives, carrés, doublement et partage. Les courbes servent à reconnaître ce qui n’est pas linéaire.','Avec les bonds seulement, sans regarder le graphique, peux-tu dire si c’est une droite?'],
+ 7:['C1.1 (comparer des suites linéaires par leur taux constant et leur valeur initiale), puis tables, graphiques, expressions et équations. Formulation résumée : à valider dans le programme-cadre de 7e avant de l’inscrire dans une planification.','Multiplicateurs négatifs, quatre quadrants et comparaison de règles : on garde la trace d’une règle, on change la machine, et le croisement s’affiche.','Deux règles ont le même taux constant. Que peut-on dire de leurs droites?']};
+$('prof').onclick=()=>{const p=PROF[S.niv],a=S.niv===1?'1re':S.niv+'e';$('contenuProf').innerHTML=`<button class="lien ferme" data-ferme>Fermer</button><h2>${a} année : repères</h2>
+<h3>Programme de mathématiques de l’Ontario (2020)</h3><p>${p[0]}</p><h3>Ce que la machine montre à cette année</h3><p>${p[1]}</p><h3>Question à poser</h3><p>${p[2]}</p>
+<h3>Un déroulement de 15 minutes</h3><ul><li><strong>Je fais.</strong> Construire : une règle, six nombres, puis passer du tableau aux cubes et aux bandes en pensant à voix haute.</li><li><strong>Nous faisons.</strong> Enquêter, avec « Prédire : oui ». Les élèves écrivent leur prédiction avant chaque boule.</li><li><strong>Tu fais.</strong> En équipe, sur papier, les élèves inventent une règle secrète, donnent trois paires et échangent leur défi.</li></ul>
+<h3>Bon à savoir</h3><ul><li>En mode Enquêter, la vérification compare la règle de l’élève à ses propres essais. Une seule preuve ne suffit pas.</li><li>Quand on change la règle en mode Construire, les nombres déjà passés se déplacent : on voit l’effet sur le tableau et sur le diagramme.</li><li>L’icône d’imprimante offre une fiche recto verso, un jeu d’équipe, un problème et un billet de sortie, avec corrigés. « Autres nombres » crée une nouvelle version.</li><li>On touche une paire pour la mettre en évidence. On glisse la scène pour la tourner.</li></ul><p>Outil conçu par M. Rodrigue Oligny, EAO</p>`;$('dlgProf').showModal()};
+
+/* --- départ --- */
+new ResizeObserver(()=>cadrer(true)).observe(hote);
+const chaud=window.claude&&window.claude.hot;
+function depart(d){
+  const n=+(d&&d.niv||mem.lire('niv'));if(n>=1&&n<=7)S.niv=n;if(d&&d.mode)S.mode=d.mode;
+  demarrer();entete();cadrer(true);
+  if(d&&d.ops&&S.mode!=='rebours'){S.ops=d.ops;S.vue=d.vue||'table';if(d.essai)S.essai=d.essai;machineChange(false);regle()}
+  if(S.mode==='libre'||d)((d&&d.xs)||[1,2,3,4]).forEach(x=>{const r=passer(S.ops,x,S.niv);if('y'in r&&S.mode!=='rebours')nouvellePaire(x,r.y,V(-7,0,1))});
+  redessiner();if(S.mode==='libre')redire()}
+if(chaud&&chaud.snapshot)chaud.snapshot(()=>({niv:S.niv,mode:S.mode,ops:S.ops,essai:S.essai,vue:S.vue,xs:P.map(p=>p.x)}));
+const police=document.fonts?Promise.race([document.fonts.load('700 40px Lexend','x▢3'),new Promise(r=>setTimeout(r,2500))]).catch(()=>0):Promise.resolve();
+police.then(()=>{if(chaud&&chaud.ready)chaud.ready(depart);else depart(chaud&&chaud.data)});
+/* ===== 7. Les activités à imprimer ===== */
+const CODES={1:'C1.3, C1.4, C2.1',2:'C1.2, C1.3, C1.4, C2.1',3:'C1.2, C1.3, C2.1',4:'C1.2, C1.3, C2.1, E1.2',5:'C1.2, C1.3, C2.2, C2.3, E1.4',6:'C1.1, C1.2, C1.3, C2.2, C2.3',7:'Suites linéaires, équations'};
+const ordinal=n=>n===1?'1re':n+'e';
+const pExpr=(o,n)=>ecrire(o,n).map(j=>j.t==='x'?'<i class="lx" style="font-style:normal">x</i>':j.t==='xsup'?'<sup>x</sup>':j.t==='sup'?`<sup>${j.v}</sup>`:j.v).join('');
+const pRegle=(o,n)=>n<4?face(o[0]):`<i class="ly" style="font-style:normal">y</i> = ${pExpr(o,n)}`;
+/* Machine au trait. boites : textes des opérations ('' = vide); ent/sor : nombres sur les étiquettes */
+function pMachine(boites,larg,ent='',sor=''){
+  const k=boites.length,w=k>1?92:130,e=k>1?28:0,x0=112+(k>1?0:26),t=k*w+(k-1)*e,f='font-family="Lexend,Trebuchet MS,sans-serif" text-anchor="middle" fill="#14235F"';
+  return`<svg class="dessin" width="${larg}" viewBox="0 0 440 168" fill="none" stroke="#14235F" stroke-width="3" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 22h76L66 58v30h${x0-66}M34 58v62h${x0-34}M12 22l22 36h32" fill="#fff"/><path d="M14 24h72L65 57H35z" fill="#FFE08A"/>
+${k>1?`<path d="M${x0+w} 88h${e}M${x0+w} 120h${e}"/>`:''}
+${boites.map((b,i)=>{const x=x0+i*(w+e);return`<path d="M${x+w/2} 40V24M${x+w/2-15} 24h30" stroke-width="5"/><rect x="${x}" y="40" width="${w}" height="104" rx="12" fill="#fff"/><path d="M${x} 60h${w}"/><text x="${x+w/2}" y="113" font-size="${b.length>6?18:b.length>4?21:33}" font-weight="700" stroke="none" ${f}>${b}</text>`}).join('')}
+<path d="M${x0+t} 88h22l30-26v84l-30-26h-22" fill="#FFD9D0"/><path d="M92 144H${x0+t+20}v14H92z" fill="#DDE4FA"/>
+${ent!==''?`<text x="50" y="17" font-size="22" font-weight="700" stroke="none" ${f}>${ent}</text>`:''}${sor!==''?`<text x="${x0+t+76}" y="113" font-size="28" font-weight="700" stroke="none" ${f}>${sor}</text>`:''}</svg>`}
+const pFaces=o=>o.map(q=>q.t==='exp'?fmt(q.v)+'ˣ':face(q));
+/* Tableau de valeurs horizontal; cx/cy = cases à compléter */
+function pTable(l,n,cx,cy,rep,pet){const c=(v,vide)=>vide?(rep?`<td class="r">${v}</td>`:'<td></td>'):`<td>${v}</td>`,L=n>=4;
+  return`<table><tr class="e"><th>${pet?'Entre':'Entrée'}${L&&!pet?' <i class="lx" style="font-style:normal">x</i>':''}</th>${l.map((p,i)=>c(fmt(p[0]),cx.includes(i))).join('')}</tr><tr class="s"><th>${pet?'Sort':'Sortie'}${L&&!pet?' <i class="ly" style="font-style:normal">y</i>':''}</th>${l.map((p,i)=>c(fmt(p[1]),cy.includes(i))).join('')}</tr></table>`}
+const pLigne=(rep,t,ok)=>`<span class="l">${ok?`<span class="r">${t}</span>`:''}</span>`;
+const melange=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=h(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const valides=(o,n,xs)=>xs.filter(x=>'y'in passer(o,x,n)).map(x=>[x,passer(o,x,n).y]);
+function pTete(t,s,rep){return`<div class="haut"><h1>${t}<small>${s}</small></h1>${rep?'':'<div class="nom">Nom : <u></u><br>Date : <u></u></div>'}</div>${rep?'<div class="corr">Corrigé</div>':''}`}
+const pPied=n=>`<div class="pied"><span>La machine à fonctions, ${ordinal(n)} année. Algèbre : ${CODES[n]}</span><span>Outil conçu par M. Rodrigue Oligny, EAO</span></div>`;
+const O=(t,v)=>({t,v});
+/* --- tirage des nombres --- */
+function sansDouble(n,k){const l=[];let g=0;while(l.length<k&&g++<900){const o=regleSecrete(n,true);
+    if(o.some(q=>q.t!=='sq'&&!q.v))continue;const v=valides(o,n,[1,2,3,4,5,6]);if(v.length<4)continue;
+    if(l.some(q=>equivalentes(q,o))){if(g<400||n>2)continue}
+    l.push(o)}return l}
+function tirage(n){
+  const [a,b,c]=sansDouble(n,3),grand=n<3?10:n<5?10:20;
+  const xa=melange(valides(a,n,[1,2,3,4,5,6,7,8,9,10])).slice(0,6),vb=valides(b,n,[1,2,3,4,5,6,7,8]);
+  const suite=vb.slice(0,4),der=valides(b,n,[grand,9,8,12]).find(p=>!suite.some(q=>q[0]===p[0]));
+  const xc=melange(valides(c,n,[1,2,3,4,5,6,7,8,9,10])).slice(0,4);
+  const d=n===1?[O('+',h(1,6))]:n===2?un([[O('*',2)],[O('+',h(2,7))]]):n===3?un([[O('*',2)],[O('*',3)],[O('+',h(3,9))]])
+    :n===4?un([[O('*',2),O('+',h(1,4))],[O('*',3),O('+',h(1,2))],[O('*',2),O('+',3)]]):n===5?un([[O('*',3),O('+',2)],[O('*',2),O('r-',20)],[O('*',2),O('+',5)],[O('*',3),O('r-',18)]]):n===6?un([[O('sq')],[O('*',3),O('+',2)],[O('sq'),O('+',2)],[O('*',2),O('+',6)]]):un([[O('*',2),O('+',4)],[O('+',6)],[O('*',2),O('+',3)]]);
+  const s=un(SITU.filter(q=>q.n===n));
+  const [e1,e2]=sansDouble(n,2);
+  const jeu=sansDouble(n,8);
+  return{n,a,xa,b,suite,der,c,xc,d,s,e1,xe1:un(valides(e1,n,[2,3,4,5,6,7,8])),e2,xe2:valides(e2,n,[1,2,3,4,5,6,7]).slice(0,4),jeu}}
+/* --- grilles à colorier ou à tracer --- */
+function pTours(o,n,rep){const c=23,H=15,xs=n<3?[1,2,3,4,5]:[1,2,3,4,5],W=620;let s='';
+  xs.forEach((x,i)=>{const y=brut(o,x),X=62+i*108;for(let k=0;k<H;k++)s+=`<rect x="${X}" y="${(H-1-k)*c+2}" width="50" height="${c}" fill="${rep&&k<y?'#F2A08F':'#fff'}" stroke="#9AA5CF" stroke-width="1.2"/>`;
+    s+=`<rect x="${X-3}" y="${H*c+8}" width="56" height="34" rx="6" fill="#FFD45C"/><text x="${X+25}" y="${H*c+32}" text-anchor="middle" font-size="20" font-weight="700" fill="#14235F" font-family="Lexend,sans-serif">${x}</text>`});
+  return`<svg class="dessin" width="${W}" viewBox="0 0 ${W} ${H*c+46}" aria-hidden="true">${s}</svg>`}
+function pPlan(regles,rep,larg=640,ht=20,vide){const X0=52,cx=52,cy=ht>15?17:22,W=X0+10*cx+58,H=ht*cy,X=x=>X0+x*cx,Y=y=>12+H-y*cy,f='font-family="Lexend,sans-serif" fill="#14235F"';let s='';
+  for(let x=0;x<=10;x++)s+=`<path d="M${X(x)} 12V${12+H}" stroke="#B9C3E6" stroke-width="1.2"/>`+(vide?'':`<text x="${X(x)}" y="${H+32}" text-anchor="middle" font-size="15" ${f}>${x}</text>`);
+  for(let y=0;y<=ht;y++)s+=`<path d="M${X0} ${Y(y)}H${X(10)}" stroke="#B9C3E6" stroke-width="${y%2?.6:1.2}"/>`+(y%2||!y||vide?'':`<text x="${X0-9}" y="${Y(y)+5}" text-anchor="end" font-size="15" ${f}>${y}</text>`);
+  s+=`<path d="M${X0} 4V${Y(0)}H${X(10)+12}" stroke="#14235F" stroke-width="3" fill="none"/>`+(vide?'':`<text x="${X(10)+20}" y="${Y(0)+6}" font-size="19" font-weight="700" ${f}>x</text><text x="${X0+10}" y="18" font-size="19" font-weight="700" ${f}>y</text>`);
+  if(rep)regles.forEach((o,i)=>{const p=[];for(let x=0;x<=10;x+=.25){const y=brut(o,x);if(y>=0&&y<=ht)p.push(`${X(x)} ${Y(y)}`)}s+=`<path d="M${p.join('L')}" fill="none" stroke="${i?'#157A6E':'#C4280F'}" stroke-width="2.5"/>`;for(let x=0;x<=5;x++){const y=brut(o,x);if(y>=0&&y<=ht)s+=`<circle cx="${X(x)}" cy="${Y(y)}" r="5.5" fill="${i?'#157A6E':'#C4280F'}"/>`}});
+  return`<svg class="dessin" width="${larg}" viewBox="0 0 ${W} ${H+38}" aria-hidden="true">${s}</svg>`}
+/* --- les quatre documents --- */
+const dRegle=(o,n)=>n<4?`${phrase(o)} (${face(o[0])})`:`${phrase(o)} : y = ${pExpr(o,n)}`;
+const DOCS={
+ fiche:{nom:'Fiche de pratique',desc:'Recto verso : nous faisons, tu fais.',f(d,rep){const n=d.n,dl=lineaire(d.d),xs=[0,1,2,3,4,5];
+  const recto=`<div class="feuille">${pTete('La machine à fonctions','Nous faisons',rep)}
+<section><h2>1. Fais passer les nombres dans la machine.</h2><p>Le premier est déjà fait.</p>${pMachine(pFaces(d.a),330)}${pTable(d.xa,n,[],[1,2,3,4,5],rep)}</section>
+<section><h2>2. La règle est cachée. Trouve-la.</h2>${pMachine(d.b.map(()=>'?'),330)}${pTable([...d.suite,d.der],n,[],[4],rep)}
+<p style="margin-top:14px">La machine fait : ${pLigne(rep,dRegle(d.b,n),rep)}</p><p>Comment le sais-tu? ${pLigne(rep,(l=>l.m===1?`La sortie a toujours ${fmt(Math.abs(l.b))} de ${l.b<0?'moins':'plus'} que l’entrée.`:`Quand l’entrée avance de 1, la sortie ${l.m<0?'descend':'monte'} de ${fmt(Math.abs(l.m))}.`)(lineaire(d.b)),rep)}${pLigne()}</p></section>${pPied(n)}</div>`;
+  let bas;
+  if(n<4)bas=`<h2>4. ${face(d.d[0])} : colorie une case par unité qui sort.</h2><p>Le nombre jaune entre dans la machine.</p>${pTours(d.d,n,rep)}<p style="margin-top:12px">Qu’est-ce que tu remarques d’une tour à l’autre? ${pLigne(rep,`Chaque tour a ${fmt(dl.m)} ${dl.m>1?'cases':'case'} de plus que la précédente.`,rep)}</p>`;
+  else if(n<7)bas=`<h2>4. Complète le tableau, puis place les points. &nbsp;${pRegle(d.d,n)}</h2>${pTable(xs.map(x=>[x,brut(d.d,x)]).filter(p=>p[1]>=0&&p[1]<=20),n,[],xs.map(x=>x),rep)}${pPlan([d.d],rep,575)}<p>${n===6?'Cette suite est-elle linéaire? Comment le sais-tu?':'Que vaut la sortie quand x = 0? Où le vois-tu sur le graphique?'} ${pLigne(rep,n===6?(dl?`Oui : les bonds sont toujours de ${fmt(dl.m)} et les points sont alignés.`:'Non : les bonds grandissent et les points ne sont pas alignés.'):`${fmt(dl.b)}. C’est là que les points touchent l’axe des y.`,rep)}</p>`;
+  else{const A=d.d,B=[O('*',3)],x=lineaire(A).b/(3-lineaire(A).m);bas=`<h2>4. Trace les deux règles sur le même graphique.</h2><p>A : ${pRegle(A,n)} &nbsp;&nbsp; B : ${pRegle(B,n)}</p>${pPlan([A,B],rep,600)}<p>Où se croisent-elles? Qu’est-ce que ça veut dire? ${pLigne(rep,`Au point (${fmt(x)} ; ${fmt(3*x)}). Pour x = ${fmt(x)}, les deux règles donnent ${fmt(3*x)}.`,rep)}</p><p>Laquelle a le plus grand taux constant? ${pLigne(rep,`B : son taux est 3, celui de A est ${fmt(lineaire(A).m)}.`,rep)}</p>`}
+  return recto+`<div class="feuille">${pTete('La machine à fonctions','Tu fais',rep)}<section><h2>3. On voit ce qui sort. Qu’est-ce qui est entré?</h2><div class="cote">${pMachine(pFaces(d.c),n<4?270:300)}${pTable(d.xc,n,[0,1,2,3],[],rep,1)}</div></section><section>${bas}</section>${pPied(n)}</div>`}},
+ jeu:{nom:'Jeu : la machine secrète',desc:'8 cartes à découper et une feuille de route.',f(d,rep){const n=d.n;
+  const cartes=d.jeu.map((o,i)=>`<div class="carte"><span>Carte ${i+1}. Garde-la secrète!</span><b>${n<4?direOp(o[0]).replace(/^./,c=>c.toUpperCase()):phrase(o).replace(/^./,c=>c.toUpperCase())}</b>${pTable(valides(o,n,[1,2,3,4,5,6,7,10]).filter((p,k,l)=>k<4||k===l.length-1),n,[],[],0,1)}</div>`).join('');
+  const tab='<table><tr class="e"><th>Entrée</th>'+'<td></td>'.repeat(6)+'</tr><tr class="s"><th>Sortie</th>'+'<td></td>'.repeat(6)+'</tr></table>';
+  return`<div class="feuille"><div class="haut"><h1>La machine secrète<small>Cartes à découper. Le petit tableau aide l’élève qui joue la machine.</small></h1></div><div class="cartes">${cartes}</div><div style="height:12px"></div>${pPied(n)}</div>`
+  +(rep?'':`<div class="feuille"><div class="haut"><h1>La machine secrète<small>Feuille de route de l’équipe</small></h1><div class="nom">Équipe : <u></u><br>Date : <u></u></div></div>
+<section><h2>Comment jouer (3 ou 4 élèves)</h2><ol><li>La <strong>machine</strong> pige une carte et la garde secrète.</li><li>Les <strong>enquêteurs</strong> disent un nombre. La machine répond ce qui sort.</li><li>Le <strong>secrétaire</strong> écrit chaque paire dans le tableau.</li><li>Avant de donner la règle, prédisez la sortie d’un nouveau nombre. Si c’est juste, dites la règle!</li></ol><p style="margin-top:10px">Pour discuter : « Je pense que la machine… parce que… » ou « Ta règle ne marche pas pour… »</p></section>
+${[1,2].map(k=>`<section style="margin-bottom:18px"><h2>Manche ${k}</h2>${tab}<p style="margin:10px 0 0">Notre règle : ${pLigne()}</p></section>`).join('')}${pPied(n)}</div>`)}},
+ situ:{nom:'Problème à modéliser',desc:'Machine, tableau et diagramme.',f(d,rep){const n=d.n,s=d.s;let v=valides(s.ops,n,[0,1,2,3,4,5,6,7,8]);if(s.ops[0].t==='/')v=valides(s.ops,n,[2,4,6,8,10,12]);v=v.filter(p=>p[1]>=0).slice(s.ops[0].t==='r/'?0:1,s.ops[0].t==='r/'?6:7).slice(0,6);
+  const d2=s.trace?s.d.replace('Le gym B, déjà tracé, coûte','Le gym B coûte'):s.d,max=Math.max(...v.map(p=>p[1])),pasY=joli(max),lh=Math.ceil(max/pasY)*pasY;
+  const bandes=()=>{const W=640;let g='';for(let k=0;k<=5;k++)g+=`<path d="M60 ${10+k*40}H${W-6}" stroke="#B9C3E6" stroke-width="1.2"/>`;
+    if(rep)v.forEach((p,i)=>{const b=200*p[1]/lh,X=92+i*88;g+=`<rect x="${X}" y="${210-b}" width="48" height="${b}" fill="#F2A08F"/><text x="${X+24}" y="${204-b}" text-anchor="middle" font-size="15" font-weight="700" fill="#C4280F" font-family="Lexend,sans-serif">${fmt(p[1])}</text><text x="${X+24}" y="232" text-anchor="middle" font-size="15" fill="#C4280F" font-family="Lexend,sans-serif">${fmt(p[0])}</text>`});
+    return`<svg class="dessin" width="525" viewBox="0 -14 ${W} 254" aria-hidden="true">${g}<path d="M60 4V210H${W-2}" fill="none" stroke="#14235F" stroke-width="3"/></svg>`};
+  const bo=n<4?['']:s.ops.length>1||n>3?['','']:[''];
+  return`<div class="feuille">${pTete('Une machine pour un problème','Trois façons de montrer la même chose',rep)}<section><p style="font-size:20px;font-weight:600">${d2}</p></section>
+<section><h2>1. Dessine la machine.</h2><p>${n<4?'Écris la règle dans la boîte.':'Écris une opération par boîte. Tu peux en laisser une vide.'}</p>${rep?pMachine(pFaces(s.ops),330):pMachine(bo,330)}</section>
+<section><h2>2. Remplis le tableau.</h2>${pTable(v.map(p=>p),n,rep?[]:v.map((_,i)=>i),v.map((_,i)=>i),rep)}</section>
+<section style="margin-bottom:14px"><h2>3. Fais un diagramme. Nomme les deux axes.</h2>${bandes()}</section>
+<section style="margin:0"><p style="margin:0"><strong>${s.q}</strong> ${pLigne(rep,'',0)}${rep?`<span class="r" style="display:block;margin-top:-34px">${s.r}</span>`:pLigne()}</p></section>${pPied(n)}</div>`}},
+ billet:{nom:'Billet de sortie',desc:'Trois questions courtes, deux par page.',f(d,rep){const n=d.n;
+  const ouv=n===1?['Invente une machine qui change 2 en 6.','Exemple : ajouter 4.']:n===2?['Une machine change 3 en 6. Trouve deux règles possibles.','Exemples : ajouter 3; multiplier par 2.']:n<5?['Une machine change 4 en 12. Trouve deux règles possibles.',n===3?'Exemples : multiplier par 3; ajouter 8.':'Exemples : × 3; + 8; × 2, puis + 4.']:['Une machine change 2 en 10. Trouve trois règles, dont une à deux étapes.','Exemples : × 5; + 8; × 3, puis + 4; × 6, puis − 2.'];
+  const un1=`<div class="demi"><div class="haut"><h1 style="font-size:21px">Billet de sortie : la machine à fonctions</h1>${rep?'<span class="r">Corrigé</span>':'<div class="nom">Nom : <u></u></div>'}</div>
+<section><div class="cote" style="align-items:center"><h2 style="margin:0">1. Qu’est-ce qui sort?</h2>${pMachine(pFaces(d.e1),235,fmt(d.xe1[0]),rep?`<tspan fill="#C4280F">${fmt(d.xe1[1])}</tspan>`:'?')}</div></section>
+<section><h2>2. Quelle est la règle?</h2><div class="cote" style="align-items:center">${pTable(d.xe2,n,[],[],0,1)}<div style="flex:1">${pLigne(rep,n<4?phrase(d.e2):'y = '+pExpr(d.e2,n),rep)}</div></div></section>
+<section style="margin:0"><h2 style="margin:0">3. ${ouv[0]}</h2>${pLigne(rep,ouv[1],rep)}${pLigne()}</section></div>`;
+  return`<div class="feuille">${un1}${rep?'':un1}${pPied(n)}</div>`}}};
+/* --- fenêtre d'impression --- */
+const I={n:5,doc:'fiche',corr:true,d:null};let telech=null;
+const cssFiches=$('cssFiches').textContent;
+function pages(){return DOCS[I.doc].f(I.d,false)+(I.corr&&I.doc!=='jeu'?DOCS[I.doc].f(I.d,true):'')}
+function apercu(){$('impApercu').innerHTML=pages();$('impApercu').scrollTop=0;
+  $('impDocs').innerHTML=Object.entries(DOCS).map(([k,q])=>`<button data-doc="${k}" aria-pressed="${k===I.doc}"><strong>${q.nom}</strong><span>${q.desc}</span></button>`).join('');
+  $('impCorr').parentNode.hidden=I.doc==='jeu';$('impAn').value=I.n;
+  const b=$('impApercu').children.length;$('impNb').textContent=`${b} page${b>1?'s':''}, format lettre`+(I.doc==='fiche'?'. Imprime recto verso.':'.')}
+$('impAn').innerHTML=[1,2,3,4,5,6,7].map(n=>`<option value="${n}">${ordinal(n)} année</option>`).join('');
+$('imprimer').onclick=()=>{if(!I.d||I.n!==S.niv){I.n=S.niv;I.d=tirage(I.n)}apercu();$('dlgImp').showModal()};
+$('impAn').onchange=e=>{I.n=+e.target.value;I.d=tirage(I.n);apercu()};
+$('impCorr').onchange=e=>{I.corr=e.target.checked;apercu()};
+$('impNouv').onclick=()=>{I.d=tirage(I.n);apercu()};
+$('impDocs').onclick=e=>{const b=e.target.closest('[data-doc]');if(b){I.doc=b.dataset.doc;apercu();$('impDocs').querySelector(`[data-doc=${I.doc}]`).focus()}};
+/* Dans l'artéfact, l'impression directe est bloquée : on enregistre un fichier qui s'imprime à l'ouverture. */
+if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{telech=d;if(d)$('impGo').textContent='Enregistrer pour imprimer'}).catch(()=>0);
+$('impGo').onclick=async()=>{const p=pages();
+  if(telech){const doc=`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>La machine à fonctions, ${ordinal(I.n)} année</title><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700;800&display=swap" rel="stylesheet"><style>body{margin:0;background:#DDE4FA}.feuille{margin:20px auto}@media print{body{background:#fff}.feuille{margin:0}}${cssFiches}</style></head><body>${p}<script>addEventListener('load',()=>document.fonts.ready.then(()=>print()))<\/script></body></html>`;
+    try{await telech.save({filename:`machine-a-fonctions-${I.n}e-annee-${I.doc}.html`,data:doc});$('impNb').textContent='Ouvre le fichier enregistré : l’impression démarre toute seule.'}catch(e){$('impNb').textContent='Le fichier n’a pas été enregistré. Réessaie.'}return}
+  $('papier').innerHTML=p;$('dlgImp').close();setTimeout(()=>{try{window.print()}catch(e){dire('L’impression est bloquée ici. Ouvre l’activité dans son propre onglet.')}},120)};
 }
-function verifierRegle() {
-  if (etat.resolu) { return; }
-  var msg = $("messageRegle");
-  var uOp1 = $("op1").value;
-  var uNum1 = nombreDepuis($("num1").value);
-  if (isNaN(uNum1)) {
-    msg.textContent = "N'oublie pas le nombre de la règle 1 !";
-    msg.className = "erreur";
-    sonRate();
-    return;
+</script>
+<script data-place=".tete">
+/* Déclic en classe : ajoute le bouton « Plein écran » aux activités qui n'en ont pas.
+   Appel : script src="../commun/declic.js" data-place=".entete" defer, dans l'en-tête de la page.
+   data-place : où mettre le bouton (sélecteur; à la fin de chaque élément trouvé).
+                Sans data-place, le bouton flotte en haut à droite.
+   data-suivre : à ajouter si l'outil redessine son en-tête en cours de route. */
+(function () {
+  var moi = document.currentScript, d = document, racine = d.documentElement;
+  var place = moi && moi.getAttribute("data-place"), suivre = moi && moi.hasAttribute("data-suivre");
+  var demander = racine.requestFullscreen || racine.webkitRequestFullscreen;
+  /* Safari sur iPhone ne sait pas mettre une page en plein écran : pas de bouton qui ne ferait rien. */
+  if (!demander) { return; }
+
+  function actif() { return !!(d.fullscreenElement || d.webkitFullscreenElement); }
+  function dansCadre() { try { return window.self !== window.top; } catch (e) { return true; } }
+  /* Intégré dans une autre page qui bloque le plein écran : on ouvre l'activité dans son onglet. */
+  function secours() { if (dansCadre()) { window.open(location.href, "_blank"); } }
+  function basculer() {
+    if (actif()) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
+    try { var p = demander.call(racine); if (p && p.catch) { p.catch(secours); } } catch (e) { secours(); }
   }
-  var uOp2 = "+", uNum2 = 0;
-  if (etat.niveau === 2) {
-    uOp2 = $("op2").value;
-    uNum2 = nombreDepuis($("num2").value);
-    if (isNaN(uNum2)) {
-      msg.textContent = "N'oublie pas le nombre de la règle 2 !";
-      msg.className = "erreur";
-      sonRate();
+  function libelle(b) {
+    var t = actif() ? "Quitter" : "Plein écran";
+    b.querySelector("span").textContent = t;
+    b.setAttribute("aria-label", actif() ? "Quitter le plein écran" : "Plein écran");
+  }
+  function fabriquer() {
+    var b = d.createElement("button");
+    b.type = "button"; b.className = "dc-plein dc-ajoute";
+    b.appendChild(d.createElement("span")); b.addEventListener("click", basculer); libelle(b);
+    return b;
+  }
+  function poser() {
+    if (!place) {
+      if (!d.querySelector("body > .dc-coin")) { var c = fabriquer(); c.classList.add("dc-coin"); d.body.appendChild(c); }
       return;
     }
+    d.querySelectorAll(place).forEach(function (e) { if (!e.querySelector(".dc-ajoute")) { e.appendChild(fabriquer()); } });
   }
-  if (testerEquivalence(uOp1, uNum1, uOp2, uNum2)) {
-    etat.resolu = true;
-    etat.score++;
-    majScore();
-    msg.textContent = "Bravo ! La machine fait bien : " + phraseMachine() + ". En langage mathématique : " + expressionAlgebrique() + ".";
-    msg.className = "reussite";
-    $("btnVerifier").disabled = true;
-    $("zoneAstuce").setAttribute("hidden", "");
-    $("btnLangue").setAttribute("hidden", "");
-    lancerConfettis();
-    sonVictoire();
-  } else {
-    etat.essais++;
-    majEssais();
-    msg.textContent = "Ce n'est pas encore la bonne règle. Réessaie !";
-    msg.className = "erreur";
-    secouer(msg);
-    sonRate();
-    if (etat.essais >= 3) { $("btnLangue").removeAttribute("hidden"); }
-    afficherAstuce(Math.min(etat.essais, 3));
+  function maj() { d.querySelectorAll(".dc-ajoute").forEach(libelle); }
+  function depart() {
+    d.querySelectorAll(".dc-ajoute").forEach(function (b) { b.remove(); });
+    poser();
+    if (suivre && window.MutationObserver) { new MutationObserver(poser).observe(d.body, { childList: true, subtree: true }); }
   }
-}
-function donnerLangue() {
-  etat.resolu = true;
-  var msg = $("messageRegle");
-  msg.textContent = "D'accord ! Cette machine fait : " + phraseMachine() + ". En langage mathématique : " + expressionAlgebrique() + ".";
-  msg.className = "neutre";
-  $("btnVerifier").disabled = true;
-  $("btnLangue").setAttribute("hidden", "");
-  $("zoneAstuce").setAttribute("hidden", "");
-}
-
-/* ---------- Clavier tactile ---------- */
-function gererPave(t) {
-  var el = $(ciblePave);
-  if (!el) { return; }
-  if (t === "retour") {
-    el.value = String(el.value).slice(0, -1);
-  } else if (t === "effacer") {
-    el.value = "";
-  } else {
-    el.value = String(el.value) + t;
-  }
-  if (ciblePave === "entree") { majTicket(); }
-}
-
-/* ---------- Branchement des événements ---------- */
-function creerTouche(t) {
-  return function () { gererPave(t); };
-}
-function brancherEvenements() {
-  $("btnNiveau1").addEventListener("click", function () { changerNiveau(1); });
-  $("btnNiveau2").addEventListener("click", function () { changerNiveau(2); });
-  $("btnTransformer").addEventListener("click", transformer);
-  $("btnVerifier").addEventListener("click", verifierRegle);
-  $("btnAstuce").addEventListener("click", afficherAstuceBouton);
-  $("btnLangue").addEventListener("click", donnerLangue);
-  $("btnNouvelle").addEventListener("click", nouvellePartie);
-  $("entree").addEventListener("keydown", function (e) {
-    if (e && e.key === "Enter") { e.preventDefault(); transformer(); }
-  });
-  $("entree").addEventListener("focus", function () { ciblePave = "entree"; });
-  $("entree").addEventListener("input", majTicket);
-  $("num1").addEventListener("keydown", function (e) {
-    if (e && e.key === "Enter") { e.preventDefault(); verifierRegle(); }
-  });
-  $("num1").addEventListener("focus", function () { ciblePave = "num1"; });
-  $("num2").addEventListener("keydown", function (e) {
-    if (e && e.key === "Enter") { e.preventDefault(); verifierRegle(); }
-  });
-  $("num2").addEventListener("focus", function () { ciblePave = "num2"; });
-  var touches = document.querySelectorAll(".touche"), i;
-  for (i = 0; i < touches.length; i++) {
-    touches[i].addEventListener("click", creerTouche(touches[i].getAttribute("data-t")));
-  }
-  $("btnSon").addEventListener("click", basculerSon);
-  $("plein").addEventListener("click", demanderPleinEcran);
-  document.addEventListener("fullscreenchange", majPlein);
-  document.addEventListener("webkitfullscreenchange", majPlein);
-}
-
-/* ---------- Démarrage (avec reprise d'état si ouverture via nouvel onglet) ---------- */
-function init() {
-  brancherEvenements();
-  var sauve = null;
-  try { sauve = window.ETAT_INITIAL || null; } catch (e) { sauve = null; }
-  if (sauve && sauve.regle1) {
-    etat.niveau = sauve.niveau === 2 ? 2 : 1;
-    etat.score = sauve.score || 0;
-    etat.essais = sauve.essais || 0;
-    etat.resolu = !!sauve.resolu;
-    etat.son = sauve.son !== false;
-    etat.regle1 = { op: sauve.regle1.op, val: sauve.regle1.val };
-    etat.regle2 = { op: sauve.regle2 && sauve.regle2.op ? sauve.regle2.op : "+",
-                     val: sauve.regle2 && typeof sauve.regle2.val === "number" ? sauve.regle2.val : 0 };
-    etat.historique = sauve.historique || [];
-    etat.donnees = sauve.donnees || [];
-    if (etat.donnees.length > 0) {
-      dernierPoint = { x: etat.donnees[etat.donnees.length - 1].x, y: etat.donnees[etat.donnees.length - 1].y };
-    }
-    appliquerNiveau(etat.niveau);
-    majSon();
-    majScore();
-    majEssais();
-    rafraichirTableau();
-    if (etat.donnees.length > 0) {
-      $("zoneGraphique").removeAttribute("hidden");
-      dessinerGraphique();
-    }
-    var msg = $("messageRegle");
-    if (etat.resolu) {
-      msg.textContent = "Trouvé ! La machine fait : " + phraseMachine() + ". En langage mathématique : " + expressionAlgebrique() + ".";
-      msg.className = "reussite";
-      $("btnVerifier").disabled = true;
-    } else {
-      msg.textContent = "La machine est prête. À toi de jouer !";
-      msg.className = "neutre";
-    }
-    if (etat.essais >= 3 && !etat.resolu) { $("btnLangue").removeAttribute("hidden"); }
-  } else {
-    nouvellePartie();
-  }
-}
-init();
+  d.addEventListener("fullscreenchange", maj); d.addEventListener("webkitfullscreenchange", maj);
+  if (d.readyState === "loading") { d.addEventListener("DOMContentLoaded", depart); } else { depart(); }
+})();
 </script>
 </body>
 </html>
