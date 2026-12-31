@@ -109,6 +109,8 @@ var C = {
   xForce:["S",UM + ", forces et mouvements","Identifier des manifestations d'une force : tirer, pousser, comprimer, étirer","34"],
   xStruct:["S",UM + ", forces et mouvements","Décrire l'effet d'une force sur un matériau ou une structure","34"],
   xComb:["S",UM + ", forces et mouvements","Prévoir l'effet combiné de plusieurs forces sur un objet","56"],
+  ySimple:["S",UM + ", systèmes et interaction","Reconnaître des machines simples dans un objet et décrire leur utilité : levier, poulie, roue",""],
+  yMeca:["S",UM + ", systèmes et interaction","Identifier des pièces mécaniques, comme les engrenages et les cames, et décrire leur mouvement : rotation, translation",""],
   yTransp:["S",UM + ", systèmes et interaction","Reconnaître l'influence des technologies du transport sur le mode de vie et l'environnement","3456"],
   tRen:["S",UT + ", énergie","Décrire ce qu'est une énergie renouvelable","34"],
   tMoyens:["S",UT + ", énergie","Décrire des moyens de produire de l'électricité à partir de sources renouvelables : barrage, éolienne, panneau solaire","34"],
@@ -247,7 +249,8 @@ var LIENS = {
   lucioles:"eCond eCirc", tailles:"vLoc vAdapt", reseau:"eSrc tRen tMoyens tNon", visites:"qDemo", maville:"xForce xStruct mPer qDemo",
   combat:"oFaitsAdd oFaitsMul oMentAdd oMentMul", gonfle:"oEcrAdd oFaitsMul mPer aVerbe kTemps lHomo", calme:"jRelax",
   atomes:"mChim mCons mPhys", systeme:"tSol tAstre xGrav", chaine:"eSrc tMoyens tRen", etangvivant:"vChaine vPyr vHab vRel vImp",
-  atelierpapier:"gDev bEsp", pionniers:"uPop uFour uRole", peuples:"uIroq uPop", citoyen:"qDemo"
+  atelierpapier:"gDev bEsp", pionniers:"uPop uFour uRole", peuples:"uIroq uPop", citoyen:"qDemo",
+  corpsloupe:"vBes vSyst jCoeur jResp", oeil:"vSyst eRayon", reparer:"ySimple yMeca", malin:"ySimple", fouille:"uIroq"
 };
 /* Rend les contenus d'un ou de plusieurs outils, regroupés par programme, sans doublon. */
 function pour(ids){
