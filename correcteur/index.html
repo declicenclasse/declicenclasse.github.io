@@ -688,7 +688,7 @@ function flashMsg(desk, flash, kind){
 
 /* Une seule tentative : la question se ferme après le premier choix. */
 function askOnce(zone, label, options, right, mix, cb){
-  var box = el("div", "choices"), k, locked = false, list = mix ? shuffle(options.slice()) : options;
+  var box = el("div", "choices"), k, locked = false, partie = S, list = mix ? shuffle(options.slice()) : options;
   zone.appendChild(el("p", "q", label));
   function make(opt){
     var b = btn("choice", opt.label, function(){
@@ -701,7 +701,11 @@ function askOnce(zone, label, options, right, mix, cb){
         if (all[n].getAttribute("data-v") === String(right)) { all[n].className = "choice yes"; }
       }
       if (!ok) { b.className = "choice no"; }
-      window.setTimeout(function(){ cb(ok); }, ok ? 550 : 1500);
+      window.setTimeout(function(){
+        /* l'élève a quitté la page ou changé de texte : on ne touche plus à rien */
+        if (partie !== S || !box.offsetParent) { return; }
+        cb(ok);
+      }, ok ? 550 : 1500);
     });
     b.setAttribute("data-v", String(opt.v));
     return b;
