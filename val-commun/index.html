@@ -1018,7 +1018,7 @@ function tire() { var r = tasT[0], n = tasT.pop(), v = tasV.pop(), l = tasT.leng
 function angle(a) { while (a > PI) a -= 2 * PI; while (a < -PI) a += 2 * PI; return a; }
 var volant = null, touches = {}, manche = { x: 0, y: 0 }, camera = { yaw: 2.6, pitch: .42, dist: 11, d: 11, libre: 0, p: null, cible: null, vol: 0 }, vueAir = false, air = { x: -8, z: 5, h: 165 }, visite = null, coince = 0;
 function allerA(x, z, fin) { var p = chemin(joueur.x, joueur.z, x, z, joueur.auto); if (!p) { annonce("Impossible d'aller là"); return; } joueur.chemin = p; joueur.i = 1; joueur.fin = fin || null; coince = 0; var e = p[p.length - 1]; anim.cible.position.set(e[0], .3, e[1]); anim.cible.visible = true; }
-function arrete() { joueur.chemin = null; anim.cible.visible = false; }
+function arrete() { joueur.chemin = null; if (anim.cible) anim.cible.visible = false; }
 function bougeJoueur(dt) {
   var ix = (touches.d ? 1 : 0) - (touches.g ? 1 : 0) + manche.x, iy = (touches.h ? 1 : 0) - (touches.b ? 1 : 0) + manche.y, manuel = Math.abs(ix) + Math.abs(iy) > .12; if (visite || vueAir) { ix = iy = 0; manuel = false; } if (manuel && joueur.chemin) arrete();
   var J = joueur, w = null; if (J.chemin && !visite) { w = J.chemin[J.i]; var seuil = J.auto ? 3 : .7; while (w && Math.hypot(w[0] - J.x, w[1] - J.z) < seuil) { J.i++; w = J.chemin[J.i]; } if (!w) { var f = J.fin; arrete(); if (f) f(); } }
@@ -1455,7 +1455,7 @@ function demarre(mod) {
   appliqueNuit(); taille(); addEventListener("resize", taille); commandes(); ID("bJouer").disabled = ID("bClasse").disabled = false; ID("attente").textContent = Object.keys(etat.vus).length ? "Ton carnet est gardé : tu reprends où tu étais." : "La ville est prête."; ID("bJouer").onclick = commence; ID("bClasse").onclick = function () { etat.aide = etat.aide || 1; commence(); ecranClasse(); }; requestAnimationFrame(boucleJeu);
 }
 choixPersos(); ID("bProf").onclick = ecranProf;
-document.addEventListener("click", function (e) { if (!T && e.target.closest("[data-a=fermegrand]")) ID("grand").hidden = true; });
+document.addEventListener("click", function (e) { if (e.target.closest("[data-a=fermegrand]")) ID("grand").hidden = true; });
 function polices() { return document.fonts && document.fonts.load ? Promise.race([document.fonts.load("900 40px Overpass"), new Promise(function (r) { setTimeout(r, 2500); })]) : Promise.resolve(); }
 var V = "0.170.0";
 import("https://cdn.jsdelivr.net/npm/three@" + V + "/build/three.module.min.js").catch(function () { return import("https://cdnjs.cloudflare.com/ajax/libs/three.js/" + V + "/three.module.min.js"); }).then(function (m) { return polices().catch(function () { }).then(function () { demarre(m); }); }).catch(function (e) { console.error(e); ID("attente").textContent = "La ville 3D n'a pas pu se charger. Vérifie la connexion Internet, puis recharge la page."; });
