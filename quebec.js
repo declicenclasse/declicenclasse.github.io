@@ -127,6 +127,7 @@ var C = {
   vHab:["S",UV + ", systèmes et interaction","Identifier des habitats et les populations qui y sont associées","34"],
   vRel:["S",UV + ", systèmes et interaction","Décrire des relations entre les vivants, comme la prédation","34"],
   vLoc:["S",UV + ", forces et mouvements","Décrire des modes de locomotion chez les animaux, dont le vol","34"],
+  vEvol:["S",UV + ", matière","Décrire les grandes étapes de l'évolution des êtres vivants",""],
   vAdapt:["S",UV + ", systèmes et interaction","Expliquer des adaptations d'animaux et de végétaux qui augmentent leurs chances de survie","34"],
   vImp:["S",UV + ", systèmes et interaction","Décrire des impacts des activités humaines sur l'environnement","3456"],
   zHyp:["S","Stratégies d'exploration","Formuler des questions, émettre des hypothèses et anticiper les résultats de sa démarche",""],
@@ -248,7 +249,7 @@ var LIENS = {
   circuit:"jEtir jMusc jCard jRelax", tourbillon:"bCoul bMotif bEsp bOutil", tintamarre:"iDur iHaut iPort iTempo iRyt",
   lucioles:"eCond eCirc", tailles:"vLoc vAdapt", reseau:"eSrc tRen tMoyens tNon", visites:"qDemo", maville:"xForce xStruct mPer qDemo",
   combat:"oFaitsAdd oFaitsMul oMentAdd oMentMul", gonfle:"oEcrAdd oFaitsMul mPer aVerbe kTemps lHomo", calme:"jRelax",
-  atomes:"mChim mCons mPhys", systeme:"tSol tAstre xGrav", chaine:"eSrc tMoyens tRen", etangvivant:"vChaine vPyr vHab vRel vImp",
+  atomes:"mChim mCons mPhys", systeme:"tSol tAstre xGrav", chaine:"eSrc tMoyens tRen", evolution:"vEvol vAdapt", etangvivant:"vChaine vPyr vHab vRel vImp",
   atelierpapier:"gDev bEsp", pionniers:"uPop uFour uRole", peuples:"uIroq uPop", citoyen:"qDemo",
   corpsloupe:"vBes vSyst jCoeur jResp", oeil:"vSyst eRayon", reparer:"ySimple yMeca", malin:"ySimple", fouille:"uIroq"
 };
