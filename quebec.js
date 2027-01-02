@@ -247,7 +247,7 @@ var LIENS = {
   dilemmes:"qPdv qIncl qInfl qVal qLigne", rives:"uIroq uPop uFour uRole",
   collation:"uBes uTran uClim tClim vImp qConso", ecoute:"uInst qPdv qDemo qChoix vImp",
   circuit:"jEtir jMusc jCard jRelax", tourbillon:"bCoul bMotif bEsp bOutil", tintamarre:"iDur iHaut iPort iTempo iRyt",
-  lucioles:"eCond eCirc", tailles:"vLoc vAdapt", reseau:"eSrc tRen tMoyens tNon", visites:"qDemo", maville:"xForce xStruct mPer qDemo",
+  lucioles:"eCond eCirc", electriciteloupe:"xStat eCond eCirc", premiersfeux:"uIroq", tailles:"vLoc vAdapt", reseau:"eSrc tRen tMoyens tNon", visites:"qDemo", maville:"xForce xStruct mPer qDemo",
   combat:"oFaitsAdd oFaitsMul oMentAdd oMentMul", gonfle:"oEcrAdd oFaitsMul mPer aVerbe kTemps lHomo", calme:"jRelax",
   atomes:"mChim mCons mPhys", systeme:"tSol tAstre xGrav", chaine:"eSrc tMoyens tRen", evolution:"vEvol vAdapt", etangvivant:"vChaine vPyr vHab vRel vImp",
   atelierpapier:"gDev bEsp", pionniers:"uPop uFour uRole", peuples:"uIroq uPop", citoyen:"qDemo",
