@@ -257,6 +257,7 @@ button{cursor:pointer}
 .jeux li p{margin:6px 0 0;line-height:1.42;text-wrap:pretty}
 .jeux li .infos{font-weight:800}
 .jeux .garder svg{stroke:#fff}.jeux .qc-l span{color:#CFE6EA}.jeux .qc-l li + li{border-color:#4B8390}
+.jeux.bouger{background:#8A2B17}.bouger .qc-l span{color:#FBDDD2}.bouger .qc-l li + li{border-color:#B9634F}
 .jeux.seul ol{grid-template-columns:minmax(0,1fr)}
 @media(min-width:981px){.jeux.seul li{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);column-gap:clamp(24px,3vw,48px);align-items:center}.jeux.seul h3{margin-top:0;font-size:clamp(32px,3vw,46px)}.jeux.seul li p{font-size:20px}}
 @media(max-width:980px){.jeux ol{grid-template-columns:minmax(0,1fr)}}
@@ -338,6 +339,8 @@ button{cursor:pointer}
              matière et entre dans sa section, en haut de la page ; déposer aussi l'image apercus/voyage-ID.webp (960 x 540)
    jeu     : seulement pour les jeux de classe, à projeter et à jouer en équipes : le nombre d'équipes, comme "2 à 4 équipes".
              L'outil entre alors dans la section « Jeux de classe », sous les voyages ; il lui faut un aperçu filmé (liste FILMS)
+   corps   : seulement pour les activités où l'on joue avec son corps, devant une caméra : comment on joue, comme "Un élève à la fois, avec une caméra".
+             L'outil entre alors dans la section « Bouger pour apprendre », sous les voyages ; il lui faut un aperçu filmé (liste FILMS)
    bureau  : seulement pour les outils de l'enseignant (gérer la classe, préparer, planifier, évaluer) : le texte de sa fiche. L'outil quitte
              le catalogue et entre dans la section « Pour les enseignants », au bas de la page ; ouvrir : le texte du bouton ;
              tache : gerer, planifier ou evaluer (sa place dans la section ; un titre sans outil reste caché) ;
@@ -417,6 +420,7 @@ var OUTILS = [
   {id:"petitemachine", nom:"La Petite Machine à étirer les phrases", texte:"Qui? Fait quoi? Où? Quand? La phrase s'allonge et la petite scène s'anime.", matiere:"francais", sujet:"Phrase", concept:"phrase", but:"Qui? Fait quoi? Où? Quand?", annees:[1,2,3], moments:["presenter","exercer"], mots:"sujet prédicat adjectif complément majuscule point enrichir écriture", url:"petite-machine/"},
   {id:"machinephrases", nom:"La Machine à étirer les phrases", texte:"Enrichir une phrase de base avec des compléments et des modificateurs, puis vérifier ses choix.", matiere:"francais", sujet:"Phrase", concept:"phrase", but:"Compléments et modificateurs", annees:[4,5,6], moments:["presenter","exercer"], mots:"sujet prédicat groupe nominal verbal complément de phrase du nom modificateur enrichir écriture grammaire", url:"machine-a-phrases/"},
   {id:"finissants", nom:"Le coin des finissants", texte:"Huit jeux de réflexion à prendre quand on veut : échecs, sudoku, awalé, mot mystère et plus.", matiere:"toutes", sujet:"Jeux de logique", annees:[1,2,3,4,5,6], moments:["eveil","exercer"], mots:"échecs sudoku awalé mastermind casse-code compte est bon mots terminé calcul mental stratégie", url:"finissants/"},
+  {id:"corderaide", corps:"Un élève à la fois, avec une caméra", nom:"Les nombres sur la corde raide", texte:"L'élève se place devant la caméra, tend une corde entre ses mains et y accroche des nombres, pendant que la classe prédit. Des repères aux fractions à ordonner, puis sous zéro, dans sept décors. On peut aussi jouer sans caméra, au doigt sur le tableau.", matiere:"maths", sujet:"Fractions et nombres négatifs", annees:[5,6], moments:["presenter","exercer"], mots:"bouger mouvement corps bras mains gestes caméra webcam réalité augmentée droite numérique fraction comparer ordonner estimer repère moitié demi quart dénominateur nombre entier négatif positif zéro corde pirate fiche imprimer", url:"nombres-sur-la-corde-raide/"},
   {id:"coffres", jeu:"2 à 4 équipes", nom:"Coffres et Kraken", texte:"Sur la plage, chaque équipe ouvre un coffre : un défi de multiplication ou de division, un trésor, un perroquet voleur… ou le kraken qui sort de la mer.", matiere:"maths", sujet:"Multiplication et division", annees:[4,5,6], moments:["exercer","jouer"], mots:"jeu équipes pirates trésor faits tables famille de faits nombre caché problèmes divisibilité pourcentage calcul mental révision tournoi pointage 3D", url:"coffres-et-kraken/"},
   {id:"tir", jeu:"2 équipes", nom:"Le grand tir à la corde", texte:"Deux équipes, une corde et une flaque de boue. Chaque bonne réponse fait tirer son équipe. On choisit les notions, on joue en même temps, à tour de rôle ou en duel, et on peut ajouter ses propres questions.", matiere:"maths", sujet:"Révision", annees:[1,2,3,4,5,6], moments:["exercer","jouer","eveil"], mots:"jeu équipes corde addition soustraction multiplication division faits calcul mental décimaux fractions duel questions personnalisées révision 3D", url:"tir-a-la-corde/"},
   {id:"mille", jeu:"1 à 4 équipes", nom:"Dans le mille", texte:"Les chiffres sortent un à un et chaque équipe les place pour s'approcher du nombre à viser. Plus le calcul est près, plus l'arc est stable. Puis on tire à l'arc.", matiere:"maths", sujet:"Addition et soustraction", annees:[2,3,4,5,6], moments:["exercer","jouer"], mots:"jeu équipes tir à l'arc flèche cible somme différence valeur de position estimation algorithme retenue décimaux grands nombres stratégie 3D", url:"dans-le-mille/"},
@@ -507,7 +511,7 @@ var MOMENTS = {eveil:"J'ai cinq minutes", presenter:"Je présente une notion", e
    Pour en ajouter un : déposer apercus/ID.webp (image fixe) et apercus/ID.mp4 (boucle muette et lente de 8 à 10 s, plans d'au moins 3 s reliés par des fondus,
    1120 x 630) puis inscrire son id ici. 1 : afficher la mention « 3D ». 0 : sans mention.
    L'outil vedette est pigé dans cette liste seulement. */
-var FILMS = {coffres:1, valcommun:1, tir:1, mille:1, passe:0, transcitoyen:0, papier:1, boule:1, boncourant:1, arithmos:0, forge:1, courant:1, peutetre:1, rives:1, fonderie:1, ecoute:1, labo:1, collation:0, oreille:0, lucioles:1, combat:1, maville:1, tailles:1, gonfle:0, reseau:0, visites:0, calme:0, atomes:1, systeme:1, chaine:1, etangvivant:0, atome:1, peuples:0, citoyen:0, atelierpapier:1, pionniers:1, corpsloupe:1, oeil:1, reparer:1, canada:1, fouille:0, vitrail:1, go:1, machine:1, dingdong:0, terre:1, evolution:1, electriciteloupe:0, premiersfeux:0};
+var FILMS = {coffres:1, valcommun:1, tir:1, mille:1, passe:0, transcitoyen:0, papier:1, boule:1, boncourant:1, arithmos:0, forge:1, courant:1, peutetre:1, rives:1, fonderie:1, ecoute:1, labo:1, collation:0, oreille:0, lucioles:1, combat:1, maville:1, tailles:1, gonfle:0, reseau:0, visites:0, calme:0, atomes:1, systeme:1, chaine:1, etangvivant:0, atome:1, peuples:0, citoyen:0, atelierpapier:1, pionniers:1, corpsloupe:1, oeil:1, reparer:1, canada:1, fouille:0, vitrail:1, go:1, machine:1, dingdong:0, terre:1, evolution:1, electriciteloupe:0, premiersfeux:0, corderaide:0};
 function image(o,classe,presse){
   if(FILMS[o.id] === undefined){
     var sc = SCENES[o.id] || ["#CFDCFF",function(){return t(200,150,90,o.nom.charAt(0));}];
@@ -756,27 +760,29 @@ function afficher(){
           + "<p>" + o.voyage + "</p><p class='infos'>" + o.sujet + " · " + annees(o.annees).split(" ").join("\u00a0") + "</p></div></li>";
       }).join("") + "</ol></section>";
   }
-  /* Les jeux de classe ont leur section ; dès qu'un filtre est choisi, ils sont dans la liste normale. */
-  function jeux(){
-    var l = visibles.filter(function(o){return o.jeu;}); if(!l.length){return "";}
-    return "<section class='jeux" + (l.length === 1 ? " seul" : "") + "' id='jeux' aria-labelledby='jeux-titre'><h2 id='jeux-titre'>Jeux de classe</h2><p class='chapeau'>On forme les équipes, on projette au tableau et toute la classe joue ensemble.</p><ol>"
+  /* Bouger pour apprendre et les jeux de classe ont leur section ; dès qu'un filtre est choisi, leurs outils sont dans la liste normale. */
+  function planche(champ,id,titre,chapeau){
+    var l = visibles.filter(function(o){return o[champ];}); if(!l.length){return "";}
+    return "<section class='jeux " + id + (l.length === 1 ? " seul" : "") + "' id='" + id + "' aria-labelledby='" + id + "-titre'><h2 id='" + id + "-titre'>" + titre + "</h2><p class='chapeau'>" + chapeau + "</p><ol>"
       + l.map(function(o){
         return "<li>" + image(o,"case-jeu") + "<div><div class='nom'><h3><a " + lien(o) + ">" + o.nom + "</a></h3>"
           + "<button type='button' class='garder' data-id='" + o.id + "' aria-pressed='" + (favoris.indexOf(o.id) > -1) + "' aria-label='Garder " + o.nom.split("'").join("&#39;") + " dans mes outils'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M6 3.5h12v17l-6-4.6-6 4.6z'/></svg></button></div>"
-          + "<p>" + o.texte + "</p><p class='infos'>" + o.jeu + " · " + o.sujet + " · " + annees(o.annees).split(" ").join("\u00a0") + "</p>" + quebec([o.id]) + "</div></li>";
+          + "<p>" + o.texte + "</p><p class='infos'>" + o[champ] + " · " + o.sujet + " · " + annees(o.annees).split(" ").join("\u00a0") + "</p>" + quebec([o.id]) + "</div></li>";
       }).join("") + "</ol></section>";
   }
   var ordre = ["maths","francais","sciences"].filter(function(k){return MATIERES[k];});
   Object.keys(MATIERES).forEach(function(k){if(ordre.indexOf(k) < 0 && k !== "toutes"){ordre.push(k);}}); ordre.push("toutes");
   var groupes = [], seuls = [];
   ordre.forEach(function(k){
-    var l = liste.filter(function(o){return o.matiere === k && !o.bureau && !o.jeu && !o.voyage;});
+    var l = liste.filter(function(o){return o.matiere === k && !o.bureau && !o.jeu && !o.corps && !o.voyage;});
     if(l.length === 1 && k !== "toutes"){seuls.push(l[0]);}
     else if(l.length){groupes.push([k === "toutes" ? "Pour toute la classe" : MATIERES[k], l]);}
   });
   if(seuls.length === 1){groupes.push([MATIERES[seuls[0].matiere], seuls]);}
   else if(seuls.length){groupes.push(["Autres matières", seuls]);}
-  $("mosaique").innerHTML = liste.length ? (filtre ? fiches(liste) : voyages() + jeux() + groupes.map(function(x){
+  $("mosaique").innerHTML = liste.length ? (filtre ? fiches(liste) : voyages()
+    + planche("corps","bouger","Bouger pour apprendre","On se lève, on se place devant la caméra et on apprend avec ses bras et ses mains, sous les yeux de la classe.")
+    + planche("jeu","jeux","Jeux de classe","On forme les équipes, on projette au tableau et toute la classe joue ensemble.") + groupes.map(function(x){
     return "<h2 class='matiere-t'>" + x[0] + "<span>" + x[1].length + (x[1].length > 1 ? " outils" : " outil") + "</span></h2>" + fiches(x[1]);
   }).join("")) : "<div class='rien'><p>" + (etat.favoris && !favoris.length ? "Tu n'as encore rien gardé. Touche le signet sur l'image d'un outil pour le retrouver ici." : "Essaie un mot plus court ou retire un filtre.") + "</p><button type='button' class='btn' id='effacer'>Voir tous les outils</button></div>";
   guetter();

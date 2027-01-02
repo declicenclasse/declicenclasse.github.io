@@ -221,7 +221,7 @@ var LIENS = {
   chemins:"oFaitsMul oMentMul oEcrMul1 sDistr", tuteur:"sMul oEcrMul1 oApp", parties:"sMul oEcrMul2 sDistr",
   coffres:"sMul oFaitsMul oMentMul oDivis",
   mille:"oEcrAdd odEcr oApp", passe:"aDet aAdj aVerbe hSuj hCP kTemps", solide:"xForce xStruct", boncourant:"eConso eLim", transcitoyen:"qDemo", valcommun:"qDemo",
-  facteurs:"nClasser oFaitsMul oDivis", corde:"fCmp fOrdD fOrdN fDroite", detecteur:"fRep fEquiv ofEns",
+  facteurs:"nClasser oFaitsMul oDivis", corde:"fCmp fOrdD fOrdN fDroite", corderaide:"fCmp fOrdN fDroite", detecteur:"fRep fEquiv ofEns",
   operfractions:"sFrac ofAdd ofMul", centcarreaux:"dRep dLire dCmp dAssoc", maitrise:"ofEns dAssocP oConv",
   studio:"gCart1 gCart4", arithmos:"nPremier sMul fRep gCart1 mPer mAng", train:"fRole fEquiv fOrdD fDroite",
   demeleur:"sChoix sAdd sMul", questions:"sEgal oReg nComp pPred", trentesous:"dCmp odEcr odMent odDiv",
